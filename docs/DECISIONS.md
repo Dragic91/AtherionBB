@@ -46,3 +46,21 @@ refs/coa-repo-facts.md were verified at `fc1340ee`. · Decision: keep the pin fo
 ## D-008 Line endings enforced by .gitattributes
 2026-11-11 · Context: git on Windows has no `core.autocrlf` set and the repo is edited from both Windows and WSL.
 · Decision: added `.gitattributes` (LF everywhere, CRLF for .bat/.cmd). Not in Appendix A; this is an addition.
+
+## D-009 Bronzebeard-only core: our own codebase, CoA-only code removed (supersedes D-002)
+2026-11-11 · Context: the owner wants a Bronzebeard-only server with no CoA realm or CoA-specific systems. Warcraft Reborn
+and most Bronzebeard systems are implemented inside the CoA fork, so it stays the starting point. · Decision: the clone in
+`core/azerothcore-wotlk-coa` becomes our codebase; trunk branch `bronzebeard/main`; the CoA repo is a read-only remote
+(`coa`) we may cherry-pick from; nothing is sent upstream. CoA-only code is removed in steps, never blindly:
+(1) P3.3 classifies every module/source area as BB-needed / CoA-only / shared → `docs/systems/A00-core-classification.md`;
+(2) each removal is its own commit on `bb/strip-<area>`; build + `verify_all.py` must pass before merging into `bronzebeard/main`.
+GPL-2.0 licence notices are kept. · Consequences: CoA pin bumps become optional cherry-picks; `core/SOURCE_PIN` records the
+CoA commit we branched from. · Revisit: never for direction; per area for what counts as CoA-only.
+
+## D-010 Our own launcher + patcher, local scope
+2026-11-11 · Context: after the one-time CoA download, the owner wants every update and patch to come from our launcher,
+with a new design that is unique to Bronzebeard. · Decision: our launcher (P16) adopts the client the CoA launcher
+installed on this PC (copied into `E:\Bronzebeard\game\client`), applies our own patches/addons/configs, manages the
+pristine and HD profiles, writes our realmlist and launches the game. The update feed runs locally. The CoA launcher is not
+used again after the first download. · Boundary: client and Blizzard/Ascension files are never put on a public server; if
+the project ever goes public, revisit this entry before publishing anything (P17.6). · Revisit: before any public release.
