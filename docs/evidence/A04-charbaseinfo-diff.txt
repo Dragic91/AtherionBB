@@ -1,0 +1,26 @@
+stock: 62 pairs; 52 with races 1-11 x the 9 original classes; DK pairs 10; class ids [1, 2, 3, 4, 5, 6, 7, 8, 9, 11]; race ids [1, 2, 3, 4, 5, 6, 7, 8, 10, 11]
+ascension: 208 pairs; 64 with races 1-11 x the 9 original classes; DK pairs 10; class ids [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]; race ids [1, 2, 3, 4, 5, 6, 7, 8, 10, 11]
+coa: 294 pairs; 64 with races 1-11 x the 9 original classes; DK pairs 10; class ids [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]; race ids [1, 2, 3, 4, 5, 6, 7, 8, 10, 11]
+
+stock -> ascension: +146 -0
+  added (races 1-11, original 9 classes): Human/Hunter, Orc/Mage, Dwarf/Shaman, Dwarf/Mage, NightElf/Mage, Undead/Paladin, Undead/Hunter, Tauren/Paladin, Gnome/Priest, Troll/Warlock, Troll/Druid, BloodElf/Warrior
+  removed (races 1-11, original 9 classes): -
+  added other: 134  removed other: 0
+
+ascension -> coa: +86 -0
+  added (races 1-11, original 9 classes): -
+  removed (races 1-11, original 9 classes): -
+  added other: 86  removed other: 0
+
+ascension — original-9-class combos by race:
+  Human     Warrior, Paladin, Hunter, Rogue, Priest, Mage, Warlock
+  Orc       Warrior, Hunter, Rogue, Shaman, Mage, Warlock
+  Dwarf     Warrior, Paladin, Hunter, Rogue, Priest, Shaman, Mage
+  NightElf  Warrior, Hunter, Rogue, Priest, Mage, Druid
+  Undead    Warrior, Paladin, Hunter, Rogue, Priest, Mage, Warlock
+  Tauren    Warrior, Paladin, Hunter, Shaman, Druid
+  Gnome     Warrior, Rogue, Priest, Mage, Warlock
+  Troll     Warrior, Hunter, Rogue, Priest, Shaman, Mage, Warlock, Druid
+  Goblin    
+  BloodElf  Warrior, Paladin, Hunter, Rogue, Priest, Mage, Warlock
+  Draenei   Warrior, Paladin, Hunter, Priest, Shaman, Mage

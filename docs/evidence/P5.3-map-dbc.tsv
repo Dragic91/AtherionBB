@@ -1,0 +1,375 @@
+id	directory	instance_type	name
+0	Azeroth	0	Eastern Kingdoms
+1	Kalimdor	0	Kalimdor
+13	test	0	Testing
+25	ScottTest	0	Scott Test
+30	PVPZone01	3	Alterac Valley
+33	Shadowfang	1	Shadowfang Keep
+34	StormwindJail	1	Stormwind Stockade
+35	StormwindPrison	0	Stormwind Prison
+36	DeadminesInstance	1	Deadmines
+37	PVPZone02	0	Azshara Crater
+42	Collin	0	Collin's Test
+43	WailingCaverns	1	Wailing Caverns
+44	Monastery	0	Monastery
+47	RazorfenKraulInstance	1	Razorfen Kraul
+48	Blackfathom	1	Blackfathom Deeps
+70	Uldaman	1	Uldaman
+90	GnomeragonInstance	1	Gnomeregan
+109	SunkenTemple	1	Sunken Temple
+129	RazorfenDowns	1	Razorfen Downs
+169	EmeraldDream	2	Emerald Dream
+178	Ghostlands	1	Ghostlands
+189	MonasteryInstances	1	Scarlet Monastery
+209	TanarisInstance	1	Zul'Farrak
+229	BlackRockSpire	1	Blackrock Spire
+230	BlackrockDepths	1	Blackrock Depths
+249	OnyxiaLairInstance	2	Onyxia's Lair
+269	CavernsOfTime	1	Opening of the Dark Portal
+289	SchoolofNecromancy	1	Scholomance
+309	Zul'Gurub	2	Zul'Gurub
+329	Stratholme	1	Stratholme
+349	Mauradon	1	Maraudon
+369	DeeprunTram	0	Deeprun Tram
+389	OrgrimmarInstance	1	Ragefire Chasm
+400	SilithusTest	0	Siltithus Setis
+409	MoltenCore	2	Molten Core
+429	DireMaul	1	Dire Maul
+449	AlliancePVPBarracks	0	Alliance PVP Barracks
+450	HordePVPBarracks	0	Horde PVP Barracks
+451	development	0	Development Land
+469	BlackwingLair	2	Blackwing Lair
+489	PVPZone03	3	Warsong Gulch
+509	AhnQiraj	2	Ruins of Ahn'Qiraj
+529	PVPZone04	3	Arathi Basin
+530	Expansion01	0	Outland
+531	AhnQirajTemple	2	Ahn'Qiraj Temple
+532	Karazahn	2	Karazhan
+533	Stratholme Raid	2	Naxxramas
+534	HyjalPast	2	The Battle for Mount Hyjal
+535	Stratholmeraidlk	2	Naxxramas
+540	HellfireMilitary	1	Hellfire Citadel: The Shattered Halls
+542	HellfireDemon	1	Hellfire Citadel: The Blood Furnace
+543	HellfireRampart	1	Hellfire Citadel: Ramparts
+544	HellfireRaid	2	Magtheridon's Lair
+545	CoilfangPumping	1	Coilfang: The Steamvault
+546	CoilfangMarsh	1	Coilfang: The Underbog
+547	CoilfangDraenei	1	Coilfang: The Slave Pens
+548	CoilfangRaid	2	Coilfang: Serpentshrine Cavern
+550	TempestKeepRaid	2	Tempest Keep
+552	TempestKeepArcane	1	Tempest Keep: The Arcatraz
+553	TempestKeepAtrium	1	Tempest Keep: The Botanica
+554	TempestKeepFactory	1	Tempest Keep: The Mechanar
+555	AuchindounShadow	1	Auchindoun: Shadow Labyrinth
+556	AuchindounDemon	1	Auchindoun: Sethekk Halls
+557	AuchindounEthereal	1	Auchindoun: Mana-Tombs
+558	AuchindounDraenei	1	Auchindoun: Auchenai Crypts
+559	PVPZone05	4	Nagrand Arena
+560	HillsbradPast	1	The Escape From Durnholde
+562	bladesedgearena	4	Blade's Edge Arena
+564	BlackTemple	2	Black Temple
+565	GruulsLair	2	Gruul's Lair
+566	NetherstormBG	3	Eye of the Storm
+568	ZulAman	2	Zul'Aman
+571	Northrend	0	Northrend
+572	PVPLordaeron	4	Ruins of Lordaeron
+573	ExteriorTest	0	ExteriorTest
+574	Valgarde70	1	Utgarde Keep
+575	UtgardePinnacle	1	Utgarde Pinnacle
+576	Nexus70	1	The Nexus
+578	Nexus80	1	The Oculus
+580	SunwellPlateau	2	The Sunwell
+582	Transport176244	0	Transport: Rut'theran to Auberdine
+584	Transport176231	0	Transport: Menethil to Theramore
+585	Sunwell5ManFix	1	Magister's Terrace
+586	Transport181645	0	Transport: Exodar to Auberdine
+587	Transport177233	0	Transport: Feathermoon Ferry
+588	Transport176310	0	Transport: Menethil to Auberdine
+589	Transport175080	0	Transport: Orgrimmar to Grom'Gol
+590	Transport176495	0	Transport: Grom'Gol to Undercity
+591	Transport164871	0	Transport: Undercity to Orgrimmar
+592	Transport186238	0	Transport: Borean Tundra Test
+593	Transport20808	0	Transport: Booty Bay to Ratchet
+594	Transport187038	0	Transport: Howling Fjord Sister Mercy (Quest)
+595	StratholmeCOT	1	The Culling of Stratholme
+596	Transport187263	0	Transport: Naglfar
+597	CraigTest	0	Craig Test
+598	Sunwell5Man	1	Sunwell Fix (Unused)
+599	Ulduar70	1	Halls of Stone
+600	DrakTheronKeep	1	Drak'Tharon Keep
+601	Azjol_Uppercity	1	Azjol-Nerub
+602	Ulduar80	1	Halls of Lightning
+603	UlduarRaid	2	Ulduar
+604	GunDrak	1	Gundrak
+605	development_nonweighted	0	Development Land (non-weighted textures)
+606	QA_DVD	0	QA and DVD
+607	NorthrendBG	3	Strand of the Ancients
+608	DalaranPrison	1	Violet Hold
+609	DeathKnightStart	0	Ebon Hold
+610	Transport_Tirisfal _Vengeance_Landing	0	Transport: Tirisfal to Vengeance Landing
+612	Transport_Menethil_Valgarde	0	Transport: Menethil to Valgarde
+613	Transport_Orgrimmar_Warsong_Hold	0	Transport: Orgrimmar to Warsong Hold
+614	Transport_Stormwind_Valiance_Keep	0	Transport: Stormwind to Valiance Keep
+615	ChamberOfAspectsBlack	2	The Obsidian Sanctum
+616	NexusRaid	2	The Eye of Eternity
+617	DalaranArena	4	Dalaran Sewers
+618	OrgrimmarArena	4	The Ring of Valor
+619	Azjol_LowerCity	1	Ahn'kahet: The Old Kingdom
+620	Transport_Moa'ki_Unu'pe	0	Transport: Moa'ki to Unu'pe
+621	Transport_Moa'ki_Kamagua	0	Transport: Moa'ki to Kamagua
+622	Transport192241	0	Transport: Orgrim's Hammer
+623	Transport192242	0	Transport: The Skybreaker
+624	WintergraspRaid	2	Vault of Archavon
+625	MidLevel15_New	1	Mid-level Test 15
+626	MidLevel30_New	1	Mid-level Test 30
+627	MidLevel45_New	1	Mid-level Test 45
+628	IsleofConquest	3	Isle of Conquest
+631	IcecrownCitadel	2	Icecrown Citadel
+632	IcecrownCitadel5Man	1	The Forge of Souls
+641	Transport_AllianceAirshipBG	0	Transport: Alliance Airship BG
+642	Transport_HordeAirshipBG	0	Transport: HordeAirshipBG
+644	Uldum	0	Halls of Origination
+645	BlackRockSpire_4_0	1	Blackrock Caverns
+647	Transport_Orgrimmar_to_Thunderbluff	0	Transport: Orgrimmar to Thunder Bluff
+649	ArgentTournamentRaid	2	Trial of the Crusader
+650	ArgentTournamentDungeon	1	Trial of the Champion
+657	SkywallDungeon	0	The Vortex Pinnacle
+658	QuarryofTears	1	Pit of Saron
+666	Shadowfang	1	Test Dev Dungeon
+668	HallsOfReflection	1	Halls of Reflection
+672	Transport197347	0	Transport: The Skybreaker (Icecrown Citadel Raid)
+673	Transport197348	0	Transport: Orgrim's Hammer (Icecrown Citadel Raid)
+712	Transport197349	0	Transport: The Skybreaker (IC Dungeon)
+713	Transport197350	0	Transport: Orgrim's Hammer (IC Dungeon)
+714	Transport201835	0	Transport: The Royal Breaker (Battle Royal)
+718	Transport201834	0	Trasnport: The Mighty Wind (Icecrown Citadel Raid)
+723	Stormwind	0	Stormwind
+724	ChamberofAspectsRed	2	The Ruby Sanctum
+726	CataclysmCTF	3	Twin Peaks
+754	SkywallRaid	0	Throne of the Four Winds
+755	UldumDungeon	0	Lost City of the Tol'vir
+800	InstanceName	2	Battle Royale
+801	Emperor	0	Ortus Mallum
+806	TwistingNether	0	Twisting Nether
+807	MageArtifact	0	MageArtifact
+808	TwistingNetherPVP	0	Twisting Nether
+809	InstanceName	0	InstanceName
+820	TirisFortress	1	Frozen Tears Sanctum
+821	TinketechShowdown	1	Tinkertech Showdown
+850	HousingHuman	0	Housing Human
+859	Troll raid	0	Broken Islands Test
+860	azerothHD	0	AzerothHDDev
+861	kalimdorHD	0	KalimdorHDDev
+862	Pandaria	0	PandariaDev
+863	Draenor	0	DraenorDev
+864	BrokenIsles	0	BrokenIslesDev
+865	kultiras	0	KultirasMapDev
+866	zandalar	0	ZandalarDev
+867	TheShadowlands	0	TheShadowlandsDev
+868	DragonIsles	0	DragonIslesDev
+869	KhazAlgarSurface	0	KhazAlgarSurfaceDev
+870	KhazAlgar	0	KhazAlgarDev
+871	SEtest01	0	SEtest01
+873	SEtest03	0	SEtest03
+874	SEtest04	0	SEtest04
+875	SEtest05	0	SEtest05
+880	setisbossmap	2	Setis (PvE)
+881	azuregosbossmap	2	Azuregos (PvE)
+882	kazzakbossmap	2	Lord Kazzak (PvE)
+883	soggothbossmap	2	Soggoth (PvE)
+884	Feralasbossmap	0	Depthbreaker's Hollow
+885	Emerissbossmap	2	Emeriss (PvE)
+886	Taerarbossmap	2	Taerar (PvE)
+887	Ysondrebossmap	2	Ysondre (PvE)
+888	Lethonbossmap	2	Lethon (PvE)
+889	Frostgiantnbossmap	2	Snowgrave (PvE)
+890	Atalzulbossmap	2	Atal'zull (PvE)
+891	Kaldrosbossmap	2	Kaldros Depthbreaker (PvE)
+900	Shialannd	0	Future Northrend
+901	Newnerub	0	Newnerub
+902	Blacklineage	0	Blacklineage
+903	stormwindsewer	0	Stormwind Sewer
+904	orgrimmardepths	0	Orgrimmar Depths
+905	Mishfaramos	0	Mish Faramos
+906	Harvestisland	0	Harvest Island
+907	AzzarArchipelago	0	Fading Island
+908	Alvaencounter	1	Frozen Reach
+909	Azzarfaire	0	Azzar Faire
+910	Newnerub	0	Newnerub
+920	SpellDevMap	0	SpellDevMap
+921	BlackDevMap	0	BlackDevMap
+922	DungeonDevMap	1	DungeonDevMap
+923	RaidDevMap	0	RaidDevMap
+924	OutdoorDevMap	0	OutdoorDevMap
+925	MinigamesDevMap	0	MinigamesDevMap
+926	RobinDevMap	0	RobinDevMap
+927	Azerothdev	0	Azerothdev
+928	Kalimdordev	0	Kalimdordev
+929	AdtDevMap	0	AdtDevMap
+930	Underworld	0	Underworld
+931	Astaroth	0	Astaroth
+932	WrinkleInTime	0	A Wrinkle in Time
+933	dreamlikedungeon	0	Regret's Chasm
+934	azerothdev_bb	1	AzerothDev BB
+936	InquisitorialDungeon	1	Vaults of the Inquisition
+937	SinisterLairDungeon	1	Road to De Other Side
+938	AzgaNecromancerDungeon	1	Azga Necromancer Dungeon
+939	VultureCultSanctuaryDungeon	1	Vulture Cult Sanctuary Dungeon
+940	ShadowboneDepthsDungeon	1	Shadow Bone Depths
+941	TempleOfEmbersDungeon	1	Temple Of Embers
+950	AspectsTrials	0	Aspects Trials
+951	Helyarevenge	2	Helya Revenge
+959	AzerothAscUpdate	0	Druk'Thar
+960	MiniGames	1	Mini Games
+961	oceanbattle	1	Ocean Battle
+962	Transport Ocean Battle	0	Transport: Orgrim's Hammer (IC Dungeon)
+963	Transport Ocean Battle Enemy Ship	0	Transport: Orgrim's Hammer (IC Dungeon)
+964	Transport Ocean Battle Enemy Ship 2	0	Transport: Orgrim's Hammer (IC Dungeon)
+965	oceanbattle2	0	Ocean Battle 2
+967	dreamlikedream	0	Inevitable Future
+968	AzzarEvent	2	The Abbys
+969	Transport Ocean Battle	0	Transport: Orgrim's Hammer (IC Dungeon)
+970	orgrimmardepthstabern	1	Shaded Echo Tavern
+971	stormwindsewerroom	1	Stormwind Sewer Room
+972	orgrimmardepthsunderroof	1	Orgrimmar Depths
+980	tolvirarena	4	Tol'viron Arena
+981	Robodrome_arena	0	The Robodrome
+982	coliseumarena	4	Coliseum of Past Echoes
+983	nerubianarena	4	Imperial Arena of Thakraj
+984	maldraxxuscoliseum	4	Maldraxxus Coliseum
+985	nagrandarena2	4	Nagrand Arena
+986	bladesedgearena2b	4	Blade's Edge Arena
+987	PVPZone03HD	3	Warsong Gulch
+988	PVPZone04HD	3	Arathi Basin
+998	ValleyOfPower	3	Temple of Kotmogu
+1001	TwistingNether	0	Twisting Nether
+1002	TwistingNether	0	Twisting Nether
+1003	TwistingNether	0	Twisting Nether
+1004	TwistingNether	0	Twisting Nether
+1005	TwistingNether	0	Twisting Nether
+1006	TwistingNether	0	Twisting Nether
+1007	karazhanarena	4	Guardian's Hall
+1008	ulduararena	4	Spark of Creator
+1009	CoA PvP	0	CoA PvP
+1010	CoaSpellVisuals	0	CoaSpellVisuals
+1043	RingOfValorScenario	0	Brawl'gar Arena
+1134	ShadoPanArena	4	The Tiger's Peak
+1171	custom_marsh	0	custom_marsh
+1177	SpellVisualMap	0	SpellVisualMap
+1199	INSTWOOD	0	Instwood
+1200	Lordaeron	0	Lordaeron
+1201	STRATHOLME_HARBOR	0	Haunted Valley
+1280	TrollRaid2	3	Southshore vs. Tarren Mill
+1383	UldumNew	0	UldumNew
+1401	BaradinHoldArena	4	Baradin Hold Arena
+1402	obeliskofthestarts	4	Obelisk of the Stars
+1403	thetwistingnether	4	The Twisting Nether
+1404	pvp5v5map1	3	pvp5v5map1
+1504	BlackrookHoldArena	4	Black Rook Hold Arena
+1552	valsharaharena	4	Ashamane's Fall
+1681	ABWinter	3	Arathi Basin Winter
+1682	WSGWinter	3	Warsong Gulch Winter
+1683	ulduaroutarena	4	The Inventor's Library
+1684	gundrakarena	4	Amphitheater of Anguish
+1686	AlcazTDM	3	Assault on Alcaz Island
+1690	AlteracTDM	3	Alterac Assault
+1693	AndorhalTDM	3	Andorhal Attack
+1696	BayOfStormsTDM	3	War on Zin-Malor
+1700	BladespireTDM	3	Battle of Bladespire Hold
+1703	BootyBayTDM	3	Battle of Booty Bay
+1706	BurningSteppesTDM	3	Skirmish in the Steppes
+1709	CauldronTDM	3	Clash in The Cauldron
+1713	DeatholmeTDM	3	Deatholme Deathmatch
+1716	DireMaulTDM	3	Battle of Dire Maul
+1718	FeathermoonTDM	3	Feathermoon Clash
+1720	FrostwhisperGorgeTDM	3	Frostwhisper Fallout
+1722	GreymaneWallTDM	3	Silverpine Showdown
+1725	HalaaTDM	3	Battle for Nagrand
+1727	HellfireTDM	3	Hellfire Havoc
+1730	HyjalTDM	3	War of the World Tree
+1731	Grizlosbrawlers	1	Grizlo's Brawlers Guild
+1733	IronforgeAirstripTDM	3	Airstrip Assault
+1735	LushwaterTDM	3	Bloodshed in The Barrens
+1737	NorthGatePassTDM	3	Battle of North Gate Pass
+1740	QirajTDM	3	Excavation of Ahn'Qiraj
+1741	StonewatchTDM	3	Stonewatch Slaughter
+1748	StromgardeTDM	3	Slaughter in Stromgarde
+1751	TheramoreTDM	3	Battle for Theramore
+1753	TorWathaTDM	3	Tor'Watha
+1754	UngoroTDM	3	Carnage in the Crater
+1755	WarsongLumberTDM	3	Warsong Lumber War
+1757	WindshearTDM	3	War of Windshear Crag
+1758	Northrend_Crucible	1	The Crucible (Staging)
+1759	Northrend_Crucible	1	The Crucible
+1760	RedridgeMountains	1	Redridge Mountains
+1761	AlteracMountains	1	Alterac Mountains
+1762	BlastedLands	1	Blasted Lands
+1763	EasternPlaguelands	1	Eastern Plaguelands
+1764	Feralas	1	Feralas
+1765	HillsbradFoothills	1	Hillsbrad Foothills
+1766	SilverpineForest	1	Silverpine Forest
+1767	Tanaris	1	Tanaris
+1768	WesternPlaguelands	1	Western Plaguelands
+1769	Westfall	1	Westfall
+1770	Winterspring	1	Winterspring
+1771	custom_marsh	1	The Grim Marsh
+1772	custom_snow	1	Snow Crate
+1773	custom_troll	1	custom_troll
+1774	custom_tropical	1	Eonar's Cradle
+1775	custom_tuskarr	1	Iskarr Village
+1776	custom_vrykul1	1	Vardrheim
+1777	custom_vrykul2	1	custom_vrykul2
+1778	Darkwhisper	1	Darkwhisper Gorge
+1779	Jaedenar	1	Shadow Hold
+1780	JinthaAlor	1	Jintha'Alor
+1781	ForgottenMine	1	Forgotten Mine
+1782	BlastedLands	1	Blasted Lands - Test
+1783	Elwynn	1	Elwynn Forest
+1784	BlackrookHoldArena	1	Black Rook Hold Arena
+1785	valsharaharena	1	Ashamane's Fall
+1786	obeliskofthestarts	1	Obelisk of the Stars
+1787	BaradinHoldArena	1	Baradin Hold
+1788	ShadoPanArena	1	The Tiger's Peak
+1789	RingOfValorScenario	1	Brawl'gar Arena
+1790	ulduararena	1	Spark of Creator
+1792	ValleyOfPower	1	Temple of Kotmogu
+1793	tolvirarena	1	Tol'viron Arena
+1794	TwistingNether	1	Twisting Nether
+1795	AzuremystIsle	1	Bloodmyst Isle
+1797	BloodmystIsle	1	Azuremyst Isle
+1798	EversongWoods	1	Eversong Woods
+1799	Ghostlands	1	Ghostlands
+1800	HellfirePeninsula	1	Hellfire Peninsula
+1801	Nagrand	1	Nagrand
+1802	Netherstorm	1	Netherstorm
+1803	QuelDanas	1	Isle of Quel'Danas
+1804	ShadowmoonValley	1	Shadowmoon Valley
+1805	TerokkarForest	1	Terokkar Forest
+1806	Zangarmarsh	1	Zangarmarsh
+1807	Karazhan_Crypts	1	Karazhan Crypts
+1808	PilgrimIsland	0	Pilgrim's Isle
+1809	PilgrimIsland	0	Pilgrim's Isle
+1810	EldaraTower	0	EldaraTower
+1811	GronnMapTest	0	GronnMapTest
+1900	IsleofKings	0	Isle of Kings
+1901	cu_LD_beast	0	cu_LD_beast
+1902	cu_LD_demon	0	cu_LD_demon
+1903	cu_LD_demon2	0	cu_LD_demon2
+1904	cu_LD_draenei	0	cu_LD_draenei
+1905	cu_LD_living	0	cu_LD_living
+1906	cu_LD_nightborne	0	cu_LD_nightborne
+1907	ppl5_snow_bg	0	5ppl_snow_bg
+1908	ppl5_troll_bg	3	Zanza's Isle
+1909	ppl5_tropical_bg	0	5ppl_tropical_bg
+1910	ppl5_twillight_bg	0	5ppl_twillight_bg
+1911	ppl5_uldum_bg	3	Akhen City Ruins
+1912	TorWatha	1	TorWatha
+1995	Odyssey	0	Odyssey
+2000	intemporel_test	0	intemporel_test
+2001	intemporel_test_2	0	This is a REAL map
+2003	intemporel_test4	0	intemporel_test4
+2004	MyInternalTest4	0	MyInternalTest4
+3000	TestBG	3	Alterac Valley
+3001	IntemporelTest14	0	IntemporelTest14
+3690	BrawlersGuild	0	Brawler's Guild
+4000	TESTDONTTOUCH	0	TESTDONTTOUCH
