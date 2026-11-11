@@ -9,6 +9,9 @@ the log win, and this file must be corrected in the same change.
 
 ## 1. Mission
 
+> **Finish line: `docs/GOAL.md`** (owner, 2026-11-11). Bronzebeard-only core (D-009), our own launcher/patcher (D-010),
+> CoA-style private update pipeline (D-011). Where this file and GOAL.md differ, GOAL.md wins.
+
 Restore **Bronzebeard — Warcraft Reborn** (Project Ascension's Classic+ realm for the
 original 9 classes) as a **fully local, self-hosted realm**, playable with the Ascension
 3.3.5a client (build 12340), with an optional ultra-HD client profile.
