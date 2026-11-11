@@ -1,0 +1,36 @@
+﻿[bb] copying E:\Bronzebeard\Client -> E:\Bronzebeard\game\client (robocopy /MIR)
+
+-------------------------------------------------------------------------------
+   ROBOCOPY     ::     Robust File Copy for Windows                              
+-------------------------------------------------------------------------------
+
+  Started : Wednesday, November 11, 2026 6:14:01 PM
+   Source : E:\Bronzebeard\Client\
+     Dest : E:\Bronzebeard\game\client\
+
+    Files : *.*
+	    
+ Exc Dirs : Cache
+	    Logs
+	    Errors
+	    .coa-launcher
+	    
+  Options : *.* /NDL /NFL /S /E /DCOPY:DAT /COPY:DAT /PURGE /MIR /NP /R:1 /W:1 
+
+------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------
+
+               Total    Copied   Skipped  Mismatch    FAILED    Extras
+    Dirs :        20        18         2         0         0         0
+   Files :       199       199         0         0         0         0
+   Bytes :  43.220 g  43.220 g         0         0         0         0
+   Times :   0:00:16   0:00:16                       0:00:00   0:00:00
+
+
+   Speed :           2,869,485,251 Bytes/sec.
+   Speed :             164,193.266 MegaBytes/min.
+   Ended : Wednesday, November 11, 2026 6:14:17 PM
+
+[bb] 199 files, 43.2 GB

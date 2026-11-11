@@ -90,3 +90,10 @@ unmodified as the baseline) → the patch is a scripted, repeatable step in this
 the original hash recorded) → test → ship as a versioned release on the private feed (D-011) → rollback = previous
 release. · Consequences: master prompt §1 "No cracking, no patching" and §4.5 "Forbidden: patching binaries" no longer
 apply to this project. Binaries still are never committed to git (they ship via the feed only) and the feed stays private.
+
+## D-013 Base moved to CoA main 4c45493 (closes D-007)
+2026-11-11 · Context: the 7 commits after fc1340ee touch no Warcraft Reborn code (`git diff --name-only fc1340ee5 coa/main |
+grep -iE 'reborn|wcr|freepick|bronze'` is empty). They are mostly CoA/Manastorm content plus general fixes (shapeshift
+abilities, RAF). `bronzebeard/main` had no own commits yet. · Decision: `bronzebeard/main` starts at `4c45493`;
+`core/SOURCE_PIN` = that commit. The client's server prerequisite `a2e92d509` (CLIENT-RELEASE.json) is an ancestor.
+· Consequences: refs/coa-repo-facts.md (verified at fc1340ee) gets re-verified in P3.2 against the new base.
