@@ -34,3 +34,7 @@
    Ended : Wednesday, November 11, 2026 6:14:17 PM
 
 [bb] 199 files, 43.2 GB
+[bb] verified against CoA manifest 2026-11-07-01: 199 files match
+[bb] manifest: E:\Bronzebeard\repo\client\scripts\..\manifests\pristine-manifest.csv
+[bb] Ascension.exe version: 3, 3, 5, 12340 / product Version 3.3
+[bb] DONE. Next: 02-configure-client.ps1 -ClientDir 'E:\Bronzebeard\game\client'

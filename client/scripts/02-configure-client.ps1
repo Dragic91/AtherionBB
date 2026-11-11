@@ -23,6 +23,11 @@ foreach ($l in $locales) {
   [IO.File]::WriteAllText($wtf, "set realmlist $RealmAddress`r`n", [Text.Encoding]::ASCII)
   Write-Host "[bb] $($l.Name)\realmlist.wtf -> set realmlist $RealmAddress"
 }
+# The CoA launcher also writes <client>\realmlist.wtf (refs/coa-launcher-analysis.md section 3), so we do too.
+$rootWtf = Join-Path $ClientDir "realmlist.wtf"
+if (Test-Path $rootWtf) { Copy-Item $rootWtf "$rootWtf.bak" -Force }
+[IO.File]::WriteAllText($rootWtf, "set realmlist $RealmAddress`r`n", [Text.Encoding]::ASCII)
+Write-Host "[bb] realmlist.wtf (client root) -> set realmlist $RealmAddress"
 # Make sure the client never tries a stale realm: WTF\Config.wtf may carry its own realmList line.
 $cfg = Join-Path $ClientDir "WTF\Config.wtf"
 if (Test-Path $cfg) {

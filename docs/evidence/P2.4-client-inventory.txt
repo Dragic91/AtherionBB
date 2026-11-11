@@ -1,0 +1,128 @@
+﻿Client inventory, E:\Bronzebeard\game\client, 2026-11-11 (pristine snapshot of CoA launcher release 2026-11-07-01)
+
+== Root files
+Ascension Official Website.URL            115  3762F2FC3BD6353FDD9B445038335AF51DA24730DB9908F2B05FED5EDAC4EAF1
+Ascension.exe                         7694848  E7C2A69CB86804EB9E21254B7B45C6A03E532D8B8F94451D9E0855F7535F97C6
+Ascension.ok                            66326  CB736F7EABECE35A4312FB0510211B937CF08F0A1F79E1FB22AFDDCC400C29A9
+CLIENT-RELEASE.json                     44668  C9F044019A52B884403C417DCB39B9067922499F1928075AF0E497C9A0CAD542
+d3d10core.dll                          196622  2B9150F290CC1B09BED8BB661403B6C8C863FFC9759B7803A4E1F305B8CB066E
+d3d11.dll                             4599822  20E0D58AE836BC9D54CFF4DEDB2D8C6E5E6B261FB12F0A4983B7BD81F8A58728
+d3d8.dll                              1622030  EFB950FC91EC612A7126732644BC8F7E862009A9866E1AE311D9A3EEA3A48818
+d3d9.dll                              4284430  3D6B529DC4F7F55639AAD580E81B2939AB1489CDBB9F1550DCE74E41656BBF5B
+discord_game_sdk.dll                  3154744  D8E7D9FEB3DE8482B186AE44FD1C9ABB41FE2B3B3D2C7CD3A4D742EBBAD30CDF
+DivxDecoder.dll                        413696  ED34D37B575C91A56704218EB9F6ABBEFDA8B7DE0E2ED44C96191ABD0F9915A5
+DivxTac.dll                             98816  30C3B677D63ED5814F8F15CB5962ABA4C9F7B5F352D484BF9892CE0B77FFCA65
+dxgi.dll                              3014670  DABE59A85E82876E89FDAAE1F718BAC80DB9A8E13660F48C6B8A746D74BF87C2
+dxvk.conf                                 129  81AFFA14A08A4F444EC9946393498E55C4AE40D6C413055DD1239D54E1D35495
+Extensions.dll                        7057920  A9CED4AE63C0FE118703039BAFD9AE0E5194EC2E9C9620E47A10E3C79E08E52C
+HD_Patches_Description.txt                  0  E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+MMgr64.exe                             364032  FA9CBCD062EDECC05FB116AF7AFA366B7323D24318E371364951D53D152E38D3
+README.txt                               3084  682AE1A47BD66FB057B957C76087B56DCC37713095CF7583C39BB9142F2F32DB
+realmlist.wtf                              25  4E9B9F926B4347FE6FF8A2F646650B91D16F66D7BCF6617A4BA498E618D84A6D
+WowError.exe                           205824  A1A159D1F2E81E933533DCF24D045D701607192107D6F172DA3B0D168DF4EED6
+
+== Data\*.MPQ (load order is alphabetical within base/patch groups)
+common.MPQ           2881154862
+common-2.MPQ         1810430636
+expansion.MPQ        1921219911
+lichking.MPQ         2553948549
+patch.MPQ            4004713057
+patch-2.MPQ          1401729059
+patch-3.MPQ           605089137
+patch-4.MPQ              131165
+patch-5.MPQ              131165
+patch-A.MPQ          2066702857
+patch-B.MPQ           228787630
+patch-C.MPQ              131165
+patch-CA.MPQ          227668813
+patch-CB.MPQ          286147219
+patch-CC.MPQ          192691416
+patch-CD.MPQ          483264277
+patch-CE.MPQ           93375497
+patch-CF.MPQ          237636763
+patch-CG.MPQ          243211838
+patch-CH.MPQ          140721440
+patch-CHA.MPQ        1531403662
+patch-CI.MPQ           62090812
+patch-CJ.MPQ           11808168
+patch-CK.MPQ          123425861
+patch-CL.MPQ          102902064
+patch-CM.MPQ          305543675
+patch-CN.MPQ          188768716
+patch-CO.MPQ           64301831
+patch-CP.MPQ          149506697
+patch-CQ.MPQ            1844404
+patch-CR.MPQ          196201509
+patch-CS.MPQ          475954022
+patch-CT.MPQ          211291437
+patch-CU.MPQ            3281188
+patch-CV.MPQ          184267349
+patch-CW.MPQ          189248769
+patch-CX.MPQ           10346226
+patch-CY.MPQ           20812225
+patch-CZ.MPQ           40283785
+patch-CZZ.MPQ            131165
+patch-I.MPQ           223534378
+patch-M.MPQ            66988184
+patch-N.MPQ          1093786330
+patch-O.MPQ          2814983707
+patch-P.mpq              131420
+patch-Q.MPQ           936687994
+patch-R.MPQ          1601350725
+patch-S.MPQ            14176890
+patch-T.MPQ            19507059
+patch-TA.MPQ         2190209785
+patch-TM.MPQ           10903175
+patch-TW.MPQ          692373090
+patch-U.MPQ           429527307
+patch-V.MPQ           885567511
+patch-W.MPQ              131165
+patch-WA.MPQ         1383114955
+patch-WB.MPQ             131165
+patch-WB1.MPQ        2001890268
+patch-WB2.MPQ        1661825672
+patch-WC.MPQ             131165
+patch-WC1.MPQ        1302549237
+patch-WC2.MPQ        2165385523
+patch-WC3.MPQ         252920734
+patch-X.MPQ            12147787
+patch-Z.MPQ           355420873
+patch-ZG.MPQ            2600139
+
+== Data\enUS
+backup-enUS.MPQ                   167245856
+base-enUS.MPQ                      29176975
+expansion-locale-enUS.MPQ          17389181
+expansion-speech-enUS.MPQ         241033297
+lichking-locale-enUS.MPQ           12354378
+lichking-speech-enUS.MPQ          354008839
+locale-enUS.MPQ                   204291376
+patch-enUS-2.MPQ                  225570171
+patch-enUS-3.MPQ                  100373935
+patch-enUS.MPQ                    296616080
+realmlist.wtf                            25
+speech-enUS.MPQ                   438430439
+
+== Data\area-52
+listarchive                  11
+patch-D.MPQ            23214335
+
+== Data\Content (top level)
+CharacterAdvancementData.json                         7827436
+EnchantmentToEnchantmentSuggestionData.json           6754329
+EnchantmentToRoleSuggestionData.json                    99822
+EnchantmentToStatSuggestionData.json                   134591
+HandOfFateQuestData.json                              1519241
+ItemVariationData.json                                3816618
+LFGData.json                                            84678
+SkillCardData.json                                    2452325
+SpellRankData.json                                     806982
+SpellToEnchantmentSuggestionData.json                11730641
+SpellToRoleSuggestionData.json                         154495
+SpellToSpellSuggestionData.json                      11833893
+SpellToStatSuggestionData.json                         213540
+TradeSkillRecipeData.json                             2175221
+TransmogrificationItemData.json                             0
+TransmogrificationItemDisplayData.json                      0
+TransmogrificationItemSetData.json                          0
+WorldMapAreaData.json                                   22543

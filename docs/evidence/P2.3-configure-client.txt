@@ -1,0 +1,3 @@
+﻿[bb] enUS\realmlist.wtf -> set realmlist 127.0.0.1
+[bb] realmlist.wtf (client root) -> set realmlist 127.0.0.1
+[bb] DONE. Start the client with E:\Bronzebeard\game\client\Ascension.exe (never with the old launcher).
