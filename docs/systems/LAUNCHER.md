@@ -769,3 +769,26 @@ data, three themes) for the owner to pick; the choice is recorded as a D-entry.
 Open items to settle during the milestones (each an `UNVERIFIED:` until tested): runtime-written client files (P16.4);
 Caddy + Tailscale certificate on Windows (P16.3); whether `Ascension.exe` honours `SET realmList` in `Config.wtf` over
 `realmlist.wtf` (P16.4, decides whether `fixConfigRealmlist` stays default-on); repo hosting for CI (P16.2).
+
+---
+
+## Addendum 2026-11-11 — second reference (Esteria/Kalibros launcher) and feature additions
+Owner reference: https://github.com/STRHercules/WoWLauncher (Tauri 2 + plain web UI; **no licence → ideas only**).
+Layout adopted with D-027: Battle.net-style information architecture (left game rail with realm status, channel picker
+Live/PTR and the primary Play button; centre hero carousel + news + development feed; right social panel) on top of
+CoA-grade cinematic art.
+
+Features added to scope (beyond §2), each needs the matching API endpoints (P16.5, `server/api`):
+| Feature | Notes |
+|---|---|
+| Welcome / sign-in / register screen | same account API as the website (WEBSITE.md); session kept, password never stored |
+| Account page: characters | cards with class/race art, search, filters (online, max level, leveling, in guild, idle), sort, card/list toggle |
+| Character services | Rename / Faction / Race / Re-customize via `at_login` flags; soft delete + restore within `CharDelete.KeepDays` |
+| Stats page | account totals (played time, gold, max-level count, HK, achievements …), bars by class/race/level band, sortable table |
+| Armory + World Database | live search of characters / items / quests / NPCs / spells / zones (read-only API) |
+| Screenshots gallery | client `Screenshots/` folder, local tags/notes, optional post to the community feed |
+| Friends, presence, chat | social service + optional in-game bridge (addon) — Stage 1 optional, decide in P16.5 |
+| Patch notes + development feed | content from the same news/content store as the website |
+| Channels | Live / PTR (test) channel picker — maps to our feed channels `stable` / `test` |
+| Close/tray behaviour prompt | first Play asks Minimize / Tray / Keep open, remembered |
+| Server-side companion | consider an AzerothCore module for live armory/database reads instead of direct DB access from the API (decide in P16.5) |
