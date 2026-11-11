@@ -28,6 +28,8 @@ BACKUP_DIR="$RUN_DIR/backups"
 ETC_DIR="$INSTALL_DIR/etc"
 BIN_DIR="$INSTALL_DIR/bin"
 CONF_DIR="$SERVER_DIR/conf"
+VERIFY_BUILD_DIR="${VERIFY_BUILD_DIR:-${BUILD_DIR}-verify}"   # 25-build-verify.sh (D-023)
+VERIFY_ETC_DIR="${VERIFY_ETC_DIR:-$RUN_DIR/verify-etc}"      # its compiled-in CONF_DIR
 JOBS="${JOBS:-$(nproc)}"
 
 # Building on a Windows drive (/mnt/c, /mnt/d …) through WSL is 5-20x slower and breaks file permissions.

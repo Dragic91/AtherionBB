@@ -80,8 +80,14 @@ while IFS=$'\t' read -r key _; do
 done < <(read_kv_file "$CONF_DIR/realm.conf")
 
 # --- verify_all.py settings inside the CoA checkout (gitignored there) ---------------------------
+# The gameplay runner stages its own module configs into <worldserver_config dir>/modules and refuses a directory
+# that already holds *.conf (verify_all.py module_staging_problems). So it gets its own copy of worldserver.conf in
+# $RUN_DIR/verify-etc (empty modules/), while modules_config_dir points at our generated module configs.
+mkdir -p "$VERIFY_ETC_DIR/modules"
+rm -f "$VERIFY_ETC_DIR"/modules/*.conf
+cp "$ws" "$VERIFY_ETC_DIR/worldserver.conf"; chmod 600 "$VERIFY_ETC_DIR/worldserver.conf"
 if [[ -d "$SRC_DIR/conf" ]]; then
-  sed -e "s#@ETC_DIR@#$ETC_DIR#g" -e "s#@DATA_DIR@#$DATA_DIR#g" -e "s#@BUILD_DIR@#$BUILD_DIR#g" \
+  sed -e "s#@ETC_DIR@#$ETC_DIR#g" -e "s#@DATA_DIR@#$DATA_DIR#g" -e "s#@VERIFY_BUILD_DIR@#$VERIFY_BUILD_DIR#g" -e "s#@VERIFY_ETC_DIR@#$VERIFY_ETC_DIR#g" \
     "$CONF_DIR/verify-all.json.template" > "$SRC_DIR/conf/verify-all.json"
 fi
 

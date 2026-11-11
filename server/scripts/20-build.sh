@@ -18,10 +18,10 @@ cmake -S "$SRC_DIR" -B "$BUILD_DIR" "${gen[@]}" \
   -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
   -DSCRIPTS=static -DMODULES=static \
   -DAPPS_BUILD=all -DTOOLS_BUILD=all \
-  -DBUILD_TESTING=ON \
+  -DBUILD_TESTING=OFF \
   -DWITH_WARNINGS=0
-# BUILD_TESTING=ON: verify_all.py uses this same build directory (verify-all.json build_directory), so the
-# unit/gameplay stages test the binaries we install, without a second full build.
+# Tests are built separately by 25-build-verify.sh: module configs are read from the compiled-in CONF_DIR
+# (Config.cpp GetConfigPath), and verify_all.py's gameplay runner needs a CONF_DIR/modules of its own (D-023).
 
 cmake --build "$BUILD_DIR" --parallel "$JOBS"
 cmake --install "$BUILD_DIR"

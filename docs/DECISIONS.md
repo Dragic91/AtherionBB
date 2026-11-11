@@ -167,3 +167,14 @@ and the aura are audited in P10.A09. CLAUDE.md §3.1 corrected. · Proof pending
 never launched; the realm closed 2026-09-04 at cap 60 (BWL around April 2026; AQ/Naxx/Outland going live not shown by any
 source — see M02/M04 notes). · Decision: Stage 1 = cap 60, Outland/Northrend gated; raid unlock set per the P10.E02 audit.
 TBC/WotLK phases are Stage 2. · Proof pending: P10.A10.
+
+## D-023 Separate verification build (supersedes the shared-build commit 8080613)
+2026-11-11 · Context: `verify_all.py --plan` marked the gameplay stage unavailable: "the module config source equals
+server_modules_dir". The worldserver reads module configs from its compiled-in CONF_DIR (`Config.cpp:721-729`
+GetConfigPath), and the gameplay runner stages its own module configs into CONF_DIR/modules, which must hold no *.conf.
+The live server needs install/etc/modules full. · Decision: `20-build.sh` builds the live server (BUILD_TESTING=OFF,
+CONF_DIR = install/etc); new `25-build-verify.sh` builds `~/bb-runtime/build-verify` with BUILD_TESTING=ON and
+CONF_DIR=`run/verify-etc` (a copy of worldserver.conf + an empty modules/ made by 40-configure.sh). verify-all.json:
+build_directory = build-verify, worldserver_config = verify-etc/worldserver.conf, modules_config_dir = install/etc/modules.
+· Consequences: one extra build (~6 min on 16 threads). Also fixed: numbered server scripts are mode 100755 in git (were
+644; would fail on a Linux checkout, P17).
