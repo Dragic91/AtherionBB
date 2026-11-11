@@ -250,3 +250,9 @@ from the owner's own client archives (loading screens, glue/login/realm-card art
 and zone art), converted from BLP to web formats by a repo script. These files are client-origin: never committed (gitignored
 folder), never in a public build or feed (publisher `--public` refuses `origin=client`), shipped only on the private feed
 (D-011). The Unsplash/Pexels stock imagery is removed from the launcher UI. Our own wordmark stays original.
+
+## D-033 Launcher palette: Ascension purple + orange on the Battle.net layout (owner, 2026-11-11)
+Owner (to the ui-v3 agent): "make it purple orange, same style like ascension". · Decision: keep the Battle.net layout and
+typography (D-027 as amended, ui-v3) with an Ascension-style palette: purple-tinted dark surfaces (bg `#141220`, game panel
+`#2b2549`) and orange primary actions (`#e8731c`, hover `#ff8a2e`) — the Play button is orange. Applied consistently to every
+component, the favicon and the wordmark; contrast re-checked (WCAG AA).
