@@ -10,7 +10,7 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 
 | ID | Feature (live behaviour → source) | Owner | Proof | Status | Evidence |
 |---|---|---|---|---|---|
-| A01 | Realm card "Bronzebeard - Warcraft Reborn", mode 12, art "Bronzebeard" (rig guide §2.4) | auth `realmlist` rows (server/sql) | 70-verify card checks; client screenshot of realm select | NEEDS-HUMAN | audit systems/A01.md |
+| A01 | Realm card "Bronzebeard - Warcraft Reborn", mode 12, art "Bronzebeard" (rig guide §2.4) | auth `realmlist` rows (server/sql) | 70-verify card checks; client screenshot of realm select | VERIFIED | docs/evidence/P16.4-launch.png (2026-11-11: real client at realm select — card "BRONZEBEARD / Warcraft Reborn", Bronzebeard art, live description spell 1397607, Game Mode: Warcraft Reborn, Expansion: Vanilla (Progressive), Realm is Online); audit systems/A01.md |
 | A02 | Only the original 9 classes at creation; no CoA 21-class picker (features.ascension.gg) | `CoA.ClassModel=wcr` → `src/server/coa/AscensionFreepick.cpp` | env line in log; create one of each class | PARTIAL | audit systems/A02.md |
 | A03 | Reborn class spells/tooltips (stock ID + 1,100,000) loaded from client DBCs | `src/server/coa/AscensionWarcraftReborn*.cpp` | no "class spells are unavailable" line; `coa-dbc-viewer record --id 1101454`; learn a spell, check its ID | PARTIAL | audit systems/A03.md |
 | A04 | New race/class combos: Undead Paladin, Undead Hunter, Troll Warlock, Gnome Priest (+ others) (ascension.gg news 497) | pending migration `rev_20260917_02` (all realms, not wcr-specific) — see docs/systems/A00-wcr-map.md | SQL: `playercreateinfo` rows for each combo; create each combo | PARTIAL | audit systems/A04-race-class-combos.md |

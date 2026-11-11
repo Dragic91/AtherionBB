@@ -120,7 +120,7 @@ data we authored, launcher updates).
 
 
 ### P10 rows (generated from docs/feature-inventory.md, 2026-11-11)
-- [ ] P10.A01 Realm card "Bronzebeard - Warcraft Reborn", mode 12, art "Bronzebeard"
+- [x] P10.A01 Realm card "Bronzebeard - Warcraft Reborn", mode 12, art "Bronzebeard" → VERIFIED — docs/evidence/P16.4-launch.png (realm card in the real client)
 - [ ] P10.A02 Only the original 9 classes at creation; no CoA 21-class picker
 - [ ] P10.A03 Reborn class spells/tooltips
 - [ ] P10.A04 New race/class combos: Undead Paladin, Undead Hunter, Troll Warlock, Gnome Priest
