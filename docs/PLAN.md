@@ -42,9 +42,9 @@ installing it and letting it download the client is gate **H1**: one human sitti
 - [ ] P5.3 Map coverage: list every map ID in Map.dbc (`coa-dbc-viewer search --data run/data/dbc --table Map`), and mark which have maps/vmaps/mmaps. Flag Ascension-only maps (not in stock 3.3.5a). Exit: `docs/systems/M00-map-coverage.md`, no terrain map missing.
 
 ### P6 Configure + databases
-- [ ] P6.1 `40-configure.sh`. Exit: generated confs; `AC_CO_A_CLASS_MODEL=wcr` listed.
+- [x] P6.1 `40-configure.sh`. Exit: generated confs; `AC_CO_A_CLASS_MODEL=wcr` listed. → docs/evidence/P6.1-configure.txt (RealmCards 0/12/Bronzebeard/1397607, ClassModel wcr in coa.conf D-019, DK mask 32)
 - [ ] P6.2 `50-databases.sh` (user, schemas, dbimport with the CoA world package, realmlist + card). Exit: world >100 tables; `world_data.py audit` report in evidence.
-- [ ] P6.3 Card description spell: check that `CARD_DESC_SPELL` exists in Spell.dbc and has description text (`coa-dbc-viewer record --id <id>`). If not, find the right Bronzebeard card text spell (search Spell.dbc around 13977xxx for "Bronzebeard"/"Warcraft Reborn") and fix the env value (errata E1). Exit: decision + evidence.
+- [x] P6.3 Card description spell: check that `CARD_DESC_SPELL` exists in Spell.dbc and has description text (`coa-dbc-viewer record --id <id>`). If not, find the right Bronzebeard card text spell (search Spell.dbc around 13977xxx for "Bronzebeard"/"Warcraft Reborn") and fix the env value (errata E1). Exit: decision + evidence. → docs/evidence/P5-reborn-dbc-probe.txt: Spell 1397607 = 'Bronzebeard Overview' with the realm description; CARD_DESC_SPELL=1397607 kept
 
 ### P7 First boot
 - [ ] P7.1 `60-start.sh` (first start can take 30 min). Exit: `World Initialized`.

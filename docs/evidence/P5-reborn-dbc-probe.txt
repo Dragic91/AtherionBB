@@ -1,0 +1,116 @@
+== DataDir/dbc: 369 files; Spell.dbc 209501336 bytes
+--- Spell 116
+[{"name": "SpellName[enUS]", "offset": 544, "type": "s", "value": "Frostbolt", "raw_hex": "2c1a0000", "unit": null}, {"name": "Rank[enUS]", "offset": 612, "type": "s", "value": "Rank 1", "raw_hex": "09010000", "unit": null}, {"name": "Description[enUS]", "offset": 680, "type": "s", "value": "Launches a bolt of frost at the enemy, causing ${$m2*$<mult>} to ${$M2*$<mult>} Frost damage and slowing movement speed by $s1% for $d.", "raw_hex": "a2050000", "unit": null}]
+--- Spell 1100116
+[{"name": "SpellName[enUS]", "offset": 544, "type": "s", "value": "Frostbolt", "raw_hex": "2c1a0000", "unit": null}, {"name": "Rank[enUS]", "offset": 612, "type": "s", "value": "Rank 1", "raw_hex": "09010000", "unit": null}, {"name": "Description[enUS]", "offset": 680, "type": "s", "value": "Launches a bolt of frost at the enemy, causing ${$m2*$<mult>} to ${$M2*$<mult>} Frost damage and slowing movement speed by $s1% for $d.", "raw_hex": "a2050000", "unit": null}]
+--- Spell 1454
+[{"name": "SpellName[enUS]", "offset": 544, "type": "s", "value": "Life Tap", "raw_hex": "d6bb0100", "unit": null}, {"name": "Rank[enUS]", "offset": 612, "type": "s", "value": "Rank 1", "raw_hex": "09010000", "unit": null}, {"name": "Description[enUS]", "offset": 680, "type": "s", "value": "Converts ${$m1+0} health into ${$m1*$<mult>+$SPS*.5*$<mult>+0} mana.  Spell power increases the amount of mana returned.", "raw_hex": "dfbb0100", "unit": null}]
+--- Spell 1101454
+[{"name": "SpellName[enUS]", "offset": 544, "type": "s", "value": "Life Tap", "raw_hex": "d6bb0100", "unit": null}, {"name": "Rank[enUS]", "offset": 612, "type": "s", "value": "Rank 1", "raw_hex": "09010000", "unit": null}, {"name": "Description[enUS]", "offset": 680, "type": "s", "value": "Converts ${$m1+0} health into ${$m1*$<mult>+$SPS*.048*$<mult>+0} mana.  Spell power increases the amount of mana returned.", "raw_hex": "fa55a500", "unit": null}]
+--- Spell 1397607
+[{"name": "SpellName[enUS]", "offset": 544, "type": "s", "value": "Bronzebeard Overview", "raw_hex": "d068b200", "unit": null}, {"name": "Rank[enUS]", "offset": 612, "type": "s", "value": "", "raw_hex": "14000000", "unit": null}, {"name": "Description[enUS]", "offset": 680, "type": "s", "value": "A realm for the Original 9 Classes that goes beyond classic+. \r\n\r\nStep into an expanded Azeroth with new locations and points of interest, fight a wide variety of enriched RPG-style creatures, and discover powerful Worldforged Loot and Mystic Enchantments hidden throughout Azeroth.", "raw_hex": "2b6ab200", "unit": null}]
+--- spells named like Bronzebeard / Warcraft Reborn
+{
+  "table": "Spell.dbc",
+  "total": 20,
+  "offset": 0,
+  "records": [
+    {
+      "id": 56582,
+      "row": 41489,
+      "name": "See Brann Bronzebeard"
+    },
+    {
+      "id": 56675,
+      "row": 41572,
+      "name": "Summon Brann Bronzebeard"
+    },
+    {
+      "id": 56680,
+      "row": 41577,
+      "name": "Bronzebeard Reunion 1"
+    },
+    {
+      "id": 56697,
+      "row": 41594,
+      "name": "Summon Magni Bronzebeard"
+    },
+    {
+      "id": 56722,
+      "row": 41618,
+      "name": "Bronzebeard Reunion 2"
+    },
+    {
+      "id": 56723,
+      "row": 41619,
+      "name": "Bronzebeard Reunion 3"
+    },
+    {
+      "id": 56724,
+      "row": 41620,
+      "name": "Bronzebeard Reunion 4"
+    },
+    {
+      "id": 56725,
+      "row": 41621,
+      "name": "Bronzebeard Reunion 5"
+    },
+    {
+      "id": 56734,
+      "row": 41630,
+      "name": "Forcecast Bronzebeard Reunion"
+    },
+    {
+      "id": 56742,
+      "row": 41636,
+      "name": "Bronzebeard Reunion Complete"
+    }
+  ],
+  "origin": {
+    "directory": "/home/bronzebeard/bb-runtime/run/data/dbc",
+    "file": "Spell.dbc",
+    "sha256": "d3dd607291d2d6793f72c7b13537f94fd7748d40a79a326db6a8b4cb2ed41068",
+    "archive": "patch-T.MPQ",
+    "overridden": [
+      "enUS/locale-enUS.MPQ",
+      "enUS/patch-enUS.MPQ",
+      "enUS/patch-enUS-2.MPQ",
+      "enUS/patch-enUS-3.MPQ"
+    ],
+    "manifest_match": true,
+    "archive_source": "/mnt/e/Bronzebeard/game/client/Data/patch-T.MPQ",
+    "schema": "coa-wdbc-v1",
+    "schema_de
+{
+  "table": "Spell.dbc",
+  "total": 1,
+  "offset": 0,
+  "records": [
+    {
+      "id": 105306,
+      "row": 72649,
+      "name": "Warcraft Reborn Book of Ascension"
+    }
+  ],
+  "origin": {
+    "directory": "/home/bronzebeard/bb-runtime/run/data/dbc",
+    "file": "Spell.dbc",
+    "sha256": "d3dd607291d2d6793f72c7b13537f94fd7748d40a79a326db6a8b4cb2ed41068",
+    "archive": "patch-T.MPQ",
+    "overridden": [
+      "enUS/locale-enUS.MPQ",
+      "enUS/patch-enUS.MPQ",
+      "enUS/patch-enUS-2.MPQ",
+      "enUS/patch-enUS-3.MPQ"
+    ],
+    "manifest_match": true,
+    "archive_source": "/mnt/e/Bronzebeard/game/client/Data/patch-T.MPQ",
+    "schema": "coa-wdbc-v1",
+    "schema_definition_sha256": "5d3590d5398b4dfcaf1010709a1334bc295f9dfc6f67b2cbb2261fa6afef8a45",
+    "schema_source": "src/server/shared/DataStores/DBCStructure.h",
+    "schema_source_sha256": "d783c73aae9d19084e3403aadeb06afa7ad78394292d505edd70574e81032be3",
+    "runtime": "not observed",
+    "sql": "not observed"
+  }
+}
+

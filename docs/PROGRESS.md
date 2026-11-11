@@ -14,3 +14,5 @@ Format: `YYYY-MM-DD HH:MM | phase.step | what was done | evidence (path) | resul
 2026-11-11 | P1.4 | bronzebeard.env created (runtime on ext4 ~/bb-runtime, D-006) | docs/evidence/P1.2-install-deps.txt | done
 2026-11-11 | P4.1 | build OK at 4c45493 (clang 18, RelWithDebInfo, BUILD_TESTING=ON), 0 errors, 338 s | docs/evidence/P4-build.txt | done
 2026-11-11 | P2.4+ | archive inventory (78 MPQs): CoA changed 323 members in 4 archives (patch-B UI + loading screens, 4 DBCs incl. CharBaseInfo); client README/JSON are stale | docs/systems/Z03-coa-client-changes.md, docs/evidence/P2.4-archive-inventory.md | done
+2026-11-11 | P5.2(dbc) | 368 DBC tables extracted (client_dbc.py --original, mpqcli 0.12.0), check: 113 core tables, 0 problems; Reborn spells present (1100116 Frostbolt, 1101454 Life Tap with Reborn coefficient), Spell.dbc from patch-T.MPQ | docs/evidence/P5-reborn-dbc-probe.txt | dbc done; maps/vmaps/mmaps running
+2026-11-11 | P6.3 | card description spell 1397607 = "Bronzebeard Overview" | docs/evidence/P5-reborn-dbc-probe.txt | done
