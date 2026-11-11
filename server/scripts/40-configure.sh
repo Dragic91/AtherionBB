@@ -81,7 +81,7 @@ done < <(read_kv_file "$CONF_DIR/realm.conf")
 
 # --- verify_all.py settings inside the CoA checkout (gitignored there) ---------------------------
 if [[ -d "$SRC_DIR/conf" ]]; then
-  sed -e "s#@ETC_DIR@#$ETC_DIR#g" -e "s#@DATA_DIR@#$DATA_DIR#g" \
+  sed -e "s#@ETC_DIR@#$ETC_DIR#g" -e "s#@DATA_DIR@#$DATA_DIR#g" -e "s#@BUILD_DIR@#$BUILD_DIR#g" \
     "$CONF_DIR/verify-all.json.template" > "$SRC_DIR/conf/verify-all.json"
 fi
 

@@ -1,5 +1,5 @@
 {
-  "build_directory": "build-verify",
+  "build_directory": "@BUILD_DIR@",
   "worldserver_config": "@ETC_DIR@/worldserver.conf",
   "modules_config_dir": "@ETC_DIR@/modules",
   "dbc_directory": "@DATA_DIR@/dbc"

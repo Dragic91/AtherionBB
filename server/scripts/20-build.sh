@@ -18,7 +18,10 @@ cmake -S "$SRC_DIR" -B "$BUILD_DIR" "${gen[@]}" \
   -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
   -DSCRIPTS=static -DMODULES=static \
   -DAPPS_BUILD=all -DTOOLS_BUILD=all \
+  -DBUILD_TESTING=ON \
   -DWITH_WARNINGS=0
+# BUILD_TESTING=ON: verify_all.py uses this same build directory (verify-all.json build_directory), so the
+# unit/gameplay stages test the binaries we install, without a second full build.
 
 cmake --build "$BUILD_DIR" --parallel "$JOBS"
 cmake --install "$BUILD_DIR"
