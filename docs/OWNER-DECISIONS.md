@@ -1,0 +1,30 @@
+# Owner decisions — defaults taken by the agent (D-025)
+
+Rule used (2026-11-11): **final live Bronzebeard wins; where live is unknown or conflicting, prefer the realm's own data
+(client DBCs, Bronzebeard caches) over wiki snippets; where nothing exists, keep the existing reconstruction.**
+The owner can override any line: change the "Owner" column and the agent re-applies it. Sources: `docs/systems/<ID>.md`.
+
+| ID | Question | Default taken | Why | Owner |
+|---|---|---|---|---|
+| A06-a | Trainer level: CA RequiredLevel vs Spell.dbc SpellLevel | **CA RequiredLevel** | what the live client displayed | |
+| A06-b | Class quests still teach the stock spell | **remove RewardSpell, keep the item** | news 497 | |
+| A08 | GM can still create a Death Knight | **strict: refuse class 6 at login + revoke the GM bypass** | 9 classes only | |
+| A09 | XP model | **stock curve restored + all rates 1, no player rate choice** | news 504 "x1 ≈ WotLK 1x"; amends D-021 | |
+| A10 | How Outland/Northrend are gated | **server Expansion 2, every account expansion 0** (also the default for new accounts) | BE/Draenei still load; Classic session | |
+| A11 | Prestige | **keep CoA mechanics + 300 %, rename item 375250 back to "Rune of Ascension"**, fix the scenario | only CoA-era sources | |
+| B01 | Mystic Enchant slots/unlocks | **1 Legendary / 3 Epic / 6 Rare + 1 Artifact, unlocking at levels 10/15/25/30/35** (guide values) | closest documented live model; code opened everything at 1 | |
+| B02-a | Enchant collection scope | **realm-wide (account)** | live guide | |
+| B02-b | Costs | **keep the code's costs** | sources conflict | |
+| B04 | Heirloom gate | **keep the CoA token store, no extra gate** | single LOW source | |
+| B05-a | Loot item level | **creature level** | live wording | |
+| B05-b | Worldforged scaling ±5 | **keep unscaled** | one player source only | |
+| B06 | Scaling offset | **keep 4** | guide "max 4 levels off" | |
+| C03 | Creature RPG overhaul | **implement the creature-class stat profiles in Stage 1** (our numbers, documented) **and adopt the Bronzebeard cache's type/HealthModifier** | owner wants every system; cache = real realm data | |
+| C04 | Gear drops | **live wording: humanoids only, bosses included**, keep 5 % | live wording | |
+| D02 | Failed Hardcore character | **character kept, trial failed** (`BlockAllAfterFailure` stays 1) | news 527/531 = final live | |
+| D04 | Trial Architect | **N/A-BB for Stage 1** (code kept, flag 0) | no live evidence | |
+| D05 | Raid Trial values | **+10 % health and damage, −5 % healing per level; 3 levels per raid** (INFERRED) | never published; live had 3 at launch | |
+| E02 | Release stage | **5 = ZG + MC + Onyxia** (D-024); BWL after its templates exist | live timeline | |
+| F01 | Upgrade steps | **3 (Masterwork)** | Bronzebeard caches contain Masterwork items | |
+| F05 | Realm Bank access | **granted once per account at first login**; `Social.AccountWideFriends = 1` | private realm, no shop | |
+| P17.6 | Operate publicly? | **not decided — nothing public until the owner records it** | legal risk is the owner's call | **owner only** |

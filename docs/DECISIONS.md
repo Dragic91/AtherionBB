@@ -188,3 +188,9 @@ in the installed .dist files. · Decision (all config, reversible): `MaxPlayerLe
 (ZG+MC+Onyxia; BWL later); `Manastorm.Enable = 0`; `ChangePotions.ClassChangeEnable = 0`. Owner may override any of these;
 each row still needs its test before it counts as AUTO-VERIFIED. · Note: gameplay scenarios that need level > 60 now run
 against a cap-60 config; classify such failures as "not Bronzebeard" (P10).
+
+## D-025 Default answers to the audit decisions (docs/OWNER-DECISIONS.md)
+2026-11-11 · Context: the P10 audits raised ~21 owner questions; the owner asked the agent not to stop. · Decision: the
+defaults in `docs/OWNER-DECISIONS.md` (rule: final live → realm data → existing reconstruction) are applied as P10 work;
+the owner can override any line there and the agent re-applies. D-021 is amended by A09 (stock curve + rate 1). P17.6
+(public operation) is NOT defaulted.

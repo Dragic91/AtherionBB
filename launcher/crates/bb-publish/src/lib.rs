@@ -1,0 +1,11 @@
+//! Bronzebeard publisher (LAUNCHER.md §4). Builds on Windows and Linux; shares `bb-manifest`,
+//! `bb-sign` and `bb-update` with the launcher.
+
+pub mod build;
+pub mod def;
+pub mod error;
+pub mod feeddir;
+pub mod mpq;
+pub mod ops;
+
+pub use error::{PublishError, Result};
