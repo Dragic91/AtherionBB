@@ -27,4 +27,5 @@ for b in authserver worldserver dbimport map_extractor vmap4_extractor vmap4_ass
   [[ -x "$BIN_DIR/$b" ]] || die "missing $BIN_DIR/$b after install"
 done
 [[ -f "$ETC_DIR/modules/coa.conf.dist" ]] || die "coa.conf.dist was not installed to $ETC_DIR/modules"
+[[ -f "$BIN_DIR/mmaps-config.yaml" ]] || die "mmaps-config.yaml was not installed to $BIN_DIR (src/tools/CMakeLists.txt:189)"
 log "build OK at $(git -C "$SRC_DIR" rev-parse --short HEAD) → $INSTALL_DIR"

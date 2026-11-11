@@ -48,15 +48,22 @@ bb_mysql() { MYSQL_PWD="$DB_PASS" mysql -h"$DB_HOST" -P"$DB_PORT" -u"$DB_USER" -
 
 # AzerothCore's IniKeyToEnvVarKey (src/common/Configuration/Config.cpp), reimplemented:
 #   CoA.ClassModel -> AC_CO_A_CLASS_MODEL ; CoA.MapClass10ToWarrior -> AC_CO_A_MAP_CLASS_10_TO_WARRIOR
+# Line-for-line port of IniKeyToEnvVarKey (src/common/Configuration/Config.cpp:390-448), no post-processing.
 key_to_env() {
-  local k
-  k="$(printf '%s' "$1" | sed -E \
-      -e 's/([^A-Z])([A-Z])/\1_\2/g' \
-      -e 's/([^0-9])([0-9])/\1_\2/g' \
-      -e 's/([0-9])([^0-9])/\1_\2/g' \
-      -e 's/[. -]/_/g' \
-      -e 's/_+/_/g' | tr '[:lower:]' '[:upper:]')"
-  printf 'AC_%s' "$k"
+  local LC_ALL=C k="$1" r="" i n c nx
+  n=${#k}
+  for (( i = 0; i < n; i++ )); do
+    c="${k:i:1}"
+    if [[ "$c" == " " || "$c" == "." || "$c" == "-" ]]; then r+="_"; continue; fi
+    if (( i < n - 1 )); then
+      nx="${k:i+1:1}"
+      if [[ "$c" != [[:upper:]] && "$nx" == [[:upper:]] ]]; then r+="${c^^}_"; continue; fi
+      if [[ "$c" != [[:digit:]] && "$nx" == [[:digit:]] ]]; then r+="${c^^}_"; continue; fi
+      if [[ "$c" == [[:digit:]] && "$nx" != [[:digit:]] ]]; then r+="${c^^}_"; continue; fi
+    fi
+    r+="${c^^}"
+  done
+  printf 'AC_%s' "$r"
 }
 
 # Trim whitespace and one pair of surrounding double quotes.

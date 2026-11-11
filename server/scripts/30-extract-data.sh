@@ -23,6 +23,9 @@ if [[ -n "${RIG_DATADIR:-}" ]]; then
   done
 else
   [[ -d "$CLIENT_DIR/Data" ]] || die "CLIENT_DIR=$CLIENT_DIR has no Data/ — point it at the pristine snapshot"
+  # map_extractor opens fixed lower-case archive names; the client's are mixed-case (patch-A.MPQ, Patch-*.MPQ).
+  # That only works on a case-insensitive mount, i.e. the Windows drive seen through WSL (/mnt/<drive>).
+  [[ "$CLIENT_DIR" == /mnt/* ]] || die "CLIENT_DIR must be on a /mnt/<drive> Windows mount (case-insensitive), got $CLIENT_DIR"
   if ls "$CLIENT_DIR"/Data/[Pp]atch-ZZ*.MPQ >/dev/null 2>&1; then
     die "CLIENT_DIR contains Patch-ZZ*.MPQ (the Ultra-HD pack). Extract from the pristine snapshot only."
   fi
@@ -51,7 +54,8 @@ else
     # mmaps_generator reads maps/ and vmaps/ from the working directory.
     [[ -e maps ]]  || ln -s "$DATA_DIR/maps" maps
     [[ -e vmaps ]] || ln -s "$DATA_DIR/vmaps" vmaps
-    "$BIN_DIR/mmaps_generator"
+    # --config is required (PathGenerator.cpp:73, :169); </dev/null so a failure can't hang on "press ENTER".
+    "$BIN_DIR/mmaps_generator" --config "$BIN_DIR/mmaps-config.yaml" </dev/null
     rsync -a --delete mmaps/ "$DATA_DIR/mmaps/"
   fi
 

@@ -59,12 +59,17 @@ IFS='|' read -r r_name r_port r_build r_flag <<<"$row"
 [[ "$r_build" == "12340" ]] && pass "realmlist gamebuild = 12340" || fail "realmlist gamebuild = '${r_build:-<none>}' (black screen at realm select)"
 if [[ -n "$r_flag" ]] && (( (r_flag & 2) == 0 )); then pass "realm is online (flag $r_flag)"
 else note "realm flag ${r_flag:-?} has OFFLINE bit — normal for up to UpdateUptimeInterval (1 min) after an authserver start"; fi
-card="$(q "SELECT name FROM realmlist WHERE id=$CARD_ID")"
-[[ "$card" == "$REALM_NAME!0!12!"* ]] && pass "realm card: $card" || fail "realm card id $CARD_ID = '${card:-<none>}' (must start with '$REALM_NAME!0!12!')"
-cflag="$(q "SELECT flag FROM realmlist WHERE id=$CARD_ID")"
-[[ -n "$cflag" ]] && (( (cflag & 2) == 2 )) && pass "card row stays offline (flag $cflag)" || fail "card row must keep flag bit 2"
-clen="$(q "SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.columns WHERE table_schema='$DB_AUTH' AND table_name='realmlist' AND column_name='name'")"
-[[ "${clen:-0}" -ge 100 ]] && pass "realmlist.name is varchar($clen)" || fail "realmlist.name is varchar(${clen:-?}) — needs 100 (55-realmlist.sh)"
+bang="$(q "SELECT COUNT(*) FROM realmlist WHERE name LIKE '%!%'")"
+[[ "${bang:-0}" == "0" ]] && pass "no hand-made card rows in realmlist" || fail "$bang realmlist row(s) contain '!' (old card rows — re-run 55-realmlist.sh)"
+
+echo "== realm card (authserver.conf)"
+acf="$ETC_DIR/authserver.conf"
+check "RealmCards.Enable = 1"      grep -Eq '^RealmCards\.Enable *= *1$' "$acf"
+check "RealmCards.Expansion = 0"   grep -Eq '^RealmCards\.Expansion *= *0$' "$acf"
+check "RealmCards.GameMode = 12"   grep -Eq '^RealmCards\.GameMode *= *12$' "$acf"
+check "RealmCards.Image = Bronzebeard" grep -Eq '^RealmCards\.Image *= *"Bronzebeard"$' "$acf"
+check "RealmCards.Realm.$REALM_ID.DescriptionSpell = ${CARD_DESC_SPELL:-0}" \
+  grep -Eq "^RealmCards\.Realm\.$REALM_ID\.DescriptionSpell *= *${CARD_DESC_SPELL:-0}\$" "$acf"
 
 echo
 if (( fails == 0 )); then printf '%sVERIFY: PASSED%s (%d warnings)\n' "$c_grn" "$c_off" "$warns"; exit 0

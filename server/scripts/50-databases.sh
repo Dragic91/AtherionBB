@@ -28,6 +28,8 @@ CREATE DATABASE IF NOT EXISTS \`$DB_CHARS\` DEFAULT CHARACTER SET utf8mb4 COLLAT
 GRANT ALL PRIVILEGES ON \`$DB_AUTH\`.*  TO '$DB_USER'@'localhost', '$DB_USER'@'127.0.0.1';
 GRANT ALL PRIVILEGES ON \`$DB_WORLD\`.* TO '$DB_USER'@'localhost', '$DB_USER'@'127.0.0.1';
 GRANT ALL PRIVILEGES ON \`$DB_CHARS\`.* TO '$DB_USER'@'localhost', '$DB_USER'@'127.0.0.1';
+-- verify_all.py gameplay stage creates/drops coa_test_<run>_<role> schemas (apps/coa-gameplay-test/run.py:1560).
+GRANT ALL PRIVILEGES ON \`coa\\_test\\_%\`.* TO '$DB_USER'@'localhost', '$DB_USER'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
 

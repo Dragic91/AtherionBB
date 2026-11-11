@@ -40,6 +40,8 @@ conf_set "$as" LoginDatabaseInfo "$(db_info "$DB_AUTH")"
 conf_set "$as" LogsDir           "\"$LOGS_DIR\""
 conf_set "$as" SourceDirectory   "\"$SRC_DIR\""
 conf_set "$as" PidFile           "\"$RUN_DIR/authserver.pid\""
+[[ "${CARD_DESC_SPELL:-0}" =~ ^[0-9]+$ ]] || die "CARD_DESC_SPELL must be a number"
+conf_set "$as" "RealmCards.Realm.$REALM_ID.DescriptionSpell" "${CARD_DESC_SPELL:-0}"
 
 # --- dbimport.conf ----------------------------------------------------------------------
 di="$ETC_DIR/dbimport.conf"
@@ -74,7 +76,7 @@ done
 # realm.conf keys must NOT also be set in a file (the env var wins anyway, but keep one source).
 while IFS=$'\t' read -r key _; do
   grep -Rqs "^[[:space:]]*${key//./\\.}[[:space:]]*=" "$CONF_DIR/coa.overrides.conf" "$CONF_DIR"/modules/ 2>/dev/null \
-    && warn "$key is in realm.conf and in an overrides file — realm.conf (env var) wins"
+    && die "$key is in realm.conf and in an overrides file — keep it in exactly one place (realm.conf)"
 done < <(read_kv_file "$CONF_DIR/realm.conf")
 
 # --- verify_all.py settings inside the CoA checkout (gitignored there) ---------------------------

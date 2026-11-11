@@ -95,7 +95,7 @@ bronzebeard/
 
 | Item | Value |
 |---|---|
-| Realm list name | `Bronzebeard - Warcraft Reborn` (exact; the card row must match it character for character) |
+| Realm list name | `Bronzebeard - Warcraft Reborn` (exact; the authserver puts it before the first `!` of the card name) |
 | Realm type in CoA | `CoA.ClassModel = "wcr"` — **"wcr" means Warcraft Reborn, NOT Wildcard** |
 | Card game mode | `12` (0 Free-pick, 6 Wildcard, 11 CoA, 12 Warcraft Reborn) |
 | Client build / gamebuild | `12340` (a wrong gamebuild gives a black screen at realm select) |
@@ -107,7 +107,7 @@ bronzebeard/
 | Item | Value |
 |---|---|
 | RealmID | `1` (Bronzebeard is the only realm here, so it also owns world-DB updates) |
-| Card row id | `100` |
+| Realm card | built by the authserver from `RealmCards.*` (authserver.overrides.conf): expansion 0, game mode 12, image `Bronzebeard`, `RealmCards.Realm.1.DescriptionSpell` = `CARD_DESC_SPELL` |
 | authserver port | `3724` |
 | worldserver port | `8085` |
 | SOAP | off — graceful shutdown goes through the tmux console (`61-stop.sh`) |
@@ -229,9 +229,9 @@ Attach the consoles with `tmux attach -t bb-world` (detach with Ctrl-b d).
 |---|---|
 | Realm behaves like CoA (21-class picker) | env override not applied → check `70-verify.sh` env lines; realm.conf key typo |
 | Stock spells, no Reborn tooltips | `Warcraft Reborn class spells are unavailable` in log → DataDir/dbc isn't the Ascension DBC set |
-| Card says "Conquest of Azeroth" / missing | card row missing, or its name before the first `!` ≠ realm name; `name` column not widened to varchar(100); authserver not restarted |
+| Card says "Conquest of Azeroth" / missing | `RealmCards.GameMode`/`Image` not set in authserver.conf (default 11 = CoA), or authserver not restarted after 40-configure.sh |
 | Black screen at realm select | `gamebuild` ≠ 12340 |
-| Realm offline though worldserver is up | authserver restarted → wait `UpdateUptimeInterval` (1 min) or `61-stop/60-start`; never clear flag on card row |
+| Realm offline though worldserver is up | authserver restarted → wait `UpdateUptimeInterval` (1 min) or `61-stop/60-start`; never edit the realm flag by hand |
 | ~30 s stall entering the world | on older CoA builds `CoA.PlaintextWorldHeaders` had to be 0; the key no longer exists at the current pin (it's not in coa.conf.dist or the source) → capture the log and investigate, don't add the key |
 | Other PCs can't log in | `CoA.AllowRemoteClients = 1` + reachable realmlist address (not 127.0.0.1) + Windows firewall/WSL port forward |
 | Content missing (items, currencies, GOs) | partial/stock DBCs → re-extract DBCs with `client_dbc.py --original` |

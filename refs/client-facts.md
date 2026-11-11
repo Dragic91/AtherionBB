@@ -17,8 +17,8 @@
 
 ## Server connection
 - `Data\<locale>\realmlist.wtf` → `set realmlist <server address>` (ASCII, no BOM). Remove stale `SET realmList` from `WTF\Config.wtf`.
-- The realm-select screen draws realms from card rows (`refs/REALM_SETUP_GUIDE.txt` §2.4). Without one it shows a hardcoded
-  "Conquest of Azeroth" card.
+- The realm-select screen draws realms from card entries. The CoA authserver generates one per realm from `RealmCards.*`
+  in authserver.conf (`refs/coa-repo-facts.md`); the rig guide's hand-made card rows (§2.4) are obsolete.
 - "Switching Realm Data" + reload is normal.
 - Other machines: `CoA.AllowRemoteClients = 1`, REALM_ADDRESS = LAN IP, Windows firewall + WSL port forwarding for 3724 and 8085.
 
