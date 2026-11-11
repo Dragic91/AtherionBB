@@ -1,7 +1,7 @@
 // axe-core on every route template (§3.8 / §7.1): 0 serious or critical violations (WCAG 2.0/2.1/2.2 A + AA rules).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { DEFAULT, PUBLIC, STAGING, login, resetMock } from '../e2e/helpers.ts';
+import { DEFAULT, FX, PUBLIC, STAGING, expectedBeacon, login, resetMock } from '../e2e/helpers.ts';
 
 test.beforeEach(async ({ request }) => resetMock(request));
 
@@ -28,7 +28,7 @@ for (const [url, ready] of PAGES) {
 }
 
 test('axe on the signed-in account pages', async ({ page }) => {
-  await login(page, DEFAULT, 'BBPLAYER');
+  await login(page, DEFAULT, FX.player);
   await page.getByTestId('account-overview').waitFor();
   for (const [p, ready] of [['/account/', '[data-testid="account-overview"]'], ['/account/security/', '#sec-current'], ['/account/sessions/', '[data-testid="sessions-table"]'], ['/account/privacy/', '#vis-public']]) {
     await audit(page, DEFAULT + p, ready);
@@ -43,11 +43,12 @@ test('form errors are announced and linked (register)', async ({ page }) => {
   await audit(page, page.url());
 });
 
-test('reduced motion: no pulse or sweep animations run', async ({ browser }) => {
+test('reduced motion: no pulse or sweep animations run', async ({ browser, request }) => {
+  const want = await expectedBeacon(request);
   const ctx = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   await page.goto(DEFAULT + '/');
-  await expect(page.locator('.hero [data-beacon]')).toHaveAttribute('data-state', 'online');
+  await expect(page.locator('.hero [data-beacon]')).toHaveAttribute('data-state', want.state);
   const anim = await page.evaluate(() => [...document.querySelectorAll('*')].map((e) => getComputedStyle(e)).filter((s) => s.animationName !== 'none' && parseFloat(s.animationDuration) > 0.01).length);
   expect(anim).toBe(0);
   await ctx.close();

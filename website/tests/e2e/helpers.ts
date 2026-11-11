@@ -1,18 +1,60 @@
 import { expect, type Page, type APIRequestContext } from '@playwright/test';
 
-export const MOCK = 'http://127.0.0.1:8787';
+// Which API this run talks to (resolved in playwright.config.ts → process.env; see dev/api-target.mjs).
+export const TARGET: 'real' | 'mock' = process.env.API_TARGET === 'real' ? 'real' : 'mock';
+export const IS_REAL = TARGET === 'real';
+/** Base URL of the API itself (direct calls, dev endpoints). */
+export const API = process.env.API_URL ?? 'http://127.0.0.1:8787';
 export const DEFAULT = 'http://127.0.0.1:4321';
 export const PUBLIC = 'http://127.0.0.1:4322';
 export const STAGING = 'http://127.0.0.1:4323';
 
+/**
+ * Account fixtures per target. Mock: dev/mock-api/fixtures.mjs. Real: disposable BBWTEST* accounts that
+ * tests/e2e/real/setup.ts registers through the real API (captcha + dev outbox) and teardown.ts deletes.
+ * Characters/guilds have the same names on both targets (real: seeded by tests/e2e/real/fixtures.sh).
+ */
+export const FX = IS_REAL
+  ? {
+      player: 'BBWTESTPLAYER', playerEmail: 'bbwtest-player@example.test', oldRules: 'BBWTESTOLD', suspended: 'BBWTESTSUSP',
+      shy: 'BBWTESTSHY', gm: 'BBWTESTGM', newAccount: 'bbwtestnew', newEmail: 'bbwtest-new@example.test', newMasked: 'b***@e***.test',
+      freshAccount: 'bbwtestfresh', freshEmail: 'bbwtest-fresh@example.test', legendary: 'Thunderfury, Blessed Blade of the Windseeker',
+    }
+  : {
+      player: 'BBPLAYER', playerEmail: 'player@example.test', oldRules: 'OLDRULES', suspended: 'SUSPENDED',
+      shy: 'SHYPLAYER', gm: 'BBADMIN', newAccount: 'newbie', newEmail: 'newbie@example.test', newMasked: 'n***@e***.test',
+      freshAccount: 'freshname', freshEmail: 'x@example.test', legendary: 'Anvilbreaker',
+    };
+export const PASSWORD = 'Forge-Lit-42';
+
+/** Mock: re-seed fixtures. Real (dev endpoints): clear rate limiters, lockouts, outbox and the status cache. */
 export async function resetMock(request: APIRequestContext) {
-  expect((await request.post(`${MOCK}/__mock/reset`)).status()).toBe(204);
+  expect((await request.post(`${API}/__mock/reset`)).status()).toBe(204);
 }
+/** Mock only: the real API reads the realm state from the real tables (its /__mock/realm answers 501). */
 export async function setRealm(request: APIRequestContext, state: 'online' | 'login-only' | 'offline' | 'down') {
-  expect((await request.post(`${MOCK}/__mock/realm`, { data: { state } })).status()).toBe(204);
+  if (IS_REAL) throw new Error('setRealm is a mock-only control');
+  expect((await request.post(`${API}/__mock/realm`, { data: { state } })).status()).toBe(204);
 }
 export async function outbox(request: APIRequestContext, to: string): Promise<Array<{ subject: string; link: string | null }>> {
-  return (await request.get(`${MOCK}/__mock/outbox?to=${encodeURIComponent(to)}`)).json();
+  return (await request.get(`${API}/${IS_REAL ? '__dev' : '__mock'}/outbox?to=${encodeURIComponent(to)}`)).json();
+}
+
+/** What the beacon must show for the API's current realm status (same rules as src/lib/status.ts). */
+export async function expectedBeacon(request: APIRequestContext) {
+  const r = await request.get(`${API}/v1/realm/status`);
+  if (!r.ok()) return { state: 'unknown', label: 'Unknown', players: null as number | null };
+  const s = await r.json();
+  const state = s.online ? 'online' : s.authOnline ? 'login-only' : 'offline';
+  const label = s.online ? 'Online' : s.authOnline ? 'Login server only' : 'Offline';
+  return { state, label, players: s.online ? (s.playersOnline as number) : null };
+}
+
+/** Real target: a launcher session "Gaming PC" for the account, made by a real launcher login. Mock: seeded. */
+export async function ensureLauncherDevice(request: APIRequestContext, account: string, deviceName = 'Gaming PC') {
+  if (!IS_REAL) return;
+  const r = await request.post(`${API}/v1/auth/login`, { data: { account, password: PASSWORD, deviceId: `bbwtest-${Date.now()}`, deviceName } });
+  expect(r.status(), await r.text()).toBe(200);
 }
 
 /** Collects console errors and CSP violations; assert with expectClean(). */
@@ -28,11 +70,19 @@ export function watchConsole(page: Page) {
   };
 }
 
-export async function login(page: Page, base: string, account: string, password = 'Forge-Lit-42') {
+/**
+ * Logs in through the form and waits for the login response, so a following page.goto() cannot abort the
+ * in-flight request (the real API answers in ~15–20 ms, the in-process mock in ~1 ms).
+ */
+export async function login(page: Page, base: string, account: string, password = PASSWORD) {
   await page.goto(`${base}/account/login/`);
   await page.getByLabel('Account name').fill(account);
   await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Log in' }).click();
+  const [res] = await Promise.all([
+    page.waitForResponse((r) => r.url().includes('/v1/auth/web/login') && r.request().method() === 'POST'),
+    page.getByRole('button', { name: 'Log in' }).click(),
+  ]);
+  expect(res.status(), `login ${account}`).toBe(200);
 }
 
 export async function solveCaptcha(page: Page) {

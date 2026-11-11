@@ -2,18 +2,21 @@
 // Local stand-in for the production Caddy vhost (WEBSITE §7.2), for e2e tests and previews:
 //  - serves a build folder (default dist/) with clean trailing-slash URLs and 301 from non-slash paths
 //  - rewrites /armory/character/* and /armory/guild/* to their shells
-//  - /api/* → the API (default the mock on 127.0.0.1:8787), prefix stripped
+//  - /api/* → the API, prefix stripped: --api <url> | mock | real; default API_TARGET (dev/api-target.mjs: the real
+//    bb-api on 127.0.0.1:8095 when it answers, else the mock on 127.0.0.1:8787)
 //  - 404.html with status 404; 503.html when the API is unreachable for /api/* calls is NOT used (API errors stay JSON)
 //  - security headers incl. the CSP generated into <dist>/csp.caddy
-// Usage: node dev/serve.mjs [--dir dist] [--port 4321] [--api http://127.0.0.1:8787]
+// Usage: node dev/serve.mjs [--dir dist] [--port 4321] [--api http://127.0.0.1:8095|mock|real]
 import { createServer, request } from 'node:http';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
+import { resolveApiTarget } from './api-target.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, arr) => (v.startsWith('--') ? [...a, [v.slice(2), arr[i + 1]]] : a), []));
 const root = resolve(args.dir ?? 'dist');
 const port = Number(args.port ?? 4321);
-const api = new URL(args.api ?? 'http://127.0.0.1:8787');
+if (args.api === 'mock' || args.api === 'real') process.env.API_TARGET = args.api;
+const api = new URL(/^https?:\/\//.test(args.api ?? '') ? args.api : (await resolveApiTarget({ quiet: true })).url);
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon' };
 
 const cspFile = join(root, 'csp.caddy');

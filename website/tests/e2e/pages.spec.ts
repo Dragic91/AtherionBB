@@ -1,6 +1,6 @@
 // Every route of WEBSITE §2.2 renders (default build, PUBLIC_MODE off), plus SEO/security files and error pages.
 import { expect, test } from '@playwright/test';
-import { DEFAULT, PUBLIC, resetMock, watchConsole } from './helpers.ts';
+import { DEFAULT, PUBLIC, expectedBeacon, resetMock, watchConsole } from './helpers.ts';
 
 const DISCLAIMER = 'Bronzebeard is a non-commercial fan project. Not affiliated with or endorsed by Blizzard Entertainment or Project Ascension. All trademarks belong to their owners.';
 
@@ -113,12 +113,13 @@ test('security headers and a hash-only CSP are served; pages run without CSP vio
   expect(con.errors.filter((e) => /Content Security Policy/i.test(e))).toEqual([]);
 });
 
-test('home shows the honest proof counter and the live beacon', async ({ page }) => {
+test('home shows the honest proof counter and the live beacon', async ({ page, request }) => {
+  const want = await expectedBeacon(request); // mock: online, 2 players; real: whatever the realm says
   await page.goto(DEFAULT + '/');
   await expect(page.getByTestId('proven-count')).toHaveText('0');
   await expect(page.locator('.proof-count')).toContainText('0 of 42 feature pages proven');
-  await expect(page.locator('.hero [data-beacon]')).toHaveAttribute('data-state', 'online');
-  await expect(page.locator('.hero [data-beacon-label]')).toHaveText('Online · 2 players');
+  await expect(page.locator('.hero [data-beacon]')).toHaveAttribute('data-state', want.state);
+  await expect(page.locator('.hero [data-beacon-label]')).toHaveText(want.players === null ? want.label : `${want.label} · ${want.players} players`);
 });
 
 test('timeline shows all 22 live-era items, approximate ones marked, and filters work', async ({ page }) => {

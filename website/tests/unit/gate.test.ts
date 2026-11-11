@@ -153,7 +153,7 @@ describe('scripts/inventory.ts end to end', () => {
     mkdirSync(join(fake, 'docs/evidence'), { recursive: true });
     writeFileSync(join(fake, 'docs/evidence/P10-B01-ok.txt'), 'ok');
     writeFileSync(join(fake, 'docs/DECISIONS.md'), '## D-020 x\n');
-    const inv = readFileSync(join(repo, 'docs/feature-inventory.md'), 'utf8').replace(/\| B01 \|(.*)\| PARTIAL \| audit systems\/B01.md \|/, '| B01 |$1| VERIFIED | docs/evidence/P10-B01-ok.txt |');
+    const inv = readFileSync(join(repo, 'docs/feature-inventory.md'), 'utf8').replace(/^\| B01 \|(.*?)\| PARTIAL \|[^|\n]*\|$/m, '| B01 |$1| VERIFIED | docs/evidence/P10-B01-ok.txt |');
     writeFileSync(join(fake, 'docs/feature-inventory.md'), inv);
     const r = run(fake, join(site, 'content/features'));
     expect(r.status).toBe(0);

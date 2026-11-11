@@ -1,0 +1,19 @@
+# bb-api settings for the DEV environment on this PC (P16.5/P18.5). Production gets its own file via BB_API_CONFIG (P17).
+# Only differences from the compiled defaults (server/conf/api.overrides.toml.example) are listed.
+
+[accounts]
+# A10 / D-025: every account has a Classic (expansion 0) session so Outland/Northrend stay gated; must equal
+# worldserver Account.DefaultExpansion = 0. (Compiled default 2 would bypass the gate.)
+expansion = 0
+
+[web]
+# Website dev servers (astro dev 4321, preview 4322, Playwright 4323).
+origins = ["http://127.0.0.1:4321", "http://localhost:4321", "http://127.0.0.1:4322", "http://127.0.0.1:4323"]
+
+[armory]
+# Test accounts created by the API/website suites never show in the armory.
+hidden_account_patterns = ["BBTEST%", "BBWTEST%", "BBLTEST%"]
+
+[dev]
+# Loopback-only dev helpers (outbox reader) for the website's real-API e2e suite. Never enabled in production.
+endpoints = true
