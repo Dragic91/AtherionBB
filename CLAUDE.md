@@ -77,14 +77,14 @@ bronzebeard/
 │   ├── systems/<ID>.md        one audit per system (expected vs actual, gaps, tests)
 │   ├── RUNBOOK.md             operations (written in P14)
 │   └── evidence/              logs, verify reports, screenshots referenced by the inventory
-└── refs/                read-only knowledge
+└── refs/                knowledge base (facts, sources, research, RE notes)
     ├── REALM_SETUP_GUIDE.txt  the original 4-realm rig guide (verbatim)
     ├── rig-guide-errata.md    what in that guide is wrong/outdated
     ├── coa-repo-facts.md      facts verified in the CoA source (file:line)
     ├── client-facts.md        client origin, layout, profiles, Ultra-HD pack
     ├── sources.md             every external source and what it was used for
     ├── bronzebeard-live/      researched live behaviour per inventory row
-    └── re-notes/              read-only reverse-engineering notes (IDA/Ghidra MCP)
+    └── re-notes/              reverse-engineering + binary patch notes (IDA/Ghidra MCP)
 ```
 
 **Rule:** refs/ explains, docs/ tracks, server/ + client/ do, core/ is the code. A value lives in exactly one config file.
@@ -133,7 +133,7 @@ bronzebeard/
   `data/sql/base/db_world/`. That needs `SourceDirectory` = the CoA checkout. Allow 5+ minutes. A failed
   import leaves a partial schema: drop it and recreate it before retrying.
 - `DataDir/dbc` must hold the **original Ascension client DBCs**. A stock or partial set silently
-  drops CoA-only content. Players use the same tables, so client patches must never replace DBC archives.
+  drops content. Client and server must always use the **same** DBC set: a custom DBC change ships to the server DataDir and to the client (patch MPQ via the feed) in the same release.
 - Build: out-of-source, C++20, `-DSCRIPTS=static -DMODULES=static`; `-DTOOLS_BUILD=all` is needed for
   the extractors **and** `dbimport` (the default is `none`).
 - Verification in the CoA tree goes **only** through `python -B tools/verify_all.py`. Do not run

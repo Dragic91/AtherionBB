@@ -21,7 +21,7 @@ installing it and letting it download the client is gate **H1**: one human sitti
 - [ ] P2.1 Open gate **H1** in P0. Until it's answered, keep doing P1, P3, P4, P9.1 and the P16/P17 design work. When H1 is answered,
       locate the launcher's client folder (search `find /mnt/[c-z] -maxdepth 7 -iname Ascension.exe 2>/dev/null`; the launcher install
       path is recorded in H1). Read the launcher's own files for its update manifest/endpoint format and its client layout, and note them in
-      `refs/client-facts.md` § "CoA launcher" (needed for P16 behaviour parity). Never modify the launcher's own client folder: P2.2 snapshots it.
+      `refs/client-facts.md` § "CoA launcher" (needed for P16 behaviour parity). P2.2 copies that folder; all our work happens on the copy.
       Exit: client path + launcher facts recorded.
 - [ ] P2.2 Run `01-snapshot-client.ps1 -Source <path>` via interop → `D:\Bronzebeard\client` (or the largest free drive; record it) + `client/manifests/pristine-manifest.csv`. Check it is a real Ascension client: `Ascension.exe` + `Extensions.dll` + `Data\` with custom patch archives. A stock 3.3.5a client is **not** sufficient (no Ascension DBCs → Reborn is off, no realm card or custom UI). Exit: manifest committed.
 - [ ] P2.3 `02-configure-client.ps1 -RealmAddress 127.0.0.1`. Exit: realmlist.wtf correct for every locale.

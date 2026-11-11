@@ -49,7 +49,7 @@ realm, every system, every map and the client UI behaviour, as a local, self-hos
   without the client's DBCs, so P5–P8 wait on H1. Everything else proceeds.
 - **Legal/ethical boundaries (hard):** development is local; operating publicly is the owner's recorded decision (P17.6). Never commit, upload or redistribute the client,
   its DBCs/MPQs/art, extracted maps or the HD pack. Never search for, download from, or suggest third-party mirrors of the client.
-  Reverse engineering (§4.5) is **read-only analysis for interoperability**. No cracking, no patching protections, no publishing binaries.
+  Reverse engineering (§4.5): we analyse **and modify** client binaries (D-012). Patched files ship only through our private feed, never through git.
 - **Core:** `https://github.com/Conquest-of-AzerothCore/azerothcore-wotlk-coa` (GPL-2.0, AzerothCore fork, actively developed).
   It already contains Warcraft Reborn (`CoA.ClassModel = "wcr"`) and modules for most Bronzebeard systems. Pin it, build it,
   configure it as Bronzebeard, and fix it on `bb/*` branches following its own `AGENTS.md`.
@@ -153,7 +153,7 @@ Recovery service · map POIs. Rules: prefer server-side fixes. Then server-sent 
 addon under `client/addons/` (like the CoA repo's `client/AncientEnchantingAltars`). **Never** modify the client's DBC archives or
 original MPQs, and never clear caches to paper over a server bug.
 
-### 4.5 Reverse engineering with IDA MCP (optional, read-only, interoperability)
+### 4.5 Reverse engineering and client binary patching (IDA/Ghidra MCP)
 - Server: **ida-pro-mcp** (mrexodia). Needs IDA Pro 8.3+ (9 recommended) with idalib, and uv. IDA Free is not supported, so the licence is human gate H7.
   Claude Code install: `claude plugin marketplace add mrexodia/claude-marketplace` then `claude plugin install ida-pro-mcp@mrexodia`;
   headless: `uv run idalib-mcp --host 127.0.0.1 --port 8745 <binary>`. Free fallback: Ghidra with a Ghidra MCP bridge (record the choice in DECISIONS).
@@ -161,7 +161,7 @@ original MPQs, and never clear caches to paper over a server bug.
 - Allowed goals: opcode/handler maps, packet layouts, client-side config names (`CONFIG_*`), UI Lua API signatures, realm-card
   parsing. Write findings to `refs/re-notes/<topic>.md` with addresses + confidence. The CoA source already documents a lot
   (grep `Extensions.dll` in the core), so read that first. Also read https://github.com/hertigservices/Ascension_preservation (protocol notes; reference only).
-- Forbidden: patching binaries, defeating protections, publishing decompiled code or binaries.
+- Patching: allowed and expected (D-012). Start from the pristine originals, make every patch a scripted, repeatable step with the original hash recorded, test it, and ship it as a versioned release on the private feed.
 
 ## 5. Hard rules (also in CLAUDE.md)
 1. Facts come from code, logs, queries or cited sources. Unknown → write `UNVERIFIED:` and create a task to verify it.
@@ -195,7 +195,7 @@ installing it and letting it download the client is gate **H1**: one human sitti
 - [ ] P2.1 Open gate **H1** in P0. Until it's answered, keep doing P1, P3, P4, P9.1 and the P16/P17 design work. When H1 is answered,
       locate the launcher's client folder (search `find /mnt/[c-z] -maxdepth 7 -iname Ascension.exe 2>/dev/null`; the launcher install
       path is recorded in H1). Read the launcher's own files for its update manifest/endpoint format and its client layout, and note them in
-      `refs/client-facts.md` § "CoA launcher" (needed for P16 behaviour parity). Never modify the launcher's own client folder: P2.2 snapshots it.
+      `refs/client-facts.md` § "CoA launcher" (needed for P16 behaviour parity). P2.2 copies that folder; all our work happens on the copy.
       Exit: client path + launcher facts recorded.
 - [ ] P2.2 Run `01-snapshot-client.ps1 -Source <path>` via interop → `D:\Bronzebeard\client` (or the largest free drive; record it) + `client/manifests/pristine-manifest.csv`. Check it is a real Ascension client: `Ascension.exe` + `Extensions.dll` + `Data\` with custom patch archives. A stock 3.3.5a client is **not** sufficient (no Ascension DBCs → Reborn is off, no realm card or custom UI). Exit: manifest committed.
 - [ ] P2.3 `02-configure-client.ps1 -RealmAddress 127.0.0.1`. Exit: realmlist.wtf correct for every locale.
@@ -488,14 +488,14 @@ bronzebeard/
 │   ├── systems/<ID>.md        one audit per system (expected vs actual, gaps, tests)
 │   ├── RUNBOOK.md             operations (written in P14)
 │   └── evidence/              logs, verify reports, screenshots referenced by the inventory
-└── refs/                read-only knowledge
+└── refs/                knowledge base (facts, sources, research, RE notes)
     ├── REALM_SETUP_GUIDE.txt  the original 4-realm rig guide (verbatim)
     ├── rig-guide-errata.md    what in that guide is wrong/outdated
     ├── coa-repo-facts.md      facts verified in the CoA source (file:line)
     ├── client-facts.md        client origin, layout, profiles, Ultra-HD pack
     ├── sources.md             every external source and what it was used for
     ├── bronzebeard-live/      researched live behaviour per inventory row
-    └── re-notes/              read-only reverse-engineering notes (IDA/Ghidra MCP)
+    └── re-notes/              reverse-engineering + binary patch notes (IDA/Ghidra MCP)
 ```
 
 **Rule:** refs/ explains, docs/ tracks, server/ + client/ do, core/ is the code. A value lives in exactly one config file.
@@ -544,7 +544,7 @@ bronzebeard/
   `data/sql/base/db_world/`. That needs `SourceDirectory` = the CoA checkout. Allow 5+ minutes. A failed
   import leaves a partial schema: drop it and recreate it before retrying.
 - `DataDir/dbc` must hold the **original Ascension client DBCs**. A stock or partial set silently
-  drops CoA-only content. Players use the same tables, so client patches must never replace DBC archives.
+  drops content. Client and server must always use the **same** DBC set: a custom DBC change ships to the server DataDir and to the client (patch MPQ via the feed) in the same release.
 - Build: out-of-source, C++20, `-DSCRIPTS=static -DMODULES=static`; `-DTOOLS_BUILD=all` is needed for
   the extractors **and** `dbimport` (the default is `none`).
 - Verification in the CoA tree goes **only** through `python -B tools/verify_all.py`. Do not run
