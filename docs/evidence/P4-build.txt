@@ -1,0 +1,102 @@
+== P4.1 build start 2026-11-11T18:42:23+01:00 on 16 cpus
+-- CMake version: 3.28.3
+-- The CXX compiler identification is Clang 18.1.3
+-- The C compiler identification is Clang 18.1.3
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Running cmake hook: AFTER_LOAD_CONF
+-- No hooks registered for AFTER_LOAD_CONF
+-- Enabled С++20 standard
+-- Detected 64-bit platform
+-- Detected amd64 processor architecture
+-- UNIX: Using jemalloc
+-- UNIX: Using default configuration directory
+-- UNIX: Using default library directory
+-- UNIX: Configuring uninstall target
+-- UNIX: Created uninstall target
+-- UNIX: Detected compiler: /usr/bin/clang
+-- Clang: Minimum version required is 10.0.0, found 18.1.3 - ok!
+-- Performing Test CLANG_HAVE_PROPER_CHARCONV
+-- Performing Test CLANG_HAVE_PROPER_CHARCONV - Success
+-- Running cmake hook: AFTER_LOAD_CMAKE_MODULES
+-- No hooks registered for AFTER_LOAD_CMAKE_MODULES
+-- Using mysql-config: /usr/bin/mysql_config
+-- Found MySQL:    
+-- Found MySQL version: 8.0.46
+-- Found git binary : /usr/bin/git
+
+* AzerothCore revision            : 4c45493055dc 2026-11-11 17:43:50 +0100 (bronzebeard/main branch)
+* AzerothCore buildtype           : RelWithDebInfo
+
+* Install core to                 : /home/bronzebeard/bb-runtime/install
+* Install libraries to            : /home/bronzebeard/bb-runtime/install/lib
+* Install configs to              : /home/bronzebeard/bb-runtime/install/etc
+
+* Build applications              : Yes (all)
+* Build tools                     : Yes (all)
+* Build with scripts              : Yes (static)
+* Build with modules              : Yes (static)
+* Build unit tests                : Yes
+* Build core w/PCH                : Yes (default)
+* Build scripts w/PCH             : Yes (default)
+* Show compile-warnings           : No  (default)
+* Use coreside debug              : No  (default)
+* Use unix gperftools             : No  (default)
+* Use GIT revision hash           : Yes (default)
+* Use stub for libsidecar         : Yes
+* Enable vmap DisableMgr checks   : Yes (default)
+* Show source tree                : No (For UNIX default)
+
+-- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.83.0/BoostConfig.cmake (found suitable version "1.83.0", minimum required is "1.74") found components: filesystem program_options iostreams regex thread 
+-- Looking for MADV_FREE
+-- Looking for MADV_FREE - found
+...
+...
+[180/1987] Building CXX object src/common/CMakeFiles/common.dir/Logging/enuminfo_AppenderConsole.cpp.o
+[181/1987] Building CXX object src/common/CMakeFiles/common.dir/Logging/Logger.cpp.o
+[182/1987] Building CXX object src/server/apps/CMakeFiles/worldserver.dir/cmake_pch.hxx.pch
+[183/1987] Building CXX object src/common/CMakeFiles/common.dir/Logging/enuminfo_LogCommon.cpp.o
+[184/1987] Building CXX object src/common/CMakeFiles/common.dir/Navigation/DetourExtended.cpp.o
+[185/1987] Building CXX object src/common/CMakeFiles/common.dir/Logging/AppenderFile.cpp.o
+[186/1987] Building CXX object src/common/CMakeFiles/common.dir/Threading/ProcessPriority.cpp.o
+[187/1987] Building CXX object src/common/CMakeFiles/common.dir/Collision/Maps/TileAssembler.cpp.o
+[188/1987] Building CXX object src/common/CMakeFiles/common.dir/Threading/Threading.cpp.o
+[189/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/EventProcessor.cpp.o
+[190/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/StringFormat.cpp.o
+[191/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/SFMTRand.cpp.o
+[192/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/EventMap.cpp.o
+[193/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/Random.cpp.o
+[194/1987] Building CXX object src/tools/CMakeFiles/map_extractor.dir/map_extractor/System.cpp.o
+[195/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/Systemd.cpp.o
+[196/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/Tokenize.cpp.o
+[197/1987] Building CXX object src/common/CMakeFiles/common.dir/IPLocation/IPLocation.cpp.o
+[198/1987] Building CXX object src/server/apps/CMakeFiles/authserver.dir/authserver/Authentication/AuthCodes.cpp.o
+[199/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/Timer.cpp.o
+[200/1987] Building CXX object src/common/CMakeFiles/common.dir/Debugging/Errors.cpp.o
+[201/1987] Building CXX object src/server/shared/CMakeFiles/shared.dir/Realms/RealmList.cpp.o
+[202/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/TaskScheduler.cpp.o
+[203/1987] Building CXX object src/server/apps/CMakeFiles/worldserver.dir/worldserver/ACSoap/ACSoap.cpp.o
+[204/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/Util.cpp.o
+[205/1987] Building CXX object src/common/CMakeFiles/common.dir/Logging/Log.cpp.o
+[206/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/DatabaseEnv.cpp.o
+[207/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/AdhocStatement.cpp.o
+[208/1987] Building CXX object src/tools/CMakeFiles/dbimport.dir/dbimport/Main.cpp.o
+[209/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/DatabaseWorker.cpp.o
+[210/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/MySQLThreading.cpp.o
+[211/1987] Building CXX object src/common/CMakeFiles/common.dir/Configuration/Config.cpp.o
+[212/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/MySQLPreparedStatement.cpp.o
+[213/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/DatabaseLoader.cpp.o
+[214/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/MySQLConnection.cpp.o
+[215/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/Field.cpp.o
+[216/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/QueryHolder.cpp.o
+[217/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/QueryCallback.cpp.o
+ninja: build stopped: interrupted by user.
+== exit=2 after 20s

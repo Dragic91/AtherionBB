@@ -37,7 +37,7 @@ installing it and letting it download the client is gate **H1**: one human sitti
 - [ ] P4.2 Install `server/conf/verify-all.json.template` (40-configure does this). Then `python -B tools/verify_all.py --plan`, and run the `source` stage. Exit: `VERIFY ALL: PASSED` for the stages run.
 
 ### P5 Server data (all maps)
-- [ ] P5.1 (needs H1) Look for an old rig's DataDir (`find / -path '*/dbc/Spell.dbc' 2>/dev/null`, WSL distro `AscAuth`, `~/coa`). If found and complete → set `RIG_DATADIR`. Exit: decision recorded.
+- [x] P5.1 (needs H1) Look for an old rig's DataDir (`find / -path '*/dbc/Spell.dbc' 2>/dev/null`, WSL distro `AscAuth`, `~/coa`). If found and complete → set `RIG_DATADIR`. Exit: decision recorded. → D-018 (no rig DataDir; extract from pristine snapshot)
 - [ ] P5.2 `server/scripts/30-extract-data.sh` (rig copy, or extraction from the pristine snapshot; run mmaps in the background). Exit: dbc/maps/vmaps/mmaps populated; `client_dbc.py check` clean; counts in `docs/evidence/P5-data.txt`.
 - [ ] P5.3 Map coverage: list every map ID in Map.dbc (`coa-dbc-viewer search --data run/data/dbc --table Map`), and mark which have maps/vmaps/mmaps. Flag Ascension-only maps (not in stock 3.3.5a). Exit: `docs/systems/M00-map-coverage.md`, no terrain map missing.
 
@@ -165,3 +165,4 @@ data we authored, launcher updates).
 - [ ] P10.G04 Portable mail/gadgets, Scrolls of Retreat, teleport action bar, Treasure Keeper, Hero's Ca
 - [ ] P10.G05 Rotation assist
 - [ ] P10.G06 Manastorm
+- [ ] P10.Z03 Client UI = original Bronzebeard UI (no CoA client changes)

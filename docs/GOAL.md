@@ -19,7 +19,9 @@ Decisions behind it: D-009 (Bronzebeard-only core), D-010 (own launcher), D-011 
 
 ## 1. Server: full Bronzebeard, beyond live
 - Every row of `docs/feature-inventory.md` is `AUTO-VERIFIED` or `VERIFIED`, with evidence. No `UNTESTED`, no `PARTIAL`.
-- Only the 9 original classes with Warcraft Reborn. No CoA class picker, realm types or CoA-only content (D-009).
+- Only the 9 original classes with Warcraft Reborn, **identical to original Bronzebeard**: same talents (trees, ranks, values),
+  spells, trainers, leveling unlocks and **the same UI** (owner, 2026-11-11; inventory A05–A07, Z03). No CoA class picker,
+  realm types, CoA-only content or CoA client UI changes (D-009).
 - "Better than Ascension" = every system matches the documented live behaviour **and** each known live bug or annoyance
   (researched in `refs/bronzebeard-live/`) is either fixed with a test or listed with a reason it was left alone.
 - Zero unexplained errors at boot. Crash-free over a 24 h soak test with the gameplay harness.

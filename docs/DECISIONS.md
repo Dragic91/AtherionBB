@@ -128,3 +128,8 @@ checksums file. · Decision: use v0.13.0 (2026-10-15). Both binaries verified wi
 checksums.txt (linux-x86_64 `ecef6893…`, windows-x86_64.exe `45cf3048…`). Stored at `E:\Bronzebeard\tools\mpqcli\v0.13.0\`
 (outside the repo); the Linux copy is installed to `~/bb-runtime/tools/mpqcli`. · Revisit: on a new mpqcli release or if a
 DBC/MPQ operation needs a feature the binary lacks.
+
+## D-018 No rig DataDir: server data is extracted from the pristine snapshot
+2026-11-11 · Context: P5.1. Fresh machine: no `*/dbc/Spell.dbc` anywhere in WSL, no `~/coa`, no `AscAuth` distro (only
+Ubuntu-24.04). · Decision: `RIG_DATADIR` stays empty; 30-extract-data.sh extracts dbc/maps/vmaps/mmaps from
+`/mnt/e/Bronzebeard/game/client` (pristine, hash-verified in P2.2). Gate H2 answered "none".

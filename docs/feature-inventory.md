@@ -103,3 +103,4 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 |---|---|---|---|---|
 | Z01 | Pristine profile logs in, creates a character, enters the world | `03-verify-client.ps1` PASSED + screenshot | UNTESTED | |
 | Z02 | Ultra-HD profile (pack v2.0, DXVK, optional ReShade, ultra CVars) runs, no DBC overrides | `03-verify-client.ps1 -Mpqcli` PASSED + screenshot | UNTESTED | |
+| Z03 | Client UI = original Bronzebeard UI (login/realm select/char create, talents & Character Advancement, spellbook, Mystic Enchanting, collections, all Ascension panels), not CoA's client changes: identify every file CoA modified in its client releases (CLIENT-RELEASE.json history, e.g. patch-B.MPQ "Descension" login, two-word names) and restore/replace with Bronzebeard UI as our own feed release (D-011/D-012) | diff of client archives vs. documented Ascension originals; GlueXML/FrameXML review; screenshots vs. live references | UNTESTED | |

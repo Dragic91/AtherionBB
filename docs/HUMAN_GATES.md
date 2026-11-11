@@ -6,8 +6,8 @@ ticks the box and fills the "Answer" line. The agent checks this file at the sta
 - [x] **H1 — The client (required).** Register at https://coa-development.org/ (captcha), download and install their launcher,
       let it download the full client. Write the launcher install path and the client folder (it contains Ascension.exe +
       Extensions.dll + Data\). Fallback: a client folder/archive from the old test rig. Answer: launcher `C:\Users\Dragic91\Desktop\ConquestOfAzeroth\ConquestOfAzeroth.exe` (v0.7.6) client `E:\Bronzebeard\Client` — 2026-11-11: download COMPLETE (release 2026-11-07-01, 199 files, 43.22 GB); snapshot taken in P2.2.
-- [ ] **H2 — Old rig DataDir (optional, saves hours).** WSL path of the rig's DataDir (dbc/ maps/ vmaps/ mmaps/), if it
-      still exists. Answer: `__________`
+- [x] **H2 — Old rig DataDir (optional, saves hours).** WSL path of the rig's DataDir (dbc/ maps/ vmaps/ mmaps/), if it
+      still exists. Answer: none on this machine (D-018)
 - [ ] **H3 — Passwords.** Put real values for DB_PASS in `server/bronzebeard.env` (the agent never invents secrets
       that you'd need to remember). Answer: done / not done
 - [ ] **H4 — Ultra-HD pack download.** Log in to Nexus Mods, download parts 1 + 2 of "Ascension 3.3.5a – Bronzebeard
