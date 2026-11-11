@@ -1,0 +1,58 @@
+# Bronzebeard private update feed (docs/systems/LAUNCHER.md §3.2, §5) — Caddy v2.11.7.
+# Started by start-feed.ps1, which sets every {$BB_*} variable and generates the token matcher.
+# Listens ONLY on 127.0.0.1 and the LAN address given in BB_FEED_LAN_IP (never 0.0.0.0).
+# Everything except /launcher/*, /news/*, /keys/* needs "Authorization: Bearer <device token>".
+# The feed holds client files (origin client/thirdparty), so it must never be exposed publicly (D-011).
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers {
+		protocols h1
+	}
+}
+
+http://:{$BB_FEED_PORT} {
+	bind {$BB_FEED_BIND}
+	root * {$BB_FEED_ROOT}
+
+	log {
+		output file {$BB_FEED_LOG} {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp "\?.*$" ""
+				request>headers>Authorization delete
+				request>headers>Cookie delete
+			}
+		}
+	}
+
+	# GET/HEAD only
+	@badmethod not method GET HEAD
+	respond @badmethod 405
+
+	# never serve dot-files (.publish-cache.json holds local source paths) or temp files
+	@hidden path */.* *.tmp *.part
+	respond @hidden 404
+
+	# defines @needs_token: not a public path AND no valid device token (generated, outside git)
+	import {$BB_FEED_TOKENS}
+	header @needs_token WWW-Authenticate "Bearer"
+	respond @needs_token 401
+
+	@nostore path /channels/* /realm/* /news/* /keys/* /launcher/*/update.json
+	header @nostore Cache-Control "no-store"
+	@immutable path /releases/* /objects/* /history/* /launcher/files/*
+	header @immutable Cache-Control "private, max-age=31536000, immutable"
+	header X-Content-Type-Options "nosniff"
+	header -Server
+
+	# raw bytes, Range supported, no directory listings, no compression (no `encode` anywhere)
+	file_server {
+		hide .*
+	}
+}

@@ -20,6 +20,10 @@ cmake --version | head -1
 clang++ --version | head -1
 python3 --version   # verify_all.py and the CoA data tools need Python 3.11+
 
+# The gameplay harness (verify_all.py) opens many prepared statements per simulated server; the default 16382 runs out
+# when several test servers and the live server share MySQL (seen 2026-11-11, fix batch 2).
+printf '[mysqld]\nmax_prepared_stmt_count = 65528\n' | sudo tee /etc/mysql/mysql.conf.d/zz-bronzebeard.cnf >/dev/null
+
 # MySQL inside WSL: make sure it runs. WSL2 with systemd uses systemctl; without it, use service.
 if command -v systemctl >/dev/null && systemctl is-system-running >/dev/null 2>&1; then
   sudo systemctl enable --now mysql
