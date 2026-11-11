@@ -33,7 +33,7 @@ installing it and letting it download the client is gate **H1**: one human sitti
 - [x] P3.3 Map Warcraft Reborn: list every file and function that branches on `WarcraftReborn`/`IsRebornCharacter`/`ClassModel`, plus every SQL file that mentions Bronzebeard. Write `docs/systems/A00-wcr-map.md`. Exit: committed. → docs/systems/A00-wcr-map.md; docs/systems/A00-core-classification.md (146 rows: 55 BB-NEEDED, 29 SHARED, 30 COA-ONLY, 32 UNKNOWN)
 
 ### P4 Build
-- [ ] P4.1 `server/scripts/20-build.sh`. Exit: all 7 binaries + `etc/modules/coa.conf.dist` present; log in `docs/evidence/P4-build.txt`.
+- [x] P4.1 `server/scripts/20-build.sh`. Exit: all 7 binaries + `etc/modules/coa.conf.dist` present; log in `docs/evidence/P4-build.txt`. → docs/evidence/P4-build.txt (1987 steps, 0 errors, 338 s; 7 binaries + mmaps-config.yaml + coa.conf.dist installed)
 - [ ] P4.2 Install `server/conf/verify-all.json.template` (40-configure does this). Then `python -B tools/verify_all.py --plan`, and run the `source` stage. Exit: `VERIFY ALL: PASSED` for the stages run.
 
 ### P5 Server data (all maps)

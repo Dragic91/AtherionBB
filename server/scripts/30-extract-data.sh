@@ -33,6 +33,16 @@ else
   ln -sfn "$CLIENT_DIR/Data" "$work/Data"
   cd "$work"
 
+  # DBCs first: they decide whether Warcraft Reborn can load (minutes), before maps/vmaps/mmaps (hours).
+  if (( force )) || ! [[ -f "$DATA_DIR/dbc/Spell.dbc" && -f "$DATA_DIR/dbc/client-dbc.manifest.json" ]]; then
+    [[ -n "${MPQCLI:-}" && -x "$MPQCLI" ]] || die "set MPQCLI in bronzebeard.env (https://github.com/TheGrayDot/mpqcli)"
+    log "client DBCs via CoA client_dbc.py --original"
+    out="$RUN_DIR/client-dbc"; rm -rf "$out"
+    python3 -B "$SRC_DIR/apps/coa-dbc/client_dbc.py" extract "$CLIENT_DIR/Data" "$out" --original --mpqcli "$MPQCLI"
+    python3 -B "$SRC_DIR/apps/coa-dbc/client_dbc.py" check "$out"
+    rsync -a --delete "$out/" "$DATA_DIR/dbc/"
+  fi
+
   if (( force )) || ! have maps; then
     log "map_extractor (maps, Cameras, stock dbc)"
     rm -rf dbc maps Cameras
@@ -59,14 +69,6 @@ else
     rsync -a --delete mmaps/ "$DATA_DIR/mmaps/"
   fi
 
-  if (( force )) || ! [[ -f "$DATA_DIR/dbc/Spell.dbc" && -f "$DATA_DIR/dbc/client-dbc.manifest.json" ]]; then
-    [[ -n "${MPQCLI:-}" && -x "$MPQCLI" ]] || die "set MPQCLI in bronzebeard.env (https://github.com/TheGrayDot/mpqcli)"
-    log "client DBCs via CoA client_dbc.py --original"
-    out="$RUN_DIR/client-dbc"; rm -rf "$out"
-    python3 -B "$SRC_DIR/apps/coa-dbc/client_dbc.py" extract "$CLIENT_DIR/Data" "$out" --original --mpqcli "$MPQCLI"
-    python3 -B "$SRC_DIR/apps/coa-dbc/client_dbc.py" check "$out"
-    rsync -a --delete "$out/" "$DATA_DIR/dbc/"
-  fi
 fi
 
 # Sanity: these are the folders the worldserver opens.

@@ -1,17 +1,5 @@
-== P4.1 build start 2026-11-11T18:42:23+01:00 on 16 cpus
+== P4.1 build start 2026-11-11T18:43:47+01:00 on 16 cpus
 -- CMake version: 3.28.3
--- The CXX compiler identification is Clang 18.1.3
--- The C compiler identification is Clang 18.1.3
--- Detecting CXX compiler ABI info
--- Detecting CXX compiler ABI info - done
--- Check for working CXX compiler: /usr/bin/clang++ - skipped
--- Detecting CXX compile features
--- Detecting CXX compile features - done
--- Detecting C compiler ABI info
--- Detecting C compiler ABI info - done
--- Check for working C compiler: /usr/bin/clang - skipped
--- Detecting C compile features
--- Detecting C compile features - done
 -- Running cmake hook: AFTER_LOAD_CONF
 -- No hooks registered for AFTER_LOAD_CONF
 -- Enabled С++20 standard
@@ -24,12 +12,9 @@
 -- UNIX: Created uninstall target
 -- UNIX: Detected compiler: /usr/bin/clang
 -- Clang: Minimum version required is 10.0.0, found 18.1.3 - ok!
--- Performing Test CLANG_HAVE_PROPER_CHARCONV
--- Performing Test CLANG_HAVE_PROPER_CHARCONV - Success
 -- Running cmake hook: AFTER_LOAD_CMAKE_MODULES
 -- No hooks registered for AFTER_LOAD_CMAKE_MODULES
 -- Using mysql-config: /usr/bin/mysql_config
--- Found MySQL:    
 -- Found MySQL version: 8.0.46
 -- Found git binary : /usr/bin/git
 
@@ -55,48 +40,63 @@
 * Enable vmap DisableMgr checks   : Yes (default)
 * Show source tree                : No (For UNIX default)
 
--- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.83.0/BoostConfig.cmake (found suitable version "1.83.0", minimum required is "1.74") found components: filesystem program_options iostreams regex thread 
--- Looking for MADV_FREE
--- Looking for MADV_FREE - found
+-- Found Readline library: /usr/lib/x86_64-linux-gnu/libreadline.so
+-- Include dir is: /usr/include
+-- Running cmake hook: BEFORE_SRC_LOAD
+-- No hooks registered for BEFORE_SRC_LOAD
+
+* Apps build list (all):
+  |
+  +- apps
+  |   +- authserver
+  |   +- worldserver
+  |
+
+-- Running cmake hook: BEFORE_GAME_LIBRARY
+-- No hooks registered for BEFORE_GAME_LIBRARY
+-- Running cmake hook: AFTER_GAME_LIBRARY
+-- No hooks registered for AFTER_GAME_LIBRARY
+-- Running cmake hook: BEFORE_SCRIPTS_LIBRARY
+-- No hooks registered for BEFORE_SCRIPTS_LIBRARY
 ...
 ...
-[180/1987] Building CXX object src/common/CMakeFiles/common.dir/Logging/enuminfo_AppenderConsole.cpp.o
-[181/1987] Building CXX object src/common/CMakeFiles/common.dir/Logging/Logger.cpp.o
-[182/1987] Building CXX object src/server/apps/CMakeFiles/worldserver.dir/cmake_pch.hxx.pch
-[183/1987] Building CXX object src/common/CMakeFiles/common.dir/Logging/enuminfo_LogCommon.cpp.o
-[184/1987] Building CXX object src/common/CMakeFiles/common.dir/Navigation/DetourExtended.cpp.o
-[185/1987] Building CXX object src/common/CMakeFiles/common.dir/Logging/AppenderFile.cpp.o
-[186/1987] Building CXX object src/common/CMakeFiles/common.dir/Threading/ProcessPriority.cpp.o
-[187/1987] Building CXX object src/common/CMakeFiles/common.dir/Collision/Maps/TileAssembler.cpp.o
-[188/1987] Building CXX object src/common/CMakeFiles/common.dir/Threading/Threading.cpp.o
-[189/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/EventProcessor.cpp.o
-[190/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/StringFormat.cpp.o
-[191/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/SFMTRand.cpp.o
-[192/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/EventMap.cpp.o
-[193/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/Random.cpp.o
-[194/1987] Building CXX object src/tools/CMakeFiles/map_extractor.dir/map_extractor/System.cpp.o
-[195/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/Systemd.cpp.o
-[196/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/Tokenize.cpp.o
-[197/1987] Building CXX object src/common/CMakeFiles/common.dir/IPLocation/IPLocation.cpp.o
-[198/1987] Building CXX object src/server/apps/CMakeFiles/authserver.dir/authserver/Authentication/AuthCodes.cpp.o
-[199/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/Timer.cpp.o
-[200/1987] Building CXX object src/common/CMakeFiles/common.dir/Debugging/Errors.cpp.o
-[201/1987] Building CXX object src/server/shared/CMakeFiles/shared.dir/Realms/RealmList.cpp.o
-[202/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/TaskScheduler.cpp.o
-[203/1987] Building CXX object src/server/apps/CMakeFiles/worldserver.dir/worldserver/ACSoap/ACSoap.cpp.o
-[204/1987] Building CXX object src/common/CMakeFiles/common.dir/Utilities/Util.cpp.o
-[205/1987] Building CXX object src/common/CMakeFiles/common.dir/Logging/Log.cpp.o
-[206/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/DatabaseEnv.cpp.o
-[207/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/AdhocStatement.cpp.o
-[208/1987] Building CXX object src/tools/CMakeFiles/dbimport.dir/dbimport/Main.cpp.o
-[209/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/DatabaseWorker.cpp.o
-[210/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/MySQLThreading.cpp.o
-[211/1987] Building CXX object src/common/CMakeFiles/common.dir/Configuration/Config.cpp.o
-[212/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/MySQLPreparedStatement.cpp.o
-[213/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/DatabaseLoader.cpp.o
-[214/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/MySQLConnection.cpp.o
-[215/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/Field.cpp.o
-[216/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/QueryHolder.cpp.o
-[217/1987] Building CXX object src/server/database/CMakeFiles/database.dir/Database/QueryCallback.cpp.o
-ninja: build stopped: interrupted by user.
-== exit=2 after 20s
+-- Installing: /home/bronzebeard/bb-runtime/install/lib/pkgconfig/gmock.pc
+-- Installing: /home/bronzebeard/bb-runtime/install/lib/pkgconfig/gmock_main.pc
+-- Installing: /home/bronzebeard/bb-runtime/install/lib/cmake/GTest/GTestTargets.cmake
+-- Installing: /home/bronzebeard/bb-runtime/install/lib/cmake/GTest/GTestTargets-relwithdebinfo.cmake
+-- Installing: /home/bronzebeard/bb-runtime/install/lib/cmake/GTest/GTestConfigVersion.cmake
+-- Installing: /home/bronzebeard/bb-runtime/install/lib/cmake/GTest/GTestConfig.cmake
+-- Up-to-date: /home/bronzebeard/bb-runtime/install/include
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/gtest-spi.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/gtest_pred_impl.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal/gtest-type-util.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal/gtest-port-arch.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal/custom
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal/custom/gtest.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal/custom/gtest-port.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal/custom/gtest-printers.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal/custom/README.md
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal/gtest-port.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal/gtest-internal.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal/gtest-death-test-internal.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal/gtest-filepath.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal/gtest-param-util.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/internal/gtest-string.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/gtest-test-part.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/gtest-message.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/gtest-typed-test.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/gtest.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/gtest-assertion-result.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/gtest-matchers.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/gtest_prod.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/gtest-death-test.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/gtest-param-test.h
+-- Installing: /home/bronzebeard/bb-runtime/install/include/gtest/gtest-printers.h
+-- Installing: /home/bronzebeard/bb-runtime/install/lib/libgtest.a
+-- Installing: /home/bronzebeard/bb-runtime/install/lib/libgtest_main.a
+-- Installing: /home/bronzebeard/bb-runtime/install/lib/pkgconfig/gtest.pc
+-- Installing: /home/bronzebeard/bb-runtime/install/lib/pkgconfig/gtest_main.pc
+[32m[bb][0m build OK at 4c4549305 → /home/bronzebeard/bb-runtime/install
+== exit=0 after 338s
