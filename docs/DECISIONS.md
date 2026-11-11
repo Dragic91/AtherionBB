@@ -275,3 +275,13 @@ grimfallwow.com's design language (rendered reference screenshots taken 2026-11-
 full-bleed real-art heroes, bold serif headlines, colourful chunky CTAs, gold caps announcement line, large image news rows,
 features page with epic art hero and big rounded art cards. Our own wordmark, text and content; real WoW art per D-032
 (private builds only). The launcher keeps its Battle.net layout + orange/charcoal palette (D-033a/b).
+
+## D-034 Typography = the official World of Warcraft website's own fonts; no AI slop (owner, 2026-11-12)
+Owner: "no AI slop and random not professional fonts". · Facts (computed styles read from worldofwarcraft.blizzard.com,
+2026-11-12): headings **Montserrat 600**, body **Roboto 400**, UI/buttons **Open Sans**; their proprietary faces ("Blizzard",
+"Blizz Quadrata", "Semplicita Pro", "Futura Demi") are not used by us. · Decision: website AND launcher use Montserrat (headings),
+Roboto (body), Open Sans (UI), bundled locally (OFL/Apache), weights/sizes modelled on the official site. No decorative/fantasy
+display fonts (Cinzel, Marcellus, Gelasio, Plus Jakarta Sans … are retired). Optional later: a licensed Friz Quadrata (the
+classic WoW face) for logo/display only, if the owner buys a licence. · "No AI slop": no invented filler copy (fake news,
+fake stats, fake friends in production), no gimmick effects; all text comes from real sources (verified inventory, live
+research, real server data), all imagery from the real client asset pack (D-032) or our own logo work.
