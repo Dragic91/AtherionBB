@@ -34,7 +34,7 @@ installing it and letting it download the client is gate **H1**: one human sitti
 
 ### P4 Build
 - [x] P4.1 `server/scripts/20-build.sh`. Exit: all 7 binaries + `etc/modules/coa.conf.dist` present; log in `docs/evidence/P4-build.txt`. → docs/evidence/P4-build.txt (1987 steps, 0 errors, 338 s; 7 binaries + mmaps-config.yaml + coa.conf.dist installed)
-- [ ] P4.2 Install `server/conf/verify-all.json.template` (40-configure does this). Then `python -B tools/verify_all.py --plan`, and run the `source` stage. Exit: `VERIFY ALL: PASSED` for the stages run.
+- [x] P4.2 Install `server/conf/verify-all.json.template` (40-configure does this). Then `python -B tools/verify_all.py --plan`, and run the `source` stage. Exit: `VERIFY ALL: PASSED` for the stages run. → verify_all --stages source: VERIFY ALL: PASSED (25 passed, 0 failed), report ~/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261111-180541/report.json; gameplay prerequisites fixed by D-023
 
 ### P5 Server data (all maps)
 - [x] P5.1 (needs H1) Look for an old rig's DataDir (`find / -path '*/dbc/Spell.dbc' 2>/dev/null`, WSL distro `AscAuth`, `~/coa`). If found and complete → set `RIG_DATADIR`. Exit: decision recorded. → D-018 (no rig DataDir; extract from pristine snapshot)
@@ -102,7 +102,7 @@ Exit for P10: no row is left `UNTESTED`.
 Boundary (hard): our launcher **never hosts, ships or redistributes the client or Ascension/Blizzard archives**. It works on a client the
 player installed through the CoA launcher (or already had), and distributes **only our own files** (addons, configs, server-sent patch
 data we authored, launcher updates).
-- [ ] P16.1 Spec `docs/systems/LAUNCHER.md`: the behaviour to match (from P2.1 launcher facts + refs/client-facts.md): login, realm/news panel,
+- [x] P16.1 Spec `docs/systems/LAUNCHER.md`: the behaviour to match (from P2.1 launcher facts + refs/client-facts.md): login, realm/news panel, → docs/systems/LAUNCHER.md
       client detection, verify/repair, update, profile switch (pristine/HD), realmlist write, launch Ascension.exe, settings, self-update. Exit: spec committed.
 - [ ] P16.2 Stack decision (D-entry). Default: **Tauri 2 (Rust core + web UI)** for a small signed Windows binary. Code lives in `launcher/` at the repo root (add it to §2 layout and the README).
 - [ ] P16.3 Update feed: a signed JSON manifest (ed25519) listing our files with SHA-256 + size + URL; a server-side generator script in `server/scripts/`; delta by hash; resume on failure. Exit: unit tests for verify/repair/update pass.
