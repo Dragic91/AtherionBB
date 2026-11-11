@@ -65,6 +65,7 @@ bronzebeard/
 │   ├── config/          realmlist.wtf, Config.ultra.wtf
 │   ├── manifests/       pristine-manifest.csv (hashes of the frozen client)
 │   └── scripts/         01 snapshot · 02 configure · 03 verify · 04 ultra-HD · 05 ultra CVars
+├── website/             our public website (P18; style ref grimfallwow.com, original design)
 ├── launcher/            our own Bronzebeard launcher (P16; never ships client files)
 ├── docs/                living project state
 │   ├── MASTER_PROMPT.md       the full mission + plan (source of truth for "what next")

@@ -166,3 +166,10 @@ data we authored, launcher updates).
 - [ ] P10.G05 Rotation assist
 - [-] P10.G06 Manastorm → N/A-BB (D-020)
 - [ ] P10.Z03 Client UI = original Bronzebeard UI (no CoA client changes)
+
+### P18 Website (owner request 2026-11-11; GOAL.md §6)
+- [ ] P18.1 Spec `docs/systems/WEBSITE.md`: pages, components, design system (dark/gold/parchment, original art), content model (news, features from the inventory, timeline), API contract shared with the launcher (P16.5). Exit: spec committed.
+- [ ] P18.2 Stack D-entry (default: static-first SPA/SSG + the `server/api` Rust service) and skeleton in `website/`; three design mocks; owner picks. Exit: builds, mocks committed.
+- [ ] P18.3 Pages: Home, Features catalog, News, Timeline, Download, How to connect, Rules/FAQ, Armory, Account (register/login/reset/verify), realm status. Exit: e2e tests (Playwright) green against a local API.
+- [ ] P18.4 Content: every feature page sourced from a VERIFIED/AUTO-VERIFIED inventory row; news + timeline from the live research. Exit: no feature page without evidence.
+- [ ] P18.5 Deploy with P17 (TLS, rate limits, captcha, security headers). Exit: staging URL passes a security scan + Lighthouse ≥ 90.

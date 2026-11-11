@@ -8,6 +8,7 @@ Conquest-of-AzerothCore server, for the Ascension 3.3.5a client (build 12340). P
 | `core/` | pinned CoA server source (cloned by `server/scripts/10-fetch-source.sh`) |
 | `server/` | build, configure, run and verify scripts (WSL2 Ubuntu 24.04) |
 | `client/` | client snapshot, configuration, verification and Ultra-HD tooling (Windows PowerShell) |
+| `website/` | our public website (plan P18; not started) |
 | `launcher/` | our own Bronzebeard launcher (plan P16; not started) |
 | `docs/` | plan with ticks, feature inventory, progress, decisions, blockers, human gates |
 | `refs/` | verified facts, the original rig guide and its errata, sources |

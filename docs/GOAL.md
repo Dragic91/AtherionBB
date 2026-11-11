@@ -53,3 +53,14 @@ When Stage 1 is proven, Bronzebeard is deployed to a dedicated Linux server (pla
 - No Windows- or WSL-only assumption in server code or data; systemd units for prod, tmux for dev.
 - Release flow: dev → staging → prod, each release versioned, with DB backup + rollback (P17.5).
 - The update feed and launcher deploy with it. A feed that carries client files stays behind login/private network (D-011).
+
+## 6. Website (owner, 2026-11-11)
+A public website for the server, in the **style of grimfallwow.com** (reference only; our own original Bronzebeard design,
+text and art — no copied branding). Observed reference (2026-11-11, React/Vite SPA): dark base `#181818`, gold accents
+`#f8b700`/`#ffd700`, cream/parchment text `#f3eee8`/`#ebdec2`, green online states, clean sans-serif; pages: Home (hero +
+CTA), **Features catalog** (one page per feature — they have 45), **News** (posts), **Timeline** (content roadmap/history).
+Ours adds what a production server needs: register/login/account (same API as the launcher, P16.5; SRP6 server-side,
+email verification, captcha, password reset), **Download** (our launcher), How to connect, realm status + online count,
+Armory (characters, guilds), Rules/FAQ, Discord, bug report link. Features catalog content comes from our verified
+inventory (`docs/feature-inventory.md` + `refs/bronzebeard-live/`), so every feature page describes something proven.
+Deployed with the server (P17); TLS, rate limiting, no client files ever served publicly (D-011).
