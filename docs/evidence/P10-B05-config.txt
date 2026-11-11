@@ -1,0 +1,12 @@
+# B05 item/quest scaling: config + log — generated 2026-11-11T18:32:11Z by audit-bc/dbfacts.sh (read-only)
+
+232:CoA.QuestLevelScaling = 1
+236:CoA.QuestLevelScaling.ClientFlag = 0
+244:CoA.ItemScaling = 1
+254:CoA.ItemScaling.Native = 1
+255:CoA.ItemScaling.Native.LootLevelOffset = 0
+256:CoA.ItemScaling.Native.QuestRewards = 1
+262:CoA.ItemScaling.Native.RebornArmor = 1
+>> Indexed 20267 native item scaling ladders in 44 ms
+>> Loaded 0 native item scaling levels
+>> Loaded 5535 quest scaling curves in 1 ms

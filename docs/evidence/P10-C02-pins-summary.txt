@@ -1,0 +1,15 @@
+LootCollector pins tagged 'Bronzebeard - Warcraft Reborn' (hertigservices/ascension-data cachedata/lootcollector/pins.tsv)
+match = item exists, a type-3 GO whose loot (direct or via reference_loot_template) holds the item exists,
+        and a spawn of that GO is on the pin's map within N yards (2D) of the looter position.
+== mystic_scroll: pins 1514, distinct items 453
+  item in item_template: 1514 (100.0%)
+  item in some GO chest loot: 1 (0.1%)
+  spawn within 40 yd: 1 (0.1%); within 100 yd: 1 (0.1%)
+  median nearest-spawn distance (pins with any same-map spawn): 4.0 yd
+  item also in creature_loot_template: 192 (12.7%)
+== worldforged: pins 1603, distinct items 1486
+  item in item_template: 1603 (100.0%)
+  item in some GO chest loot: 1575 (98.3%)
+  spawn within 40 yd: 1477 (92.1%); within 100 yd: 1492 (93.1%)
+  median nearest-spawn distance (pins with any same-map spawn): 3.1 yd
+  item also in creature_loot_template: 2 (0.1%)

@@ -1,0 +1,32 @@
+# C02 Worldforged in bb_world — generated 2026-11-11T18:32:12Z by audit-bc/dbfacts.sh (read-only)
+
+-- bb_world :: SELECT COUNT(DISTINCT t.entry) templates, COUNT(g.guid) spawns FROM gameobject_template t LEFT JOIN gameobject g ON g.id=t.entry WHERE t.ScriptName='worldforged_pickup'
+1814	1949
+
+-- bb_world :: SELECT COUNT(*) templates_without_spawn FROM gameobject_template t WHERE t.ScriptName='worldforged_pickup' AND NOT EXISTS (SELECT 1 FROM gameobject g WHERE g.id=t.entry)
+139
+
+-- bb_world :: SELECT g.map,COUNT(*) spawns FROM gameobject g JOIN gameobject_template t ON t.entry=g.id WHERE t.ScriptName='worldforged_pickup' GROUP BY g.map ORDER BY 2 DESC
+0	1065
+1	865
+530	18
+109	1
+
+-- bb_world :: SELECT COUNT(DISTINCT l.Item) distinct_items FROM gameobject_template t JOIN gameobject_loot_template l ON l.Entry=t.Data1 WHERE t.ScriptName='worldforged_pickup' AND l.Reference=0
+1745
+
+-- bb_world :: SELECT unlock_creature,COUNT(*) recipes,MIN(cost),MAX(cost) FROM worldforged_upgrade GROUP BY unlock_creature
+14834	1241	2812	5000
+11502	2233	2944	7851
+0	1257	2637	5234
+11583	1737	7030	13085
+15727	1737	8436	15702
+15990	1737	9842	18319
+10184	1737	5624	10468
+
+-- bb_world :: SELECT c.id,t.name,c.map,ROUND(c.position_x,1) x,ROUND(c.position_y,1) y FROM creature c JOIN creature_template t ON t.entry=c.id WHERE c.id=9780012
+9780012	Guardian of Time	0	-8821.6	627
+9780012	Guardian of Time	1	1578.6	-4416.5
+
+19:Worldforged.CostFactor = 1.0
+Worldforged: 11679 upgrades loaded, 4373 weapons and 7306 armour.

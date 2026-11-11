@@ -32,3 +32,63 @@ Final 64 combos (original 9 classes):
 | Troll | Warrior, Hunter, Rogue, Priest, Shaman, Mage, Warlock, Druid |
 | Blood Elf | Warrior, Paladin, Hunter, Rogue, Priest, Mage, Warlock |
 | Draenei | Warrior, Paladin, Hunter, Priest, Shaman, Mage |
+
+---
+
+# P10 audit (2026-11-11)
+
+Core `bronzebeard/main` = `4c4549305`; paths relative to `core/azerothcore-wotlk-coa/`. Inputs: `refs/bronzebeard-live/A04.md`,
+A00-wcr-map §6, `docs/evidence/A04-charbaseinfo-diff.txt`.
+
+## Expected (live)
+| # | Behaviour | Source | Confidence |
+|---|---|---|---|
+| E1 | 12 extra combos: Human Hunter, Dwarf Shaman, Dwarf Mage, Night Elf Mage, Gnome Priest, Troll Druid, Troll Warlock, Tauren Paladin, Blood Elf Warrior, Orc Mage, Undead Hunter, Undead Paladin; selectable at creation, no unlock | gamer-guides bronzebeard (12-combo list); news 497; privateserverhub (Troll Druid) | MED, **confirmed HIGH by the Ascension CharBaseInfo.dbc diff above** |
+| E2 | Undead Paladin: own class quests + exclusive Warhorse/Charger mount | news 497 snippet | LOW-MED |
+| E3 | Blood Elf and Draenei playable (BE Warrior is in the list) on a Vanilla+ realm | same | MED |
+
+## Actual
+- **Server rule:** a pair is creatable iff it has a `playercreateinfo` row (`ObjectMgr::LoadPlayerInfo`, `src/server/game/Globals/ObjectMgr.cpp:5045-5065`);
+  BE/Draenei rows are skipped when the server `Expansion < 1` (`:5054`). No class-model check (A00 §6).
+- **DB (live bb_world):** `SELECT class, GROUP_CONCAT(race ORDER BY race), COUNT(*) FROM playercreateinfo WHERE class<=11 GROUP BY class` →
+  Warrior 1-8,10,11 (10) · Paladin 1,3,5,6,10,11 (6) · Hunter 1-6,8,10,11 (9) · Rogue 1-5,7,8,10 (8) · Priest 1,3,4,5,7,8,10,11 (8) · Shaman 2,3,6,8,11 (5) ·
+  Mage 1-5,7,8,10,11 (9) · Warlock 1,2,5,7,8,10 (6) · Druid 4,6,8 (3) = **64, identical to the 64 Ascension CharBaseInfo pairs above**.
+  (DK 10 rows, Hero 10 rows and classes 12-32 also present: see A02 gap 1, A08.)
+- `SELECT name,state FROM updates WHERE name LIKE '%race_class%'` → `rev_20260917_02_coa_race_class_starts.sql` applied 2026-11-11 18:58:40
+  (closes the A00 "UNVERIFIED: updater applies it" note).
+- **Start positions of the 12 combos** (`playercreateinfo` map/zone): Human Hunter 0/12 (Northshire), Undead Hunter/Paladin 0/85 (Deathknell),
+  Orc Mage / Troll Warlock / Troll Druid 1/14 (Durotar), Dwarf Shaman/Mage, Gnome Priest 0/1 (Coldridge), Night Elf Mage 1/141 (Shadowglen),
+  Tauren Paladin 1/215 (Mulgore), Blood Elf Warrior 0/85 (Deathknell).
+- **Blood Elves start at Deathknell (0/85), Draenei at Shadowglen (1/141)**, every class (`rev_20261003_30_blood_elf_draenei_start_zones.sql`); ChrRaces.dbc
+  gives BE and Draenei `expansion = 0` (evidence `P10-A03-A07-dbc-analysis.txt` §5), so an expansion-0 session may create them.
+- **Start outfits:** CharStartOutfit.dbc has male+female rows for all 12 combos (4-8 items each; parsed from DataDir, 981 rows).
+- **Undead Paladin mount:** Reborn Warhorse 1113819 / Summon Warhorse 1134769 exist in Spell.dbc + SkillLineAbility (skill 11594/11777), are **not** in
+  NPCTrainer.dbc, not in `trainer_spell`, and no `quest_template.RewardSpell` gives 13819/34769/1113819/1134769 (query in evidence §4). Charger 23214 is a
+  trainer spell (trainers 3/4, level 40).
+
+## Gaps
+1. **No creation proof** for the 12 combos (server rows exist; nothing created yet: `SELECT COUNT(*) FROM bb_characters.characters` = 0).
+2. **Warhorse (level 20 Paladin mount) has no visible source** for any Paladin, Undead Paladin included. Impact: Paladins get no level-20 mount.
+   Root cause: UNVERIFIED — stock AC teaches it via riding/class data not found in these tables; needs an in-game check at 20.
+3. **Undead Paladin class quests / exclusive mount** (E2) not found in DB. Impact: live feature missing. Root cause: no quest rows found (LOW source).
+4. **BE/Draenei start zone** (Deathknell/Shadowglen) is a CoA choice; live Bronzebeard BE/Draenei start zone is UNVERIFIED (no source).
+
+## Decision needed
+Gap 4: keep the CoA Deathknell/Shadowglen starts (consistent with Outland gated, A10) unless a live source shows Eversong/Azuremyst. Recommendation: keep.
+
+## Test plan
+- AUTO (SQL, add to 70-verify): the query above must return exactly the 64 pairs of the table at the top (store the expected list in
+  `server/conf/expected-combos.tsv`).
+- NEW gameplay scenario `bronzebeard-new-combos-create.json`: security-0 account creates all 12 new combos (both sexes for one), asserts create OK,
+  map/zone as listed, and the outfit item count equals CharStartOutfit.
+- NEW scenario `paladin-warhorse-level-20.json`: Human and Undead Paladin reach 20, visit the trainer; assert 1113819 (or 13819) is learnable/known.
+- NEEDS-HUMAN: chargen screenshot showing Undead Paladin and Troll Druid selectable.
+
+## Fix plan
+1. None for the combo set (already correct).
+2. After the Warhorse scenario: if missing, SQL on `bb/A04-paladin-warhorse` (`pending_db_world`, a `trainer_spell` row or quest reward) — owner approval
+   per `.agents/rules/general.md` because the live value is not sourced.
+3. Gap 3: research the Undead Paladin quest chain in `refs-data/hertigservices__ascension-data` questcache (warcraft-reborn) before writing content.
+
+## Status proposal
+**PARTIAL** (combo data proven identical to Ascension client + server rows; creation, Warhorse and Undead Paladin quests unproven).

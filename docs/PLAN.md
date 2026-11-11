@@ -51,7 +51,7 @@ installing it and letting it download the client is gate **H1**: one human sitti
 - [ ] P7.2 `70-verify.sh`. Exit: `VERIFY: PASSED`; output saved to `docs/evidence/P7-verify-<date>.txt`.
 - [ ] P7.3 Triage every ERROR line of the first boot into: known upstream (link), Bronzebeard-relevant (create an inventory task), harmless (explain). Exit: `docs/systems/P7-boot-errors.md`.
 - [x] P7.4 `65-account.sh` → a GM test account `BBADMIN` and a player account `BBPLAYER` (passwords in the env file only). Exit: accounts exist. → docs/evidence/P7.4-accounts.txt (BBADMIN id 1 gm 3, BBPLAYER id 2 gm 0; passwords only in bronzebeard.env + E:\Bronzebeard\secrets\game-accounts.txt)
-- [ ] P7.5 Run `verify_all.py` `build`, `unit` and `gameplay` stages, focused on Reborn scenarios (`catalog.py --query reborn`). Exit: PASSED or failures filed as inventory tasks.
+- [x] P7.5 Run `verify_all.py` `build`, `unit` and `gameplay` stages, focused on Reborn scenarios (`catalog.py --query reborn`). Exit: PASSED or failures filed as inventory tasks. → docs/systems/P7.5-gameplay-reborn.md (unit PASSED; gameplay 33/37, 4 failures classified: 2 pre-existing Hero, 1 non-Reborn precondition, 1 BB defect → P10.A03-1)
 
 ### P8 Client connection
 - [x] P8.1 `03-verify-client.ps1 -Mpqcli <mpqcli.exe>` via interop. Exit: `CLIENT VERIFY: PASSED`. → docs/evidence/P8.1-client-verify.txt (CLIENT VERIFY: PASSED, authserver 127.0.0.1:3724 answers from Windows)
@@ -168,8 +168,9 @@ data we authored, launcher updates).
 - [ ] P10.Z03 Client UI = original Bronzebeard UI (no CoA client changes)
 
 ### P18 Website (owner request 2026-11-11; GOAL.md §6)
-- [ ] P18.1 Spec `docs/systems/WEBSITE.md`: pages, components, design system (dark/gold/parchment, original art), content model (news, features from the inventory, timeline), API contract shared with the launcher (P16.5). Exit: spec committed.
+- [x] P18.1 Spec `docs/systems/WEBSITE.md`: pages, components, design system (dark/gold/parchment, original art), content model (news, features from the inventory, timeline), API contract shared with the launcher (P16.5). Exit: spec committed. → docs/systems/WEBSITE.md
 - [ ] P18.2 Stack D-entry (default: static-first SPA/SSG + the `server/api` Rust service) and skeleton in `website/`; three design mocks; owner picks. Exit: builds, mocks committed.
 - [ ] P18.3 Pages: Home, Features catalog, News, Timeline, Download, How to connect, Rules/FAQ, Armory, Account (register/login/reset/verify), realm status. Exit: e2e tests (Playwright) green against a local API.
 - [ ] P18.4 Content: every feature page sourced from a VERIFIED/AUTO-VERIFIED inventory row; news + timeline from the live research. Exit: no feature page without evidence.
 - [ ] P18.5 Deploy with P17 (TLS, rate limits, captcha, security headers). Exit: staging URL passes a security scan + Lighthouse ≥ 90.
+- [ ] P10.A03-1 Reborn Drain Soul per-tick Soul Shards on wcr (docs/systems/P7.5-gameplay-reborn.md)

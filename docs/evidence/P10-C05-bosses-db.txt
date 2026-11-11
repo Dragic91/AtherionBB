@@ -1,0 +1,90 @@
+# C05 world bosses in bb_world — generated 2026-11-11T18:32:13Z by audit-bc/dbfacts.sh (read-only)
+
+-- bb_world :: SELECT c.id,t.name,t.rank,t.minlevel,c.map,ROUND(c.position_x,1) x,ROUND(c.position_y,1) y,c.spawntimesecs,t.ScriptName FROM creature c JOIN creature_template t ON t.entry=c.id WHERE c.id IN (14471,64600,978062,6109,12397,64605,454004,14887,14888,14889,14890,64627,978095,67532,67533,67534,67535,67536,9780029,9780030) ORDER BY c.map,c.id
+14888	Lethon	3	63	0	753.6	-4012	868400	boss_lethon_coa
+14890	Taerar	3	63	0	-10428.8	-392.2	868400	boss_taerar_coa
+6109	Azuregos	3	63	1	2622.2	-5977.9	868400	boss_azuregos_coa
+14471	Setis	2	61	1	-7970.9	1507.2	216000	
+14887	Ysondre	3	63	1	3301.1	-3732.6	868400	boss_ysondre_coa
+14889	Emeriss	3	63	1	-2872.7	1884.2	868400	boss_emeriss_coa
+978062	Setis	0	63	1	-7864.7	1326.7	300	
+978095	Snowgrave	0	63	1	5190.9	-4909	300	
+64600	Setis	3	63	880	-8102.9	1525	604800	boss_setis_coa
+12397	Lord Kazzak	3	73	882	-12628.2	-2319.3	259200	boss_kazzak_coa
+64605	The Will of Soggoth	3	63	883	4410.5	269.3	604800	boss_soggoth_coa
+64627	Snowgrave	3	63	889	4687.2	-4801.9	604800	boss_snowgrave_coa
+67532	Atal'zul, the Soulreaver	3	63	890	3313	-4844.6	604800	boss_atalzul_coa
+67533	Zul'rogg	3	63	890	3305	-4848.6	604800	boss_zulrogg_coa
+67536	Soul Vessel	1	63	890	3335	-4844.6	604800	npc_soul_vessel_coa
+67536	Soul Vessel	1	63	890	3291	-4844.6	604800	npc_soul_vessel_coa
+67536	Soul Vessel	1	63	890	3297.4	-4860.2	604800	npc_soul_vessel_coa
+67536	Soul Vessel	1	63	890	3328.6	-4860.2	604800	npc_soul_vessel_coa
+
+-- bb_world :: SELECT g.id,t.name,t.type,g.map,ROUND(g.position_x,1) x,ROUND(g.position_y,1) y,t.ScriptName FROM gameobject g JOIN gameobject_template t ON t.entry=g.id WHERE g.id IN (64601,64604,380138,280137,978095,978096,978097)
+380138	Shrine of Setis	10	1	-7864.7	1326.7	go_setis_altar_coa
+280137	Shrine of Lord Kazzak	2	0	-11665.9	-2371.8	
+64604	Shrine of Setis	10	880	-8098	1668	go_setis_leave_coa
+978095	Shrine of Snowgrave	10	1	5190.9	-4909	go_snowgrave_altar_coa
+978097	Shrine of Snowgrave	10	889	4746.1	-4930	go_snowgrave_leave_coa
+
+-- bb_world :: SELECT COUNT(*) kaldros_templates FROM creature_template WHERE name LIKE '%Kaldros%' OR name LIKE '%Depthbreaker%'
+0
+
+-- bb_world :: SELECT map,parent,script FROM instance_template WHERE map BETWEEN 880 AND 891
+880	1	
+881	0	
+882	0	
+883	0	
+885	0	
+886	0	
+887	0	
+888	0	
+889	571	
+890	0	
+891	0	
+
+-- bb_world :: SELECT map,COUNT(*) creature_spawns FROM creature WHERE map BETWEEN 880 AND 891 GROUP BY map
+880	1
+882	1
+883	1
+889	1
+890	6
+
+-- bb_world :: SELECT map,COUNT(*) go_spawns FROM gameobject WHERE map BETWEEN 880 AND 891 GROUP BY map
+880	1
+889	1
+
+-- bb_world :: SELECT * FROM coa_world_boss
+6109	38760524	0	100	10	40	Azuregos: Ascension kill, 24 players
+12397	38775140	0	100	10	40	Lord Kazzak: Ascension kill, 23 players
+14887	21827020	0	100	10	40	Ysondre: Azuregos x 1802/3200 (built)
+14888	21827020	0	100	10	40	Lethon: Azuregos x 1802/3200 (built)
+14889	21827020	0	100	10	40	Emeriss: Azuregos x 1802/3200 (built)
+14890	21827020	0	100	10	40	Taerar: Azuregos x 1802/3200 (built)
+
+-- bb_world :: SELECT entry,difficulty,health,damage_pct FROM coa_world_boss_level ORDER BY entry,difficulty
+64600	0	470000	75
+64600	2	872790	93
+64605	0	14611055	81
+64605	2	21351728	99
+64627	0	1120094	168
+64627	2	1307460	217
+67532	0	25444626	100
+67532	2	25444626	100
+67533	0	25444626	100
+67533	2	25444626	100
+67534	0	323797	100
+67534	2	489408	100
+67535	0	3597	100
+67535	2	3597	100
+67536	0	910369	100
+67536	2	1644498	100
+454004	0	402192	81
+454004	2	587412	99
+9780029	0	14611055	100
+9780029	2	21351728	100
+9780030	0	402192	100
+9780030	2	587412	100
+
+>> Loaded health for 6 world bosses
+>> Loaded levels for 11 custom world boss creatures

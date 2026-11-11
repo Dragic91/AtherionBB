@@ -1,0 +1,492 @@
+spell_id	tracker_name	in_Spell.dbc	dbc_name	name_match	in_MysticEnchant.dbc	reborn_quality	quality	realms(live,seasonal,league,ptr,dev)	class_mask	stock_class	scroll_item	scroll_in_item_template	in_server_ME_tables
+977928	Stormhammer	True	Stormhammer	True	True	RE_QUALITY_POOR	RE_QUALITY_LEGENDARY	1,0,0,0,0	0x200	False	1178656	True	False
+979237	Beacon of Virtue	True	Beacon of Virtue	True	True	RE_QUALITY_POOR	RE_QUALITY_EPIC	1,0,0,0,0	0x200	False	200731	True	False
+986008	Carnage Incarnate	True	Carnage Incarnate	True	True	RE_QUALITY_POOR	RE_QUALITY_LEGENDARY	1,0,0,0,0	0x200	False	1178924	True	False
+991022	Divine Steed	True	Divine Steed	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x2	True	201131	True	False
+1100800	Viscera	True	Viscera	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	11880	True	True
+1122816	Shifting Bark	True	Shifting Bark	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	200836	True	False
+1133070	Powershot	True	Powershot	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x4	True	200993	True	False
+1133071	Binding Shot	True	Binding Shot	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x4	True	201018	True	False
+1134960	Fire Mastery	True	Fire Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	1013872	True	False
+1134961	Frost Mastery	True	Frost Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	1013873	True	False
+1134962	Arcane Mastery	True	Arcane Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	1013874	True	False
+1134964	Destruction Mastery	True	Destruction Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	1013875	True	False
+1134965	Demonology Mastery	True	Demonology Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	1013876	True	False
+1134967	Affliction Mastery	True	Affliction Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	1013877	True	False
+1134968	Holy Mastery (Priest)	True	Holy Mastery	False	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	1013878	True	False
+1134969	Discipline Mastery	True	Discipline Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	1013879	True	False
+1134970	Shadow Mastery	True	Shadow Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	1013880	True	False
+1134972	Assassination Mastery	True	Assassination Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x8	True	1013881	True	False
+1134973	Combat Mastery	True	Combat Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x8	True	1013882	True	False
+1134974	Subtlety Mastery	True	Subtlety Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x8	True	1013883	True	False
+1134976	Feral Mastery	True	Feral Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	1013884	True	False
+1134977	Guardian Mastery	True	Guardian Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	1013885	True	False
+1134978	Restoration Mastery (Druid)	True	Restoration Mastery	False	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	1013886	True	False
+1134979	Balance Mastery	True	Balance Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	1013887	True	True
+1134980	Earthen Guardian Mastery	True	Earthen Guardian Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	200130	True	False
+1134981	Elemental Mastery	True	Elemental Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	1013888	True	False
+1134982	Restoration Mastery (Shaman)	True	Restoration Mastery	False	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	1013889	True	False
+1134983	Enhancement Mastery	True	Enhancement Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	1013890	True	False
+1134985	Marksmanship Mastery	True	Marksmanship Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x4	True	1013891	True	False
+1134986	Survival Mastery	True	Survival Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x4	True	1013892	True	False
+1134987	Beast Mastery	True	Beast Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x4	True	1013893	True	False
+1134990	Holy Mastery (Paladin)	True	Holy Mastery	False	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x2	True	1013895	True	False
+1134991	Retribution Mastery	True	Retribution Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x2	True	1013896	True	False
+1134994	Fury Mastery	True	Fury Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	1013897	True	False
+1134995	Arms Mastery	True	Arms Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	1013898	True	False
+1134996	Protection Mastery	True	Protection Mastery	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	1013899	True	False
+1143163	Defense of the Turtle	True	Defense of the Turtle	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x4	True	1013908	True	False
+1143164	Aspect of the Fox	True	Aspect of the Fox	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x4	True	1013909	True	False
+1143170	Flanking Strike	True	Flanking Strike	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x4	True	1013910	True	False
+1143179	Ravager	True	Ravager	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	201386	True	False
+1162610	Savage Barricade	True	Savage Barricade	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	200817	True	False
+1180002	Shadow Blades	True	Shadow Blades	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x8	True	201118	True	False
+1180009	Rune of Power	True	Rune of Power	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	200727	True	False
+1180019	Bane of Havoc	True	Bane of Havoc	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	200712	True	False
+1180030	Lone Wolf	True	Lone Wolf	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	200708	True	True
+1180038	Joint Onslaught	True	Joint Onslaught	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	200979	True	True
+1180050	Holy Word: Chastise	True	Holy Word: Chastise	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x10	True	200784	True	False
+1180059	Stampede	True	Stampede	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x4	True	201000	True	False
+1180080	Vampiric Death	True	Vampiric Death	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200768	True	True
+1180090	Prayer Circle	True	Prayer Circle	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200748	True	True
+1180100	Guardian of Ancient Kings	True	Guardian of Ancient Kings	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x2	True	201240	True	False
+1180110	Demonic Whirl	True	Demonic Whirl	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200699	True	True
+1180130	Wrathful Exorcism	True	Wrathful Exorcism	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	200551	True	True
+1180140	Touch of Elune	True	Touch of Elune	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	200845	True	False
+1180150	Flourishing Nature	True	Flourishing Nature	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	200798	True	False
+1180160	Lightning Fangs	True	Lightning Fangs	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	200922	True	True
+1180170	Dynamic Charge	True	Dynamic Charge	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	200901	True	True
+1180190	Faerie's Favor	True	Faerie's Favor	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	200785	True	True
+1180200	Precision Impact	True	Precision Impact	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	200725	True	True
+1180230	Power Through	True	Power Through	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	200674	True	True
+1180240	Feral Frenzy	True	Feral Frenzy	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	200846	True	False
+1180250	Power Slam	True	Power Slam	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201382	True	True
+1180260	Posthaste	True	Posthaste	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x4	True	201029	True	True
+1180270	War Banner	True	War Banner	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x1	True	201400	True	False
+1180280	Dark Focus	True	Dark Focus	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201463	True	True
+1180290	Swift Execution	True	Swift Execution	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	200726	True	True
+1180300	Glimmer of Light	True	Glimmer of Light	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x2	True	201439	True	True
+1180310	Synergistic Light	True	Synergistic Light	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201438	True	True
+1180330	Savage Frenzy	True	Savage Frenzy	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201429	True	True
+1180340	Molten Ammo	True	Molten Ammo	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201469	True	True
+1180360	Bleeding Edge	True	Bleeding Edge	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201450	True	True
+1180370	Sacred Light	True	Sacred Light	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201437	True	True
+1180380	Combat Proficiency	True	Combat Proficiency	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201447	True	False
+1180390	Sinister Finisher	True	Sinister Finisher	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201448	True	True
+1180400	Bloodshed	True	Bloodshed	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201441	True	True
+1180410	Earthen Grace	True	Earthen Grace	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201473	True	True
+1180420	Elemental Torrent	True	Elemental Torrent	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201467	True	True
+1180430	A New Dawn	True	A New Dawn	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201051	True	True
+1180440	Nether Portal	True	Nether Portal	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	201456	True	False
+1180450	Eternal Torment	True	Eternal Torment	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201452	True	False
+1180460	Twist of Faith	True	Twist of Faith	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x2	True	201009	True	True
+1180470	Agonizing Coil	True	Agonizing Coil	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201454	True	True
+1180480	Soul Erosion	True	Soul Erosion	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	201460	True	True
+1180490	Doomcaller's Wrath	True	Doomcaller's Wrath	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201455	True	True
+1180500	Cataclysmic Burst	True	Cataclysmic Burst	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	201459	True	True
+1180510	Beastmaster's Gambit	True	Beastmaster's Gambit	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201468	True	True
+1180520	Power Word: Barrier	True	Power Word: Barrier	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x10	True	201517	True	False
+1180530	Throwing Mastery	True	Throwing Mastery	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201499	True	True
+1180540	Astral Alignment	True	Astral Alignment	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201498	True	True
+1180560	Resurgent Waves	True	Resurgent Waves	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201511	True	True
+1180570	Healing Tide	True	Healing Tide	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201513	True	True
+1180580	Endless Void	True	Endless Void	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201514	True	True
+1180590	Moon's Wrath	True	Moon's Wrath	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201515	True	True
+1180600	Shock Tactics	True	Shock Tactics	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201516	True	True
+1180610	Overflowing Light	True	Overflowing Light	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201525	True	True
+1180620	Relentless Fury	True	Relentless Fury	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201524	True	True
+1180630	Arcane Dominance	True	Arcane Dominance	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201528	True	True
+1180640	Searing Flames	True	Searing Flames	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201529	True	True
+1180650	Victorious	True	Victorious	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201530	True	True
+1180660	Shadow Siphon	True	Shadow Siphon	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201531	True	True
+1180670	Shadow Reserves	True	Shadow Reserves	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201533	True	True
+1180680	Revengeful Block	True	Revengeful Block	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201532	True	True
+1180690	Steady Shooting	True	Steady Shooting	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201547	True	True
+1180700	Crusader's Judgement	True	Crusader's Judgement	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201537	True	True
+1180710	Righteous Verdict	True	Righteous Verdict	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201540	True	True
+1180720	Intense Focus	True	Intense Focus	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201538	True	True
+1180730	No Remorse	True	No Remorse	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201539	True	True
+1180740	Crackling Flames	True	Crackling Flames	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201541	True	True
+1180750	Energy Surge	True	Energy Surge	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201542	True	False
+1180760	Icy Slaughter	True	Icy Slaughter	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201543	True	True
+1180780	Twilight Reaper	True	Twilight Reaper	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201544	True	True
+1180790	Symbiotic Nature	True	Symbiotic Nature	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201546	True	False
+1180800	Nature's Abundance	True	Nature's Abundance	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201518	True	True
+1180810	Ferocious Clarity	True	Ferocious Clarity	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201552	True	True
+1180820	Hunting Frenzy	True	Hunting Frenzy	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201555	True	True
+1180830	Radiant Star	True	Radiant Star	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201553	True	True
+1180840	Light and Shadow	True	Light and Shadow	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201565	True	False
+1180850	Gladiator Stance	True	Gladiator Stance	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	201609	True	False
+1180860	Flame Alignment	True	Flame Alignment	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201534	True	True
+1180870	Frozen Conduit	True	Frozen Conduit	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201566	True	True
+1180880	Murder Rush	True	Murder Rush	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201567	True	True
+1180890	Stalker's Mark	True	Stalker's Mark	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201568	True	False
+1180900	Shadow Funnel	True	Shadow Funnel	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201570	True	False
+1180910	Divine Reprieve	True	Divine Reprieve	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201569	True	True
+1180920	Tides of Restoration	True	Tides of Restoration	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201571	True	True
+1180930	Graceful Resurgence	True	Graceful Resurgence	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201572	True	True
+1180940	Sudden Aftermath	True	Sudden Aftermath	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201573	True	True
+1180950	Dark Harvest	True	Dark Harvest	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201576	True	True
+1180960	Righteous Light	True	Righteous Light	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201577	True	True
+1180970	Long Arm of the Law	True	Long Arm of the Law	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201578	True	True
+1180980	Brutal Execution	True	Brutal Execution	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201579	True	True
+1180990	Psychic Infusion	True	Psychic Infusion	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201580	True	True
+1181000	Shattered Renewal	True	Shattered Renewal	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201581	True	False
+1181020	Biting Frost	True	Biting Frost	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201583	True	True
+1181030	Pyroclastic Surprise	True	Pyroclastic Surprise	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201584	True	True
+1181050	Cleaving Slam	True	Cleaving Slam	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201585	True	True
+1181060	Marked Detonation	True	Marked Detonation	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201586	True	True
+1181070	Concussive Trauma	True	Concussive Trauma	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201589	True	False
+1181080	Heavy Thunder	True	Heavy Thunder	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201590	True	True
+1181090	Promise of Renewal	True	Promise of Renewal	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201591	True	True
+1181100	Lightburst	True	Lightburst	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201592	True	True
+1181110	Tiger's Instinct	True	Tiger's Instinct	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201598	True	True
+1181120	Razor Sweep	True	Razor Sweep	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201593	True	True
+1181140	Arcane Cascade	True	Arcane Cascade	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201595	True	True
+1181150	Fatal Counter	True	Fatal Counter	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201596	True	True
+1181160	Frenzied Slashing	True	Frenzied Slashing	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201599	True	True
+1181170	Phantom Stab	True	Phantom Stab	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201602	True	True
+1181180	Lava Ignition	True	Lava Ignition	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201603	True	True
+1181190	Electric Surge	True	Electric Surge	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201604	True	False
+1181200	Elemental Momentum	True	Elemental Momentum	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201605	True	True
+1181210	Elemental Harmony	True	Elemental Harmony	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201606	True	True
+1181220	Converging Elements	True	Converging Elements	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201608	True	True
+1181250	Wraithweaver: Echoing Shadows	True	Wraithweaver: Echoing Shadows	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200158	True	True
+1181270	Purgation by Light	True	Purgation by Light	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200143	True	False
+1181280	Fury Unleashed	True	Fury Unleashed	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	200145	True	True
+1181290	Soul Restoration	True	Soul Restoration	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200153	True	False
+1181300	Controlled Aggression	True	Controlled Aggression	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	200161	True	True
+1181310	Stellar Convergence	True	Stellar Convergence	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	202552	True	True
+1181320	Starcaller's Momentum	True	Starcaller's Momentum	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	202553	True	True
+1181330	Celestial Power	True	Celestial Power	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	202556	True	True
+1181340	Iron Guard	True	Iron Guard	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	202565	True	False
+1181360	Stormbound Instinct	True	Stormbound Instinct	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	200141	True	True
+1181370	Ascending Flames	True	Ascending Flames	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	202566	True	True
+1181667	Relentless Laceration	False		False	False								False
+1182002	Earthen Spike	True	Earthen Spike	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	200097	True	True
+1182049	Astral Plane	True	Astral Plane	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x40	True	200109	True	False
+1186362	Colossus Smash	True	Colossus Smash	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	1300145	True	False
+1186386	Efflorescence	True	Efflorescence	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	1300147	True	False
+1251714	From the Shadows	True	From the Shadows	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201113	True	False
+1277670	Gift of Light	True	Gift of Light	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x2	True	200110	True	False
+1300006	Psychic Influence	True	Psychic Influence	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	554401	True	True
+1318221	Spiritwalker's Grace	True	Spiritwalker's Grace	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x40	True	200933	True	False
+1398157	Combat Readiness	True	Combat Readiness	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x8	True	200047	True	False
+1398158	Avatar	True	Avatar	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x1	True	200048	True	False
+1398159	Soul Harvest	True	Soul Harvest	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	200049	True	False
+1398160	Alter Time	True	Alter Time	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x80	True	200050	True	False
+1398162	Tether Elemental	True	Tether Elemental	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	200052	True	False
+1398163	Tame Dragonkin	True	Tame Dragonkin	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	200053	True	False
+1398164	Enslave Demon	True	Enslave Demon	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	200131	True	False
+1398169	Flame Ascendance	True	Flame Ascendance	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	200061	True	False
+1398170	Cloudburst Totem	True	Cloudburst Totem	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	200062	True	False
+1398171	Frozen Orb	True	Frozen Orb	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	200063	True	False
+1398172	Meteor	True	Meteor	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	200064	True	False
+1398174	Chosen of Elune	True	Chosen of Elune	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	200066	True	False
+1398175	Mass Invisibility	True	Mass Invisibility	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x80	True	200067	True	False
+1398176	Angelic Feather	True	Angelic Feather	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x10	True	200070	True	False
+1398177	Grappling Hook	True	Grappling Hook	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x8	True	200071	True	False
+1398178	Divine Star	True	Divine Star	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	200072	True	False
+1398179	Roll the Bones	True	Roll the Bones	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x8	True	200073	True	False
+1398180	Iron Fur	True	Ironfur	False	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	200074	True	False
+1398181	Light of Dawn	True	Light of Dawn	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	200075	True	False
+1398183	Sundering	True	Sundering	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x40	True	201491	True	False
+1398184	Void Eruption	True	Void Eruption	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	200078	True	False
+1398187	Shimmer	True	Shimmer	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x80	True	200083	True	False
+1398188	Blinding Light	True	Blinding Light	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x2	True	200084	True	False
+1398189	Smoke Bomb	True	Smoke Bomb	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x8	True	200085	True	False
+1398191	Ursol's Vortex	True	Ursol's Vortex	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x400	True	200087	True	False
+1398192	Mass Entanglement	True	Mass Entanglement	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x400	True	200088	True	False
+1398193	Stampeding Roar	True	Stampeding Roar	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x400	True	200089	True	False
+1398194	Windwalk Totem	True	Windwalk Totem	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x40	True	200090	True	False
+1398195	Unending Resolve	True	Unending Resolve	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x100	True	200091	True	False
+1398197	Blood Horror	True	Blood Horror	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x100	True	200093	True	False
+1398198	Capacitor Totem	True	Capacitor Totem	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x40	True	201493	True	False
+1398200	Demonic Leap	True	Demonic Leap	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x100	True	200098	True	False
+1398201	Void Shift	True	Void Shift	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x10	True	200099	True	False
+1398202	Solar Beam	True	Solar Beam	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x400	True	200100	True	False
+1398203	Earthquake	True	Earthquake	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x40	True	201492	True	False
+1398204	Dispatch	True	Dispatch	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	200102	True	False
+1398205	Barbed Shot	True	Barbed Shot	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x4	True	201472	True	False
+1398206	Hand of Gul'dan	True	Hand of Gul'dan	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	200104	True	False
+1398207	Soul Swap	True	Soul Swap	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x100	True	200105	True	False
+1398210	Light's Hammer	True	Light's Hammer	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x2	True	201159	True	False
+1398211	Halo	True	Halo	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	200111	True	False
+1398212	Burning Rush	True	Burning Rush	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x100	True	200112	True	False
+1398213	Elemental Blast	True	Elemental Blast	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201488	True	False
+1398214	Crimson Hunger	True	Crimson Hunger	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x8	True	200114	True	True
+1398215	Bloodbath	True	Bloodbath	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	200115	True	False
+1398216	Execution Sentence	True	Execution Sentence	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x2	True	200116	True	False
+1398217	Blood Tracker: Glaive Toss	True	Blood Tracker: Glaive Toss	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	200117	True	False
+1398218	Air Ascendance	True	Air Ascendance	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	200118	True	False
+1398220	Raging Blow	True	Raging Blow	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	200122	True	False
+1398221	Ring of Frost	True	Ring of Frost	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x80	True	200123	True	False
+1398222	Healing Rain	True	Healing Rain	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	200124	True	False
+1398223	Siegebreaker	True	Siegebreaker	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x1	True	200125	True	False
+1398224	Arcane Orb	True	Arcane Orb	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	200126	True	False
+1398232	Recuperate	True	Recuperate	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x8	True	200136	True	False
+1398246	Soul Link	True	Soul Link	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200152	True	False
+1398258	Divine Sacrifice	True	Divine Sacrifice	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	200166	True	False
+1398259	Leap of Faith	True	Leap of Faith	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x10	True	1300143	True	False
+1398360	Heroic Leap	True	Heroic Leap	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x1	True	1300144	True	False
+1418500	Nature's Synthesis	True	Nature's Synthesis	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	1013600	True	True
+1435693	Draconic Knowledge	True	Draconic Knowledge	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	1013611	True	False
+1544910	Wraithweaver: Shadow Orbs	True	Wraithweaver: Shadow Orbs	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	201564	True	True
+1554908	Holy Templar	True	Holy Templar	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x2	True	201560	True	True
+1554916	Execution Verdict	True	Execution Verdict	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201563	True	True
+1554922	Agent of Chaos	True	Agent of Chaos	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	1013985	True	False
+1554923	Divine Resurgence	True	Divine Resurgence	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	1013601	True	True
+1554925	Crusader of the Light	True	Crusader of the Light	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	1013602	True	True
+1556000	Roar of Dread	True	Roar of Dread	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201330	True	True
+1556002	Shield Master's Resolve	True	Shield Master's Resolve	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201380	True	True
+1556004	Revitalizing Revenge	True	Revitalizing Revenge	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201324	True	True
+1556006	Quickfire Tactics	True	Quickfire Tactics	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	200696	True	True
+1556008	Savage Momentum	True	Savage Momentum	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	200950	True	True
+1556015	Esoteric Power	True	Esoteric Power	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	200724	True	False
+1567110	Blink of the Warden	True	Blink of the Warden	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	200718	True	True
+1567426	Low Tide	True	Low Tide	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	200851	True	False
+1567452	Spreading Tides	True	Low Tide (Riptide Spread)	False	False								False
+1567541	Heating Up!	True	Heating Up!	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200857	True	True
+1567585	Guardians of the Grove	True	Guardians of the Grove	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	200858	True	False
+1567626	Words of Healing	True	Words of Healing	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200860	True	True
+1567650	Words of Time	True	Words of Time	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200861	True	False
+1567749	Divine Order	True	Divine Order	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	1013609	True	False
+1567750	Pushing the Limit	True	Pushing the Limit	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	1013608	True	False
+1567756	Surging Eclipse	True	Surging Eclipse	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	1013610	True	True
+1567770	Lava Burn	True	Lava Burn	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201487	True	True
+1567772	Languish	True	Languish	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	1013604	True	True
+1567773	Blood and Thunder	True	Blood and Thunder	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	1013605	True	True
+1567775	Grateful Prayer	True	Grateful Prayer	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	1013606	True	False
+1567776	Spell Block	True	Spell Block	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	1013607	True	False
+1567777	Atonement	True	Atonement	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	200869	True	True
+1568152	Explosive Charge	True	Explosive Charge	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x4	True	200698	True	True
+1568174	Zany Zealot	True	Zany Zealot	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	200886	True	False
+1568195	Crazy Cultist	True	Crazy Cultist	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	200887	True	False
+1568216	Deranged Druid	True	Deranged Druid	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	200888	True	False
+1568237	Eccentric Elementalist	True	Eccentric Elementalist	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	200889	True	False
+1568799	Circle of Life	True	Circle of Life	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200479	True	True
+1569166	Steady Pace	True	Steady Pace	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	200981	True	True
+1569490	Dragon Warrior	True	Dragon Warrior	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	200507	True	True
+1569578	Frozen Haste	True	Frozen Haste	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	200513	True	True
+1569696	Hydromancer: Water Nova	True	Hydromancer: Water Nova	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201474	True	True
+1569697	Hydromancer: Water Bolt	True	Hydromancer: Water Bolt	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	201475	True	False
+1570088	Rapid Blinking	True	Rapid Blinking	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	200697	True	True
+1570130	Blooming Power	True	Blooming Power	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	200529	True	True
+1570395	Blood Tracker: Deadly Bite	True	Blood Tracker: Deadly Bite	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x4	True	200544	True	False
+1570417	Blood Tracker: Chaining Glaives	True	Blood Tracker: Chaining Glaives	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	200949	True	True
+1570482	Deadly Instinct	True	Deadly Instinct	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	200543	True	True
+1570502	Flame On!	True	Flame On!	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	200903	True	False
+1570523	Ice Barrage	True	Ice Barrage	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	200547	True	False
+1570582	Consecrated Weapon	True	Consecrated Weapon	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201277	True	True
+1570674	Shadow Visions	True	Shadow Visions	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	0,0,0,0,0	0x10	True	403819	True	False
+1570716	Natural Energy	True	Natural Energy	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	200557	True	True
+1570737	Festering Wound	True	Festering Wound	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x8	True	200556	True	True
+1570759	Booming Thunder	True	Booming Thunder	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	200559	True	False
+1570865	Mending Tide	True	Mending Tide	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	200565	True	False
+1570908	Endless Agony	True	Endless Agony	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	200568	True	False
+1570974	Demonic Influence	True	Demonic Influence	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200570	True	False
+1570995	Demonic Reoccurence	True	Demonic Reoccurence	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	200571	True	False
+1571016	Wild Felfire	True	Wild Felfire	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200572	True	False
+1571129	Assuaging Shadows	True	Assuaging Shadows	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x8	True	200577	True	False
+1571172	Shadow of Death	True	Shadow of Death	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	200579	True	True
+1571260	Divine Symmetry	True	Divine Symmetry	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200584	True	True
+1571306	Wacky Wizardry	True	Wacky Wizardry	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	200585	True	False
+1571327	Void Herald: Whispers of the Old Gods	True	Void Herald: Whispers of the Old Gods	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	200586	True	True
+1571378	Void Herald: Madness of the Old Gods	True	Void Herald: Madness of the Old Gods	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200895	True	True
+1571400	Holy Radiance	True	Holy Radiance	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	200590	True	False
+1571422	Renewed Through Absolution	True	Renewed Through Absolution	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200592	True	True
+1571465	Blessing of the Divines	True	Blessing of the Divines	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x2	True	200593	True	True
+1571662	Light at the End of the Tunnel	True	Light at the End of the Tunnel	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	1013903	True	False
+1571664	Holy Ascension	True	Holy Ascension	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	200606	True	True
+1571694	Branding Zeal	True	Branding Zeal	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	200607	True	True
+1571727	Accelerated Ascension	True	Accelerated Ascension	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200605	True	True
+1571793	Devastating Blademaster	True	Devastating Blademaster	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201432	True	True
+1571904	Heavyweight	True	Heavyweight	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	200611	True	True
+1571951	Overflow	True	Overflow	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	200613	True	True
+1572035	Pure Shadow	True	Pure Shadow	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200620	True	True
+1572059	Shadow Crash	True	Shadow Crash	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x100	True	200621	True	False
+1572131	Crimson Defense	True	Crimson Defense	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x2	True	200623	True	False
+1572215	Ambidextrous	True	Ambidextrous	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	200626	True	True
+1572260	Predator's Wrath: Wrathful Strikes	True	Predator's Wrath: Wrathful Strikes	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	200908	True	False
+1572306	Predator's Wrath: Focus	True	Predator's Wrath: Focus	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	200630	True	True
+1572326	Titan's Fury	True	Titan's Fury	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	200632	True	True
+1572351	Overwhelming Rage	True	Overwhelming Rage	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,0	0x1	True	200631	True	False
+1572527	Twilight Paragon	True	Twilight Paragon	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	200776	True	True
+1572720	Spirited Penance	True	Spirited Penance	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200644	True	False
+1572875	Temporal Haste	True	Resonant Barrage	False	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	200650	True	True
+1572909	Stormborn	True	Stormborn	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	200652	True	True
+1572975	Mastery of Lightning	True	Mastery of Lightning	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201481	True	True
+1573425	Venomous Edge	True	Venomous Edge	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	200671	True	True
+1573558	Fire Watch	True	Fire Watch	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	200675	True	False
+1573649	Cremation	True	Cremation	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	1013982	True	False
+1574368	Mastery of the Tide	True	Mastery of the Tide	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	200700	True	False
+1574692	Victorious Stand	True	Victorious Stand	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	200714	True	True
+1574868	Celestial Replenishment	True	Celestial Replenishment	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	200722	True	True
+1575034	One with the Light	True	One With The Light	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x2	True	201436	True	False
+1575104	Hot Hands	True	Hot Hands	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	200730	True	False
+1575124	Critical Time	True	Critical Time	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	200729	True	True
+1575126	Kindling	True	Kindling	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201556	True	False
+1575880	Onslaught	True	Onslaught	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201398	True	True
+1575987	Raging Onslaught	True	Raging Onslaught	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	200907	True	True
+1576077	Demonic Siphon	True	Demonic Siphon	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200763	True	True
+1577291	Demonic Persistence	True	Demonic Persistence	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200800	True	True
+1577316	Heretic of Gul'Dan	True	Heretic of Gul'dan	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200801	True	True
+1577339	Endless Flames	True	Endless Flames	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200802	True	False
+1577360	Cursed Shadows	True	Cursed Shadows	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200804	True	True
+1577402	Pyroclasmic Shadows	True	Pyroclasmic Shadows	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200803	True	True
+1577465	Tethered Power	True	Tethered Power	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201478	True	True
+1577487	Primordial Aftershocks	True	Primordial Aftershocks	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	200807	True	True
+1578501	En Garde!	True	En Garde!	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	200828	True	True
+1578703	Gul'dan's Chosen	True	Gul'dan's Chosen	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201410	True	True
+1578753	Decisive Decimation	True	Decisive Decimation	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201419	True	True
+1578806	Leader of the Elements	True	Leader of the Elements	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201415	True	True
+1578857	Cataclysmic Sundering	True	Cataclysmic Sundering	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201413	True	True
+1579022	Glacial Cascade	True	Glacial Cascade	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	200735	True	True
+1579308	Barrage Overload	True	Barrage Overload	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	201446	True	True
+1579580	Lightning Strikes Twice	True	Lightning Strikes Twice	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201479	True	False
+1579706	Skull Crusher	True	Skull Crusher	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201064	True	True
+1579746	Forked Lightning	True	Forked Lightning	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201486	True	True
+1579811	Trisolaris	True	Trisolaris	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	200916	True	False
+1579878	Pack Alpha	True	Pack Alpha	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201489	True	True
+1580025	TIMBERRR	True	TIMBERRR	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201080	True	False
+1580266	Veiled Wire	True	Veiled Wire	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201361	True	False
+1580395	Envenomed	True	Envenomed	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201092	True	False
+1580539	Wingman	True	Wingman	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201097	True	True
+1580792	Wanding	True	Wanding	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x190	True	201100	True	True
+1580923	Charged Up	True	Charged Up	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201107	True	True
+1580989	Pendulum	True	Pendulum	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x5d0	True	201480	True	False
+1581027	Purity of Light	True	Purity of Light	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200911	True	False
+1581298	Razor-Sharp Claws	True	Razor-sharp Claws	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201116	True	True
+1581319	Shield of Wrath	True	Shield of Wrath	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201117	True	False
+1581566	Higher Power	True	Higher Power	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201126	True	False
+1581586	Totem Master: Fire	True	Totem Master: Fire	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201482	True	False
+1581647	Pious Strikes	True	Pious Strikes	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201132	True	True
+1581729	Chaos Manifesting	True	Chaos Manifesting	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201136	True	True
+1581811	Cycles of Growth	True	Cycles of Growth	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201139	True	False
+1581832	Desperation	True	Desperation	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201142	True	True
+1581852	Prison Tactics	True	Prison Tactics	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201143	True	True
+1581956	Frugal Disposition	True	Frugal Disposition	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	200935	True	False
+1581997	Thundering Blow	True	Thundering Blow	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201047	True	False
+1582124	Refilling the Well	True	Refilling the Well	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201148	True	True
+1582341	Armor of Faith	True	Armor of Faith	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x10	True	201156	True	True
+1582381	Frozen Flesh	True	Frozen Flesh	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201158	True	True
+1582405	Repartee	True	Repartee	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201381	True	True
+1582589	Seismic Shockwave	True	Seismic Shockwave	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201161	True	True
+1582736	Counterpoise	True	Counterpoise	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x401	True	201388	True	False
+1583363	Elune's Fury	True	Elune's Fury	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201178	True	True
+1583447	Fire Attunement	True	Fire Attunement	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200951	True	True
+1583468	Savagery	True	Savagery	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201179	True	True
+1583491	Fire Fire Fireball	True	Fire Fire Fireball	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201182	True	True
+1583513	Stay Frosty	True	Stay Frosty	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201494	True	True
+1583583	Dusk Till Dawn	True	Dusk Till Dawn	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200952	True	True
+1583657	Massacre	True	Massacre	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	200955	True	True
+1583698	Everliving	True	Everliving	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201184	True	True
+1583762	Energizing Prayer	True	Energizing Prayer	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201185	True	True
+1583831	Transcendental Embrace	True	Transcendental Embrace	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	201186	True	False
+1583854	Scorched Ground	True	Scorched Ground	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201187	True	True
+1583876	One with the Forest	True	One with the Forest	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201052	True	False
+1584001	Expunge	True	Expunge	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x4	True	201191	True	False
+1584023	Consecrated Zeal	True	Consecrated Zeal	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	200961	True	False
+1584079	Impeccable Timing	True	Impeccable Timing	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201192	True	False
+1584166	Fire Walk With Me	True	Fire Walk With Me	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201195	True	False
+1584484	Outrage	True	Outrage	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	200969	True	False
+1584544	Swift Avenger	True	Swift Avenger	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201202	True	True
+1584711	Molten Outburst	True	Molten Outburst	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201485	True	True
+1584825	Enduring Aegis	True	Enduring Aegis	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	201056	True	True
+1584847	Battering Ram	True	Battering Ram	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201217	True	True
+1584951	Primal Frenzy	True	Primal Frenzy	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201219	True	True
+1584972	Deadly Aim	True	Deadly Aim	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201222	True	False
+1584997	Holy Servitude	True	Holy Servitude	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200974	True	True
+1585038	Sinister Flurry	True	Sinister Flurry	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x8	True	201223	True	False
+1585059	A Quick Death	True	A Quick Death	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201224	True	False
+1585080	Crackling Thunder	True	Crackling Thunder	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201225	True	True
+1585102	Power Overwhelming	True	Power Overwhelming	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201226	True	True
+1585123	Blessed Hammer	True	Blessed Hammer	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	200975	True	False
+1585146	Baleful Hammer	True	Baleful Hammer	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	200976	True	True
+1585173	Going For the Kill	True	Going For the Kill	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201227	True	True
+1585249	Bloodthirsty	True	Bloodthirsty	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201230	True	False
+1585270	Fired Up	True	Fired Up	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201231	True	True
+1585272	Inner Flame	True	Inner Flame	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201451	True	True
+1585291	Sacred Unity	True	Sacred Unity	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201232	True	False
+1585312	Infused Gems	True	Infused Gems	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201235	True	True
+1585375	Unstable Void	True	Unstable Void	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201364	True	True
+1585419	Faith Rekindled	True	Faith Rekindled	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201237	True	True
+1585573	Clear Mind	True	Clear Mind	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201241	True	False
+1585634	Critical Cycles	True	Critical Cycles	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201044	True	True
+1585845	Impending Doom	True	Impending Doom	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201249	True	True
+1586130	Verdant Insight	True	Verdant Insight	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201545	True	True
+1586133	Flow of Life	True	Flow of Life	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	201256	True	True
+1586195	Master of Arms	True	Master of Arms	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201261	True	True
+1586239	Good Fortune	True	Good Fortune	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201264	True	True
+1586786	Spark of Hope	True	Spark of Hope	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201393	True	False
+1586808	Trick Shots	True	Trick Shots	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201275	True	False
+1586918	Jab Cross	True	Jab Cross	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201279	True	False
+1586988	Power of Generosity	True	Power of Generosity	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201282	True	False
+1587050	Rush of Blood	True	Rush of Blood	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x8	True	201283	True	False
+1587055	Assassin's Rush	True	Assassin's Rush	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201086	True	False
+1587114	Centered	True	Centered	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	201288	True	False
+1587135	Insatiable	True	Insatiable	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201289	True	True
+1587176	Rapid Shatter	True	Rapid Shatter	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201290	True	False
+1587198	Here Comes the Big One	True	Here Comes The Big One	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201291	True	True
+1587220	Zephyr	True	Zephyr	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201394	True	True
+1587301	Sword and Thunder	True	Sword and Thunder	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201395	True	True
+1587364	Fetch Me Their Bones!	True	Fetch Me Their Bones!	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201293	True	True
+1588250	Inferno	True	Inferno	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201072	True	True
+1589018	Predator's Wrath: Combo	True	Predator's Wrath: Combo	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201356	True	True
+1589116	Fel Damnation	True	Fel Damnation	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200996	True	True
+1589159	Elemental Equilibrium	True	Elemental Equilibrium	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201477	True	True
+1589255	Nature's Flow	True	Nature's Flow	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	200999	True	True
+1589331	Charged Tides	True	Charged Tides	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201311	True	True
+1589381	Primal Tide	True	Primal Tide	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201314	True	True
+1589466	Adrenaline Junkie	True	Adrenaline Junkie	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201385	True	False
+1589486	Chasin' the Rush	True	Chasin' the Rush	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x8	True	201002	True	True
+1589721	Spot Weakness	True	Spot Weakness	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201040	True	False
+1589832	Armor of Wrath	True	Armor of Wrath	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201032	True	True
+1589853	Ursoc's Rage	True	Ursoc's Rage	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201375	True	False
+1589878	Bash and Thrash	True	Bash and Thrash	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201054	True	False
+1589904	Blade Vortex	True	Blade Vortex	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201005	True	False
+1589946	Methodical Approach	True	Methodical Approach	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201320	True	True
+1590048	Swift Favor	True	Swift Favor	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201012	True	True
+1590179	Shield Finesse	True	Shield Finesse	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201014	True	True
+1590210	Omen of Fatality	True	Omen of Fatality	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201368	True	True
+1590223	Clarity of the Mind	True	Clarity of the Mind	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201016	True	False
+1590237	Frenzied Growth	True	Frenzied Growth	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201332	True	False
+1590263	Combat Rhythm	True	Combat Rhythm	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201019	True	True
+1590346	Ungrounded	True	Ungrounded	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	200924	True	True
+1590417	Fury of the Wind	True	Fury of the Wind	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201027	True	True
+1590423	Defense of Thundarian	True	Defense of Thundarian	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x40	True	201831	True	True
+1590493	Curseweaver	True	Curseweaver	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	201453	True	True
+1590509	Hazardous Escape	True	Hazardous Escape	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201329	True	True
+1590555	Hydra's Sting	True	Hydra's Sting	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201331	True	True
+1590568	Blades of Blood	True	Blades of Blood	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x1	True	201160	True	True
+1590668	Fierce Vengeance	True	Fierce Vengeance	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201333	True	False
+1590816	Sword of Vengeance	True	Sword of Vengeance	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x2	True	201371	True	True
+1590832	Brand of the Pyromaniac	True	Brand of the Pyromaniac	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	201373	True	True
+1590850	Ambush Predator	True	Ambush Predator	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	201374	True	False
+1590905	Lava Sweep	True	Lava Sweep	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	200174	True	False
+1590910	Dragon Roar	True	Dragon Roar	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	200179	True	False
+1590912	Frost Bomb	True	Frost Bomb	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	200181	True	False
+1590924	Void Herald: Grasp of Darkness	True	Void Herald: Grasp of Darkness	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x10	True	200195	True	False
+1590930	Storm Bolt	True	Storm Bolt	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	200203	True	False
+1590962	Bulwark	True	Bulwark	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x1	True	200240	True	False
+1590974	Blood-Soaked Mutilation	True	Blood-Soaked Mutilation	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201048	True	True
+1591022	Poison Bomb	True	Poison Bomb	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	200310	True	False
+1591029	Hailstorm	True	Hailstorm	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	200317	True	False
+1591030	Rain of Arrows	True	Rain of Arrows	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	200318	True	False
+1591031	Fire Storm	True	Fire Storm	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x100	True	200319	True	False
+1591051	Flare Strike	True	Flare Strike	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x4	True	200343	True	False
+1591060	Spirit of the Forest	True	Spirit of the Forest	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	200352	True	False
+1591061	Sunfire	True	Sunfire	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x400	True	200353	True	False
+1591076	Touch of the Magi	True	Touch of the Magi	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x80	True	200372	True	False
+1591090	Focal Point	True	Focal Point	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	200388	True	False
+1591096	Trap Launcher	True	Trap Launcher	True	True	RE_QUALITY_ARTIFACT	RE_QUALITY_ARTIFACT	1,0,0,1,1	0x4	True	200396	True	False
+1591097	Kingsbane	True	Kingsbane	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x8	True	200397	True	False
+1591108	Hammerstorm	True	Hammerstorm	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x2	True	200410	True	False
+1591146	Light of the Guardian	True	Light of the Guardian	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x2	True	201164	True	False
+1591150	Localized Storm	True	Localized Storm	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	200457	True	False
+1591156	Black Widow Strike	True	Black Widow Strike	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	554405	True	False
+1591163	Winter's Blaze	True	Winter's Blaze	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x80	True	203025	True	True
+1591684	Kindle for the Fire	True	Kindle for the Fire	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x4	True	201476	True	True
+1691129	Shattering Execution	True	Shattering Execution	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x8	True	201031	True	True
+1760200	Wind Lash	True	Wind Lash	True	True	RE_QUALITY_LEGENDARY	RE_QUALITY_LEGENDARY	1,0,0,1,1	0x40	True	200925	True	False
+1988300	Omen of Doom	True	Omen of Doom	True	True	RE_QUALITY_EPIC	RE_QUALITY_EPIC	1,0,0,1,1	0x400	True	200816	True	False

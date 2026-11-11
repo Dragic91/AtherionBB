@@ -1,0 +1,104 @@
+Xurkon/Questie-X-AscensionDB Bronzebeard/*.lua vs bb_world
+npc: 191 records; present 187 (97.9%); name equal 182; spawned 174
+    name differs npc 3287: questie='Hana\\' db="Hana'zua"
+    name differs npc 7953: questie='Xar\\' db="Xar'Ti"
+    name differs npc 30719: questie='Uneasy Citizen' db="Spitzpatrick's Bomber"
+    name differs npc 161733: questie='Swa’li' db="Swa'li"
+    not spawned npc 161762 Mother
+    not spawned npc 161763 Father
+    not spawned npc 161764 Cousin Salem
+    not spawned npc 161765 Uncle Abel
+    not spawned npc 161782 Fallen Aspirant
+    not spawned npc 161783 Aberrant Flesh Remnant
+    name differs npc 161833: questie='Techla\\' db="Techla'Tu, The Gatekeeper"
+    not spawned npc 161850 Aquiline Totem
+    not spawned npc 161851 Owlish Totem
+    not spawned npc 161852 Taurine Totem
+    not spawned npc 161854 Enchanted Tiki Mask
+    not spawned npc 161855 Chattering Tiki Mask
+    not spawned npc 161856 Possessed Tiki Mask
+    missing npc 162815 Aldia
+    missing npc 254014 Sakari
+    missing npc 254016 Queen Erethina
+    missing npc 9000017 Esyra
+object: 96 records; present 36 (37.5%); name equal 26; spawned 36
+    missing object 254002 Ouru'Gai Crystal
+    name differs object 254678: questie="Invincible's Gravestone Polished" db="Invincible's Gravestone"
+    name differs object 254679: questie='Scarlet Supplies Infected' db='Scarlet Supplies'
+    missing object 900001 Lost Page I
+    missing object 900002 Lost Page II
+    missing object 900003 Lost Page III
+    missing object 900004 Lost Page IV
+    missing object 999005 Abbess’ Journal Purified
+    missing object 999006 Abbess’s Staff Purified
+    missing object 999007 Heretical Idol Purified
+    missing object 999008 Jeweled Relic Purified
+    missing object 999010 Hidden Path
+    missing object 999011 Ruined Estate
+    missing object 999012 Wayward Theologian
+    missing object 999013 Melon
+    missing object 999014 Pumpkin
+    missing object 999015 apple
+    missing object 1064805 Elemental Fire
+    missing object 1942447 Ask Nauchol to dress you in the disguise
+    missing object 2036820 Magical barrier crossed
+    name differs object 2300507: questie='Plating examined' db='Plating'
+    name differs object 2300508: questie='Crate examined' db='Crate'
+    name differs object 2300509: questie='Crystal shards examined' db='Crystal Shards'
+    name differs object 2300510: questie='Banner examined' db='Banner'
+    name differs object 2300512: questie='Cut of Good Meat' db='Fallen Aspirant'
+    name differs object 2300513: questie='Sanctified flesh offered' db='Offering Bowl'
+    name differs object 2300514: questie='Grimtotem Armor Piece' db='Dead Rebel Warrior'
+    name differs object 2300526: questie='Newborns saved' db='Baby Night Elf'
+    missing object 2306601 Concoction Tested on Skeletons
+    missing object 2306602 Concoction Tested on Zombies
+    missing object 2306603 Concoction Tested on Banshees
+    missing object 2306604 Unusal Subject Tested
+    missing object 2392807 Elemental Earth
+    missing object 3478505 Elemental Air
+    missing object 4541078 Elemental Water
+    missing object 4673875 Explore Stormwind to your heart's content, then visit Flightmaster Dungar Longdrink to fly to Westfall to continue your adventure
+    missing object 5005829 Flesh sanctified at the Moonwell
+    missing object 5093560 Listen to Dark Priestess Ashara
+    missing object 5166357 Carrion Path traversed
+    missing object 5195711 Full Sanctuary Amphora
+    missing object 5195713 Parachute Used
+    missing object 5299566 Listen to Ammus Grey-Eye
+    missing object 5388202 Vulture Egg destroyed
+    missing object 5399902 Listen to Aleena Whisperbough
+    missing object 5401381 Hidden path tread
+    missing object 5405229 Speak with Thariel Wingstroke
+    missing object 5777365 Reversion process observed
+    missing object 5855933 Listen to Gravedigger Nonuid
+    missing object 5861249 Speak with Lady Aegya
+    missing object 5883992 Ask Arathror to help you put on the disguise
+    missing object 5888887 Radiant Devotees doused
+    missing object 5911478 Communion completed
+    missing object 5943833 Butterflies delivered
+    missing object 5954015 Listen to Bagamul Skyfang
+    missing object 5954415 Full Dirgran's Pitcher
+    missing object 5976414 Hard Basin discovered
+    missing object 6649507 Report delivered to Esgramor
+    missing object 9000057 Mirror Shard
+    missing object 9017008 Mirror Lake Harvest
+    missing object 9070546 Speak with Karagar in Razor Hill.
+    missing object 9900730 Stolen Supply Crate
+    missing object 9903540 Visit an Innkeeper and select \
+    missing object 9903553 Open the Dungeon Finder (I) / Green Eye
+    missing object 9903554 Select dungeon(s) then click Find Group
+    missing object 9903556 Pets Tab (Shift+P), Mounts Tab, Summon Mount
+    missing object 9905201 Talk to the Beginner's Book of Ascension
+    missing object 9905202 Select Train Me and rank up your spells
+    missing object 9908168 Resurrect in Closest Town or Capital
+    missing object 9942043 Learn Novice Riding from the Riding Trainer
+    missing object 99017005 Smudged Note
+item: 80 records; present 80 (100.0%); name equal 75
+    name differs item 254006: questie='Xaitoth\\' db="Xaitoth's Blood"
+    name differs item 559138: questie='Majordomo’s Key Fragment' db="Majordomo's Key Fragment"
+    name differs item 559139: questie='Maid’s Key Fragment' db="Maid's Key Fragment"
+    name differs item 559140: questie='Stablemaster’s Key Fragment' db="Stablemaster's Key Fragment"
+    name differs item 559146: questie='Witch’s Amulet' db="Witch's Amulet"
+quest: 123 records; present 120 (97.6%); name equal 120
+    missing quest 254005 The True Story
+    missing quest 254014 The Last Piece
+    missing quest 254015 Reversion

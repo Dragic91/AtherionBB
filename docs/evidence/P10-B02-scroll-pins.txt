@@ -1,0 +1,4 @@
+# Bronzebeard Mystic Scroll pins (LootCollector, realm Bronzebeard - Warcraft Reborn) vs bb_world loot sources (audit-bc/scrollpins.py)
+{'pins': 1514, 'any_go_loot': 1, 'creature_loot': 192, 'reference_loot': 0, 'none': 1321}
+pin item name prefixes: [('Mystic Scroll', 1514)]
+examples with no loot source: [('11880', 'Mystic Scroll: Viscera'), ('11880', 'Mystic Scroll: Viscera'), ('200047', 'Mystic Scroll: Combat Readiness'), ('200049', 'Mystic Scroll: Soul Harvest'), ('200049', 'Mystic Scroll: Soul Harvest'), ('200050', 'Mystic Scroll: Alter Time'), ('200070', 'Mystic Scroll: Angelic Feather'), ('200073', 'Mystic Scroll: Roll the Bones'), ('200073', 'Mystic Scroll: Roll the Bones'), ('200073', 'Mystic Scroll: Roll the Bones')]

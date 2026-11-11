@@ -1,0 +1,28 @@
+[package]
+name = "bb-sign"
+description = "Bronzebeard ed25519 detached signatures (.sig), pinned keys, protected key files"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+ed25519-dalek.workspace = true
+base64.workspace = true
+getrandom.workspace = true
+zeroize.workspace = true
+scrypt.workspace = true
+chacha20poly1305.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

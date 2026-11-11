@@ -1,27 +1,46 @@
-== P5.2 data extraction summary 2026-11-11T18:52:13+01:00
+== P5.2 data extraction summary 2026-11-11T19:37:20+01:00
 [32m[bb][0m client DBCs via CoA client_dbc.py --original
-== exit=1 after 29s
+[32m[bb][0m map_extractor (maps, Cameras, stock dbc)
+[32m[bb][0m vmap4_extractor + vmap4_assembler
+grep: /home/bronzebeard/bb-runtime/logs/P5-extract.log: binary file matches
 
 == counts in /home/bronzebeard/bb-runtime/run/data
-dbc           0 files  
-maps          0 files  
-vmaps         0 files  
-mmaps         0 files  
-Cameras       0 files  
+dbc         369 files  774M
+maps      11890 files  675M
+vmaps     29059 files  1.3G
+mmaps      8472 files  4.6G
+Cameras      17 files  60K
 
 == client_dbc.py check (from log)
 
 == last 30 log lines
-== P5.2 extract start 2026-11-11T18:51:44+01:00
-[32m[bb][0m client DBCs via CoA client_dbc.py --original
-mpqcli extract failed for /mnt/e/Bronzebeard/game/client/Data/patch-M.MPQ: archive: File does not exist: DBFilesClient\Achievement.dbc
-Run with --help for more information.
-enUS/locale-enUS.MPQ: 224 DBC files
-enUS/patch-enUS.MPQ: 168 DBC files
-enUS/patch-enUS-2.MPQ: 139 DBC files
-enUS/patch-enUS-3.MPQ: 111 DBC files
-patch-M.MPQ: 288 DBC files
-patch-S.MPQ: 48 DBC files
-patch-T.MPQ: 2 DBC files
-patch-ZG.MPQ: 1 DBC files
-== exit=1 after 29s
+[Map 429] [32,32]:  Writing to file...
+[Map 429] [31,31]:  Building navmesh tile...
+[Map 429] [31,31]:  Adding tile to navmesh...
+[Map 429] [31,31]:  Writing to file...
+[Map 429] [32,31]:  Building navmesh tile...
+[Map 429] [32,31]:  Adding tile to navmesh...
+[Map 429] [32,31]:  Writing to file...
+[Map 048] [32,32]:  Building navmesh tile...
+[Map 048] [32,32]:  Adding tile to navmesh...
+[Map 048] [32,32]:  Writing to file...
+[Map 048] [31,33]:  Building navmesh tile...
+[Map 048] [31,33]:  Adding tile to navmesh...
+[Map 048] [31,33]:  Writing to file...
+[Map 048] [31,32]:  Building navmesh tile...
+[Map 048] [31,32]:  Adding tile to navmesh...
+[Map 048] [31,32]:  Writing to file...
+[Map 048] [32,33]:  Building navmesh tile...
+[Map 048] [32,33]:  Adding tile to navmesh...
+[Map 048] [32,33]:  Writing to file...
+Finished. MMAPS were built in 27 minute(s) 51 second(s)
+[32m[bb][0m DataDir ready: /home/bronzebeard/bb-runtime/run/data
+   dbc         369 files  774M
+   maps      11890 files  675M
+   vmaps     29059 files  1.3G
+   mmaps      8472 files  4.6G
+   Cameras      17 files  60K
+Spell.dbc: 7029 string fields point outside the string block and load as empty
+WorldMapArea.dbc: 25 rows have index -1 and are left out of the index table
+113 core tables checked, 0 problems
+== exit=0 after 2610s

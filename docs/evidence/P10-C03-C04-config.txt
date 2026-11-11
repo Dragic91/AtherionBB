@@ -1,0 +1,55 @@
+# C03/C04 creature overhaul + gear loot: config + log + DB — generated 2026-11-11T18:32:12Z by audit-bc/dbfacts.sh (read-only)
+
+86:CoA.EquippedGearLoot = 1
+87:CoA.EquippedGearLootChance = 5
+101:CoA.CreatureScaling.Enable = 1
+102:CoA.CreatureScaling.World.Health = "1.17 + 0.013 * level"
+103:CoA.CreatureScaling.Dungeon.Health = 2.5
+104:CoA.CreatureScaling.Raid.Health = 2.2
+105:CoA.CreatureScaling.MapHealth = "36:2.2 43:2.0 229:4.0 389:3.0 469:5.0"
+106:CoA.CreatureScaling.World.Damage = "2.16 + 0.013 * level"
+107:CoA.CreatureScaling.Dungeon.Damage = 1.5
+108:CoA.CreatureScaling.Raid.Damage = 1.0
+109:CoA.CreatureScaling.MapDamage = ""
+113:CoA.CreatureScaling.World.DamageSpread = "max(1.55, 1.85 - 0.05 * level)"
+114:CoA.CreatureScaling.Dungeon.DamageSpread = 0
+115:CoA.CreatureScaling.Raid.DamageSpread = 0
+116:CoA.CreatureScaling.MapDamageSpread = ""
+122:CoA.CreatureScaling.World.SpellDamage = 1
+123:CoA.CreatureScaling.MapSpellDamage = ""
+133:CoA.MonsterResistance.Enable = 1
+134:CoA.MonsterResistance.PerLevel = 1.0
+135:CoA.MonsterResistance.PerPercent = 5.0
+136:CoA.MonsterResistance.MaxReductionPct = 75.0
+>> CoA creature scaling enabled: health 1.17+0.013*level/2.5/2.2, damage 2.16+0.013*level/1.5/1.0, damage spread max(1.55,1.85-0.05*level)/0/0 (world/dungeon/raid), world spell damage 1, 5 map health overrides, 82 flex health entries kept
+Equipped gear loot ready: 20557 wearable appearances
+-- bb_world :: SELECT School,COUNT(*) rows_ FROM creature_template_resistance GROUP BY School
+2	1154
+3	1068
+4	968
+6	1138
+5	1058
+1	2
+
+-- bb_world :: SELECT unit_class,COUNT(*) FROM creature_template GROUP BY unit_class
+1	33669
+2	4987
+8	1857
+4	107
+0	53
+
+-- bb_world :: SELECT COUNT(*) display_presets FROM creature_display_preset
+764
+
+52	5336
+Ragnaros	3	15
+Ragnaros	4	15
+Ragnaros	5	15
+Ragnaros	6	15
+Baron Geddon	3	15
+Baron Geddon	4	15
+Baron Geddon	5	15
+Baron Geddon	6	15
+Kel'Thuzad	4	200
+Kel'Thuzad	5	100
+(School: 1 holy 2 fire 3 nature 4 frost 5 shadow 6 arcane; negative = vulnerability)

@@ -1,0 +1,43 @@
+# B03 altars — generated 2026-11-11T18:32:10Z by audit-bc/dbfacts.sh (read-only)
+
+-- bb_world :: SELECT guid,id,map,ROUND(position_x,1) x,ROUND(position_y,1) y,ROUND(position_z,1) z FROM gameobject WHERE id=80148
+8001329	80148	0	-10938.5	-1871.2	-18
+8001330	80148	0	36.3	342.9	47.8
+8001331	80148	1	3998.7	-4779.9	304.8
+8001332	80148	1	-6805.2	1651.4	6.4
+8001333	80148	530	2232.9	2254.1	134.9
+8001334	80148	530	-3211.9	5093.4	-74.8
+8001335	80148	530	-2720.4	8331.8	-80.8
+
+-- bb_world :: SELECT t.entry,t.name,t.type,t.Data1,COUNT(g.guid) spawns FROM gameobject_template t LEFT JOIN gameobject g ON g.id=t.entry WHERE t.entry IN (48,80148,176522,176523,176525,245006,357264,800079,1000079,1903512,1903513,3241144,3244734,3245004,3245006,3245037,3245726,3246320,3249516,3252409,7100000,8000051,8000052,8666999) GROUP BY t.entry ORDER BY t.entry
+48	Felforged Enchanting Altar	4	45004	0
+80148	Ancient Enchanting Altar	4	45004	7
+176523	Altar of Ancient Kings	4	45004	0
+245006	Mechanical Mystic Altar	4	45004	0
+357264	Scribe's Table	4	45004	0
+800079	Portable Mystic Altar (League 4)	4	45004	0
+1000079	Altar of the Tirisgarde	4	45004	0
+1903512	Portable Mystic Altar	4	45004	0
+3241144	Altar of the Silver Hand	4	45004	0
+3244734	Altar of the Dreamweavers 	4	45004	0
+3245004	Altar of the Black Harvest	4	45004	0
+3245006	Forge of the Guardian	4	45004	0
+3245037	Altar of the Unseen Path	4	45004	0
+3245726	Altar of the Valarjar	4	45004	0
+3246320	Altar of the Conclave	4	45004	0
+3249516	Altar of the Uncrowned	4	45004	0
+3252409	Altar of the Maelstrom	4	45004	0
+8000051	Ancient Enchanting Altar	4	45004	0
+
+-- bb_world :: SELECT entry,name FROM item_template WHERE entry IN (406,203954,203955,503515,1903513,2903513,8210192,8210250)
+406	Felforged Enchanting Altar
+203954	Altar of the Tirisgarde
+203955	Altar of Ancient Kings
+503515	Scribe's Mystic Enchanting Altar
+1903513	Mystic Enchanting Altar
+2903513	Mechanical Mystic Altar
+8210192	Build Master's Mystic Enchanting Altar
+8210250	Altar of the Tirisgarde
+
+-- log
+  Portable Mystic Altar [binder] - item 1903513 -> spell 985211 (lives 5m) -> object 1903512: ok

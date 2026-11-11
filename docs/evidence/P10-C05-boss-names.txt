@@ -1,0 +1,117 @@
+World boss names: Bronzebeard creature cache vs bb_world creature_template (+ spawn count)
+== Setis: cache 2 / db 3
+   cache 14471 'Setis' sub='' rank=3 modes=coa-ptr,conquest-of-azeroth,free-pick,season-10-freepick,sea -> db=present rank=2 lvl=61-61 HPmod=3200 script= spawns=1
+   cache 80435 'NPC_VISAGE_SETIS' sub='' rank=0 modes=conquest-of-azeroth,conquest-of-azeroth-backup,free-pick,sea -> db=MISSING
+   db-only 64600 'Setis' rank=3 lvl=63-63 script=boss_setis_coa spawns=1
+   db-only 978062 'Setis' rank=0 lvl=63-63 script= spawns=1
+== Azuregos: cache 3 / db 5
+   cache 6109 'Azuregos' sub='' rank=3 modes=coa-alpha,coa-ptr,conquest-of-azeroth,free-pick,season-10-fr -> db=present rank=3 lvl=63-63 HPmod=3200 script=boss_azuregos_coa spawns=1
+   cache 64601 'Azuregos' sub='' rank=3 modes=conquest-of-azeroth,free-pick,season-10-wildcard,warcraft-re -> db=MISSING
+   cache 140326 'Azuregos' sub='' rank=0 modes=conquest-of-azeroth,free-pick,season-10-wildcard,warcraft-re -> db=present rank=0 lvl=1-1 HPmod=1.3 script= spawns=0
+   db-only 15481 'Spirit of Azuregos' rank=3 lvl=63-63 script= spawns=1
+   db-only 43547 'Azuregos' rank=0 lvl=1-1 script= spawns=0
+   db-only 140051 'Spirit of Azuregos' rank=0 lvl=1-1 script= spawns=0
+== Lord Kazzak: cache 1 / db 2
+   cache 12397 'Lord Kazzak' sub='' rank=3 modes=coa-alpha,conquest-of-azeroth,free-pick,season-10-freepick,s -> db=present rank=3 lvl=73-73 HPmod=3200 script=boss_kazzak_coa spawns=1
+   db-only 18728 'Doom Lord Kazzak' rank=3 lvl=73-73 script=boss_doomlord_kazzak spawns=1
+== Soggoth: cache 3 / db 1
+   cache 454003 'The Will of Soggoth' sub='' rank=3 modes=coa-alpha,conquest-of-azeroth,free-pick,season-10-wildcard,w -> db=MISSING
+   cache 454005 'Soggoth Channel Dummy 1' sub='' rank=0 modes=coa-ptr,free-pick,season-9,warcraft-reborn -> db=MISSING
+   cache 454006 'Soggoth Channel Dummy 2' sub='' rank=0 modes=free-pick,season-9,warcraft-reborn -> db=MISSING
+   db-only 64605 'The Will of Soggoth' rank=3 lvl=63-63 script=boss_soggoth_coa spawns=1
+== Lethon: cache 1 / db 2
+   cache 14888 'Lethon' sub='' rank=3 modes=conquest-of-azeroth,free-pick,season-10-freepick,season-10-w -> db=present rank=3 lvl=63-63 HPmod=1802 script=boss_lethon_coa spawns=1
+   db-only 140042 'Lethon' rank=0 lvl=1-1 script= spawns=0
+== Emeriss: cache 1 / db 2
+   cache 14889 'Emeriss' sub='' rank=3 modes=coa-alpha,conquest-of-azeroth,conquest-of-azeroth-backup,fre -> db=present rank=3 lvl=63-63 HPmod=1802 script=boss_emeriss_coa spawns=1
+   db-only 140043 'Emeriss' rank=0 lvl=1-1 script= spawns=0
+== Ysondre: cache 1 / db 2
+   cache 14887 'Ysondre' sub='' rank=3 modes=conquest-of-azeroth,free-pick,season-10-freepick,warcraft-re -> db=present rank=3 lvl=63-63 HPmod=1802 script=boss_ysondre_coa spawns=1
+   db-only 140041 'Ysondre' rank=0 lvl=1-1 script= spawns=0
+== Taerar: cache 2 / db 4
+   cache 14890 'Taerar' sub='' rank=3 modes=conquest-of-azeroth,free-pick,season-10-freepick,season-10-w -> db=present rank=3 lvl=63-63 HPmod=1802 script=boss_taerar_coa spawns=1
+   cache 80439 'NPC_VISAGE_TAERAR' sub='' rank=0 modes=conquest-of-azeroth,free-pick,season-10-wildcard,warcraft-re -> db=MISSING
+   db-only 15302 'Shade of Taerar' rank=3 lvl=63-63 script=npc_taerar_shade_coa spawns=0
+   db-only 140044 'Taerar' rank=0 lvl=1-1 script= spawns=0
+   db-only 140046 'Shade of Taerar' rank=0 lvl=1-1 script= spawns=0
+== Snowgrave: cache 1 / db 2
+   cache 81202 'Visage of Snowgrave' sub='' rank=0 modes=coa-alpha,conquest-of-azeroth,conquest-of-azeroth-backup,fre -> db=MISSING
+   db-only 64627 'Snowgrave' rank=3 lvl=63-63 script=boss_snowgrave_coa spawns=1
+   db-only 978095 'Snowgrave' rank=0 lvl=63-63 script= spawns=1
+== Atal'Zul: cache 5 / db 1
+   cache 7529 "Atal'zul, the Soulreaver" sub='' rank=3 modes=conquest-of-azeroth,conquest-of-azeroth-backup,free-pick,sea -> db=MISSING
+   cache 67532 "Atal'zul, the Soulreaver" sub='' rank=3 modes=conquest-of-azeroth,free-pick,season-10-wildcard,warcraft-re -> db=present rank=3 lvl=63-63 HPmod=1 script=boss_atalzul_coa spawns=1
+   cache 167532 "Atal'zul, the Soulreaver (1)" sub='' rank=3 modes=warcraft-reborn -> db=MISSING
+   cache 267532 "Atal'zul, the Soulreaver (2)" sub='' rank=3 modes=warcraft-reborn -> db=MISSING
+   cache 367532 "Atal'zul, the Soulreaver (3)" sub='' rank=3 modes=warcraft-reborn -> db=MISSING
+== Kaldros: cache 3 / db 0
+   cache 81201 'Kaldros Depthbreaker' sub='Defender of the Deep' rank=3 modes=coa-alpha,conquest-of-azeroth,free-pick,season-10-freepick,s -> db=MISSING
+   cache 81203 'NPC_VISAGE_KALDROS' sub='' rank=0 modes=coa-alpha,conquest-of-azeroth,free-pick,season-10-wildcard,w -> db=MISSING
+   cache 781513 'Kaldros Depthbreaker' sub='DUMMY - DO NOT RENAME' rank=0 modes=conquest-of-azeroth,free-pick,season-10-wildcard,warcraft-re -> db=MISSING
+== Shrine: cache 0 / db 9
+   db-only 21246 'Serpentshrine Sporebat' rank=1 lvl=71-71 script= spawns=6
+   db-only 21863 'Serpentshrine Lurker' rank=1 lvl=70-70 script= spawns=2
+   db-only 22238 'Serpentshrine Tidecaller' rank=1 lvl=71-71 script= spawns=0
+   db-only 22379 'Serpentshrine Parasite' rank=0 lvl=1-1 script= spawns=0
+   db-only 25154 'Sunwell - Quest Bunny - Shrine' rank=0 lvl=60-60 script= spawns=1
+   db-only 26277 'Bronze Shrine Warden' rank=1 lvl=80-80 script= spawns=1
+   db-only 26320 '[PH] Dragonblight Scourge Ruby Dragonshrine' rank=0 lvl=72-72 script= spawns=0
+   db-only 29079 'Shrine of the Tempest' rank=0 lvl=70-70 script= spawns=1
+   db-only 140802 'Bronze Shrine Warden' rank=0 lvl=1-1 script= spawns=0
+== gameobject_template names containing 'shrine': 56
+   go 13352 type=5 'The Shrine of Aessina' spawns=1
+   go 13353 type=5 'The Shrine of Aessina' spawns=1
+   go 13354 type=5 'The Shrine of Aessina' spawns=1
+   go 15885 type=8 'Shrine Of Remulos' spawns=1
+   go 19024 type=2 'Hidden Shrine' spawns=1
+   go 19054 type=14 'Aliancce Shrine' spawns=0
+   go 19061 type=14 'Horde Shrine' spawns=0
+   go 19379 type=14 'Uther Shrine' spawns=0
+   go 19409 type=5 'Lava Shrine' spawns=0
+   go 63674 type=8 'Shaman Shrine' spawns=5
+   go 64604 type=10 'Shrine of Setis' spawns=1
+   go 94039 type=6 'Shrine of Gelihast' spawns=2
+   go 96500 type=5 'Warlock Shrine RPG Prop' spawns=1
+   go 100028 type=10 'Shaman Shrine' spawns=1
+   go 100035 type=8 'Shaman Shrine' spawns=0
+   go 101748 type=10 'Shaman Shrine' spawns=1
+   go 101749 type=10 'Shaman Shrine' spawns=1
+   go 101750 type=10 'Shaman Shrine' spawns=1
+   go 101751 type=10 'Shaman Shrine' spawns=1
+   go 103015 type=1 'Shrine of Gelihast' spawns=1
+   go 177117 type=5 'Shrine of Remulos' spawns=1
+   go 177122 type=5 'Shrine of Remulos' spawns=1
+   go 177129 type=5 'Shrine of Remulos' spawns=1
+   go 177788 type=8 'Shrine of Remulos' spawns=0
+   go 178444 type=2 "Shrine of Sha'gri" spawns=1
+   go 180516 type=10 "Shrine of Dath'Remar" spawns=1
+   go 181682 type=10 'Lordaeron Shrine' spawns=0
+   go 181955 type=10 'Lordaeron Shrine' spawns=0
+   go 182483 type=1 'Uther Shrine Lightbeam' spawns=1
+   go 185114 type=1 'Serpentshrine Console' spawns=0
+   go 185115 type=1 'Serpentshrine Console' spawns=1
+   go 185116 type=1 'Serpentshrine Console' spawns=0
+   go 185117 type=1 'Serpentshrine Console' spawns=1
+   go 185118 type=1 'Serpentshrine Console' spawns=1
+   go 185199 type=6 'Serpentshrine Mushroom' spawns=0
+   go 185547 type=10 'Shrine of the Eagle' spawns=1
+   go 185551 type=10 'Shrine of the Hawk' spawns=1
+   go 185552 type=5 'Shrine of the Eagle' spawns=0
+   go 185553 type=10 'Shrine of the Falcon' spawns=1
+   go 185863 type=8 'Arakkoa Shrine' spawns=1
+   go 186267 type=2 'Pumpkin Shrine' spawns=1
+   go 186639 type=5 'Shrine Aura' spawns=1
+   go 186649 type=10 'Frostblade Shrine' spawns=1
+   go 186650 type=5 'Frostblade Shrine Aura' spawns=2
+   go 187342 type=5 'Shrine of the Naga Priestess' spawns=0
+   go 187851 type=2 'Cultist Shrine' spawns=1
+   go 188707 type=8 'Obsidian Dragonshrine Path End' spawns=1
+   go 190202 type=8 'Bronze Dragonshrine Sands Spell Focus' spawns=1
+   go 190501 type=8 'Mistwhisper Shrine Spell Focus' spawns=2
+   go 254367 type=3 'Sorrowmurk Shrine Barrel' spawns=1
+   go 280137 type=2 'Shrine of Lord Kazzak' spawns=1
+   go 380138 type=10 'Shrine of Setis' spawns=1
+   go 686934 type=3 'Timbermaw Shrine' spawns=1
+   go 978095 type=10 'Shrine of Snowgrave' spawns=1
+   go 978097 type=10 'Shrine of Snowgrave' spawns=1
+   go 9301302 type=5 "Shrine to Mu'sha" spawns=1

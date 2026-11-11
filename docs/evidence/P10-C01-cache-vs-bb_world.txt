@@ -1,0 +1,251 @@
+Bronzebeard WDB caches (hertigservices/ascension-data, by-mode/warcraft-reborn, captured 2025-10-30..2026-09-04) vs bb_world templates
+Note: the warcraft-reborn view holds every record a WCR client cached, incl. stock rows shared with other modes.
+
+== creature_template
+cache records (warcraft-reborn view): 13137
+  entry present in bb_world: 10343 (78.7%)
+  present AND all key fields equal (name, subname, type, family, rank, HealthModifier, display models): 7884 (60.0%; 76.2% of present)
+  records seen ONLY in warcraft-reborn mode: 484; present 137 (28.3%); all fields equal 28
+  field mismatch HealthModifier: 942
+      6: cache='1.0000' db='0.9300' (Kobold Vermin)
+      36: cache='1.0000' db='0.9800' (Harvest Golem)
+      38: cache='0.9630' db='0.8956' (Defias Thug)
+      40: cache='1.1000' db='1.0560' (Kobold Miner)
+      46: cache='1.0000' db='0.9800' (Murloc Forager)
+      54: cache='1.0000' db='0.9800' (Corina Steele)
+      60: cache='1.0000' db='0.9600' (Ruklar the Trapper)
+      61: cache='2.0000' db='1.9600' (Thuros Lightfingers)
+  field mismatch models: 540
+      1: cache=[300003] db=[10045]
+      69: cache=[604] db=[903]
+      165: cache=[200003] db=[390]
+      299: cache=[447] db=[903]
+      537: cache=[845515] db=[50]
+      1756: cache=[3167] db=[3167, 5446]
+      2284: cache=[202284, 212284, 222284, 232284] db=[3683]
+      2425: cache=[11658] db=[28220]
+  field mismatch type: 493
+      165: cache='10.0000' db='7.0000' (Combat Trigger)
+      528: cache='1.0000' db='12.0000' (Springtide Dreamtalon)
+      1515: cache='7.0000' db='6.0000' (Executor Zygand)
+      1518: cache='7.0000' db='6.0000' (Apothecary Johaan)
+      1652: cache='7.0000' db='6.0000' (Deathguard Burgess)
+      1735: cache='7.0000' db='6.0000' (Deathguard Abraham)
+      1738: cache='7.0000' db='6.0000' (Deathguard Terrence)
+      1742: cache='7.0000' db='6.0000' (Deathguard Bartholomew)
+  field mismatch rank: 336
+      79: cache='2.0000' db='4.0000' (Narg the Taskmaster)
+      100: cache='2.0000' db='4.0000' (Gruff Swiftbite)
+      471: cache='2.0000' db='4.0000' (Mother Fang)
+      472: cache='2.0000' db='4.0000' (Fedfennel)
+      574: cache='2.0000' db='4.0000' (Naraxis)
+      723: cache='1.0000' db='0.0000' (Mosh'Ogg Butcher)
+      742: cache='1.0000' db='0.0000' (Green Wyrmkin)
+      744: cache='1.0000' db='0.0000' (Green Scalebane)
+  field mismatch family: 265
+      1: cache='3.0000' db='0.0000' (Map Trigger)
+      89: cache='118.0000' db='19.0000' (Infernal)
+      203: cache='225.0000' db='233.0000' (Skeletal Mage)
+      302: cache='204.0000' db='0.0000' (Blind Mary)
+      304: cache='129.0000' db='0.0000' (Felsteed)
+      314: cache='230.0000' db='0.0000' (Eliza)
+      511: cache='230.0000' db='0.0000' (Insane Ghoul)
+      623: cache='225.0000' db='0.0000' (Skeletal Miner)
+  field mismatch subname: 233
+      1: cache='' db='Visual' (Map Trigger)
+      227: cache='General Goods Vendor' db='General Goods' (Mabel Solaj)
+      642: cache='The Lumbermaster' db='Lumbermaster' (Sneed)
+      643: cache='The Lumbermaster' db='Lumbermaster' (Sneed)
+      983: cache='Arcane Goods Vendor' db='Alchemy Supplies & Reagents' (Thultazor)
+      989: cache='Trade Goods' db='Trade Supplies' (Banalash)
+      1257: cache='Arcane Goods Vendor' db='Alchemy Supplies & Reagents' (Keldric Boucher)
+      1275: cache='Reagent Vendor' db='Reagents' (Kyra Boucher)
+  field mismatch name: 87
+      1: cache='Map Trigger' db='Waypoint (Only GM can see it)' (Map Trigger)
+      165: cache='Combat Trigger' db='[UNUSED] Small Child' (Combat Trigger)
+      642: cache='Sneed' db="Sneed's Shredder" (Sneed)
+      797: cache='Beo' db='Bo' (Beo)
+      2520: cache='Crafted Remote-Controlled Golem' db='Remote-Controlled Golem' (Crafted Remote-Controlled Golem)
+      3450: cache='Tamed Parrot' db='Defias Companion' (Tamed Parrot)
+      4377: cache='Darkmist Lurker' db='Darkmist Hatchling' (Darkmist Lurker)
+      4427: cache='Razorfen Ward Guardian' db='Ward Guardian' (Razorfen Ward Guardian)
+
+== item_template
+cache records (warcraft-reborn view): 79285
+  entry present in bb_world: 79142 (99.8%)
+  present AND all key fields equal (name, Quality, ItemLevel, RequiredLevel, class, subclass, InventoryType, displayid): 71273 (89.9%; 90.1% of present)
+  records seen ONLY in warcraft-reborn mode: 15767; present 15689 (99.5%); all fields equal 9934
+  field mismatch displayid: 6521
+      469: cache='6606.0000' db='4056.0000' (Dolanaar Sniper)
+      483: cache='25076.0000' db='19594.0000' (Astranaar Wand)
+      556: cache='6625.0000' db='4073.0000' (Buzzard Beak)
+      744: cache='18059.0000' db='14131.0000' (Thunderbrew's Boot Flask)
+      878: cache='9200.0000' db='6440.0000' (Fist-sized Spinneret)
+      884: cache='6368.0000' db='3834.0000' (Ghoul Rib)
+      893: cache='959.0000' db='179.0000' (Dire Wolf Fang)
+      936: cache='5215.0000' db='2778.0000' (Midnight Mace)
+  field mismatch ItemLevel: 1233
+      35: cache='2.0000' db='3.0000' (Bent Staff)
+      36: cache='2.0000' db='3.0000' (Worn Mace)
+      61: cache='5.0000' db='3.0000' (Dwarven Leather Pants)
+      79: cache='5.0000' db='3.0000' (Dwarven Cloth Britches)
+      80: cache='5.0000' db='3.0000' (Soft Fur-lined Shoes)
+      85: cache='5.0000' db='4.0000' (Dirty Leather Vest)
+      118: cache='5.0000' db='4.0000' (Minor Healing Potion)
+      193: cache='5.0000' db='4.0000' (Tattered Cloth Vest)
+  field mismatch RequiredLevel: 340
+      61: cache='0.0000' db='1.0000' (Dwarven Leather Pants)
+      79: cache='0.0000' db='1.0000' (Dwarven Cloth Britches)
+      80: cache='0.0000' db='1.0000' (Soft Fur-lined Shoes)
+      719: cache='0.0000' db='1.0000' (Rabbit Handler Gloves)
+      729: cache='0.0000' db='1.0000' (Stringy Vulture Meat)
+      765: cache='0.0000' db='1.0000' (Silverleaf)
+      769: cache='0.0000' db='1.0000' (Chunk of Boar Meat)
+      805: cache='0.0000' db='1.0000' (Small Red Pouch)
+  field mismatch name: 246
+      8952: cache='Roasted Quail' db='Spectral Roast' (Roasted Quail)
+      28943: cache="Grand Marshal's Warblade" db="Grand Marshal's Greatsword" (Grand Marshal's Warblade)
+      31635: cache="High Warlord's Ornamented Chestplate" db="High Warlord's Ornamented Chestguard" (High Warlord's Ornamented Chestplate)
+      31986: cache="Merciless Gladiator's Crossbow" db="Merciless Gladiator's Heavy Crossbow" (Merciless Gladiator's Crossbow )
+      35320: cache="Vindicator's band of Subjugation" db="Vindicator's Band of Subjugation" (Vindicator's band of Subjugation )
+      49928: cache='Keel Smasher(Backsheath)' db='Keel Smasher (Backsheath)' (Keel Smasher(Backsheath))
+      77249: cache='Tentacular Bracers' db='Bracers of the Banished' (Tentacular Bracers)
+      91461: cache='Ruthless Book of Ascension' db='Ruthless Book of Descension' (Ruthless Book of Ascension)
+  field mismatch Quality: 126
+      11385: cache='0.0000' db='1.0000' (Basilisk Scale)
+      12484: cache='2.0000' db='3.0000' (Formula: Enchant Boots - Greater Intellect)
+      12485: cache='2.0000' db='3.0000' (Formula: Enchant Boots - Greater Strength)
+      12486: cache='2.0000' db='3.0000' (Formula: Enchant Boots - Greater Spirit)
+      12487: cache='2.0000' db='3.0000' (Formula: Enchant Boots - Spell Penetration)
+      12489: cache='2.0000' db='3.0000' (Formula: Enchant Boots - Lesser Haste)
+      12490: cache='2.0000' db='3.0000' (Formula: Enchant Gloves - Lesser Blasting)
+      12491: cache='2.0000' db='3.0000' (Formula: Enchant Gloves - Spell Penetration)
+  field mismatch subclass: 27
+      18916: cache='3.0000' db='2.0000' (Ocean Kilt)
+      34955: cache='0.0000' db='2.0000' (Scorched Stone)
+      41194: cache='8.0000' db='0.0000' (Master Spellstone)
+      100528: cache='0.0000' db='2.0000' (Battlemaster's Ruination)
+      121421: cache='12.0000' db='6.0000' (Mystic Rune Fragment)
+      190191: cache='4.0000' db='15.0000' (The Skin-Peeler 9000)
+      318916: cache='3.0000' db='2.0000' (Ocean Kilt)
+      487168: cache='8.0000' db='0.0000' (Green Snugglefin Murloc Backpack)
+  field mismatch class: 9
+      100528: cache='4.0000' db='2.0000' (Battlemaster's Ruination)
+      121421: cache='7.0000' db='4.0000' (Mystic Rune Fragment)
+      190191: cache='15.0000' db='2.0000' (The Skin-Peeler 9000)
+      383080: cache='0.0000' db='10.0000' (Ability Essence)
+      487168: cache='0.0000' db='15.0000' (Green Snugglefin Murloc Backpack)
+      499597: cache='0.0000' db='15.0000' (Red Dragon Tail Costume)
+      499599: cache='0.0000' db='15.0000' (Red Dragon Head Costume)
+      800901: cache='15.0000' db='12.0000' (Boss Blitz Gold Satchel (10,000))
+  field mismatch InventoryType: 7
+      31986: cache='15.0000' db='26.0000' (Merciless Gladiator's Crossbow )
+      100528: cache='12.0000' db='15.0000' (Battlemaster's Ruination)
+      121421: cache='0.0000' db='14.0000' (Mystic Rune Fragment)
+      190191: cache='0.0000' db='13.0000' (The Skin-Peeler 9000)
+      2000068: cache='20.0000' db='5.0000' (Venomancer's Robes)
+      2072457: cache='10.0000' db='9.0000' (Loa-Touched Grips)
+      2074865: cache='23.0000' db='21.0000' (Skull of Dark Concoctions)
+
+== quest_template
+cache records (warcraft-reborn view): 2849
+  entry present in bb_world: 2191 (76.9%)
+  present AND all key fields equal (Title, QuestLevel, MinLevel, ZoneOrSort): 1841 (64.6%; 84.0% of present)
+  records seen ONLY in warcraft-reborn mode: 658; present 228 (34.7%); all fields equal 195
+  field mismatch MinLevel: 255
+      167: cache='10.0000' db='15.0000' (Oh Brother. . .)
+      168: cache='10.0000' db='14.0000' (Collecting Memories)
+      174: cache='10.0000' db='20.0000' (Look To The Stars)
+      176: cache='7.0000' db='5.0000' (Wanted:  "Hogger")
+      255: cache='10.0000' db='15.0000' (Mercenaries)
+      377: cache='10.0000' db='22.0000' (Crime and Punishment)
+      378: cache='10.0000' db='22.0000' (The Fury Runs Deep)
+      386: cache='10.0000' db='22.0000' (What Comes Around...)
+  field mismatch QuestLevel: 114
+      19: cache='25.0000' db='-1.0000' (Tharil'zun)
+      20: cache='21.0000' db='-1.0000' (Blackrock Menace)
+      22: cache='12.0000' db='-1.0000' (Goretusk Liver Pie)
+      34: cache='24.0000' db='-1.0000' (An Unwelcome Guest)
+      36: cache='10.0000' db='-1.0000' (Westfall Stew)
+      38: cache='13.0000' db='-1.0000' (Westfall Stew)
+      64: cache='12.0000' db='-1.0000' (The Forgotten Heirloom)
+      65: cache='18.0000' db='-1.0000' (The Defias Brotherhood)
+  field mismatch ZoneOrSort: 41
+      17: cache='1337.0000' db='1517.0000' (Uldaman Reagent Run)
+      1101: cache='491.0000' db='1717.0000' (The Crone of the Kraul)
+      1102: cache='491.0000' db='1717.0000' (A Vengeful Fate)
+      1109: cache='491.0000' db='1717.0000' (Going, Going, Guano!)
+      1360: cache='1337.0000' db='1517.0000' (Reclaimed Treasures)
+      1446: cache='1477.0000' db='1417.0000' (Jammal'an the Prophet)
+      2202: cache='1337.0000' db='1517.0000' (Uldaman Reagent Run)
+      2283: cache='1337.0000' db='1517.0000' (Necklace Recovery)
+  field mismatch Title: 10
+      7342: cache='Arrows Are For Sissies (200)' db='Arrows Are For Sissies' (Arrows Are For Sissies (200))
+      580137: cache='Path to Ascension: Transmogrify Your Appearance' db='Path to Ascension: Collect Transmog Appearances' (Path to Ascension: Transmogrify Your Appearance)
+      580167: cache='Path to Ascension: Talk to an Arena Vendor.' db='Path to Ascension: Talk to an Arena Vendor' (Path to Ascension: Talk to an Arena Vendor.)
+      580210: cache='Path to Ascension: Normal - Nefarian' db='Path to Ascension: Normal: Blackwing Lair' (Path to Ascension: Normal - Nefarian)
+      580296: cache='Gear Up for Mythic Dungeons' db='Path to Ascension: Gear Up for Mythic Dungeons' (Gear Up for Mythic Dungeons)
+      580297: cache='Gear Up for Molten Core' db='Path to Ascension: Gear Up for Molten Core' (Gear Up for Molten Core)
+      580298: cache="Gear Up for Onyxia's Lair" db="Path to Ascension: Gear Up for Onyxia's Lair" (Gear Up for Onyxia's Lair)
+      580299: cache='Gear Up for Blackwing Lair' db='Path to Ascension: Gear Up for Blackwing Lair' (Gear Up for Blackwing Lair)
+
+== gameobject_template
+cache records (warcraft-reborn view): 10867
+  entry present in bb_world: 8561 (78.8%)
+  present AND all key fields equal (name, type, displayId, size, Data0, Data1): 8100 (74.5%; 94.6% of present)
+  records seen ONLY in warcraft-reborn mode: 77; present 37 (48.1%); all fields equal 35
+  field mismatch displayId: 219
+      2008: cache='3053.0000' db='202.0000' (Dangerous!)
+      2909: cache='299.0000' db='0.0000' (Wildmane Water Pump)
+      2911: cache='299.0000' db='0.0000' (Stormbull Water Well)
+      2913: cache='299.0000' db='0.0000' (Winterhoof Water Well)
+      63517: cache='980926.0000' db='63517.0000' (Something Shiny)
+      63674: cache='299.0000' db='0.0000' (Shaman Shrine)
+      90225: cache='980926.0000' db='1020297.0000' (Riverpaw Pack Second in Command's Lunch)
+      90226: cache='980926.0000' db='1065032.0000' (Stormwind Memento Offering)
+  field mismatch Data1: 131
+      1721: cache='4294967295.0000' db='-1.0000' (Locked ball and chain)
+      1761: cache='532.0000' db='-1.0000' (Hillsbrad Proclamation)
+      1768: cache='4294967295.0000' db='-1.0000' (Flame of Azel)
+      1769: cache='4294967295.0000' db='-1.0000' (Flame of Veraz)
+      1770: cache='4294967295.0000' db='-1.0000' (Flame of Uzel)
+      2704: cache='633.0000' db='-1.0000' (Cache of Explosives)
+      3189: cache='4294967295.0000' db='-1.0000' (Attack Plan: Valley of Trials)
+      3190: cache='4294967295.0000' db='-1.0000' (Attack Plan: Sen'jin Village)
+  field mismatch size: 78
+      270: cache='1.1000' db='1.0000' (Unguarded Thunder Ale Barrel)
+      272: cache='3.0000' db='1.0000' (MacGrann's Meat Locker)
+      2891: cache='1.1100' db='1.0000' (Balia'mah Trophy Skulls)
+      2892: cache='1.1600' db='1.0000' (Ziata'jai Trophy Skulls)
+      2893: cache='1.2000' db='1.0000' (Zul'Mamwe Trophy Skulls)
+      3085: cache='0.7100' db='0.7114' (Campfire)
+      4097: cache='1.0000' db='2.0000' (Ratchet)
+      4098: cache='1.0000' db='2.0000' (Durotar)
+  field mismatch Data0: 43
+      20359: cache='0.0000' db='99.0000' (Egg of Onyxia)
+      102986: cache='0.0000' db='99.0000' (Ju-Ju Heap)
+      141812: cache='0.0000' db='99.0000' (Stone of Binding)
+      141857: cache='0.0000' db='99.0000' (Stone of Binding)
+      141858: cache='0.0000' db='99.0000' (Stone of Binding)
+      141859: cache='0.0000' db='99.0000' (Stone of Binding)
+      164725: cache='0.0000' db='1.0000' (Dragonspine Door)
+      164911: cache='0.0000' db='99.0000' (Thunderbrew Lager Keg)
+  field mismatch name: 38
+      101850: cache='Chapel Door' db='Cathedral Door' (Chapel Door)
+      104591: cache='Tower Door' db='Chapel Door' (Tower Door)
+      142208: cache='Gnome Face 01' db='Gnome Face 04' (Gnome Face 01)
+      142209: cache='Gnome Face 02' db='Gnome Face 03' (Gnome Face 02)
+      142210: cache='Gnome Face 03' db='Gnome Face 02' (Gnome Face 03)
+      142211: cache='Gnome Face 04' db='Gnome Face 01' (Gnome Face 04)
+      142212: cache='Gnome Face 05' db='Gnome Face 06' (Gnome Face 05)
+      142213: cache='Gnome Face 06' db='Gnome Face 05' (Gnome Face 06)
+  field mismatch type: 31
+      143230: cache='8.0000' db='0.0000' (Transpolyporter DRBB)
+      143231: cache='6.0000' db='0.0000' (Transpolyporter)
+      144181: cache='5.0000' db='2.0000' (Sword of the Barbarian King)
+      164729: cache='10.0000' db='5.0000' (Miblon's Door)
+      176306: cache='0.0000' db='10.0000' (Cage)
+      177000: cache='8.0000' db='0.0000' (Hot Coal)
+      177727: cache='8.0000' db='2.0000' (Dredan's Forge)
+      177964: cache='10.0000' db='3.0000' (Fathom Stone)
+

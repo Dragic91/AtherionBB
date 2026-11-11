@@ -1,0 +1,406 @@
+# P10 A03/A05/A06/A07 DBC analysis — 2026-11-11
+# Inputs: server DataDir ~/bb-runtime/run/data/dbc (client-dbc.manifest.json: Talent/TalentTab/CharacterAdvancement*/SkillLineAbility/NPCTrainer/Map/ChrRaces = patch-M.MPQ, SpellRank = patch-S.MPQ, Spell = patch-T.MPQ; all dated before the 2026-09-04 shutdown = Ascension originals)
+# Stock baseline: Talent.dbc from enUS/patch-enUS-2.MPQ, TalentTab.dbc from enUS/patch-enUS.MPQ (3.3.5a), extracted read-only with mpqcli 0.12.0
+# Scripts (read-only parsers, scratch): talents.py, ca.py, ca2.py, find.py, sla.py, exp.py
+
+## 1. Talent.dbc / TalentTab.dbc vs stock 3.3.5a
+TalentTab rows live 37 stock 33; Talent rows live 2384 stock 892
+
+== TalentTab (live)
+tab  409 Tenacity               cls=-              order=0 pet=2 stock talents=20 (reborn-id 0) maxranks=37 maxrow=5
+tab  410 Ferocity               cls=-              order=0 pet=1 stock talents=21 (reborn-id 0) maxranks=38 maxrow=5
+tab  411 Cunning                cls=-              order=0 pet=4 stock talents=22 (reborn-id 0) maxranks=40 maxrow=5
+tab  161 Arms                   cls=Warrior        order=0 pet=0 stock talents=62 (reborn-id 31) maxranks=156 maxrow=10
+tab  164 Fury                   cls=Warrior        order=1 pet=0 stock talents=57 (reborn-id 27) maxranks=154 maxrow=10
+tab  163 Protection             cls=Warrior        order=2 pet=0 stock talents=53 (reborn-id 26) maxranks=131 maxrow=10
+tab  382 Holy                   cls=Paladin        order=0 pet=0 stock talents=53 (reborn-id 26) maxranks=137 maxrow=10
+tab  383 Protection             cls=Paladin        order=1 pet=0 stock talents=54 (reborn-id 26) maxranks=143 maxrow=10
+tab  381 Retribution            cls=Paladin        order=2 pet=0 stock talents=53 (reborn-id 26) maxranks=132 maxrow=10
+tab  361 Beast Mastery          cls=Hunter         order=0 pet=0 stock talents=52 (reborn-id 26) maxranks=138 maxrow=10
+tab  363 Marksmanship           cls=Hunter         order=1 pet=0 stock talents=57 (reborn-id 27) maxranks=146 maxrow=10
+tab  362 Survival               cls=Hunter         order=2 pet=0 stock talents=63 (reborn-id 31) maxranks=172 maxrow=10
+tab  182 Assassination          cls=Rogue          order=0 pet=0 stock talents=54 (reborn-id 27) maxranks=141 maxrow=10
+tab  181 Combat                 cls=Rogue          order=1 pet=0 stock talents=58 (reborn-id 30) maxranks=155 maxrow=10
+tab  183 Subtley                cls=Rogue          order=2 pet=0 stock talents=54 (reborn-id 27) maxranks=130 maxrow=10
+tab  201 Discipline             cls=Priest         order=0 pet=0 stock talents=56 (reborn-id 28) maxranks=143 maxrow=10
+tab  202 Holy                   cls=Priest         order=1 pet=0 stock talents=64 (reborn-id 34) maxranks=197 maxrow=10
+tab  203 Shadow                 cls=Priest         order=2 pet=0 stock talents=56 (reborn-id 27) maxranks=132 maxrow=10
+tab  398 Blood                  cls=DeathKnight    order=0 pet=0 stock talents=56 (reborn-id 28) maxranks=153 maxrow=10
+tab  399 Frost                  cls=DeathKnight    order=1 pet=0 stock talents=59 (reborn-id 29) maxranks=159 maxrow=10
+tab  400 Unholy                 cls=DeathKnight    order=2 pet=0 stock talents=62 (reborn-id 31) maxranks=158 maxrow=10
+tab  261 Elemental              cls=Shaman         order=0 pet=0 stock talents=52 (reborn-id 25) maxranks=143 maxrow=10
+tab  263 Enhancement            cls=Shaman         order=1 pet=0 stock talents=62 (reborn-id 32) maxranks=166 maxrow=10
+tab  262 Restoration            cls=Shaman         order=2 pet=0 stock talents=52 (reborn-id 26) maxranks=137 maxrow=10
+tab   81 Arcane                 cls=Mage           order=0 pet=0 stock talents=69 (reborn-id 34) maxranks=167 maxrow=10
+tab   41 Fire                   cls=Mage           order=1 pet=0 stock talents=57 (reborn-id 28) maxranks=141 maxrow=10
+tab   61 Frost                  cls=Mage           order=2 pet=0 stock talents=56 (reborn-id 28) maxranks=142 maxrow=10
+tab  302 Afflication            cls=Warlock        order=0 pet=0 stock talents=57 (reborn-id 28) maxranks=131 maxrow=10
+tab  303 Demonology             cls=Warlock        order=1 pet=0 stock talents=60 (reborn-id 29) maxranks=153 maxrow=10
+tab  301 Destruction            cls=Warlock        order=2 pet=0 stock talents=54 (reborn-id 26) maxranks=147 maxrow=10
+tab  283 Balance                cls=Druid          order=0 pet=0 stock talents=58 (reborn-id 28) maxranks=150 maxrow=10
+tab  281 Feral                  cls=Druid          order=1 pet=0 stock talents=63 (reborn-id 30) maxranks=154 maxrow=10
+tab  282 Restoration            cls=Druid          order=2 pet=0 stock talents=54 (reborn-id 27) maxranks=147 maxrow=10
+tab  450 Forbidden Arts         cls=12             order=0 pet=0 NEW talents=28 (reborn-id 0) maxranks=85 maxrow=0
+tab  451 Forbearance            cls=12             order=1 pet=0 NEW talents=26 (reborn-id 0) maxranks=74 maxrow=0
+tab  452 Acuity                 cls=12             order=2 pet=0 NEW talents=25 (reborn-id 0) maxranks=74 maxrow=0
+tab  453 Conjurer               cls=13             order=0 pet=0 NEW talents=0 (reborn-id 0) maxranks=0 maxrow=-
+== SPLIT: stock-ID rows vs Reborn-ID rows per original-9 tab
+tab 161 Arms           Warrior  stockID rows 31 (identical to stock 2, changed 29, new 0) | reborn rows 31, ranks 77, maxrow 10, twin-of-stock 30, pure-new 1
+     reborn-only talents: Endless Rage(r8,c1,1)
+     reborn rows by tier: {0: 3, 1: 3, 2: 4, 3: 2, 4: 4, 5: 3, 6: 4, 7: 3, 8: 3, 9: 1, 10: 1}
+tab 164 Fury           Warrior  stockID rows 30 (identical to stock 3, changed 24, new 3) | reborn rows 27, ranks 77, maxrow 10, twin-of-stock 22, pure-new 5
+     reborn-only talents: Dual Wield Specialization(r3,c0,5); Flurry(r5,c2,3); Improved Berserker Rage(r5,c0,2); Improved Demoralizing Shout(r1,c1,5); Precision(r4,c0,3)
+     reborn rows by tier: {0: 3, 1: 2, 2: 4, 3: 3, 4: 3, 5: 2, 6: 3, 7: 2, 8: 3, 9: 1, 10: 1}
+tab 163 Protection     Warrior  stockID rows 27 (identical to stock 2, changed 24, new 1) | reborn rows 26, ranks 64, maxrow 10, twin-of-stock 24, pure-new 2
+     reborn-only talents: Toughness(r2,c3,3); Vitality(r7,c1,3)
+     reborn rows by tier: {0: 3, 1: 2, 2: 4, 3: 3, 4: 3, 5: 1, 6: 3, 7: 2, 8: 2, 9: 2, 10: 1}
+tab 382 Holy           Paladin  stockID rows 27 (identical to stock 0, changed 26, new 1) | reborn rows 26, ranks 70, maxrow 10, twin-of-stock 26, pure-new 0
+     reborn rows by tier: {0: 2, 1: 3, 2: 3, 3: 3, 4: 3, 5: 2, 6: 3, 7: 2, 8: 2, 9: 2, 10: 1}
+tab 383 Protection     Paladin  stockID rows 28 (identical to stock 1, changed 25, new 2) | reborn rows 26, ranks 69, maxrow 10, twin-of-stock 24, pure-new 2
+     reborn-only talents: One-Handed Weapon Specialization(r5,c2,3); Toughness(r2,c2,5)
+     reborn rows by tier: {0: 2, 1: 3, 2: 3, 3: 3, 4: 2, 5: 2, 6: 3, 7: 2, 8: 3, 9: 2, 10: 1}
+tab 381 Retribution    Paladin  stockID rows 27 (identical to stock 0, changed 26, new 1) | reborn rows 26, ranks 63, maxrow 10, twin-of-stock 26, pure-new 0
+     reborn rows by tier: {0: 2, 1: 3, 2: 4, 3: 3, 4: 2, 5: 2, 6: 3, 7: 2, 8: 3, 9: 1, 10: 1}
+tab 361 Beast Mastery  Hunter   stockID rows 26 (identical to stock 2, changed 24, new 0) | reborn rows 26, ranks 70, maxrow 10, twin-of-stock 26, pure-new 0
+     reborn rows by tier: {0: 2, 1: 4, 2: 3, 3: 2, 4: 3, 5: 2, 6: 3, 7: 2, 8: 3, 9: 1, 10: 1}
+tab 363 Marksmanship   Hunter   stockID rows 30 (identical to stock 2, changed 25, new 3) | reborn rows 27, ranks 71, maxrow 10, twin-of-stock 27, pure-new 0
+     reborn rows by tier: {0: 3, 1: 3, 2: 4, 3: 2, 4: 3, 5: 2, 6: 3, 7: 2, 8: 3, 9: 1, 10: 1}
+tab 362 Survival       Hunter   stockID rows 32 (identical to stock 1, changed 26, new 5) | reborn rows 31, ranks 87, maxrow 10, twin-of-stock 26, pure-new 5
+     reborn-only talents: Deadly Focus(r0,c2,5); Deflection(r2,c2,3); Hunting for Sport(r0,c2,3); Improved Tracking(r0,c0,5); Relentless(r0,c2,3)
+     reborn rows by tier: {0: 6, 1: 4, 2: 4, 3: 2, 4: 3, 5: 2, 6: 3, 7: 2, 8: 3, 9: 1, 10: 1}
+tab 182 Assassination  Rogue    stockID rows 27 (identical to stock 3, changed 24, new 0) | reborn rows 27, ranks 70, maxrow 10, twin-of-stock 27, pure-new 0
+     reborn rows by tier: {0: 3, 1: 3, 2: 3, 3: 2, 4: 4, 5: 2, 6: 3, 7: 2, 8: 3, 9: 1, 10: 1}
+tab 181 Combat         Rogue    stockID rows 28 (identical to stock 3, changed 25, new 0) | reborn rows 30, ranks 82, maxrow 10, twin-of-stock 26, pure-new 4
+     reborn-only talents: Lightning Reflexes(r3,c2,3); Precision(r1,c3,5); Reinforced Leather(r0,c3,5); Repartee(r0,c2,2)
+     reborn rows by tier: {0: 5, 1: 3, 2: 3, 3: 4, 4: 3, 5: 2, 6: 3, 7: 2, 8: 3, 9: 1, 10: 1}
+tab 183 Subtley        Rogue    stockID rows 27 (identical to stock 2, changed 25, new 0) | reborn rows 27, ranks 66, maxrow 10, twin-of-stock 26, pure-new 1
+     reborn-only talents: Improved Ambush(r3,c2,2)
+     reborn rows by tier: {0: 3, 1: 3, 2: 3, 3: 3, 4: 4, 5: 2, 6: 3, 7: 2, 8: 2, 9: 1, 10: 1}
+tab 201 Discipline     Priest   stockID rows 28 (identical to stock 2, changed 26, new 0) | reborn rows 28, ranks 71, maxrow 10, twin-of-stock 28, pure-new 0
+     reborn rows by tier: {0: 2, 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 3, 7: 3, 8: 3, 9: 1, 10: 1}
+tab 202 Holy           Priest   stockID rows 30 (identical to stock 3, changed 24, new 3) | reborn rows 34, ranks 107, maxrow 10, twin-of-stock 26, pure-new 8
+     reborn-only talents: Afterkindling(r0,c2,5); Blessed Vengeance(r0,c2,5); Blessed Vengeance(r5,c3,5); Divine Accuracy(r0,c2,3); Epiphany of Light(r9,c2,3); Holy Specialization(r0,c2,5); Radiant Fury(r0,c2,5); Radiant Fury(r6,c3,5)
+     reborn rows by tier: {0: 7, 1: 2, 2: 3, 3: 3, 4: 3, 5: 3, 6: 4, 7: 3, 8: 3, 9: 2, 10: 1}
+tab 203 Shadow         Priest   stockID rows 29 (identical to stock 1, changed 26, new 2) | reborn rows 27, ranks 63, maxrow 10, twin-of-stock 26, pure-new 1
+     reborn-only talents: Focused Mind(r4,c3,3)
+     reborn rows by tier: {0: 3, 1: 3, 2: 3, 3: 3, 4: 4, 5: 2, 6: 2, 7: 2, 8: 3, 9: 1, 10: 1}
+tab 261 Elemental      Shaman   stockID rows 27 (identical to stock 2, changed 23, new 2) | reborn rows 25, ranks 69, maxrow 10, twin-of-stock 24, pure-new 1
+     reborn-only talents: Improved Fire Nova(r3,c0,2)
+     reborn rows by tier: {0: 2, 1: 3, 2: 3, 3: 2, 4: 3, 5: 2, 6: 2, 7: 3, 8: 3, 9: 1, 10: 1}
+tab 263 Enhancement    Shaman   stockID rows 30 (identical to stock 2, changed 26, new 2) | reborn rows 32, ranks 83, maxrow 10, twin-of-stock 25, pure-new 7
+     reborn-only talents: Dual Wield(r6,c1,1); Earthen Attunement(r4,c3,3); Improved Windfury Totem(r4,c0,2); Shield Specialization(r6,c3,3); Spirit Guard(r7,c1,3); Totemic Bond(r0,c3,3); Weapon Mastery(r5,c2,3)
+     reborn rows by tier: {0: 4, 1: 4, 2: 3, 3: 2, 4: 4, 5: 3, 6: 4, 7: 3, 8: 3, 9: 1, 10: 1}
+tab 262 Restoration    Shaman   stockID rows 26 (identical to stock 1, changed 25, new 0) | reborn rows 26, ranks 71, maxrow 10, twin-of-stock 25, pure-new 1
+     reborn-only talents: Healing Focus(r2,c1,3)
+     reborn rows by tier: {0: 2, 1: 3, 2: 4, 3: 2, 4: 3, 5: 1, 6: 3, 7: 3, 8: 3, 9: 1, 10: 1}
+tab 81 Arcane         Mage     stockID rows 35 (identical to stock 1, changed 28, new 6) | reborn rows 34, ranks 77, maxrow 10, twin-of-stock 29, pure-new 5
+     reborn-only talents: Arcane Attunement(r5,c3,2); Arcane Barrier(r10,c2,1); Arcane Focus(r0,c1,3); Arcane Momentum(r3,c2,3); Arcane Recovery(r0,c3,2)
+     reborn rows by tier: {0: 4, 1: 3, 2: 4, 3: 4, 4: 3, 5: 4, 6: 3, 7: 2, 8: 2, 9: 2, 10: 3}
+tab 41 Fire           Mage     stockID rows 29 (identical to stock 2, changed 26, new 1) | reborn rows 28, ranks 69, maxrow 10, twin-of-stock 28, pure-new 0
+     reborn rows by tier: {0: 3, 1: 3, 2: 4, 3: 3, 4: 3, 5: 2, 6: 3, 7: 2, 8: 3, 9: 1, 10: 1}
+tab 61 Frost          Mage     stockID rows 28 (identical to stock 2, changed 26, new 0) | reborn rows 28, ranks 70, maxrow 10, twin-of-stock 27, pure-new 1
+     reborn-only talents: Empowered Frostbolt(r7,c1,2)
+     reborn rows by tier: {0: 3, 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 3, 7: 2, 8: 3, 9: 1, 10: 1}
+tab 302 Afflication    Warlock  stockID rows 29 (identical to stock 2, changed 26, new 1) | reborn rows 28, ranks 66, maxrow 10, twin-of-stock 28, pure-new 0
+     reborn rows by tier: {0: 3, 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 3, 7: 2, 8: 3, 9: 1, 10: 1}
+tab 303 Demonology     Warlock  stockID rows 31 (identical to stock 2, changed 25, new 4) | reborn rows 29, ranks 69, maxrow 10, twin-of-stock 27, pure-new 2
+     reborn-only talents: Dark Fixation(r2,c3,2); Taste for Torment(r4,c3,2)
+     reborn rows by tier: {0: 4, 1: 3, 2: 5, 3: 2, 4: 3, 5: 2, 6: 3, 7: 2, 8: 3, 9: 1, 10: 1}
+tab 301 Destruction    Warlock  stockID rows 28 (identical to stock 1, changed 25, new 2) | reborn rows 26, ranks 71, maxrow 10, twin-of-stock 26, pure-new 0
+     reborn rows by tier: {0: 2, 1: 3, 2: 3, 3: 3, 4: 3, 5: 2, 6: 3, 7: 2, 8: 3, 9: 1, 10: 1}
+tab 283 Balance        Druid    stockID rows 30 (identical to stock 1, changed 27, new 2) | reborn rows 28, ranks 71, maxrow 10, twin-of-stock 27, pure-new 1
+     reborn-only talents: Improved Insect Swarm(r4,c2,3)
+     reborn rows by tier: {0: 2, 1: 3, 2: 4, 3: 2, 4: 3, 5: 3, 6: 3, 7: 2, 8: 4, 9: 1, 10: 1}
+tab 281 Feral          Druid    stockID rows 33 (identical to stock 1, changed 29, new 3) | reborn rows 30, ranks 75, maxrow 10, twin-of-stock 29, pure-new 1
+     reborn-only talents: Thick Hide(r1,c2,3)
+     reborn rows by tier: {0: 2, 1: 3, 2: 3, 3: 4, 4: 3, 5: 3, 6: 3, 7: 3, 8: 3, 9: 2, 10: 1}
+tab 282 Restoration    Druid    stockID rows 27 (identical to stock 1, changed 26, new 0) | reborn rows 27, ranks 76, maxrow 10, twin-of-stock 25, pure-new 2
+     reborn-only talents: Empowered Rejuvenation(r7,c1,3); Nature's Swiftness(r4,c0,1)
+     reborn rows by tier: {0: 3, 1: 3, 2: 3, 3: 2, 4: 3, 5: 2, 6: 3, 7: 2, 8: 3, 9: 2, 10: 1}
+Counter({'pts': 1974, 'reb': 760})
+
+## 2. CharacterAdvancement (CA) for the stock classes on a live wcr realm
+== ClassTypes (stock=1 or class 1-11):
+  type 1 {'cls': 0, 'hero': 1, 'coa': 1, 'stock': 1, 'name': 'None'}
+  type 2 {'cls': 10, 'hero': 1, 'coa': 0, 'stock': 0, 'name': 'Hunter'}
+  type 3 {'cls': 10, 'hero': 1, 'coa': 0, 'stock': 0, 'name': 'Warrior'}
+  type 4 {'cls': 10, 'hero': 1, 'coa': 0, 'stock': 0, 'name': 'Rogue'}
+  type 5 {'cls': 10, 'hero': 1, 'coa': 0, 'stock': 0, 'name': 'Mage'}
+  type 6 {'cls': 10, 'hero': 1, 'coa': 0, 'stock': 0, 'name': 'Priest'}
+  type 7 {'cls': 10, 'hero': 1, 'coa': 0, 'stock': 0, 'name': 'Warlock'}
+  type 8 {'cls': 10, 'hero': 1, 'coa': 0, 'stock': 0, 'name': 'Druid'}
+  type 9 {'cls': 10, 'hero': 1, 'coa': 0, 'stock': 0, 'name': 'Shaman'}
+  type 10 {'cls': 10, 'hero': 1, 'coa': 0, 'stock': 0, 'name': 'Paladin'}
+  type 11 {'cls': 10, 'hero': 1, 'coa': 0, 'stock': 0, 'name': 'DeathKnight'}
+  type 12 {'cls': 10, 'hero': 1, 'coa': 0, 'stock': 0, 'name': 'General'}
+  type 13 {'cls': 10, 'hero': 1, 'coa': 0, 'stock': 0, 'name': 'Hero'}
+  type 36 {'cls': 3, 'hero': 0, 'coa': 0, 'stock': 1, 'name': 'RebornHunter'}
+  type 37 {'cls': 1, 'hero': 0, 'coa': 0, 'stock': 1, 'name': 'RebornWarrior'}
+  type 38 {'cls': 4, 'hero': 0, 'coa': 0, 'stock': 1, 'name': 'RebornRogue'}
+  type 39 {'cls': 8, 'hero': 0, 'coa': 0, 'stock': 1, 'name': 'RebornMage'}
+  type 40 {'cls': 5, 'hero': 0, 'coa': 0, 'stock': 1, 'name': 'RebornPriest'}
+  type 41 {'cls': 9, 'hero': 0, 'coa': 0, 'stock': 1, 'name': 'RebornWarlock'}
+  type 42 {'cls': 11, 'hero': 0, 'coa': 0, 'stock': 1, 'name': 'RebornDruid'}
+  type 43 {'cls': 7, 'hero': 0, 'coa': 0, 'stock': 1, 'name': 'RebornShaman'}
+  type 44 {'cls': 2, 'hero': 0, 'coa': 0, 'stock': 1, 'name': 'RebornPaladin'}
+  type 45 {'cls': 6, 'hero': 0, 'coa': 0, 'stock': 1, 'name': 'RebornDeathKnight'}
+  type 46 {'cls': 0, 'hero': 0, 'coa': 0, 'stock': 1, 'name': 'RebornGeneral'}
+
+== Essence budget (AE,TE) per class at levels 1,10,11,20,30,40,50,60,70,80 (plain rows)
+  Warrior  [(1, (9, 0)), (10, (10, 1)), (11, (11, 2)), (20, (20, 11)), (30, (30, 21)), (40, (40, 31)), (50, (50, 41)), (60, (60, 51)), (70, (70, 61)), (80, (80, 71))] levels 1 - 80
+  Paladin  [(1, (9, 0)), (10, (10, 1)), (11, (11, 2)), (20, (20, 11)), (30, (30, 21)), (40, (40, 31)), (50, (50, 41)), (60, (60, 51)), (70, (70, 61)), (80, (80, 71))] levels 1 - 80
+  Hunter   [(1, (9, 0)), (10, (10, 1)), (11, (11, 2)), (20, (20, 11)), (30, (30, 21)), (40, (40, 31)), (50, (50, 41)), (60, (60, 51)), (70, (70, 61)), (80, (80, 71))] levels 1 - 80
+  Rogue    [(1, (9, 0)), (10, (10, 1)), (11, (11, 2)), (20, (20, 11)), (30, (30, 21)), (40, (40, 31)), (50, (50, 41)), (60, (60, 51)), (70, (70, 61)), (80, (80, 71))] levels 1 - 80
+  Priest   [(1, (9, 0)), (10, (10, 1)), (11, (11, 2)), (20, (20, 11)), (30, (30, 21)), (40, (40, 31)), (50, (50, 41)), (60, (60, 51)), (70, (70, 61)), (80, (80, 71))] levels 1 - 80
+  DeathKnight [(1, (9, 0)), (10, (10, 1)), (11, (11, 2)), (20, (20, 11)), (30, (30, 21)), (40, (40, 31)), (50, (50, 41)), (60, (60, 51)), (70, (70, 61)), (80, (80, 71))] levels 1 - 80
+  Shaman   [(1, (9, 0)), (10, (10, 1)), (11, (11, 2)), (20, (20, 11)), (30, (30, 21)), (40, (40, 31)), (50, (50, 41)), (60, (60, 51)), (70, (70, 61)), (80, (80, 71))] levels 1 - 80
+  Mage     [(1, (9, 0)), (10, (10, 1)), (11, (11, 2)), (20, (20, 11)), (30, (30, 21)), (40, (40, 31)), (50, (50, 41)), (60, (60, 51)), (70, (70, 61)), (80, (80, 71))] levels 1 - 80
+  Warlock  [(1, (9, 0)), (10, (10, 1)), (11, (11, 2)), (20, (20, 11)), (30, (30, 21)), (40, (40, 31)), (50, (50, 41)), (60, (60, 51)), (70, (70, 61)), (80, (80, 71))] levels 1 - 80
+  Hero     [(1, (8, 0)), (10, (28, 1)), (11, (28, 2)), (20, (48, 11)), (30, (68, 21)), (40, (84, 31)), (50, (92, 41)), (60, (100, 51)), (70, (120, 61)), (80, (140, 71))] levels 1 - 80
+  Druid    [(1, (9, 0)), (10, (10, 1)), (11, (11, 2)), (20, (20, 11)), (30, (30, 21)), (40, (40, 31)), (50, (50, 41)), (60, (60, 51)), (70, (70, 61)), (80, (80, 71))] levels 1 - 80
+
+== CA rows admitted for each class AND visible on a live wcr realm, by type and expansion
+  Warrior  rows=124 reborn-spell=124 {('TalentAbility', 'EXPANSION_CLASSIC'): 8, ('Talent', 'EXPANSION_CLASSIC'): 78, ('Ability', 'EXPANSION_CLASSIC'): 38} talentTE(all ranks)=212 tabs={6: 29, 7: 24, 5: 25}
+           tabTE thresholds: [(0, 9), (5, 7), (10, 12), (15, 8), (20, 10), (25, 6), (30, 8), (35, 7), (40, 7), (45, 4)]
+           talent TE cost/rank: [(1, 78)]  talent ReqLevel: [(10, 9), (15, 7), (20, 12), (25, 8), (30, 10), (35, 6), (40, 8), (45, 7), (50, 7), (55, 4)]
+           ability ReqLevels (lvl:count): [(1, 4), (4, 2), (6, 1), (8, 2), (10, 2), (12, 2), (14, 2), (16, 2), (18, 1), (20, 3), (22, 1), (24, 1), (26, 1), (28, 1), (30, 3), (32, 1), (38, 1), (40, 2), (44, 1), (46, 1), (50, 2), (56, 1), (60, 1)]
+           ability AE cost: [(0, 38)]
+           flags seen: [('0x0', 78), ('0x20000', 37), ('0x200000', 8), ('0x20010', 1)]
+  Paladin  rows=130 reborn-spell=130 {('Ability', 'EXPANSION_CLASSIC'): 52, ('Talent', 'EXPANSION_CLASSIC'): 67, ('TalentAbility', 'EXPANSION_CLASSIC'): 11} talentTE(all ranks)=191 tabs={25: 24, 14: 22, 7: 21}
+           tabTE thresholds: [(0, 6), (5, 9), (10, 7), (15, 9), (20, 6), (25, 6), (30, 7), (35, 6), (40, 6), (45, 5)]
+           talent TE cost/rank: [(1, 67)]  talent ReqLevel: [(10, 6), (15, 9), (20, 7), (25, 9), (30, 6), (35, 6), (40, 7), (45, 6), (50, 6), (55, 5)]
+           ability ReqLevels (lvl:count): [(0, 1), (1, 4), (4, 2), (6, 1), (8, 2), (10, 5), (12, 3), (14, 2), (16, 3), (18, 1), (20, 5), (22, 2), (24, 1), (26, 2), (28, 2), (30, 3), (32, 1), (34, 1), (36, 1), (38, 1), (40, 3), (42, 1), (44, 1), (46, 1), (48, 1), (50, 1), (60, 1)]
+           ability AE cost: [(0, 52)]
+           flags seen: [('0x0', 69), ('0x120000', 3), ('0x20000', 39), ('0x200000', 9), ('0x20010', 2), ('0x20040', 1), ('0xa0000', 7)]
+  Hunter   rows=150 reborn-spell=148 {('Ability', 'EXPANSION_CLASSIC'): 65, ('Talent', 'EXPANSION_CLASSIC'): 76, ('TalentAbility', 'EXPANSION_CLASSIC'): 9} talentTE(all ranks)=220 tabs={4: 25, 2: 27, 3: 24}
+           tabTE thresholds: [(0, 8), (5, 11), (10, 10), (15, 7), (20, 8), (25, 7), (30, 8), (35, 7), (40, 7), (45, 3)]
+           talent TE cost/rank: [(1, 76)]  talent ReqLevel: [(10, 8), (15, 11), (20, 10), (25, 7), (30, 8), (35, 7), (40, 8), (45, 7), (50, 7), (55, 3)]
+           ability ReqLevels (lvl:count): [(0, 2), (1, 3), (2, 1), (4, 2), (6, 2), (8, 1), (10, 7), (12, 2), (14, 4), (16, 3), (18, 2), (20, 4), (22, 1), (24, 2), (26, 2), (28, 1), (30, 3), (32, 2), (34, 3), (36, 2), (40, 3), (46, 2), (50, 1), (52, 1), (60, 8), (74, 1)]
+           ability AE cost: [(0, 65)]
+           flags seen: [('0x0', 67), ('0x20000', 58), ('0x200000', 18), ('0xa0000', 7)]
+  Rogue    rows=124 reborn-spell=123 {('Ability', 'EXPANSION_CLASSIC'): 41, ('Talent', 'EXPANSION_CLASSIC'): 77, ('TalentAbility', 'EXPANSION_CLASSIC'): 6} talentTE(all ranks)=206 tabs={8: 27, 10: 25, 9: 25}
+           tabTE thresholds: [(0, 9), (5, 9), (10, 9), (15, 9), (20, 9), (25, 6), (30, 9), (35, 6), (40, 8), (45, 3)]
+           talent TE cost/rank: [(1, 77)]  talent ReqLevel: [(10, 9), (15, 9), (20, 9), (25, 9), (30, 9), (35, 6), (40, 9), (45, 6), (50, 8), (55, 3)]
+           ability ReqLevels (lvl:count): [(1, 3), (4, 2), (6, 1), (8, 1), (10, 3), (12, 1), (14, 2), (16, 2), (18, 1), (20, 5), (22, 2), (24, 2), (26, 1), (30, 4), (32, 1), (34, 1), (36, 1), (40, 3), (50, 1), (60, 3), (68, 1)]
+           ability AE cost: [(0, 41)]
+           flags seen: [('0x0', 74), ('0x20000', 39), ('0x200000', 9), ('0xa0000', 2)]
+  Priest   rows=125 reborn-spell=125 {('Ability', 'EXPANSION_CLASSIC'): 38, ('Talent', 'EXPANSION_CLASSIC'): 77, ('TalentAbility', 'EXPANSION_CLASSIC'): 10} talentTE(all ranks)=221 tabs={16: 26, 14: 28, 15: 23}
+           tabTE thresholds: [(0, 8), (5, 9), (10, 8), (15, 10), (20, 10), (25, 6), (30, 8), (35, 9), (40, 5), (45, 4)]
+           talent TE cost/rank: [(1, 77)]  talent ReqLevel: [(10, 8), (15, 9), (20, 8), (25, 10), (30, 10), (35, 6), (40, 8), (45, 9), (50, 5), (55, 4)]
+           ability ReqLevels (lvl:count): [(1, 3), (4, 1), (6, 1), (8, 2), (10, 2), (12, 2), (14, 2), (18, 1), (20, 7), (22, 1), (24, 1), (30, 5), (32, 1), (34, 1), (38, 1), (40, 1), (44, 1), (46, 1), (54, 1), (60, 3)]
+           ability AE cost: [(0, 38)]
+           flags seen: [('0x0', 76), ('0x20000', 36), ('0x200000', 11), ('0x20010', 1), ('0xa0000', 1)]
+  DeathKnight rows=116 reborn-spell=116 {('Talent', 'EXPANSION_CLASSIC'): 68, ('TalentAbility', 'EXPANSION_CLASSIC'): 20, ('Ability', 'EXPANSION_CLASSIC'): 28} talentTE(all ranks)=211 tabs={26: 22, 12: 22, 27: 24}
+           tabTE thresholds: [(0, 9), (5, 10), (10, 6), (15, 9), (20, 7), (25, 7), (30, 6), (35, 5), (40, 6), (45, 3)]
+           talent TE cost/rank: [(1, 68)]  talent ReqLevel: [(10, 9), (15, 10), (20, 6), (25, 9), (30, 7), (35, 7), (40, 6), (45, 5), (50, 6), (55, 3)]
+           ability ReqLevels (lvl:count): [(0, 1), (55, 6), (56, 3), (57, 2), (58, 2), (59, 1), (60, 1), (61, 1), (62, 1), (64, 1), (65, 2), (66, 1), (67, 1), (68, 1), (70, 1), (72, 1), (75, 1), (80, 1)]
+           ability AE cost: [(0, 28)]
+           flags seen: [('0x0', 88), ('0x120000', 3), ('0x20000', 25)]
+  Shaman   rows=142 reborn-spell=139 {('Ability', 'EXPANSION_CLASSIC'): 58, ('Talent', 'EXPANSION_CLASSIC'): 75, ('TalentAbility', 'EXPANSION_CLASSIC'): 9} talentTE(all ranks)=217 tabs={23: 23, 20: 22, 24: 30}
+           tabTE thresholds: [(0, 8), (5, 10), (10, 9), (15, 6), (20, 10), (25, 6), (30, 8), (35, 9), (40, 6), (45, 3)]
+           talent TE cost/rank: [(1, 75)]  talent ReqLevel: [(10, 8), (15, 10), (20, 9), (25, 6), (30, 10), (35, 6), (40, 8), (45, 9), (50, 6), (55, 3)]
+           ability ReqLevels (lvl:count): [(0, 1), (1, 3), (4, 2), (6, 1), (8, 2), (10, 5), (12, 3), (16, 3), (18, 1), (20, 5), (22, 1), (24, 2), (26, 4), (28, 3), (30, 10), (32, 1), (38, 1), (40, 2), (46, 1), (50, 1), (60, 6)]
+           ability AE cost: [(0, 58)]
+           flags seen: [('0x0', 76), ('0x20000', 55), ('0x200000', 8), ('0x20010', 1), ('0xa0000', 2)]
+  Mage     rows=131 reborn-spell=131 {('Ability', 'EXPANSION_CLASSIC'): 42, ('Talent', 'EXPANSION_CLASSIC'): 73, ('TalentAbility', 'EXPANSION_CLASSIC'): 16} talentTE(all ranks)=199 tabs={13: 23, 12: 23, 11: 27}
+           tabTE thresholds: [(0, 10), (5, 10), (10, 8), (15, 10), (20, 6), (25, 8), (30, 6), (35, 6), (40, 5), (45, 4)]
+           talent TE cost/rank: [(1, 73)]  talent ReqLevel: [(10, 10), (15, 10), (20, 8), (25, 10), (30, 6), (35, 8), (40, 6), (45, 6), (50, 5), (55, 4)]
+           ability ReqLevels (lvl:count): [(0, 1), (1, 3), (4, 2), (6, 2), (8, 2), (10, 4), (12, 2), (14, 1), (16, 1), (18, 2), (20, 5), (22, 3), (24, 2), (26, 1), (28, 1), (30, 2), (35, 1), (48, 1), (50, 1), (60, 4), (75, 1)]
+           ability AE cost: [(0, 42)]
+           flags seen: [('0x0', 78), ('0x20000', 38), ('0x200000', 11), ('0xa0000', 4)]
+  Warlock  rows=132 reborn-spell=132 {('Ability', 'EXPANSION_CLASSIC'): 48, ('Talent', 'EXPANSION_CLASSIC'): 75, ('TalentAbility', 'EXPANSION_CLASSIC'): 9} talentTE(all ranks)=198 tabs={19: 23, 17: 25, 18: 27}
+           tabTE thresholds: [(0, 9), (5, 12), (10, 9), (15, 8), (20, 8), (25, 6), (30, 7), (35, 6), (40, 7), (45, 3)]
+           talent TE cost/rank: [(1, 75)]  talent ReqLevel: [(10, 9), (15, 11), (20, 9), (25, 8), (30, 9), (35, 6), (40, 7), (45, 6), (50, 7), (55, 3)]
+           ability ReqLevels (lvl:count): [(0, 1), (1, 3), (3, 1), (4, 2), (6, 1), (8, 2), (10, 4), (12, 1), (14, 2), (16, 1), (18, 2), (20, 3), (22, 1), (24, 1), (26, 2), (28, 2), (30, 4), (32, 2), (36, 2), (38, 1), (40, 1), (42, 1), (46, 1), (48, 1), (50, 2), (54, 1), (60, 3)]
+           ability AE cost: [(0, 48)]
+           flags seen: [('0x0', 70), ('0x20000', 43), ('0x200000', 14), ('0x20010', 2), ('0x20040', 1), ('0xa0000', 2)]
+  Druid    rows=151 reborn-spell=150 {('Ability', 'EXPANSION_CLASSIC'): 66, ('Talent', 'EXPANSION_CLASSIC'): 75, ('TalentAbility', 'EXPANSION_CLASSIC'): 10} talentTE(all ranks)=212 tabs={21: 26, 20: 25, 22: 24}
+           tabTE thresholds: [(0, 7), (5, 9), (10, 9), (15, 8), (20, 7), (25, 8), (30, 9), (35, 7), (40, 6), (45, 5)]
+           talent TE cost/rank: [(1, 75)]  talent ReqLevel: [(10, 7), (15, 9), (20, 9), (25, 8), (30, 7), (35, 8), (40, 9), (45, 7), (50, 6), (55, 5)]
+           ability ReqLevels (lvl:count): [(0, 2), (1, 3), (4, 2), (6, 1), (8, 1), (10, 7), (12, 3), (14, 4), (16, 2), (18, 1), (20, 6), (22, 2), (24, 3), (26, 2), (28, 2), (30, 4), (32, 4), (36, 3), (40, 5), (44, 1), (50, 3), (54, 1), (58, 1), (60, 2), (70, 1)]
+           ability AE cost: [(0, 66)]
+           flags seen: [('0x0', 64), ('0x20000', 59), ('0x200000', 21), ('0x30000', 1), ('0xa0000', 6)]
+
+== Named spells (A03/A07): CA rows for stock classes
+  Arcane Blast       ['id18403 Ability lvl24 ae0 te0 tab11 exp=CLASSIC flags=0x20000 vis=True spell=1130451']
+  Crusader Strike    ['id18455 Ability lvl1 ae0 te0 tab25 exp=CLASSIC flags=0x20000 vis=True spell=1135395']
+  Quickshot          NOT FOUND
+  Heroic Throw       ['id18655 Ability lvl46 ae0 te0 tab6 exp=CLASSIC flags=0x20000 vis=True spell=1157755']
+  Cloak of Shadows   ['id18519 Ability lvl60 ae0 te0 tab9 exp=CLASSIC flags=0x20000 vis=True spell=1131224']
+  Defensive Stance   ['id18621 Ability lvl10 ae0 te0 tab7 exp=CLASSIC flags=0x20000 vis=True spell=1100071']
+  Taunt              NOT FOUND
+  Sunder Armor       ['id18842 Ability lvl10 ae0 te0 tab7 exp=CLASSIC flags=0x20000 vis=True spell=1107386']
+  Righteous Fury     ['id18445 Ability lvl10 ae0 te0 tab7 exp=CLASSIC flags=0x20000 vis=True spell=1125780']
+  Summon Imp         ['id18583 Ability lvl1 ae0 te0 tab18 exp=CLASSIC flags=0x20000 vis=True spell=1100688']
+  Summon Voidwalker  ['id18587 Ability lvl10 ae0 te0 tab18 exp=CLASSIC flags=0x20000 vis=True spell=1100697']
+  Summon Succubus    ['id18591 Ability lvl20 ae0 te0 tab18 exp=CLASSIC flags=0x20000 vis=True spell=1100712']
+  Summon Felhunter   ['id18585 Ability lvl30 ae0 te0 tab18 exp=CLASSIC flags=0x20000 vis=True spell=1100691']
+  Inferno            ['id18596 Ability lvl50 ae0 te0 tab18 exp=CLASSIC flags=0x20000 vis=True spell=1101122']
+  Ritual of Doom     ['id18613 Ability lvl60 ae0 te0 tab18 exp=CLASSIC flags=0x20040 vis=True spell=1118540']
+  Summon Felguard    ['id13560 Talent lvl50 ae0 te1 tab18 exp=CLASSIC flags=0x0 vis=True spell=1130146']
+  Bear Form          ['id18303 Ability lvl10 ae0 te0 tab21 exp=CLASSIC flags=0x20000 vis=True spell=1105487']
+  Aquatic Form       ['id18285 Ability lvl16 ae0 te0 tab21 exp=CLASSIC flags=0x20000 vis=True spell=1101066']
+  Summon Warhorse    NOT FOUND
+  Summon Charger     NOT FOUND
+  Bladestorm         ['id12307 TalentAbility lvl60 ae0 te1 tab6 exp=CLASSIC flags=0x0 vis=True spell=1146924']
+  Starfall           ['id13353 TalentAbility lvl60 ae0 te1 tab22 exp=CLASSIC flags=0x0 vis=True spell=1148505']
+  Deep Freeze        ['id12146 TalentAbility lvl60 ae0 te1 tab12 exp=CLASSIC flags=0x0 vis=True spell=1144572']
+  Explosive Shot     ['id13719 TalentAbility lvl60 ae0 te1 tab2 exp=CLASSIC flags=0x200000 vis=True spell=1153301']
+  Titan's Grip       ['id12455 TalentAbility lvl60 ae0 te1 tab5 exp=CLASSIC flags=0x0 vis=True spell=1146917']
+  Killing Spree      ['id12534 TalentAbility lvl60 ae0 te1 tab8 exp=CLASSIC flags=0x0 vis=True spell=1151690']
+  Divine Storm       ['id13860 TalentAbility lvl60 ae0 te1 tab25 exp=CLASSIC flags=0x0 vis=True spell=1153385']
+  Metamorphosis      ['id1883 Ability lvl0 ae0 te0 tab18 exp=CLASSIC flags=0xa0000 vis=True spell=1147241', 'id13569 TalentAbility lvl60 ae0 te1 tab18 exp=CLASSIC flags=0x0 vis=True spell=1159672']
+
+## 3. Trained abilities: CA RequiredLevel vs Spell.dbc SpellLevel; ROW_AUTOMATIC rows
+name-hit Rogue Quick Recovery Talent 30 0x0 1131244
+name-hit Shaman Mental Quickness Talent 50 0x0 1130812
+name-hit Hunter Quick Shot Ability 1 0x20000 1121004
+Warrior trained abilities 38 CA-ReqLevel != Spell.SpellLevel: 2 Spell Reflection CA50/Spell22; Enraged Regeneration CA44/Spell22
+   ROW_AUTOMATIC (auto-learn): 
+Paladin trained abilities 45 CA-ReqLevel != Spell.SpellLevel: 1 Crusader Aura CA30/Spell60
+   ROW_AUTOMATIC (auto-learn): Judgement of Light@4, Judgement of Justice@28, Judgement of Wisdom@12
+Hunter trained abilities 58 CA-ReqLevel != Spell.SpellLevel: 0 
+   ROW_AUTOMATIC (auto-learn): 
+Rogue trained abilities 39 CA-ReqLevel != Spell.SpellLevel: 0 
+   ROW_AUTOMATIC (auto-learn): 
+Priest trained abilities 37 CA-ReqLevel != Spell.SpellLevel: 0 
+   ROW_AUTOMATIC (auto-learn): 
+Shaman trained abilities 56 CA-ReqLevel != Spell.SpellLevel: 3 Call of the Elements CA30/Spell14; Call of the Ancestors CA40/Spell22; Call of the Spirits CA50/Spell28
+   ROW_AUTOMATIC (auto-learn): 
+Mage trained abilities 38 CA-ReqLevel != Spell.SpellLevel: 0 
+   ROW_AUTOMATIC (auto-learn): 
+Warlock trained abilities 46 CA-ReqLevel != Spell.SpellLevel: 0 
+   ROW_AUTOMATIC (auto-learn): 
+Druid trained abilities 60 CA-ReqLevel != Spell.SpellLevel: 0 
+   ROW_AUTOMATIC (auto-learn): 
+spell 1516 Quick Shot 6
+spell 71834 Quick Shot 1
+spell 101349 Quick Shot 1
+spell 500074 Quick Shot 1
+spell 572727 Quick Shot 6
+spell 572728 Quick Shot 16
+spell 572729 Quick Shot 24
+spell 572730 Quick Shot 36
+spell 572731 Quick Shot 48
+spell 572732 Quick Shot 60
+spell 818004 Quick Shot 1
+spell 1121004 Quick Shot 1
+spell 1121010 Quick Shot 6
+spell 1121011 Quick Shot 12
+spell 1121012 Quick Shot 20
+spell 1121013 Quick Shot 28
+spell 1121014 Quick Shot 36
+spell 1121015 Quick Shot 44
+spell 1121016 Quick Shot 52
+spell 1121017 Quick Shot 60
+spell 1121018 Quick Shot 69
+
+## 4. Named spells: CA / NPCTrainer / SkillLineAbility (skill, racemask, supersededBy, acquireMethod)
+CA 2659 Defensive Stance lvl 1 flags 0x100000 ctype 3 spell 71
+CA 2714 Summon Imp lvl 1 flags 0x0 ctype 7 spell 688
+CA 2716 Summon Felhunter lvl 30 flags 0x100000 ctype 7 spell 691
+CA 2719 Summon Voidwalker lvl 10 flags 0x100000 ctype 7 spell 697
+CA 2724 Summon Succubus lvl 20 flags 0x100000 ctype 7 spell 712
+CA 2967 Righteous Fury lvl 1 flags 0x0 ctype 10 spell 25780
+CA 18403 Arcane Blast lvl 24 flags 0x20000 ctype 39 spell 1130451
+CA 18445 Righteous Fury lvl 10 flags 0x20000 ctype 44 spell 1125780
+CA 18455 Crusader Strike lvl 1 flags 0x20000 ctype 44 spell 1135395
+CA 18583 Summon Imp lvl 1 flags 0x20000 ctype 41 spell 1100688
+CA 18585 Summon Felhunter lvl 30 flags 0x20000 ctype 41 spell 1100691
+CA 18587 Summon Voidwalker lvl 10 flags 0x20000 ctype 41 spell 1100697
+CA 18591 Summon Succubus lvl 20 flags 0x20000 ctype 41 spell 1100712
+CA 18621 Defensive Stance lvl 10 flags 0x20000 ctype 37 spell 1100071
+CA 18836 Quick Shot lvl 1 flags 0x20000 ctype 36 spell 1121004
+CA 18842 Sunder Armor lvl 10 flags 0x20000 ctype 37 spell 1107386
+CA 40051 Summon Imp lvl 1 flags 0x100000 ctype 7 spell 688
+CA 40246 Righteous Fury lvl 10 flags 0x0 ctype 10 spell 25780
+CA 42069 Defensive Stance lvl 10 flags 0x100000 ctype 3 spell 71
+CA 42071 Summon Felhunter lvl 30 flags 0x100000 ctype 7 spell 691
+CA 42072 Summon Succubus lvl 20 flags 0x100000 ctype 7 spell 712
+CA 42113 Summon Voidwalker lvl 10 flags 0x100000 ctype 7 spell 697
+Spell 71 Defensive Stance SpellLevel 1 inNPCTrainer False SLA [(26, 0, 0, 0)]
+Spell 355 Taunt SpellLevel 1 inNPCTrainer False SLA [(26, 0, 7390, 0)]
+Spell 688 Summon Imp SpellLevel 1 inNPCTrainer False SLA [(354, 0, 0, 0)]
+Spell 691 Summon Felhunter SpellLevel 30 inNPCTrainer False SLA [(354, 0, 0, 0)]
+Spell 697 Summon Voidwalker SpellLevel 10 inNPCTrainer False SLA [(354, 0, 0, 0)]
+Spell 712 Summon Succubus SpellLevel 20 inNPCTrainer False SLA [(354, 0, 0, 0)]
+Spell 7386 Sunder Armor SpellLevel 10 inNPCTrainer False SLA [(26, 0, 7405, 0)]
+Spell 13819 Warhorse SpellLevel 20 inNPCTrainer False SLA [(184, 1029, 0, 0), (777, 0, 0, 0)]
+Spell 25780 Righteous Fury SpellLevel 1 inNPCTrainer False SLA [(184, 0, 0, 0)]
+Spell 34769 Summon Warhorse SpellLevel 20 inNPCTrainer False SLA [(184, 512, 0, 0), (777, 0, 0, 0)]
+Spell 1100071 Defensive Stance SpellLevel 10 inNPCTrainer True SLA [(11257, 0, 0, 0)]
+Spell 1100355 Taunt SpellLevel 10 inNPCTrainer True SLA [(11257, 0, 1107390, 0)]
+Spell 1100688 Summon Imp SpellLevel 1 inNPCTrainer False SLA [(11354, 0, 0, 2)]
+Spell 1100691 Summon Felhunter SpellLevel 30 inNPCTrainer True SLA [(11354, 0, 0, 0)]
+Spell 1100697 Summon Voidwalker SpellLevel 10 inNPCTrainer True SLA [(11354, 0, 0, 0)]
+Spell 1100712 Summon Succubus SpellLevel 20 inNPCTrainer True SLA [(11354, 0, 0, 0)]
+Spell 1107386 Sunder Armor SpellLevel 10 inNPCTrainer True SLA [(11257, 0, 1107405, 0)]
+Spell 1113819 Warhorse SpellLevel 20 inNPCTrainer False SLA [(11594, 1029, 0, 0), (11777, 1029, 0, 0)]
+Spell 1121004 Quick Shot SpellLevel 1 inNPCTrainer True SLA [(11163, 0, 0, 0)]
+Spell 1125780 Righteous Fury SpellLevel 10 inNPCTrainer True SLA [(11267, 0, 0, 0)]
+Spell 1130451 Arcane Blast SpellLevel 24 inNPCTrainer True SLA [(11237, 0, 0, 0)]
+Spell 1134769 Summon Warhorse SpellLevel 20 inNPCTrainer False SLA [(11594, 512, 0, 0), (11777, 512, 0, 0)]
+Spell 1135395 Crusader Strike SpellLevel 1 inNPCTrainer False SLA [(11184, 0, 0, 0)]
+
+## 5. ChrRaces / Map expansion fields
+ChrRaces fields 69
+ race 1 Human expansion 0
+ race 2 Orc expansion 0
+ race 3 Dwarf expansion 0
+ race 4 Night Elf expansion 0
+ race 5 Undead expansion 0
+ race 6 Tauren expansion 0
+ race 7 Gnome expansion 0
+ race 8 Troll expansion 0
+ race 9 Goblin expansion 0
+ race 10 Blood Elf expansion 0
+ race 11 Draenei expansion 0
+Map fields 66
+ map 0 Azeroth type 0 expansion 0
+ map 1 Kalimdor type 0 expansion 0
+ map 249 OnyxiaLairInstance type 2 expansion 0
+ map 269 CavernsOfTime type 1 expansion 1
+ map 309 Zul'Gurub type 2 expansion 0
+ map 409 MoltenCore type 2 expansion 0
+ map 469 BlackwingLair type 2 expansion 0
+ map 509 AhnQiraj type 2 expansion 0
+ map 530 Expansion01 type 0 expansion 1
+ map 531 AhnQirajTemple type 2 expansion 0
+ map 533 Stratholme Raid type 2 expansion 0
+ map 571 Northrend type 0 expansion 2
+ maps by expansion {0: 280, 1: 39, 2: 55}
+
+## 6. worldserver load errors naming Reborn IDs (non-Mystic-Enchant), world.out 2026-11-11 19:09
+ERROR Spell `1124604` Effect `Index: EFFECT_ALL Target: 20` of script `spell_hun_target_self_and_pet` did not match dbc effect data - handler bound to hook `OnObjectAreaTargetSelect` of SpellScript won't be exe
+ERROR Spell `1131666` Effect `Index: EFFECT_0 AuraName: 226` of script `spell_rog_master_of_subtlety` did not match dbc effect data - handler bound to hook `AfterEffectApply` of AuraScript won't be executed
+ERROR Spell `1131666` Effect `Index: EFFECT_0 AuraName: 226` of script `spell_rog_master_of_subtlety` did not match dbc effect data - handler bound to hook `OnEffectPeriodic` of AuraScript won't be executed
+ERROR Spell `1134947` Effect `Index: EFFECT_ALL AuraName: 22` of script `spell_warl_generic_scaling` did not match dbc effect data - handler bound to hook `DoEffectCalcAmount` of AuraScript won't be executed
+ERROR Spell `1135669` Effect `Index: EFFECT_ALL AuraName: 22` of script `spell_dru_treant_scaling` did not match dbc effect data - handler bound to hook `DoEffectCalcAmount` of AuraScript won't be executed
+ERROR Spell `1149040` Effect `Index: EFFECT_0 AuraName: 99` of script `spell_dk_army_of_the_dead_passive` did not match dbc effect data - handler bound to hook `DoEffectCalcAmount` of AuraScript won't be execut
+ERROR Spell `1149040` Effect `Index: EFFECT_2 AuraName: 13` of script `spell_dk_army_of_the_dead_passive` did not match dbc effect data - handler bound to hook `DoEffectCalcAmount` of AuraScript won't be execut
+ERROR Spell `1152212` Effect `Index: EFFECT_0 AuraName: 226` of script `spell_dk_death_and_decay` did not match dbc effect data - handler bound to hook `OnEffectPeriodic` of AuraScript won't be executed
+ERROR Spell `1152610` Effect `Index: EFFECT_1 AuraName: 4` of script `spell_dru_savage_roar` did not match dbc effect data - handler bound to hook `AfterEffectApply` of AuraScript won't be executed
+ERROR Spell `1152610` Effect `Index: EFFECT_1 AuraName: 4` of script `spell_dru_savage_roar` did not match dbc effect data - handler bound to hook `AfterEffectRemove` of AuraScript won't be executed
+ERROR Spell `1153434` Effect `Index: EFFECT_ALL Target: 20` of script `spell_hun_target_self_and_pet` did not match dbc effect data - handler bound to hook `OnObjectAreaTargetSelect` of SpellScript won't be exe
+ERROR Spell `1154845` Effect `Index: EFFECT_0 AuraName: 4` of script `spell_dru_glyph_of_starfire_dummy` did not match dbc effect data - handler bound to hook `OnEffectProc` of AuraScript won't be executed
+ERROR Spell `1159088` Effect `Index: EFFECT_1 AuraName: 4` of script `spell_warr_improved_spell_reflection` did not match dbc effect data - handler bound to hook `OnEffectProc` of AuraScript won't be executed
+ERROR Spell `1159089` Effect `Index: EFFECT_1 AuraName: 4` of script `spell_warr_improved_spell_reflection` did not match dbc effect data - handler bound to hook `OnEffectProc` of AuraScript won't be executed
+ERROR Spell `1163521` Effect `Index: EFFECT_0 Name: 77` of script `spell_pal_guarded_by_the_light` did not match dbc effect data - handler bound to hook `OnEffectHitTarget` of SpellScript won't be executed
+ERROR Spell `1164491` Effect `Index: EFFECT_ALL Target: 20` of script `spell_hun_target_self_and_pet` did not match dbc effect data - handler bound to hook `OnObjectAreaTargetSelect` of SpellScript won't be exe
+ERROR Spell `1164492` Effect `Index: EFFECT_ALL Target: 20` of script `spell_hun_target_self_and_pet` did not match dbc effect data - handler bound to hook `OnObjectAreaTargetSelect` of SpellScript won't be exe
+ERROR Spell `1164493` Effect `Index: EFFECT_ALL Target: 20` of script `spell_hun_target_self_and_pet` did not match dbc effect data - handler bound to hook `OnObjectAreaTargetSelect` of SpellScript won't be exe
+ERROR Spell `1164494` Effect `Index: EFFECT_ALL Target: 20` of script `spell_hun_target_self_and_pet` did not match dbc effect data - handler bound to hook `OnObjectAreaTargetSelect` of SpellScript won't be exe
+ERROR Spell `1164495` Effect `Index: EFFECT_ALL Target: 20` of script `spell_hun_target_self_and_pet` did not match dbc effect data - handler bound to hook `OnObjectAreaTargetSelect` of SpellScript won't be exe
+ERROR SpellRank.dbc chain 1106353 rank 4 (spell 1130545) is out of order or does not exist, chain skipped.
+ERROR SpellRank.dbc chain 1192172 rank 2 (spell 1192172) is out of order or does not exist, chain skipped.
+ERROR SpellRank.dbc chain 1192173 rank 3 (spell 1192173) is out of order or does not exist, chain skipped.
+ERROR SpellRank.dbc chain 1192174 rank 4 (spell 1192174) is out of order or does not exist, chain skipped.
+ERROR SpellRank.dbc chain 1192175 rank 5 (spell 1192175) is out of order or does not exist, chain skipped.
+ERROR SpellRank.dbc chain 1192176 rank 6 (spell 1192176) is out of order or does not exist, chain skipped.
+ERROR SpellRank.dbc chain 1192177 rank 7 (spell 1192177) is out of order or does not exist, chain skipped.
+ERROR _SpellScript::_Validate: Spell `1135102` did not pass Validate() function of script `aura_wildcard_skillcard_proc` - script will not be added to the spell
+ERROR _SpellScript::_Validate: Spell `1152284` did not pass Validate() function of script `spell_dk_will_of_the_necropolis` - script will not be added to the spell
+ERROR _SpellScript::_Validate: Spell `1152285` did not pass Validate() function of script `spell_dk_will_of_the_necropolis` - script will not be added to the spell
+ERROR _SpellScript::_Validate: Spell `1152286` did not pass Validate() function of script `spell_dk_will_of_the_necropolis` - script will not be added to the spell
+TalentAbility (ReqLevel, TabTEInvestment): [((20, 10), 13), ((30, 20), 9), ((40, 30), 12), ((50, 40), 23), ((60, 50), 31)]
+TE needed to fill each tree (ct,tab): [((36, 2), 88), ((36, 3), 71), ((36, 4), 70), ((37, 5), 78), ((37, 6), 77), ((37, 7), 65), ((38, 8), 75), ((38, 9), 67), ((38, 10), 70), ((39, 11), 76), ((39, 12), 70), ((39, 13), 69), ((40, 14), 97), ((40, 15), 63), ((40, 16), 71), ((41, 17), 66), ((41, 18), 70), ((41, 19), 71), ((42, 20), 76), ((42, 21), 75), ((42, 22), 71), ((43, 20), 71), ((43, 23), 69), ((43, 24), 86), ((44, 7), 69), ((44, 14), 70), ((44, 25), 63)]

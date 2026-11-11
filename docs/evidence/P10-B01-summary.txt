@@ -1,0 +1,76 @@
+B01 Mystic Enchants: Bronzebeard tracker (stumpergamer-jpg, v1.6 2026-01-29) vs server DBCs/DB
+tracker spellIds entries (unique spell ids): 491
+  present in Spell.dbc:            490 (99.8%)
+  Spell.dbc name == tracker name:  483 (98.4%)
+  present in MysticEnchant.dbc:    489 (99.6%)
+    of those: class mask has a stock class (1-9,11): 486; Realms[live] set: 488
+    scroll item present in item_template: 489
+  spell has a row in server coa_mystic_enchant_* tables (proc/bonus/aura_link/minion_aura): 252 (51.3%)  [tables are only needed for scripted effects]
+  RebornQuality of tracker MEs (MysticEnchant.dbc field 4):
+    RE_QUALITY_EPIC: 320
+    RE_QUALITY_LEGENDARY: 126
+    RE_QUALITY_ARTIFACT: 40
+    RE_QUALITY_POOR: 3
+  Realm flag tuples of tracker MEs (live,seasonal,league,ptr,dev):
+    (1, 0, 0, 1, 1): 484
+    (1, 0, 0, 0, 0): 3
+    (0, 0, 0, 0, 0): 1
+    (1, 0, 0, 1, 0): 1
+
+MysticEnchant.dbc rows: 7841; rows usable by a stock class with Realms[live] set, by RebornQuality:
+    RE_QUALITY_RARE: 579
+    RE_QUALITY_EPIC: 332
+    RE_QUALITY_LEGENDARY: 135
+    RE_QUALITY_ARTIFACT: 44
+Artifact (RebornQuality=RE_QUALITY_ARTIFACT) rows for stock classes on live: 44
+    ME 44111 spell 1398259 'Leap of Faith' class_mask=0x10 item=1300143 item_in_db=True wf=0 in_tracker=True
+    ME 44112 spell 1398360 'Heroic Leap' class_mask=0x1 item=1300144 item_in_db=True wf=0 in_tracker=True
+    ME 1139551 spell 1143163 'Defense of the Turtle' class_mask=0x4 item=1013908 item_in_db=True wf=0 in_tracker=True
+    ME 1139553 spell 1143170 'Flanking Strike' class_mask=0x4 item=1013910 item_in_db=True wf=0 in_tracker=True
+    ME 1234954 spell 1398157 'Combat Readiness' class_mask=0x8 item=200047 item_in_db=True wf=0 in_tracker=True
+    ME 1234955 spell 1398158 'Avatar' class_mask=0x1 item=200048 item_in_db=True wf=0 in_tracker=True
+    ME 1234957 spell 1398160 'Alter Time' class_mask=0x80 item=200050 item_in_db=True wf=0 in_tracker=True
+    ME 1234972 spell 1398175 'Mass Invisibility' class_mask=0x80 item=200067 item_in_db=True wf=0 in_tracker=True
+    ME 1234973 spell 1398176 'Angelic Feather' class_mask=0x10 item=200070 item_in_db=True wf=0 in_tracker=True
+    ME 1234974 spell 1398177 'Grappling Hook' class_mask=0x8 item=200071 item_in_db=True wf=0 in_tracker=True
+    ME 1234980 spell 1398183 'Sundering' class_mask=0x40 item=201491 item_in_db=True wf=0 in_tracker=True
+    ME 1234984 spell 1398187 'Shimmer' class_mask=0x80 item=200083 item_in_db=True wf=0 in_tracker=True
+    ME 1234985 spell 1398188 'Blinding Light' class_mask=0x2 item=200084 item_in_db=True wf=0 in_tracker=True
+    ME 1234986 spell 1398189 'Smoke Bomb' class_mask=0x8 item=200085 item_in_db=True wf=0 in_tracker=True
+    ME 1234988 spell 1398191 'Ursol's Vortex' class_mask=0x400 item=200087 item_in_db=True wf=0 in_tracker=True
+    ME 1234989 spell 1398192 'Mass Entanglement' class_mask=0x400 item=200088 item_in_db=True wf=0 in_tracker=True
+    ME 1234990 spell 1398193 'Stampeding Roar' class_mask=0x400 item=200089 item_in_db=True wf=0 in_tracker=True
+    ME 1234991 spell 1398194 'Windwalk Totem' class_mask=0x40 item=200090 item_in_db=True wf=0 in_tracker=True
+    ME 1234992 spell 1398195 'Unending Resolve' class_mask=0x100 item=200091 item_in_db=True wf=0 in_tracker=True
+    ME 1234994 spell 1398197 'Blood Horror' class_mask=0x100 item=200093 item_in_db=True wf=0 in_tracker=True
+    ME 1234995 spell 1398198 'Capacitor Totem' class_mask=0x40 item=201493 item_in_db=True wf=0 in_tracker=True
+    ME 1234997 spell 1398200 'Demonic Leap' class_mask=0x100 item=200098 item_in_db=True wf=0 in_tracker=True
+    ME 1234998 spell 1398201 'Void Shift' class_mask=0x10 item=200099 item_in_db=True wf=0 in_tracker=True
+    ME 1234999 spell 1398202 'Solar Beam' class_mask=0x400 item=200100 item_in_db=True wf=0 in_tracker=True
+    ME 1235000 spell 1398203 'Earthquake' class_mask=0x40 item=201492 item_in_db=True wf=0 in_tracker=True
+    ME 1235004 spell 1398207 'Soul Swap' class_mask=0x100 item=200105 item_in_db=True wf=0 in_tracker=True
+    ME 1235007 spell 1398210 'Light's Hammer' class_mask=0x2 item=201159 item_in_db=True wf=0 in_tracker=True
+    ME 1235009 spell 1398212 'Burning Rush' class_mask=0x100 item=200112 item_in_db=True wf=0 in_tracker=True
+    ME 1235018 spell 1398221 'Ring of Frost' class_mask=0x80 item=200123 item_in_db=True wf=0 in_tracker=True
+    ME 1235020 spell 1398223 'Siegebreaker' class_mask=0x1 item=200125 item_in_db=True wf=0 in_tracker=True
+    ME 1235029 spell 1398232 'Recuperate' class_mask=0x8 item=200136 item_in_db=True wf=0 in_tracker=True
+    ME 1235252 spell 1591096 'Trap Launcher' class_mask=0x4 item=200396 item_in_db=True wf=0 in_tracker=True
+    ME 1237000 spell 1180520 'Power Word: Barrier' class_mask=0x10 item=201517 item_in_db=True wf=0 in_tracker=True
+    ME 1237019 spell 1318221 'Spiritwalker's Grace' class_mask=0x40 item=200933 item_in_db=True wf=0 in_tracker=True
+    ME 1237222 spell 1133071 'Binding Shot' class_mask=0x4 item=201018 item_in_db=True wf=0 in_tracker=True
+    ME 1246007 spell 991022 'Divine Steed' class_mask=0x2 item=201131 item_in_db=True wf=0 in_tracker=True
+    ME 1255957 spell 1181410 'Cauterize' class_mask=0x80 item=202588 item_in_db=True wf=0 in_tracker=False
+    ME 1335222 spell 1180260 'Posthaste' class_mask=0x4 item=201029 item_in_db=True wf=0 in_tracker=True
+    ME 1336108 spell 1180050 'Holy Word: Chastise' class_mask=0x10 item=200784 item_in_db=True wf=0 in_tracker=True
+    ME 1444980 spell 1182049 'Astral Plane' class_mask=0x40 item=200109 item_in_db=True wf=0 in_tracker=True
+    ME 1534123 spell 1180270 'War Banner' class_mask=0x1 item=201400 item_in_db=True wf=0 in_tracker=True
+    ME 1544980 spell 1181420 'Spirit Link Totem' class_mask=0x40 item=202576 item_in_db=True wf=0 in_tracker=False
+    ME 1554985 spell 1181440 'Aegis of the Martyr' class_mask=0x2 item=202589 item_in_db=True wf=0 in_tracker=False
+    ME 1724985 spell 1567850 'Stonebark' class_mask=0x400 item=202578 item_in_db=True wf=0 in_tracker=False
+
+tracker spellDatabase.js tooltip entries: 379 (rarity: {'rare': 326, 'legendary': 14, 'epic': 34, 'mystic': 5})
+  ids present in Spell.dbc: 379; present as MysticEnchant.dbc spell: 378
+  overlap with spellIds list: 379
+tracker spells missing from MysticEnchant.dbc (2):
+    1181667 Relentless Laceration (Spell.dbc: absent)
+    1567452 Spreading Tides (Spell.dbc: Low Tide (Riptide Spread))

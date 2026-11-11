@@ -1,0 +1,23 @@
+# B04 heirlooms — generated 2026-11-11T18:32:10Z by audit-bc/dbfacts.sh (read-only)
+
+-- bb_world :: SELECT entry,name,Quality,ScriptName FROM item_template WHERE entry=414010
+414010	Heirloom Weapon Token	7	item_coa_heirloom_weapon_token
+
+-- bb_world :: SELECT COUNT(*) present_of_22 FROM item_template WHERE entry IN (1518202,1518203,1642846,1642847,1642902,1642943,1642944,1642945,1642946,1642947,1642948,1642999,1644091,1644092,1644093,1644094,1644095,1644096,1648716,1648718,3142943,3148335)
+22
+
+-- bb_world :: SELECT entry,name,Quality,ScalingStatDistribution,ScalingStatValue,RequiredLevel FROM item_template WHERE entry IN (1518202,1642846,1644091,3142943)
+1518202	Rethreaded Left Bear Claw	7	3	516	1
+1642846	Wand of the Forgotten Lich	7	401	16400	0
+1644091	Sharpened Scarlet Kris	7	292	516	0
+3142943	Sturdied Arcanite Spear	7	501	1032	0
+
+-- bb_world :: SELECT COUNT(*) quality7_items FROM item_template WHERE Quality=7
+572
+
+-- bb_world :: SELECT COUNT(DISTINCT cache_item) caches_total, SUM(member_item=414010) caches_with_token FROM ethereal_bazaar_set_cache
+689	14
+
+-- bb_world :: SELECT COUNT(*) vendor_rows_selling_caches_1339051_71 FROM npc_vendor WHERE item BETWEEN 1339051 AND 1339071
+14
+

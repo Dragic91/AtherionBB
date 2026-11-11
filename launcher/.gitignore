@@ -1,0 +1,13 @@
+# build output
+target/
+node_modules/
+ui/build/
+ui/.svelte-kit/
+src-tauri/gen/schemas/
+# local runtime / secrets never belong here
+*.key.json
+*.secret
+.publish-cache.json
+*.log
+.env
+.env.*

@@ -1,0 +1,51 @@
+# B01/B02 Mystic Enchants: DB, config, log — generated 2026-11-11T18:32:10Z by audit-bc/dbfacts.sh (read-only)
+
+-- bb_world :: SELECT entry,name,Quality FROM item_template WHERE entry IN (97866,98463,375250,992720,1806961)
+97866	Unidentified Mystic Scroll	1
+98463	Mystic Extract	4
+375250	Rune of Descension	6
+992720	Unimbued Mystic Scroll	1
+1806961	Mystic Enchanting: Specialization	6
+
+-- bb_world :: SELECT COUNT(*) proc_rows, COUNT(DISTINCT enchant_spell) spells FROM coa_mystic_enchant_proc
+668	574
+
+-- bb_world :: SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_ascension_mystic_enchant_proc'
+562
+
+-- bb_world :: SELECT entry,COUNT(*) items FROM npc_vendor WHERE entry BETWEEN 9781012 AND 9781030 GROUP BY entry
+9781012	18
+9781013	61
+9781014	48
+9781015	44
+9781016	43
+9781017	60
+9781018	64
+9781019	55
+9781020	53
+9781021	67
+9781022	61
+9781023	62
+9781024	66
+9781025	62
+9781026	67
+9781027	67
+9781028	80
+9781029	70
+9781030	73
+
+-- bb_characters :: SELECT COUNT(*) chars, (SELECT COUNT(*) FROM coa_mystic_enchant_known) known, (SELECT COUNT(*) FROM coa_mystic_enchant_slot) slots FROM coa_mystic_enchant
+0	0	0
+
+-- log (Server.log)
+  Portable Mystic Altar [binder] - item 1903513 -> spell 985211 (lives 5m) -> object 1903512: ok
+>> Loaded 10 Mystic Enchant aura links
+>> Loaded 28 Mystic Enchant bonus rules
+>> Loaded 3 Mystic Enchant minion auras
+>> Loaded 668 Mystic Enchant proc rules for 574 enchants
+Loaded 7841 mystic enchants
+-- Errors.log: spell_ascension_mystic_enchant_proc hook mismatch lines by AuraName
+   1671 AuraName: 354
+   1470 AuraName: 4
+     54 AuraName: 42
+-- bb_world :: COUNT(*) item_template name LIKE '%Descension%' = 68; creature_template name/subname = 0; quest_template LogTitle = 0 (CoA rename of Ascension names; e.g. 375250 'Rune of Descension', WCR cache: 'Rune of Ascension')

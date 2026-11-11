@@ -1,0 +1,32 @@
+# B06 Destiny Weaver — generated 2026-11-11T18:32:11Z by audit-bc/dbfacts.sh (read-only)
+
+22:DestinyWeaver.Enable = 1
+32:DestinyWeaver.LevelScaling = 1
+41:DestinyWeaver.LevelScaling.Default = 1
+53:DestinyWeaver.Scaling.Offset = 4
+61:DestinyWeaver.Scaling.WorldMaps = "0 1"
+77:DestinyWeaver.Scaling.DungeonIds = "1 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 44 51 54 163 164 165 272 273 274 276 601 402 401 45"
+89:DestinyWeaver.Scaling.DungeonBands = "401:15-59 402:15-59 45:35-59"
+98:DestinyWeaver.ExperienceBonusControl = 1
+109:DestinyWeaver.DisplayStream.Enable = 1
+216:CoA.Ruleset.DisableLevelScaling = 0
+-- bb_world :: SELECT t.entry,t.name,c.guid,c.map,ROUND(c.position_x,1) x,ROUND(c.position_y,1) y FROM creature_template t LEFT JOIN creature c ON c.id=t.entry WHERE t.ScriptName='npc_destiny_weaver' ORDER BY t.entry
+449340	Tav'vin	9000011	1	-635.2	-4230.3
+449341	Magistrix Benjamin	9000013	530	9560.7	-7225.8
+449342	Thrain Galewin	9000015	0	-4836.7	-853.1
+449343	Veylae	9000021	0	1638	226
+449344	Saltheris Dawnborn	9000023	530	-3742	-11692
+449345	Elundra Moonsong	9000017	1	10131.9	2228.8
+449346	Waerun Cliffwalker	9000025	1	1630.5	-4433
+449347	Galric Olim	9000019	0	-8892.2	-176.4
+449350	Tav’ral	9000012	1	1621.8	-4385.9
+449351	Magistrix Belanor	9000014	530	9688.1	-7359.6
+449352	Thrainnor Galestrom	9000016	0	-5597.6	-527.2
+449353	Veylin	9000022	0	2273.2	257.8
+449354	Salthoril Dawnspire	9000024	530	-4133.4	-12465
+449355	Elundrel Moonsinger	9000018	1	9806.2	986.6
+449356	Waeric Cliffstrider	9000026	1	336	-4681
+449357	Galrin Olemar	9000020	0	-8818.6	671.8
+
+creature scaling covers 2 open-world map(s) and 0 dungeon map(s)
+creature scaling covers 2 open-world map(s) and 22 dungeon map(s)
