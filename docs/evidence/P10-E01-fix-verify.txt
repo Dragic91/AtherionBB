@@ -1,0 +1,52 @@
+# P10 E01 fix verification (batch 2, branch bb/fix2-world), 2026-11-11T19:48:54Z
+HEAD: 3902c1245 style(Bronzebeard): upsert the new creature and gameobject templates
+Commits on bb/fix2-world since bronzebeard/main:
+3902c1245 style(Bronzebeard): upsert the new creature and gameobject templates
+8689dff32 feat(Bronzebeard): Heroic world bosses, weekly lockout, every shrine (C05)
+18c92bcc4 test(Bronzebeard): Realm Bank granted once per account (F05)
+18df23a60 feat(Bronzebeard): Harrison Jones, the Adventurer Mode vendor (D03)
+17b04318e feat(Bronzebeard): a Challenger in every starting zone (D01)
+383373dc6 fix(Bronzebeard): Classic boss achievements progress (P7 fix 3/4)
+62bde02dd feat(Bronzebeard): cap Mythic+ keystones at +15 (E01)
+
+## verify_all.py summary (/home/bronzebeard/bb-runtime/wt/fix2/.cache/verify-all/20261111-194427/report.json)
+source   PASSED           73.4 s  9 passed, 0 failed
+build    PASSED            8.6 s  build
+unit     PASSED            0.9 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED          165.4 s  14 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/wt/fix2/.cache/verify-all/20261111-194427/report.json
+
+## per-scenario results
+bank-vault :: passed :: All assertions passed
+bb-C05-setis-heroic-lockout :: passed :: All assertions passed
+bb-C05-world-boss-shrines :: passed :: All assertions passed
+bb-D01-challengers-every-starting-zone :: passed :: All assertions passed
+bb-D03-harrison-jones-vendor :: passed :: All assertions passed
+bb-E01-mythic-plus-max-level-15 :: passed :: All assertions passed
+bb-F05-realm-bank-granted-per-account :: passed :: All assertions passed
+bb-P7-classic-boss-achievements-progress :: passed :: All assertions passed
+challenge-no-realm-bank-gate :: passed :: All assertions passed
+mythic-plus-party-best-level :: passed :: All assertions passed
+realm-bank-soulbound-deposit-7468 :: passed :: All assertions passed
+setis-world-boss-altar-loot :: passed :: All assertions passed
+snowgrave-world-boss-instance :: passed :: All assertions passed
+starter-vanity-items :: passed :: All assertions passed
+
+## gameplay.log tail
+$ /usr/bin/python3 -B apps/coa-gameplay-test/batch.py --worldserver /home/bronzebeard/bb-runtime/build-fix2/src/server/apps/worldserver --config /home/bronzebeard/bb-runtime/run/verify-etc-fix2/worldserver.conf --mysql /usr/bin/mysql --mysqldump /usr/bin/mysqldump --server-modules-dir /home/bronzebeard/bb-runtime/run/verify-etc-fix2/modules --modules-config-dir /home/bronzebeard/bb-runtime/run/modules-fix2 --output /home/bronzebeard/bb-runtime/wt/fix2/.cache/verify-all/20261111-194427/gameplay --jobs 1 --clock simulated --lanes 15 --character-db-workers 4 --scenario bb-E01-mythic-plus-max-level-15 mythic-plus-party-best-level bb-P7-classic-boss-achievements-progress bb-D01-challengers-every-starting-zone bb-D03-harrison-jones-vendor bb-F05-realm-bank-granted-per-account bank-vault realm-bank-soulbound-deposit-7468 challenge-no-realm-bank-gate starter-vanity-items bb-C05-world-boss-shrines bb-C05-setis-heroic-lockout setis-world-boss-altar-loot snowgrave-world-boss-instance
+PASS bb-C05-world-boss-shrines 34.4
+PASS mythic-plus-party-best-level 39.5
+PASS bb-E01-mythic-plus-max-level-15 43.8
+PASS bank-vault 44.0
+PASS bb-C05-setis-heroic-lockout 49.2
+PASS bb-F05-realm-bank-granted-per-account 49.6
+PASS starter-vanity-items 49.7
+PASS bb-D03-harrison-jones-vendor 50.4
+PASS bb-D01-challengers-every-starting-zone 50.4
+PASS setis-world-boss-altar-loot 50.9
+PASS snowgrave-world-boss-instance 51.0
+PASS bb-P7-classic-boss-achievements-progress 51.1
+PASS challenge-no-realm-bank-gate 51.2
+PASS realm-bank-soulbound-deposit-7468 51.2
+GAMEPLAY PASSED: 14 passed, 0 failed, 0 not run, 0 acceleration-sensitive, 0 batch-sensitive, 0 batch failures, verification passed; /home/bronzebeard/bb-runtime/wt/fix2/.cache/verify-all/20261111-194427/gameplay/gameplay.json

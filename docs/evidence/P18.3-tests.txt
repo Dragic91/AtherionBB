@@ -1,0 +1,223 @@
+# P18.3 — website tests (unit, Playwright e2e + axe, Lighthouse)
+date: 2026-11-11T20:50:36+01:00   node v26.13.0   chromium (Playwright 1.64.1)
+
+## $ npm run test:unit (vitest)
+
+ RUN  v4.1.12 E:/Bronzebeard/repo/website
+
+ ✓ tests/unit/gate.test.ts > inventory parser > reads every well-formed row, expands merged IDs, normalises backticks 1ms
+ ✓ tests/unit/gate.test.ts > inventory parser > reports malformed rows and unknown statuses instead of guessing 0ms
+ ✓ tests/unit/gate.test.ts > inventory parser > expands ranges and lists 0ms
+ ✓ tests/unit/gate.test.ts > inventory parser > parses the real docs/feature-inventory.md without errors 2ms
+ ✓ tests/unit/gate.test.ts > proof gate > publishes VERIFIED and AUTO-VERIFIED rows with an existing evidence file 1ms
+ ✓ tests/unit/gate.test.ts > proof gate > accepts a recorded decision ID as evidence 0ms
+ ✓ tests/unit/gate.test.ts > proof gate > blocks A03 (not proven) 0ms
+ ✓ tests/unit/gate.test.ts > proof gate > blocks A04 (not proven) 0ms
+ ✓ tests/unit/gate.test.ts > proof gate > blocks A05 (not proven) 0ms
+ ✓ tests/unit/gate.test.ts > proof gate > blocks A06 (not proven) 0ms
+ ✓ tests/unit/gate.test.ts > proof gate > blocks A12 (not proven) 0ms
+ ✓ tests/unit/gate.test.ts > proof gate > blocks a proven row whose evidence file does not exist 0ms
+ ✓ tests/unit/gate.test.ts > proof gate > blocks a proven row with an empty evidence cell 0ms
+ ✓ tests/unit/gate.test.ts > proof gate > blocks a page when any one of its rows is unproven 0ms
+ ✓ tests/unit/gate.test.ts > proof gate > fails the build for N/A-BB, MISSING and unknown IDs in a content file 0ms
+ ✓ tests/unit/gate.test.ts > proof gate > candidate classification reports N/A-BB as blocked, not fatal 0ms
+ ✓ tests/unit/gate.test.ts > proof gate > production omits, staging/dev show a banner 0ms
+ ✓ tests/unit/gate.test.ts > proof gate > finds file and decision references in evidence cells 0ms
+ ✓ tests/unit/gate.test.ts > today (2026-11-11): the real inventory publishes 0 of 42 planned pages > 42 candidates, all blocked 1ms
+ ✓ tests/unit/gate.test.ts > scripts/inventory.ts end to end > real repo: 0 published, build report lists 42 blocked pages 114ms
+ ✓ tests/unit/build.test.ts > T-CONTRAST > matches the WCAG reference values 1ms
+ ✓ tests/unit/build.test.ts > T-CONTRAST > every listed pair in every theme meets its target 0ms
+ ✓ tests/unit/build.test.ts > T-CONTRAST > recomputes every ratio printed in WEBSITE.md §3.2 (W1) to 2 decimals 0ms
+ ✓ tests/unit/build.test.ts > T-CONTRAST > emits CSS variables for all three themes 0ms
+ ✓ tests/unit/build.test.ts > T-DIST > flags client file extensions 0ms
+ ✓ tests/unit/build.test.ts > T-DIST > scripts/check-dist.ts fails on a planted .mpq and passes without it 155ms
+ ✓ tests/unit/build.test.ts > CSP and link helpers > collects inline scripts but not external ones 0ms
+ ✓ tests/unit/build.test.ts > CSP and link helpers > builds a CSP without unsafe-inline 0ms
+ ✓ tests/unit/build.test.ts > CSP and link helpers > finds style attributes 1ms
+ ✓ tests/unit/build.test.ts > CSP and link helpers > resolves internal links incl. armory shells 0ms
+ ✓ tests/unit/build.test.ts > content lint (§4.1) > allows the six components and Markdown 0ms
+ ✓ tests/unit/build.test.ts > content lint (§4.1) > rejects raw HTML, scripts, iframes, handlers, imports and expressions 0ms
+ ✓ tests/unit/build.test.ts > launcher news export (§4.4 → LAUNCHER §2.5) > validates against the launcher schema 0ms
+ ✓ tests/unit/build.test.ts > launcher news export (§4.4 → LAUNCHER §2.5) > keeps only launcher posts, newest first, mapping categories 0ms
+ ✓ tests/unit/build.test.ts > launcher news export (§4.4 → LAUNCHER §2.5) > flattens components and absolutises links 0ms
+ ✓ tests/unit/build.test.ts > launcher news export (§4.4 → LAUNCHER §2.5) > rejects raw HTML and bad categories 0ms
+ ✓ tests/unit/build.test.ts > form validation (§2.3.9) > account names 0ms
+ ✓ tests/unit/build.test.ts > form validation (§2.3.9) > passwords: 8–16, not the account name (case-insensitive), not breached 0ms
+ ✓ tests/unit/build.test.ts > form validation (§2.3.9) > confirmation is case-insensitive like the game 0ms
+ ✓ tests/unit/build.test.ts > form validation (§2.3.9) > email 0ms
+ ✓ tests/unit/build.test.ts > status beacon mapping (§2.3.7) > maps API states 0ms
+ ✓ tests/unit/build.test.ts > site config + inline markdown > loads the real site.yaml 0ms
+ ✓ tests/unit/build.test.ts > site config + inline markdown > rejects unknown keys and http URLs 1ms
+ ✓ tests/unit/build.test.ts > site config + inline markdown > allows an empty Discord invite (hides Discord, D-028a) 0ms
+ ✓ tests/unit/build.test.ts > site config + inline markdown > escapes HTML in timeline text 0ms
+ ✓ tests/unit/gate.test.ts > scripts/inventory.ts end to end > staging shows the unproven content pages with a banner 88ms
+ ✓ tests/unit/gate.test.ts > scripts/inventory.ts end to end > a fixture repo with B01 VERIFIED + evidence publishes mystic-enchantments 87ms
+ ✓ tests/unit/gate.test.ts > scripts/inventory.ts end to end > a content file referencing a N/A-BB row fails the build 97ms
+ ✓ tests/unit/gate.test.ts > scripts/inventory.ts end to end > a content file with an unplanned slug fails the build 86ms
+
+ Test Files  2 passed (2)
+      Tests  49 passed (49)
+   Start at  20:50:37
+   Duration  665ms (transform 100ms, setup 0ms, import 152ms, tests 644ms, environment 0ms)
+
+exit: 0
+
+## $ npx playwright test (desktop 1280x800 + mobile 390x844 Chromium; e2e + axe a11y)
+Running 152 tests using 1 worker
+  ✓    1 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/ @mobile (1.3s)
+  ✓    2 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/features/ @mobile (899ms)
+  ✓    3 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/news/ @mobile (948ms)
+  ✓    4 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/news/2026/the-restoration-begins/ @mobile (862ms)
+  ✓    5 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/timeline/ @mobile (990ms)
+  ✓    6 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/connect/ @mobile (806ms)
+  ✓    7 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/status/ @mobile (823ms)
+  ✓    8 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/armory/?q=thor @mobile (797ms)
+  ✓    9 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/armory/character/Thorgrim/ @mobile (823ms)
+  ✓   10 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/armory/guild/Ironhold%20Vanguard/ @mobile (841ms)
+  ✓   11 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/account/login/ @mobile (781ms)
+  ✓   12 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/account/forgot/ @mobile (932ms)
+  ✓   13 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/account/reset/ @mobile (886ms)
+  ✓   14 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/account/verify/ @mobile (873ms)
+  ✓   15 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/rules/ @mobile (833ms)
+  ✓   16 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/faq/ @mobile (855ms)
+  ✓   17 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/discord/ @mobile (806ms)
+  ✓   18 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/bugs/ @mobile (794ms)
+  ✓   19 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/legal/ @mobile (781ms)
+  ✓   20 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/privacy/ @mobile (867ms)
+  ✓   21 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/does-not-exist/ @mobile (783ms)
+  ✓   22 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4322/account/register/ @mobile (851ms)
+  ✓   23 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4322/download/ @mobile (791ms)
+  ✓   24 [desktop-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4323/features/mystic-enchantments/ @mobile (851ms)
+  ✓   25 [desktop-chromium] › tests\a11y\axe.spec.ts:30:1 › axe on the signed-in account pages (3.0s)
+  ✓   26 [desktop-chromium] › tests\a11y\axe.spec.ts:38:1 › form errors are announced and linked (register) (941ms)
+  ✓   27 [desktop-chromium] › tests\a11y\axe.spec.ts:46:1 › reduced motion: no pulse or sweep animations run (308ms)
+  ✓   28 [desktop-chromium] › tests\e2e\account.spec.ts:8:1 › register → verify email → log in → overview → change password → logout → forgot → reset → log in (2.4s)
+  ✓   29 [desktop-chromium] › tests\e2e\account.spec.ts:80:1 › register: taken name is reported on the field; used email gets the same answer as a new one (no oracle) (672ms)
+  ✓   30 [desktop-chromium] › tests\e2e\account.spec.ts:103:1 › forgot password: identical response for known and unknown addresses (11ms)
+  ✓   31 [desktop-chromium] › tests\e2e\account.spec.ts:111:1 › login: captcha required after 3 failures, 429 after 5 attempts a minute (866ms)
+  ✓   32 [desktop-chromium] › tests\e2e\account.spec.ts:136:1 › T-RATE at the API: 6 fast logins → 429 with Retry-After (12ms)
+  ✓   33 [desktop-chromium] › tests\e2e\account.spec.ts:143:1 › T-CSRF: cookie POST without token, with a wrong token, or from a foreign Origin → 403 (10ms)
+  ✓   34 [desktop-chromium] › tests\e2e\account.spec.ts:156:1 › sessions & devices: revoke a launcher device (407ms)
+  ✓   35 [desktop-chromium] › tests\e2e\account.spec.ts:167:1 › privacy: hide a character → it disappears from the Armory (404) and the roster (491ms)
+  ✓   36 [desktop-chromium] › tests\e2e\account.spec.ts:181:1 › delete account: needs password + typed name, 14-day grace, can be cancelled (506ms)
+  ✓   37 [desktop-chromium] › tests\e2e\account.spec.ts:195:1 › suspended account can log in and sees its status (384ms)
+  ✓   38 [desktop-chromium] › tests\e2e\account.spec.ts:200:1 › outdated rules are accepted at the next login (420ms)
+  ✓   39 [desktop-chromium] › tests\e2e\account.spec.ts:207:1 › wrong current password is reported on the field (397ms)
+  ✓   40 [desktop-chromium] › tests\e2e\gates.spec.ts:8:3 › proof gate › production: catalog empty, unproven feature pages do not exist (221ms)
+  ✓   41 [desktop-chromium] › tests\e2e\gates.spec.ts:19:3 › proof gate › staging: unproven pages render with the banner and noindex (293ms)
+  ✓   42 [desktop-chromium] › tests\e2e\gates.spec.ts:31:3 › proof gate › staging robots.txt blocks everything (5ms)
+  ✓   43 [desktop-chromium] › tests\e2e\gates.spec.ts:37:3 › PUBLIC_MODE gate › off (default): no Register, no Download, Play → Connect @mobile (308ms)
+  ✓   44 [desktop-chromium] › tests\e2e\gates.spec.ts:48:3 › PUBLIC_MODE gate › on: Register + Download exist and are linked (283ms)
+  ✓   45 [desktop-chromium] › tests\e2e\gates.spec.ts:59:3 › PUBLIC_MODE gate › register validates on the client before calling the API (259ms)
+  ✓   46 [desktop-chromium] › tests\e2e\gates.spec.ts:78:1 › D-028a: Discord page = config invite link, no widget or iframe; linked from nav and footer (194ms)
+  ✓   47 [desktop-chromium] › tests\e2e\live.spec.ts:7:1 › armory search → character → guild; hidden and GM characters never show @mobile (486ms)
+  ✓   48 [desktop-chromium] › tests\e2e\live.spec.ts:30:1 › hidden, GM and unknown characters all look the same: not found (362ms)
+  ✓   49 [desktop-chromium] › tests\e2e\live.spec.ts:37:1 › guild search (233ms)
+  ✓   50 [desktop-chromium] › tests\e2e\live.spec.ts:43:3 › status page: online → Online @mobile (210ms)
+  ✓   51 [desktop-chromium] › tests\e2e\live.spec.ts:43:3 › status page: login-only → Login server only @mobile (207ms)
+  ✓   52 [desktop-chromium] › tests\e2e\live.spec.ts:43:3 › status page: offline → Offline @mobile (218ms)
+  ✓   53 [desktop-chromium] › tests\e2e\live.spec.ts:43:3 › status page: down → Unknown @mobile (230ms)
+  ✓   54 [desktop-chromium] › tests\e2e\live.spec.ts:55:1 › status history tabs switch with the keyboard (237ms)
+  ✓   55 [desktop-chromium] › tests\e2e\live.spec.ts:63:1 › status recovers when the realm comes back (287ms)
+  ✓   56 [desktop-chromium] › tests\e2e\navigation.spec.ts:6:1 › primary navigation reaches every section (desktop) (953ms)
+  -   57 [desktop-chromium] › tests\e2e\navigation.spec.ts:24:1 › mobile drawer opens, traps focus, closes on Escape @mobile
+  ✓   58 [desktop-chromium] › tests\e2e\navigation.spec.ts:42:1 › skip link moves focus to main content @mobile (272ms)
+  ✓   59 [desktop-chromium] › tests\e2e\navigation.spec.ts:50:1 › footer links resolve (356ms)
+  ✓   60 [desktop-chromium] › tests\e2e\navigation.spec.ts:57:1 › news list filter, post prev/next and breadcrumb (515ms)
+  ✓   61 [desktop-chromium] › tests\e2e\navigation.spec.ts:70:1 › connect page: tabs with arrow keys, realmlist from config (243ms)
+  ✓   62 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders / @mobile (324ms)
+  ✓   63 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /features/ @mobile (206ms)
+  ✓   64 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /news/ @mobile (208ms)
+  ✓   65 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /news/2026/the-restoration-begins/ @mobile (235ms)
+  ✓   66 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /news/2026/how-to-connect/ @mobile (212ms)
+  ✓   67 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /news/2026/website-preview/ @mobile (210ms)
+  ✓   68 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /timeline/ @mobile (257ms)
+  ✓   69 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /connect/ @mobile (225ms)
+  ✓   70 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /status/ @mobile (246ms)
+  ✓   71 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /armory/ @mobile (218ms)
+  ✓   72 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /armory/character/Thorgrim/ @mobile (191ms)
+  ✓   73 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /armory/guild/Ironhold%20Vanguard/ @mobile (192ms)
+  ✓   74 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /account/verify/ @mobile (179ms)
+  ✓   75 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /account/login/ @mobile (200ms)
+  ✓   76 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /account/forgot/ @mobile (206ms)
+  ✓   77 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /account/reset/ @mobile (181ms)
+  ✓   78 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /rules/ @mobile (197ms)
+  ✓   79 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /faq/ @mobile (214ms)
+  ✓   80 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /discord/ @mobile (206ms)
+  ✓   81 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /bugs/ @mobile (232ms)
+  ✓   82 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /legal/ @mobile (214ms)
+  ✓   83 [desktop-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /privacy/ @mobile (224ms)
+  ✓   84 [desktop-chromium] › tests\e2e\pages.spec.ts:33:3 › account shell /account/ sends anonymous visitors to log in (242ms)
+  ✓   85 [desktop-chromium] › tests\e2e\pages.spec.ts:33:3 › account shell /account/security/ sends anonymous visitors to log in (248ms)
+  ✓   86 [desktop-chromium] › tests\e2e\pages.spec.ts:33:3 › account shell /account/sessions/ sends anonymous visitors to log in (242ms)
+  ✓   87 [desktop-chromium] › tests\e2e\pages.spec.ts:33:3 › account shell /account/privacy/ sends anonymous visitors to log in (281ms)
+  ✓   88 [desktop-chromium] › tests\e2e\pages.spec.ts:41:1 › titles are unique across pages (1.0s)
+  ✓   89 [desktop-chromium] › tests\e2e\pages.spec.ts:50:1 › 404: unknown path → status 404 + sealed passage page with working search @mobile (316ms)
+  ✓   90 [desktop-chromium] › tests\e2e\pages.spec.ts:60:1 › 500 and 503 pages exist for Caddy handle_errors (7ms)
+  ✓   91 [desktop-chromium] › tests\e2e\pages.spec.ts:65:1 › non-slash URLs redirect to the trailing-slash URL (6ms)
+  ✓   92 [desktop-chromium] › tests\e2e\pages.spec.ts:71:1 › sitemap.xml + sitemap-index.xml list only indexable routes (12ms)
+  ✓   93 [desktop-chromium] › tests\e2e\pages.spec.ts:83:1 › robots.txt and security.txt (7ms)
+  ✓   94 [desktop-chromium] › tests\e2e\pages.spec.ts:94:1 › RSS 2.0 and JSON Feed 1.1 carry the posts with full text (8ms)
+  ✓   95 [desktop-chromium] › tests\e2e\pages.spec.ts:106:1 › security headers and a hash-only CSP are served; pages run without CSP violations (399ms)
+  ✓   96 [desktop-chromium] › tests\e2e\pages.spec.ts:116:1 › home shows the honest proof counter and the live beacon (337ms)
+  ✓   97 [desktop-chromium] › tests\e2e\pages.spec.ts:124:1 › timeline shows all 22 live-era items, approximate ones marked, and filters work (278ms)
+  ✓   98 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/ @mobile (943ms)
+  ✓   99 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/features/ @mobile (737ms)
+  ✓  100 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/news/ @mobile (803ms)
+  ✓  101 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/news/2026/the-restoration-begins/ @mobile (783ms)
+  ✓  102 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/timeline/ @mobile (943ms)
+  ✓  103 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/connect/ @mobile (889ms)
+  ✓  104 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/status/ @mobile (809ms)
+  ✓  105 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/armory/?q=thor @mobile (787ms)
+  ✓  106 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/armory/character/Thorgrim/ @mobile (806ms)
+  ✓  107 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/armory/guild/Ironhold%20Vanguard/ @mobile (942ms)
+  ✓  108 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/account/login/ @mobile (823ms)
+  ✓  109 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/account/forgot/ @mobile (975ms)
+  ✓  110 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/account/reset/ @mobile (800ms)
+  ✓  111 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/account/verify/ @mobile (769ms)
+  ✓  112 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/rules/ @mobile (765ms)
+  ✓  113 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/faq/ @mobile (813ms)
+  ✓  114 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/discord/ @mobile (724ms)
+  ✓  115 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/bugs/ @mobile (811ms)
+  ✓  116 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/legal/ @mobile (741ms)
+  ✓  117 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/privacy/ @mobile (829ms)
+  ✓  118 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4321/does-not-exist/ @mobile (761ms)
+  ✓  119 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4322/account/register/ @mobile (812ms)
+  ✓  120 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4322/download/ @mobile (743ms)
+  ✓  121 [mobile-chromium] › tests\a11y\axe.spec.ts:27:3 › axe :4323/features/mystic-enchantments/ @mobile (803ms)
+  ✓  122 [mobile-chromium] › tests\e2e\gates.spec.ts:37:3 › PUBLIC_MODE gate › off (default): no Register, no Download, Play → Connect @mobile (255ms)
+  ✓  123 [mobile-chromium] › tests\e2e\live.spec.ts:7:1 › armory search → character → guild; hidden and GM characters never show @mobile (573ms)
+  ✓  124 [mobile-chromium] › tests\e2e\live.spec.ts:43:3 › status page: online → Online @mobile (211ms)
+  ✓  125 [mobile-chromium] › tests\e2e\live.spec.ts:43:3 › status page: login-only → Login server only @mobile (196ms)
+  ✓  126 [mobile-chromium] › tests\e2e\live.spec.ts:43:3 › status page: offline → Offline @mobile (198ms)
+  ✓  127 [mobile-chromium] › tests\e2e\live.spec.ts:43:3 › status page: down → Unknown @mobile (207ms)
+  ✓  128 [mobile-chromium] › tests\e2e\navigation.spec.ts:24:1 › mobile drawer opens, traps focus, closes on Escape @mobile (400ms)
+  ✓  129 [mobile-chromium] › tests\e2e\navigation.spec.ts:42:1 › skip link moves focus to main content @mobile (248ms)
+  ✓  130 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders / @mobile (229ms)
+  ✓  131 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /features/ @mobile (204ms)
+  ✓  132 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /news/ @mobile (210ms)
+  ✓  133 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /news/2026/the-restoration-begins/ @mobile (212ms)
+  ✓  134 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /news/2026/how-to-connect/ @mobile (209ms)
+  ✓  135 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /news/2026/website-preview/ @mobile (207ms)
+  ✓  136 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /timeline/ @mobile (261ms)
+  ✓  137 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /connect/ @mobile (227ms)
+  ✓  138 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /status/ @mobile (229ms)
+  ✓  139 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /armory/ @mobile (225ms)
+  ✓  140 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /armory/character/Thorgrim/ @mobile (214ms)
+  ✓  141 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /armory/guild/Ironhold%20Vanguard/ @mobile (225ms)
+  ✓  142 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /account/verify/ @mobile (210ms)
+  ✓  143 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /account/login/ @mobile (210ms)
+  ✓  144 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /account/forgot/ @mobile (195ms)
+  ✓  145 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /account/reset/ @mobile (193ms)
+  ✓  146 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /rules/ @mobile (230ms)
+  ✓  147 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /faq/ @mobile (224ms)
+  ✓  148 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /discord/ @mobile (211ms)
+  ✓  149 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /bugs/ @mobile (226ms)
+  ✓  150 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /legal/ @mobile (209ms)
+  ✓  151 [mobile-chromium] › tests\e2e\pages.spec.ts:17:3 › renders /privacy/ @mobile (209ms)
+  ✓  152 [mobile-chromium] › tests\e2e\pages.spec.ts:50:1 › 404: unknown path → status 404 + sealed passage page with working search @mobile (277ms)
+  1 skipped
+  151 passed (1.3m)
+exit: 0
+
+## $ npm run test:lighthouse (mobile preset, simulated slow 4G)

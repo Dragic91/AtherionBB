@@ -420,3 +420,33 @@ lines (A08).
 
 **Not verified here:** no fix was built or run. Every in-game effect above comes from the code path and the data, not from a
 gameplay observation.
+
+
+## Fix applied (2026-11-11)
+
+Branch `bb/fix2-world` (worktree `~/bb-runtime/wt/fix2`, base `bronzebeard/main` = `8f5e3d0db`). Final run: `python3 -B tools/verify_all.py --stages source,build,unit,gameplay --base bronzebeard/main --scenario <14 scenarios> --gameplay-jobs 1 --gameplay-db-workers 4` → **VERIFY ALL: PASSED** (`/home/bronzebeard/bb-runtime/wt/fix2/.cache/verify-all/20261111-194427/report.json`; source 9/9, unit 1/1, gameplay 14/14). `--gameplay-db-workers 4` because two agents share MySQL's `max_prepared_stmt_count` (16382). Evidence: `docs/evidence/P10-P7-fix-verify.txt`.
+
+**Changed** (`rev_20261112_50_bb_classic_achievement_criteria_data.sql`, commit `383373dc6`; fixes 3 and 4)
+- 906 generated `achievement_criteria_data` rows from the server Achievement*.dbc plus the boot-log list (generator:
+  scratch `fix2/ach_gen.py`). They cover requiredType-0 criteria in:
+  - Classic Dungeons 14808 (Normal), Classic Heroic 14809, Classic Mythic 14810.
+  - The raids 14811-14817 (ZG rest, MC, Onyxia, BWL, AQ20, AQ40, Classic Naxx). The difficulty comes from the
+    achievement or criterion name (Heroic/Mythic/Ascended, else Normal).
+  - The Raid Boss Kills statistics. "10 Player" maps to Normal and "25 Player" to Heroic; one stat without a size gets
+    type 0.
+- The rows use CoA's exact-spawn-mode scripts `achievement_coa_difficulty_*`, as in rev_20261025_91. Dungeon spawn modes
+  0/1/2 are Normal/Heroic/Mythic and match the same scripts, so no new C++ was needed (the fix 4 question).
+- Left alone:
+  - Realm First! and Former Season.
+  - Nightmare Mode. It would need a game-mode plus a difficulty condition, and the table holds one type-11 row per
+    criterion.
+  - Sized "(10/25 Player)" raid achievements, which CoA's ZG fix also skips.
+  - Types 28/29 (special-condition feats).
+- Expected effect: the boot error count for the "does not have expected data" pattern drops by 906 (8,377 → 7,471).
+
+**Scenario**: `bb-P7-classic-boss-achievements-progress`.
+- Lucifron on raid Normal completes 9154 and not Heroic 9160.
+- Heroic Deadmines Sneed completes 120569, and VanCleef 120574 stays open.
+
+**Remaining**: Nightmare Mode boss achievements (409 + 98×3), types 28/29 feats, TBC/WotLK categories (not Bronzebeard
+Stage 1).

@@ -1,0 +1,29 @@
+== deploy 2026-11-11T20:50:49+01:00 at 7f48ae6ba merge: fix batch 2 — world content (E01 M+ cap, achievements, D01 Challengers, D03 Harrison Jones, F05 Realm Bank, C05 world bosses)
+-- Up-to-date: /home/bronzebeard/bb-runtime/install/etc/modules/treasure_keeper.conf.dist
+-- Up-to-date: /home/bronzebeard/bb-runtime/install/etc/modules/war_games.conf.dist
+-- Up-to-date: /home/bronzebeard/bb-runtime/install/etc/modules/worldforged_upgrades.conf.dist
+[bb] build OK at 7f48ae6ba → /home/bronzebeard/bb-runtime/install
+[bb] worldserver: server shutdown 1
+[bb] worldserver stopped
+[bb] authserver stopped
+[bb] configs generated in /home/bronzebeard/bb-runtime/install/etc (worldserver, authserver, dbimport, 24 module configs)
+[bb] per-realm env overrides that 60-start.sh will export:
+[bb] starting authserver (port 3724)
+[bb] starting worldserver (realm 1 'Bronzebeard - Warcraft Reborn', port 8085) with:
+[bb] World Initialized In 0 Minutes 16 Seconds
+[bb] now run: ./scripts/70-verify.sh
+== processes & ports
+== worldserver log (/home/bronzebeard/bb-runtime/run/logs/world.out)
+  WARN  21365 ERROR lines — compare with the last known-good run (world.out.prev)
+== configuration
+== databases
+== realm card (authserver.conf)
+
+VERIFY: PASSED (1 warnings)
+== applied updates this start:
+2026-11-11 20:51:37 INFO >> Applying update "rev_20261112_50_bb_classic_achievement_criteria_data.sql" 'D855B38'...
+2026-11-11 20:51:37 INFO >> Applying update "rev_20261112_51_bb_challengers_starting_zones.sql" '43BA213'...
+2026-11-11 20:51:37 INFO >> Applying update "rev_20261112_52_bb_world_boss_shrines.sql" '256E0D8'...
+2026-11-11 20:51:37 INFO >> Applying update "rev_20261112_53_bb_harrison_jones_adventure_vendor.sql" '07D4B07'...
+2026-11-11 20:51:37 INFO >> Applying update "rev_20261112_54_bb_kaldros_depthbreaker_templates.sql" '1C2E52B'...
+2026-11-11 20:51:37 INFO >> Applied 5 queries. Containing 753 new and 5091 archived updates.

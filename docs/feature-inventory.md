@@ -41,15 +41,15 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 | C02 | 1,800+ Worldforged items, ground pickups | `modules/mod-worldforged-pickups` (has Bronzebeard evidence), `mod-worldforged-upgrades` | pickup + upgrade flows | UNTESTED | audit systems/C02.md |
 | C03 | Creature RPG overhaul: stats match role, updated creature classes, block chance/value, vulnerabilities/resistances | `docs/coa/monster-linear-resistance.md`, `captured-item-stats.md` (UNVERIFIED owner) | compare 10 creatures' stats with the source rules | PARTIAL | audit systems/C03.md |
 | C04 | Creatures drop the gear they wear | `captured-item-stats.md` (UNVERIFIED owner) | kill a caster humanoid; loot table | PARTIAL | audit systems/C04.md |
-| C05 | Enhanced + custom world bosses; Heroic world bosses (e.g. Setis), Kaldros Depthbreaker | world DB | spawn present; kill loop in harness | PARTIAL | audit systems/C05.md |
+| C05 | Enhanced + custom world bosses; Heroic world bosses (e.g. Setis), Kaldros Depthbreaker | world DB | spawn present; kill loop in harness | PARTIAL | audit systems/C05.md; fix2 merged 7f48ae6ba (docs/evidence/P10-C05-fix-verify.txt), live deploy VERIFY PASSED |
 
 ## D. Challenge modes
 
 | ID | Feature | Owner | Proof | Status | Evidence |
 |---|---|---|---|---|---|
-| D01 | 50+ Hardcore Trials, accepted at level 1 from the Challenger; stackable | `modules/mod-coa-challenges` | trial list; accept/stack two | PARTIAL | audit systems/D01.md |
+| D01 | 50+ Hardcore Trials, accepted at level 1 from the Challenger; stackable | `modules/mod-coa-challenges` | trial list; accept/stack two | PARTIAL | audit systems/D01.md; fix2 merged 7f48ae6ba (docs/evidence/P10-D01-fix-verify.txt), live deploy VERIFY PASSED |
 | D02 | Hardcore Mode: 1 life; no AH/guild bank/realm bank/arena/BG/LFG/mail; hardcore-only trade/group | mod-coa-challenges (rules) | each restriction denied | UNTESTED | audit systems/D02.md |
-| D03 | Adventure Mode (raise world strength) | mod-coa-challenges (UNVERIFIED) | toggle | PARTIAL | audit systems/D03.md |
+| D03 | Adventure Mode (raise world strength) | mod-coa-challenges (UNVERIFIED) | toggle | PARTIAL | audit systems/D03.md; fix2 merged 7f48ae6ba (docs/evidence/P10-D03-fix-verify.txt), live deploy VERIFY PASSED |
 | D04 | Trial Architect | UNVERIFIED owner: client flag only, no server code found (A00-core-classification) | find; else MISSING | N/A-BB | audit systems/D04.md; D-025 |
 | D05 | Raid Trials | mod-coa-challenges / mod-coa-raid-difficulty | trial activation in raid | MISSING | audit systems/D05.md |
 
@@ -57,7 +57,7 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 
 | ID | Feature | Owner | Proof | Status | Evidence |
 |---|---|---|---|---|---|
-| E01 | Mythic+ dungeons | `modules/mod-coa-mythic-plus` | keystone start | PARTIAL | audit systems/E01.md |
+| E01 | Mythic+ dungeons | `modules/mod-coa-mythic-plus` | keystone start | PARTIAL | audit systems/E01.md; fix2 merged 7f48ae6ba (docs/evidence/P10-E01-fix-verify.txt), live deploy VERIFY PASSED |
 | E02 | Ascended raids / raid difficulty; reimagined Onyxia; Molten Core; Zul'Gurub | `mod-coa-raid-difficulty`, `docs/coa/molten-core.md`, `zul-gurub.md` | instance enter + boss script loads | PARTIAL | audit systems/E02.md |
 | E03 | Vanilla dungeon difficulties | `docs/coa/vanilla-dungeon-difficulties.md` | difficulty selection | UNTESTED | audit systems/E03.md |
 | E04 | Hybrid Risk: PvE, PvP and opt-in High-Risk on one realm | `AscensionHighRisk*.cpp`, `HighRisk.*` keys | toggle; death → chest (HighRisk.Losses) | PARTIAL | audit systems/E04.md |
@@ -73,7 +73,7 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 | F02 | Woodcutting (732) + Woodworking (757), portable sawmill | `mod-woodworking`, `mod-portable-sawmill` | learn, gather, craft | UNTESTED | audit systems/F02.md |
 | F03 | Book of Artisans, Craftsman's Codex (+1 primary profession) | `mod-book-of-artisans`, `mod-craftsmans-codex` | use items | UNTESTED | audit systems/F03.md |
 | F04 | Recovery service (deleted/vendored items) | `mod-item-recovery` | delete → recover | NEEDS-HUMAN | audit systems/F04.md |
-| F05 | Realm-wide bank, realm-wide achievements and reputations | UNVERIFIED owner (CoA account-wide collections) | alt sees bank/rep | PARTIAL | audit systems/F05.md |
+| F05 | Realm-wide bank, realm-wide achievements and reputations | UNVERIFIED owner (CoA account-wide collections) | alt sees bank/rep | PARTIAL | audit systems/F05.md; fix2 merged 7f48ae6ba (docs/evidence/P10-F05-fix-verify.txt), live deploy VERIFY PASSED |
 
 ## G. Cosmetics & quality of life
 

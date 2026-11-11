@@ -1,0 +1,415 @@
+# P18.2 — website skeleton build evidence (T-BUILD, T-GATE, T-CONTRAST, T-DIST, CSP spike)
+date: 2026-11-11T20:49:35+01:00   host: Windows 11 (Git Bash)   node v26.13.0   npm 11.20.0
+
+## Pinned direct dependencies (package.json; .npmrc save-exact + before=2026-10-28)
+dependencies     @astrojs/markdown-remark@7.3.4
+dependencies     @astrojs/mdx@8.1.1
+dependencies     @astrojs/rss@4.0.19
+dependencies     @astrojs/svelte@9.1.1
+dependencies     astro@7.4.2
+dependencies     js-yaml@4.3.2
+dependencies     svelte@5.57.3
+devDependencies  @astrojs/check@0.9.12
+devDependencies  @axe-core/playwright@4.14.0
+devDependencies  @fontsource-variable/inter@5.3.0
+devDependencies  @fontsource/cinzel@5.3.0
+devDependencies  @fontsource/cinzel-decorative@5.3.0
+devDependencies  @fontsource/jetbrains-mono@5.3.0
+devDependencies  @playwright/test@1.64.1
+devDependencies  @types/js-yaml@4.0.9
+devDependencies  @types/node@26.6.5
+devDependencies  chrome-launcher@1.2.2
+devDependencies  lighthouse@13.6.0
+devDependencies  typescript@6.0.3
+devDependencies  vitest@4.1.12
+
+## Publish dates of direct dependencies (all must be <= 2026-10-28)
+ok   @astrojs/markdown-remark@7.3.4 2026-10-21T14:13:47.983Z
+ok   @astrojs/mdx@8.1.1 2026-10-21T14:17:20.361Z
+ok   @astrojs/rss@4.0.19 2026-06-30T12:18:42.031Z
+ok   @astrojs/svelte@9.1.1 2026-10-21T14:14:03.300Z
+ok   astro@7.4.2 2026-10-21T14:18:56.764Z
+ok   js-yaml@4.3.2 2026-08-26T20:42:48.747Z
+ok   svelte@5.57.3 2026-10-26T18:16:20.865Z
+ok   @astrojs/check@0.9.12 2026-10-21T14:13:59.283Z
+ok   @axe-core/playwright@4.14.0 2026-10-15T13:33:17.706Z
+ok   @fontsource-variable/inter@5.3.0 2026-07-19T03:50:25.793Z
+ok   @fontsource/cinzel@5.3.0 2026-07-19T03:37:51.805Z
+ok   @fontsource/cinzel-decorative@5.3.0 2026-07-19T03:37:52.079Z
+ok   @fontsource/jetbrains-mono@5.3.0 2026-07-19T03:40:24.169Z
+ok   @playwright/test@1.64.1 2026-10-14T11:58:13.696Z
+ok   @types/js-yaml@4.0.9 2023-11-07T20:20:13.264Z
+ok   @types/node@26.6.5 2026-10-09T18:46:47.657Z
+ok   chrome-launcher@1.2.2 2026-09-29T22:32:40.183Z
+ok   lighthouse@13.6.0 2026-10-27T21:34:49.410Z
+ok   typescript@6.0.3 2026-04-16T23:38:27.905Z
+ok   vitest@4.1.12 2026-10-15T14:51:24.991Z
+
+## $ rm -rf node_modules dist dist-public dist-staging && npm ci
+
+added 544 packages, and audited 545 packages in 9s
+
+8 vulnerabilities (4 low, 4 moderate)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+exit: 0
+
+## $ npm audit (informational)
+deepmerge  >=4.2.0
+deepmerge mergeObject() allows prototype poisoning of returned objects - https://github.com/advisories/GHSA-gcqx-w48m-w2h4
+fix available via `npm audit fix --force`
+node_modules/deepmerge
+fast-xml-parser  <=5.11.2
+fast-xml-parser: Quadratic CPU consumption scanning unterminated stop-node tags - https://github.com/advisories/GHSA-474x-hrwr-fgx4
+fix available via `npm audit fix`
+node_modules/fast-xml-parser
+glob  9.0.0 - 14.0.1
+Severity: moderate
+fix available via `npm audit fix`
+node_modules/glob
+minimatch  7.0.0 - 11.0.0
+Severity: moderate
+minimatch has potential denial of service via globparts amplification - https://github.com/advisories/GHSA-g3hv-75wg-m249
+fix available via `npm audit fix`
+node_modules/minimatch
+8 vulnerabilities (4 low, 4 moderate)
+
+## $ npm run build
+> bronzebeard-website@0.1.0 prebuild
+> node scripts/copy-fonts.ts && node scripts/build-tokens.ts && node scripts/inventory.ts && node scripts/lint-content.ts
+[fonts] copied 10 WOFF2 files + 4 licences to public/fonts/
+[tokens] 125 contrast pairs checked, 0 failing; wrote src/styles/tokens.css
+[inventory] mode=production rows=51 proven=0 candidates=42 published=0 blocked=42 parseErrors=0
+[content] lint clean
+> bronzebeard-website@0.1.0 build
+> astro build && node scripts/postbuild.ts
+20:50:18 [content] Syncing content
+20:50:18 [content] Synced content
+20:50:18 [types] Generated 632ms
+20:50:18 [build] output: "static"
+20:50:18 [build] mode: "static"
+20:50:18 [build] directory: E:\Bronzebeard\repo\website\dist\
+20:50:18 [build] Collecting build info...
+20:50:18 [build] ✓ Completed in 670ms.
+20:50:18 [build] Building static entrypoints...
+20:50:18 [vite] ✓ built in 553ms
+20:50:19 [vite] ✓ built in 221ms
+20:50:19 [build] Rearranging server assets...
+ generating static routes 
+20:50:20 ✓ Completed in 835ms.
+20:50:20 [build] ✓ Completed in 1.78s.
+20:50:20 [build] 29 page(s) built in 2.45s
+20:50:20 [build] Complete!
+[postbuild] 101 files, 29 HTML pages; client files: 0; script hashes: 11; style hashes: 1; CSS 11.4 KB gz; max JS/page 28.2 KB gz; launcher news items: 2
+Feature gate report — mode production, inventory 57a1ff8a3c12 (2026-11-11)
+inventory rows (A–G, M): 51; proven: 0; by status: {"NEEDS-HUMAN":2,"PARTIAL":27,"UNTESTED":17,"N/A-BB":3,"MISSING":2}
+parse errors: 0
+candidate pages: 42; published: 0; blocked: 42
+[postbuild] OK
+exit: 0
+
+## dist/ HTML pages
+404.html
+500.html
+503/index.html
+account/forgot/index.html
+account/index.html
+account/login/index.html
+account/privacy/index.html
+account/reset/index.html
+account/security/index.html
+account/sessions/index.html
+account/verify/index.html
+armory/character/index.html
+armory/guild/index.html
+armory/index.html
+bugs/index.html
+connect/index.html
+discord/index.html
+faq/index.html
+features/index.html
+index.html
+legal/index.html
+news/2026/how-to-connect/index.html
+news/2026/the-restoration-begins/index.html
+news/2026/website-preview/index.html
+news/index.html
+privacy/index.html
+rules/index.html
+status/index.html
+timeline/index.html
+other files: ./.well-known/security.txt ./csp.caddy ./favicon.svg ./news/feed.json ./news/rss.xml ./robots.txt ./search-index.json ./sitemap-index.xml ./sitemap.xml 
+
+## Proof gate report (src/generated/build-report.txt)
+Feature gate report — mode production, inventory 57a1ff8a3c12 (2026-11-11)
+inventory rows (A–G, M): 51; proven: 0; by status: {"NEEDS-HUMAN":2,"PARTIAL":27,"UNTESTED":17,"N/A-BB":3,"MISSING":2}
+parse errors: 0
+candidate pages: 42; published: 0; blocked: 42
+  blocked original-nine-classes [A01,A02,A08]: A01 status NEEDS-HUMAN; A02 status PARTIAL; A08 status PARTIAL; no content file
+  blocked warcraft-reborn-spells [A03]: A03 status PARTIAL; no content file
+  blocked new-race-class-combos [A04]: A04 status PARTIAL; no content file
+  blocked talents-from-level-10 [A05]: A05 status PARTIAL; no content file
+  blocked class-trainers-and-quests [A06]: A06 status PARTIAL; no content file
+  blocked leveling-unlocks [A07]: A07 status PARTIAL; no content file
+  blocked experience-rates [A09]: A09 status PARTIAL; no content file
+  blocked progression [A10]: A10 status PARTIAL; no content file
+  blocked prestige-mode [A11]: A11 status PARTIAL; no content file
+  blocked mystic-enchantments [B01]: B01 status PARTIAL
+  blocked mystic-scrolls-and-reforging [B02]: B02 status PARTIAL; no content file
+  blocked enchanting-altars [B03]: B03 status UNTESTED; no content file
+  blocked heirlooms [B04]: B04 status UNTESTED; no content file
+  blocked item-and-quest-scaling [B05]: B05 status UNTESTED; no content file
+  blocked adjustable-difficulty [B06]: B06 status UNTESTED; no content file
+  blocked expanded-azeroth [C01]: C01 status PARTIAL; no content file
+  blocked worldforged-items [C02]: C02 status UNTESTED; no content file
+  blocked creature-rpg-overhaul [C03]: C03 status PARTIAL; no content file
+  blocked creatures-drop-their-gear [C04]: C04 status PARTIAL; no content file
+  blocked world-bosses [C05]: C05 status PARTIAL; no content file
+  blocked hardcore-trials [D01]: D01 status PARTIAL
+  blocked hardcore-mode [D02]: D02 status UNTESTED; no content file
+  blocked adventure-mode [D03]: D03 status PARTIAL; no content file
+  blocked trial-architect [D04]: D04 status N/A-BB never gets a page; no content file
+  blocked raid-trials [D05]: D05 status MISSING never gets a page; no content file
+  blocked mythic-plus [E01]: E01 status PARTIAL
+  blocked ascended-raids [E02]: E02 status PARTIAL; no content file
+  blocked dungeon-difficulties [E03]: E03 status UNTESTED; no content file
+  blocked hybrid-risk [E04]: E04 status PARTIAL; no content file
+  blocked cross-faction-play [E05]: E05 status PARTIAL; no content file
+  blocked battlegrounds-arenas-war-games [E06]: E06 status PARTIAL; no content file
+  blocked blood-bowl [E07]: E07 status MISSING never gets a page; no content file
+  blocked crafting-overhaul [F01]: F01 status UNTESTED; no content file
+  blocked woodcutting-and-woodworking [F02]: F02 status UNTESTED; no content file
+  blocked book-of-artisans [F03]: F03 status UNTESTED; no content file
+  blocked item-recovery [F04]: F04 status NEEDS-HUMAN; no content file
+  blocked realm-wide-bank [F05]: F05 status PARTIAL; no content file
+  blocked transmog-and-vanity [G01,G02]: G01 status PARTIAL; G02 status UNTESTED; no content file
+  blocked tutorial-book [G03]: G03 status PARTIAL; no content file
+  blocked travel-and-convenience [G04]: G04 status PARTIAL; no content file
+  blocked rotation-assist [G05]: G05 status N/A-BB never gets a page; no content file
+  blocked the-world [M01,M02,M03,M04,M05,M06]: M01 status UNTESTED; M02 status UNTESTED; M03 status UNTESTED; M04 status UNTESTED; M05 status UNTESTED; M06 status UNTESTED; no content file
+content files: 3
+  omit    hardcore-trials.mdx: D01 status PARTIAL
+  omit    mystic-enchantments.mdx: B01 status PARTIAL
+  omit    mythic-plus.mdx: E01 status PARTIAL
+
+## T-CONTRAST (src/generated/contrast-report.txt)
+ok   w1    theme.w1.text #F6F0E4 on theme.w1.bg #121315: 16.38 (target 4.5, spec 16.38)
+ok   w1    theme.w1.text #F6F0E4 on theme.w1.card #23262A: 13.39 (target 4.5, spec 13.39)
+ok   w1    theme.w1.text #F6F0E4 on theme.w1.section #1A1C1F: 15.05 (target 4.5, spec 15.05)
+ok   w1    theme.w1.text-2 #E6D9BC on theme.w1.bg #121315: 13.29 (target 4.5, spec 13.29)
+ok   w1    theme.w1.text-2 #E6D9BC on theme.w1.card #23262A: 10.86 (target 4.5, spec 10.86)
+ok   w1    theme.w1.muted #A39E94 on theme.w1.bg #121315: 6.97 (target 4.5, spec 6.97)
+ok   w1    theme.w1.muted #A39E94 on theme.w1.section #1A1C1F: 6.40 (target 4.5, spec 6.4)
+ok   w1    theme.w1.muted #A39E94 on theme.w1.card #23262A: 5.70 (target 4.5, spec 5.7)
+ok   w1    theme.w1.accent #E9B949 on theme.w1.bg #121315: 10.18 (target 4.5, spec 10.18)
+ok   w1    theme.w1.accent #E9B949 on theme.w1.section #1A1C1F: 9.35 (target 4.5, spec 9.35)
+ok   w1    theme.w1.accent #E9B949 on theme.w1.card #23262A: 8.32 (target 4.5, spec 8.32)
+ok   w1    theme.w1.action-fg #121315 on theme.w1.action-bg #E9B949: 10.18 (target 4.5, spec 10.18)
+ok   w1    theme.w1.action-fg #121315 on theme.w1.action-hover #F5D27A: 12.73 (target 4.5, spec 12.73)
+ok   w1    theme.w1.chip #C08A4E on theme.w1.bg #121315: 6.18 (target 4.5, spec 6.18)
+ok   w1    theme.w1.chip #C08A4E on theme.w1.card #23262A: 5.05 (target 4.5, spec 5.05)
+ok   w1    theme.w1.link #4FD1C5 on theme.w1.bg #121315: 9.97 (target 4.5, spec 9.97)
+ok   w1    theme.w1.link #4FD1C5 on theme.w1.section #1A1C1F: 9.15 (target 4.5, spec 9.15)
+ok   w1    theme.w1.link #4FD1C5 on theme.w1.card #23262A: 8.15 (target 4.5, spec 8.15)
+ok   w1    theme.w1.ok #4CC26A on theme.w1.bg #121315: 8.17 (target 4.5, spec 8.17)
+ok   w1    theme.w1.ok #4CC26A on theme.w1.card #23262A: 6.68 (target 4.5, spec 6.68)
+ok   w1    theme.w1.warn #E8B44C on theme.w1.bg #121315: 9.79 (target 4.5, spec 9.79)
+ok   w1    theme.w1.warn #E8B44C on theme.w1.card #23262A: 8.00 (target 4.5)
+ok   w1    theme.w1.err #E8695F on theme.w1.bg #121315: 5.86 (target 4.5, spec 5.86)
+ok   w1    theme.w1.err #E8695F on theme.w1.card #23262A: 4.79 (target 4.5, spec 4.79)
+ok   w1    theme.w1.border-strong #767D86 on theme.w1.bg #121315: 4.47 (target 3, spec 4.47)
+ok   w1    theme.w1.border-strong #767D86 on theme.w1.card #23262A: 3.65 (target 3, spec 3.65)
+ok   w1    theme.w1.focus #4FD1C5 on theme.w1.bg #121315: 9.97 (target 3)
+ok   w1    theme.w1.focus #4FD1C5 on theme.w1.card #23262A: 8.15 (target 3)
+ok   w1    theme.w1.nav-text #F6F0E4 on theme.w1.nav-bg #121315: 16.38 (target 4.5)
+ok   w1    theme.w1.nav-accent #E9B949 on theme.w1.nav-bg #121315: 10.18 (target 4.5)
+ok   w1    theme.w1.hero-text #F6F0E4 on theme.w1.hero-bg #121315: 16.38 (target 4.5)
+ok   w1    theme.w1.q-poor #A6A6A6 on theme.w1.card #23262A: 6.24 (target 4.5)
+ok   w1    theme.w1.q-common #F2F2F2 on theme.w1.card #23262A: 13.57 (target 4.5)
+ok   w1    theme.w1.q-uncommon #3DDC3D on theme.w1.card #23262A: 8.32 (target 4.5)
+ok   w1    theme.w1.q-rare #4DA3FF on theme.w1.card #23262A: 5.79 (target 4.5)
+ok   w1    theme.w1.q-epic #C084FC on theme.w1.card #23262A: 5.75 (target 4.5)
+ok   w1    theme.w1.q-legendary #FF9A3D on theme.w1.card #23262A: 7.19 (target 4.5)
+ok   w1    theme.w1.q-artifact #E6CC80 on theme.w1.card #23262A: 9.63 (target 4.5)
+ok   w1    theme.w1.q-heirloom #3DD6FF on theme.w1.card #23262A: 8.87 (target 4.5)
+ok   w2    theme.w2.text #EEF2F4 on theme.w2.bg #0F1215: 16.68 (target 4.5)
+ok   w2    theme.w2.text #EEF2F4 on theme.w2.card #1E242A: 13.90 (target 4.5)
+ok   w2    theme.w2.text #EEF2F4 on theme.w2.section #161B20: 15.38 (target 4.5)
+ok   w2    theme.w2.text-2 #D4DBE0 on theme.w2.bg #0F1215: 13.43 (target 4.5)
+ok   w2    theme.w2.text-2 #D4DBE0 on theme.w2.card #1E242A: 11.19 (target 4.5)
+ok   w2    theme.w2.muted #8A96A1 on theme.w2.bg #0F1215: 6.23 (target 4.5)
+ok   w2    theme.w2.muted #8A96A1 on theme.w2.section #161B20: 5.74 (target 4.5)
+ok   w2    theme.w2.muted #8A96A1 on theme.w2.card #1E242A: 5.19 (target 4.5)
+ok   w2    theme.w2.accent #C08A4E on theme.w2.bg #0F1215: 6.25 (target 4.5)
+ok   w2    theme.w2.accent #C08A4E on theme.w2.section #161B20: 5.77 (target 4.5)
+ok   w2    theme.w2.accent #C08A4E on theme.w2.card #1E242A: 5.21 (target 4.5)
+ok   w2    theme.w2.action-fg #0F1215 on theme.w2.action-bg #E9B949: 10.29 (target 4.5)
+ok   w2    theme.w2.action-fg #0F1215 on theme.w2.action-hover #F5D27A: 12.87 (target 4.5)
+ok   w2    theme.w2.chip #C08A4E on theme.w2.bg #0F1215: 6.25 (target 4.5)
+ok   w2    theme.w2.chip #C08A4E on theme.w2.card #1E242A: 5.21 (target 4.5)
+ok   w2    theme.w2.link #4FD1C5 on theme.w2.bg #0F1215: 10.07 (target 4.5)
+ok   w2    theme.w2.link #4FD1C5 on theme.w2.section #161B20: 9.29 (target 4.5)
+ok   w2    theme.w2.link #4FD1C5 on theme.w2.card #1E242A: 8.40 (target 4.5)
+ok   w2    theme.w2.ok #6CCB8C on theme.w2.bg #0F1215: 9.45 (target 4.5)
+ok   w2    theme.w2.ok #6CCB8C on theme.w2.card #1E242A: 7.87 (target 4.5)
+ok   w2    theme.w2.warn #E8B44C on theme.w2.bg #0F1215: 9.90 (target 4.5)
+ok   w2    theme.w2.warn #E8B44C on theme.w2.card #1E242A: 8.25 (target 4.5)
+ok   w2    theme.w2.err #E0625A on theme.w2.bg #0F1215: 5.43 (target 4.5)
+ok   w2    theme.w2.err #E0625A on theme.w2.card #1E242A: 4.52 (target 4.5)
+ok   w2    theme.w2.border-strong #738090 on theme.w2.bg #0F1215: 4.67 (target 3)
+ok   w2    theme.w2.border-strong #738090 on theme.w2.card #1E242A: 3.89 (target 3)
+ok   w2    theme.w2.focus #4FD1C5 on theme.w2.bg #0F1215: 10.07 (target 3)
+ok   w2    theme.w2.focus #4FD1C5 on theme.w2.card #1E242A: 8.40 (target 3)
+ok   w2    theme.w2.nav-text #EEF2F4 on theme.w2.nav-bg #0F1215: 16.68 (target 4.5)
+ok   w2    theme.w2.nav-accent #4FD1C5 on theme.w2.nav-bg #0F1215: 10.07 (target 4.5)
+ok   w2    theme.w2.hero-text #EEF2F4 on theme.w2.hero-bg #0F1215: 16.68 (target 4.5)
+ok   w2    theme.w2.q-poor #A6A6A6 on theme.w2.card #1E242A: 6.43 (target 4.5)
+ok   w2    theme.w2.q-common #F2F2F2 on theme.w2.card #1E242A: 13.99 (target 4.5)
+ok   w2    theme.w2.q-uncommon #3DDC3D on theme.w2.card #1E242A: 8.58 (target 4.5)
+ok   w2    theme.w2.q-rare #4DA3FF on theme.w2.card #1E242A: 5.96 (target 4.5)
+ok   w2    theme.w2.q-epic #C084FC on theme.w2.card #1E242A: 5.93 (target 4.5)
+ok   w2    theme.w2.q-legendary #FF9A3D on theme.w2.card #1E242A: 7.41 (target 4.5)
+ok   w2    theme.w2.q-artifact #E6CC80 on theme.w2.card #1E242A: 9.93 (target 4.5)
+ok   w2    theme.w2.q-heirloom #3DD6FF on theme.w2.card #1E242A: 9.14 (target 4.5)
+ok   w3    theme.w3.text #2A2118 on theme.w3.bg #F1E6CF: 12.76 (target 4.5)
+ok   w3    theme.w3.text #2A2118 on theme.w3.card #F8F1E2: 14.05 (target 4.5)
+ok   w3    theme.w3.text #2A2118 on theme.w3.section #E8DABC: 11.43 (target 4.5)
+ok   w3    theme.w3.text-2 #4A3520 on theme.w3.bg #F1E6CF: 9.31 (target 4.5)
+ok   w3    theme.w3.text-2 #4A3520 on theme.w3.card #F8F1E2: 10.25 (target 4.5)
+ok   w3    theme.w3.muted #5B4A38 on theme.w3.bg #F1E6CF: 6.83 (target 4.5)
+ok   w3    theme.w3.muted #5B4A38 on theme.w3.section #E8DABC: 6.12 (target 4.5)
+ok   w3    theme.w3.muted #5B4A38 on theme.w3.card #F8F1E2: 7.52 (target 4.5)
+ok   w3    theme.w3.accent #8E2F25 on theme.w3.bg #F1E6CF: 6.56 (target 4.5)
+ok   w3    theme.w3.accent #8E2F25 on theme.w3.section #E8DABC: 5.88 (target 4.5)
+ok   w3    theme.w3.accent #8E2F25 on theme.w3.card #F8F1E2: 7.23 (target 4.5)
+ok   w3    theme.w3.action-fg #F6F0E4 on theme.w3.action-bg #8E2F25: 7.16 (target 4.5)
+ok   w3    theme.w3.action-fg #F6F0E4 on theme.w3.action-hover #73251D: 9.20 (target 4.5)
+ok   w3    theme.w3.chip #7A5426 on theme.w3.bg #F1E6CF: 5.43 (target 4.5)
+ok   w3    theme.w3.chip #7A5426 on theme.w3.card #F8F1E2: 5.98 (target 4.5)
+ok   w3    theme.w3.link #185A54 on theme.w3.bg #F1E6CF: 6.45 (target 4.5)
+ok   w3    theme.w3.link #185A54 on theme.w3.section #E8DABC: 5.78 (target 4.5)
+ok   w3    theme.w3.link #185A54 on theme.w3.card #F8F1E2: 7.10 (target 4.5)
+ok   w3    theme.w3.ok #1E6B34 on theme.w3.bg #F1E6CF: 5.29 (target 4.5)
+ok   w3    theme.w3.ok #1E6B34 on theme.w3.card #F8F1E2: 5.82 (target 4.5)
+ok   w3    theme.w3.warn #7A5300 on theme.w3.bg #F1E6CF: 5.53 (target 4.5)
+ok   w3    theme.w3.warn #7A5300 on theme.w3.card #F8F1E2: 6.09 (target 4.5)
+ok   w3    theme.w3.err #A3261C on theme.w3.bg #F1E6CF: 5.95 (target 4.5)
+ok   w3    theme.w3.err #A3261C on theme.w3.card #F8F1E2: 6.55 (target 4.5)
+ok   w3    theme.w3.border-strong #7A6A52 on theme.w3.bg #F1E6CF: 4.23 (target 3)
+ok   w3    theme.w3.border-strong #7A6A52 on theme.w3.card #F8F1E2: 4.66 (target 3)
+ok   w3    theme.w3.focus #1F6F68 on theme.w3.bg #F1E6CF: 4.80 (target 3)
+ok   w3    theme.w3.focus #1F6F68 on theme.w3.card #F8F1E2: 5.29 (target 3)
+ok   w3    theme.w3.nav-text #F1E6CF on theme.w3.nav-bg #1B1712: 14.40 (target 4.5)
+ok   w3    theme.w3.nav-accent #E9B949 on theme.w3.nav-bg #1B1712: 9.76 (target 4.5)
+ok   w3    theme.w3.hero-text #F1E6CF on theme.w3.hero-bg #1B1712: 14.40 (target 4.5)
+ok   w3    theme.w3.q-poor #5E5E5E on theme.w3.card #F8F1E2: 5.77 (target 4.5)
+ok   w3    theme.w3.q-common #2A2118 on theme.w3.card #F8F1E2: 14.05 (target 4.5)
+ok   w3    theme.w3.q-uncommon #1B6E1B on theme.w3.card #F8F1E2: 5.67 (target 4.5)
+ok   w3    theme.w3.q-rare #0B5CAD on theme.w3.card #F8F1E2: 5.93 (target 4.5)
+ok   w3    theme.w3.q-epic #7A2BB8 on theme.w3.card #F8F1E2: 6.52 (target 4.5)
+ok   w3    theme.w3.q-legendary #9A4A00 on theme.w3.card #F8F1E2: 5.57 (target 4.5)
+ok   w3    theme.w3.q-artifact #6E5A1E on theme.w3.card #F8F1E2: 5.94 (target 4.5)
+ok   w3    theme.w3.q-heirloom #00687F on theme.w3.card #F8F1E2: 5.68 (target 4.5)
+ok   fixed parchment.ink-900 #2A2118 on parchment.100 #EFE5CF: 12.62 (target 4.5, spec 12.62)
+ok   fixed parchment.ink-600 #5B4A38 on parchment.100 #EFE5CF: 6.76 (target 4.5, spec 6.76)
+ok   fixed parchment.seal-600 #8E2F25 on parchment.100 #EFE5CF: 6.49 (target 4.5, spec 6.49)
+ok   fixed parchment.bronze-700 #7A5426 on parchment.100 #EFE5CF: 5.37 (target 4.5, spec 5.37)
+ok   fixed parchment.rune-700 #1F6F68 on parchment.100 #EFE5CF: 4.75 (target 4.5, spec 4.75)
+ok   fixed parchment.ok-700 #1E6B34 on parchment.100 #EFE5CF: 5.23 (target 4.5, spec 5.23)
+ok   fixed theme.w1.text #F6F0E4 on parchment.seal-600 #8E2F25: 7.16 (target 4.5, spec 7.16)
+ok   fixed theme.w1.bg #121315 on brand.gold-300 #F5D27A: 12.73 (target 4.5, spec 12.73)
+
+## Size budget (src/generated/budget-report.txt)
+CSS total: 11.4 KB gz
+404.html: JS 1.9 KB gz
+500.html: JS 1.9 KB gz
+503/index.html: JS 1.9 KB gz
+account/forgot/index.html: JS 27.8 KB gz
+account/index.html: JS 26.1 KB gz
+account/login/index.html: JS 28.2 KB gz
+account/privacy/index.html: JS 27.8 KB gz
+account/reset/index.html: JS 26.8 KB gz
+account/security/index.html: JS 27.8 KB gz
+account/sessions/index.html: JS 25.7 KB gz
+account/verify/index.html: JS 24.7 KB gz
+armory/character/index.html: JS 25.7 KB gz
+armory/guild/index.html: JS 25.1 KB gz
+armory/index.html: JS 25.7 KB gz
+bugs/index.html: JS 1.5 KB gz
+connect/index.html: JS 1.8 KB gz
+discord/index.html: JS 1.5 KB gz
+faq/index.html: JS 1.5 KB gz
+features/index.html: JS 1.8 KB gz
+index.html: JS 1.5 KB gz
+legal/index.html: JS 1.5 KB gz
+news/2026/how-to-connect/index.html: JS 1.5 KB gz
+news/2026/the-restoration-begins/index.html: JS 1.5 KB gz
+news/2026/website-preview/index.html: JS 1.5 KB gz
+news/index.html: JS 1.7 KB gz
+privacy/index.html: JS 1.5 KB gz
+rules/index.html: JS 1.5 KB gz
+status/index.html: JS 26.1 KB gz
+timeline/index.html: JS 1.9 KB gz
+
+## CSP spike result: dist/csp.caddy (custom build-time hash step; Astro 7 also has native security.csp, meta-tag based, which cannot set frame-ancestors — header kept)
+# GENERATED by scripts/postbuild.ts — import in the site block (WEBSITE §5.7)
+header Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-0g4/p0wCLs3sktFe/ye9XAtkAC7/NyW1tfOJvyrSRFQ=' 'sha256-1BvDVWLr3QCC20uHhUDi27eDFVJpk1uMQJGIWKUks2I=' 'sha256-1MtNxgSTuhR60HyAnBuYR1mVe5cFDDtbAbNa80WV93g=' 'sha256-8HtIAAqqxzIlxrt3OM2isO6uhIFa/DnFTYMsAQuKk74=' 'sha256-BAaW7xJh3iHNm9UPaiw9FMVday52lSid0Zl7D3YZF30=' 'sha256-CYcjJ8bVDVOVbeP4/z2SrenWAcLee89UZw5aUfsu6mY=' 'sha256-GKD9PeyPkLxn12oqLf6zC9bmS3kHjlsa5gPyUwKc/YQ=' 'sha256-HTU+/R0JOPQISq0vRGg7uhDCEucFknS00BAPWjCSlPA=' 'sha256-QzT35V6SUHmR85yUq/f190k5iHEzoHxyR3yRGdig8pM=' 'sha256-UIrFqcaitjA3OKa9mHKajg3N+0Y7tW9+y0o3QmMFeZQ=' 'sha256-cRbIvDqEAmQQ8tzABcofepSE3F14TNyR2phxwu74yiA='; style-src 'self' 'sha256-vv9IoKo7BSLbWcUHr3tNmfNVmm5L/9Cfn2H6LMk7/ow='; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests"
+
+## T-DIST: plant a client file in a copy of dist and run scripts/check-dist.ts
+[check-dist] FAIL: client files in C:\Users\Dragic91\AppData\Local\Temp\tmp.UUULNZt5EH\d: patch-Z.MPQ
+exit (expected 1): 1
+[check-dist] OK: no client files in E:\Bronzebeard\repo\website\dist
+exit (expected 0): 0
+
+## $ npm run build:public && npm run build:staging
+[inventory] mode=production rows=51 proven=0 candidates=42 published=0 blocked=42 parseErrors=0
+20:50:28 [build] 31 page(s) built in 2.36s
+[postbuild] 103 files, 31 HTML pages; client files: 0; script hashes: 11; style hashes: 1; CSS 11.4 KB gz; max JS/page 28.6 KB gz; launcher news items: 2
+parse errors: 0
+[postbuild] OK
+[inventory] mode=staging rows=51 proven=0 candidates=42 published=0 blocked=42 parseErrors=0
+20:50:35 [build] 32 page(s) built in 2.45s
+[postbuild] 104 files, 32 HTML pages; client files: 0; script hashes: 14; style hashes: 1; CSS 11.4 KB gz; max JS/page 28.2 KB gz; launcher news items: 2
+parse errors: 0
+[postbuild] OK
+dist-public extra pages: account/register download 
+dist-staging feature pages: hardcore-trials index.html mystic-enchantments mythic-plus 
+
+## Launcher news export dist-feed/news.json
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "2026-11-11-how-to-connect",
+      "date": "2026-11-11T18:00:00.000Z",
+      "category": "news",
+      "title": "How to connect during the test phase",
+      "body": "The realm uses the 3.3.5a client, build 12340. You need a compatible client that you already have; we do not\nprovide one.\n\n1. Open the client folder and edit `Data\\enUS\\realmlist.wtf`.\n2. Replace its content with the realmlist line shown on the [How to connect](https://bronzebeard.example/connect/) page.\n3. Start the client with `Ascension.exe`.\n\n> A black screen at the realm list almost always means the client build is not 12340.\n\nOur own launcher will do these steps for you once it is ready.",
+      "url": "https://bronzebeard.example/news/2026/how-to-connect/"
+    },
+    {
+      "id": "2026-11-11-the-restoration-begins",
+      "date": "2026-11-11T17:00:00.000Z",
+      "category": "news",
+      "title": "The restoration begins",
+      "body": "Bronzebeard closed on 4 September 2026, together with every other Ascension realm. This project rebuilds it as a\nself-hosted realm on an open-source AzerothCore fork that already contains Warcraft Reborn.\n\n## What \"restored\" means here\n\nWe do not call a system done because its code exists. A feature page on this site only appears once the system has\nbeen **tested on our realm** and the evidence is recorded. The counter on the home page shows how far we are.\n\n> Your live characters are not coming back: their data never left Ascension's servers.\n\n## What happens next\n\nThe realm already boots with Warcraft Reborn active. Next we test each Bronzebeard system in game, starting with the\nclasses, Mystic Enchantments and the challenge modes. Follow the [timeline](https://bronzebeard.example/timeline/) for milestones.",
+      "url": "https://bronzebeard.example/news/2026/the-restoration-begins/"
+    }
+  ]
+
+## Design mocks: $ npm run mocks
+[mocks] wrote mocks/index.html, w1.html, w2.html, w3.html, mocks.css
+total 64
+drwxr-xr-x 1 Dragic91 197121     0 Nov 11 20:38 .
+drwxr-xr-x 1 Dragic91 197121     0 Nov 11 20:50 ..
+-rw-r--r-- 1 Dragic91 197121  1200 Nov 11 20:50 index.html
+-rw-r--r-- 1 Dragic91 197121 29650 Nov 11 20:50 mocks.css
+-rw-r--r-- 1 Dragic91 197121  5637 Nov 11 20:50 w1.html
+-rw-r--r-- 1 Dragic91 197121  5640 Nov 11 20:50 w2.html
+-rw-r--r-- 1 Dragic91 197121  5642 Nov 11 20:50 w3.html
