@@ -1,0 +1,97 @@
+# bb-api overrides — copy to server/conf/api.overrides.toml (read by server/scripts/85-api.sh and the systemd unit
+# via BB_API_CONFIG). Everything here is optional; the values shown are the compiled-in defaults unless noted.
+# DB host/port/schema names and the realm id/auth port come from server/bronzebeard.env (DB_*, REALM_ID, AUTH_PORT).
+# Secrets never go here: BB_API_DB_PASS, BB_API_MASTER_KEY, BB_API_SMTP_PASS live in server/api/api.env (85-api.sh init)
+# or /etc/bronzebeard/api.env in production.
+
+[server]
+bind = "127.0.0.1:8095"                  # loopback only; Caddy terminates TLS and proxies /api/* here
+trusted_proxies = ["127.0.0.1", "::1"]   # X-Forwarded-For is honoured only from these peers
+body_limit_bytes = 16384
+request_timeout_secs = 15
+public_base_url = "http://127.0.0.1:4321" # origin used in email links; production: "https://<site>"
+
+[db]
+user = "bb_api"                          # created by 85-api.sh grant (sql/grants.sql.in)
+web = "bb_web"                           # bb-api's own schema (migrations/)
+max_connections = 10
+
+[realm]
+uptime_interval_secs = 60                # = worldserver UpdateUptimeInterval (minutes) × 60
+status_cache_secs = 15
+dbc_set = ""                             # optional: SHA-256 of the DBC set (shown in /v1/realm/status)
+sample_interval_secs = 60
+history_keep_days = 30
+
+[accounts]
+registration_enabled = true
+expansion = 2                            # = worldserver.conf Expansion (AccountMgr::CreateAccount writes it)
+rules_version = "1"                      # = website rules front-matter version
+char_delete_keep_days = 30               # = worldserver.conf CharDelete.KeepDays
+char_delete_min_level = 0                # = worldserver.conf CharDelete.MinLevel
+max_level = 60
+character_services = ["rename", "customize", "faction", "race"]
+character_delete_enabled = true
+
+[sessions]
+web_idle_days = 7
+web_absolute_days = 30
+launcher_days = 30
+feed_token_days = 30
+cookie_secure = true                     # false only for plain-HTTP dev on loopback (cookie "bb_session")
+
+[feed]
+channels = ["stable", "test"]
+default_channels = ["stable"]
+test_min_gmlevel = 1                     # staff get the PTR ("test") channel
+test_accounts = []
+
+[web]
+# Origins allowed to use cookie sessions (CSRF Origin check). Production: ["https://<site>", "https://staging.<site>"]
+origins = ["http://127.0.0.1:4321", "http://localhost:4321"]
+
+[cors]
+origins = []                             # cross-origin callers only (dev servers); the site itself is same-origin
+
+[captcha]
+maxnumber = 50000                        # ALTCHA difficulty
+expire_secs = 600
+required_after_failures = 3
+
+[email]
+mode = "outbox"                          # "outbox" (dev) | "smtp" | "off"
+from = "Bronzebeard <no-reply@localhost>"
+# smtp_host = "smtp.example.org"
+# smtp_port = 587
+# smtp_user = "no-reply@example.org"
+# smtp_security = "starttls"             # "starttls" | "tls" | "plain" (plain: loopback Mailpit only)
+
+[limits]
+login_per_min = 5
+register_per_hour = 3
+register_per_day = 20
+mail_per_hour_email = 3
+mail_per_hour_ip = 10
+password_per_hour = 5
+captcha_per_min = 30
+armory_search_per_min = 30
+reads_per_min = 120
+services_per_hour = 10
+lockout_after_failures = 10
+
+[content]
+# dir = "/srv/bronzebeard/website/current-feed"   # default: <repo>/website/dist-feed
+
+[armory]
+hidden_account_patterns = ["BBTEST%"]    # SQL LIKE; add bot account prefixes here. GMs are always hidden.
+max_results = 25
+
+[worlddb]
+# dbc_dir = "/home/bronzebeard/bb-runtime/run/data/dbc"   # default: $RUN_DIR/data/dbc from bronzebeard.env
+page_size = 25
+max_page = 20
+load_spells = true                       # Spell.dbc names (~200 MB file, loaded in the background)
+
+[dev]
+endpoints = false                        # /__dev/outbox, /__mock/* (loopback + outbox mode only)
+allow_fixture_reset = false              # /__mock/reset re-seeds fixtures (only when every schema ends in _test)
