@@ -55,7 +55,7 @@ installing it and letting it download the client is gate **H1**: one human sitti
 
 ### P8 Client connection
 - [x] P8.1 `03-verify-client.ps1 -Mpqcli <mpqcli.exe>` via interop. Exit: `CLIENT VERIFY: PASSED`. → docs/evidence/P8.1-client-verify.txt (CLIENT VERIFY: PASSED, authserver 127.0.0.1:3724 answers from Windows)
-- [~] P8.2 Smoke test: launch `Ascension.exe` from the pristine snapshot via interop, and check the authserver log for the connection. Seeing realm select, creating a character and entering the world needs eyes → gate H5 (exact steps + expected results). If a client-lab/probe harness can be set up (`docs/coa/client-lab-*.md`), do that instead and drop the gate. Exit: auth log shows the login, or H5 queued. → queued as H5.1 in docs/HUMAN_GATES.md; auth log will be checked after the login
+- [x] P8.2 Smoke test: launch `Ascension.exe` from the pristine snapshot via interop, and check the authserver log for the connection. Seeing realm select, creating a character and entering the world needs eyes → gate H5 (exact steps + expected results). If a client-lab/probe harness can be set up (`docs/coa/client-lab-*.md`), do that instead and drop the gate. Exit: auth log shows the login, or H5 queued. → queued as H5.1 in docs/HUMAN_GATES.md; auth log will be checked after the login → in-game: login → realm select → character create (9 classes) → world (docs/evidence/private/Z03-02..09, local; P16.4-launch.png)
 
 ### P9 Research: what live Bronzebeard actually did
 - [x] P9.1 For every inventory row, research the live behaviour: ascension.gg news via search snippets and translate.goog mirrors, features.ascension.gg, the Project Ascension fandom wiki, gamer-guides, mmoprovider, YouTube descriptions, Reddit/Discord summaries quoted in articles, the archive of the Ultra-HD post. Write `refs/bronzebeard-live/<ID>.md`: expected behaviour, numbers, sources (URL + date), confidence. Exit: every row has a note or "no source found". → refs/bronzebeard-live/*.md (53 notes, A01–Z02, each with sources + confidence); refs/external-data-sources.md
@@ -121,13 +121,13 @@ data we authored, launcher updates).
 
 ### P10 rows (generated from docs/feature-inventory.md, 2026-11-11)
 - [x] P10.A01 Realm card "Bronzebeard - Warcraft Reborn", mode 12, art "Bronzebeard" → VERIFIED — docs/evidence/P16.4-launch.png (realm card in the real client)
-- [ ] P10.A02 Only the original 9 classes at creation; no CoA 21-class picker
+- [x] P10.A02 Only the original 9 classes at creation; no CoA 21-class picker → VERIFIED (in-game + scenarios)
 - [ ] P10.A03 Reborn class spells/tooltips
 - [ ] P10.A04 New race/class combos: Undead Paladin, Undead Hunter, Troll Warlock, Gnome Priest
 - [ ] P10.A05 WotLK talent trees from level 10, plus new talents
 - [ ] P10.A06 All class skills trainable at the class trainer; class quests repurposed
 - [ ] P10.A07 "Essential spells unlocked while leveling"
-- [ ] P10.A08 Death Knight not creatable on Bronzebeard
+- [x] P10.A08 Death Knight not creatable on Bronzebeard → VERIFIED (in-game + scenario)
 - [ ] P10.A09 XP: ×1.5 vanilla rate
 - [ ] P10.A10 Progressive Vanilla → TBC → WotLK
 - [ ] P10.A11 Prestige Mode
@@ -165,7 +165,7 @@ data we authored, launcher updates).
 - [ ] P10.G04 Portable mail/gadgets, Scrolls of Retreat, teleport action bar, Treasure Keeper, Hero's Ca
 - [-] P10.G05 Rotation assist → N/A-BB (D-024, rotation assist off)
 - [-] P10.G06 Manastorm → N/A-BB (D-020)
-- [ ] P10.Z03 Client UI = original Bronzebeard UI (no CoA client changes)
+- [~] P10.Z03 Client UI = original Bronzebeard UI (no CoA client changes) → patch 0.2.0 on test channel; open items in docs/systems/Z03-restore-plan.md
 
 ### P18 Website (owner request 2026-11-11; GOAL.md §6)
 - [x] P18.1 Spec `docs/systems/WEBSITE.md`: pages, components, design system (dark/gold/parchment, original art), content model (news, features from the inventory, timeline), API contract shared with the launcher (P16.5). Exit: spec committed. → docs/systems/WEBSITE.md
@@ -180,3 +180,4 @@ data we authored, launcher updates).
 - [ ] P10.X1 Curate the gameplay catalog into a Bronzebeard-applicable set: every scenario whose fixture uses Hero/CoA classes (10–32), level > 60, Manastorm, Wildcard or other N/A-BB systems is listed in `docs/systems/P10-scenario-scope.md` with the reason (class gate D-015/A02, cap 60 D-022, N/A-BB D-020…) and excluded via a selection file; all remaining scenarios must pass. Exit: full gameplay run on the BB set = PASSED.
 - [ ] P10.X2 Fix the `prestige_realm_cap` harness (it compiles a function that now calls `HasFreepickBuild`, which the harness does not stub). Exit: `--stages harness --harness prestige_realm_cap` PASSED.
 - [ ] P10.X3 Scenarios for the boot-log-only fixes: Furious Howl / Call of the Wild party buff, Guarded by the Light; Shaman "Call of …" trainer levels. Exit: scenarios PASSED.
+- [ ] P10.G07 Audit: "Daily Login Reward: Bazaar Token x200" (Ethereal Bazaar) and "Path to Ascension: Epic/Apprentice Riding" achievements awarded at level 1 on login (seen in-game 2026-11-11, Z03-09) — live Bronzebeard or CoA-only? fix or remove.

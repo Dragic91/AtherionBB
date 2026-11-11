@@ -1,0 +1,35 @@
+# Client patch 0.2.0 (plan row Z03): baseline 0.1.0 + Data/patch-ZYBB.MPQ, which restores the original
+# Ascension/Bronzebeard UI over CoA's post-shutdown changes and adds the Bronzebeard login logo.
+# Plan and per-file decisions: docs/systems/Z03-restore-plan.md. The archive is built outside the repo
+# (E:\Bronzebeard\work\z03, tools listed in the plan) and copied to the overlay folder below.
+#
+# Origin: the archive is ONE file, so it carries ONE origin. Only Interface\Glues\MainMenu\BronzebeardLoginLogo.tga
+# is our own art; every other member is Ascension-derived (restored originals, reconstructed Lua/XML, patch-A
+# loading screens), so the whole archive is origin = "client": private feed only, refused by --public (D-011).
+# Name: patch-ZYBB sorts after patch-ZG (last baseline archive) and before Patch-ZZ10 (HD pack), see the plan.
+schema = 1
+version = "0.2.0"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Z03: original Ascension/Bronzebeard client UI restored over CoA's post-shutdown changes (login screen with Bronzebeard branding, 272 original loading screens, single-word names, no Descension/CoA links). Adds Data/patch-ZYBB.MPQ; no DBC changes."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "4c45493"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.2.0"   # Data/patch-ZYBB.MPQ (sha256 8ff20fcb…53cda4f)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"

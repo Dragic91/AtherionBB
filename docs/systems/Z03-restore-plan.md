@@ -1,0 +1,113 @@
+# Z03 — Restore plan: original Ascension/Bronzebeard client UI over CoA's changes
+
+2026-11-12. Input: `Z03-coa-client-changes.md` (323 post-shutdown members). Output: **`Data\patch-ZYBB.MPQ`**
+(294 members, 231,300,529 bytes, sha256 `8ff20fcb69d6c5bfaa1c309108163235fe4aa75abedd215e0797f27da53cda4f`, **no
+`DBFilesClient\` entries**), published as client patch **0.2.0** on the private feed, channel `test`, sequence 3
+(`tools/publish/releases/0.2.0-z03.toml`). Not promoted to stable.
+
+Work tree (outside git): `E:\Bronzebeard\work\z03\` — `coa\patch-B` (CoA members), `carved\` (orphans), `orig\`
+(reconstructed), `stage\` (archive content), `stage-manifest.tsv` (path, sha256, size, source, origin for all 294),
+`out\patch-ZYBB.MPQ`, `client-test\` (scratch client), `logs\`, `shots\`. Scripts (no client content):
+`client/patches/z03/` — paths in them point at that work tree.
+
+## 1. Where the originals came from
+
+| Source | What it gives | Evidence |
+|---|---|---|
+| **Orphaned data inside patch-B.MPQ** | Byte-exact pre-change members. CoA re-added some members with StormLib without compacting; the old data is still in the file but no block entry points to it. | `mpqscan.py`: 1597 blocks all referenced, 2 unreferenced ranges (33,876 B @1289279, 41,371 B @2516875). `mpqcarve.py` decoded 19 members from them; `matchcarved.py`: 16 identical to current members, 3 differ = previous versions of BugReport.xml, BugReportFrameMixin.lua, ChatFrame.lua. |
+| **Data\patch-A.MPQ** (Ascension, 2026-02-08 / 06-24) | The 272 loading screens, `AscensionLogo.blp`, `Glues-WoW-WotLKLogo_AS.blp`, `loading.blp`. | Listings: every one of the 272 CoA loading screens has a patch-A copy (also CLIENT-RELEASE.json: "the originals are in patch-A.MPQ and locale-enUS.MPQ"). |
+| **CoA's own generators** (`azerothcore-wotlk-coa`) | Exact list of CoA's edits, so they can be reversed. | `356aad0b2:apps/client-compat/patch_character_names.py` (two-word names, 12 members); `ffda863e4:modules/mod-manastorm-endless/client/build_keybind_patch.py` (UIParent hunk); CLIENT-RELEASE.json `descension.how` = "revision 7 member followed by the Descension block". |
+| patch-enUS / -2 / -3, locale-enUS | Blizzard stock 3.3.5 only (Ascension replaced these paths in patch-B), so **not** the Ascension original. Used once: the stock `ChatFrame_SendTell` body. | Region `ChatFrame_ReplyTell`…`ChatFrame_DisplayUsageError` of the reconstructed Ascension file is identical to patch-enUS-3, so Ascension kept that area stock. |
+
+No other copy exists on this machine: `E:\Bronzebeard\Client\.coa-launcher\{backup,downloads,stage}` are empty, the
+profiles share patch-B's hash, `refs-data` has no UI files. Rule kept: no third-party mirror was searched.
+
+**Limit (UNVERIFIED):** members CoA re-dated 2026-09-28 may still carry CoA edits from client revisions 1–7 that no
+generator documents. Known candidate: `StaticPopup.lua` "CoA build import" helpers (`IsConquestOfAzerothPlayer`,
+classes 12–32) — inert on Bronzebeard (classes 1–11 take the original code path). UIParent: after reversing the
+documented hunk the hash is `8ea7fa9e…`, not CoA's recorded pre-change hash `495ecb3b…`, so at least one more
+undocumented difference exists in that file.
+
+## 2. Decision per file
+
+R = restored Ascension original · R* = reconstructed (CoA member minus every documented CoA hunk) · K = keep CoA's
+version (not shipped) · BB = Bronzebeard version · N/A = left inert, not shipped.
+
+| Member (patch-B, CoA date) | What CoA changed | Original source | Decision |
+|---|---|---|---|
+| GlueXML\AccountLogin.lua (09-21) | Appended "Descension: Login-Schirm" block: hides Ascension socials/manage-account, adds GitHub/Discord/DB buttons (CoA GitHub, Discord, workers.dev DB), relabels "Username", "Project Descension – Connection Help", moves Options/realm label. 231 lines. | CoA member up to the block (rev-7 bytes per CLIENT-RELEASE) | **R*** (block cut; 1836 → 1605 lines) |
+| GlueXML\AccountLogin.xml (09-28) | `AccountLoginConquestLogo` texture (ConquestAzerothCore.tga) under the logo. | CoA member minus that element | **BB**: ConquestLogo removed; `AccountLoginLogo` = our frame+wordmark `BronzebeardLoginLogo.tga`, behind it a new ARTWORK texture with the client's own `Interface\GLUES\RealmList\Bronzebeard` (patch-A, not shipped, TexCoords 0.19–0.81 × 0.08–0.368); Ascension's dead Facebook/Twitter/YouTube/Discord/Community/Manage-account/Join-Discord buttons `hidden="true"` (ascension.gg and its socials were repurposed). |
+| GlueXML\RealmData.lua (09-28) | Obfuscated Ascension file; CoA prepended `k.VC[13] = GetCVar("realmList")` so the auth address comes from realmlist.wtf instead of Ascension's forced `51.210.230.10`. | none (obfuscated, no copy) | **K — required by our server**: the original connects to the dead Ascension address; with CoA's version the client reached 127.0.0.1 (screenshot Z03-03). |
+| GlueXML\CharacterCreate.lua/.xml, CharacterSelect.xml, GlueDialog.lua, GlueXML.toc, FrameXML.toc, FrameXML\Util\GlobalOverwrites.lua, ItemRef.lua, MailFrame.xml, StaticPopup.lua, SharedXML\Util\NewCharacterSetupUtil.lua (09-28) | Two-word names: CoACharacterNames calls, second-name box, letters 12→25, wider boxes, toc line for CharacterNames.lua. | inverse of `patch_character_names.py` (`unnames.py`; every replacement must match the exact count or it aborts) | **R*** — two-word names **dropped** (see §3). |
+| FrameXML\ChatFrame.lua (11-05) | 11-05: CoA staff badges (GM/DEV/MOD/CM/ADMIN, UI-ChatIcon-*.blp). 09-28: two-word whisper/`/friend` parsing, rewritten `ChatFrame_SendTell`. | carved pre-11-05 member (diff = badges only) → names reversed; `ChatFrame_SendTell` from patch-enUS-3 | **R*** |
+| FrameXML\UIParent.lua (10-17) | Manastorm group-finder keybind guard (`IsInManastorm() or CanEnter(1)`). | reverse of `build_keybind_patch.py` OLD/NEW | **R*** (hash note in §1) |
+| FrameXML\DressUpFrame.lua (09-21) | Appended "Descension: Hintergrund" block (atlas backgrounds, OnShow hook). | CoA member up to the block | **R*** (187 → 117 lines) |
+| AddOns\Ascension_HelpUI\BugReport\BugReport.xml, BugReportFrameMixin.lua (10-23) | Bug-tracker links `ascension.gg/bugtracker/view/` → `github.com/jealous-sound/azerothcore-wotlk-coa/issues/`; BOM dropped. | **carved originals, byte-exact** (@1308527, @1311010) | **R** |
+| AddOns\Ascension_Manastorm\ManastormQueue.lua/.xml, ManastormLoadoutFlyout.lua (10-17) | Queue level guards, reward anchor, empty-flyout guard (= CoA overlay ffda863e4, hashes match). | none | **N/A-BB** (D-020): load-on-demand, loaded only by `Manastorm_LoadUI` on `ACTIVE_MANASTORM_UPDATED`/`IsInManastorm()`; `Manastorm.Enable = 0` on our server, so it never loads. Not shipped; removal stays a D-009 candidate. |
+| Glues\MainMenu\AscensionLogo.blp (09-20) | "Project Descension" logo (also shown on character select). | patch-A 2026-02-08 | **R** (character select shows the Project Ascension logo again, Z03-05) |
+| GLUES\COMMON\Glues-WoW-WotLKLogo_AS.blp, GLUES\loading.blp (09-20) | Descension logo / loading bar. | patch-A | **R** |
+| GLUES\LOADINGSCREENS\* ×272 (09-21) | Descension-bannered loading screens. | patch-A (all 272 present) | **R** (none dropped) |
+| GLUES\COMMON\Descension*.blp ×14, Glues\MainMenu\ConquestAzerothCore.tga, ChatFrame\UI-ChatIcon-*.blp ×5, SharedXML\Util\CharacterNames.lua | New CoA files, no original. | — | Left in patch-B, **unreferenced** after the restore (an MPQ cannot delete a lower archive's member). |
+| patch-M/T/ZG DBCs (CreatureDisplayInfo, CreatureModelData, CharBaseInfo, ItemDisplayInfo), INV_GrootCoin.blp | DBC data. | — | **Not touched**: no DBC may change (client = server set). CharBaseInfo harmless per A04. |
+
+## 3. Two-word character names — dropped
+
+Live Bronzebeard (Ascension) used single-word names; the feature is CoA's (`356aad0b2`, client release
+"descension-names"). The server still accepts both forms (ObjectMgr `CheckPlayerName`/`normalizePlayerName` keep the
+space rules at our pin), so a single-word UI needs no server change. `bb_characters.characters` had 0 rows with a
+space (0 characters at all on 2026-11-12) before the test, so no existing character becomes unreachable. Restored UI:
+one "Name" box (Z03-07); a character `Zthreetest` was created through it (Z03-08). Optional follow-up for the lead:
+server-side reject of spaced names, so a modified client cannot create one.
+
+## 4. Archive name and load order
+
+`Ascension.exe` builds the archive list from `Data\patch-*.MPQ` (table at VA 0x405AB0, string `patch-*.MPQ`
+@0x9E2710), sorts it with `qsort` + comparator 0x401200 = `-SStrCmpI(a, b)` (case-insensitive). In-game probes with
+two archives holding the same texture at `Interface\Glues\MainMenu\BronzebeardLoginLogo.tga`:
+
+| Archives present | Shown | Result |
+|---|---|---|
+| patch-B + **patch-BB** | ours (Z03-01) | patch-BB beats patch-B |
+| patch-BB + patch-ZY (green) | green (Z03-10) | later name wins: patch-BB would **lose** to patch-C…ZG for any shared path |
+| patch-ZY (green) + Patch-ZZ10 (red) | red (Z03-11) | case-insensitive; the HD pack's `Patch-ZZ10…21` win over patch-ZY* |
+
+So `patch-BB` does **not** load after patch-T/ZG. Chosen name **`patch-ZYBB.MPQ`**: after `patch-ZG` (last baseline
+archive) and before `Patch-ZZ10` (Ultra-HD pack, which should keep its upscaled textures). Today no archive after
+patch-B carries our paths, but patch-ZYBB also wins over T/M/ZG for any future override.
+
+## 5. Validation and test
+
+- Lua 5.1 (`luac5.1 -p`, WSL `lua5.1` 5.1.5, UTF-8 BOM stripped first as the client does): 11/11 Lua members OK.
+  `xmllint --noout`: 5/5 XML members well-formed. `DBFilesClient` entries: 0.
+- `mpqcli verify` only checks digital signatures ("archive has no signature" — same as every baseline archive, which
+  are unsigned). Integrity was checked instead by extracting all 294 members back: 0 sha256 mismatches vs the stage
+  manifest.
+- Client test (`work\z03\client-test`: copy of the standard profile with the 78 MPQs **hard-linked from the
+  launcher-managed standard profile** (D-030 allows profile↔profile links; nothing writes into an MPQ), WTF/Logs/Cache
+  fresh; 1280×800 window), server 127.0.0.1, account BBPLAYER: login → realm select → character select → create →
+  enter world → logout, then the same session without the patch.
+- Logs, patched vs baseline: `GlueXML.log` identical, `LUA.txt` identical, `Error.txt` empty in both. `FrameXML.log`
+  differs only by first-run `SavedVariables.lua` messages and by the baseline session having loaded
+  `Ascension_CharacterAdvancement` (load-on-demand; its warnings are in the baseline). `MissingFiles.txt`: one new
+  line, `Interface\Glues\MainMenu\BronzebeardLoginLogo.blp` — the client probes `.blp` before the `.tga` it then
+  loads (cosmetic; ship a BLP later to silence it).
+
+Screenshots (gitignored, `docs/evidence/private/`): Z03-00 before (CoA login, CoA char select), Z03-01 login with the
+patch-BB name, Z03-02 login, Z03-03 realm select, Z03-04/05 character select, Z03-06/07 character create (class
+picker, name box), Z03-08 character created, Z03-09 in world, Z03-10/11 order probes.
+
+## 6. Release
+
+`tools/publish/releases/0.2.0-z03.toml`: baseline layer (as 0.1.0) + `E:\Bronzebeard\build\client-overlay\0.2.0`
+(`Data/patch-ZYBB.MPQ`). **Origin = `client` for the whole archive**: it is one file and 293 of its 294 members are
+Ascension-derived; only `BronzebeardLoginLogo.tga` is our own art (`make_logo.py`: Plus Jakarta Sans OFL + the launcher
+mark). Published 2026-11-11T23:21:31Z: test seq 3, 200 files, 46,639,485,509 bytes, 1 new object (231,300,529 B),
+dbcSet `5608e1d5…d8e1`; `bb-publish verify` → `VERIFY FEED: OK`. Not promoted.
+
+## 7. Open
+
+- Login label still reads Ascension's "Ascension Account Email or Username" (original global string); change only by
+  owner decision.
+- Undocumented revision 1–7 CoA hunks in 09-28 members (§1 limit).
+- Manastorm addon + 25 orphan CoA files remain in patch-B (inert). Removing them needs a patch-B rebuild (a baseline
+  file change), not an overlay.
