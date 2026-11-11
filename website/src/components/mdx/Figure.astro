@@ -1,0 +1,7 @@
+---
+// Image with caption. src must be a local path (no remote images, CSP img-src self).
+interface Props { src: string; alt: string; caption?: string; width?: number; height?: number }
+const { src, alt, caption, width, height } = Astro.props;
+if (/^https?:/.test(src)) throw new Error('Figure: remote images are not allowed');
+---
+<figure class="figure"><img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />{caption && <figcaption class="meta">{caption}</figcaption>}</figure>

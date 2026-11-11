@@ -1,0 +1,22 @@
+---
+import { formatDate } from '../i18n/index.ts';
+interface Props { href: string; title: string; date: string; category: string; summary: string; dense?: boolean; headingLevel?: 2 | 3 }
+const { href, title, date, category, summary, dense = false, headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3';
+---
+<article class={`card news-card${dense ? ' news-card--dense' : ''}`}>
+  <p class="meta"><time datetime={date}>{formatDate(date)}</time> · <span class="chip">{category}</span></p>
+  <H class="news-card__title"><a href={href}>{title}</a></H>
+  {!dense && <p class="clamp-3 muted">{summary}</p>}
+</article>
+
+<style>
+  .news-card { display: flex; flex-direction: column; gap: var(--bb-space-2); transition: border-color var(--bb-motion-base); }
+  .news-card:hover, .news-card:focus-within { border-color: var(--bb-brand-bronze-400); }
+  .news-card__title { font-size: var(--bb-size-lg); margin: 0; }
+  .news-card__title a { color: var(--bb-surface-text-2); text-decoration: none; }
+  .news-card__title a::after { content: ''; position: absolute; inset: 0; }
+  .news-card__title a:focus-visible { outline: none; }
+  .news-card:has(a:focus-visible) { outline: 2px solid var(--bb-surface-focus); outline-offset: 2px; }
+  .news-card .meta { margin: 0; }
+</style>

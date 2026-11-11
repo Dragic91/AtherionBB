@@ -1,0 +1,56 @@
+---
+import { t } from '../i18n/index.ts';
+import { BUILD_DATE, DISCORD_URL, PUBLIC_MODE, VERSION } from '../lib/config.ts';
+import Knot from './art/Knot.astro';
+
+interface Props { note?: string }
+const { note } = Astro.props;
+const groups = [
+  { title: t('footer.game'), links: [
+    { href: '/features/', label: t('nav.features') }, { href: '/news/', label: t('nav.news') }, { href: '/timeline/', label: t('nav.timeline') },
+    { href: '/status/', label: t('nav.status') }, { href: '/armory/', label: t('nav.armory') },
+  ] },
+  { title: t('footer.community'), links: [
+    ...(PUBLIC_MODE ? [{ href: '/download/', label: t('nav.download') }] : []),
+    { href: '/connect/', label: t('nav.connect') }, { href: '/rules/', label: t('nav.rules') }, { href: '/faq/', label: t('nav.faq') },
+    ...(DISCORD_URL ? [{ href: '/discord/', label: t('nav.discord') }] : []), { href: '/bugs/', label: t('nav.bugs') },
+  ] },
+  { title: t('footer.account'), links: [
+    ...(PUBLIC_MODE ? [{ href: '/account/register/', label: 'Register' }] : []),
+    { href: '/account/login/', label: t('nav.login') }, { href: '/account/forgot/', label: 'Forgot password' }, { href: '/account/', label: t('nav.account') },
+  ] },
+  { title: t('footer.legal'), links: [
+    { href: '/legal/', label: t('footer.legalNotice') }, { href: '/privacy/', label: t('footer.privacy') },
+    { href: '/.well-known/security.txt', label: t('footer.security') }, { href: '/news/rss.xml', label: t('footer.rss') },
+  ] },
+];
+---
+<footer class="footer">
+  <div class="container container--wide">
+    <div class="footer__groups">
+      {groups.map((g) => (
+        <nav aria-label={g.title}>
+          <h2 class="footer__title">{g.title}</h2>
+          <ul>{g.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        </nav>
+      ))}
+    </div>
+    <div class="footer__trim" aria-hidden="true"><Knot /></div>
+    <p class="footer__disclaimer">{t('site.disclaimer')}</p>
+    <p class="meta">{t('footer.build', { version: VERSION, date: BUILD_DATE })}{note && <> · {note}</>}</p>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--bb-surface-section); border-top: 1px solid var(--bb-surface-border); padding-block: var(--bb-space-12) var(--bb-space-8); margin-top: var(--bb-space-16); }
+  .footer__groups { display: grid; gap: var(--bb-space-8); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 768px) { .footer__groups { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .footer__title { font-size: var(--bb-size-md); margin-bottom: var(--bb-space-3); color: var(--bb-surface-text-2); }
+  .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--bb-space-1); }
+  .footer a { color: var(--bb-surface-text); text-decoration: none; display: inline-flex; min-height: 32px; align-items: center; }
+  .footer a:hover { color: var(--bb-surface-accent); text-decoration: underline; }
+  .footer__trim { display: flex; align-items: center; gap: var(--bb-space-3); margin: var(--bb-space-8) 0 var(--bb-space-4); color: var(--bb-brand-bronze-400); }
+  .footer__trim::before, .footer__trim::after { content: ''; flex: 1; height: 1px; background: var(--bb-brand-bronze-400); opacity: .5; }
+  .footer__trim :global(svg) { width: 18px; height: 18px; }
+  .footer__disclaimer { color: var(--bb-surface-muted); font-size: var(--bb-size-sm); max-width: 90ch; }
+</style>

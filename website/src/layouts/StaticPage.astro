@@ -1,0 +1,26 @@
+---
+// Rules, FAQ, Discord, Bug report, Legal, Privacy (WEBSITE §2.3.10): parchment reading view + version/effective date.
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import { formatDate } from '../i18n/index.ts';
+interface Props { entry: CollectionEntry<'pages'>; jsonLd?: object[] }
+const { entry, jsonLd = [] } = Astro.props;
+const d = entry.data;
+---
+<BaseLayout title={d.title} description={d.description} jsonLd={jsonLd}>
+  <div class="container container--reading static-page">
+    <article class="parchment prose">
+      <h1>{d.title}</h1>
+      <p class="meta">
+        {d.version && <>Version {d.version} · </>}
+        {d.effective && <>Effective {formatDate(d.effective)} · </>}
+        Updated <time datetime={d.updated}>{formatDate(d.updated)}</time>
+      </p>
+      <slot />
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .static-page { padding-top: var(--bb-space-12); }
+</style>

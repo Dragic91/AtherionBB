@@ -1,0 +1,14 @@
+---
+// Status beacon (WEBSITE §3.6). Static markup; src/scripts/site.ts fills in the live state. Always text + colour.
+import { t } from '../i18n/index.ts';
+interface Props { href?: string; label?: string; class?: string; current?: boolean }
+const { href, label = t('status.checking'), class: cls = '', current = false } = Astro.props;
+const Tag = href ? 'a' : 'span';
+const labels = {
+  'data-l-online': t('status.online'), 'data-l-login-only': t('status.loginOnly'), 'data-l-offline': t('status.offline'),
+  'data-l-unknown': t('status.unknown'), 'data-l-checking': t('status.checking'), 'data-l-players': t('status.players'),
+};
+---
+<Tag href={href} class={`beacon ${cls}`} data-beacon data-state="checking" aria-current={current ? 'page' : undefined} {...labels}>
+  <span class="beacon__dot" aria-hidden="true"></span><span data-beacon-label role="status" aria-live="polite">{label}</span>
+</Tag>

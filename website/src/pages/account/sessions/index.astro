@@ -1,0 +1,9 @@
+---
+import AccountLayout from '../../../layouts/AccountLayout.astro';
+import SessionsList from '../../../islands/SessionsList.svelte';
+import { t } from '../../../i18n/index.ts';
+---
+<AccountLayout title={t('account.sessions')} description="Your web sessions and launcher devices.">
+  <p class="muted">Web sessions are browsers where you are logged in. Launcher devices are PCs where our launcher is signed in; revoking one also revokes its update-feed access.</p>
+  <SessionsList client:load />
+</AccountLayout>

@@ -1,0 +1,44 @@
+---
+// 404 / 500 / 503 (WEBSITE §2.3.10): carved-stone illustration, search over the static index, links home.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SealedDoor from './art/SealedDoor.astro';
+interface Props { code: number; title: string; text: string; search?: boolean }
+const { code, title, text, search = true } = Astro.props;
+---
+<BaseLayout title={title} description={text} noindex>
+  <div class="container error-page">
+    <SealedDoor />
+    <p class="meta">Error {code}</p>
+    <h1>{title}</h1>
+    <p class="lead">{text}</p>
+    {search && (
+      <form class="err-search" role="search" data-site-search>
+        <label for="site-search">Search features and news</label>
+        <div class="input-wrap"><input id="site-search" class="input" type="search" autocomplete="off" /><button class="btn btn--secondary" type="submit">Search</button></div>
+        <ul class="err-results" data-site-results aria-live="polite"></ul>
+      </form>
+    )}
+    <p class="btn-row"><a class="btn btn--primary" href="/">Back to the hall</a> <a href="/news/">News</a> <a href="/status/">Realm status</a></p>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-site-search]');
+  const out = document.querySelector('[data-site-results]');
+  let index: Array<{ title: string; url: string; text: string }> | null = null;
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = (form.querySelector('input')?.value ?? '').trim().toLowerCase();
+    if (!out) return;
+    index ??= await fetch('/search-index.json').then((r) => r.json()).catch(() => []);
+    const hits = q ? (index ?? []).filter((i) => (i.title + ' ' + i.text).toLowerCase().includes(q)).slice(0, 8) : [];
+    out.replaceChildren(...(hits.length ? hits.map((h) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = h.url; a.textContent = h.title; li.append(a); return li; }) : [Object.assign(document.createElement('li'), { textContent: q ? 'Nothing found.' : '' })]));
+  });
+</script>
+
+<style>
+  .error-page { padding-top: var(--bb-space-12); max-width: 720px; text-align: center; display: grid; gap: var(--bb-space-2); justify-items: center; }
+  .error-page :global(.sealed-door) { width: 100%; max-width: 360px; border-radius: var(--bb-radius-lg); margin-bottom: var(--bb-space-6); }
+  .err-search { width: 100%; max-width: 480px; text-align: left; display: grid; gap: var(--bb-space-2); margin: var(--bb-space-6) 0; }
+  .err-results { list-style: none; padding: 0; margin: 0; }
+</style>

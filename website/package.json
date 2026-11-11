@@ -1,0 +1,54 @@
+{
+  "name": "bronzebeard-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bronzebeard public website (static-first Astro + Svelte islands). See docs/systems/WEBSITE.md.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "tokens": "node scripts/build-tokens.ts",
+    "inventory": "node scripts/inventory.ts",
+    "prebuild": "node scripts/copy-fonts.ts && node scripts/build-tokens.ts && node scripts/inventory.ts && node scripts/lint-content.ts",
+    "build": "astro build && node scripts/postbuild.ts",
+    "build:public": "node scripts/run-env.ts PUBLIC_MODE=1 BB_OUT_DIR=dist-public -- npm run build",
+    "build:staging": "node scripts/run-env.ts BB_BUILD=staging BB_OUT_DIR=dist-staging -- npm run build",
+    "dev": "node scripts/copy-fonts.ts && node scripts/build-tokens.ts && node scripts/run-env.ts BB_BUILD=dev -- node scripts/inventory.ts && node scripts/run-env.ts BB_BUILD=dev -- astro dev",
+    "mock-api": "node dev/mock-api/server.mjs",
+    "serve": "node dev/serve.mjs",
+    "mocks": "node scripts/build-mocks.ts",
+    "check": "astro check",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "test:lighthouse": "node tests/lighthouse/run.ts",
+    "build:all": "npm run build && npm run build:public && npm run build:staging",
+    "pretest:e2e": "npm run build:all"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.3.4",
+    "@astrojs/mdx": "8.1.1",
+    "@astrojs/rss": "4.0.19",
+    "@astrojs/svelte": "9.1.1",
+    "astro": "7.4.2",
+    "js-yaml": "4.3.2",
+    "svelte": "5.57.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.0",
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource/cinzel": "5.3.0",
+    "@fontsource/cinzel-decorative": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@playwright/test": "1.64.1",
+    "@types/js-yaml": "4.0.9",
+    "@types/node": "26.6.5",
+    "chrome-launcher": "1.2.2",
+    "lighthouse": "13.6.0",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
+  }
+}

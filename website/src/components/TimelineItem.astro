@@ -1,0 +1,21 @@
+---
+import { marked } from '../lib/inline-md.ts';
+import Knot from './art/Knot.astro';
+interface Props { title: string; dateLabel: string; date?: string; precision: 'day' | 'month' | 'approx'; era: string; kind: string; body: string; unverified: boolean; confidence: string; links: string[] }
+const { title, dateLabel, date, precision, era, kind, body, unverified, confidence, links } = Astro.props;
+const approx = era !== 'next' && (precision === 'approx' || unverified);
+---
+<li class={`tl-item tl-item--${era}${approx ? ' tl-item--approx' : ''}`} data-era={era} data-kind={kind} data-tl-item>
+  <div class="tl-item__date">
+    {date ? <time datetime={date}>{dateLabel}</time> : <span>{dateLabel}</span>}
+    {approx && <span class="chip chip--warn">approximate</span>}
+    {unverified && <span class="chip chip--warn">unverified</span>}
+  </div>
+  <div class="tl-item__node" aria-hidden="true"><Knot /></div>
+  <div class="card tl-item__card">
+    <h3>{title}</h3>
+    <p set:html={marked(body)} />
+    {links.length > 0 && <p class="meta">{links.map((l) => <a href={l}>{l}</a>)}</p>}
+    {confidence !== 'high' && <p class="meta">Confidence: {confidence}</p>}
+  </div>
+</li>

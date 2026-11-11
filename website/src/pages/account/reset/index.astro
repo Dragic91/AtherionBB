@@ -1,0 +1,8 @@
+---
+import AuthLayout from '../../../layouts/AuthLayout.astro';
+import ResetForm from '../../../islands/ResetForm.svelte';
+import { t } from '../../../i18n/index.ts';
+---
+<AuthLayout title={t('reset.title')} description="Choose a new Bronzebeard password.">
+  <ResetForm client:load />
+</AuthLayout>

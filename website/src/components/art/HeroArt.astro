@@ -1,0 +1,69 @@
+---
+// Original illustration (WEBSITE §3.10): a dwarven forge-hall interior by firelight — stone arches, pillars, a forge
+// glow and an anvil. Pure geometry authored for this project; no reference art used. Decorative → aria-hidden.
+---
+<svg class="hero-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="hero-forge" cx="50%" cy="78%" r="55%">
+      <stop offset="0" stop-color="#F5B04A" stop-opacity=".85" />
+      <stop offset=".25" stop-color="#C0652A" stop-opacity=".55" />
+      <stop offset=".6" stop-color="#3A2418" stop-opacity=".35" />
+      <stop offset="1" stop-color="#121315" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="hero-stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16171A" />
+      <stop offset="1" stop-color="#24211F" />
+    </linearGradient>
+    <linearGradient id="hero-pillar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1B1C1F" />
+      <stop offset=".5" stop-color="#2E2A27" />
+      <stop offset="1" stop-color="#18191C" />
+    </linearGradient>
+    <linearGradient id="hero-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121315" stop-opacity=".2" />
+      <stop offset=".55" stop-color="#121315" stop-opacity=".35" />
+      <stop offset="1" stop-color="#121315" stop-opacity="1" />
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#hero-stone)" />
+  <!-- far wall: three great arches -->
+  <g fill="#0E0F11" opacity=".9">
+    <path d="M260 900V430a220 220 0 0 1 440 0v470z" />
+    <path d="M580 900V360a220 220 0 0 1 440 0v540z" />
+    <path d="M900 900V430a220 220 0 0 1 440 0v470z" />
+  </g>
+  <g fill="none" stroke="#C08A4E" stroke-opacity=".35" stroke-width="3">
+    <path d="M260 900V430a220 220 0 0 1 440 0v470" />
+    <path d="M580 900V360a220 220 0 0 1 440 0v540" />
+    <path d="M900 900V430a220 220 0 0 1 440 0v470" />
+  </g>
+  <!-- forge glow -->
+  <rect width="1600" height="900" fill="url(#hero-forge)" />
+  <!-- pillars -->
+  <g fill="url(#hero-pillar)">
+    <rect x="60" y="120" width="150" height="780" />
+    <rect x="1390" y="120" width="150" height="780" />
+    <rect x="40" y="90" width="190" height="40" />
+    <rect x="1370" y="90" width="190" height="40" />
+  </g>
+  <g stroke="#C08A4E" stroke-opacity=".45" stroke-width="2" fill="none">
+    <path d="M60 300h150M60 600h150M1390 300h150M1390 600h150" />
+    <path d="M135 200l20 20-20 20-20-20zM1465 200l20 20-20 20-20-20z" />
+  </g>
+  <!-- runes along the central arch, faint teal -->
+  <g fill="none" stroke="#4FD1C5" stroke-opacity=".35" stroke-width="3" stroke-linecap="round">
+    <path d="M664 300l12 -26 12 26M700 240v-28l14 14 14 -14v28M770 200l10 -24M790 176v24M860 180h24M872 168v26M930 204l14 -24 14 24M920 250h24" />
+  </g>
+  <!-- forge hearth -->
+  <path d="M640 900l40-150h240l40 150z" fill="#1A1412" />
+  <path d="M700 760h200l-14 40H714z" fill="#F5B04A" fill-opacity=".55" />
+  <!-- anvil silhouette -->
+  <path d="M690 700h220c-10 22-40 34-80 36l-4 24h40v20H734v-20h40l-4-24c-50-2-70-14-80-36z" fill="#0B0B0C" />
+  <!-- embers -->
+  <g fill="#F5D27A">
+    <circle cx="760" cy="640" r="2.5" opacity=".8" /><circle cx="810" cy="600" r="2" opacity=".6" />
+    <circle cx="845" cy="655" r="1.8" opacity=".7" /><circle cx="790" cy="560" r="1.5" opacity=".5" />
+    <circle cx="720" cy="590" r="1.6" opacity=".5" /><circle cx="870" cy="580" r="1.4" opacity=".4" />
+  </g>
+  <rect width="1600" height="900" fill="url(#hero-fade)" />
+</svg>

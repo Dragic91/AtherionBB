@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-*/
+.astro/
+public/fonts/*.woff2
+public/fonts/OFL-*.txt
+src/generated/
+src/styles/tokens.css
+test-results/
+playwright-report/
+tests/lighthouse/out/

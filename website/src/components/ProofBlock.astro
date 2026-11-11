@@ -1,0 +1,27 @@
+---
+// "Proven by" block (WEBSITE §2.3.2/§4.3 step 3): generated from the inventory snapshot, never hand-written.
+import { SITE } from '../lib/config.ts';
+import { inventory } from '../lib/content.ts';
+interface Props { proof: Array<{ id: string; status: string; evidence: string; refs: string[] }> }
+const { proof } = Astro.props;
+const word = (s: string) => (s === 'VERIFIED' ? 'Verified in game with the client' : s === 'AUTO-VERIFIED' ? 'Verified by an automated gameplay check' : `Not proven yet (${s})`);
+---
+<section class="parchment proof" aria-labelledby="proof-h">
+  <h2 id="proof-h">Proven by</h2>
+  <table>
+    <thead><tr><th scope="col">Inventory</th><th scope="col">Status</th><th scope="col">Evidence</th></tr></thead>
+    <tbody>
+      {proof.map((p) => (
+        <tr>
+          <td class="mono">{p.id}</td>
+          <td><strong>{p.status}</strong><br /><span class="meta">{word(p.status)}</span></td>
+          <td>
+            {p.refs.length === 0 && <span class="meta">{p.evidence || '—'}</span>}
+            {p.refs.map((r) => SITE.evidenceBaseUrl ? <a href={`${SITE.evidenceBaseUrl}/${r}`}>{r}</a> : <span class="mono">{r}</span>)}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="meta">Inventory snapshot {inventory.sha256.slice(0, 12)} from {inventory.date}.</p>
+</section>

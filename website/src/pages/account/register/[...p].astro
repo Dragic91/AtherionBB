@@ -1,0 +1,16 @@
+---
+import AuthLayout from '../../../layouts/AuthLayout.astro';
+import RegisterForm from '../../../islands/RegisterForm.svelte';
+import { t } from '../../../i18n/index.ts';
+import { PUBLIC_MODE } from '../../../lib/config.ts';
+import { getEntry } from 'astro:content';
+const rulesVersion = (await getEntry('pages', 'rules'))?.data.version ?? '1';
+export function getStaticPaths() {
+  return PUBLIC_MODE ? [{ params: { p: undefined } }] : [];
+}
+---
+<AuthLayout title={t('register.title')} description="Create a Bronzebeard account." noindex={false}>
+  <RegisterForm client:load rulesVersion={rulesVersion} />
+  <noscript><p class="notice">{t('captcha.noscript')}</p></noscript>
+  <p class="meta">Already have an account? <a href="/account/login/">{t('nav.login')}</a></p>
+</AuthLayout>

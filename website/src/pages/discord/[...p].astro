@@ -1,0 +1,17 @@
+---
+// Discord (WEBSITE §2.3.10, D-028a): invite button from config, no widget/iframe. Built only when an invite URL is
+// configured (DISCORD_INVITE_URL env, else site.yaml discordInviteUrl); otherwise the page, nav item and footer link
+// are absent.
+import { getEntry, render } from 'astro:content';
+import StaticPage from '../../layouts/StaticPage.astro';
+import { DISCORD_URL } from '../../lib/config.ts';
+export function getStaticPaths() {
+  return DISCORD_URL ? [{ params: { p: undefined } }] : [];
+}
+const entry = (await getEntry('pages', 'discord'))!;
+const { Content } = await render(entry);
+---
+<StaticPage entry={entry}>
+  <p><a class="btn btn--primary" href={DISCORD_URL!} rel="noopener noreferrer" data-testid="discord-invite">Join our Discord</a></p>
+  <Content />
+</StaticPage>

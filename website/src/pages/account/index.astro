@@ -1,0 +1,10 @@
+---
+import AccountLayout from '../../layouts/AccountLayout.astro';
+import AccountOverview from '../../islands/AccountOverview.svelte';
+import { t } from '../../i18n/index.ts';
+import { getEntry } from 'astro:content';
+const rulesVersion = (await getEntry('pages', 'rules'))?.data.version ?? '1';
+---
+<AccountLayout title={t('account.title')} description="Your Bronzebeard account.">
+  <AccountOverview client:load rulesVersion={rulesVersion} />
+</AccountLayout>

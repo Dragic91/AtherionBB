@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import FeatureCard from '../../components/FeatureCard.astro';
+import { builtFeatures, candidateCount, inventory } from '../../lib/content.ts';
+import { CATEGORIES, CATEGORY_LABELS } from '../../lib/feature-map.ts';
+
+const features = await builtFeatures();
+const published = features.filter((f) => f.gate.disposition === 'publish');
+const cats = CATEGORIES.filter((c) => features.some((f) => f.data.category === c));
+---
+<BaseLayout title="Features" description="Every Bronzebeard system that is proven on our realm, one page each.">
+  <PageHead title="Features" lead={`Every feature page is backed by a test on our realm. ${published.length} of ${candidateCount()} planned pages are proven so far.`} />
+  <div class="container">
+    {features.length === 0 ? (
+      <div class="notice" data-testid="features-empty">
+        <h2>Nothing proven yet</h2>
+        <p>No Bronzebeard system has passed its in-game test with recorded evidence yet, so there are no feature pages. That is on purpose: we only describe what we can show working. {inventory.counts.rows} systems and maps are being tested; follow the <a href="/timeline/">timeline</a> and the <a href="/news/">news</a>.</p>
+      </div>
+    ) : (
+      <>
+        <div class="catalog-tools">
+          <div class="field">
+            <label for="feature-search">Search features</label>
+            <input id="feature-search" class="input" type="search" autocomplete="off" data-feature-search />
+          </div>
+          <div class="chips" role="group" aria-label="Filter by category">
+            <button type="button" class="btn btn--small btn--secondary" aria-pressed="true" data-cat="all">All</button>
+            {cats.map((c) => <button type="button" class="btn btn--small btn--secondary" aria-pressed="false" data-cat={c}>{CATEGORY_LABELS[c]}</button>)}
+          </div>
+        </div>
+        <p class="meta" aria-live="polite" data-feature-count>{features.length} features</p>
+        <div class="grid grid--4" data-feature-grid>
+          {features.map((f) => <FeatureCard slug={f.data.slug} title={f.data.title} summary={f.data.summary} category={f.data.category} proven={f.gate.disposition === 'publish'} />)}
+        </div>
+      </>
+    )}
+  </div>
+</BaseLayout>
+
+<script>
+  const grid = document.querySelector('[data-feature-grid]');
+  const search = document.querySelector<HTMLInputElement>('[data-feature-search]');
+  const count = document.querySelector('[data-feature-count]');
+  let cat = 'all';
+  function apply() {
+    if (!grid) return;
+    const q = (search?.value ?? '').trim().toLowerCase();
+    let n = 0;
+    grid.querySelectorAll<HTMLElement>('[data-category]').forEach((card) => {
+      const show = (cat === 'all' || card.dataset.category === cat) && (!q || (card.dataset.search ?? '').includes(q));
+      card.hidden = !show;
+      if (show) n++;
+    });
+    if (count) count.textContent = `${n} feature${n === 1 ? '' : 's'}`;
+  }
+  search?.addEventListener('input', apply);
+  document.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((b) =>
+    b.addEventListener('click', () => {
+      cat = b.dataset.cat ?? 'all';
+      document.querySelectorAll('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    }),
+  );
+</script>
+
+<style>
+  .catalog-tools { display: grid; gap: var(--bb-space-4); margin-bottom: var(--bb-space-4); }
+  .catalog-tools .field { max-width: 420px; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--bb-space-2); }
+  .chips [aria-pressed='true'] { border-color: var(--bb-surface-accent); color: var(--bb-surface-accent); }
+</style>

@@ -1,0 +1,11 @@
+---
+import AuthLayout from '../../../layouts/AuthLayout.astro';
+import LoginForm from '../../../islands/LoginForm.svelte';
+import { t } from '../../../i18n/index.ts';
+import { PUBLIC_MODE } from '../../../lib/config.ts';
+---
+<AuthLayout title={t('login.title')} description="Log in to your Bronzebeard account." noindex={false} lead="Use your game account name and password.">
+  <LoginForm client:load />
+  <noscript><p class="notice">Logging in needs JavaScript.</p></noscript>
+  {PUBLIC_MODE && <p class="meta">No account yet? <a href="/account/register/">Create one</a></p>}
+</AuthLayout>

@@ -1,0 +1,25 @@
+---
+// Wordmark (WEBSITE §1.4.2): "BRONZEBEARD" + "Warcraft Reborn" set in our own type, no logo art.
+interface Props { size?: 'nav' | 'hero'; as?: 'span' | 'h1' }
+const { size = 'nav', as: Tag = 'span' } = Astro.props;
+---
+<Tag class={`wordmark wordmark--${size}`}>
+  <span class="wordmark__name">Bronzebeard</span>
+  <span class="wordmark__sub">Warcraft Reborn</span>
+</Tag>
+
+<style>
+  .wordmark { display: inline-flex; flex-direction: column; line-height: 1; margin: 0; color: var(--bb-surface-nav-text); }
+  .wordmark__name { font-family: var(--bb-font-wordmark); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--bb-brand-gold-400);
+    background: linear-gradient(100deg, var(--bb-brand-gold-400) 0%, var(--bb-brand-gold-400) 40%, var(--bb-brand-gold-300) 50%, var(--bb-brand-gold-400) 60%, var(--bb-brand-gold-400) 100%);
+    background-size: 300% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .wordmark__sub { font-family: var(--bb-font-heading); font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--bb-brand-bronze-400); }
+  .wordmark--nav .wordmark__name { font-size: 20px; }
+  .wordmark--nav .wordmark__sub { font-size: 10px; margin-top: 4px; letter-spacing: .32em; }
+  .wordmark--hero { color: var(--bb-surface-hero-text); }
+  .wordmark--hero .wordmark__name { font-size: var(--bb-size-hero); animation: bb-sweep 20s var(--bb-motion-ease) infinite; }
+  .wordmark--hero .wordmark__sub { font-size: clamp(14px, 2vw, 22px); margin-top: var(--bb-space-3); }
+  /* 8 s light sweep, repeated every 20 s (§3.7) */
+  @keyframes bb-sweep { 0% { background-position: 100% 0; } 40%, 100% { background-position: 0 0; } }
+  @media (prefers-reduced-motion: reduce) { .wordmark--hero .wordmark__name { animation: none; } }
+</style>

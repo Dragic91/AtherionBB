@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import NewsList from '../../components/NewsList.astro';
+import { newsPosts } from '../../lib/content.ts';
+const PER_PAGE = 12;
+const all = await newsPosts();
+const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+---
+<BaseLayout title="News" description="Releases, maintenance, events and development diaries from the Bronzebeard restoration.">
+  <PageHead title="News" lead="Releases, maintenance windows, events and development diaries." >
+    <p class="meta"><a href="/news/rss.xml">RSS</a> · <a href="/news/feed.json">JSON Feed</a></p>
+  </PageHead>
+  <NewsList posts={all.slice(0, PER_PAGE)} page={1} pages={pages} />
+</BaseLayout>

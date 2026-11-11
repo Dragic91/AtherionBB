@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import RealmStatus from '../../islands/RealmStatus.svelte';
+import { newsPosts, newsUrl } from '../../lib/content.ts';
+import { SITE } from '../../lib/config.ts';
+const maintenance = (await newsPosts()).filter((p) => p.data.category === 'maintenance' && p.data.window).map((p) => ({ title: p.data.title, href: newsUrl(p), start: p.data.window!.start, end: p.data.window!.end }));
+---
+<BaseLayout title="Realm status" description="Is Bronzebeard online? Live realm status, players online and uptime history.">
+  <PageHead title="Realm status" lead={`${SITE.realmName} · client build ${SITE.realmBuild}. Refreshed every 60 seconds while this tab is visible.`} />
+  <div class="container">
+    <RealmStatus client:load maintenance={maintenance} />
+    <noscript><p class="notice">Live status needs JavaScript.</p></noscript>
+  </div>
+</BaseLayout>

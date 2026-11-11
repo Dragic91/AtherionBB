@@ -1,0 +1,10 @@
+---
+import AuthLayout from '../../../layouts/AuthLayout.astro';
+import VerifyEmail from '../../../islands/VerifyEmail.svelte';
+import { t } from '../../../i18n/index.ts';
+import { PUBLIC_MODE } from '../../../lib/config.ts';
+---
+<AuthLayout title={t('verify.title')} description="Confirm the email address of your Bronzebeard account.">
+  <VerifyEmail client:load publicMode={PUBLIC_MODE} />
+  <noscript><p class="notice">Confirming your email needs JavaScript.</p></noscript>
+</AuthLayout>

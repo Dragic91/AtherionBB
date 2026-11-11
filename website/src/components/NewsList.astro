@@ -1,0 +1,47 @@
+---
+import NewsCard from './NewsCard.astro';
+import { newsUrl } from '../lib/content.ts';
+import { NEWS_CATEGORIES } from '../content.config.ts';
+import type { CollectionEntry } from 'astro:content';
+interface Props { posts: CollectionEntry<'news'>[]; page: number; pages: number }
+const { posts, page, pages } = Astro.props;
+const pageHref = (n: number) => (n === 1 ? '/news/' : `/news/page/${n}/`);
+---
+<div class="container">
+  <div class="chips news-filter" role="group" aria-label="Filter by category">
+    <button type="button" class="btn btn--small btn--secondary" aria-pressed="true" data-news-cat="all">All</button>
+    {NEWS_CATEGORIES.map((c) => <button type="button" class="btn btn--small btn--secondary" aria-pressed="false" data-news-cat={c}>{c}</button>)}
+  </div>
+  <div class="grid grid--3" data-news-grid>
+    {posts.map((p) => <div data-category={p.data.category}><NewsCard href={newsUrl(p)} title={p.data.title} date={p.data.date} category={p.data.category} summary={p.data.summary} headingLevel={2} /></div>)}
+  </div>
+  <p class="meta" data-news-empty hidden>No posts in this category on this page.</p>
+  {pages > 1 && (
+    <nav class="pager" aria-label="News pages">
+      {page > 1 && <a href={pageHref(page - 1)} rel="prev">Newer</a>}
+      <span>Page {page} of {pages}</span>
+      {page < pages && <a href={pageHref(page + 1)} rel="next">Older</a>}
+    </nav>
+  )}
+</div>
+
+<script>
+  const grid = document.querySelector('[data-news-grid]');
+  const empty = document.querySelector<HTMLElement>('[data-news-empty]');
+  document.querySelectorAll<HTMLButtonElement>('[data-news-cat]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const cat = b.dataset.newsCat;
+      let n = 0;
+      grid?.querySelectorAll<HTMLElement>('[data-category]').forEach((el) => { el.hidden = cat !== 'all' && el.dataset.category !== cat; if (!el.hidden) n++; });
+      document.querySelectorAll('[data-news-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      if (empty) empty.hidden = n > 0;
+    }),
+  );
+</script>
+
+<style>
+  .news-filter { display: flex; flex-wrap: wrap; gap: var(--bb-space-2); margin-bottom: var(--bb-space-6); }
+  .news-filter [aria-pressed='true'] { border-color: var(--bb-surface-accent); color: var(--bb-surface-accent); }
+  .pager { display: flex; gap: var(--bb-space-6); justify-content: center; align-items: center; margin-top: var(--bb-space-8); }
+  .pager a { min-height: 44px; display: inline-flex; align-items: center; }
+</style>

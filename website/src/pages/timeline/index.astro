@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import TimelineItem from '../../components/TimelineItem.astro';
+import { timelineDateLabel, timelineItems } from '../../lib/content.ts';
+
+const items = await timelineItems();
+const eras = [
+  { key: 'live', title: 'Live history', lead: 'Bronzebeard on Ascension, from the alpha announcement to the shutdown. Dates come from our research notes; approximate dates are marked.' },
+  { key: 'restoration', title: 'Restoration', lead: 'Milestones of this project. An item appears only when its plan step is done.' },
+  { key: 'next', title: 'Next', lead: 'Planned, with no dates promised.' },
+] as const;
+const filters = [
+  { key: 'all', label: 'All' }, { key: 'era:live', label: 'Live history' }, { key: 'era:restoration', label: 'Restoration' },
+  { key: 'kind:content', label: 'Content' }, { key: 'kind:systems', label: 'Systems' },
+];
+---
+<BaseLayout title="Timeline" description="The history of Bronzebeard on Ascension and the milestones of its restoration.">
+  <PageHead title="Timeline" lead="From the alpha announcement in December 2024 to the shutdown in September 2026 — and the restoration since." />
+  <div class="container">
+    <div class="chips tl-filter" role="group" aria-label="Filter the timeline">
+      {filters.map((f, i) => <button type="button" class="btn btn--small btn--secondary" aria-pressed={i === 0 ? 'true' : 'false'} data-tl-filter={f.key}>{f.label}</button>)}
+    </div>
+    {eras.map((era) => {
+      const list = items.filter((i) => i.data.era === era.key);
+      return list.length > 0 && (
+        <section class="tl-era" data-tl-era={era.key} aria-labelledby={`era-${era.key}`}>
+          <h2 id={`era-${era.key}`}>{era.title}</h2>
+          <p class="muted">{era.lead}</p>
+          <ol class="tl">
+            {list.map((i) => (
+              <TimelineItem title={i.data.title} dateLabel={timelineDateLabel(i.data)} date={i.data.precision === 'approx' ? undefined : i.data.date} precision={i.data.precision} era={i.data.era} kind={i.data.kind} body={i.data.body} unverified={i.data.unverified} confidence={i.data.confidence} links={i.data.links} />
+            ))}
+          </ol>
+        </section>
+      );
+    })}
+  </div>
+</BaseLayout>
+
+<script>
+  const items = document.querySelectorAll<HTMLElement>('[data-tl-item]');
+  document.querySelectorAll<HTMLButtonElement>('[data-tl-filter]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const [type, value] = (b.dataset.tlFilter ?? 'all').split(':');
+      items.forEach((el) => { el.hidden = type !== 'all' && (type === 'era' ? el.dataset.era !== value : el.dataset.kind !== value); });
+      document.querySelectorAll<HTMLElement>('[data-tl-era]').forEach((s) => { s.hidden = !s.querySelector('[data-tl-item]:not([hidden])'); });
+      document.querySelectorAll('[data-tl-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    }),
+  );
+  // Nodes ignite once as they scroll into view (reduced motion: CSS removes the transition).
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.setAttribute('data-lit', ''); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+    items.forEach((el) => io.observe(el));
+  } else items.forEach((el) => el.setAttribute('data-lit', ''));
+</script>
+
+<style>
+  .tl-filter { display: flex; flex-wrap: wrap; gap: var(--bb-space-2); margin-bottom: var(--bb-space-8); }
+  .tl-filter [aria-pressed='true'] { border-color: var(--bb-surface-accent); color: var(--bb-surface-accent); }
+  .tl-era { margin-bottom: var(--bb-space-12); }
+  .tl { list-style: none; margin: var(--bb-space-6) 0 0; padding: 0; position: relative; display: grid; gap: var(--bb-space-6); }
+  .tl::before { content: ''; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: var(--bb-brand-bronze-400); opacity: .6; }
+  .tl :global(.tl-item) { display: grid; grid-template-columns: 24px 1fr; column-gap: var(--bb-space-4); row-gap: var(--bb-space-2); }
+  .tl :global(.tl-item__date) { grid-column: 2; font-family: var(--bb-font-heading); font-weight: 700; color: var(--bb-surface-accent); display: flex; flex-wrap: wrap; gap: var(--bb-space-2); align-items: center; }
+  .tl :global(.tl-item--approx .tl-item__date) { color: var(--bb-surface-warn); }
+  .tl :global(.tl-item__node) { grid-column: 1; grid-row: 1 / span 2; width: 24px; height: 24px; color: var(--bb-brand-bronze-400); background: var(--bb-surface-bg); transition: color 220ms var(--bb-motion-ease), filter 220ms var(--bb-motion-ease); }
+  .tl :global(.tl-item[data-lit] .tl-item__node) { color: var(--bb-brand-rune-400); filter: drop-shadow(0 0 6px rgb(79 209 197 / .6)); }
+  .tl :global(.tl-item--approx .tl-item__node svg) { stroke-dasharray: 3 2; }
+  .tl :global(.tl-item__card) { grid-column: 2; }
+  .tl :global(.tl-item--approx .tl-item__card) { border-style: dashed; border-color: var(--bb-surface-warn); }
+  .tl :global(.tl-item__card h3) { font-size: var(--bb-size-lg); margin-bottom: var(--bb-space-2); }
+  .tl :global(.tl-item__card p:last-child) { margin-bottom: 0; }
+  @media (min-width: 1024px) {
+    .tl::before { left: 50%; }
+    .tl :global(.tl-item) { grid-template-columns: 1fr 24px 1fr; }
+    .tl :global(.tl-item__node) { grid-column: 2; }
+    .tl :global(.tl-item:nth-child(odd) .tl-item__date), .tl :global(.tl-item:nth-child(odd) .tl-item__card) { grid-column: 1; text-align: right; justify-content: flex-end; }
+    .tl :global(.tl-item:nth-child(even) .tl-item__date), .tl :global(.tl-item:nth-child(even) .tl-item__card) { grid-column: 3; }
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroArt from '../components/art/HeroArt.astro';
+import Wordmark from '../components/Wordmark.astro';
+import Beacon from '../components/Beacon.astro';
+import NewsCard from '../components/NewsCard.astro';
+import TrimHead from '../components/TrimHead.astro';
+import { t } from '../i18n/index.ts';
+import { DISCORD_URL, PUBLIC_MODE, SITE, SITE_URL } from '../lib/config.ts';
+import { PILLARS } from '../lib/feature-map.ts';
+import { candidateCount, inventory, newsPosts, newsUrl, publishedFeatures, timelineDateLabel, timelineItems } from '../lib/content.ts';
+
+const published = await publishedFeatures();
+const publishedSlugs = new Set(published.map((f) => f.data.slug));
+const pillars = PILLARS.map((p) => ({ ...p, href: p.slugs.find((s) => publishedSlugs.has(s)) })).filter((p) => p.href);
+const news = (await newsPosts()).slice(0, 3);
+const tl = (await timelineItems()).filter((i) => i.data.era !== 'next').slice(-4).reverse();
+const total = candidateCount();
+const count = published.length;
+const play = PUBLIC_MODE ? '/download/' : '/connect/';
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Bronzebeard', url: SITE_URL + '/' },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: 'Bronzebeard', url: SITE_URL + '/' },
+];
+---
+<BaseLayout title="Bronzebeard" description="Bronzebeard — Warcraft Reborn: Classic+ for the original nine classes, restored as a self-hosted realm." jsonLd={jsonLd}>
+  <section class="hero" aria-label="Welcome">
+    <HeroArt />
+    <div class="hero__content container">
+      <Wordmark size="hero" as="h1" />
+      <p class="hero__pitch">{t('site.pitch')}</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href={play}>Play now</a>
+        <a class="btn btn--secondary" href="/features/">Explore features</a>
+      </div>
+      <Beacon href="/status/" class="hero__beacon" />
+    </div>
+  </section>
+
+  {pillars.length > 0 && (
+    <section class="section container" aria-labelledby="pillars-h">
+      <TrimHead title="What makes Bronzebeard" id="pillars-h" />
+      <div class="grid grid--3">
+        {pillars.map((p) => (
+          <a class="card card--link" href={`/features/${p.href}/`}><h3>{p.title}</h3><p class="muted">{p.blurb}</p></a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="section section--band" aria-labelledby="news-h">
+    <div class="container">
+      <TrimHead title="Latest news" id="news-h" />
+      <div class="grid grid--3">
+        {news.map((n) => <NewsCard href={newsUrl(n)} title={n.data.title} date={n.data.date} category={n.data.category} summary={n.data.summary} />)}
+      </div>
+      <p><a href="/news/">All news</a></p>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="proof-h">
+    <TrimHead title="Proven, not promised" id="proof-h" />
+    <div class="proof-count card">
+      <p class="proof-count__num"><span class="num" data-testid="proven-count">{count}</span> of <span class="num">{total}</span> feature pages proven</p>
+      <progress max={total} value={count} aria-label={`${count} of ${total} feature pages proven`}></progress>
+      <p class="muted">A feature page appears only when every inventory row behind it is verified on our realm with recorded evidence. Today {inventory.counts.proven} of {inventory.counts.rows} inventory rows are verified.</p>
+      <p><a href="/features/">See the feature catalogue</a></p>
+    </div>
+  </section>
+
+  <section class="section section--band" aria-labelledby="tl-h">
+    <div class="container">
+      <TrimHead title="From the timeline" id="tl-h" />
+      <ol class="tl-teaser">
+        {tl.map((i) => <li class="card"><p class="meta">{timelineDateLabel(i.data)}</p><h3>{i.data.title}</h3></li>)}
+      </ol>
+      <p><a href="/timeline/">Full timeline</a></p>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="join-h">
+    <TrimHead title="Join us" id="join-h" />
+    <div class="btn-row">
+      {DISCORD_URL && <a class="btn btn--secondary" href="/discord/">Discord</a>}
+      <a class="btn btn--secondary" href="/news/">Follow the news</a>
+      {PUBLIC_MODE ? <a class="btn btn--primary" href="/account/register/">Create an account</a> : <a class="btn btn--primary" href="/connect/">How to connect</a>}
+      {PUBLIC_MODE && <a class="btn btn--secondary" href="/download/">Download the launcher</a>}
+    </div>
+    <p class="meta">Realm: {SITE.realmName}, client build {SITE.realmBuild}.</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { position: relative; isolation: isolate; min-height: min(78vh, 760px); display: grid; align-items: end; background: var(--bb-surface-hero-bg); color: var(--bb-surface-hero-text); overflow: hidden; }
+  .hero :global(.hero-art) { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .hero__content { padding-block: var(--bb-space-24) var(--bb-space-12); display: grid; gap: var(--bb-space-6); justify-items: start; }
+  .hero__pitch { font-size: var(--bb-size-xl); max-width: 36ch; margin: 0; color: var(--bb-surface-hero-text); }
+  .hero :global(.hero__beacon) { color: var(--bb-surface-hero-text); min-height: 32px; }
+  .proof-count { display: grid; gap: var(--bb-space-3); max-width: 720px; }
+  .proof-count__num { font-family: var(--bb-font-heading); font-size: var(--bb-size-2xl); margin: 0; color: var(--bb-surface-text-2); }
+  .proof-count__num .num { color: var(--bb-surface-accent); }
+  progress { width: 100%; height: 12px; appearance: none; border: 1px solid var(--bb-surface-border-strong); border-radius: var(--bb-radius-full); background: var(--bb-surface-section); overflow: hidden; }
+  progress::-webkit-progress-bar { background: var(--bb-surface-section); }
+  progress::-webkit-progress-value { background: var(--bb-brand-rune-400); }
+  progress::-moz-progress-bar { background: var(--bb-brand-rune-400); }
+  .tl-teaser { list-style: none; padding: 0; margin: 0 0 var(--bb-space-4); display: grid; gap: var(--bb-space-4); grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .tl-teaser { grid-template-columns: repeat(4, 1fr); } }
+  .tl-teaser h3 { font-size: var(--bb-size-md); margin: 0; }
+  .tl-teaser .meta { margin: 0 0 var(--bb-space-1); }
+</style>

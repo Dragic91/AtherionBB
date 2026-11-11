@@ -413,3 +413,9 @@ drwxr-xr-x 1 Dragic91 197121     0 Nov 11 20:50 ..
 -rw-r--r-- 1 Dragic91 197121  5637 Nov 11 20:50 w1.html
 -rw-r--r-- 1 Dragic91 197121  5640 Nov 11 20:50 w2.html
 -rw-r--r-- 1 Dragic91 197121  5642 Nov 11 20:50 w3.html
+
+## $ npx astro check (after fixing 2 dynamic-heading type errors in TrimHead/NewsCard; build re-run OK)
+Result (108 files): 
+- 0 errors
+- 0 warnings
+- 35 hints

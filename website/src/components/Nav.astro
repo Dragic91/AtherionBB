@@ -1,0 +1,100 @@
+---
+import { t } from '../i18n/index.ts';
+import { DISCORD_URL, PUBLIC_MODE } from '../lib/config.ts';
+import Wordmark from './Wordmark.astro';
+import Beacon from './Beacon.astro';
+
+const path = Astro.url.pathname;
+const primary = [
+  { href: '/features/', label: t('nav.features') },
+  { href: '/news/', label: t('nav.news') },
+  { href: '/timeline/', label: t('nav.timeline') },
+  { href: '/armory/', label: t('nav.armory') },
+];
+const howToPlay = [
+  ...(PUBLIC_MODE ? [{ href: '/download/', label: t('nav.download') }] : []),
+  { href: '/connect/', label: t('nav.connect') },
+  { href: '/rules/', label: t('nav.rules') },
+  { href: '/faq/', label: t('nav.faq') },
+  ...(DISCORD_URL ? [{ href: '/discord/', label: t('nav.discord') }] : []),
+  { href: '/bugs/', label: t('nav.bugs') },
+];
+const accountLinks = [
+  { href: '/account/', label: t('account.overview') },
+  { href: '/account/security/', label: t('account.security') },
+  { href: '/account/sessions/', label: t('account.sessions') },
+  { href: '/account/privacy/', label: t('account.privacy') },
+];
+const cta = PUBLIC_MODE ? { href: '/download/', label: t('nav.download') } : { href: '/connect/', label: 'Play' };
+const isActive = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+---
+<header class="nav" data-nav>
+  <div class="nav__inner container container--wide">
+    <a class="nav__brand" href="/" aria-label="Bronzebeard Warcraft Reborn: home"><Wordmark size="nav" /></a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-drawer" data-nav-toggle>
+      <span class="nav__toggle-bars" aria-hidden="true"></span><span class="visually-hidden">{t('nav.menu')}</span>
+    </button>
+    <nav class="nav__drawer" id="nav-drawer" aria-label={t('nav.primary')} data-nav-drawer>
+      <ul class="nav__links">
+        {primary.map((l) => <li><a href={l.href} class="nav__link" aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a></li>)}
+        <li>
+          <Beacon href="/status/" class="nav__link" label={t('nav.status')} current={isActive('/status/')} />
+        </li>
+      </ul>
+      <ul class="nav__links nav__links--end">
+        <li>
+          <details class="menu" data-menu>
+            <summary class="nav__link">{t('nav.howToPlay')}</summary>
+            <ul class="menu__list">
+              {howToPlay.map((l) => <li><a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a></li>)}
+            </ul>
+          </details>
+        </li>
+        <li data-auth="anon"><a href="/account/login/" class="nav__link" aria-current={isActive('/account/login/') ? 'page' : undefined}>{t('nav.login')}</a></li>
+        <li data-auth="user" hidden>
+          <details class="menu" data-menu>
+            <summary class="nav__link"><span data-account-name>{t('nav.account')}</span></summary>
+            <ul class="menu__list">
+              {accountLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+              <li><button type="button" class="menu__button" data-logout>{t('nav.logout')}</button></li>
+            </ul>
+          </details>
+        </li>
+        <li><a class="btn btn--primary nav__cta" href={cta.href}>{cta.label}</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style is:global>
+  .nav { position: sticky; top: 0; z-index: 50; background: var(--bb-surface-nav-bg); color: var(--bb-surface-nav-text); border-bottom: 1px solid var(--bb-surface-border); }
+  .nav[data-scrolled] { background: color-mix(in srgb, var(--bb-surface-nav-bg) 92%, transparent); backdrop-filter: blur(8px); }
+  .nav__inner { display: flex; align-items: center; gap: var(--bb-space-4); min-height: var(--bb-nav-h); }
+  .nav__brand { text-decoration: none; color: inherit; margin-right: auto; display: inline-flex; min-height: 44px; align-items: center; }
+  .nav__toggle { display: inline-grid; place-items: center; width: 44px; height: 44px; background: none; border: 1px solid var(--bb-surface-border-strong); border-radius: var(--bb-radius-md); color: var(--bb-surface-nav-text); cursor: pointer; }
+  .nav__toggle-bars, .nav__toggle-bars::before, .nav__toggle-bars::after { display: block; width: 20px; height: 2px; background: currentColor; position: relative; }
+  .nav__toggle-bars::before, .nav__toggle-bars::after { content: ''; position: absolute; left: 0; }
+  .nav__toggle-bars::before { top: -6px; } .nav__toggle-bars::after { top: 6px; }
+  .nav__drawer { display: none; }
+  .nav__drawer[data-open] { display: flex; flex-direction: column; position: fixed; inset: var(--bb-nav-h) 0 0 0; background: var(--bb-surface-nav-bg); padding: var(--bb-space-6) var(--bb-gutter); overflow-y: auto; gap: var(--bb-space-4); }
+  .nav__links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--bb-space-1); }
+  .nav__link { display: inline-flex; align-items: center; gap: var(--bb-space-2); min-height: 44px; padding: 0 var(--bb-space-2); color: var(--bb-surface-nav-text); text-decoration: none; font-family: var(--bb-font-heading); font-weight: 600; font-size: 15px; letter-spacing: .02em; border-bottom: 2px solid transparent; cursor: pointer; }
+  .nav__link:hover { color: var(--bb-surface-nav-accent); }
+  .nav__link[aria-current='page'] { border-bottom-color: var(--bb-surface-nav-accent); }
+  .menu summary { list-style: none; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu summary::after { content: '▾'; font-size: 12px; margin-left: 2px; }
+  .menu__list { list-style: none; margin: 0; padding: var(--bb-space-2); display: grid; gap: 2px; }
+  .menu__list a, .menu__button { display: flex; align-items: center; min-height: 40px; padding: 0 var(--bb-space-3); color: var(--bb-surface-text); text-decoration: none; border-radius: var(--bb-radius-sm); background: none; border: 0; font: inherit; cursor: pointer; width: 100%; text-align: left; }
+  .menu__list a:hover, .menu__button:hover { background: var(--bb-surface-section); }
+  .nav__cta { margin-top: var(--bb-space-2); }
+  @media (min-width: 1024px) {
+    .nav__toggle { display: none; }
+    .nav__drawer, .nav__drawer[data-open] { display: flex; position: static; flex-direction: row; align-items: center; flex: 1; padding: 0; background: none; overflow: visible; gap: var(--bb-space-4); }
+    .nav__links { flex-direction: row; align-items: center; gap: var(--bb-space-2); }
+    .nav__links--end { margin-left: auto; }
+    .menu { position: relative; }
+    .menu__list { position: absolute; right: 0; top: calc(100% + 6px); min-width: 220px; background: var(--bb-surface-card); border: 1px solid var(--bb-surface-border); border-radius: var(--bb-radius-md); box-shadow: var(--bb-shadow-e2); }
+    .nav__cta { margin: 0; }
+  }
+</style>

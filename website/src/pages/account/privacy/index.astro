@@ -1,0 +1,8 @@
+---
+import AccountLayout from '../../../layouts/AccountLayout.astro';
+import PrivacySettings from '../../../islands/PrivacySettings.svelte';
+import { t } from '../../../i18n/index.ts';
+---
+<AccountLayout title={t('account.privacy')} description="Armory visibility, data export and account deletion.">
+  <PrivacySettings client:load />
+</AccountLayout>

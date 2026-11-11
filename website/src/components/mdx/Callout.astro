@@ -1,0 +1,5 @@
+---
+interface Props { tone?: 'info' | 'warn' | 'danger' }
+const { tone = 'info' } = Astro.props;
+---
+<aside class={`callout callout--${tone}`} role="note"><slot /></aside>

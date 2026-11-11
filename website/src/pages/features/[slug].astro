@@ -1,0 +1,83 @@
+---
+// Feature template (WEBSITE §2.3.2). Pages exist only for entries the proof gate lets through (§4.3).
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Emblem from '../../components/art/Emblem.astro';
+import ProofBlock from '../../components/ProofBlock.astro';
+import FeatureCard from '../../components/FeatureCard.astro';
+import TrimHead from '../../components/TrimHead.astro';
+import { mdxComponents } from '../../components/mdx/index.ts';
+import { builtFeatures, inventory } from '../../lib/content.ts';
+import { CATEGORY_LABELS } from '../../lib/feature-map.ts';
+import { SITE_URL } from '../../lib/config.ts';
+
+export async function getStaticPaths() {
+  const all = await builtFeatures();
+  return all.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry, all } }));
+}
+const { entry, all } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const unproven = entry.gate.disposition !== 'publish';
+const pool = all.filter((f) => f.data.slug !== d.slug && (unproven || f.gate.disposition === 'publish'));
+const related = [
+  ...d.related.map((s) => pool.find((f) => f.data.slug === s)).filter((f) => f !== undefined),
+  ...pool.filter((f) => f.data.category === d.category && !d.related.includes(f.data.slug)),
+].slice(0, 3);
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Features', item: `${SITE_URL}/features/` },
+    { '@type': 'ListItem', position: 2, name: d.title, item: `${SITE_URL}/features/${d.slug}/` },
+  ],
+}];
+---
+<BaseLayout title={d.title} description={d.summary} unproven={unproven} jsonLd={jsonLd} footerNote={`inventory ${inventory.sha256.slice(0, 12)} (${inventory.date})`}>
+  <nav class="container crumbs" aria-label="Breadcrumb"><a href="/features/">Features</a> <span aria-hidden="true">›</span> <span aria-current="page">{d.title}</span></nav>
+  <header class="container feature-hero">
+    <div class="feature-hero__art"><Emblem category={d.category} size={96} /></div>
+    <div>
+      <span class="chip">{CATEGORY_LABELS[d.category]}</span>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.summary}</p>
+    </div>
+  </header>
+
+  <div class="container feature-body">
+    <article class="parchment prose"><Content components={mdxComponents} /></article>
+
+    {d.numbers.length > 0 && (
+      <section aria-labelledby="numbers-h">
+        <TrimHead title="Numbers" id="numbers-h" />
+        <table class="numbers"><tbody>{d.numbers.map((n) => <tr><th scope="row">{n.label}</th><td class="num">{n.value}</td></tr>)}</tbody></table>
+      </section>
+    )}
+
+    <section aria-labelledby="shots-h">
+      <TrimHead title="Screenshots" id="shots-h" />
+      {d.screenshots.length === 0 ? <div class="card shot-placeholder"><p class="muted">Screenshots coming. In-game screenshots wait for the owner's decision on public operation.</p></div> : (
+        <div class="grid grid--3">{d.screenshots.map((s) => <figure><img src={s.src} alt={s.alt} loading="lazy" />{s.caption && <figcaption class="meta">{s.caption}</figcaption>}</figure>)}</div>
+      )}
+    </section>
+
+    <ProofBlock proof={entry.gate.proof} />
+
+    {related.length > 0 && (
+      <section aria-labelledby="related-h">
+        <TrimHead title="Related" id="related-h" />
+        <div class="grid grid--3">{related.map((f) => <FeatureCard slug={f.data.slug} title={f.data.title} summary={f.data.summary} category={f.data.category} proven={f.gate.disposition === 'publish'} />)}</div>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .crumbs { padding-top: var(--bb-space-6); font-size: var(--bb-size-sm); color: var(--bb-surface-muted); }
+  .feature-hero { display: grid; gap: var(--bb-space-6); align-items: center; padding-block: var(--bb-space-8); }
+  @media (min-width: 768px) { .feature-hero { grid-template-columns: auto 1fr; } }
+  .feature-hero__art { width: 140px; height: 140px; display: grid; place-items: center; border: 1px solid var(--bb-brand-bronze-400); border-radius: var(--bb-radius-lg); color: var(--bb-brand-bronze-400); background: var(--bb-surface-section); }
+  .feature-hero h1 { margin: var(--bb-space-2) 0; }
+  .feature-hero .lead { color: var(--bb-surface-muted); font-size: var(--bb-size-md); margin: 0; }
+  .feature-body { display: grid; gap: var(--bb-space-12); }
+  .numbers { max-width: 560px; }
+  .shot-placeholder { text-align: center; padding: var(--bb-space-12); }
+</style>

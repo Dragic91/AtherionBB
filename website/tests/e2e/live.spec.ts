@@ -1,0 +1,70 @@
+// Armory (§2.3.8) and realm status (§2.3.7) against the mock API.
+import { expect, test } from '@playwright/test';
+import { DEFAULT, resetMock, setRealm } from './helpers.ts';
+
+test.beforeEach(async ({ request }) => resetMock(request));
+
+test('armory search → character → guild; hidden and GM characters never show @mobile', async ({ page }) => {
+  await page.goto(DEFAULT + '/armory/');
+  await page.getByLabel('Character or guild name').fill('th');
+  await page.getByRole('button', { name: 'Search the Armory' }).click();
+  await expect(page.locator('#armory-err')).toContainText('at least 3');
+  await page.getByLabel('Character or guild name').fill('thor');
+  await page.getByRole('button', { name: 'Search the Armory' }).click();
+  await expect(page.getByTestId('armory-results').locator('tbody tr')).toHaveCount(1);
+  await page.getByRole('link', { name: 'Thorgrim' }).click();
+  await expect(page).toHaveURL(DEFAULT + '/armory/character/Thorgrim/');
+  const ch = page.getByTestId('armory-character');
+  await expect(ch).toContainText('Level 60 Dwarf Warrior');
+  await expect(ch.locator('.q-5')).toHaveText('Anvilbreaker');
+  await expect(ch).toContainText('Seen today');
+  expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex');
+  await ch.getByRole('link', { name: '<Ironhold Vanguard>' }).click();
+  const roster = page.getByTestId('guild-roster');
+  await expect(roster.locator('tbody tr')).toHaveCount(2);
+  await expect(roster).not.toContainText('Secretalt'); // per-character hide
+  await expect(roster).not.toContainText('Shadowmoss'); // account hidden
+  await expect(roster).not.toContainText('Gamemaster'); // GM
+});
+
+test('hidden, GM and unknown characters all look the same: not found', async ({ page }) => {
+  for (const name of ['Secretalt', 'Shadowmoss', 'Gamemaster', 'Nobodyhere']) {
+    await page.goto(`${DEFAULT}/armory/character/${name}/`);
+    await expect(page.getByTestId('armory-notfound')).toBeVisible();
+  }
+});
+
+test('guild search', async ({ page }) => {
+  await page.goto(DEFAULT + '/armory/?q=ember&type=guild');
+  await expect(page.getByTestId('armory-results')).toContainText('Emberforge Tinkers');
+});
+
+for (const [state, label] of [['online', 'Online'], ['login-only', 'Login server only'], ['offline', 'Offline'], ['down', 'Unknown']] as const) {
+  test(`status page: ${state} → ${label} @mobile`, async ({ page, request }) => {
+    await setRealm(request, state);
+    await page.goto(DEFAULT + '/status/');
+    await expect(page.getByTestId('status-label')).toHaveText(label);
+    await expect(page.getByTestId('status-hero')).toHaveAttribute('data-state', state === 'down' ? 'unknown' : state);
+    await expect(page.locator('nav [data-beacon]')).toHaveAttribute('data-state', state === 'down' ? 'unknown' : state);
+    if (state === 'online') await expect(page.getByTestId('status-players')).toHaveText('2');
+    if (state === 'down') await expect(page.locator('#hist-panel')).toContainText('unavailable');
+    else await expect(page.locator('#hist-panel svg.strip rect')).toHaveCount(144);
+  });
+}
+
+test('status history tabs switch with the keyboard', async ({ page }) => {
+  await page.goto(DEFAULT + '/status/');
+  await page.getByRole('tab', { name: 'Last 24 hours' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Last 7 days' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#hist-panel svg.strip rect')).toHaveCount(168);
+});
+
+test('status recovers when the realm comes back', async ({ page, request }) => {
+  await setRealm(request, 'offline');
+  await page.goto(DEFAULT + '/status/');
+  await expect(page.getByTestId('status-label')).toHaveText('Offline');
+  await setRealm(request, 'online');
+  await page.getByRole('button', { name: 'Check now' }).click();
+  await expect(page.getByTestId('status-label')).toHaveText('Online');
+});

@@ -219,3 +219,10 @@ features use our own social panel/news instead. Applies to LAUNCHER.md, WEBSITE.
 Owner: "we can add a discord". Discord is in: an invite link + a community card (online/member counts if the invite API
 provides them) on the website and in the launcher, invite URL in config (`DISCORD_INVITE_URL`; hidden when empty). No Discord
 Rich Presence and no embedded widgets/iframes unless the owner asks. Our own social panel/news stay.
+
+## D-029 Website stack + defaults (P18.2)
+2026-11-11 · Decision: Astro 7 (static) + Svelte 5 islands (Astro 5 had a critical advisory), backend = the shared Rust
+`bb-api` (P16.5/P18.5); captcha = self-hosted ALTCHA-compatible proof-of-work; dark-only theme; Armory public with opt-out;
+working mock W1 "Forge-lit Hall". Evidence: `docs/evidence/P18.2-build.txt`, `P18.3-tests.txt` (49 unit + 151 Playwright
+tests, Lighthouse 98–100 standalone). · Follow-up (owner feedback on the launcher, applies here too): the flat SVG hero art
+is replaced by the launcher redesign's licensed cinematic assets, logo and fonts (P18.2b) so launcher + website are one brand.

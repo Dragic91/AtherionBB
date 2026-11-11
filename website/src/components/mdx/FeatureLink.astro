@@ -1,0 +1,9 @@
+---
+// Links to a feature page only if it is built in this build; otherwise plain text (no promises without proof).
+import { gateFor } from '../../lib/content.ts';
+interface Props { id: string }
+const { id } = Astro.props;
+const built = gateFor(id)?.disposition;
+const live = built === 'publish' || built === 'banner';
+---
+{live ? <a href={`/features/${id}/`}><slot /></a> : <span><slot /></span>}

@@ -1,0 +1,14 @@
+---
+import { getEntry, render } from 'astro:content';
+import StaticPage from '../../layouts/StaticPage.astro';
+
+const entry = (await getEntry('pages', 'faq'))!;
+const { Content, headings } = await render(entry);
+// FAQPage structured data from the h3 questions and the paragraph that follows each.
+const qa = [...(entry.body ?? '').matchAll(/^###\s+(.+)\r?\n\r?\n([^#][\s\S]*?)(?=\r?\n#|$)/gm)].map((m) => ({ q: m[1].trim(), a: m[2].trim() }));
+const faqLd = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) }];
+void headings;
+---
+<StaticPage entry={entry} jsonLd={faqLd}>
+  <Content />
+</StaticPage>

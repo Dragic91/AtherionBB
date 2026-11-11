@@ -1,0 +1,54 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { mdxComponents } from '../../../components/mdx/index.ts';
+import { formatDate } from '../../../i18n/index.ts';
+import { newsPosts, newsUrl, publishedFeatures, readingMinutes } from '../../../lib/content.ts';
+import { SITE_URL } from '../../../lib/config.ts';
+
+export async function getStaticPaths() {
+  const all = await newsPosts();
+  return all.map((entry, i) => ({
+    params: { year: entry.data.date.slice(0, 4), slug: entry.data.slug },
+    props: { entry, newer: all[i - 1] ?? null, older: all[i + 1] ?? null },
+  }));
+}
+const { entry, newer, older } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const published = await publishedFeatures();
+const related = published.filter((f) => d.features.includes(f.data.slug));
+const url = `${SITE_URL}${newsUrl(entry)}`;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: d.title, datePublished: d.date, author: { '@type': 'Person', name: d.author }, mainEntityOfPage: url },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'News', item: `${SITE_URL}/news/` },
+    { '@type': 'ListItem', position: 2, name: d.title, item: url },
+  ] },
+];
+---
+<BaseLayout title={d.title} description={d.summary} ogType="article" jsonLd={jsonLd}>
+  <div class="container container--reading post">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/news/">News</a> <span aria-hidden="true">›</span> <span aria-current="page">{d.title}</span></nav>
+    <article class="parchment prose">
+      <p class="meta"><span class="chip">{d.category}</span> · <time datetime={d.date}>{formatDate(d.date)}</time> · {d.author} · {readingMinutes(entry.body ?? '')} min read</p>
+      <h1>{d.title}</h1>
+      <Content components={mdxComponents} />
+    </article>
+    {related.length > 0 && (
+      <section aria-labelledby="rel-h"><h2 id="rel-h">Related features</h2><ul>{related.map((f) => <li><a href={`/features/${f.data.slug}/`}>{f.data.title}</a></li>)}</ul></section>
+    )}
+    <nav class="prevnext" aria-label="More news">
+      {newer ? <a href={newsUrl(newer)} rel="prev">← {newer.data.title}</a> : <span></span>}
+      {older ? <a href={newsUrl(older)} rel="next">{older.data.title} →</a> : <span></span>}
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .post { display: grid; gap: var(--bb-space-8); padding-top: var(--bb-space-6); }
+  .crumbs { font-size: var(--bb-size-sm); color: var(--bb-surface-muted); }
+  .post h1 { font-size: var(--bb-size-3xl); }
+  .prevnext { display: flex; justify-content: space-between; gap: var(--bb-space-4); flex-wrap: wrap; }
+  .prevnext a { min-height: 44px; display: inline-flex; align-items: center; }
+</style>

@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHead from '../../../components/PageHead.astro';
+import NewsList from '../../../components/NewsList.astro';
+import { newsPosts } from '../../../lib/content.ts';
+
+const PER_PAGE = 12;
+export async function getStaticPaths() {
+  const all = await newsPosts();
+  const pages = Math.ceil(all.length / 12);
+  // Page 1 lives at /news/; pages 2..n here.
+  return Array.from({ length: Math.max(0, pages - 1) }, (_, i) => ({ params: { n: String(i + 2) }, props: { pages } }));
+}
+const n = Number(Astro.params.n);
+const all = await newsPosts();
+---
+<BaseLayout title={`News — page ${n}`} description="Older Bronzebeard news posts.">
+  <PageHead title="News" lead={`Page ${n}`} />
+  <NewsList posts={all.slice((n - 1) * PER_PAGE, n * PER_PAGE)} page={n} pages={Astro.props.pages} />
+</BaseLayout>

@@ -1,0 +1,13 @@
+---
+// One shell for every /armory/character/<name>/ (Caddy rewrite; dev/serve.mjs mimics it). noindex (§2.3.8).
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArmoryCharacter from '../../../islands/ArmoryCharacter.svelte';
+---
+<BaseLayout title="Character" description="A Bronzebeard character in the Armory." noindex>
+  <div class="container armory-shell">
+    <nav class="meta" aria-label="Breadcrumb"><a href="/armory/">Armory</a> › Character</nav>
+    <h1 class="visually-hidden">Character</h1>
+    <ArmoryCharacter client:load />
+  </div>
+</BaseLayout>
+<style>.armory-shell { padding-top: var(--bb-space-8); }</style>

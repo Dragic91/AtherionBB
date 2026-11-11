@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import ArmorySearch from '../../islands/ArmorySearch.svelte';
+---
+<BaseLayout title="Armory" description="Look up Bronzebeard characters and guilds.">
+  <PageHead title="Armory" lead="Characters and guilds on the realm. Players can hide their characters at any time; hidden characters never appear here." />
+  <div class="container"><ArmorySearch client:load /><noscript><p class="notice">The Armory needs JavaScript to load live data.</p></noscript></div>
+</BaseLayout>

@@ -1,0 +1,12 @@
+# Build-time site configuration (WEBSITE §4.1). No secrets here.
+siteUrl: https://bronzebeard.example        # canonical origin; real domain decided in P17.1/P17.6
+realmName: Bronzebeard - Warcraft Reborn
+realmHost: bronzebeard.example              # what the Connect page tells players to put in realmlist.wtf
+realmBuild: 12340
+realmTimeZone: Europe/Berlin
+discordInviteUrl: https://discord.example/invite/bronzebeard   # placeholder; owner sets the real invite. Empty/null hides Discord (D-028a). Env DISCORD_INVITE_URL overrides.
+bugTrackerUrl: https://bugs.bronzebeard.example                # owner decision P18.2 (Discord forum or Git tracker)
+securityContact: mailto:security@bronzebeard.example
+evidenceBaseUrl: null                       # set only if the repo becomes public (§4.3 step 3)
+rulesUrlPath: /rules/
+social: []

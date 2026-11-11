@@ -1,0 +1,22 @@
+---
+// Narrow layout for the anonymous account flows (register, verify, login, forgot, reset).
+import BaseLayout from './BaseLayout.astro';
+interface Props { title: string; description: string; noindex?: boolean; lead?: string }
+const { title, description, noindex = true, lead } = Astro.props;
+---
+<BaseLayout title={title} description={description} noindex={noindex}>
+  <div class="container auth">
+    <div class="auth__panel card">
+      <h1>{title}</h1>
+      {lead && <p class="muted">{lead}</p>}
+      <slot />
+    </div>
+    <slot name="after" />
+  </div>
+</BaseLayout>
+
+<style>
+  .auth { padding-top: var(--bb-space-12); display: grid; justify-items: center; gap: var(--bb-space-6); }
+  .auth__panel { width: 100%; max-width: 560px; }
+  .auth__panel h1 { font-size: var(--bb-size-3xl); }
+</style>

@@ -1,0 +1,6 @@
+---
+interface Props { href: string }
+const { href } = Astro.props;
+if (!href.startsWith('/news/')) throw new Error('NewsLink: href must start with /news/');
+---
+<a href={href}><slot /></a>

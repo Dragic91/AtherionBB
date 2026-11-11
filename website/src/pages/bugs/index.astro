@@ -1,0 +1,12 @@
+---
+import { getEntry, render } from 'astro:content';
+import StaticPage from '../../layouts/StaticPage.astro';
+import { SITE } from '../../lib/config.ts';
+const entry = (await getEntry('pages', 'bugs'))!;
+const { Content, headings } = await render(entry);
+void headings;
+---
+<StaticPage entry={entry} jsonLd={[]}>
+  <Content />
+  <p><a class="btn btn--primary" href={SITE.bugTrackerUrl} rel="noopener noreferrer">Open the bug tracker</a></p>
+</StaticPage>

@@ -1,0 +1,13 @@
+---
+import Emblem from './art/Emblem.astro';
+import { CATEGORY_LABELS, type Category } from '../lib/feature-map.ts';
+interface Props { slug: string; title: string; summary: string; category: Category; proven: boolean }
+const { slug, title, summary, category, proven } = Astro.props;
+---
+<a class="card card--link feature-card" href={`/features/${slug}/`} data-category={category} data-search={`${title} ${summary}`.toLowerCase()}>
+  <div class="card__art"><Emblem category={category} /></div>
+  <span class="chip">{CATEGORY_LABELS[category]}</span>
+  <h3>{title}</h3>
+  <p class="clamp-2 muted">{summary}</p>
+  {proven ? <span class="chip chip--rune"><span class="dot" aria-hidden="true"></span>Proven</span> : <span class="chip chip--warn">Not yet proven</span>}
+</a>
