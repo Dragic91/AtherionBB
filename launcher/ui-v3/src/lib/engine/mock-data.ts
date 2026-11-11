@@ -90,7 +90,7 @@ export const news: NewsItem[] = [
     title: "1.2.0 — The Deepforge Rekindled",
     summary: "Forge-hall quests, smoother Reborn talents and a launcher that now repairs itself in seconds.",
     body: "# The Deepforge Rekindled\n\nThe great forge beneath the mountain burns again. **Release 1.2.0** brings the forge-hall questline back to life and finishes the Reborn talent pass for all nine classes.\n\n## Highlights\n\n- New: *The Deepforge* questline, levels 24–32\n- Reborn talent tooltips now show exact values\n- Launcher: verify and repair are up to 4× faster\n- Ultra-HD profile shares every common file by hard link\n\nFull details are in the [patch notes](https://bronzebeard.lan/notes/1.2.0).",
-    image: "forge",
+    image: "ls-blackrock-depths",
   },
   {
     id: "n-maint",
@@ -99,7 +99,7 @@ export const news: NewsItem[] = [
     title: "Thursday maintenance — database backup",
     summary: "The realm restarts Thursday at 20:00 for a ten-minute backup window.",
     body: "# Thursday maintenance\n\nThe realm restarts **Thursday 20:00** for a database backup. Expected downtime: *ten minutes*.\n\n- Characters are saved before the restart\n- The launcher shows a countdown in the banner\n- Logging in during the window shows *Login server only*",
-    image: "hall",
+    image: "ls-deeprun-tram",
   },
   {
     id: "n-hd",
@@ -108,7 +108,7 @@ export const news: NewsItem[] = [
     title: "Ultra-HD profile now available",
     summary: "Pick Ultra-HD in the game rail. It costs only the HD files — everything else is shared.",
     body: "# Ultra-HD profile\n\nThe **Ultra-HD** profile adds upscaled textures, HD models and a tuned DXVK build.\n\n- Switch profiles in the game rail\n- Both profiles share common files by hard link\n- Your keybinds and macros stay per profile",
-    image: "aurora",
+    image: "ls-blackwing-lair",
   },
   {
     id: "n-winter",
@@ -117,7 +117,7 @@ export const news: NewsItem[] = [
     title: "Winter comes to Dun Morogh",
     summary: "Snowfall returns to the high passes, with a new frost-forged cosmetic set.",
     body: "# Winter comes to Dun Morogh\n\nSnow returns to the high passes until the end of January.\n\n- Seasonal quests at the Gates of Ironforge\n- *Frost-forged* cosmetic set from the quartermaster",
-    image: "village",
+    image: "ls-snowgrave",
   },
   {
     id: "n-runes",
@@ -126,7 +126,7 @@ export const news: NewsItem[] = [
     title: "Runestones of the Old Clans",
     summary: "Explorers found carved runestones across Khaz Modan. What do they unlock?",
     body: "# Runestones of the Old Clans\n\nSeven runestones lie hidden across Khaz Modan. Find all seven for the title *the Rune-Read*.",
-    image: "runes",
+    image: "ls-uldaman",
   },
   {
     id: "n-ice",
@@ -135,7 +135,7 @@ export const news: NewsItem[] = [
     title: "Feed moved to the new forge-server",
     summary: "Downloads are faster: the private feed now runs on dedicated storage.",
     body: "# Feed moved\n\nThe private update feed now runs on dedicated storage. Nothing to do on your side — the launcher finds it automatically on LAN and Tailscale.",
-    image: "ice",
+    image: "ls-gnomeregan",
   },
 ];
 
@@ -145,7 +145,7 @@ export const slides: CarouselSlide[] = [
     kicker: "Release 1.2.0",
     title: "The Deepforge Rekindled",
     body: "The great forge beneath the mountain burns again. New questline, finished Reborn talents, faster repair.",
-    image: "hero",
+    image: "realm-bronzebeard",
     cta: "Read the story",
     newsId: "n-120",
   },
@@ -154,7 +154,7 @@ export const slides: CarouselSlide[] = [
     kicker: "Season",
     title: "Winter in the High Passes",
     body: "Snow returns to Dun Morogh. Seasonal quests and the frost-forged set wait at the gates.",
-    image: "village",
+    image: "ls-snowgrave",
     cta: "Learn more",
     newsId: "n-winter",
   },
@@ -163,7 +163,7 @@ export const slides: CarouselSlide[] = [
     kicker: "Ultra-HD",
     title: "See the Mountain Anew",
     body: "Upscaled textures, HD models and a tuned renderer — at the cost of only the HD files.",
-    image: "aurora",
+    image: "ls-molten-core",
     cta: "Learn more",
     newsId: "n-hd",
   },
@@ -275,57 +275,57 @@ export const chat = [
   { id: "c3", from: "Brannoc", text: "Bring Fear Ward. The smith-lord fears twice.", at: NOW - 15 * 60_000, mine: false },
 ];
 
-const eq = (slot: string, item: string, quality: ArmoryResult["equipment"][number]["quality"], itemLevel: number, itemId: number) => ({ slot, item, quality, itemLevel, itemId });
+const eq = (slot: string, item: string, quality: ArmoryResult["equipment"][number]["quality"], itemLevel: number, itemId: number, icon?: string) => ({ slot, item, quality, itemLevel, itemId, icon });
 
 export const armory: ArmoryResult[] = [
   {
     name: "Thorgrim", level: 60, race: "Dwarf", cls: "paladin", guild: "Anvilmar Wardens", zone: "Ironforge", itemLevel: 71, achievementPoints: 1180, lastSeen: NOW,
     equipment: [
-      eq("Head", "Lionheart Helm", "epic", 72, 12640), eq("Shoulder", "Pauldrons of Might", "epic", 66, 16868),
-      eq("Chest", "Breastplate of Wrath", "epic", 76, 16966), eq("Hands", "Gauntlets of Might", "epic", 66, 16863),
-      eq("Legs", "Legplates of Wrath", "epic", 76, 16962), eq("Main hand", "Hammer of the Deepforge", "legendary", 80, 900101),
-      eq("Off hand", "Bronzebeard Bulwark", "rare", 63, 900102), eq("Trinket", "Rune of the Old Clans", "epic", 70, 900103),
+      eq("Head", "Lionheart Helm", "epic", 72, 12640, "lionheart-helm"), eq("Shoulder", "Pauldrons of Might", "epic", 66, 16868, "pauldrons-might"),
+      eq("Chest", "Breastplate of Wrath", "epic", 76, 16966, "breastplate-wrath"), eq("Hands", "Gauntlets of Might", "epic", 66, 16863, "gauntlets-might"),
+      eq("Legs", "Legplates of Wrath", "epic", 76, 16962, "legplates-wrath"), eq("Main hand", "Hammer of the Deepforge", "legendary", 80, 900101, "hammer-deepforge"),
+      eq("Off hand", "Bronzebeard Bulwark", "rare", 63, 900102, "bulwark"), eq("Trinket", "Rune of the Old Clans", "epic", 70, 900103, "rune-old-clans"),
     ],
   },
   {
     name: "Brannoc", level: 60, race: "Dwarf", cls: "hunter", guild: "Anvilmar Wardens", zone: "Searing Gorge", itemLevel: 66, achievementPoints: 860, lastSeen: NOW - 2 * D,
-    equipment: [eq("Head", "Beaststalker's Cap", "rare", 60, 16677), eq("Ranged", "Rhok'delar", "legendary", 75, 18713), eq("Chest", "Beaststalker's Tunic", "rare", 60, 16674)],
+    equipment: [eq("Head", "Beaststalker's Cap", "rare", 60, 16677, "beaststalker-cap"), eq("Ranged", "Rhok'delar", "legendary", 75, 18713, "rhokdelar"), eq("Chest", "Beaststalker's Tunic", "rare", 60, 16674, "beaststalker-tunic")],
   },
   {
     name: "Moira", level: 60, race: "Dwarf", cls: "priest", guild: "Dark Iron Embassy", zone: "Blackrock Depths", itemLevel: 74, achievementPoints: 1420, lastSeen: NOW - 3 * H,
-    equipment: [eq("Head", "Circlet of Prophecy", "epic", 76, 16813), eq("Main hand", "Benediction", "epic", 75, 18608)],
+    equipment: [eq("Head", "Circlet of Prophecy", "epic", 76, 16813, "circlet-prophecy"), eq("Main hand", "Benediction", "epic", 75, 18608, "benediction")],
   },
   {
     name: "Gimbrand", level: 41, race: "Gnome", cls: "warlock", guild: null, zone: "Arathi Highlands", itemLevel: 38, achievementPoints: 210, lastSeen: NOW - 6 * D,
-    equipment: [eq("Head", "Embersilk Coronet", "uncommon", 40, 7054)],
+    equipment: [eq("Head", "Embersilk Coronet", "uncommon", 40, 7054, "embersilk-coronet")],
   },
 ];
 
 export const dbResults: DbResult[] = [
-  { type: "item", id: 900101, name: "Hammer of the Deepforge", subtitle: "Two-hand Mace · Legendary", quality: "legendary", level: 80 },
-  { type: "item", id: 18713, name: "Rhok'delar, Longbow of the Ancient Keepers", subtitle: "Bow · Legendary", quality: "legendary", level: 75 },
-  { type: "item", id: 17182, name: "Sulfuras, Hand of Ragnaros", subtitle: "Two-hand Mace · Legendary", quality: "legendary", level: 80 },
-  { type: "item", id: 12640, name: "Lionheart Helm", subtitle: "Plate Helm · Epic", quality: "epic", level: 72 },
-  { type: "item", id: 900102, name: "Bronzebeard Bulwark", subtitle: "Shield · Rare", quality: "rare", level: 63 },
-  { type: "quest", id: 950001, name: "The Deepforge Rekindled", subtitle: "Quest · Dun Morogh · Level 28", level: 28 },
-  { type: "quest", id: 950002, name: "Ashes of the Smith-Lord", subtitle: "Quest · Deepforge · Level 31", level: 31 },
-  { type: "npc", id: 2784, name: "King Magni Bronzebeard", subtitle: "NPC · Ironforge · Boss", level: 63 },
-  { type: "npc", id: 950100, name: "Forgemaster Durgrin", subtitle: "NPC · Deepforge · Quest giver", level: 35 },
-  { type: "spell", id: 1_106_346, name: "Fear Ward (Reborn)", subtitle: "Spell · Priest · Dwarf racial", level: 20 },
-  { type: "spell", id: 1_120_271, name: "Judgement (Reborn)", subtitle: "Spell · Paladin", level: 4 },
-  { type: "zone", id: 1, name: "Dun Morogh", subtitle: "Zone · Eastern Kingdoms · 1–10" },
-  { type: "zone", id: 1537, name: "Ironforge", subtitle: "City · Eastern Kingdoms" },
+  { type: "item", id: 900101, name: "Hammer of the Deepforge", subtitle: "Two-hand Mace · Legendary", quality: "legendary", level: 80, icon: "hammer-deepforge" },
+  { type: "item", id: 18713, name: "Rhok'delar, Longbow of the Ancient Keepers", subtitle: "Bow · Legendary", quality: "legendary", level: 75, icon: "rhokdelar" },
+  { type: "item", id: 17182, name: "Sulfuras, Hand of Ragnaros", subtitle: "Two-hand Mace · Legendary", quality: "legendary", level: 80, icon: "sulfuras" },
+  { type: "item", id: 12640, name: "Lionheart Helm", subtitle: "Plate Helm · Epic", quality: "epic", level: 72, icon: "lionheart-helm" },
+  { type: "item", id: 900102, name: "Bronzebeard Bulwark", subtitle: "Shield · Rare", quality: "rare", level: 63, icon: "bulwark" },
+  { type: "quest", id: 950001, name: "The Deepforge Rekindled", subtitle: "Quest · Dun Morogh · Level 28", level: 28, icon: "quest" },
+  { type: "quest", id: 950002, name: "Ashes of the Smith-Lord", subtitle: "Quest · Deepforge · Level 31", level: 31, icon: "quest-lore" },
+  { type: "npc", id: 2784, name: "King Magni Bronzebeard", subtitle: "NPC · Ironforge · Boss", level: 63, icon: "npc-magni" },
+  { type: "npc", id: 950100, name: "Forgemaster Durgrin", subtitle: "NPC · Deepforge · Quest giver", level: 35, icon: "npc-dwarf" },
+  { type: "spell", id: 1_106_346, name: "Fear Ward (Reborn)", subtitle: "Spell · Priest · Dwarf racial", level: 20, icon: "fear-ward" },
+  { type: "spell", id: 1_120_271, name: "Judgement (Reborn)", subtitle: "Spell · Paladin", level: 4, icon: "judgement" },
+  { type: "zone", id: 1, name: "Dun Morogh", subtitle: "Zone · Eastern Kingdoms · 1–10", icon: "zone-dun-morogh" },
+  { type: "zone", id: 1537, name: "Ironforge", subtitle: "City · Eastern Kingdoms", icon: "zone-ironforge" },
 ];
 
 export const screenshots: Screenshot[] = [
-  { id: "ss1", file: "WoWScrnShot_111026_204512.jpg", image: "hero", takenAt: NOW - 1 * D, tags: ["landscape", "dun morogh"], note: "First snow on the pass.", sizeBytes: 2_100_000, posted: true },
-  { id: "ss2", file: "WoWScrnShot_110926_221044.jpg", image: "forge", takenAt: NOW - 2 * D, tags: ["deepforge", "raid"], note: "", sizeBytes: 1_800_000, posted: false },
-  { id: "ss3", file: "WoWScrnShot_110526_190312.jpg", image: "hall", takenAt: NOW - 6 * D, tags: ["ironforge"], note: "The great hall at night.", sizeBytes: 2_400_000, posted: false },
-  { id: "ss4", file: "WoWScrnShot_110226_081100.jpg", image: "aurora", takenAt: NOW - 9 * D, tags: ["landscape", "night"], note: "", sizeBytes: 2_000_000, posted: false },
-  { id: "ss5", file: "WoWScrnShot_102826_174455.jpg", image: "village", takenAt: NOW - 14 * D, tags: ["kharanos"], note: "", sizeBytes: 1_700_000, posted: true },
-  { id: "ss6", file: "WoWScrnShot_102126_120030.jpg", image: "ice", takenAt: NOW - 21 * D, tags: ["landscape"], note: "Frozen falls north of the lake.", sizeBytes: 2_300_000, posted: false },
-  { id: "ss7", file: "WoWScrnShot_101526_231500.jpg", image: "runes", takenAt: NOW - 27 * D, tags: ["runestone", "lore"], note: "Runestone 4 of 7.", sizeBytes: 1_500_000, posted: false },
-  { id: "ss8", file: "WoWScrnShot_101026_101010.jpg", image: "forge2", takenAt: NOW - 32 * D, tags: ["deepforge"], note: "", sizeBytes: 1_900_000, posted: false },
+  { id: "ss1", file: "WoWScrnShot_111026_204512.jpg", image: "ls-eastern-kingdoms", takenAt: NOW - 1 * D, tags: ["landscape", "dun morogh"], note: "First snow on the pass.", sizeBytes: 2_100_000, posted: true },
+  { id: "ss2", file: "WoWScrnShot_110926_221044.jpg", image: "ls-blackrock-depths", takenAt: NOW - 2 * D, tags: ["deepforge", "raid"], note: "", sizeBytes: 1_800_000, posted: false },
+  { id: "ss3", file: "WoWScrnShot_110526_190312.jpg", image: "ls-deeprun-tram", takenAt: NOW - 6 * D, tags: ["ironforge"], note: "The great hall at night.", sizeBytes: 2_400_000, posted: false },
+  { id: "ss4", file: "WoWScrnShot_110226_081100.jpg", image: "ls-zulgurub", takenAt: NOW - 9 * D, tags: ["landscape", "night"], note: "", sizeBytes: 2_000_000, posted: false },
+  { id: "ss5", file: "WoWScrnShot_102826_174455.jpg", image: "ls-snowgrave", takenAt: NOW - 14 * D, tags: ["kharanos"], note: "", sizeBytes: 1_700_000, posted: true },
+  { id: "ss6", file: "WoWScrnShot_102126_120030.jpg", image: "ls-ahnqiraj", takenAt: NOW - 21 * D, tags: ["landscape"], note: "Frozen falls north of the lake.", sizeBytes: 2_300_000, posted: false },
+  { id: "ss7", file: "WoWScrnShot_101526_231500.jpg", image: "ls-uldaman", takenAt: NOW - 27 * D, tags: ["runestone", "lore"], note: "Runestone 4 of 7.", sizeBytes: 1_500_000, posted: false },
+  { id: "ss8", file: "WoWScrnShot_101026_101010.jpg", image: "ls-molten-core", takenAt: NOW - 32 * D, tags: ["deepforge"], note: "", sizeBytes: 1_900_000, posted: false },
 ];
 
 export const wtfBackups: WtfBackup[] = [

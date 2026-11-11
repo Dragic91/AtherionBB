@@ -1,0 +1,13 @@
+# ui-v3 screenshots (PNGs are gitignored: they contain client-origin art, D-032). Regenerate: npm run build && node scripts/shots.mjs <names>
+# shot 2026-11-11, 1280x800, mock engine, client-art from E:\Bronzebeard\game\client
+account-1280x800.png
+armory-1280x800.png
+database-1280x800.png
+game-ready-1280x800.png
+home-ready-1280x800.png
+news-article-1280x800.png
+news-list-1280x800.png
+screenshots-1280x800.png
+welcome-signin-1280x800.png
+wizard-source-1280x800.png
+# fallback check (static/client-art removed): home/game/armory/account rendered with neutral surfaces, no broken images (not kept)

@@ -1,5 +1,6 @@
 <script lang="ts">
   // First-run wizard (LAUNCHER.md §2.2): language → feed → client source → folder → profiles → plan.
+  import { art, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { FolderProbe, InstallPlan, ProfileId, SourceMode } from "$lib/engine";
@@ -161,10 +162,10 @@
           <p class="muted">Each profile is its own folder with its own settings. The second shares every common file with the first.</p>
           <div class="opts">
             <button class="opt prof" role="checkbox" aria-checked={profiles.includes("pristine")} onclick={() => toggleProfile("pristine")}>
-              <span class="pimg graded"><img src="/img/valley-sm.webp" alt="" /></span><b>Standard</b><span>The release as made for the realm. Fast on any PC.</span>
+              <span class="pimg graded"><img src={art("ls-eastern-kingdoms", true)} use:artFallback alt="" /></span><b>Standard</b><span>The release as made for the realm. Fast on any PC.</span>
             </button>
             <button class="opt prof" role="checkbox" aria-checked={profiles.includes("hd")} onclick={() => toggleProfile("hd")}>
-              <span class="pimg graded"><img src="/img/aurora-sm.webp" alt="" /></span><b>Ultra-HD</b><span>Upscaled textures, HD models, DXVK, optional ReShade. +9.8 GB.</span>
+              <span class="pimg graded"><img src={art("ls-molten-core", true)} use:artFallback alt="" /></span><b>Ultra-HD</b><span>Upscaled textures, HD models, DXVK, optional ReShade. +9.8 GB.</span>
             </button>
           </div>
         {:else}

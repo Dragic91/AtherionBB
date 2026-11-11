@@ -2,6 +2,7 @@
   // Launcher home (Battle.net "Home" layout): key-art carousel with the game logo, headline, body and a blue CTA;
   // story cards overlapping its lower edge (the active one shows the auto-advance progress); then rows of news,
   // the development feed and realm status.
+  import { art, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { DevFeedEntry } from "$lib/engine";
@@ -38,7 +39,7 @@
     <div class="stage">
       {#if slide}
         {#key slide.id}
-          <img class="art" src={`/img/${slide.image}.webp`} alt="" in:fade={{ duration: app.reducedMotion ? 0 : 300 }} />
+          <img class="art" src={art(slide.image)} use:artFallback alt="" in:fade={{ duration: app.reducedMotion ? 0 : 300 }} />
         {/key}
         <div class="shade" aria-hidden="true"></div>
         <div class="copy" aria-live="polite">
@@ -60,7 +61,7 @@
     <div class="stories" role="tablist" aria-label="Stories">
       {#each app.slides as s, i (s.id)}
         <button class="story" role="tab" aria-selected={i === app.slideIndex} class:on={i === app.slideIndex} onclick={() => (app.slideIndex = i)}>
-          <span class="s-img"><img src={`/img/${s.image}-sm.webp`} alt="" loading="lazy" /></span>
+          <span class="s-img"><img src={art(s.image, true)} use:artFallback alt="" loading="lazy" /></span>
           <span class="s-bar" aria-hidden="true">{#if i === app.slideIndex}<span class="s-fill" class:run={running}></span>{/if}</span>
           <span class="s-txt">
             <span class="s-k"><Logo variant="mark" size={14} />{s.kicker}</span>
@@ -140,7 +141,7 @@
   .hero { position: relative; }
   .stage { position: relative; height: clamp(300px, 46vh, 430px); border-radius: var(--r-s); overflow: hidden; background: #0e1018; }
   .stage-skel { position: absolute; inset: 0; }
-  .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; }
+  .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 28%; }
   .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13, 15, 24, 0.94) 0%, rgba(13, 15, 24, 0.86) 30%, rgba(13, 15, 24, 0.25) 58%, rgba(13, 15, 24, 0) 75%); }
   .copy { position: absolute; left: 0; top: 0; bottom: 0; width: min(44%, 460px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 28px 34px 56px; }
   h1 { margin: 22px 0 6px; font-size: 1.75rem; font-weight: 800; line-height: 1.12; color: #fff; }

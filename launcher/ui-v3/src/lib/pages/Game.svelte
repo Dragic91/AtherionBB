@@ -2,6 +2,7 @@
   // Game page (Battle.net game-tab layout): a game-tinted rounded panel with the key art, the logo top-left and
   // "View less"; on the right "Game version & account" with the version picker, the blue Play button + gear and the
   // version line; a title row with outlined shortcut buttons; then a lighter "Featured" panel with large cards.
+  import { art, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { CharacterFull, DevFeedEntry } from "$lib/engine";
@@ -40,7 +41,7 @@
   <section class="outer" aria-label="Bronzebeard">
     <div class="hero" class:less={app.heroCollapsed}>
       {#if !app.heroCollapsed}
-        <img class="art" src="/img/hero.webp" alt="" />
+        <img class="art" src={art("realm-bronzebeard")} use:artFallback alt="" />
         <div class="shade" aria-hidden="true"></div>
       {/if}
       <div class="left">
@@ -145,7 +146,7 @@
   .outer { border-radius: var(--r); background: var(--tint-hero); padding-bottom: 24px; overflow: hidden; }
   .hero { position: relative; display: flex; justify-content: space-between; gap: 24px; min-height: 236px; padding: 26px 28px 18px 30px; isolation: isolate; }
   .hero.less { min-height: 0; padding-top: 20px; align-items: center; }
-  .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; z-index: -2; }
+  .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; z-index: -2; }
   .shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(46, 35, 28, 0.92) 0%, rgba(46, 35, 28, 0.55) 34%, rgba(46, 35, 28, 0.35) 62%, rgba(46, 35, 28, 0.9) 82%), linear-gradient(180deg, rgba(46, 35, 28, 0) 50%, var(--tint-hero) 100%); }
   .left { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; }
   .chips { display: grid; gap: 6px; }

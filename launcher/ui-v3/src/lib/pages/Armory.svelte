@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { crest, icon as iconUrl, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { ArmoryResult } from "$lib/engine";
@@ -47,7 +48,7 @@
       {:else}
         {#each results as r}
           <button class="row cls-{r.cls}" class:on={sel?.name === r.name} onclick={() => (sel = r)}>
-            <span class="crest">{r.name[0]}</span>
+            <span class="crest">{r.name[0]}<img src={crest(r.cls)} use:artFallback alt="" /></span>
             <span class="rt"><b>{r.name}</b><span>{r.level} {r.race} {cap(r.cls)}{r.guild ? ` · <${r.guild}>` : ""}</span></span>
             <span class="il num">{r.itemLevel}<small>ilvl</small></span>
           </button>
@@ -59,7 +60,7 @@
       {#key sel.name}
         <article class="sheet panel cls-{sel.cls}" in:fade={{ duration: 220 }}>
           <div class="head">
-            <span class="crest big">{sel.name[0]}</span>
+            <span class="crest big">{sel.name[0]}<img src={crest(sel.cls)} use:artFallback alt="" /></span>
             <div>
               <h2>{sel.name}</h2>
               <div class="sub">Level {sel.level} {sel.race} <span class="cc">{cap(sel.cls)}</span>{#if sel.guild} · &lt;{sel.guild}&gt;{/if}</div>
@@ -76,7 +77,7 @@
             {#each sel.equipment as e}
               <li>
                 <span class="slot">{e.slot}</span>
-                <button class="item q-{e.quality}" onclick={() => app.go("database")}>{e.item}</button>
+                <button class="item q-{e.quality}" onclick={() => app.go("database")}><span class="ico"><img src={iconUrl(e.icon)} use:artFallback alt="" loading="lazy" /></span>{e.item}</button>
                 <span class="il num">{e.itemLevel}</span>
               </li>
             {/each}
@@ -115,6 +116,10 @@
   .eq li { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--r-xs); background: var(--bg-raised); }
   .slot { width: 72px; flex: none; font-size: 0.78rem; color: var(--text-3); }
   .item { flex: 1; min-width: 0; border: 0; background: none; padding: 0; text-align: left; font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crest { position: relative; overflow: hidden; }
+  .crest img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; object-fit: contain; border-radius: 50%; background: #3a3d45; box-shadow: inset 0 0 0 2px var(--cls); }
+  .ico { display: inline-block; width: 22px; height: 22px; margin: -3px 8px 0 0; border-radius: 3px; overflow: hidden; background: var(--surface-2); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); vertical-align: middle; }
+  .ico img { display: block; width: 100%; height: 100%; }
   .item:hover { text-decoration: underline; text-underline-offset: 3px; }
   .eq .il { font-size: 0.86rem; }
   @container page (max-width: 820px) { .split { grid-template-columns: 250px minmax(0, 1fr); } .eq { grid-template-columns: minmax(0, 1fr); } .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

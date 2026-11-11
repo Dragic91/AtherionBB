@@ -1,6 +1,7 @@
 <script lang="ts">
   // Account: characters (search, filters, sort, card/list, services, soft delete/restore),
   // profile & security, saved accounts quick-switch.
+  import { crest, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { CharacterFull, CharService, ClassId, CommandError, DeletedCharacter, SavedAccount } from "$lib/engine";
@@ -125,7 +126,7 @@
       <div class={view === "cards" ? "cards" : "rows"}>
         {#each shown as c (c.guid)}
           <article class="ch panel cls-{c.cls}" class:row={view === "list"}>
-            <div class="crest" aria-hidden="true">{c.name[0]}</div>
+            <div class="crest" aria-hidden="true">{c.name[0]}<img src={crest(c.cls)} use:artFallback alt="" /></div>
             <div class="ci">
               <h2 class="cn-h">{c.name}{#if c.online}<span class="on"><i class="pres online"></i>Online</span>{/if}</h2>
               <div class="cl">Level {c.level} {c.race} <span class="cc">{cap(c.cls)}</span></div>
@@ -224,6 +225,8 @@
   .rows { display: grid; gap: 4px; }
   .card-skel { height: 150px; }
   .ch { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; padding: 16px; box-shadow: inset 0 3px 0 var(--cls); }
+  .crest { position: relative; overflow: hidden; }
+  .crest img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; object-fit: contain; border-radius: 50%; background: #3a3d45; box-shadow: inset 0 0 0 2px var(--cls); }
   .ch.row { grid-template-columns: auto 1fr auto; align-items: center; box-shadow: inset 3px 0 0 var(--cls); padding: 8px 12px; }
   .crest { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #3a3d45; box-shadow: inset 0 0 0 2px var(--cls); color: var(--cls); font-family: var(--f-head); font-weight: 800; font-size: 1.15rem; }
   .ci { min-width: 0; display: grid; gap: 2px; }

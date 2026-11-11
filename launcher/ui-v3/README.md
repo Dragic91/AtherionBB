@@ -88,7 +88,7 @@ src/lib/components/          TitleBar, FavBar, SocialPanel, WindowControls, Play
                              NewsCard, Modal, Popover, Dialogs, Drawers, Wizard, Welcome, Segmented, Switch, …
 src/lib/pages/               Home, Game, News, PatchNotes, Armory, Database, Screenshots, Stats, Account,
                              Addons, Settings, Diagnostics
-static/                      fonts (OFL), img (Unsplash WebP), sfx (CC0)
+static/                      fonts (OFL), sfx (CC0); client-art/ (gitignored, client-origin, D-032)
 scripts/                     shots.mjs, axe.mjs, perf.mjs
 ```
 

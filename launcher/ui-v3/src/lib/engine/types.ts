@@ -366,6 +366,8 @@ export interface EquipmentSlot {
   quality: "poor" | "common" | "uncommon" | "rare" | "epic" | "legendary";
   itemLevel: number;
   itemId: number;
+  /** Client icon key (Interface/Icons basename, lower-kebab), drawn from static/client-art/icon-<key>.webp. */
+  icon?: string;
 }
 
 export interface ArmoryResult {
@@ -390,6 +392,8 @@ export interface DbResult {
   subtitle: string;
   quality?: EquipmentSlot["quality"];
   level?: number;
+  /** Client icon key, see EquipmentSlot.icon. */
+  icon?: string;
 }
 
 export interface Screenshot {

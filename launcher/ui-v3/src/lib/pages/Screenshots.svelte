@@ -1,5 +1,6 @@
 <script lang="ts">
   // Client Screenshots/ folder: newest first, local tags + notes, rename, post to the community feed.
+  import { art, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { Screenshot } from "$lib/engine";
@@ -49,7 +50,7 @@
       {/if}
       {#each shown as s (s.id)}
         <button class="tile" class:on={sel?.id === s.id} onclick={() => (sel = s)} aria-label={`${s.file}${s.note ? `: ${s.note}` : ""}`}>
-          <span class="img"><img src={`/img/${s.image}-sm.webp`} alt="" loading="lazy" /></span>
+          <span class="img"><img src={art(s.image, true)} use:artFallback alt="" loading="lazy" /></span>
           {#if s.posted}<span class="posted"><Icon name="send" size={11} />Posted</span>{/if}
           <span class="cap">{ago(s.takenAt, app.now)}</span>
         </button>
@@ -58,7 +59,7 @@
 
     {#if sel}
       <aside class="detail panel">
-        <div class="big"><img src={`/img/${sel.image}.webp`} alt={sel.note || sel.file} /></div>
+        <div class="big"><img src={art(sel.image)} use:artFallback alt={sel.note || sel.file} /></div>
         <div class="db">
           <div class="field">
             <label for="fname">File name</label>

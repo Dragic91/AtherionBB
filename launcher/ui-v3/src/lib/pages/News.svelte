@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { art, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
   import type { NewsCategory } from "$lib/engine";
   import { date, shortDate } from "$lib/format";
@@ -32,7 +33,7 @@
       {:else}
         {#each list as n (n.id)}
           <button class="item" class:on={current?.id === n.id} aria-current={current?.id === n.id} onclick={() => (app.newsId = n.id)}>
-            <span class="thumb"><img src={`/img/${n.image}-sm.webp`} alt="" loading="lazy" /></span>
+            <span class="thumb"><img src={art(n.image, true)} use:artFallback alt="" loading="lazy" /></span>
             <span class="it">
               <span class="meta"><span class="tag {n.category}">{label[n.category]}</span><time class="num">{shortDate(n.date)}</time></span>
               <b>{n.title}</b>
@@ -45,7 +46,7 @@
     {#if current}
       {#key current.id}
         <article class="article panel" in:fade={{ duration: 260 }}>
-          <div class="cover"><img src={`/img/${current.image}.webp`} alt="" /></div>
+          <div class="cover"><img src={art(current.image)} use:artFallback alt="" /></div>
           <div class="ab">
             <div class="meta"><span class="tag {current.category}">{label[current.category]}</span><time>{date(current.date)}</time></div>
             <h2 class="h-display">{current.title}</h2>

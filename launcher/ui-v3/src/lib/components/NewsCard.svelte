@@ -1,5 +1,6 @@
 <script lang="ts">
   // Battle.net-style content card: image on top, then a small caps category and a bold two-line title.
+  import { art, artFallback } from "$lib/art";
   import type { NewsItem } from "$lib/engine";
   import { shortDate } from "$lib/format";
   let { item, onopen, size = "md", tinted = false }: { item: NewsItem; onopen: () => void; size?: "md" | "lg"; tinted?: boolean } = $props();
@@ -7,7 +8,7 @@
 </script>
 
 <button class="card {size}" class:tinted onclick={onopen}>
-  <span class="art"><img src={`/img/${item.image}-sm.webp`} alt="" loading="lazy" decoding="async" /></span>
+  <span class="art"><img src={art(item.image, true)} use:artFallback alt="" loading="lazy" decoding="async" /></span>
   <span class="txt">
     <span class="cat">{cat}<span class="date num">{shortDate(item.date)}</span></span>
     <span class="title">{item.title}</span>

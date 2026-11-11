@@ -4,3 +4,8 @@ build/
 test-results/
 # side-by-side images contain third-party UI (Battle.net, and the owner's own screenshots): review only, never publish
 screenshots/compare-*.png
+# client-origin art (real WoW/Ascension images from the player's own client, D-032): never commit, private feed only.
+# Regenerate with launcher/tools/extract-client-art.py + launcher/tools/client-art.list.
+static/client-art/
+# screenshots now show client art: keep only screenshots/SHOTS.txt (the list of what was shot)
+screenshots/*.png

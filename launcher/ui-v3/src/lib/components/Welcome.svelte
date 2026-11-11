@@ -1,6 +1,7 @@
 <script lang="ts">
   // Welcome / sign-in / register (Kalibros parity, LAUNCHER.md addendum). Password is sent once
   // and never stored; saved accounts are DPAPI sessions, one click to continue.
+  import { art, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { CommandError, SavedAccount } from "$lib/engine";
@@ -108,7 +109,7 @@
     </section>
 
     <aside class="art" aria-label="Realm status">
-      <img src="/img/peaks-dusk.webp" alt="" />
+      <img src={art("realm-bronzebeard")} use:artFallback alt="" />
       {#if app.realm}
         <div class="realm-chip"><span class="dot" class:ok={app.realm.online === "online"} class:err={app.realm.online === "offline"}></span>{app.realm.name} · {app.realm.online === "online" ? `${app.realm.playersOnline} playing now` : "offline"}</div>
       {/if}
@@ -151,7 +152,7 @@
   .lnk:hover { color: #fff; text-decoration: underline; }
   .fine { font-size: 0.78rem; margin: auto 0 0; color: var(--text-3); }
   .art { position: relative; margin: 22px 12px 12px 0; border-radius: var(--r-s); overflow: hidden; background: var(--surface); }
-  .art img { width: 100%; height: 100%; object-fit: cover; }
+  .art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
   .realm-chip { position: absolute; left: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px; border-radius: var(--r-xs); background: rgba(13, 15, 24, 0.8); font-size: 0.88rem; color: var(--text); }
   .ver { position: absolute; left: 40px; bottom: 6px; font-size: 0.72rem; color: var(--text-4); }
   @media (max-width: 1100px) { .stage { grid-template-columns: 380px 1fr; } .card { padding: 36px 30px 20px; } }

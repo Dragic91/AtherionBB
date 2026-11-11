@@ -46,20 +46,20 @@ export const PAGE_TITLES: Record<Page, string> = {
   diagnostics: "Tools & Diagnostics",
 };
 
-/** Backdrop art per page (keys map to static/img/<key>.webp). */
+/** Backdrop art per page (keys map to static/client-art/<key>.webp, client-origin, D-032). */
 export const PAGE_ART: Record<Page, string> = {
-  home: "hero",
-  game: "hero",
-  news: "peaks-dusk",
-  patchnotes: "forge",
-  armory: "hall",
-  database: "runes",
-  screenshots: "aurora",
-  stats: "mine",
-  account: "village",
-  addons: "cave",
-  settings: "valley",
-  diagnostics: "forge2",
+  home: "realm-bronzebeard",
+  game: "realm-bronzebeard",
+  news: "ls-eastern-kingdoms",
+  patchnotes: "ls-blackrock-depths",
+  armory: "ls-blackrock-spire",
+  database: "ls-uldaman",
+  screenshots: "ls-zulgurub",
+  stats: "ls-deeprun-tram",
+  account: "realm-bronzebeard",
+  addons: "ls-gnomeregan",
+  settings: "ls-snowgrave",
+  diagnostics: "ls-molten-core",
 };
 
 /** Pages that belong to the game (the current-game tab stays active on them, as in Battle.net). */
