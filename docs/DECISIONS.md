@@ -202,3 +202,11 @@ exact-pinned dependencies ≥ 2 weeks old; direction B is the working theme, moc
 may pick another (one-line theme switch). · Evidence: `docs/evidence/P16.2-ci.txt` (ci.ps1 green: svelte-check, fmt,
 clippy -D warnings, 116 tests, cargo deny), `docs/evidence/P16.3-tests.txt`. · Open: feed/updater key pairs (owner + offline
 backup), Caddy feed host, Linux build of the engine crates (needs Rust in WSL).
+
+## D-027 Launcher visual design rebuilt: CoA launcher layout as the bar, cinematic Bronzebeard art (supersedes D-026 design part)
+2026-11-11 · Owner: the "Runeforged Stone" UI is rejected; match the CoA launcher's design language and beat it, Blizzard
+quality, with better assets and fonts found online. · Decision: new UI in `launcher/ui-v2` (Svelte, same engine API) —
+full-bleed cinematic art, centred ornate original logo, top nav, hero + large Play, progress card, realm/community/news
+cards (reference screenshot of CoA v0.7.6 studied 2026-11-11). Assets only with licences that allow app use (Unsplash /
+Pexels / Pixabay / CC0 / SIL OFL fonts), each listed in `launcher/ui-v2/ASSETS.md`; no Blizzard/Ascension/CoA art or fonts.
+Swap ui → ui-v2 once P16.4 engine bindings land. Stack (Tauri 2 + Svelte 5) unchanged.
