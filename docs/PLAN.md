@@ -164,5 +164,5 @@ data we authored, launcher updates).
 - [ ] P10.G03 Path to Ascension tutorial book
 - [ ] P10.G04 Portable mail/gadgets, Scrolls of Retreat, teleport action bar, Treasure Keeper, Hero's Ca
 - [ ] P10.G05 Rotation assist
-- [ ] P10.G06 Manastorm
+- [-] P10.G06 Manastorm → N/A-BB (D-020)
 - [ ] P10.Z03 Client UI = original Bronzebeard UI (no CoA client changes)

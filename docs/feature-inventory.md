@@ -84,7 +84,7 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 | G03 | Path to Ascension tutorial book | `mod-path-to-ascension` | opens | UNTESTED | |
 | G04 | Portable mail/gadgets, Scrolls of Retreat, teleport action bar, Treasure Keeper, Hero's Call Board, Battle Horn, change potions, Titan scrolls | respective `mod-*` | use each once | UNTESTED | |
 | G05 | Rotation assist (`/s .rotation`) | `CoA.RotationAssist.Enable` | works for 1 class | UNTESTED | |
-| G06 | Manastorm | `mod-manastorm-endless`, `Ascension.Manastorm.Enable=0` | decide N/A-BB vs enabled (docs/DECISIONS.md) | UNTESTED | |
+| G06 | Manastorm | `mod-manastorm-endless`, `Ascension.Manastorm.Enable=0` | decide N/A-BB vs enabled (docs/DECISIONS.md) | N/A-BB | D-020; refs/bronzebeard-live/G06.md |
 
 ## M. Maps (all of them)
 

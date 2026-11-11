@@ -41,6 +41,10 @@ fi
 
 echo "== configuration"
 check "modules/coa.conf: CoA.Enable = 1"   grep -Eq '^CoA\.Enable *= *1' "$ETC_DIR/modules/coa.conf"
+check 'modules/coa.conf: CoA.ClassModel = "wcr" (D-019)' grep -Eq '^CoA\.ClassModel *= *"wcr"$' "$ETC_DIR/modules/coa.conf"
+if [[ -n "$(env | grep -E '^AC_CO_A_CLASS_MODEL=' | grep -v '=wcr$' || true)" ]]; then
+  fail "AC_CO_A_CLASS_MODEL is set to something other than wcr in this shell"
+fi
 check "worldserver.conf: RealmID = $REALM_ID" grep -Eq "^RealmID *= *$REALM_ID\$" "$ETC_DIR/worldserver.conf"
 check "worldserver.conf: SourceDirectory set" grep -Eq '^SourceDirectory *= *"/' "$ETC_DIR/worldserver.conf"
 check "worldserver.conf: Logger.coa enabled"  grep -Eq '^Logger\.coa *= *4' "$ETC_DIR/worldserver.conf"

@@ -141,3 +141,16 @@ v0.13.0 (2026-10-15) changed extract to positional file arguments, so the member
 with `-f/--file`; both binaries verified against its checksums.txt (linux `41d45675…`, windows `20dc6409…`), stored at
 `E:\Bronzebeard\tools\mpqcli\v0.12.0\`; installed to `~/bb-runtime/tools/mpqcli`. The core tool stays unchanged.
 · Revisit: if client_dbc.py is updated for the new syntax on a bb/* branch.
+
+## D-019 CoA.ClassModel = "wcr" lives in coa.conf, not only in an env var
+2026-11-11 · Context: the generated coa.conf had `CoA.ClassModel = "coa"` (dist default) and Bronzebeard identity came only
+from `AC_CO_A_CLASS_MODEL=wcr` exported by 60-start.sh. A missing env (systemd unit, another host, a manual start) would
+silently boot a CoA realm. Bronzebeard is the only realm (D-001, D-009). · Decision: `CoA.ClassModel = "wcr"` in
+`server/conf/coa.overrides.conf`; `server/conf/realm.conf` holds no keys (kept for temporary per-run overrides). 70-verify
+checks the file value. · Consequences: plan/inventory evidence for A02 uses the coa.conf line + the log, not the env line.
+
+## D-020 Manastorm is N/A on Bronzebeard (inventory G06)
+2026-11-11 · Context: refs/bronzebeard-live/G06.md (HIGH): official Ascension statement Dec 2024 and player reports Oct 2025 —
+Manastorm was removed from Bronzebeard during alpha and never shipped there. · Decision: G06 = `N/A-BB`; keep
+`Ascension.Manastorm.Enable = 0`; `mod-manastorm-endless` and the client's Manastorm queue/loadout UI (CoA-modified in
+patch-B, Z03) are removal candidates under D-009. · Revisit: never for Stage 1; a Stage 2 expansion may add it on purpose.
