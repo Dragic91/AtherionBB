@@ -175,3 +175,8 @@ data we authored, launcher updates).
 - [ ] P18.5 Deploy with P17 (TLS, rate limits, captcha, security headers). Exit: staging URL passes a security scan + Lighthouse ≥ 90.
 - [x] P10.A03-1 Reborn Drain Soul per-tick Soul Shards on wcr (docs/systems/P7.5-gameplay-reborn.md) → incorrect CoA test on wcr; Bronzebeard regression passes (21 Reborn shards) — docs/systems/P7.5-gameplay-reborn.md
 - [ ] P18.2b Visual pass: reuse the launcher ui-v2 licensed cinematic assets, ornate logo and fonts on the website (owner quality bar, D-027/D-029). Exit: screenshots side by side with the launcher.
+
+### P10.X Verification hygiene (from fix batch 1, 2026-11-11)
+- [ ] P10.X1 Curate the gameplay catalog into a Bronzebeard-applicable set: every scenario whose fixture uses Hero/CoA classes (10–32), level > 60, Manastorm, Wildcard or other N/A-BB systems is listed in `docs/systems/P10-scenario-scope.md` with the reason (class gate D-015/A02, cap 60 D-022, N/A-BB D-020…) and excluded via a selection file; all remaining scenarios must pass. Exit: full gameplay run on the BB set = PASSED.
+- [ ] P10.X2 Fix the `prestige_realm_cap` harness (it compiles a function that now calls `HasFreepickBuild`, which the harness does not stub). Exit: `--stages harness --harness prestige_realm_cap` PASSED.
+- [ ] P10.X3 Scenarios for the boot-log-only fixes: Furious Howl / Call of the Wild party buff, Guarded by the Light; Shaman "Call of …" trainer levels. Exit: scenarios PASSED.
