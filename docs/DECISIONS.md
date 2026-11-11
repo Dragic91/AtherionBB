@@ -243,3 +243,10 @@ authserver — `docs/evidence/P16.5-api-tests.txt`). · Decision: a single MySQL
 DELETE on the core databases (WEBSITE §5.2's three users are not needed now; revisit for P17 prod); 429 responses report the
 full window in `Retry-After`; character delete/restore only when the account is offline and the character has no guild,
 group or arena team. Runs on 127.0.0.1:8095 (tmux `bb-api` dev; systemd unit for P17).
+
+## D-032 Launcher uses real WoW/Ascension art extracted from the client (owner, 2026-11-11)
+Owner: "real WoW images assets please, no random stock art". · Decision: launcher key art, backgrounds and card images come
+from the owner's own client archives (loading screens, glue/login/realm-card art such as the Bronzebeard realm art, class
+and zone art), converted from BLP to web formats by a repo script. These files are client-origin: never committed (gitignored
+folder), never in a public build or feed (publisher `--public` refuses `origin=client`), shipped only on the private feed
+(D-011). The Unsplash/Pexels stock imagery is removed from the launcher UI. Our own wordmark stays original.
