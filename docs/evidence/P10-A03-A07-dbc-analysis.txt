@@ -402,8 +402,12 @@ ERROR _SpellScript::_Validate: Spell `1135102` did not pass Validate() function 
 ERROR _SpellScript::_Validate: Spell `1152284` did not pass Validate() function of script `spell_dk_will_of_the_necropolis` - script will not be added to the spell
 ERROR _SpellScript::_Validate: Spell `1152285` did not pass Validate() function of script `spell_dk_will_of_the_necropolis` - script will not be added to the spell
 ERROR _SpellScript::_Validate: Spell `1152286` did not pass Validate() function of script `spell_dk_will_of_the_necropolis` - script will not be added to the spell
+
+## 7. CA capstones and tree sizes (Reborn class types 36-44)
 TalentAbility (ReqLevel, TabTEInvestment): [((20, 10), 13), ((30, 20), 9), ((40, 30), 12), ((50, 40), 23), ((60, 50), 31)]
 TE needed to fill each tree (ct,tab): [((36, 2), 88), ((36, 3), 71), ((36, 4), 70), ((37, 5), 78), ((37, 6), 77), ((37, 7), 65), ((38, 8), 75), ((38, 9), 67), ((38, 10), 70), ((39, 11), 76), ((39, 12), 70), ((39, 13), 69), ((40, 14), 97), ((40, 15), 63), ((40, 16), 71), ((41, 17), 66), ((41, 18), 70), ((41, 19), 71), ((42, 20), 76), ((42, 21), 75), ((42, 22), 71), ((43, 20), 71), ((43, 23), 69), ((43, 24), 86), ((44, 7), 69), ((44, 14), 70), ((44, 25), 63)]
+
+## 8. Level-1 starting Reborn spells (CA trained abilities, RequiredLevel<=1, not ROW_AUTOMATIC)
 Druid    3: Mark of the Wild, Wrath, Healing Touch
 Hunter   3: Raptor Strike, Auto Shot, Quick Shot
 Mage     3: Fireball, Frost Armor, Arcane Intellect
@@ -413,3 +417,73 @@ Rogue    3: Sinister Strike, Stealth, Eviscerate
 Shaman   3: Healing Wave, Lightning Bolt, Rockbiter Weapon
 Warlock  3: Shadow Bolt, Demon Skin, Summon Imp
 Warrior  4: Heroic Strike, Rend, Battle Stance, Battle Shout
+
+## 9. SkillLineAbility acquire methods on Reborn skill lines (>=11000, category 7, spell >= 1100000): {acquireMethod: rows}
+Affliction             acquire: {0: 184}  acquire=1 above lvl1: 
+Arcane                 acquire: {0: 304}  acquire=1 above lvl1: 
+Arms                   acquire: {2: 2, 0: 96}  acquire=1 above lvl1: 
+Assassination          acquire: {0: 188, 2: 1}  acquire=1 above lvl1: 
+Balance                acquire: {0: 218, 2: 1}  acquire=1 above lvl1: 
+Beast Mastery          acquire: {0: 126}  acquire=1 above lvl1: 
+Blood                  acquire: {0: 100, 2: 2}  acquire=1 above lvl1: 
+Combat                 acquire: {0: 112, 2: 1}  acquire=1 above lvl1: 
+Demonology             acquire: {0: 184, 2: 2}  acquire=1 above lvl1: 
+Destruction            acquire: {0: 209, 2: 3}  acquire=1 above lvl1: 
+Discipline             acquire: {0: 140}  acquire=1 above lvl1: 
+Elemental Combat       acquire: {0: 262, 2: 2}  acquire=1 above lvl1: 
+Enhancement            acquire: {0: 195, 2: 1}  acquire=1 above lvl1: 
+Feral Combat           acquire: {0: 232}  acquire=1 above lvl1: 
+Fire                   acquire: {2: 1, 0: 227}  acquire=1 above lvl1: 
+Frost                  acquire: {0: 309, 2: 6}  acquire=1 above lvl1: 
+Fury                   acquire: {0: 145}  acquire=1 above lvl1: 
+Holy                   acquire: {0: 467, 2: 4}  acquire=1 above lvl1: 
+Internal               acquire: {0: 3}  acquire=1 above lvl1: 
+Marksmanship           acquire: {0: 189}  acquire=1 above lvl1: 
+Mounts                 acquire: {0: 8}  acquire=1 above lvl1: 
+Pet - Bat              acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Bear             acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Bird of Prey     acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Boar             acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Carrion Bird     acquire: {2: 17, 0: 2}  acquire=1 above lvl1: 
+Pet - Cat              acquire: {2: 20, 0: 2}  acquire=1 above lvl1: 
+Pet - Crab             acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Crocolisk        acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Doomguard        acquire: {2: 2}  acquire=1 above lvl1: 
+Pet - Dragonhawk       acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Dragonkin        acquire: {2: 1}  acquire=1 above lvl1: 
+Pet - Exotic Chimaera  acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Exotic Core Hound acquire: {2: 18, 0: 2}  acquire=1 above lvl1: 
+Pet - Exotic Devlisaur acquire: {2: 18, 0: 2}  acquire=1 above lvl1: 
+Pet - Exotic Rhino     acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Exotic Silithid  acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Exotic Worm      acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Faerie Dragon    acquire: {2: 3}  acquire=1 above lvl1: 
+Pet - Felguard         acquire: {2: 19, 0: 1}  acquire=1 above lvl1: 
+Pet - Felhunter        acquire: {2: 27}  acquire=1 above lvl1: 
+Pet - Gorilla          acquire: {2: 12, 0: 1}  acquire=1 above lvl1: 
+Pet - Hyena            acquire: {2: 17, 0: 2}  acquire=1 above lvl1: 
+Pet - Imp              acquire: {2: 31}  acquire=1 above lvl1: 
+Pet - Infernal         acquire: {2: 2}  acquire=1 above lvl1: 
+Pet - Moth             acquire: {0: 2, 2: 17}  acquire=1 above lvl1: 
+Pet - Nether Ray       acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Raptor           acquire: {2: 19, 0: 2}  acquire=1 above lvl1: 
+Pet - Ravager          acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Scorpid          acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Serpent          acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Spider           acquire: {2: 12, 0: 1}  acquire=1 above lvl1: 
+Pet - Sporebat         acquire: {0: 1, 2: 17}  acquire=1 above lvl1: 
+Pet - Succubus         acquire: {2: 23}  acquire=1 above lvl1: 
+Pet - Tallstrider      acquire: {2: 12, 0: 2}  acquire=1 above lvl1: 
+Pet - Turtle           acquire: {2: 12, 0: 1}  acquire=1 above lvl1: 
+Pet - Voidwalker       acquire: {2: 41}  acquire=1 above lvl1: 
+Pet - Warp Stalker     acquire: {2: 12, 0: 2}  acquire=1 above lvl1: 
+Pet - Wind Serpent     acquire: {2: 17, 0: 1}  acquire=1 above lvl1: 
+Pet - Wolf             acquire: {2: 17, 0: 2}  acquire=1 above lvl1: 
+Pet- Wasp              acquire: {0: 2, 2: 17}  acquire=1 above lvl1: 
+Protection             acquire: {0: 194, 2: 1}  acquire=1 above lvl1: 
+Restoration            acquire: {2: 3, 0: 384}  acquire=1 above lvl1: 
+Retribution            acquire: {0: 122, 2: 1}  acquire=1 above lvl1: 
+Shadow Magic           acquire: {0: 175}  acquire=1 above lvl1: 
+Subtlety               acquire: {0: 92}  acquire=1 above lvl1: 
+Survival               acquire: {0: 195, 2: 1}  acquire=1 above lvl1: 
+Unholy                 acquire: {0: 125, 2: 4}  acquire=1 above lvl1: 

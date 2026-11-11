@@ -178,3 +178,13 @@ CONF_DIR=`run/verify-etc` (a copy of worldserver.conf + an empty modules/ made b
 build_directory = build-verify, worldserver_config = verify-etc/worldserver.conf, modules_config_dir = install/etc/modules.
 · Consequences: one extra build (~6 min on 16 threads). Also fixed: numbered server scripts are mode 100755 in git (were
 644; would fail on a Linux checkout, P17).
+
+## D-024 Live-parity config batch 1 (rows A10, E02, E04, E05, G01, G04, G05, G06)
+2026-11-11 · Context: P10 audits `docs/systems/{A10,E02,E04,E05,G01,G04,G05}.md` + live notes; every key verified to exist
+in the installed .dist files. · Decision (all config, reversible): `MaxPlayerLevel = 60` (Expansion stays 2);
+`AllowTwoSide.Interaction.Group/Guild/Auction/Arena = 1` (Chat stays 0, unknown on live); `CoA.RotationAssist.Enable = 0`;
+`CoA.UnlockLocalAppearanceCatalog = 0`, `CoA.UnlockAllVanity = 0`; `HighRisk.Losses = 1`, `HighRisk.FelCommutation.Enable = 1`,
+`Bloodforged.Enable = 1`, `CrowsCache.Enable = 1`; `Ascension.CallboardCache.ReleaseStage = 5`, `HighRisk.ReleaseStage = 5`
+(ZG+MC+Onyxia; BWL later); `Manastorm.Enable = 0`; `ChangePotions.ClassChangeEnable = 0`. Owner may override any of these;
+each row still needs its test before it counts as AUTO-VERIFIED. · Note: gameplay scenarios that need level > 60 now run
+against a cap-60 config; classify such failures as "not Bronzebeard" (P10).

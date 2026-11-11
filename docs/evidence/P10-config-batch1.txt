@@ -1,0 +1,23 @@
+== applied values
+2149:MaxPlayerLevel = 60
+4726:AllowTwoSide.Interaction.Chat = 0
+4742:AllowTwoSide.Interaction.Group = 1
+4750:AllowTwoSide.Interaction.Guild = 1
+4758:AllowTwoSide.Interaction.Arena = 1
+4767:AllowTwoSide.Interaction.Auction = 1
+12:CoA.RotationAssist.Enable = 0
+166:CoA.UnlockLocalAppearanceCatalog = 0
+171:CoA.UnlockAllVanity = 0
+364:HighRisk.Losses = 1
+474:HighRisk.FelCommutation.Enable = 1
+544:Bloodforged.Enable = 1
+558:HighRisk.ReleaseStage = 5
+904:Ascension.CallboardCache.ReleaseStage = 5
+1068:CrowsCache.Enable = 1
+4:Manastorm.Enable = 0
+20:ChangePotions.ClassChangeEnable = 0
+[bb] World Initialized In 0 Minutes 11 Seconds
+== runtime evidence
+2026-11-11 19:41:24 INFO Manastorm owner=mod-manastorm-endless enabled=false clientMode=2 (Ascension native) followReleaseStage=false. The Ascension donor run service is not registered.
+
+VERIFY: PASSED (1 warnings)
