@@ -20,7 +20,6 @@ if ! bb_mysql -e "SELECT 1" >/dev/null 2>&1; then
   bb_mysql -e "SELECT 1" >/dev/null || die "MySQL is not reachable as $DB_USER"
 fi
 
-running() { pgrep -u "$(id -u)" -x "$1" >/dev/null; }
 session() { tmux has-session -t "$1" 2>/dev/null; }
 
 # --- authserver -------------------------------------------------------------------------

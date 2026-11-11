@@ -1,0 +1,21 @@
+live worldserver pids: []  (test server must NOT appear)
+live authserver pids: []
+[bb] worldserver not running
+[bb] starting authserver (port 3724)
+[bb] starting worldserver (realm 1 'Bronzebeard - Warcraft Reborn', port 8085) with:
+[bb] World Initialized In 0 Minutes 15 Seconds
+[bb] now run: ./scripts/70-verify.sh
+== processes & ports
+== worldserver log (/home/bronzebeard/bb-runtime/run/logs/world.out)
+  WARN  18165 ERROR lines — compare with the last known-good run (world.out.prev)
+== configuration
+== databases
+== realm card (authserver.conf)
+
+VERIFY: PASSED (1 warnings)
+2026-11-11 22:32:19 INFO >> Applying update "rev_20261113_01_bb_raid_trial_progress.sql" '507DA9A'...
+2026-11-11 22:32:20 INFO >> Applying update "rev_20261113_60_bb_e06_vanilla_battlegrounds_only.sql" '281EAB8'...
+2026-11-11 22:32:20 INFO >> Applying update "rev_20261113_61_bb_e07_blood_bowl.sql" '1CE6A4D'...
+2026-11-11 22:32:20 INFO >> Applying update "rev_20261113_62_bb_d05_mazoga_museda.sql" 'B5C261A'...
+2026-11-11 22:32:41 INFO Blood Bowl enabled (game event 199, Battle Ring area 2177)
+2026-11-11 22:32:41 INFO Raid Trials enabled: 3 levels, +10% health, +10% damage, -5% healing per level

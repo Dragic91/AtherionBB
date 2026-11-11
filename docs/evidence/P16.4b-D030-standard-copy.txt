@@ -1,21 +1,52 @@
-﻿P16.4b / D-030 - re-create the standard profile as a copy of the baseline (script: launcher bb-launch install --seed, copy semantics)
-[2026-11-11 21:15:01Z] before: hard-link counts in the standard profile
-[2026-11-11 21:15:01Z]   Ascension.exe: 3 links
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\client\Ascension.exe
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\standard\Ascension.exe
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\ultra-hd\Ascension.exe
-[2026-11-11 21:15:01Z]   Extensions.dll: 2 links
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\standard\Extensions.dll
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\ultra-hd\Extensions.dll
-[2026-11-11 21:15:01Z]   Data\common.MPQ: 3 links
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\ultra-hd\Data\common.MPQ
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\client\Data\common.MPQ
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\standard\Data\common.MPQ
-[2026-11-11 21:15:01Z]   Data\patch-Q.MPQ: 3 links
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\ultra-hd\Data\patch-Q.MPQ
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\client\Data\patch-Q.MPQ
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\standard\Data\patch-Q.MPQ
-[2026-11-11 21:15:01Z]   Data\enUS\locale-enUS.MPQ: 3 links
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\ultra-hd\Data\enUS\locale-enUS.MPQ
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\standard\Data\enUS\locale-enUS.MPQ
-[2026-11-11 21:15:01Z]      \Bronzebeard\game\client\Data\enUS\locale-enUS.MPQ
+P16.4b / D-030 — E:\Bronzebeard\game\profiles\standard re-created as a COPY of the baseline (2026-11-11)
+Tooling: launcher bb-launch (release, with the D-030 planner change) install --seed; checks with fsutil hardlink list + Get-FileHash vs client\manifests\pristine-manifest.csv.
+Nothing was written into E:\Bronzebeard\game\client (read only: seed + hashing). The old linked profile was only renamed to standard.linked-old.
+
+== before
+[2026-11-11 21:22:04Z] before: hard-link counts in the standard profile
+[2026-11-11 21:22:04Z]   Ascension.exe: 3 links
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\client\Ascension.exe
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\profiles\standard\Ascension.exe
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\profiles\ultra-hd\Ascension.exe
+[2026-11-11 21:22:04Z]   Extensions.dll: 2 links
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\profiles\standard\Extensions.dll
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\profiles\ultra-hd\Extensions.dll
+[2026-11-11 21:22:04Z]   Data\common.MPQ: 3 links
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\profiles\ultra-hd\Data\common.MPQ
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\client\Data\common.MPQ
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\profiles\standard\Data\common.MPQ
+[2026-11-11 21:22:04Z]   Data\patch-Q.MPQ: 3 links
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\profiles\ultra-hd\Data\patch-Q.MPQ
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\client\Data\patch-Q.MPQ
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\profiles\standard\Data\patch-Q.MPQ
+[2026-11-11 21:22:04Z]   Data\enUS\locale-enUS.MPQ: 3 links
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\profiles\ultra-hd\Data\enUS\locale-enUS.MPQ
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\profiles\standard\Data\enUS\locale-enUS.MPQ
+[2026-11-11 21:22:04Z]      \Bronzebeard\game\client\Data\enUS\locale-enUS.MPQ
+[2026-11-11 21:23:01Z] baseline vs pristine-manifest.csv (before): 199/199 files match
+[2026-11-11 21:23:01Z] renamed the linked profile to E:\Bronzebeard\game\profiles\standard.linked-old (directory rename only)
+
+== install (bb-launch install --feed http://127.0.0.1:8380/ --channel test --root ...\standard --seed E:\Bronzebeard\game\client)
+release 0.1.0 (test seq 2) 199 files, 46408184980 bytes
+Update 0.1.0: add 199 replace 0 delete 0 keep 0 | downloaded 0 objects 0 bytes | seeded 199 files 46408184980 bytes (copied: seed files are linkable=false) | total 79798 ms
+
+== after
+[2026-11-11 21:25:33Z] moved player data WTF from the old profile into the new one
+[2026-11-11 21:25:33Z] moved player data Logs from the old profile into the new one
+[2026-11-11 21:25:33Z] moved player data DLL_Logs from the old profile into the new one
+[2026-11-11 21:25:43Z] verify: verify 0.1.0: 199 files, missing [], modified [], kept [], foreign [], flagged [], 9226 ms -> OK
+[2026-11-11 21:25:43Z] after: fsutil hardlink list (sample)
+[2026-11-11 21:25:43Z]   Ascension.exe: 1 link(s)
+[2026-11-11 21:25:43Z]      \Bronzebeard\game\profiles\standard\Ascension.exe
+[2026-11-11 21:25:43Z]   Extensions.dll: 1 link(s)
+[2026-11-11 21:25:43Z]      \Bronzebeard\game\profiles\standard\Extensions.dll
+[2026-11-11 21:25:43Z]   Data\common.MPQ: 1 link(s)
+[2026-11-11 21:25:43Z]      \Bronzebeard\game\profiles\standard\Data\common.MPQ
+[2026-11-11 21:25:43Z]   Data\patch-Q.MPQ: 1 link(s)
+[2026-11-11 21:25:43Z]      \Bronzebeard\game\profiles\standard\Data\patch-Q.MPQ
+[2026-11-11 21:25:43Z]   Data\enUS\locale-enUS.MPQ: 1 link(s)
+[2026-11-11 21:25:43Z]      \Bronzebeard\game\profiles\standard\Data\enUS\locale-enUS.MPQ
+[2026-11-11 21:25:45Z] all 220 files of the new profile checked with fsutil: 0 share data with the baseline
+[2026-11-11 21:26:25Z] baseline E:\Bronzebeard\game\client vs pristine-manifest.csv (after): 199/199 files match
+[2026-11-11 21:27:20Z] new standard profile vs pristine-manifest.csv: 199/199 present files match (realmlist / Config.wtf are rewritten on Play)
+[2026-11-11 21:27:20Z] RESULT: PASSED - standard profile is a copy; baseline unchanged (D-030)

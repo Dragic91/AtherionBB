@@ -51,7 +51,7 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 | D02 | Hardcore Mode: 1 life; no AH/guild bank/realm bank/arena/BG/LFG/mail; hardcore-only trade/group | mod-coa-challenges (rules) | each restriction denied | UNTESTED | audit systems/D02.md |
 | D03 | Adventure Mode (raise world strength) | mod-coa-challenges (UNVERIFIED) | toggle | PARTIAL | audit systems/D03.md; fix2 merged 7f48ae6ba (docs/evidence/P10-D03-fix-verify.txt), live deploy VERIFY PASSED |
 | D04 | Trial Architect | UNVERIFIED owner: client flag only, no server code found (A00-core-classification) | find; else MISSING | N/A-BB | audit systems/D04.md; D-025 |
-| D05 | Raid Trials | mod-coa-challenges / mod-coa-raid-difficulty | trial activation in raid | MISSING | audit systems/D05.md |
+| D05 | Raid Trials | mod-coa-challenges / mod-coa-raid-difficulty | trial activation in raid | MISSING | audit systems/D05.md; fix4 merged 9dd0fc6cc (docs/evidence/P10-D05-fix-verify.txt), combined verify 29/29 + live VERIFY PASSED |
 
 ## E. Dungeons, raids, PvP
 
@@ -60,10 +60,10 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 | E01 | Mythic+ dungeons | `modules/mod-coa-mythic-plus` | keystone start | PARTIAL | audit systems/E01.md; fix2 merged 7f48ae6ba (docs/evidence/P10-E01-fix-verify.txt), live deploy VERIFY PASSED |
 | E02 | Ascended raids / raid difficulty; reimagined Onyxia; Molten Core; Zul'Gurub | `mod-coa-raid-difficulty`, `docs/coa/molten-core.md`, `zul-gurub.md` | instance enter + boss script loads | PARTIAL | audit systems/E02.md |
 | E03 | Vanilla dungeon difficulties | `docs/coa/vanilla-dungeon-difficulties.md` | difficulty selection | UNTESTED | audit systems/E03.md |
-| E04 | Hybrid Risk: PvE, PvP and opt-in High-Risk on one realm | `AscensionHighRisk*.cpp`, `HighRisk.*` keys | toggle; death → chest (HighRisk.Losses) | PARTIAL | audit systems/E04.md |
+| E04 | Hybrid Risk: PvE, PvP and opt-in High-Risk on one realm | `AscensionHighRisk*.cpp`, `HighRisk.*` keys | toggle; death → chest (HighRisk.Losses) | PARTIAL | audit systems/E04.md; fix4 merged 9dd0fc6cc (docs/evidence/P10-E04-fix-verify.txt), combined verify 29/29 + live VERIFY PASSED |
 | E05 | Cross-faction grouping, guilds, auction house, battlegrounds | `mod-cfbg` + core config (`AllowTwoSide.*`) | cross-faction invite/guild/AH/BG | PARTIAL | audit systems/E05.md |
-| E06 | Battlegrounds incl. Alterac Valley; arenas; War Games | core, `mod-war-games` | queue; War Games NPC 9990001 | PARTIAL | audit systems/E06.md |
-| E07 | Blood Bowl event | UNVERIFIED owner | find; else MISSING | MISSING | audit systems/E07.md |
+| E06 | Battlegrounds incl. Alterac Valley; arenas; War Games | core, `mod-war-games` | queue; War Games NPC 9990001 | PARTIAL | audit systems/E06.md; fix4 merged 9dd0fc6cc (docs/evidence/P10-E06-fix-verify.txt), combined verify 29/29 + live VERIFY PASSED |
+| E07 | Blood Bowl event | UNVERIFIED owner | find; else MISSING | MISSING | audit systems/E07.md; fix4 merged 9dd0fc6cc (docs/evidence/P10-E07-fix-verify.txt), combined verify 29/29 + live VERIFY PASSED |
 
 ## F. Professions & economy
 

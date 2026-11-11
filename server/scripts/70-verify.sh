@@ -10,7 +10,6 @@ note() { printf '  %sWARN%s  %s\n' "$c_yel" "$c_off" "$*"; warns=$((warns + 1));
 check() { local msg="$1"; shift; if "$@" >/dev/null 2>&1; then pass "$msg"; else fail "$msg"; fi; }
 
 wlog="$LOGS_DIR/world.out"
-running() { pgrep -u "$(id -u)" -x "$1" >/dev/null; }
 listening() { ss -ltn 2>/dev/null | awk '{print $4}' | grep -Eq "[:.]$1\$"; }
 q() { bb_mysql -e "$1" "${2:-$DB_AUTH}" 2>/dev/null || true; }
 

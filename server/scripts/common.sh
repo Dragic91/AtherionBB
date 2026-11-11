@@ -119,6 +119,20 @@ realm_env_pairs() {
 
 need() { command -v "$1" >/dev/null 2>&1 || die "'$1' not found — run scripts/00-install-deps.sh"; }
 
+# PIDs of THIS install's authserver/worldserver only: the executable must be $BIN_DIR/<name>. Matching by name alone
+# also catches verify_all's test worldservers (build-verify, build-fix*) that run as the same user (bug seen 2026-11-11).
+live_pids() {  # live_pids <authserver|worldserver>
+  local name="$1" exe pid
+  exe="$(readlink -f "$BIN_DIR/$name")"
+  for pid in $(pgrep -u "$(id -u)" -x "$name" 2>/dev/null); do
+    # a rebuild replaces the binary on disk while it runs: the kernel then reports "<path> (deleted)"
+    local run; run="$(readlink "/proc/$pid/exe" 2>/dev/null)"
+    [[ "$run" == "$exe" || "$run" == "$exe (deleted)" ]] && echo "$pid"
+  done
+  return 0
+}
+running() { [[ -n "$(live_pids "$1")" ]]; }
+
 # Overwrite every occurrence of a secret with '*' IN PLACE (same length, same inode), so a running `tee` keeps
 # writing to the same file. Used after console commands that echo a password (65-account.sh).
 scrub_secret() {  # scrub_secret <secret> <file>...

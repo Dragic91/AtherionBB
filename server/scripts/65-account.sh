@@ -12,7 +12,7 @@ name="$1"; pass="$2"; gm="${3:-0}"
 [[ "$name" =~ ^[A-Za-z0-9]{3,16}$ ]] || die "account name: 3–16 letters/digits"
 [[ "$pass" != *" "* && ${#pass} -le 16 ]] || die "password: no spaces, max 16 characters"
 [[ "$gm" =~ ^[0-3]$ ]] || die "gmlevel must be 0–3"
-pgrep -u "$(id -u)" -x worldserver >/dev/null || die "worldserver not running — 60-start.sh"
+running worldserver || die "worldserver not running — 60-start.sh"
 
 tmux send-keys -t "$TMUX_WORLD" "account create $name $pass" Enter
 sleep 2

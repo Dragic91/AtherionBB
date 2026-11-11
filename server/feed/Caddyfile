@@ -1,7 +1,8 @@
 # Bronzebeard private update feed (docs/systems/LAUNCHER.md §3.2, §5) — Caddy v2.11.7.
 # Started by start-feed.ps1, which sets every {$BB_*} variable and generates the token matcher.
 # Listens ONLY on 127.0.0.1 and the LAN address given in BB_FEED_LAN_IP (never 0.0.0.0).
-# Everything except /launcher/*, /news/*, /keys/* needs "Authorization: Bearer <device token>".
+# Everything except /launcher/*, /news/*, /keys/* needs "Authorization: Bearer <token>": a static device token
+# (secrets\feed-tokens.env) or a feed token issued by bb-api at launcher login (checked via forward_auth).
 # The feed holds client files (origin client/thirdparty), so it must never be exposed publicly (D-011).
 {
 	admin off
@@ -39,10 +40,17 @@ http://:{$BB_FEED_PORT} {
 	@hidden path */.* *.tmp *.part
 	respond @hidden 404
 
-	# defines @needs_token: not a public path AND no valid device token (generated, outside git)
+	# defines @needs_token: not a public path AND no static device token (generated, outside git). The static
+	# device tokens stay as the owner's bootstrap / API-down fallback; every other request is checked by bb-api
+	# (P16.5): feed tokens issued at launcher login, 204 = serve, 401 = no/invalid/revoked token, 403 = channel
+	# not granted (its answer is returned as is). API down = 502 for session tokens, static tokens keep working.
 	import {$BB_FEED_TOKENS}
-	header @needs_token WWW-Authenticate "Bearer"
-	respond @needs_token 401
+	route @needs_token {
+		forward_auth {$BB_FEED_API:127.0.0.1:8095} {
+			uri /v1/feed/authorize
+			copy_headers X-Bb-Account
+		}
+	}
 
 	@nostore path /channels/* /realm/* /news/* /keys/* /launcher/*/update.json
 	header @nostore Cache-Control "no-store"
