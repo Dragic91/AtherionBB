@@ -5,7 +5,9 @@
 //! Safety rule (§2.2): profile files may be hard links into a read-only seed (the baseline
 //! client). Nothing in this crate writes a profile file in place; every write is tmp + rename.
 
+pub mod blp;
 pub mod cache;
+pub mod clientart;
 pub mod diag;
 pub mod error;
 pub mod folder;

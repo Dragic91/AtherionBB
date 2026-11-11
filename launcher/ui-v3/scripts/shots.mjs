@@ -1,5 +1,5 @@
 // Playwright screenshots of every page and main state at 1280×800 and 1040×680.
-// Usage: npm run build && npm run shots            (all)
+// Usage: npm run build:mock && npm run shots            (all)
 //        node scripts/shots.mjs home-ready settings (only names containing these words)
 // Serves build/ with `vite preview` on 127.0.0.1:4322 and writes PNGs to screenshots/.
 import { chromium } from "@playwright/test";

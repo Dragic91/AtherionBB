@@ -40,8 +40,15 @@
   }
   async function quick(name: string) {
     busy = true;
-    app.session = await engine.accountSwitch(name);
-    busy = false;
+    error = null;
+    try {
+      app.session = await engine.accountSwitch(name);
+    } catch (err) {
+      error = err as CommandError;
+      saved = await engine.accountsSaved();
+    } finally {
+      busy = false;
+    }
   }
 </script>
 
@@ -105,13 +112,13 @@
         <button class="lnk" onclick={() => engine.openExternal("support")}>Can’t log in?</button>
         <button class="lnk" onclick={() => { app.session = { account: { id: 0, name: "OFFLINE" }, expiresAt: "", feedToken: { channels: ["stable"], expiresAt: "" }, deviceName: "", offline: true }; }}>Play offline</button>
       </div>
-      <p class="fine">Your password is sent once over TLS and never stored. Sessions are protected with Windows DPAPI.</p>
+      <p class="fine">Your password goes only to the Bronzebeard account server and is never stored. Sessions are protected with Windows DPAPI.</p>
     </section>
 
     <aside class="art" aria-label="Realm status">
       <img src={art("realm-bronzebeard")} use:artFallback alt="" />
       {#if app.realm}
-        <div class="realm-chip"><span class="dot" class:ok={app.realm.online === "online"} class:err={app.realm.online === "offline"}></span>{app.realm.name} · {app.realm.online === "online" ? `${app.realm.playersOnline} playing now` : "offline"}</div>
+        <div class="realm-chip"><span class="dot" class:ok={app.realm.online === "online"} class:err={app.realm.online === "offline"}></span>{app.realm.name} · {app.realm.online === "online" ? (app.realm.source === "tcp-probe" ? "online" : `${app.realm.playersOnline} playing now`) : "offline"}</div>
       {/if}
     </aside>
   </main>
@@ -133,7 +140,7 @@
   .lbl { color: var(--text-3); font-size: 0.76rem; }
   .sv { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: var(--r-xs); background: var(--surface); color: var(--text-2); text-align: left; }
   .sv:hover { background: var(--control); }
-  .av { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #3a3d45; color: #fff; font-weight: 700; }
+  .av { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--avatar-bg); color: #fff; font-weight: 700; }
   .svt { flex: 1; display: grid; font-size: 0.82rem; color: var(--text-3); }
   .svt b { font-size: 0.98rem; color: var(--link); font-weight: 500; }
   .or { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 0.8rem; color: var(--text-3); }
@@ -145,7 +152,7 @@
   .eye { position: absolute; right: 5px; top: 5px; }
   .error-text { display: flex; align-items: center; gap: 6px; margin: 0; }
   .chk { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; color: var(--text-2); }
-  .chk input { accent-color: var(--blue); width: 16px; height: 16px; }
+  .chk input { accent-color: var(--primary); width: 16px; height: 16px; }
   .submit { width: 100%; --h: 46px; font-size: 1.05rem; }
   .foot { display: flex; justify-content: space-between; }
   .lnk { border: 0; background: none; color: var(--link); font-size: 0.92rem; padding: 0; }
@@ -153,7 +160,7 @@
   .fine { font-size: 0.78rem; margin: auto 0 0; color: var(--text-3); }
   .art { position: relative; margin: 22px 12px 12px 0; border-radius: var(--r-s); overflow: hidden; background: var(--surface); }
   .art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-  .realm-chip { position: absolute; left: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px; border-radius: var(--r-xs); background: rgba(13, 15, 24, 0.8); font-size: 0.88rem; color: var(--text); }
+  .realm-chip { position: absolute; left: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--scrim) 80%, transparent); font-size: 0.88rem; color: var(--text); }
   .ver { position: absolute; left: 40px; bottom: 6px; font-size: 0.72rem; color: var(--text-4); }
   @media (max-width: 1100px) { .stage { grid-template-columns: 380px 1fr; } .card { padding: 36px 30px 20px; } }
 </style>

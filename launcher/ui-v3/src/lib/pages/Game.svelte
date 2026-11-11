@@ -27,7 +27,7 @@
   const locked = $derived(e?.play === "Updating" || e?.play === "GameRunning" || e?.play === "Launching");
   const channel = $derived(app.settings?.channel ?? "stable");
   const profile = $derived(app.settings?.activeProfile ?? "pristine");
-  const realmText = $derived(!r ? "Checking realm…" : r.online === "online" ? `Realm online · ${r.playersOnline} playing` : r.online === "login-only" ? "Login server only" : r.online === "offline" ? "Realm offline" : "Realm status unknown");
+  const realmText = $derived(!r ? "Checking realm…" : r.online === "online" ? (r.source === "tcp-probe" ? "Realm online" : `Realm online · ${r.playersOnline} playing`) : r.online === "login-only" ? "Login server only" : r.online === "offline" ? "Realm offline" : "Realm status unknown");
 
   const shortcuts: { id: Page; label: string; icon: IconName }[] = [
     { id: "patchnotes", label: "Patch Notes", icon: "scroll" },
@@ -48,7 +48,7 @@
         <Logo variant="lockup" size={app.heroCollapsed ? 44 : 64} />
         {#if !app.heroCollapsed}
           <div class="chips">
-            <span class="chip-s"><span class="dot" class:ok={r?.online === "online"} class:warn={r?.online === "login-only"} class:err={r?.online === "offline"}></span>{realmText}{#if r?.online === "online"}{" · up "}{duration(r.uptimeSec)}{/if}</span>
+            <span class="chip-s"><span class="dot" class:ok={r?.online === "online"} class:warn={r?.online === "login-only"} class:err={r?.online === "offline"}></span>{realmText}{#if r?.online === "online" && r.source !== "tcp-probe"}{" · up "}{duration(r.uptimeSec)}{/if}</span>
             {#if r && !r.dbcMatch}<span class="chip-s warn"><Icon name="alert" size={14} />Client and server data differ — update</span>{/if}
             {#if last}
               <button class="chip-s link cls-{last.cls}" onclick={() => app.go("account")}><i class="cdot"></i>Last played: <b>{last.name}</b> · {last.level} {cap(last.cls)} · {last.online ? "online" : ago(last.lastSeen, app.now)}</button>
@@ -147,12 +147,12 @@
   .hero { position: relative; display: flex; justify-content: space-between; gap: 24px; min-height: 236px; padding: 26px 28px 18px 30px; isolation: isolate; }
   .hero.less { min-height: 0; padding-top: 20px; align-items: center; }
   .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; z-index: -2; }
-  .shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(46, 35, 28, 0.92) 0%, rgba(46, 35, 28, 0.55) 34%, rgba(46, 35, 28, 0.35) 62%, rgba(46, 35, 28, 0.9) 82%), linear-gradient(180deg, rgba(46, 35, 28, 0) 50%, var(--tint-hero) 100%); }
+  .shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, color-mix(in srgb, var(--panel-game) 92%, transparent) 0%, color-mix(in srgb, var(--panel-game) 55%, transparent) 34%, color-mix(in srgb, var(--panel-game) 35%, transparent) 62%, color-mix(in srgb, var(--panel-game) 90%, transparent) 82%), linear-gradient(180deg, color-mix(in srgb, var(--panel-game) 0%, transparent) 50%, var(--tint-hero) 100%); }
   .left { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; }
   .chips { display: grid; gap: 6px; }
-  .chip-s { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 10px; border: 0; border-radius: var(--r-xs); background: rgba(10, 8, 6, 0.55); color: var(--text); font-size: 0.86rem; text-align: left; }
+  .chip-s { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 10px; border: 0; border-radius: var(--r-xs); background: color-mix(in srgb, var(--scrim) 55%, transparent); color: var(--text); font-size: 0.86rem; text-align: left; }
   .chip-s.warn { color: var(--warn); }
-  .chip-s.link:hover { background: rgba(10, 8, 6, 0.75); }
+  .chip-s.link:hover { background: color-mix(in srgb, var(--scrim) 75%, transparent); }
   .chip-s b { color: var(--cls); font-weight: 700; }
   .cdot { width: 8px; height: 8px; border-radius: 50%; background: var(--cls); }
   .less-btn { display: inline-flex; align-items: center; gap: 10px; margin-top: auto; padding: 4px 0; border: 0; background: none; color: var(--text-2); font-size: 0.95rem; }
@@ -172,7 +172,7 @@
     padding: 0 10px 0 12px;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: var(--r-s);
-    background: rgba(12, 9, 7, 0.78);
+    background: color-mix(in srgb, var(--scrim) 78%, transparent);
     color: var(--text);
     text-align: left;
   }

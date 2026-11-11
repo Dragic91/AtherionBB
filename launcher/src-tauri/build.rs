@@ -1,8 +1,8 @@
 fn main() {
     // `generate_context!` embeds the UI named in tauri.conf.json `build.frontendDist` (keep UI_DIST
-    // equal to it; today ../ui-v2/build, the next UI changes both). CI builds the UI first
+    // equal to it; today ../ui-v3/build, the next UI changes both). CI builds the UI first
     // (ci.ps1); a bare `cargo build` on a fresh checkout gets a placeholder page instead.
-    const UI_DIST: &str = "../ui-v2/build";
+    const UI_DIST: &str = "../ui-v3/build";
     let dist = std::path::Path::new(UI_DIST);
     if !dist.join("index.html").exists() {
         std::fs::create_dir_all(dist).expect("create the UI build dir");
@@ -79,6 +79,8 @@ fn main() {
             "content_get",
             "feed_channels",
             "realm_status_api",
+            "client_art_status",
+            "client_art_extract",
         ]),
     ))
     .expect("tauri build");

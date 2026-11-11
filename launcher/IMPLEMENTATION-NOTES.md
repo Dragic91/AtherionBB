@@ -305,3 +305,36 @@ time. Each is a candidate for a spec or D-entry update by the lead.
 79. **Not verified here**: the Tauri commands inside the running app (the lead builds it; they are thin wrappers over the
     live-tested client), the DPAPI-failure fallback (not provokable on this PC), friend presence with real friend data,
     character services / delete / restore on a real character (only the 404 / 400 paths ran: the test account has none).
+
+## P16.6 (part): ui-v3 embedded on the real engine, runtime client art, D-030 re-seed (2026-11-11)
+80. **ui-v3 is the app UI** (`tauri.conf.json` frontendDist/devUrl/before*Command, `build.rs UI_DIST`, `lib.rs DEV_PORT = 1422`).
+    Engine swap as in ui-v2 (`engine.ts` → `engine/impl.ts` → `$engine/facade`; `--mode mock` aliases the mock). ui-v3 had been
+    forked from pre-real-engine ui-v2, so ui-v2's real-engine changes were ported (wizard feed test + suggestions + plan errors,
+    D-030 wording, realm "tcp-probe" honesty, "default" window mode) plus honest "not connected yet" states for every stub
+    (self-update, WTF sync, chat, maintenance schedule, screenshots, Discord counts). `ago(0)` = "never" (a character that never
+    logged out showed "20769 days ago"). The facade's ui-v2 art keys (hall, forge, …) map onto client-art names in `art.ts`.
+81. **Client art at runtime (D-032).** `bb_client::clientart` = Rust port of `tools/extract-client-art.py` (list compiled in via
+    `include_str!`, same load order, crop/trim/sm); `bb_client::blp` decodes BLP2 palette / DXT1/3/5 / raw BGRA (BLP1 refused;
+    the list uses only BLP2 DXT). Output is PNG (`png =0.18.1`, already in the lockfile via Tauri; no new crate), not WebP: no
+    WebP encoder in the tree. Same sizes/archives as the Python run for all 46 entries (checked against its manifest).
+    Folder `%LOCALAPPDATA%\Bronzebeard\Launcher\client-art`, built as `client-art.new` and swapped in by rename. The shell
+    (`src-tauri/src/art.rs`) extracts on start when the cache is missing and a profile exists (Standard first), serves it through
+    the `bbart` URI scheme (`http://bbart.localhost/<[a-z0-9-]+>.png` + `manifest.json` only; CSP `img-src` allows exactly that
+    origin; `connect-src` still blocks fetch), commands `client_art_status` / `client_art_extract`, event `client-art`. mpqcli via
+    `find_mpqcli` (BB_MPQCLI, `<exe dir>\tools\mpqcli.exe`, owner PC path): **the installer must ship `tools\mpqcli.exe`** (P16.6).
+    Timing on this PC: 178 s in the debug app (before `[profile.dev.package.bb-client] opt-level = 2`), 192 s for the release CLI
+    (`bb-launch client-art`): the time is mpqcli listing ~80 archives, not decoding.
+82. **No client art in the bundle:** `ui-v3` `npm run build` = `vite build && scripts/strip-client-art.mjs` (deletes
+    `build/client-art`, fails on any raster/`client-art` path). Test `src-tauri lib.rs bundle_contains_no_client_art` checks the
+    dist folder (names + PNG/WebP/JPEG/BLP/MPQ magic) and, with `--features tauri/custom-protocol` (ci.ps1 step), the embedded
+    asset table itself; verified to fail with a planted `build/client-art/icon-unknown.webp`.
+83. **Contrast (D-033):** components use tokens only; `--on-primary` = dark ink because white on the orange primary is 3.04:1
+    (2.35:1 hover). Report `docs/evidence/P16.6-ui-v3-palette-contrast.txt`; axe 0 violations.
+84. **D-030 re-seed:** `profiles\ultra-hd` had 199 files hard-linked to `game\client` (+ `standard.linked-old`); each was replaced by a
+    hard link to the identical `profiles\standard` file (temp link + rename; nothing opened for writing). fsutil: 0 links to
+    `game\client`; baseline 199/199 vs pristine-manifest; `bb-launch verify` ultra-hd OK. `standard.linked-old` untouched (owner).
+85. **In-app live test** (`tests/p166-live-account.ps1` setup/cleanup + `ui-v3/scripts/app-drive.mjs` over WebView2 CDP +
+    `tests/game-window.ps1` PrintWindow): a raw `characters` row is the only way to get an offline test character (no console
+    command creates one); armory hides it by design (gmlevel 1 account, `armory.rs` filter), so the armory search proves the
+    live endpoint with an honest empty result. UNEXPLAINED: during the run the `channel` setting changed once from `test` to
+    `stable` (one `settings saved` log line, 8 s after a restart); not reproduced by restart or navigation afterwards.

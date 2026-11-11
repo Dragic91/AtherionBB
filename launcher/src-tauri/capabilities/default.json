@@ -73,6 +73,8 @@
     "allow-db-search",
     "allow-content-get",
     "allow-feed-channels",
-    "allow-realm-status-api"
+    "allow-realm-status-api",
+    "allow-client-art-status",
+    "allow-client-art-extract"
   ]
 }

@@ -88,6 +88,15 @@ enum Cmd {
         #[arg(long)]
         json: Option<PathBuf>,
     },
+    /// Build the launcher client-art cache (D-032) from a client folder, read-only (mpqcli).
+    ClientArt {
+        #[arg(long)]
+        client: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        mpqcli: Option<PathBuf>,
+    },
     /// Read-only verify + foreign MPQ scan of a profile (release from the profile).
     Verify {
         #[command(flatten)]
@@ -330,6 +339,55 @@ async fn main() {
                 t0.elapsed().as_millis()
             );
             write_json(&json, &r);
+        }
+        Cmd::ClientArt {
+            client,
+            out,
+            mpqcli,
+        } => {
+            let exe = match mpqcli {
+                Some(m) => m,
+                None => bb_client::foreign::find_mpqcli(None)
+                    .map(|m| m.exe)
+                    .unwrap_or_else(|| {
+                        eprintln!("mpqcli not found (pass --mpqcli or set BB_MPQCLI)");
+                        std::process::exit(2)
+                    }),
+            };
+            let entries =
+                bb_client::clientart::parse_list(bb_client::clientart::ART_LIST).expect("art list");
+            let t = std::time::Instant::now();
+            let src = bb_client::clientart::MpqCliSource { exe };
+            match bb_client::clientart::extract(&client, &src, &entries, &out, &|d, n| {
+                eprint!("\r{d}/{n}")
+            }) {
+                Ok(r) => {
+                    eprintln!();
+                    for (k, f) in &r.files {
+                        println!(
+                            "OK       {k}.png  {}x{}  <= {}:{}",
+                            f.width, f.height, f.archive, f.source
+                        );
+                    }
+                    for m in &r.missing {
+                        println!("MISSING  {m}");
+                    }
+                    println!(
+                        "{} written, {} missing -> {} in {:.1} s",
+                        r.written,
+                        r.missing.len(),
+                        out.display(),
+                        t.elapsed().as_secs_f64()
+                    );
+                    if !r.missing.is_empty() {
+                        std::process::exit(1);
+                    }
+                }
+                Err(e) => {
+                    eprintln!("client-art failed: {e}");
+                    std::process::exit(1);
+                }
+            }
         }
         Cmd::Verify { p, mpqcli, json } => {
             let spec = profile(&p);

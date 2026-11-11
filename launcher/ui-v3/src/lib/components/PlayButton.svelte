@@ -106,20 +106,20 @@
 
 <style>
   .play { display: grid; gap: 10px; }
-  .btns { display: flex; height: 56px; border-radius: var(--r-s); overflow: hidden; background: var(--blue); transition: background var(--t-fast); }
+  .btns { display: flex; height: 56px; border-radius: var(--r-s); overflow: hidden; background: var(--primary); transition: background var(--t-fast); }
   .btns.grey { background: var(--control); }
-  .main { flex: 1; min-width: 0; border: 0; background: none; color: #fff; font-family: var(--f-head); font-weight: 700; font-size: 1.5rem; letter-spacing: 0.005em; }
-  .main:hover:not(:disabled) { background: var(--blue-hover); }
+  .main { flex: 1; min-width: 0; border: 0; background: none; color: var(--on-primary); font-family: var(--f-head); font-weight: 700; font-size: 1.5rem; letter-spacing: 0.005em; }
+  .main:hover:not(:disabled) { background: var(--primary-hover); }
   .grey .main:hover:not(:disabled) { background: var(--control-hover); }
-  .main:active:not(:disabled) { background: var(--blue-active); }
+  .main:active:not(:disabled) { background: var(--primary-active); }
   .main:disabled { cursor: default; color: rgba(255, 255, 255, 0.75); }
   .div { width: 1px; background: rgba(255, 255, 255, 0.35); }
   .btns :global(.pop) { display: flex; }
-  .btns :global(.opts) { width: 52px; height: 56px; border: 0; background: none; color: #fff; display: grid; place-items: center; }
-  .btns :global(.opts:hover) { background: var(--blue-hover); }
+  .btns :global(.opts) { width: 52px; height: 56px; border: 0; background: none; color: var(--on-primary); display: grid; place-items: center; }
+  .btns :global(.opts:hover) { background: var(--primary-hover); }
   .grey :global(.opts:hover) { background: var(--control-hover); }
   .meta { font-size: 0.9rem; color: var(--text-3); }
-  .meta.err { color: #ff9b9b; }
+  .meta.err { color: var(--err-text); }
   .meta.warn { color: var(--warn); }
   .lnk { padding: 0; border: 0; background: none; color: var(--link); text-decoration: underline; font-size: inherit; }
   .prog { display: grid; gap: 5px; }

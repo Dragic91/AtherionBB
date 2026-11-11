@@ -32,6 +32,7 @@ import type {
   ClassId,
   CommandError,
   Component,
+  ClientArtInfo,
   Connected,
   DbResult,
   DbType,
@@ -248,6 +249,7 @@ async function start(): Promise<void> {
     }
     pushState();
   });
+  await listen<R.ClientArtStatus>("client-art", (e) => emit("client-art", { ...e.payload }));
   await listen<R.Notice>("notice", (e) => {
     const n = mapNotice(e.payload);
     if (n) pushNotice(n);
@@ -1221,3 +1223,19 @@ export async function chatSend(_friendId: string, _text: string): Promise<ChatMe
   throw notConnected("social");
 }
 export async function presenceSet(_p: Friend["presence"]): Promise<void> {}
+
+// ------------------------------------------------------------------ client art (D-032, real)
+/** Status of the local client-art cache; outside the app (browser dev) the UI serves static/client-art itself. */
+export async function clientArtStatus(): Promise<ClientArtInfo> {
+  if (!raw.inTauri) return { ready: false, running: false, files: 0, done: 0, total: 0, error: null, source: null, baseUrl: null };
+  return { ...(await raw.clientArt.status()) };
+}
+/** Re-extract the art from the Standard profile (background; `on("client-art")` fires when done). */
+export async function clientArtExtract(): Promise<ClientArtInfo> {
+  await ensureStarted();
+  try {
+    return { ...(await raw.clientArt.extract()) };
+  } catch (e) {
+    throw err(e);
+  }
+}

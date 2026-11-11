@@ -56,7 +56,7 @@
 </div>
 
 <style>
-  .scrim { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: rgba(5, 6, 10, 0.72); }
+  .scrim { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, var(--scrim) 72%, transparent); }
   .modal { width: 100%; max-height: calc(100vh - 48px); display: flex; flex-direction: column; border-radius: var(--r-s); background: var(--bg-raised); box-shadow: var(--shadow-2); border: 1px solid var(--line); }
   .modal.danger header { box-shadow: inset 0 3px 0 var(--err); }
   .modal.warn header { box-shadow: inset 0 3px 0 var(--warn); }

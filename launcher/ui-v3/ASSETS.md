@@ -40,7 +40,9 @@ That folder is gitignored, never published and never part of a public build or f
 Ascension; used only on the owner's private feed. When the folder is missing, every image hides itself and the solid
 surface behind it shows (`src/lib/art.ts`, `use:artFallback`).
 
-Regenerate on any PC from its own client:
+**Inside the app (P16.6)** the same list is extracted at runtime by the shell (`bb_client::clientart`, a Rust port of the script: mpqcli + our BLP2 decoder, PNG output) into `%LOCALAPPDATA%\Bronzebeard\Launcher\client-art\` and served as `http://bbart.localhost/`; the release bundle contains none of it (`npm run build` strips `static/client-art`; src-tauri test `bundle_contains_no_client_art`).
+
+Regenerate the dev copy on any PC from its own client:
 
 ```bash
 python3 -I launcher/tools/extract-client-art.py --client <client folder> --mpqcli <mpqcli.exe> \

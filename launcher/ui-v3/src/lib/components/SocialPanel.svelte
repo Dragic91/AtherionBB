@@ -99,7 +99,7 @@
       </div>
 
       <div class="tools">
-        <button class="icon-btn solid big" aria-label="Add a friend" title="Add a friend" onclick={() => app.toast("info", "Friend requests open with the social service (P16.5)")}><Icon name="userPlus" size={19} /></button>
+        <button class="icon-btn solid big" aria-label="Add a friend" title="Add a friend" onclick={() => app.toast("info", "Not connected yet: add friends in game; friend requests from the launcher have no server part yet")}><Icon name="userPlus" size={19} /></button>
         <button class="icon-btn solid big" aria-label="Manage friends" title="Manage friends" onclick={() => app.go("account")}><Icon name="userCog" size={19} /></button>
         <div class="search">
           <label class="sr-only" for="fsearch">Search friends</label>
@@ -117,19 +117,19 @@
         {/if}
       </div>
 
-      {#if app.discord}
+      {#if app.discord?.inviteUrl}
         <section class="discord" aria-label="Discord community">
           <span class="d-ico"><Icon name="discord" size={20} /></span>
           <span class="d-txt">
             <span class="d-name">{app.discord.name}</span>
-            <span class="d-meta num"><i class="pres online inline"></i>{int(app.discord.online)} online · {int(app.discord.members)} members</span>
+            {#if app.discord.members}<span class="d-meta num"><i class="pres online inline"></i>{int(app.discord.online)} online · {int(app.discord.members)} members</span>{:else}<span class="d-meta">Community server</span>{/if}
           </span>
           <button class="btn sm" onclick={() => engine.openExternal("discord")} aria-label="Join the Discord (opens in your browser)">Join</button>
         </section>
       {/if}
 
       <div class="foot">
-        <button class="chats" onclick={() => (app.chatOpen = true)}>Chats and Groups<span class="badge-inline">1</span></button>
+        <button class="chats" onclick={() => (app.chatOpen = true)}>Chats and Groups{#if engine.connected.social}<span class="badge-inline">1</span>{/if}</button>
         <button class="icon-btn" aria-label="Collapse friends panel" title="Collapse" onclick={() => (app.socialCollapsed = true)}><Icon name="panelClose" size={19} /></button>
       </div>
     </div>
@@ -154,13 +154,13 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: #3a3d45;
-    color: #e8e8ea;
+    background: var(--avatar-bg);
+    color: var(--text);
     font-family: var(--f-head);
     font-weight: 700;
     font-size: 1rem;
   }
-  .av.big .av-img { width: 48px; height: 48px; font-size: 1.2rem; background: #8a5a36; color: #fff; }
+  .av.big .av-img { width: 48px; height: 48px; font-size: 1.2rem; background: var(--avatar-me); color: #fff; }
   .pres { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bg); background: var(--bg); box-shadow: inset 0 0 0 2px var(--text-3); }
   .av.big .pres { width: 15px; height: 15px; }
   .pres.online, .pres.playing { background: var(--ok); box-shadow: none; }
@@ -210,7 +210,7 @@
     font-size: 1.04rem;
   }
   .chats:hover { background: var(--control-hover); }
-  .badge-inline { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--blue); color: #fff; font-size: 0.72rem; line-height: 18px; }
+  .badge-inline { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--primary); color: var(--on-primary); font-size: 0.72rem; line-height: 18px; }
   .strip { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 28px 0 16px; }
   .self { padding: 0; border: 0; background: none; border-radius: 50%; }
   .sep { width: 28px; height: 1px; background: var(--line-2); }

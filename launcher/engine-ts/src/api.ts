@@ -167,6 +167,12 @@ export const diagnostics = {
 };
 
 // ---------------------------------------------------------------- realm (TCP probe; the API status is account.realmStatus)
+/** Client art (D-032): status of the local cache and a re-extract (runs in the background, event `client-art`). */
+export const clientArt = {
+  status: () => call<import("./types").ClientArtStatus>("client_art_status"),
+  extract: () => call<import("./types").ClientArtStatus>("client_art_extract"),
+};
+
 export const realm = {
   /** TCP probe of auth 3724 / world 8085 (source "tcp-probe"): the fallback for account.realmStatus() (/v1/realm/status). */
   status: () => call<RealmStatus>("realm_status"),

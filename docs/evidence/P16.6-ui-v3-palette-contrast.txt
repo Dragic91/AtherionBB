@@ -1,0 +1,29 @@
+P16.6 ui-v3 palette (D-033): WCAG 2.x contrast of the token pairs, computed from the CURRENT launcher/ui-v3/src/app.css :root values (palette values owned by the owner's iteration; recompute after any change).
+Components use tokens only (hard-coded hues replaced by --primary/--on-primary/--accent-tint/--brand/--panel-game/--scrim/--avatar-*/--err-*). Remaining literal colours are intentional: Discord brand #5865f2 (D-028a card), Windows close-button red #c42b1c, native tray-menu preview greys, WoW money gold #ffd100, WoW class/item-quality colours.
+--on-primary = dark ink (var(--ink-0)): white on the orange primary is 3.04:1 (AA large text only) and 2.35:1 on hover, so labels on orange use dark ink.
+
+token values: primary #e8731c | bg #15171e | surface #23262e | tint-hero #2a1d14 | accent #ff8a2e
+text        on bg            17.90:1  AA            body
+text-2      on bg             9.65:1  AA            body
+text-3      on bg             5.45:1  AA            body
+text-2      on surface        8.15:1  AA            body
+text-3      on surface        4.61:1  AA            body
+text-2      on surface-2      7.32:1  AA            body
+text        on control       12.63:1  AA            body
+text-2      on tint-hero      8.81:1  AA            body
+text-2      on tint-panel     7.77:1  AA            body
+text        on tint-card     12.25:1  AA            body
+link        on bg            11.94:1  AA            body
+accent      on bg             7.61:1  AA            body
+accent      on surface        6.43:1  AA            body
+err-text    on bg             8.75:1  AA            body
+err         on bg             5.28:1  AA            body
+ok          on bg            10.03:1  AA            body
+warn        on bg            10.04:1  AA            body
+on-primary  on primary        6.24:1  AA            button label (Play = large 24px bold; small buttons = normal)
+on-primary  on primary-hover  8.08:1  AA            button label hover
+bg          on primary        5.88:1  AA            dark text alternative on primary
+text        on avatar-me     12.25:1  AA            avatar initial (large)
+text        on avatar-bg     11.01:1  AA            avatar initial
+
+axe-core (npm run axe, mock build): home, game, game-downloading, settings, welcome, account, addons, diagnostics: 0 violations (39 rules pass each).

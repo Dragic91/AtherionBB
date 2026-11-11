@@ -170,8 +170,8 @@
   .choice { display: grid; gap: 2px; padding: 14px; border-radius: var(--r-s); text-align: left; border: 1px solid transparent; background: var(--surface); color: var(--text-2); font-size: 0.84rem; }
   .choice b { color: var(--text); font-size: 0.98rem; font-family: var(--f-head); }
   .choice:hover { background: var(--control); }
-  .choice[aria-checked="true"] { border-color: var(--accent); background: rgba(20, 142, 255, 0.1); }
+  .choice[aria-checked="true"] { border-color: var(--accent); background: var(--accent-tint); }
   .chk { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--text-2); }
-  .chk input { accent-color: var(--blue); width: 16px; height: 16px; }
+  .chk input { accent-color: var(--primary); width: 16px; height: 16px; }
   .notes { padding: 4px 14px; border-radius: var(--r-s); background: var(--surface); margin-top: 10px; }
 </style>

@@ -14,17 +14,23 @@ The stack is the same as v2: SvelteKit with adapter-static, Svelte 5 runes, a st
 cd launcher/ui-v3
 npm ci
 npm run dev        # http://127.0.0.1:1422 (mock engine)
+npm run dev:tauri  # http://127.0.0.1:1422 (real engine; what `tauri dev` loads)
 npm run check      # svelte-check, fails on warnings
-npm run build      # static site → build/ (load this from Tauri)
-npm run shots      # Playwright screenshots → screenshots/ (needs a build; preview on :4322)
-npm run axe        # axe-core WCAG 2.x A/AA check (needs a build)
+npm run build      # REAL engine → build/ (embedded by src-tauri); strips static/client-art and fails if any client art is left
+npm run build:mock # mock engine → build/ (for shots / axe / perf)
+npm run shots      # Playwright screenshots → screenshots/ (needs build:mock; preview on :4322)
+npm run axe        # axe-core WCAG 2.x A/AA check (needs build:mock)
+node scripts/app-drive.mjs <step>  # drive the REAL app over WebView2 DevTools (start it with
+                   # WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333); used for P16.6 evidence
 ```
 
 Dependencies are exact pins, and every one was released at least two weeks before 2026-11-11.
 - The pins are the same as ui-v2.
 - One addition: `lucide` 1.61.0 (ISC; line icons compiled into the bundle).
 
-**Wiring into Tauri (lead):** point `build.frontendDist` to `../ui-v3/build` and `devUrl` to `http://127.0.0.1:1422`. Port 1422 means it can run beside v1 (1420) and v2 (1421).
+**Embedded (P16.6):** `src-tauri/tauri.conf.json` `frontendDist = ../ui-v3/build`, `devUrl = http://127.0.0.1:1422`, `build.rs UI_DIST`, `lib.rs DEV_PORT = 1422`.
+
+**Colours (D-033):** the palette values in `src/app.css` `:root` belong to the owner's iteration; components use only tokens (`--primary`, `--on-primary`, `--accent`, `--accent-tint`, `--brand`, `--panel-game`, `--scrim`, `--avatar-*`, `--err-*`, …, all derived from the palette). `static/favicon.svg` mirrors `--brand` by value. Contrast report: `docs/evidence/P16.6-ui-v3-palette-contrast.txt`.
 
 ## What it looks like
 
@@ -62,17 +68,13 @@ Dependencies are exact pins, and every one was released at least two weeks befor
 - the parallax/video backdrop and glass panels;
 - the status footer. Its items moved to the app menu, bell, Play line and Diagnostics.
 
-## Engine interface: swapping the mock is one line
+## Engine interface: real engine, mock only in `--mode mock`
 
-The engine contract is unchanged from ui-v2. `src/lib/engine.ts`, `engine/types.ts`, `engine/mock.ts` and `engine/mock-data.ts` are copied verbatim, so the real engine (being moved to a shared module) swaps in the same way:
+`src/lib/engine.ts` → `./engine/impl` → `$engine/facade` (launcher/engine-ts; `$engine` alias in svelte.config.js, `resolve.dedupe` in vite.config.js). `vite --mode mock` (`npm run dev`, `build:mock`) aliases `./engine/impl` to `engine/mock.ts`; the real bundle contains no mock data. `engine/types.ts` re-exports the facade types. Call table and real-vs-stub list: `../engine-ts/README.md`.
 
-```ts
-export * from "./engine/mock";   // ← today
-export * from "./engine/types";
-// real bridge: export * from "<shared engine module>";  (same names/signatures, IS_MOCK = false)
-```
+Stubbed server features show honest "not connected yet" states (`engine.connected`, `NOT_CONNECTED_TEXT`): launcher self-update (app menu line, Settings switch disabled, notification), WTF sync between PCs (Settings switch disabled), chat (drawer says so, input disabled; no fake conversation), maintenance schedule (notification line; the banner stays hidden while there is no schedule endpoint), screenshot gallery (page banner), Discord counts (card shows only when an invite is configured, counts only when known).
 
-See `../ui-v2/README.md` § "Engine interface" for the full call table per feature. ui-v3 calls the same functions.
+**Client art at runtime (D-032):** `src/lib/art.ts` uses `http://bbart.localhost/<name>.png` inside the app (the shell's cache, extracted on first run from the Standard profile; Tools & Diagnostics shows its state and can re-extract) and `/client-art/<name>.webp` in the browser (dev/mock). Images retry when the `client-art` event says the cache is ready.
 
 **Mock controls:**
 - `Ctrl+Shift+D`, or the "Mock" pill bottom-left.
@@ -88,8 +90,8 @@ src/lib/components/          TitleBar, FavBar, SocialPanel, WindowControls, Play
                              NewsCard, Modal, Popover, Dialogs, Drawers, Wizard, Welcome, Segmented, Switch, …
 src/lib/pages/               Home, Game, News, PatchNotes, Armory, Database, Screenshots, Stats, Account,
                              Addons, Settings, Diagnostics
-static/                      fonts (OFL), sfx (CC0); client-art/ (gitignored, client-origin, D-032)
-scripts/                     shots.mjs, axe.mjs, perf.mjs
+static/                      fonts (OFL), sfx (CC0); client-art/ (gitignored, client-origin, D-032; dev/mock only, stripped from `npm run build`)
+scripts/                     shots.mjs, axe.mjs, perf.mjs, strip-client-art.mjs, app-drive.mjs
 ```
 
 ## Security / CSP

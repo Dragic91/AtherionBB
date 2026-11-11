@@ -4,16 +4,16 @@
   "version": "0.1.0",
   "identifier": "bronzebeard.reborn.launcher",
   "build": {
-    "beforeDevCommand": "npm --prefix ../ui-v2 run dev:tauri",
-    "devUrl": "http://127.0.0.1:1421",
-    "beforeBuildCommand": "npm --prefix ../ui-v2 run build",
-    "frontendDist": "../ui-v2/build"
+    "beforeDevCommand": "npm --prefix ../ui-v3 run dev:tauri",
+    "devUrl": "http://127.0.0.1:1422",
+    "beforeBuildCommand": "npm --prefix ../ui-v3 run build",
+    "frontendDist": "../ui-v3/build"
   },
   "app": {
     "windows": [],
     "withGlobalTauri": false,
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-hashes' 'sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo='; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src ipc: http://ipc.localhost",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-hashes' 'sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo='; img-src 'self' data: http://bbart.localhost; media-src 'self'; font-src 'self'; connect-src ipc: http://ipc.localhost",
       "freezePrototype": true
     }
   },

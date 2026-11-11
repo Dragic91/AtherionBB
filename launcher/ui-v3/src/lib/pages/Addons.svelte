@@ -154,7 +154,7 @@
   .prof { display: grid; padding: 8px 16px; border-radius: var(--r-xs); border: 1px solid transparent; background: var(--control); text-align: left; color: var(--text-2); font-size: 0.8rem; }
   .prof:hover { background: var(--control-hover); }
   .prof b { font-family: var(--f-head); color: var(--text); font-size: 0.94rem; }
-  .prof[aria-pressed="true"] { border-color: var(--accent); background: rgba(20, 142, 255, 0.12); }
+  .prof[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-tint); }
   .newp { display: flex; gap: 6px; margin-left: auto; }
   .newp .input { width: 180px; }
   .newp .btn { --h: 36px; }
@@ -170,8 +170,8 @@
   .flags { display: flex; gap: 6px; flex-wrap: wrap; }
   .flag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--r-xs); font-size: 0.78rem; color: var(--text-2); background: var(--bg-raised); }
   .flag.up { color: var(--link); }
-  .flag.bad { color: #ffb3b3; }
-  .applybar { position: sticky; bottom: 12px; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; font-size: 0.92rem; color: var(--text-2); background: #2b2e36; }
+  .flag.bad { color: var(--err-text); }
+  .applybar { position: sticky; bottom: 12px; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; font-size: 0.92rem; color: var(--text-2); background: var(--surface-2); }
   .applybar b { color: var(--text); }
   .applybar > span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .grow { flex: 1; }

@@ -36,7 +36,9 @@
       <button class="mi" onclick={() => { close(); app.go("settings"); }}><Icon name="gear" size={16} /><span class="grow">Settings</span></button>
       <button class="mi" onclick={() => { close(); app.go("diagnostics"); }}><Icon name="wrench" size={16} /><span class="grow">Tools &amp; diagnostics</span></button>
       <button class="mi" onclick={() => check(close)}><Icon name="refresh" size={16} /><span class="grow">Check for updates</span></button>
-      {#if app.launcherUpdate?.available}
+      {#if !engine.connected.launcherUpdate}
+        <div class="mi dim" role="note" title={engine.NOT_CONNECTED_TEXT.launcherUpdate}><Icon name="download" size={16} /><span class="grow">Launcher updates: not connected yet</span></div>
+      {:else if app.launcherUpdate?.available}
         <button class="mi" onclick={() => { close(); app.dialog = { kind: "launcher-update" }; }}><Icon name="download" size={16} /><span class="grow">Launcher {app.launcherUpdate.version} is ready</span><span class="new">New</span></button>
       {/if}
       <div class="mi-sep"></div>
@@ -103,7 +105,7 @@
     color: var(--text-2);
   }
   :global(.brand:hover) { color: var(--text); }
-  .new { font-size: 0.7rem; font-weight: 700; color: #fff; background: var(--blue); padding: 1px 6px; border-radius: var(--r-xs); }
+  .new { font-size: 0.7rem; font-weight: 700; color: var(--on-primary); background: var(--primary); padding: 1px 6px; border-radius: var(--r-xs); }
   .ver { padding: 8px 12px 4px; font-size: 0.76rem; color: var(--text-3); }
   .hist { display: flex; gap: 6px; margin-left: 4px; }
   .sq { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--r-xs); background: var(--surface); color: var(--text-2); }

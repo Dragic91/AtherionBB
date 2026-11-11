@@ -299,6 +299,21 @@ export interface EngineEvents {
   "realm-status": RealmStatus;
   "launcher-update": LauncherUpdate;
   notice: Notice;
+  /** client-art cache finished (D-032); payload = the new status */
+  "client-art": ClientArtInfo;
+}
+
+/** Local client-art cache (D-032): extracted at runtime from the player's own client, never bundled. */
+export interface ClientArtInfo {
+  ready: boolean;
+  running: boolean;
+  files: number;
+  done: number;
+  total: number;
+  error: string | null;
+  source: string | null;
+  /** base URL of the images, or null outside the app */
+  baseUrl: string | null;
 }
 
 export type Unlisten = () => void;
@@ -379,6 +394,8 @@ export interface EquipmentSlot {
   quality: "poor" | "common" | "uncommon" | "rare" | "epic" | "legendary";
   itemLevel: number;
   itemId: number;
+  /** Client icon key (Interface/Icons basename, lower-kebab), drawn from client-art/icon-<key>.webp (ui-v3). */
+  icon?: string;
 }
 
 export interface ArmoryResult {
@@ -403,6 +420,8 @@ export interface DbResult {
   subtitle: string;
   quality?: EquipmentSlot["quality"];
   level?: number;
+  /** Client icon key, see EquipmentSlot.icon. */
+  icon?: string;
 }
 
 export interface Screenshot {

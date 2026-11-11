@@ -79,6 +79,14 @@
     if (e.altKey && e.key === "ArrowRight") app.forward();
   }
   const Current = $derived(pages[app.page]);
+  // Pages whose data needs a server part that is not live yet: say so instead of showing nothing.
+  const NEEDS: Partial<Record<Page, keyof engine.Connected>> = { news: "news", armory: "armory", database: "armory", stats: "armory", account: "accounts", screenshots: "social" };
+  const notConnected = $derived.by(() => {
+    const k = NEEDS[app.page];
+    if (!k || engine.connected[k]) return "";
+    if (app.page === "screenshots") return "The screenshot gallery (tags, notes, posting) has no server part yet. “Open folder” works now.";
+    return engine.NOT_CONNECTED_TEXT[k];
+  });
 </script>
 
 <svelte:window onkeydown={keys} />
@@ -98,6 +106,7 @@
         <main id="main" bind:this={main} tabindex="-1" aria-label={PAGE_TITLES[app.page]}>
           {#key app.page}
             <div class="pagewrap" in:fade={{ duration: app.reducedMotion ? 0 : 160 }}>
+              {#if notConnected}<p class="nc" role="note"><b>Not connected yet.</b> {notConnected}</p>{/if}
               <Current />
             </div>
           {/key}
@@ -119,13 +128,15 @@
 {/if}
 
 <style>
-  .skip { position: fixed; left: 12px; top: -60px; z-index: 200; padding: 8px 14px; border-radius: var(--r-s); background: var(--blue); color: #fff; font-weight: 700; }
+  .skip { position: fixed; left: 12px; top: -60px; z-index: 200; padding: 8px 14px; border-radius: var(--r-s); background: var(--primary); color: var(--on-primary); font-weight: 700; }
   .skip:focus { top: 10px; }
   .shell { display: flex; height: 100vh; background: var(--bg); }
   .col { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0 0 0 20px; }
   main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; padding-right: 12px; margin-top: 16px; scrollbar-gutter: stable; }
   main:focus { outline: none; }
   .pagewrap { min-height: 100%; container-type: inline-size; container-name: page; }
+  .nc { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--surface); color: var(--text-2); font-size: 0.88rem; }
+  .nc b { color: var(--text); }
   .boot { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); }
   @media (max-width: 1180px) { .col { padding-left: 14px; } main { margin-top: 12px; } }
 </style>

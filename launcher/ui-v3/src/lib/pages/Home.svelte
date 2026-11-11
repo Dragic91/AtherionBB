@@ -116,15 +116,15 @@
       {#if r}
         <div class="realm-name">
           <span class="dot" class:ok={r.online === "online"} class:warn={r.online === "login-only"} class:err={r.online === "offline"}></span>
-          <span><b>{r.name}</b><span class="rs">{r.online === "online" ? "Online" : r.online === "login-only" ? "Login server only" : "Offline"} · {r.population} population</span></span>
+          <span><b>{r.name}</b><span class="rs">{r.online === "online" ? "Online" : r.online === "login-only" ? "Login server only" : "Offline"}{r.source === "tcp-probe" ? " · ports 3724 / 8085" : ` · ${r.population} population`}</span></span>
         </div>
         <dl>
-          <div><dt>Players</dt><dd class="num">{r.playersOnline}</dd></div>
-          <div><dt>Uptime</dt><dd class="num">{r.online === "offline" ? "—" : duration(r.uptimeSec)}</dd></div>
+          <div><dt>Players</dt><dd class="num">{r.source === "tcp-probe" ? "—" : r.playersOnline}</dd></div>
+          <div><dt>Uptime</dt><dd class="num">{r.online === "offline" || r.source === "tcp-probe" ? "—" : duration(r.uptimeSec)}</dd></div>
           <div><dt>Latency</dt><dd class="num">{r.latencyMs != null ? `${r.latencyMs} ms` : "—"}</dd></div>
           <div><dt>Endpoint</dt><dd>{r.endpoint.id.toUpperCase()}</dd></div>
         </dl>
-        <div class="note" class:bad={!r.dbcMatch}><Icon name={r.dbcMatch ? "shield" : "alert"} size={15} />{r.dbcMatch ? "Client and server data match" : "Client and server data differ — update"}</div>
+        <div class="note" class:bad={!r.dbcMatch}><Icon name={r.dbcMatch ? "shield" : "alert"} size={15} />{r.source === "tcp-probe" ? "Players and uptime need the realm API (not reachable: only the ports were checked)" : r.dbcMatch ? "Client and server data match" : "Client and server data differ — update"}</div>
         {#if app.maintenance}
           <div class="note warn"><Icon name="clock" size={15} />Maintenance in {inFuture(app.maintenance.startsAt, app.now)}</div>
         {/if}
@@ -139,20 +139,20 @@
   .home { display: grid; gap: 28px; padding: 0 8px 28px 0; }
   /* carousel */
   .hero { position: relative; }
-  .stage { position: relative; height: clamp(300px, 46vh, 430px); border-radius: var(--r-s); overflow: hidden; background: #0e1018; }
+  .stage { position: relative; height: clamp(300px, 46vh, 430px); border-radius: var(--r-s); overflow: hidden; background: var(--ink-0); }
   .stage-skel { position: absolute; inset: 0; }
   .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 28%; }
-  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13, 15, 24, 0.94) 0%, rgba(13, 15, 24, 0.86) 30%, rgba(13, 15, 24, 0.25) 58%, rgba(13, 15, 24, 0) 75%); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--scrim) 94%, transparent) 0%, color-mix(in srgb, var(--scrim) 86%, transparent) 30%, color-mix(in srgb, var(--scrim) 25%, transparent) 58%, color-mix(in srgb, var(--scrim) 0%, transparent) 75%); }
   .copy { position: absolute; left: 0; top: 0; bottom: 0; width: min(44%, 460px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 28px 34px 56px; }
   h1 { margin: 22px 0 6px; font-size: 1.75rem; font-weight: 800; line-height: 1.12; color: #fff; }
-  .copy p { margin: 0 0 18px; color: #a3a7b6; font-size: 1.05rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .copy p { margin: 0 0 18px; color: var(--text-2); font-size: 1.05rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .cta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-  .ghosted { border-color: rgba(255, 255, 255, 0.35); background: rgba(13, 15, 24, 0.4); }
-  .arrow { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 28px; height: 62px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: var(--r-s); background: rgba(10, 12, 18, 0.55); color: #fff; }
-  .arrow:hover { background: rgba(10, 12, 18, 0.8); border-color: #fff; }
+  .ghosted { border-color: rgba(255, 255, 255, 0.35); background: color-mix(in srgb, var(--scrim) 40%, transparent); }
+  .arrow { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 28px; height: 62px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: var(--r-s); background: color-mix(in srgb, var(--scrim) 55%, transparent); color: #fff; }
+  .arrow:hover { background: color-mix(in srgb, var(--scrim) 80%, transparent); border-color: #fff; }
   .arrow.l { left: 20px; }
   .arrow.r { right: 20px; }
-  .pause { position: absolute; left: 6px; bottom: 6px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: var(--r-xs); background: rgba(10, 12, 18, 0.6); color: #fff; }
+  .pause { position: absolute; left: 6px; bottom: 6px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: var(--r-xs); background: color-mix(in srgb, var(--scrim) 60%, transparent); color: #fff; }
   .pause:hover { border-color: #fff; }
   /* story cards overlap the carousel's lower edge */
   .stories { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 186px)); gap: 14px; margin: -26px 0 0 14%; }
@@ -169,7 +169,7 @@
   .s-t { font-family: var(--f-head); font-size: 0.95rem; font-weight: 800; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   /* rows */
   .row-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-  .row-head h2 { margin: 0; font-size: 1.45rem; font-weight: 800; color: #e9e9ea; }
+  .row-head h2 { margin: 0; font-size: 1.45rem; font-weight: 800; color: var(--text); }
   .grow { flex: 1; }
   .pg { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: var(--text); border-radius: var(--r-xs); }
   .pg:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); }

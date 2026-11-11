@@ -16,6 +16,7 @@ import type {
   Session,
 } from "./engine";
 import { setSoundEnabled, sfx } from "./sound";
+import { retryArt } from "./art";
 
 export type Page =
   | "home"
@@ -46,7 +47,7 @@ export const PAGE_TITLES: Record<Page, string> = {
   diagnostics: "Tools & Diagnostics",
 };
 
-/** Backdrop art per page (keys map to static/client-art/<key>.webp, client-origin, D-032). */
+/** Backdrop art per page (keys map to client-art names, see art.ts; client-origin, D-032). */
 export const PAGE_ART: Record<Page, string> = {
   home: "realm-bronzebeard",
   game: "realm-bronzebeard",
@@ -91,6 +92,8 @@ class App {
   notices = $state<Notice[]>([]);
   maintenance = $state<Maintenance | null>(null);
   launcherUpdate = $state<LauncherUpdate | null>(null);
+  /** local client-art cache (D-032; null outside the app) */
+  clientArt = $state<engine.ClientArtInfo | null>(null);
   discord = $state<DiscordInfo | null>(null);
   news = $state<NewsItem[] | null>(null);
   slides = $state<CarouselSlide[]>([]);
@@ -151,6 +154,11 @@ class App {
       this.notices = [n, ...this.notices];
       this.toast(n.level, n.title);
     });
+    engine.on("client-art", (s) => {
+      this.clientArt = s;
+      if (s.ready) retryArt();
+    });
+    void engine.clientArtStatus().then((s) => (this.clientArt = s.baseUrl ? s : null));
     engine.on("game-state", (g) => {
       if (!g.running && g.exitCode && g.exitCode !== 0) this.dialog = { kind: "crash", exitCode: g.exitCode };
     });

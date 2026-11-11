@@ -131,7 +131,7 @@
               <h2 class="cn-h">{c.name}{#if c.online}<span class="on"><i class="pres online"></i>Online</span>{/if}</h2>
               <div class="cl">Level {c.level} {c.race} <span class="cc">{cap(c.cls)}</span></div>
               <div class="cz"><Icon name="mountain" size={12} />{c.zone}{#if c.guild} · &lt;{c.guild}&gt;{/if}</div>
-              {#if view === "cards"}<div class="cs dim">{c.faction} · last seen {ago(c.lastSeen, app.now)}</div>{/if}
+              {#if view === "cards"}<div class="cs dim">{c.faction} · {c.lastSeen ? `last seen ${ago(c.lastSeen, app.now)}` : "not played yet"}</div>{/if}
               {#if c.pendingService}<div class="svc"><Icon name="clock" size={12} />{svcLabel[c.pendingService]} pending — log in to finish</div>{/if}
             </div>
             <div class="ca">
@@ -217,7 +217,7 @@
 
 <style>
   .who { display: flex; align-items: center; gap: 16px; }
-  .avatar.xl { width: 64px; height: 64px; font-size: 1.6rem; background: #8a5a36; }
+  .avatar.xl { width: 64px; height: 64px; font-size: 1.6rem; background: var(--avatar-me); }
   .sel { width: auto; min-width: 150px; }
   .viewtog { display: flex; gap: 2px; padding: 2px; border-radius: var(--r-xs); background: var(--surface); }
   .viewtog .icon-btn { width: 30px; height: 30px; }
@@ -226,9 +226,9 @@
   .card-skel { height: 150px; }
   .ch { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; padding: 16px; box-shadow: inset 0 3px 0 var(--cls); }
   .crest { position: relative; overflow: hidden; }
-  .crest img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; object-fit: contain; border-radius: 50%; background: #3a3d45; box-shadow: inset 0 0 0 2px var(--cls); }
+  .crest img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; object-fit: contain; border-radius: 50%; background: var(--avatar-bg); box-shadow: inset 0 0 0 2px var(--cls); }
   .ch.row { grid-template-columns: auto 1fr auto; align-items: center; box-shadow: inset 3px 0 0 var(--cls); padding: 8px 12px; }
-  .crest { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #3a3d45; box-shadow: inset 0 0 0 2px var(--cls); color: var(--cls); font-family: var(--f-head); font-weight: 800; font-size: 1.15rem; }
+  .crest { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--avatar-bg); box-shadow: inset 0 0 0 2px var(--cls); color: var(--cls); font-family: var(--f-head); font-weight: 800; font-size: 1.15rem; }
   .ci { min-width: 0; display: grid; gap: 2px; }
   .cn-h { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 800; color: var(--cls); }
   .on { display: inline-flex; align-items: center; gap: 5px; font-family: var(--f-ui); font-size: 0.78rem; font-weight: 600; color: var(--ok); }

@@ -25,7 +25,9 @@ export function clock(sec: number): string {
   const s = sec % 60;
   return [h, m, s].map((x) => x.toString().padStart(2, "0")).join(":");
 }
+/** Relative time; 0 / missing = never (the engine uses 0 for "unknown", e.g. a character that never logged out). */
 export function ago(ts: number, now = Date.now()): string {
+  if (!ts) return "never";
   const d = Math.max(0, now - ts) / 1000;
   if (d < 45) return "just now";
   if (d < 3600) return `${Math.round(d / 60)} min ago`;

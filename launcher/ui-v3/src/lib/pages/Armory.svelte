@@ -95,7 +95,7 @@
   .row { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border: 0; background: none; text-align: left; color: var(--text-2); }
   .row:hover { background: rgba(255, 255, 255, 0.04); }
   .row.on { background: var(--control); box-shadow: inset 3px 0 0 var(--accent); }
-  .crest { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%; background: #3a3d45; box-shadow: inset 0 0 0 2px var(--cls); color: var(--cls); font-family: var(--f-head); font-weight: 800; }
+  .crest { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%; background: var(--avatar-bg); box-shadow: inset 0 0 0 2px var(--cls); color: var(--cls); font-family: var(--f-head); font-weight: 800; }
   .crest.big { width: 64px; height: 64px; font-size: 1.5rem; box-shadow: inset 0 0 0 3px var(--cls); }
   .rt { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); font-size: 0.84rem; color: var(--text-3); min-width: 0; }
   .rt b { font-size: 0.98rem; color: var(--cls); font-weight: 600; }
@@ -117,7 +117,7 @@
   .slot { width: 72px; flex: none; font-size: 0.78rem; color: var(--text-3); }
   .item { flex: 1; min-width: 0; border: 0; background: none; padding: 0; text-align: left; font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .crest { position: relative; overflow: hidden; }
-  .crest img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; object-fit: contain; border-radius: 50%; background: #3a3d45; box-shadow: inset 0 0 0 2px var(--cls); }
+  .crest img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; object-fit: contain; border-radius: 50%; background: var(--avatar-bg); box-shadow: inset 0 0 0 2px var(--cls); }
   .ico { display: inline-block; width: 22px; height: 22px; margin: -3px 8px 0 0; border-radius: 3px; overflow: hidden; background: var(--surface-2); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); vertical-align: middle; }
   .ico img { display: block; width: 100%; height: 100%; }
   .item:hover { text-decoration: underline; text-underline-offset: 3px; }

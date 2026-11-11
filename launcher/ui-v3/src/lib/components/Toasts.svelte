@@ -15,7 +15,7 @@
 
 <style>
   .toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 120; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
-  .toast { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: var(--r-s); background: #2b2e36; color: var(--text); font-size: 0.92rem; box-shadow: var(--shadow-2); max-width: 460px; }
+  .toast { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: var(--r-s); background: var(--surface-2); color: var(--text); font-size: 0.92rem; box-shadow: var(--shadow-2); max-width: 460px; }
   .toast :global(svg) { color: var(--accent); flex: none; }
   .toast.success :global(svg) { color: var(--ok); }
   .toast.warn :global(svg) { color: var(--warn); }

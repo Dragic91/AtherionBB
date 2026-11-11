@@ -1,5 +1,5 @@
 // axe-core accessibility check (WCAG 2.x A/AA rules) of key screens. Fails on serious/critical.
-// Usage: npm run build && npm run axe
+// Usage: npm run build:mock && npm run axe
 import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { spawn } from "node:child_process";

@@ -101,7 +101,7 @@
   .tile.on::after { box-shadow: inset 0 0 0 2px var(--accent); }
   .img { position: absolute; inset: 0; }
   .img img, .big img { width: 100%; height: 100%; object-fit: cover; }
-  .posted { position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; gap: 4px; align-items: center; padding: 2px 7px; border-radius: var(--r-xs); background: rgba(13, 15, 24, 0.8); color: var(--text); font-size: 0.72rem; font-weight: 600; }
+  .posted { position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; gap: 4px; align-items: center; padding: 2px 7px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--scrim) 80%, transparent); color: var(--text); font-size: 0.72rem; font-weight: 600; }
   .cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 14px 8px 5px; font-size: 0.78rem; color: #fff; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.65)); text-align: left; }
   .detail { overflow: hidden; position: sticky; top: 0; }
   .big { aspect-ratio: 16/10; overflow: hidden; }

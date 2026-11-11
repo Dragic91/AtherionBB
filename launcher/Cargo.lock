@@ -328,6 +328,7 @@ dependencies = [
  "bb-testkit",
  "bb-update",
  "clap",
+ "png",
  "serde",
  "serde_json",
  "tempfile",

@@ -18,12 +18,12 @@
   --outline: #525459;     /* outlined (secondary) buttons */
   --outline-hover: #8c8e91;
   /* Battle.net-style blue: primary buttons + accents */
-  --blue: #0074e0;
-  --blue-hover: #148eff;
-  --blue-active: #005aad;
-  --blue-disabled: #003f7a;
-  --accent: #148eff;      /* active tab underline, progress, toggles */
-  --link: #a6d4ff;        /* friend names, links */
+  --blue: #e8731c;
+  --blue-hover: #ff8a2e;
+  --blue-active: #c75d0f;
+  --blue-disabled: #7a3d0e;
+  --accent: #ff8a2e;      /* active tab underline, progress, toggles */
+  --link: #ffc98f;        /* friend names, links */
   /* text */
   --text: #ffffff;
   --text-2: #bebec0;
@@ -35,13 +35,13 @@
   --err: #ff4545;
   --info: var(--accent);
   /* game tint (Bronzebeard: deep bronze) for the game page hero + featured panel */
-  --tint-hero: #2e231c;
-  --tint-hero-2: #241b16;
-  --tint-panel: #3a2c22;
-  --tint-card: #45352a;
-  --tint-btn: #4a3a2e;
-  --tint-btn-hover: #5a4738;
-  --tint-line: rgba(255, 220, 190, 0.12);
+  --tint-hero: #2a1d14;
+  --tint-hero-2: #21170f;
+  --tint-panel: #3a2516;
+  --tint-card: #4a2f1b;
+  --tint-btn: #4d3220;
+  --tint-btn-hover: #63402a;
+  --tint-line: rgba(255, 190, 130, 0.16);
   --shadow-1: 0 5px 15px rgba(0, 0, 0, 0.3);
   --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.55);
   --r-xs: 2px;
@@ -82,6 +82,26 @@
   --radius: var(--r);
   --radius-l: var(--r-l);
   --f-display: var(--f-head);
+
+  /* semantic tokens (D-033): components use only these + the palette above. Every value is derived from
+     the palette tokens, so a palette change in the block above applies everywhere. */
+  --primary: var(--blue);               /* filled primary buttons (Play, Play Now, chips, badges) */
+  --primary-hover: var(--blue-hover);
+  --primary-active: var(--blue-active);
+  --on-primary: var(--ink-0);           /* text and icons on the primary fill; dark ink = WCAG AA on the orange (white is 3.0:1, large text only) */
+  --accent-hover: var(--blue-hover);
+  --accent-tint: color-mix(in srgb, var(--accent) 12%, transparent);   /* selected option / profile card */
+  --selection: color-mix(in srgb, var(--accent) 40%, transparent);
+  --brand: var(--primary);              /* logo disc (static/favicon.svg mirrors this value) */
+  --brand-on: #fff;                     /* logo peaks */
+  --panel-game: var(--tint-hero);       /* game page hero / featured panel tint */
+  --scrim: var(--ink-0);                /* dark overlays over art and dialogs */
+  --avatar-bg: var(--control-hover);
+  --avatar-me: var(--tint-card);
+  --input-hover: color-mix(in srgb, var(--surface) 70%, var(--surface-2));
+  --err-text: color-mix(in srgb, var(--err) 55%, var(--text));
+  --err-tint: color-mix(in srgb, var(--err) 10%, transparent);
+  --err-line: color-mix(in srgb, var(--err) 55%, transparent);
 }
 
 :root[data-motion="reduced"] { --t: 100ms; --t-slow: 120ms; }
@@ -103,7 +123,7 @@ img { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--link); }
-::selection { background: rgba(20, 142, 255, 0.4); color: #fff; }
+::selection { background: var(--selection); color: var(--text); }
 input, textarea { user-select: text; }
 h1, h2, h3, h4, .btn, .eyebrow, .caps, .h-section, .h-title, .h-display, .chip, .tag, table.data th, .mi-head { font-family: var(--f-head); }
 h1, h2, h3, h4 { font-weight: 700; letter-spacing: 0; }
@@ -172,11 +192,11 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: 0; }
 .btn.grey { border-color: transparent; background: var(--control); }
 .btn.grey:hover { background: var(--control-hover); }
 /* primary: solid Battle.net-style blue, 4px corners, bold label */
-.btn.gold, .btn.primary { border: 0; background: var(--blue); color: #fff; border-radius: var(--r-s); }
-.btn.gold:hover, .btn.primary:hover { background: var(--blue-hover); }
-.btn.gold:active, .btn.primary:active { background: var(--blue-active); }
-.btn.danger { border-color: rgba(255, 79, 79, 0.55); color: #ffb3b3; }
-.btn.danger:hover { border-color: var(--err); background: rgba(255, 79, 79, 0.1); color: #fff; }
+.btn.gold, .btn.primary { border: 0; background: var(--primary); color: var(--on-primary); border-radius: var(--r-s); }
+.btn.gold:hover, .btn.primary:hover { background: var(--primary-hover); }
+.btn.gold:active, .btn.primary:active { background: var(--primary-active); }
+.btn.danger { border-color: var(--err-line); color: var(--err-text); }
+.btn.danger:hover { border-color: var(--err); background: var(--err-tint); color: var(--text); }
 .btn.tinted { border: 1px solid var(--tint-line); background: var(--tint-btn); }
 .btn.tinted:hover { background: var(--tint-btn-hover); border-color: rgba(255, 255, 255, 0.2); }
 
@@ -206,8 +226,8 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: 0; }
   height: 15px;
   padding: 0 4px;
   border-radius: 8px;
-  background: var(--blue);
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: 10px;
   font-weight: 700;
   line-height: 15px;
@@ -230,7 +250,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: 0; }
   transition: all var(--t-fast);
 }
 .chip:hover { color: var(--text); border-color: var(--outline-hover); }
-.chip[aria-pressed="true"], .chip.active { color: #fff; background: var(--blue); border-color: var(--blue); }
+.chip[aria-pressed="true"], .chip.active { color: var(--on-primary); background: var(--primary); border-color: var(--primary); }
 .tag {
   display: inline-block;
   font-size: 0.74rem;
@@ -260,13 +280,13 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: 0; }
   width: 100%;
 }
 .input::placeholder { color: var(--text-3); }
-.input:hover { background: #282b33; }
+.input:hover { background: var(--input-hover); }
 .input:focus-visible, .input:focus { outline: none; border-color: var(--accent); }
 .input[aria-invalid="true"] { border-color: var(--err); }
 select.input { appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%), linear-gradient(135deg, var(--text-2) 50%, transparent 50%); background-position: calc(100% - 17px) 15px, calc(100% - 12px) 15px; background-size: 5px 5px; background-repeat: no-repeat; }
 select.input option { background: var(--surface); color: var(--text); }
 .hint { font-size: 0.8rem; color: var(--text-3); }
-.error-text { font-size: 0.82rem; color: #ff8a8a; }
+.error-text { font-size: 0.82rem; color: var(--err-text); }
 
 /* ---------- skeleton loaders (no shimmer: flat pulse) ---------- */
 .skel { background: var(--surface); border-radius: var(--r-s); animation: skel 1.4s ease-in-out infinite; }
@@ -357,7 +377,7 @@ table.data th button:hover, table.data th[aria-sort] button { color: var(--text)
 .mi-head { padding: 8px 12px 4px; font-size: 0.74rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-3); font-weight: 700; }
 
 /* shared avatar + presence dot (account rows, chat header, saved accounts) */
-.avatar { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #3a3d45; color: #fff; font-family: var(--f-head); font-weight: 700; font-size: 0.9rem; flex: none; }
+.avatar { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--avatar-bg); color: var(--text); font-family: var(--f-head); font-weight: 700; font-size: 0.9rem; flex: none; }
 .avatar.sm { width: 24px; height: 24px; font-size: 0.74rem; }
 .pres { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--text-4); flex: none; }
 .pres.online, .pres.playing { background: var(--ok); }

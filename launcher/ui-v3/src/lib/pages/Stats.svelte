@@ -132,7 +132,7 @@
   .tablewrap { padding: 6px 12px; overflow-x: auto; }
   .cn { color: var(--cls); }
   .on { margin-left: 8px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--ok); }
-  .gold { color: #ffd100; }
+  .gold { color: #ffd100; } /* WoW money gold (game colour, not the palette) */
   .dim { color: var(--text-3); }
   @container page (max-width: 820px) { .three { grid-template-columns: 1fr 1fr; } }
 </style>

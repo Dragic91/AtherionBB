@@ -25,6 +25,7 @@ walkdir.workspace = true
 tracing.workspace = true
 clap.workspace = true
 uuid.workspace = true
+png.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys.workspace = true

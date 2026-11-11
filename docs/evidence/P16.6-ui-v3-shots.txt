@@ -1,0 +1,52 @@
+P16.6 ui-v3 on the real engine: in-app live test + palette before/after (2026-11-11, owner PC)
+
+App: launcher debug build with the embedded ui-v3 (cargo build -p bronzebeard-launcher --features tauri/custom-protocol),
+real engine (engine-ts facade -> Tauri commands -> bb-client / bb-api-client), live bb-api http://127.0.0.1:8095, feed
+http://127.0.0.1:8380/, realm 3724/8085 running. Driven through the WebView2 DevTools port (ui-v3/scripts/app-drive.mjs,
+Playwright connectOverCDP): every click/typed value goes through the real UI and real Tauri commands.
+Screenshots: app = the WebView's own pixels (app window only); game = PrintWindow of the game window cropped to its client
+area (tests/game-window.ps1). They show client-origin art (D-032), so the PNGs are in docs/evidence/private/ (gitignored by
+its own .gitignore); only this index is committed.
+
+Disposable account: BBLTEST768776 (gmlevel 1, made by the core via 65-account.sh; password random, DPAPI-protected in a temp
+state file, never printed) + offline test character Bbltestyngf (level-1 dwarf warrior, raw characters row: no console
+command creates characters). Helper: launcher/tests/p166-live-account.ps1 setup/cleanup.
+
+| # | File (docs/evidence/private/) | Step | Result |
+|---|---|---|---|
+| 01 | P16.6-ui-v3-01-start.png | first start, cache empty | welcome screen; realm chip from the API ("0 playing now"); art panel empty while the first-run extraction runs (client_art_status: running, source profiles\standard) |
+| 02 | P16.6-ui-v3-02-signin-form.png | sign in form filled | password field masked |
+| 03 | P16.6-ui-v3-03-signed-in-home.png | sign in (auth_login) | shell shown, "Welcome back, BBLTEST768776"; news carousel from the API; friends 0/0 (art still extracting: 404s) |
+| 04 | P16.6-ui-v3-04-home-art-realm-friends.png | home after the cache is ready | real loading-screen art served from %LOCALAPPDATA% via http://bbart.localhost/; friends 0/0 (in-game lists, none) |
+| 05 | P16.6-ui-v3-05-characters-rename-pending.png | characters list + Rename service | Bbltestyngf listed from the API; Services > Rename -> toast "Rename queued"; card "Rename pending"; core DB characters.at_login = 1 |
+| 06 | P16.6-ui-v3-06-realm-status.png | realm status (home) | Online, players 0, uptime from the API |
+| 07 | P16.6-ui-v3-07-stats.png | stats (game page > More > Stats) | 1 character, Warrior 1, Dwarf 1, level 1-10, last seen "never" |
+| 08 | P16.6-ui-v3-08-armory-search.png | armory search "Bbltest" | live endpoint; "No character matches" = correct: the armory hides gmlevel>0 / test accounts (server/api armory.rs) and the realm has no other characters |
+| 09 | P16.6-ui-v3-09-database-search.png | database search "Sulfuras" | live world DB results (items 70723, 217182, 19158, ...) |
+| 10 | P16.6-ui-v3-10-news.png | news page | the 2 API news items with article body |
+| 11 | P16.6-ui-v3-11-game-ready.png | game page (Live) | Play ready, version 0.1.0.12340 verified, realm online · up 53 min |
+| 12 | P16.6-ui-v3-12-game-ptr-ready.png | game page (PTR, the channel the release is on) | Play ready |
+| 13 | P16.6-ui-v3-13-game-login-screen.png | Play clicked in ui-v3 | "Launching…" -> game pid 18716 E:\Bronzebeard\game\profiles\standard\Ascension.exe; game login screen (window only) |
+| 14 | P16.6-ui-v3-14-launcher-in-game.png | launcher while the game runs | "Playing", "In game for 00:00:24", presence "Playing Bronzebeard" |
+| 15 | P16.6-ui-v3-15-game-realm-select.png | game login with BBLTEST768776 | realm card BRONZEBEARD / Warcraft Reborn, "Realm is Online", Characters: 1 |
+| 16 | P16.6-ui-v3-16-launcher-after-exit.png | WM_CLOSE to the game | game gone after 0.5 s; launcher back to "Play"; log: game exited code Some(0), crashed false (exit detection T-LAUNCH) |
+| 17 | P16.6-ui-v3-17-signed-out.png | app menu > Log out | welcome screen; no session file left (only feed-token.bin) |
+
+Launcher log lines: "client art extracted" written 46 missing 0 secs 178 (debug build) · "game started" pid 18716 profile pristine
+· "game exited" code Some(0) crashed false.
+Client Config.wtf of the Standard profile was backed up before the game login and restored byte-identical afterwards
+(the client remembers the last user name).
+Cleanup (p166-live-account.ps1 cleanup): 1 test character, bb_web session 1 / feed_token 1 / audit_log 3, realmcharacters 1,
+account_access 1, bb_auth.account 1 deleted; CHECK remaining BBLTEST accounts 0, Bbltest characters 0 -> OK.
+
+Palette (D-033) before / after, mock build at 1280x800 (same screens; "before" = the earlier blue/bronze run):
+| before | after |
+|---|---|
+| P16.6-ui-v3-palette-before-game-ready.png | P16.6-ui-v3-palette-after-game-ready.png |
+| P16.6-ui-v3-palette-before-home-ready.png | P16.6-ui-v3-palette-after-home-ready.png |
+| P16.6-ui-v3-palette-before-welcome-signin.png | P16.6-ui-v3-palette-after-welcome-signin.png |
+| P16.6-ui-v3-palette-before-wizard-source.png | P16.6-ui-v3-palette-after-wizard-source.png |
+| P16.6-ui-v3-palette-before-account.png | P16.6-ui-v3-palette-after-account.png |
+| (none) | P16.6-ui-v3-palette-after-addons.png, P16.6-ui-v3-palette-after-dialog-launch-prompt.png |
+The in-app shots 01-17 show the current palette as well. Contrast: docs/evidence/P16.6-ui-v3-palette-contrast.txt.
+| 18 | P16.6-ui-v3-18-preview-exe-welcome.png | E:\Bronzebeard\tools\launcher-preview\BronzebeardLauncher.exe (release) started | welcome screen; realm-bronzebeard.png 2048 px loaded from the runtime cache (not the bundle) |

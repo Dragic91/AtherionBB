@@ -113,6 +113,14 @@
           {#each report.foreignMpqs as f}<li class={f.overridesDbc ? "err" : "warn"}>not from our release · {f.path}{f.overridesDbc ? " · overrides client data!" : ""}</li>{/each}
         </ul>
       {/if}
+      {#if app.clientArt}
+        {@const a = app.clientArt}
+        <p class="dim art-line" role="status">
+          <Icon name="image" size={14} />Launcher art (from your own client, kept on this PC only):
+          {a.running ? `extracting… ${a.done}/${a.total}` : a.ready ? `${a.files} images` : a.error ? `not extracted: ${a.error}` : "not extracted yet"}
+          <button class="btn sm ghost" disabled={a.running || !a.source} onclick={async () => { try { app.clientArt = await engine.clientArtExtract(); } catch (err) { app.toast("warn", (err as { message: string }).message); } }}>{a.ready ? "Re-extract" : "Extract now"}</button>
+        </p>
+      {/if}
       <div class="fold">
         {#each folders as f}<button class="btn sm ghost" onclick={() => engine.openFolder(f.k)}><Icon name={f.i} size={14} />{f.l}</button>{/each}
       </div>
@@ -153,9 +161,9 @@
   .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
   .checks .skel { margin: 6px 0; }
   .checks li { display: grid; grid-template-columns: 22px 1fr; gap: 0 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); }
-  .st { grid-row: span 2; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; margin-top: 1px; background: rgba(108, 219, 0, 0.14); color: var(--ok); }
-  .warn .st { background: rgba(255, 180, 0, 0.14); color: var(--warn); }
-  .fail .st { background: rgba(255, 69, 69, 0.14); color: var(--err); }
+  .st { grid-row: span 2; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; margin-top: 1px; background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+  .warn .st { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+  .fail .st { background: color-mix(in srgb, var(--err) 14%, transparent); color: var(--err); }
   .cl { font-size: 0.94rem; font-weight: 600; color: var(--text); }
   .cd { font-size: 0.82rem; color: var(--text-3); }
   .sys { margin: 0; display: grid; gap: 0; }
@@ -165,12 +173,13 @@
   .sys dd { margin: 0; color: var(--text); }
   .acts, .fold { display: flex; gap: 8px; flex-wrap: wrap; }
   .fold { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .art-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; font-size: 0.86rem; }
   .report { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
   .report div { display: grid; padding: 10px; border-radius: var(--r-s); background: var(--bg-raised); font-size: 0.8rem; color: var(--text-3); }
   .big { font-family: var(--f-head); font-size: 1.3rem; font-weight: 800; color: var(--text); }
   .big.ok { color: var(--ok); } .big.warn { color: var(--warn); } .big.err { color: var(--err); }
   .rlist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 3px; font-size: 0.84rem; color: var(--text-2); }
-  .rlist .warn { color: var(--warn); } .rlist .err { color: #ff9b9b; }
+  .rlist .warn { color: var(--warn); } .rlist .err { color: var(--err-text); }
   .search-box.sm .input { height: 36px; }
   .search-box.sm > :global(svg) { top: 10px; }
   .codes { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; max-height: 340px; overflow-y: auto; }
@@ -180,7 +189,7 @@
   .ch .icon-btn { width: 28px; height: 28px; }
   .code { font-size: 0.78rem; color: var(--text); padding: 1px 6px; border-radius: var(--r-xs); background: var(--control); }
   .codes p { margin: 4px 0 0; font-size: 0.88rem; color: var(--text-2); }
-  .log { margin: 0; padding: 12px 14px; border-radius: var(--r-xs); background: #0f1015; font-size: 0.8rem; line-height: 1.7; color: var(--text-2); overflow-x: auto; white-space: pre; user-select: text; }
+  .log { margin: 0; padding: 12px 14px; border-radius: var(--r-xs); background: var(--ink-0); font-size: 0.8rem; line-height: 1.7; color: var(--text-2); overflow-x: auto; white-space: pre; user-select: text; }
   .ts { color: var(--text-4); }
   .tg { color: var(--link); }
   .lv.INFO { color: var(--ok); } .lv.WARN { color: var(--warn); } .lv.ERROR { color: var(--err); } .lv.DEBUG { color: var(--text-3); }

@@ -16,13 +16,16 @@ const config = {
         "style-src": ["self"],
         // SvelteKit's own route announcer has one fixed inline style; allow exactly that hash.
         "style-src-attr": ["unsafe-hashes", "sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo="],
-        "img-src": ["self", "data:"],
+        // http://bbart.localhost = the shell's local client-art cache (D-032, src-tauri/src/art.rs)
+        "img-src": ["self", "data:", "http://bbart.localhost"],
         "media-src": ["self"],
         "font-src": ["self"],
         "connect-src": ["self", "ipc:", "http://ipc.localhost"],
       },
     },
     output: { bundleStrategy: "single" },
+    // the shared engine bindings (launcher/engine-ts); `$engine/facade` is the UI surface
+    alias: { $engine: "../engine-ts/src" },
   },
 };
 

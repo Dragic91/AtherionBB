@@ -3,7 +3,8 @@
 Status: **P16.2 skeleton, P16.3 engine + publisher + private feed, P16.4 client side (adopt, Play, repair, profiles)
 built and tested on the owner PC** (spec: `docs/systems/LAUNCHER.md`; evidence `docs/evidence/P16.3-live.txt`,
 `docs/evidence/P16.4-tests.txt`). Choices the spec left open: `IMPLEMENTATION-NOTES.md`.
-The app embeds `ui-v2/` (real engine; `tauri.conf.json` + `build.rs` `UI_DIST` + `lib.rs` `DEV_PORT` name the UI, so ui-v3 is a three-line switch). Every UI imports the shared bindings in `engine-ts/` (README there: real vs stubbed).
+The app embeds **`ui-v3/`** (Battle.net-style, owner-approved; real engine through `engine-ts/`; `tauri.conf.json` + `build.rs` `UI_DIST` + `lib.rs` `DEV_PORT = 1422` name the UI). Every UI imports the shared bindings in `engine-ts/` (README there: real vs stubbed).
+Client art (D-032) is **never bundled**: on first run the app extracts it from the player's own Standard profile into `%LOCALAPPDATA%\Bronzebeard\Launcher\client-art\` (`bb_client::clientart`, mpqcli + our BLP decoder) and serves it as `http://bbart.localhost/` (`src-tauri/src/art.rs`); `ui-v3`'s `npm run build` strips `static/client-art` and a test checks the embedded assets.
 
 - Behaviour reference: `refs/coa-launcher-analysis.md` (study of the CoA launcher v0.7.6). Ours is an independent,
   unique Bronzebeard design and better than CoA's on every row of the spec's comparison table.
@@ -24,7 +25,8 @@ The app embeds `ui-v2/` (real engine; `tauri.conf.json` + `build.rs` `UI_DIST` +
 | `crates/bb-client` | client side: folder validation, adoption (seed by hash, hard links), realmlist + Config.wtf, graphics toggles, cache clear, foreign-MPQ scan (mpqcli), launch + process watch, WTF backup/restore, diagnostics zip, autostart, engine façade (`service`); `bb-launch` CLI driver |
 | `src-tauri/` | Tauri 2 shell: frameless window, settings sanitiser, single instance, JSON logs, engine commands + events (`engine.rs`), tray, update scheduler |
 | `engine-ts/` | UI-agnostic TypeScript engine bindings: raw commands + stores + Play state machine (`$engine`) and the UI facade (`$engine/facade`) |
-| `ui-v2/` | Svelte 5 UI "Forgelight" (embedded today; `npm run dev` = in-browser mock, `dev:tauri` / `build` = real engine) |
+| `ui-v3/` | Svelte 5 UI "Battle.net style" (embedded; `npm run dev` = in-browser mock on :1422, `dev:tauri` / `build` = real engine, `build:mock` = mock for shots/axe) |
+| `ui-v2/` | Svelte 5 UI "Forgelight" (superseded by ui-v3; still builds in CI, not embedded) |
 | `ui/` | Svelte 5 app v1 (Direction B), kept building; `ui/mocks/` = the three design mocks |
 | `assets-src/` | original art sources + `PROVENANCE.md` (fonts are SIL OFL, bundled) |
 | `installer/` | `feed.json` template (NSIS in P16.6) |
@@ -36,9 +38,10 @@ The engine crates have no Tauri dependency, so the publisher builds on Linux too
 ## Build and test (Windows)
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File launcher\ci.ps1   # UI check/build, fmt, clippy -D warnings, tests, cargo deny
-cd launcher\engine-ts; npm ci; cd ..\ui-v2; npm ci; npm run build      # UI only (real engine; build:mock = mock)
+cd launcher\engine-ts; npm ci; cd ..\ui-v3; npm ci; npm run build      # UI only (real engine, client art stripped; build:mock = mock)
 cd launcher; cargo test --workspace --features bb-update/failpoints   # all Rust tests incl. crash injection
-cargo build -p bronzebeard-launcher --features tauri/custom-protocol   # debug app with the embedded ui-v2 build
+cargo build -p bronzebeard-launcher --features tauri/custom-protocol   # debug app with the embedded ui-v3 build
+target\release\bb-launch.exe client-art --client <profile> --out <dir>  # the app's client-art extraction as a CLI
 cd launcher\ui; npm run mocks                                         # the three design mocks with bundled fonts
 ```
 Publisher: `tools\publish\publish.ps1 <command> …` (builds `bb-publish` in release mode on first use; set

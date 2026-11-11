@@ -10,12 +10,14 @@
   const icon = { info: "info", success: "check", warn: "alert", error: "xCircle" } as const;
   let msgs = $state<ChatMessage[]>([]);
   let draft = $state("");
+  // Chat has no server part yet (engine.connected.social = false): the drawer says so instead of faking a conversation.
+  const chatLive = engine.connected.social;
   $effect(() => {
-    if (app.chatOpen) void engine.chatGet("f1").then((m) => (msgs = m));
+    if (app.chatOpen && chatLive) void engine.chatGet("f1").then((m) => (msgs = m));
   });
   async function send(e: SubmitEvent) {
     e.preventDefault();
-    if (!draft.trim()) return;
+    if (!draft.trim() || !chatLive) return;
     msgs = await engine.chatSend("f1", draft.trim());
     draft = "";
   }
@@ -44,6 +46,12 @@
           <span class="nt"><b>Launcher {app.launcherUpdate.version} is ready</b><span>Install now — takes a few seconds, then relaunches.</span></span>
         </button>
       {/if}
+      {#if !engine.connected.launcherUpdate}
+        <div class="n">
+          <span class="ni"><Icon name="info" size={16} /></span>
+          <span class="nt"><b>Not connected yet</b><span>{engine.NOT_CONNECTED_TEXT.launcherUpdate} Maintenance alerts appear here once the realm API publishes a schedule.</span></span>
+        </div>
+      {/if}
       {#if app.maintenance}
         <div class="n">
           <span class="ni warn"><Icon name="clock" size={16} /></span>
@@ -61,26 +69,33 @@
 {/if}
 
 {#if app.chatOpen}
-  <section class="chat" class:narrow={app.socialCollapsed} aria-label="Chat with Brannoc" transition:fly={{ y: 8, duration: 160 }}>
+  <section class="chat" class:narrow={app.socialCollapsed} aria-label={chatLive ? "Chat with Brannoc" : "Chat"} transition:fly={{ y: 8, duration: 160 }}>
     <header>
-      <span class="avatar">B</span>
-      <div class="who"><b>Brannoc</b><span><i class="pres playing"></i>Playing · Lvl 60 Dwarf Hunter</span></div>
+      {#if chatLive}
+        <span class="avatar">B</span>
+        <div class="who"><b>Brannoc</b><span><i class="pres playing"></i>Playing · Lvl 60 Dwarf Hunter</span></div>
+      {:else}
+        <div class="who"><b>Chats and Groups</b><span>Not connected yet</span></div>
+      {/if}
       <button class="icon-btn" aria-label="Close chat" onclick={() => (app.chatOpen = false)}><Icon name="close" /></button>
     </header>
     <div class="log" aria-live="polite">
+      {#if !chatLive}<p class="nc" role="note"><b>Not connected yet.</b> {engine.NOT_CONNECTED_TEXT.social}</p>{/if}
       {#each msgs as m (m.id)}
         <div class="msg" class:mine={m.mine}><p>{m.text}</p><time>{ago(m.at, app.now)}</time></div>
       {/each}
     </div>
     <form class="compose" onsubmit={send}>
       <label class="sr-only" for="chatin">Message</label>
-      <input id="chatin" class="input" placeholder="Message Brannoc…" bind:value={draft} autocomplete="off" />
-      <button class="btn gold sm" aria-label="Send"><Icon name="send" size={15} /></button>
+      <input id="chatin" class="input" placeholder={chatLive ? "Message Brannoc…" : "Chat is not connected yet"} bind:value={draft} autocomplete="off" disabled={!chatLive} />
+      <button class="btn gold sm" aria-label="Send" disabled={!chatLive}><Icon name="send" size={15} /></button>
     </form>
   </section>
 {/if}
 
 <style>
+  .nc { margin: 8px; padding: 10px 12px; border-radius: var(--r-s); border: 1px solid var(--line); color: var(--text-2); font-size: 0.86rem; }
+  .nc b { color: var(--text); }
   .veil { position: fixed; inset: 0; z-index: 70; }
   .drawer { position: fixed; z-index: 80; top: 66px; right: 310px; width: 380px; max-height: calc(100vh - 110px); display: flex; flex-direction: column; border-radius: var(--r-s); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2); }
   header { display: flex; align-items: center; gap: 10px; padding: 14px 12px 12px 18px; border-bottom: 1px solid var(--line-2); }
@@ -106,7 +121,7 @@
   .msg { max-width: 80%; align-self: flex-start; }
   .msg p { margin: 0; padding: 8px 12px; border-radius: var(--r-s); background: var(--control); font-size: 0.9rem; color: var(--text); user-select: text; }
   .msg.mine { align-self: flex-end; text-align: right; }
-  .msg.mine p { background: var(--blue); }
+  .msg.mine p { background: var(--primary); color: var(--on-primary); }
   .compose { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line-2); }
   .compose .btn { --h: 36px; }
   .drawer.narrow, .chat.narrow { right: 72px; }

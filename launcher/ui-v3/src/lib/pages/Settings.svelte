@@ -128,7 +128,7 @@
             {@render row(`${p === "hd" ? "Ultra-HD" : "Standard"} folder`, undefined, gp, errors[`profile-${p}`], `pp-${p}`)}
           {/if}
         {/each}
-        {#snippet g2()}<Segmented label="Window mode" value={draft.windowMode} options={[{ value: "fullscreen", label: "Fullscreen" }, { value: "windowed", label: "Windowed" }, { value: "borderless", label: "Borderless" }]} onchange={(v) => (draft.windowMode = v)} />{/snippet}
+        {#snippet g2()}<Segmented label="Window mode" value={draft.windowMode} options={[{ value: "default", label: "As set in game" }, { value: "fullscreen", label: "Fullscreen" }, { value: "windowed", label: "Windowed" }, { value: "borderless", label: "Borderless" }]} onchange={(v) => (draft.windowMode = v)} />{/snippet}
         {@render row("Window mode", undefined, g2)}
         {#snippet g3()}<input id="res" class="input short" bind:value={draft.resolution} aria-invalid={!!errors.resolution} list="reslist" /><datalist id="reslist"><option value="1920x1080"></option><option value="2560x1440"></option><option value="3440x1440"></option><option value="3840x2160"></option></datalist>{/snippet}
         {@render row("Resolution", "Written to Config.wtf on Play", g3, errors.resolution, "res")}
@@ -163,9 +163,9 @@
         {#snippet u7()}<div class="sched"><Switch bind:checked={draft.updateSchedule.enabled} label="Only download between" /><input aria-label="From" class="input time" type="time" bind:value={draft.updateSchedule.from} disabled={!draft.updateSchedule.enabled} /><span class="unit">and</span><input aria-label="To" class="input time" type="time" bind:value={draft.updateSchedule.to} disabled={!draft.updateSchedule.enabled} /></div>{/snippet}
         {@render row("Update schedule", "e.g. overnight", u7, errors.updateSchedule)}
         <div class="sw-list">
-          <Switch bind:checked={draft.allowHardLinks} label="Share files between profiles (hard links)" hint="Saves space; turn off only if your drive does not support it" />
-          <Switch bind:checked={draft.autoUpdateLauncher} label="Update the launcher automatically" />
-          <Switch bind:checked={draft.autoUpdateAddons} label="Update add-ons automatically" />
+          <Switch bind:checked={draft.allowHardLinks} label="Share files between profiles (hard links)" hint="Standard and Ultra-HD share every unchanged file: a tool that edits a file in one profile changes it in the other too (Repair restores it). Your original client folder is never linked, always copied." />
+          <Switch bind:checked={draft.autoUpdateLauncher} label="Update the launcher automatically" hint={engine.connected.launcherUpdate ? undefined : `Not connected yet. ${engine.NOT_CONNECTED_TEXT.launcherUpdate}`} disabled={!engine.connected.launcherUpdate} />
+          <Switch bind:checked={draft.autoUpdateAddons} label="Update add-ons automatically" hint="Not connected yet: add-on updates arrive with the add-on feed." disabled />
         </div>
       {:else if group === "backup"}
         <h2 class="h-section">Settings backup</h2>
@@ -185,7 +185,7 @@
           {/each}
         </ul>
         <div class="sw-list">
-          <Switch bind:checked={draft.syncWtfBetweenPcs} label="Sync settings between my PCs" hint="Through your private feed only — never a public cloud" />
+          <Switch bind:checked={draft.syncWtfBetweenPcs} label="Sync settings between my PCs" hint={engine.connected.wtfSync ? "Through your private feed only — never a public cloud" : `Not connected yet. ${engine.NOT_CONNECTED_TEXT.wtfSync}`} disabled={!engine.connected.wtfSync} />
         </div>
       {:else if group === "network"}
         <h2 class="h-section">Network & feed</h2>
@@ -276,7 +276,7 @@
   .input.short { width: 110px; flex: none !important; }
   .input.time { width: 110px; }
   .unit { font-size: 0.86rem; color: var(--text-3); }
-  .range { flex: 1; accent-color: var(--blue); max-width: 260px; }
+  .range { flex: 1; accent-color: var(--primary); max-width: 260px; }
   .pathrow { display: flex; gap: 8px; flex: 1; min-width: 0; }
   .pathrow .input { flex: 1; min-width: 0; }
   .pathrow .btn { --h: 36px; }
@@ -296,6 +296,7 @@
   .tray { display: flex; gap: 24px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--line); }
   .tray-l { display: grid; gap: 2px; flex: 1; font-size: 0.88rem; color: var(--text-2); }
   .tray-l b { font-size: 0.95rem; color: var(--text); font-weight: 600; }
+  /* the native Windows tray menu's own colours (preview of a system menu, not the palette) */
   .tray-menu { list-style: none; margin: 0; padding: 4px; width: 230px; border-radius: var(--r-s); background: #202227; border: 1px solid #3a3d42; box-shadow: var(--shadow-2); font-family: "Segoe UI", var(--f-ui); font-size: 0.86rem; color: #eee; }
   .tray-menu li { padding: 6px 12px; border-radius: var(--r-xs); }
   .tray-menu li:first-child { font-weight: 700; }
@@ -303,9 +304,9 @@
   .danger-zone { display: flex; align-items: center; gap: 16px; margin-top: 16px; padding: 14px 16px; border-radius: var(--r-s); background: var(--bg-raised); box-shadow: inset 3px 0 0 var(--err); }
   .danger-zone div { flex: 1; display: grid; gap: 2px; font-size: 0.88rem; color: var(--text-2); }
   .danger-zone b { color: var(--text); font-size: 0.95rem; }
-  .savebar { position: sticky; bottom: 12px; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; font-size: 0.94rem; color: var(--text-2); background: #2b2e36; }
+  .savebar { position: sticky; bottom: 12px; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; font-size: 0.94rem; color: var(--text-2); background: var(--surface-2); }
   .savebar :global(svg) { color: var(--accent); }
-  .err { color: #ff9b9b; }
+  .err { color: var(--err-text); }
   .grow { flex: 1; }
   @container page (max-width: 820px) { .layout { grid-template-columns: 180px minmax(0, 1fr); } .row { grid-template-columns: 1fr; gap: 8px; } .tray { flex-direction: column; } }
 </style>

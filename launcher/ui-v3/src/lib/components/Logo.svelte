@@ -35,9 +35,9 @@
 
 <style>
   .mark { display: block; flex: none; }
-  .disc { fill: #b87440; }
-  .peaks { fill: #ffffff; }
-  .snow { fill: #b87440; opacity: 0.55; }
+  .disc { fill: var(--brand); }
+  .peaks { fill: var(--brand-on); }
+  .snow { fill: var(--brand); opacity: 0.55; }
   .mono .disc { fill: currentColor; }
   .mono .peaks { fill: var(--bg); }
   .mono .snow { fill: currentColor; }

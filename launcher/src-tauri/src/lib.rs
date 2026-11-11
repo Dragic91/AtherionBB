@@ -2,6 +2,7 @@
 //! bar, settings load/save with the §2.8 sanitiser, single instance, structured logging.
 
 pub mod account;
+pub mod art;
 pub mod commands;
 pub mod engine;
 pub mod logging;
@@ -24,9 +25,9 @@ pub fn now_rfc3339_millis() -> String {
         .expect("formats")
 }
 
-/// Dev server port of the UI that `tauri.conf.json` points at (ui-v2 = 1421, ui v1 = 1420; the
-/// next UI changes this one constant together with `build.devUrl`).
-pub const DEV_PORT: u16 = 1421;
+/// Dev server port of the UI that `tauri.conf.json` points at (ui-v3 = 1422; a next UI changes this
+/// one constant together with `build.devUrl` and build.rs `UI_DIST`).
+pub const DEV_PORT: u16 = 1422;
 
 /// Only our own bundled pages may load in the WebView (§6.3).
 fn navigation_allowed(url: &url::Url) -> bool {
@@ -84,6 +85,7 @@ pub fn run() {
     let minimized_start = std::env::args().any(|a| a == "--minimized");
     let shell = engine::Shell::new(&paths.config_dir, exe_dir.clone());
     let accounts = account::AccountState::load(&paths.config_dir);
+    let art_state = art::ArtState::new(&paths.local_dir);
     let state = AppState {
         paths: paths.clone(),
         defaults,
@@ -105,6 +107,11 @@ pub fn run() {
         .manage(state)
         .manage(shell)
         .manage(accounts)
+        .manage(art_state)
+        // client-origin art lives outside the bundle (D-032), served from %LOCALAPPDATA% only
+        .register_uri_scheme_protocol(art::SCHEME, |ctx, req| {
+            art::protocol(ctx.app_handle(), req.uri().path())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::bootstrap,
             commands::settings_get,
@@ -169,7 +176,9 @@ pub fn run() {
             account::db_search,
             account::content_get,
             account::feed_channels,
-            account::realm_status_api
+            account::realm_status_api,
+            art::client_art_status,
+            art::client_art_extract
         ])
         .setup(move |app| {
             let st = app.state::<AppState>();
@@ -202,6 +211,7 @@ pub fn run() {
                 tracing::warn!("tray icon unavailable: {e}");
             }
             engine::start_scheduler(app.handle().clone());
+            art::ensure(app.handle());
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -243,5 +253,74 @@ mod tests {
         assert!(!ok("https://example.com/"));
         assert!(!ok("http://tauri.localhost.evil.com/"));
         assert!(!ok("file:///C:/Windows/"));
+        assert!(
+            !ok("http://bbart.localhost/x.png"),
+            "art is loaded as images, never navigated to"
+        );
+    }
+
+    /// D-032: the bundle never contains client-origin art. Checks the folder tauri embeds
+    /// (`frontendDist` = ../ui-v3/build) on every run, and, when built with
+    /// `--features tauri/custom-protocol` (the release configuration; ci.ps1 runs it), the embedded
+    /// asset table itself.
+    #[test]
+    fn bundle_contains_no_client_art() {
+        fn bad_name(p: &str) -> bool {
+            let l = p.to_ascii_lowercase();
+            l.contains("client-art")
+                || [".png", ".webp", ".blp", ".jpg", ".jpeg", ".mpq", ".dbc"]
+                    .iter()
+                    .any(|e| l.ends_with(e))
+        }
+        fn bad_magic(b: &[u8]) -> bool {
+            b.starts_with(b"\x89PNG")
+                || b.starts_with(b"BLP")
+                || b.starts_with(b"MPQ")
+                || b.starts_with(&[0xff, 0xd8, 0xff])
+                || (b.len() > 12 && &b[..4] == b"RIFF" && &b[8..12] == b"WEBP")
+        }
+        let dist = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ui-v3/build");
+        let mut files = 0;
+        let mut stack = vec![dist.clone()];
+        while let Some(d) = stack.pop() {
+            for e in std::fs::read_dir(&d)
+                .expect("ui-v3/build exists (build.rs or npm run build)")
+                .flatten()
+            {
+                let p = e.path();
+                if p.is_dir() {
+                    stack.push(p);
+                    continue;
+                }
+                files += 1;
+                let rel = p
+                    .strip_prefix(&dist)
+                    .unwrap()
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                assert!(
+                    !bad_name(&rel),
+                    "client art or raster image in the bundle: {rel}"
+                );
+                assert!(
+                    !bad_magic(&std::fs::read(&p).unwrap()),
+                    "image bytes in the bundle: {rel}"
+                );
+            }
+        }
+        assert!(files > 0);
+        #[cfg(not(dev))]
+        {
+            let ctx: tauri::Context<tauri::Wry> = tauri::generate_context!();
+            let keys: Vec<String> = ctx.assets().iter().map(|(k, _)| k.to_string()).collect();
+            assert!(
+                keys.iter().any(|k| k.ends_with("index.html")),
+                "assets embedded: {keys:?}"
+            );
+            for k in &keys {
+                assert!(!bad_name(k), "client art embedded in the app: {k}");
+            }
+            eprintln!("embedded assets checked: {}", keys.len());
+        }
     }
 }

@@ -521,3 +521,19 @@ export interface LogLine {
   msg: string;
   fields?: Record<string, unknown>;
 }
+
+/** Client-art cache (D-032, src-tauri/src/art.rs): real WoW/Ascension art extracted at runtime from the
+ *  player's own Standard profile into %LOCALAPPDATA%\Bronzebeard\Launcher\client-art, never bundled. */
+export interface ClientArtStatus {
+  ready: boolean;
+  running: boolean;
+  files: number;
+  missing: string[];
+  done: number;
+  total: number;
+  error: string | null;
+  /** client folder the art is read from (null = no profile yet) */
+  source: string | null;
+  /** where the WebView loads the images (`http://bbart.localhost/`) */
+  baseUrl: string;
+}

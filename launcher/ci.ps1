@@ -46,16 +46,24 @@ if (-not $SkipUi) {
     Run 'ui: npm ci' 'npm ci --no-audit --no-fund' $ui
     Run 'ui: svelte-check' 'npm run check' $ui
     Run 'ui: build' 'npm run build' $ui
-    # ui-v2 is the UI src-tauri embeds today (tauri.conf.json frontendDist; build.rs UI_DIST)
+    # ui-v2 (previous design) keeps building against engine-ts until it is retired
     $ui2 = Join-Path $PSScriptRoot 'ui-v2'
     Run 'ui-v2: npm ci' 'npm ci --no-audit --no-fund' $ui2
     Run 'ui-v2: svelte-check' 'npm run check' $ui2
     Run 'ui-v2: build (real engine)' 'npm run build' $ui2
+    # ui-v3 is the UI src-tauri embeds (tauri.conf.json frontendDist; build.rs UI_DIST); its build strips
+    # static/client-art and fails if any client-origin art would be bundled (D-032)
+    $ui3 = Join-Path $PSScriptRoot 'ui-v3'
+    Run 'ui-v3: npm ci' 'npm ci --no-audit --no-fund' $ui3
+    Run 'ui-v3: svelte-check' 'npm run check' $ui3
+    Run 'ui-v3: build (real engine, no client art)' 'npm run build' $ui3
 }
 
 Run 'cargo fmt --check' 'cargo fmt --all -- --check'
 Run 'cargo clippy -D warnings' 'cargo clippy --workspace --all-targets --features bb-update/failpoints --locked -- -D warnings'
 Run 'cargo test' 'cargo test --workspace --features bb-update/failpoints --locked'
+# the release configuration embeds ui-v3/build: check the embedded asset table holds no client art (D-032)
+Run 'cargo test: release bundle has no client art' 'cargo test -p bronzebeard-launcher --lib --features tauri/custom-protocol --locked -- bundle_contains_no_client_art'
 
 $deny = Get-Command cargo-deny -ErrorAction SilentlyContinue
 if ($deny) {
