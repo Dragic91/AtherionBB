@@ -1,0 +1,27 @@
+== P5.2 data extraction summary 2026-11-11T18:52:13+01:00
+[32m[bb][0m client DBCs via CoA client_dbc.py --original
+== exit=1 after 29s
+
+== counts in /home/bronzebeard/bb-runtime/run/data
+dbc           0 files  
+maps          0 files  
+vmaps         0 files  
+mmaps         0 files  
+Cameras       0 files  
+
+== client_dbc.py check (from log)
+
+== last 30 log lines
+== P5.2 extract start 2026-11-11T18:51:44+01:00
+[32m[bb][0m client DBCs via CoA client_dbc.py --original
+mpqcli extract failed for /mnt/e/Bronzebeard/game/client/Data/patch-M.MPQ: archive: File does not exist: DBFilesClient\Achievement.dbc
+Run with --help for more information.
+enUS/locale-enUS.MPQ: 224 DBC files
+enUS/patch-enUS.MPQ: 168 DBC files
+enUS/patch-enUS-2.MPQ: 139 DBC files
+enUS/patch-enUS-3.MPQ: 111 DBC files
+patch-M.MPQ: 288 DBC files
+patch-S.MPQ: 48 DBC files
+patch-T.MPQ: 2 DBC files
+patch-ZG.MPQ: 1 DBC files
+== exit=1 after 29s

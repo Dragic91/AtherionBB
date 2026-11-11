@@ -1,0 +1,50 @@
+[32m[bb][0m configs generated in /home/bronzebeard/bb-runtime/install/etc (worldserver, authserver, dbimport, 24 module configs)
+[32m[bb][0m per-realm env overrides that 60-start.sh will export:
+   AC_CO_A_CLASS_MODEL=wcr
+== authserver.conf
+58:RealmServerPort = 3724
+294:RealmCards.Enable = 1
+303:RealmCards.Category = 41
+313:RealmCards.Expansion = 0
+314:RealmCards.GameMode = 12
+315:RealmCards.Image = "Bronzebeard"
+342:Updates.EnableDatabases = 1
+350:Updates.AutoSetup = 1
+359:Updates.Redundancy = 1
+367:Updates.ArchivedRedundancy = 0
+376:Updates.AllowRehash = 1
+388:Updates.CleanDeadRefMaxCount = 3
+499:RealmCards.Realm.1.DescriptionSpell = 1397607
+== worldserver.conf
+93:RealmID = 1
+100:WorldServerPort = 8085
+207:DataDir = "/home/bronzebeard/bb-runtime/run/data"
+217:LogsDir = "/home/bronzebeard/bb-runtime/run/logs"
+255:SourceDirectory = "/home/bronzebeard/bb-runtime/core/azerothcore-wotlk-coa"
+287:Console.Enable = 1
+321:Updates.EnableDatabases = 7
+475:SOAP.Enabled = 0
+699:Appender.Console = 1,4,3,"1 9 3 6 5 8"
+734:Logger.coa = 4,Console Server
+2040:CharacterCreating.Disabled.ClassMask = 32
+2060:CharactersPerRealm = 10
+2104:SkipCinematics = 2
+== DB info lines present (password hidden)
+3
+== coa.conf ClassModel (file value; env overrides it)
+8:CoA.Enable = 1
+302:CoA.RealmType = "live"
+314:CoA.ClassModel = "coa"
+338:CoA.GameModeMask = 0
+== realm.conf
+CoA.ClassModel = wcr
+== verify-all.json
+{
+  "build_directory": "/home/bronzebeard/bb-runtime/build",
+  "worldserver_config": "/home/bronzebeard/bb-runtime/install/etc/worldserver.conf",
+  "modules_config_dir": "/home/bronzebeard/bb-runtime/install/etc/modules",
+  "dbc_directory": "/home/bronzebeard/bb-runtime/run/data/dbc"
+}
+== file modes
+600 /home/bronzebeard/bb-runtime/install/etc/worldserver.conf
+600 /home/bronzebeard/bb-runtime/install/etc/authserver.conf

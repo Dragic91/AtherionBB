@@ -133,3 +133,11 @@ DBC/MPQ operation needs a feature the binary lacks.
 2026-11-11 · Context: P5.1. Fresh machine: no `*/dbc/Spell.dbc` anywhere in WSL, no `~/coa`, no `AscAuth` distro (only
 Ubuntu-24.04). · Decision: `RIG_DATADIR` stays empty; 30-extract-data.sh extracts dbc/maps/vmaps/mmaps from
 `/mnt/e/Bronzebeard/game/client` (pristine, hash-verified in P2.2). Gate H2 answered "none".
+
+## D-017a mpqcli pinned to v0.12.0, not v0.13.0 (amends D-017)
+2026-11-11 · Context: P5.2 failed: `client_dbc.py` (core apps/coa-dbc, line 283) calls `mpqcli extract -f <member> -o <dir> <archive>`;
+v0.13.0 (2026-10-15) changed extract to positional file arguments, so the member name was parsed as the archive
+("archive: File does not exist: DBFilesClient\Achievement.dbc"). · Decision: pin v0.12.0 (2026-10-04), the last release
+with `-f/--file`; both binaries verified against its checksums.txt (linux `41d45675…`, windows `20dc6409…`), stored at
+`E:\Bronzebeard\tools\mpqcli\v0.12.0\`; installed to `~/bb-runtime/tools/mpqcli`. The core tool stays unchanged.
+· Revisit: if client_dbc.py is updated for the new syntax on a bb/* branch.
