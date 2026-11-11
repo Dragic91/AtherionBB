@@ -43,7 +43,7 @@ installing it and letting it download the client is gate **H1**: one human sitti
 
 ### P6 Configure + databases
 - [x] P6.1 `40-configure.sh`. Exit: generated confs; `AC_CO_A_CLASS_MODEL=wcr` listed. → docs/evidence/P6.1-configure.txt (RealmCards 0/12/Bronzebeard/1397607, ClassModel wcr in coa.conf D-019, DK mask 32)
-- [ ] P6.2 `50-databases.sh` (user, schemas, dbimport with the CoA world package, realmlist + card). Exit: world >100 tables; `world_data.py audit` report in evidence.
+- [x] P6.2 `50-databases.sh` (user, schemas, dbimport with the CoA world package, realmlist + card). Exit: world >100 tables; `world_data.py audit` report in evidence. → docs/evidence/P6.2-databases.txt (2817 queries, world 426 / chars 203 / auth 28 tables, realm row 1 gamebuild 12340); docs/evidence/P6.2-world-audit.txt (no missing tables; 109 additional from newer migrations; *_dbc override tables emptied by design)
 - [x] P6.3 Card description spell: check that `CARD_DESC_SPELL` exists in Spell.dbc and has description text (`coa-dbc-viewer record --id <id>`). If not, find the right Bronzebeard card text spell (search Spell.dbc around 13977xxx for "Bronzebeard"/"Warcraft Reborn") and fix the env value (errata E1). Exit: decision + evidence. → docs/evidence/P5-reborn-dbc-probe.txt: Spell 1397607 = 'Bronzebeard Overview' with the realm description; CARD_DESC_SPELL=1397607 kept
 
 ### P7 First boot

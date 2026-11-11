@@ -1,0 +1,1714 @@
+{
+  "baseline": "coa-world-20260912",
+  "contentMatches": false,
+  "differences": {
+    "achievement_criteria_data": {
+      "expected": {
+        "rows": 2818,
+        "sha256": "b6ded9b96bb71c60b71b4c24499ebf410aeff761088ba8f35931bf5be23b99cf"
+      },
+      "actual": {
+        "rows": 4993,
+        "sha256": "30b293c0f26057b986eb8556b80f98ba180317770af45df19f7bfe8b175eaea1"
+      }
+    },
+    "achievement_reward": {
+      "expected": {
+        "rows": 115,
+        "sha256": "6ab8a1617763ea8220bdf717a2d62418fbd95f79b63f92047248c46ed07af6a8"
+      },
+      "actual": {
+        "rows": 555,
+        "sha256": "0fa9037f233766276a95cfb3a99afe52980f330dee269b4906baaea926f0370f"
+      }
+    },
+    "acore_string": {
+      "expected": {
+        "rows": 1326,
+        "sha256": "93ae4b3c08002262679241dbd5b3e92f6df888da45e67c6a2501e8160878958b"
+      },
+      "actual": {
+        "rows": 1328,
+        "sha256": "1c0aae59765e8e72f3e0f1308011f21e4222a4a808ade17185530c6490a21c20"
+      }
+    },
+    "areatrigger": {
+      "expected": {
+        "rows": 1217,
+        "sha256": "eade401133bbc82210a761ba178c56ce839ccf71cb1aee8c6822c3b80098e54e"
+      },
+      "actual": {
+        "rows": 1251,
+        "sha256": "aedb9d947852d82141091b2be88ff48f5644be076b29c8834494ca1abf007a91"
+      }
+    },
+    "areatrigger_scripts": {
+      "expected": {
+        "rows": 177,
+        "sha256": "c0544a46779eadfbead391fd5c2e3f5d7f60e132cc9690d207712b82b20b506a"
+      },
+      "actual": {
+        "rows": 200,
+        "sha256": "44084807fd637296e30f4c45d5dd1040f6d95b27a938fb77742972215cc713e9"
+      }
+    },
+    "areatrigger_tavern": {
+      "expected": {
+        "rows": 113,
+        "sha256": "ef53e819e71aa8a2a2f38e66bc561a2e5f3a0c273335408b46beeadc48af3b35"
+      },
+      "actual": {
+        "rows": 122,
+        "sha256": "55c4a782ebb9812f7b24a0da211731cd4498e4ea5615912ab7bb5c121d6d0a02"
+      }
+    },
+    "areatrigger_teleport": {
+      "expected": {
+        "rows": 276,
+        "sha256": "e4c5488a160a74e8e64f90cfeeb64f47e86640408b911bf78238b4864146648c"
+      },
+      "actual": {
+        "rows": 282,
+        "sha256": "6a30970d6cd33f0ade586ee8dc66b950bf7af0b3ba38aaf2e9be91748bf12367"
+      }
+    },
+    "battleground_template": {
+      "expected": {
+        "rows": 13,
+        "sha256": "50a68d6a6224752c2ebdf2432a488d8ecd3b4f043d0afa57d2b7052b6671192c"
+      },
+      "actual": {
+        "rows": 13,
+        "sha256": "8a7f8ec928952012dff7a52c5436616da05944da038a7e8cbcb6e67f2f0345fc"
+      }
+    },
+    "command": {
+      "expected": {
+        "rows": 707,
+        "sha256": "6ba26ef6acc79403b9665343e33630cc029f78859ef31042a6aeca1da4d2d085"
+      },
+      "actual": {
+        "rows": 763,
+        "sha256": "ed81af47047658337322a977a2ce573e4a2245b46b259023d51d2814898051d1"
+      }
+    },
+    "conditions": {
+      "expected": {
+        "rows": 14752,
+        "sha256": "bedcc21d92df9ee92f76cc731e2245298f66039b951737a18b7012ae18fe2ac4"
+      },
+      "actual": {
+        "rows": 17989,
+        "sha256": "aa0ba7a4450cc719fdac2d06ec65772c56f73132738405fb771500fe48ee77f0"
+      }
+    },
+    "creature": {
+      "expected": {
+        "rows": 150064,
+        "sha256": "7c8d057881391cbfb3a3f2c9f4e492f97054d04f70d3bfcbf4a91fc5a1743875"
+      },
+      "actual": {
+        "rows": 157668,
+        "sha256": "dd4dc82062308ccf8072c0ad1331397d8f1b24f4388416a59cacb57bdc240e66"
+      }
+    },
+    "creature_addon": {
+      "expected": {
+        "rows": 35374,
+        "sha256": "0328f70eda210135e937ccb3eb428b4d6296e7a6fa2aee6a9abf20157e9f9afb"
+      },
+      "actual": {
+        "rows": 35960,
+        "sha256": "92ab9908ea5ca277e47a50442dd394d07d7bd0e72324babd58b688ccb748e530"
+      }
+    },
+    "creature_classlevelstats": {
+      "expected": {
+        "rows": 400,
+        "sha256": "01297ce901f1c1b0290660194a90fff2353bc1658b1106e54a6801995729ba91"
+      },
+      "actual": {
+        "rows": 400,
+        "sha256": "8dead0069a96812313b8d4b5263fdc1c5cdb7336fd5ef624cbbd380632df727f"
+      }
+    },
+    "creature_default_trainer": {
+      "expected": {
+        "rows": 807,
+        "sha256": "5b6e852db5621affc56e546a5825c3236b4c3a7c72249b9a98b3b45e0565d4bf"
+      },
+      "actual": {
+        "rows": 1064,
+        "sha256": "7881e8cf987d28dd11f8ca340ab603790456413aca573161782641184cb57f59"
+      }
+    },
+    "creature_equip_template": {
+      "expected": {
+        "rows": 10860,
+        "sha256": "bfd0cbc34fec94b87540f409429de228493f9b20d8a6ec023fdab09bb69ca691"
+      },
+      "actual": {
+        "rows": 11296,
+        "sha256": "edb7579c04423771d3f9de18602fb476d5794ca56f3fff69a50fccbf6ac68a36"
+      }
+    },
+    "creature_formations": {
+      "expected": {
+        "rows": 6066,
+        "sha256": "8c47d6a31af1138e397294dcb2ea72b59b67084d249456344619a400c0ceef45"
+      },
+      "actual": {
+        "rows": 6191,
+        "sha256": "1254c75c368235a451e8ff4cdfc24f1f978f75d8ba628334f1fa0ae89a327bae"
+      }
+    },
+    "creature_immunities": {
+      "expected": {
+        "rows": 457,
+        "sha256": "e0090a9ad6e3cc88df732ca25be97f176380ed945da5693c68aa490a56f841be"
+      },
+      "actual": {
+        "rows": 461,
+        "sha256": "ff21d42e9e0a47ab837cd0b159cc7e3f661c3abeb54f96b48fd837b2cdfeadca"
+      }
+    },
+    "creature_loot_template": {
+      "expected": {
+        "rows": 93662,
+        "sha256": "cf453e8751a0f1a36179dc7c2357ecc812129119dd40b6bcb910441f3a3d2358"
+      },
+      "actual": {
+        "rows": 124927,
+        "sha256": "af106e2903db877cd896f0bd5131490f609d4bd0be826948a60db2a97590873f"
+      }
+    },
+    "creature_model_info": {
+      "expected": {
+        "rows": 25263,
+        "sha256": "0b1c1423e67699247586291fedee89692a2d45a1cb5f264a46d73928eca29842"
+      },
+      "actual": {
+        "rows": 26280,
+        "sha256": "f1f40e5441bee493dca8ba0ce438ef62e595f3195c45d2d8db3dad13a2db3ffe"
+      }
+    },
+    "creature_onkill_reputation": {
+      "expected": {
+        "rows": 2070,
+        "sha256": "1f553e1863cc14d782f01ed422538d5835094b280a9eb982ce5201fa9720f190"
+      },
+      "actual": {
+        "rows": 2250,
+        "sha256": "96ba1a465fad6f4980c7793aa10305e2ce071bd19d2743ad916b6bcf3a6bbd6f"
+      }
+    },
+    "creature_questender": {
+      "expected": {
+        "rows": 7901,
+        "sha256": "f81e341630346bbffc6fad080baf7313a2ebe6a2b02d11c8c78ff1656a45e813"
+      },
+      "actual": {
+        "rows": 8743,
+        "sha256": "6182b1c0a610225f81a25faa8e4c6f8c77469ca6d3d49ec1a902b5a8d417eac0"
+      }
+    },
+    "creature_questitem": {
+      "expected": {
+        "rows": 4427,
+        "sha256": "36f026c7ca8e5217b161ea527385ac71ee7b004cc64749670128da8064fa81aa"
+      },
+      "actual": {
+        "rows": 4651,
+        "sha256": "c5a8a0669663e07a69e5512387ff09f2660e9ea878589b079daf318f4d819315"
+      }
+    },
+    "creature_queststarter": {
+      "expected": {
+        "rows": 7447,
+        "sha256": "f94517455c483239f5b966d0fca75ad84abaafdafdc5e92da88803482913066c"
+      },
+      "actual": {
+        "rows": 8212,
+        "sha256": "4cb1b1e409618e3f6a5a4317ef7fb9e7d4f27354c914b53bd5cd105dba0de75b"
+      }
+    },
+    "creature_template": {
+      "schemaDiffers": true
+    },
+    "creature_template_addon": {
+      "expected": {
+        "rows": 12008,
+        "sha256": "b60f515bb099acfd6446f882d15e93ae401c6348fbb379c7e76c6b9dc7624c73"
+      },
+      "actual": {
+        "rows": 13270,
+        "sha256": "d7a4bf7997aba5e18fb0b3cc5913d35d9c534cdd80a78a92df3e7f7f52e2cc40"
+      }
+    },
+    "creature_template_locale": {
+      "expected": {
+        "rows": 196827,
+        "sha256": "5c9f168b6d1f5875e9a74c3d56c490582e9585c18ad7b2cafcf8366c6c6b2a06"
+      },
+      "actual": {
+        "rows": 197752,
+        "sha256": "725155c31f0beaf8531956ec39d24ce9985bebbdc01ee786b57f2511b9a2f35c"
+      }
+    },
+    "creature_template_model": {
+      "expected": {
+        "rows": 41487,
+        "sha256": "fca90407c6e028ac4fdea974ae1ce0deebcc3838d28c94172a2cb6c51f209642"
+      },
+      "actual": {
+        "rows": 52222,
+        "sha256": "9da2378d8dbdfdc40bd9f54230fcf04b2037795f2dce8083b3bf1e1096e3f404"
+      }
+    },
+    "creature_template_movement": {
+      "expected": {
+        "rows": 4534,
+        "sha256": "19cefaf9f4417628836bff1cc796793bb5d0bdaf9e16b7f88286373ef1f30967"
+      },
+      "actual": {
+        "rows": 4863,
+        "sha256": "45287da56e7e1194cf9dc6fffd2a1b8ac189416a868a1dd3465c2e9f5c5754d4"
+      }
+    },
+    "creature_template_resistance": {
+      "expected": {
+        "rows": 2209,
+        "sha256": "478ce8dd53350c2a15f84a948c4981e709ab112e7de54af4e8080bdce65f775a"
+      },
+      "actual": {
+        "rows": 5388,
+        "sha256": "04c9349eb7ab5962ff04aa5fdabeb8630dcdaf2d9bdbb7a08325d371e98301e4"
+      }
+    },
+    "creature_template_spell": {
+      "expected": {
+        "rows": 9564,
+        "sha256": "92c47db4219bf5b72e0a95d97508509e8b9f8e4003ebf521c155d11d43c96afd"
+      },
+      "actual": {
+        "rows": 12675,
+        "sha256": "f0eee01e1ab83af6aba022733560ef113ed4250dee0ba153c8dfbf27a429e1df"
+      }
+    },
+    "creature_text": {
+      "expected": {
+        "rows": 18728,
+        "sha256": "e20221a7cd3d279146d9f2a17b1764c1bfb1142ebc56971c6f93e6a2a38c0005"
+      },
+      "actual": {
+        "rows": 19580,
+        "sha256": "3cef6a5513c5d0885397e4544854f265fea6e354ce1223737597b9ff51bcb149"
+      }
+    },
+    "creaturedisplayinfo_dbc": {
+      "expected": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "actual": {
+        "rows": 339,
+        "sha256": "fac83cb8eff60f976c1b50b9b65f8f2f2ffdce61beffbbb50a433575ae1ba528"
+      }
+    },
+    "creaturemodeldata_dbc": {
+      "expected": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "actual": {
+        "rows": 213,
+        "sha256": "42dc1c867c0306413d9d0a26089f31984121b257af220857b270e8396477bbaf"
+      }
+    },
+    "disables": {
+      "expected": {
+        "rows": 893,
+        "sha256": "e18f1f0d2a81c4a52ac4a7a5180df7e4290e98de44f842944b4e62b6b4eb0287"
+      },
+      "actual": {
+        "rows": 1875,
+        "sha256": "e7f78a945010b80b22a4edf5377189a080a717e57ba7e91b4fd45cc68e5d0dc4"
+      }
+    },
+    "dungeon_access_requirements": {
+      "expected": {
+        "rows": 35,
+        "sha256": "d673bf2da0f2bf6d38744fabe6096138dce406c32f2442d27ac6d2387f241d3b"
+      },
+      "actual": {
+        "rows": 37,
+        "sha256": "8e3d001529089a253f3b5b6a30e71693c27d87b9d161aada2b3cf09aa492947c"
+      }
+    },
+    "dungeon_access_template": {
+      "expected": {
+        "rows": 121,
+        "sha256": "a278188bfb634d5917a0cee463a63a029820529c5702fc60f37a357157590f79"
+      },
+      "actual": {
+        "rows": 162,
+        "sha256": "d103c4a3f493df22db559a1dce6d3fbf97b5e487b0f6f01ab050e8929502bc1f"
+      }
+    },
+    "event_scripts": {
+      "expected": {
+        "rows": 457,
+        "sha256": "5c3c2b6fced1decf21a75290f3885fc045c0dd905d006818e0ba2b13180746ab"
+      },
+      "actual": {
+        "rows": 458,
+        "sha256": "5060bdc8f28481e162a660a58ea9f965db2735848f35cd0d9cc0055b834f5ccf"
+      }
+    },
+    "faction_dbc": {
+      "expected": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "actual": {
+        "rows": 1,
+        "sha256": "eac6ddcb0534efd44fbfd66ca3f4f15f09b74d64caaae22e81949ca1611c98c7"
+      }
+    },
+    "factiontemplate_dbc": {
+      "expected": {
+        "rows": 841,
+        "sha256": "d1e7d1f793f5900f5c849e4cc19c21165f17cac9ec49e2c150e28fe145b6c8b4"
+      },
+      "actual": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "game_event": {
+      "expected": {
+        "rows": 182,
+        "sha256": "ae64ef54b7e997748dd3997c9e519a6fa21ba36d4516b5fd65c15a1ade61d0f9"
+      },
+      "actual": {
+        "rows": 190,
+        "sha256": "129b164106f902c2e984e40e95702a3d0761714478e0e6a35b914f5a16c10afc"
+      }
+    },
+    "game_event_creature": {
+      "expected": {
+        "rows": 11796,
+        "sha256": "4081c1358d28e99c16c59dc36f70d82d95f9a0c314984cf67d47f449738de94b"
+      },
+      "actual": {
+        "rows": 12048,
+        "sha256": "dcc21b371a1009c7b0e579b98f0b17dc474ac3738a1af53ae324d7cb6d054372"
+      }
+    },
+    "game_event_gameobject": {
+      "expected": {
+        "rows": 32386,
+        "sha256": "870121ec0a8ac72db19269a4d661e7d11fd5785020e4978e07bbe25ed31e537d"
+      },
+      "actual": {
+        "rows": 32287,
+        "sha256": "443ef1fbf4777d7cfc5772c44c3c006cef1e9056662823fdc6a5959953b0c71e"
+      }
+    },
+    "game_event_gameobject_quest": {
+      "expected": {
+        "rows": 78,
+        "sha256": "f601dd47bcbacbc3b157fff5c644979d719726f7dbfa49c5b230ca14dc1b28a1"
+      },
+      "actual": {
+        "rows": 157,
+        "sha256": "56fe819492e13f5c2821166b432cbefcbc8a670d16a42ef364dc9f030d023b1a"
+      }
+    },
+    "game_event_npc_vendor": {
+      "expected": {
+        "rows": 129,
+        "sha256": "109e165007d6af37e03637d1338d5fccec7883966ccc5171e2d28d3f4db0c68f"
+      },
+      "actual": {
+        "rows": 135,
+        "sha256": "02f1da005ff80bb5948f2d85a2e6a3df1011458495ff17ab5ce5c15b9b065807"
+      }
+    },
+    "game_event_pool": {
+      "expected": {
+        "rows": 8,
+        "sha256": "349141b69e129bd0f13f51c4127b1678aab169d20e3ea9574fb2ade1d91087c4"
+      },
+      "actual": {
+        "rows": 9,
+        "sha256": "8bcde88a8d70429a94b2c153cc15b51dfb444677faf439333be74908749e5d46"
+      }
+    },
+    "game_graveyard": {
+      "expected": {
+        "rows": 685,
+        "sha256": "3609f573480f6d9316b6a96455bc69bf8d34a2a93a14f2594a54b6cf1bf0bfa6"
+      },
+      "actual": {
+        "rows": 701,
+        "sha256": "d140bb4bdeac9aa8cec603b93f09459d1d486ff56656a264a7112fb0a76038f6"
+      }
+    },
+    "game_tele": {
+      "expected": {
+        "rows": 1989,
+        "sha256": "04767e7f71556917062a64aa71379c7b9bf93e24b6d29b2124a6dcc0acd5f6ac"
+      },
+      "actual": {
+        "rows": 2351,
+        "sha256": "2f72125263a311d6079c00b5ed150d787ceae351ca7dad7ebae5a192965a900d"
+      }
+    },
+    "gameobject": {
+      "expected": {
+        "rows": 96628,
+        "sha256": "98df232e8e20e2d081293e7f5135a1d07ba8169c4bed81fa0d8ec0ce6d774d9e"
+      },
+      "actual": {
+        "rows": 102041,
+        "sha256": "41d5c4311c91e9139891da175d66f47cc5df3855d11182bf5d653584c0023950"
+      }
+    },
+    "gameobject_addon": {
+      "expected": {
+        "rows": 109,
+        "sha256": "6faf2f43b72860651567c587109888077572f3e42e99ef06457c1364d0eae615"
+      },
+      "actual": {
+        "rows": 106,
+        "sha256": "40aef89e07ee02dfee238ae07f9f984535143661dc62d98ebf5991cf5bf9bd67"
+      }
+    },
+    "gameobject_loot_template": {
+      "expected": {
+        "rows": 17967,
+        "sha256": "ab0a5bb3491db3180e2188d42d2a8e7025594f3bd0fa413603825fe09a075646"
+      },
+      "actual": {
+        "rows": 19924,
+        "sha256": "154f4b17ac5ab6261e2e6a263997f53ea7dfc9ad2f6223655b9f3040771bb5d3"
+      }
+    },
+    "gameobject_questender": {
+      "expected": {
+        "rows": 457,
+        "sha256": "d135e42792d3a3f70e23d413e74ff82e0a208cf7d65fc6a4ed317442a9813bef"
+      },
+      "actual": {
+        "rows": 3083,
+        "sha256": "f0d17490d51fb11985f88ed6dbc747677339a08683a4c2726eb8e2b11fc9c4b5"
+      }
+    },
+    "gameobject_questitem": {
+      "expected": {
+        "rows": 863,
+        "sha256": "6d918fc56ea2764a3a1fbd1dc5355c25e3f3bc5a33d7b8ca2c1b0b709eb7f066"
+      },
+      "actual": {
+        "rows": 910,
+        "sha256": "1bde32836f1a2edcb8815728adf6c04d1eae4ebe34dd075d03120039db3ffbb9"
+      }
+    },
+    "gameobject_queststarter": {
+      "expected": {
+        "rows": 457,
+        "sha256": "c7329703f2736c74b7e1b6b339fea1528a39b97bfe35b5105c27e414559d9be5"
+      },
+      "actual": {
+        "rows": 2948,
+        "sha256": "edf178dfada6db5b78da4d4603fea4bfadac8f68adb2e9a8ae4cdb1c6ec10daa"
+      }
+    },
+    "gameobject_summon_groups": {
+      "expected": {
+        "rows": 104,
+        "sha256": "40a19dbe6cd5b6faa6bcc2b90453c94d8016b7acc1837a83bf9864fec238e6f0"
+      },
+      "actual": {
+        "rows": 105,
+        "sha256": "5929954c4ce5ac3baca6c0e14eac3916038cf63fa7cb6e3abbd093f2792b5e76"
+      }
+    },
+    "gameobject_template": {
+      "expected": {
+        "rows": 21599,
+        "sha256": "aad0603a9d8412a2c09ab4a71ff6932e108d2853802131292d9420a4336bcc67"
+      },
+      "actual": {
+        "rows": 24049,
+        "sha256": "55679321b5e95094d99555ce531160aa1990240245b30c831183fdd603dc107f"
+      }
+    },
+    "gameobject_template_addon": {
+      "expected": {
+        "rows": 21492,
+        "sha256": "4f63052d75d8e50aedb85306e958e19e2776409fa53415645323d96345ca2273"
+      },
+      "actual": {
+        "rows": 21592,
+        "sha256": "ebc7008f82a0893a03c7623e6627623723755383505484f8f9133ca6d9420813"
+      }
+    },
+    "gossip_menu": {
+      "expected": {
+        "rows": 6091,
+        "sha256": "6e4e757fa6a7a6f0ad5265784e9498a31e6873b8f3ff48d5eeb26b8eb41c274f"
+      },
+      "actual": {
+        "rows": 6524,
+        "sha256": "a963366248da5c2e9934baac46959f830c44415d41903060bd093aa9ce30d09b"
+      }
+    },
+    "gossip_menu_option": {
+      "expected": {
+        "rows": 4682,
+        "sha256": "3f7b1f8a35c6cf2bf65d36113050a0fb1529474b7b1099362ca863ff846a2b81"
+      },
+      "actual": {
+        "rows": 4930,
+        "sha256": "3ee65cd01e35f4d7f60b5d7c256efd2ead89f5dc1640294e48065168722911ce"
+      }
+    },
+    "graveyard_zone": {
+      "expected": {
+        "rows": 704,
+        "sha256": "34caf937b10cb3643a759d58ef30f87506ee2e9e6ca40313d712769cbe0e7c23"
+      },
+      "actual": {
+        "rows": 881,
+        "sha256": "9f092f248eac9fe348af5fd8c1bf9e195c4a6de36ef0aabd6eb2ea290f8a0312"
+      }
+    },
+    "gtbarbershopcostbase_dbc": {
+      "expected": {
+        "rows": 100,
+        "sha256": "b8e8ab6607e7b894d63522fb6b99b51ceaa6e63c5182ff15961cde307baf67b0"
+      },
+      "actual": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "gtchancetomeleecrit_dbc": {
+      "expected": {
+        "rows": 1100,
+        "sha256": "d0c4f669ac1f293a2ca6a1d40aa45e3cbb9cc3cd9e8a597e25e340b4eea1cba2"
+      },
+      "actual": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "gtchancetomeleecritbase_dbc": {
+      "expected": {
+        "rows": 11,
+        "sha256": "c47e8214220700cb2154e0334cdde275e48a286789a0c1a41b612fc9c0a4d8d1"
+      },
+      "actual": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "gtchancetospellcrit_dbc": {
+      "expected": {
+        "rows": 1100,
+        "sha256": "8073867397b35d633159aae42b5b9bbd7e24136e57673ec964e07d1711c38af4"
+      },
+      "actual": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "gtchancetospellcritbase_dbc": {
+      "expected": {
+        "rows": 11,
+        "sha256": "0cd17770d390a428591b5e3997ffef2a805d4b8d8be7a993c79ca62118fc62db"
+      },
+      "actual": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "gtcombatratings_dbc": {
+      "expected": {
+        "rows": 3200,
+        "sha256": "1392c996a863c5938a81120c394af35ad94d7265f3c126104cacbd254e1ded73"
+      },
+      "actual": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "gtnpcmanacostscaler_dbc": {
+      "expected": {
+        "rows": 100,
+        "sha256": "bcf88771a2a9630700fac511855b024160197d4f60b063c1e865bfd8c15b91fd"
+      },
+      "actual": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "gtoctclasscombatratingscalar_dbc": {
+      "expected": {
+        "rows": 352,
+        "sha256": "8667b2b54eb896d2ccb341a7515927c4ab679a73d8bc363d07a3e6cf2cc97d22"
+      },
+      "actual": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "gtoctregenhp_dbc": {
+      "expected": {
+        "rows": 1100,
+        "sha256": "3cd7328de7a07cac507b584bb884239509db06a66378954fd97e31f290f07682"
+      },
+      "actual": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "gtregenhpperspt_dbc": {
+      "expected": {
+        "rows": 1100,
+        "sha256": "c84379d5d86db771c38868d052703a260b27cbcdf5892d7643670b8fad29180e"
+      },
+      "actual": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "gtregenmpperspt_dbc": {
+      "expected": {
+        "rows": 1100,
+        "sha256": "86893a5fc9a4ab739fbff2f333b4434d158c791474298f3ed98337653bf79a4e"
+      },
+      "actual": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "instance_encounters": {
+      "expected": {
+        "rows": 612,
+        "sha256": "a4410ba7aa27028c56cfbb97b5a3dd28fc40da64d0152eea662e1d1772eef25f"
+      },
+      "actual": {
+        "rows": 1507,
+        "sha256": "a24e729e79b4e9d8676f660849671b6a7dabc0af871bcfbd0281fc18bf78f6cb"
+      }
+    },
+    "instance_template": {
+      "expected": {
+        "rows": 85,
+        "sha256": "12edb724a30c95ee49e3f02da4dacddc2f2cc8dc368c5553f1d378818078ea13"
+      },
+      "actual": {
+        "rows": 136,
+        "sha256": "0e46204848e5403d68c2f263f0e4642ca0dd3a5de0cc63f76cddeaa2f018ff07"
+      }
+    },
+    "item_dbc": {
+      "expected": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "actual": {
+        "rows": 3886,
+        "sha256": "adae737b222caf1303973fa95d79df1cf4c7192cc8a2cff8b69c6e8f4fc97bc5"
+      }
+    },
+    "item_enchantment_template": {
+      "expected": {
+        "rows": 28594,
+        "sha256": "d4058919b72430c098d7d5531edbdaf707e6fe87d72b541059f045d5798200fb"
+      },
+      "actual": {
+        "rows": 35386,
+        "sha256": "103fc723dd886b204f7f74906e78a1ae3feca935fc6f211ad5846515047dbb8c"
+      }
+    },
+    "item_loot_template": {
+      "expected": {
+        "rows": 11046,
+        "sha256": "d3a0cd1cf7c593fb39fea4ddcdd084419f4e66f2d525f7be81b20d5f234b540d"
+      },
+      "actual": {
+        "rows": 16396,
+        "sha256": "0ced8356be078f6b038e8de10c259852cee5800289cf4609bc4f55688ce29643"
+      }
+    },
+    "item_set_names": {
+      "expected": {
+        "rows": 2481,
+        "sha256": "2a4190eb77e40e67aa009647d0cea02850afb24054c2effe4e3c86bbcdd658e7"
+      },
+      "actual": {
+        "rows": 13415,
+        "sha256": "971e245cf9fe0314859d4a35cf581a058ef9771791fa8be335f1fce6f0a5f41b"
+      }
+    },
+    "item_template": {
+      "expected": {
+        "rows": 562396,
+        "sha256": "d412ba43bd98dc20c41fbefe9381ca346d3ddfe480633ba48c43d9825134118d"
+      },
+      "actual": {
+        "rows": 568811,
+        "sha256": "26f24b5b018e5d89f3c1f28e9408ea0c52ad732d8376e6d5d56ad5441e5591ab"
+      }
+    },
+    "item_template_ascension_compat": {
+      "missingTable": true
+    },
+    "item_template_ascension_heirloom_compat": {
+      "expected": {
+        "rows": 112,
+        "sha256": "98deaeb40fcb2242a3c790fa0f7dd543201d3e52d10297c908039c1dd4ecd274"
+      },
+      "actual": {
+        "rows": 112,
+        "sha256": "66dfef28483f753f1c854ce36d70d46db2e1d04befea03d7990e132660871ba6"
+      }
+    },
+    "item_template_ascension_heirloom_exact_source": {
+      "expected": {
+        "rows": 112,
+        "sha256": "3ec5d47df57e7d094b42af72e8dd42bee44dc5ed916736f2e99ae80f786399ab"
+      },
+      "actual": {
+        "rows": 112,
+        "sha256": "30d572eee758c5454a54f39aef075c3653be643fe10d93f0000265bab1a8d4fe"
+      }
+    },
+    "itemdisplayinfo_dbc": {
+      "expected": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "actual": {
+        "rows": 8,
+        "sha256": "867f1ab444937077a81ccd210ed860833eb8fce6a353056c2c5c6b4ef46739ac"
+      }
+    },
+    "lfg_dungeon_rewards": {
+      "expected": {
+        "rows": 15,
+        "sha256": "f0bba0b7399b651c33273dfb68fe08674b2a466b6e733319d313168ac0a5b51c"
+      },
+      "actual": {
+        "rows": 17,
+        "sha256": "a180f0350e9acc16ec71b3a557a4a8c6a6a916605f75c2b45eadc629c6303015"
+      }
+    },
+    "lfg_dungeon_template": {
+      "expected": {
+        "rows": 24,
+        "sha256": "0d353c3aa17b064aaa28d23a519ef9e3e3ce4fae13425be1fc9a6e77a2b9ecc9"
+      },
+      "actual": {
+        "rows": 87,
+        "sha256": "429b6158c8b4d8ad43e5d31cb973d5cf7c9c751bee1b1629f01756254615436a"
+      }
+    },
+    "linked_respawn": {
+      "expected": {
+        "rows": 4279,
+        "sha256": "d75aba61cd747b687a4e4c8b99b26b9834fb2533d48af3db4c65a6b530109b48"
+      },
+      "actual": {
+        "rows": 4277,
+        "sha256": "860727b7e8ca26d4eb908ed7df1d6dddb369558b6e71aa968016ee0c1df6c532"
+      }
+    },
+    "mail_level_reward": {
+      "expected": {
+        "rows": 24,
+        "sha256": "3108e9403b7e1c954f458b4d70f4893626f34cf71ff29362c5d74b83a277bf03"
+      },
+      "actual": {
+        "rows": 24,
+        "sha256": "b0d0f579e4b56a971a30050848406aa67f33577b9aa11f4ab2582990b515d282"
+      }
+    },
+    "mapdifficulty_dbc": {
+      "expected": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "actual": {
+        "rows": 3,
+        "sha256": "04b719d87b5174b8ec80f23b6ea4b75887e58f9a7b609f13bf02d5760b9999ac"
+      }
+    },
+    "npc_spellclick_spells": {
+      "expected": {
+        "rows": 335,
+        "sha256": "aae35af452b580ca21152bc0d099d8b5195d941df562014b8d963fe1044e4b1b"
+      },
+      "actual": {
+        "rows": 363,
+        "sha256": "2b6388754ca2e4e093cf542df8e0c86afdf096f1750841281a9d2d69ef565b1d"
+      }
+    },
+    "npc_text": {
+      "expected": {
+        "rows": 8365,
+        "sha256": "7a08f162ccd86fa73dbd2236144640d05645daea9a7b0d2ecc2b1eb816242f94"
+      },
+      "actual": {
+        "rows": 8808,
+        "sha256": "bd2d6686a134567da45cf9987cd36650eda4f4282af189e138e2a0efa581b7e5"
+      }
+    },
+    "npc_vendor": {
+      "expected": {
+        "rows": 37765,
+        "sha256": "1b0315b6c428d46acfee8cd60ed4e800a23068dddf85e605a931834e583970e1"
+      },
+      "actual": {
+        "rows": 53027,
+        "sha256": "a5c8f583c9a267a1bc4267ad40e92aaac28028f15d416e8914210769c69071a5"
+      }
+    },
+    "page_text": {
+      "expected": {
+        "rows": 1951,
+        "sha256": "c1972a2af6c0d9a7f5b5ca916f9d838f6da7cb1647432ee30630ff3ab174e0e9"
+      },
+      "actual": {
+        "rows": 2094,
+        "sha256": "8a7dd3458e881920c00ac3663eaef73264458dd52836ccc6b8c878f1820e230c"
+      }
+    },
+    "pet_levelstats": {
+      "expected": {
+        "rows": 2960,
+        "sha256": "22fea49905cb7f9a97222cb7271a92335d405133b910192b51d19fb8b4b480cb"
+      },
+      "actual": {
+        "rows": 3840,
+        "sha256": "32802dbccdeaccdb084437c52190d4415238492bc98cc4fbd855c0ee1f00dab8"
+      }
+    },
+    "pet_name_generation": {
+      "expected": {
+        "rows": 312,
+        "sha256": "d2532e830e65b58fb12b73ba4262ddbc034d42678785a01963fde067197e7994"
+      },
+      "actual": {
+        "rows": 572,
+        "sha256": "7e997ccfe89451c2f2a47dbe8471cdfa4ae8c746a3ad4558a0ecb3e55f4a1005"
+      }
+    },
+    "player_class_stats": {
+      "expected": {
+        "rows": 2426,
+        "sha256": "abccdf2b33c0c2128d6c546c6bfdd2d226b06cb841d1a5feb17f6e6440de77fa"
+      },
+      "actual": {
+        "rows": 2506,
+        "sha256": "c6244d21753bc9ebd978022a0d658bab6b5005bd8ad2fd9cfdf2da216690bf16"
+      }
+    },
+    "player_xp_for_level": {
+      "expected": {
+        "rows": 79,
+        "sha256": "f5170a3e622bfde761d0d6c20cd5f8c9630bac478a94c4632aff2ae1f3ae8dd8"
+      },
+      "actual": {
+        "rows": 79,
+        "sha256": "ef7137d99be9bcc09bfec5d0abac7fb38c3cc66637d89d812ad54f48ada53da8"
+      }
+    },
+    "playercreateinfo": {
+      "expected": {
+        "rows": 272,
+        "sha256": "6ad48eec6edd34fc4d6444d3b310980a28d864140bfa93dad363a2daa157df93"
+      },
+      "actual": {
+        "rows": 294,
+        "sha256": "83fd3a35a969916624c178a26ef614e5c1f52eff36f0bd5f4961f5f7d2bf5c14"
+      }
+    },
+    "playercreateinfo_action": {
+      "expected": {
+        "rows": 407,
+        "sha256": "0d49140cb43829cd54735c815238cc5f086b1bd158ee911aa646502984dcf8d5"
+      },
+      "actual": {
+        "rows": 1003,
+        "sha256": "fc09fe749aecd137db9fa74295c78b5951fa0f310ecc452ebd5b8d30c9a319e0"
+      }
+    },
+    "playercreateinfo_item": {
+      "expected": {
+        "rows": 1,
+        "sha256": "12709e4b3f5c64c3c70df89c62f6cc6005fbf0885d0c3fb78b02956567c78907"
+      },
+      "actual": {
+        "rows": 50,
+        "sha256": "8b7c7c5e96f4c8ed3cfa4c59d0a54c64d2e83870ea25acad0418f213fe928e23"
+      }
+    },
+    "playercreateinfo_skills": {
+      "expected": {
+        "rows": 77,
+        "sha256": "730026f5305c646635b4bfada584abb752b60efaea470e60ecd91fd17f115b1b"
+      },
+      "actual": {
+        "rows": 78,
+        "sha256": "551773105ab3b9abc101a059c93d9e458a770f66d661a3c739a564b4e2a9f08c"
+      }
+    },
+    "playercreateinfo_spell_custom": {
+      "expected": {
+        "rows": 558,
+        "sha256": "7083361a49bbb551057829210ad56ed2189bf57ba847190903a875c784d0e884"
+      },
+      "actual": {
+        "rows": 587,
+        "sha256": "8ca6f807ecb6a8d58345c67b121ce28b54ae591fb9dd90d4fac5e8a0e162c82e"
+      }
+    },
+    "points_of_interest": {
+      "expected": {
+        "rows": 463,
+        "sha256": "5b7ca93691e5ff0e0876d9dcb3f5f71f66038510f45fcd72f12ad181e4c3e898"
+      },
+      "actual": {
+        "rows": 574,
+        "sha256": "0b090cf8e178f6101121582762f047520cc9cbca7867e09d6a9fd31839fde1b1"
+      }
+    },
+    "pool_creature": {
+      "expected": {
+        "rows": 1671,
+        "sha256": "c5ced03fd6b3804571f719886b0f46315b8b7779c8010546c49c3d3644188df8"
+      },
+      "actual": {
+        "rows": 1721,
+        "sha256": "66983a05e5b500a71e31cf5bd30a7e74dc9cab33a7a4e5501065724e7b5228c3"
+      }
+    },
+    "pool_gameobject": {
+      "expected": {
+        "rows": 32865,
+        "sha256": "c38952218cd778ca6084c4a41dcba9fee9d399ccba3eeaa2486826f7681966cf"
+      },
+      "actual": {
+        "rows": 33285,
+        "sha256": "fb24559912aab58402470517fe59523f34ae2e02898057af4315f07de2366638"
+      }
+    },
+    "pool_pool": {
+      "expected": {
+        "rows": 6475,
+        "sha256": "ea69a0cdbb6c2aac2913515e58fc6a0d8bcde5b6e9d083792e0033c62ac686d6"
+      },
+      "actual": {
+        "rows": 6726,
+        "sha256": "acbbf836530b4aec62b841c2f51dbbeef16997291abdc0a574ac684e3d126532"
+      }
+    },
+    "pool_quest": {
+      "expected": {
+        "rows": 161,
+        "sha256": "3aaba50f941d7b7070d274e58f1969682bfb753f5e6e5ef1c49cbdbca1607bfd"
+      },
+      "actual": {
+        "rows": 523,
+        "sha256": "10efd9b838adf4ebb1c1e25f3aa4752c5d651ac4e84a05f3aac3e51f34474dcb"
+      }
+    },
+    "pool_template": {
+      "expected": {
+        "rows": 9157,
+        "sha256": "0110f4836e015014e0893a084fa76097792ebf0624dafebfc0cc5b474a271827"
+      },
+      "actual": {
+        "rows": 9542,
+        "sha256": "27d6ec0977ab148196e919be2aed124181196d013f854d2b1544d5aa46c0d23f"
+      }
+    },
+    "quest_greeting": {
+      "expected": {
+        "rows": 206,
+        "sha256": "4588e8d6ad7ac931ed3cb4bed4442b01654b16b31861c01a2064b5aabab27e0e"
+      },
+      "actual": {
+        "rows": 208,
+        "sha256": "ddaecf0ca0e8c45e84e17b7de8a60dcc8bd2202974234f669be3d0fe97605f07"
+      }
+    },
+    "quest_offer_reward": {
+      "expected": {
+        "rows": 8660,
+        "sha256": "53c592d23d09da5e3f949d27b291957e5486e601055998c08056e67889ca1b4e"
+      },
+      "actual": {
+        "rows": 9320,
+        "sha256": "d0e8ae278f9917c5f28e9883be0494d58c1353204eb1f5533214f557b65b23b8"
+      }
+    },
+    "quest_poi": {
+      "expected": {
+        "rows": 18771,
+        "sha256": "ed13a67f958907a9daa04ad487b4caefa4478acf258b1b8a957b3fe45cb4737c"
+      },
+      "actual": {
+        "rows": 25979,
+        "sha256": "8ab396f8fe0992452628eaf8adbbcffc3fe9055c871e752d44d9af6f6e8a71a2"
+      }
+    },
+    "quest_poi_points": {
+      "expected": {
+        "rows": 57162,
+        "sha256": "fa4a2b4a1eb00f77be0d54638638f3d0fa79d54ae2466205c56735741ab64d66"
+      },
+      "actual": {
+        "rows": 95375,
+        "sha256": "1796b662e9a0121f1f8236a10bcab976dff159747194816c2924c6abcaa4dbf3"
+      }
+    },
+    "quest_request_items": {
+      "expected": {
+        "rows": 7757,
+        "sha256": "21c3e204380b911633f559aeaa6f2219a25cff510b311e8aad3992cd931e2d9e"
+      },
+      "actual": {
+        "rows": 8349,
+        "sha256": "15af81cc49c2b4abab4f1f81113d2c8097ed4a9e0dd17119ab2b06088b279ee9"
+      }
+    },
+    "quest_template": {
+      "expected": {
+        "rows": 9464,
+        "sha256": "56f952aa988d3a337fa454af172f938369eb277206fc73fef026c304d5a87091"
+      },
+      "actual": {
+        "rows": 10887,
+        "sha256": "4be3513ca35657d6567039ccbc3295536dfbf9316d369850aa597e2aad9027b4"
+      }
+    },
+    "quest_template_addon": {
+      "expected": {
+        "rows": 9464,
+        "sha256": "0ac100bd53df8bfe6aa9d35e4ad344e46aecb443debdad156358b3f312a3f7f6"
+      },
+      "actual": {
+        "rows": 10739,
+        "sha256": "8da3386575a5a4927d786892eb8a2a2aca74a688d311157c71f6ba96f09d945a"
+      }
+    },
+    "reference_loot_template": {
+      "expected": {
+        "rows": 24096,
+        "sha256": "844842d4d4a9bc0d2b4a913acdfcb868bfc7d535ddb8af1d3550005b7755e954"
+      },
+      "actual": {
+        "rows": 112496,
+        "sha256": "54add0437c68569faca409a3b8d168c87436bb283a8853fabbd3ccfb6dd4af89"
+      }
+    },
+    "reputation_reward_rate": {
+      "expected": {
+        "rows": 16,
+        "sha256": "d5970446ced18377ca8ea768595bf0f31e56fb84f97c0968bbd1613a9904c299"
+      },
+      "actual": {
+        "rows": 16,
+        "sha256": "7cd06413e955f093915e9f41d7198f237b4b7b1adaa6c73f4ead44b823fb93eb"
+      }
+    },
+    "scalingstatvalues_dbc": {
+      "expected": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "actual": {
+        "rows": 1,
+        "sha256": "88b24df1d3d747df8f4f3c5173dd6b06927553d6b20af6e7097573272e3702df"
+      }
+    },
+    "script_waypoint": {
+      "expected": {
+        "rows": 1932,
+        "sha256": "3abe8574869e74174683441493c99b7e14fdc0f5d46051abc883cb09584e412b"
+      },
+      "actual": {
+        "rows": 1932,
+        "sha256": "0ab46aaa59fd0451f31bd7ffa99b7d26aebb9da9e7059a087788b4ea851f23ba"
+      }
+    },
+    "skill_fishing_base_level": {
+      "expected": {
+        "rows": 94,
+        "sha256": "8e36b5cf0bf72f3699ab823d931ba6f9896efc7514baa26e81787ac4dd188b96"
+      },
+      "actual": {
+        "rows": 96,
+        "sha256": "a41a901fe93cb4c191d2b3df088df2b9d5d08dbf08b46ce47e34a432bcfa3994"
+      }
+    },
+    "skilllineability_dbc": {
+      "expected": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "actual": {
+        "rows": 8,
+        "sha256": "da478413f9b28f1a98db229542bc39059eb212754eb393d5cc9830034d85ad80"
+      }
+    },
+    "skinning_loot_template": {
+      "expected": {
+        "rows": 1940,
+        "sha256": "3eb7d312a04d05d27159d49176436cc2ef423b36a73d1b030e4119f7152debbc"
+      },
+      "actual": {
+        "rows": 1940,
+        "sha256": "8de2b4be1ec92b76b40352f3fc170721eac7a1360039b6b1ceb79d2e26f19f4d"
+      }
+    },
+    "smart_scripts": {
+      "expected": {
+        "rows": 53291,
+        "sha256": "034636f29aef82d88e88adcf0ff7ed26edbcde10777b7293c0719b789a65e875"
+      },
+      "actual": {
+        "rows": 56689,
+        "sha256": "7636e52f98556b92d0f84c6636b5c998cf68a31f4300604c3d94ef6a9535df30"
+      }
+    },
+    "spawn_group": {
+      "expected": {
+        "rows": 53,
+        "sha256": "62682f1df52ff3fdbf72349efa125f744cfd7a92bcd714f7e96dcb56a5a3c3e0"
+      },
+      "actual": {
+        "rows": 73,
+        "sha256": "9ac1e613552e1616f360a8872828b7fab25439238b8bfc5fce2e9bdcf7ac6d73"
+      }
+    },
+    "spawn_group_template": {
+      "expected": {
+        "rows": 7,
+        "sha256": "77d1d85fc480d8e47f9cbf888f55141b29997dc8487ffa6fc0d00d915eac1a0b"
+      },
+      "actual": {
+        "rows": 11,
+        "sha256": "333bd2d18b12ebec585d2ca4a22265639ddc446c5de8996ef05859c255ebb240"
+      }
+    },
+    "spell_area": {
+      "expected": {
+        "rows": 724,
+        "sha256": "b2bc7b99ab97fe4e443becdf8f98ec0cb18479216080e298d2e1f627d9b17dd1"
+      },
+      "actual": {
+        "rows": 745,
+        "sha256": "e4e7ad7854192a965071698b088e1bf2897b519768e3fde48418a02d1544d300"
+      }
+    },
+    "spell_bonus_data": {
+      "expected": {
+        "rows": 2917,
+        "sha256": "8545705d6477ae2d787f80159f135b7d4488b48c00044abda0fe2ae0599eb026"
+      },
+      "actual": {
+        "rows": 3192,
+        "sha256": "f3e27f5d1ee0827e0dfeb9c9d8500161e3725f1fdb33603d9315c5160212b532"
+      }
+    },
+    "spell_cone": {
+      "expected": {
+        "rows": 583,
+        "sha256": "39f7ae73b6ee19a403981f1692f00c8e14b133effe604c54133255bc0cf1b230"
+      },
+      "actual": {
+        "rows": 593,
+        "sha256": "34ffb4a6e257fe38e42562d4a6ce741c9344ff05f93fbf356f7987dc0fc1be90"
+      }
+    },
+    "spell_cooldown_overrides": {
+      "expected": {
+        "rows": 1064,
+        "sha256": "938c59b8c96258f3ce94badbbcb7806f0ffec2a5c6c8e75d882314b55b14d676"
+      },
+      "actual": {
+        "rows": 1066,
+        "sha256": "7375e31db3581250827edfa1c40d394c2b932240b3e0c15e249b9394b7d2d07e"
+      }
+    },
+    "spell_custom_attr": {
+      "expected": {
+        "rows": 517,
+        "sha256": "f88dde133177b36ba3bf463f94e6398c12115fdeeedb8c71ee5c5107274700fb"
+      },
+      "actual": {
+        "rows": 553,
+        "sha256": "712939f53920de0ecc97711fb6c3d86e360b34a1269f0934ea5a77ac1e46647f"
+      }
+    },
+    "spell_dbc": {
+      "expected": {
+        "rows": 4491,
+        "sha256": "1f96e8e6c65168f0d25c63dbfef9ea90e3f06ea316cc69e5445dc4ed04fd6006"
+      },
+      "actual": {
+        "rows": 4085,
+        "sha256": "1cace060a775cd6a9683dcb991a66d240f72f843ccef1169cf4d10c5c48a556c"
+      }
+    },
+    "spell_group": {
+      "expected": {
+        "rows": 674,
+        "sha256": "9972a7ebb6336b4c7c390fd0ac6e79267f475ad7216250a756f3ee7b89a5d2f4"
+      },
+      "actual": {
+        "rows": 912,
+        "sha256": "314364312252492024d0432b642b4a002646f621721ca9b0335092f2f4004b48"
+      }
+    },
+    "spell_group_stack_rules": {
+      "expected": {
+        "rows": 85,
+        "sha256": "6ee7d3dfeca0983d383369455e145155ee5113bb986851f14851f5adcf8a0fce"
+      },
+      "actual": {
+        "rows": 133,
+        "sha256": "dbe266ea2b170b9a6cd43f084636243741daa72ef56835c3c8e62506b0ed8f9e"
+      }
+    },
+    "spell_linked_spell": {
+      "expected": {
+        "rows": 608,
+        "sha256": "af18e4764a6af7de1033987c28b8ccca6db86824abf13e025a3cc05e28db209c"
+      },
+      "actual": {
+        "rows": 877,
+        "sha256": "d483981c4705062d8b6d151bf380a6df79618f5dcb92d1b29d8bb49a45cd5fbb"
+      }
+    },
+    "spell_pet_auras": {
+      "expected": {
+        "rows": 49,
+        "sha256": "34f26a3426ea4c9658b4ab2a83ab8a2f531b714143040a0051dbfd7a5d0d241e"
+      },
+      "actual": {
+        "rows": 87,
+        "sha256": "68b13322582d19aeee8833e4ac3dde94bf4c6904a8abb4ac181771d3c9340a20"
+      }
+    },
+    "spell_proc": {
+      "expected": {
+        "rows": 1442,
+        "sha256": "5c90e49ccfe31c95f436f4b6f56191844be3bf1c053d1a30723f423cf6b38ad4"
+      },
+      "actual": {
+        "rows": 2795,
+        "sha256": "d6b6b0be6236225935b2238a3b78c7abde649e475d1828b96c867ad7d5e60a9e"
+      }
+    },
+    "spell_ranks": {
+      "expected": {
+        "rows": 6677,
+        "sha256": "a04666d19641f5a40c2ac25bed8fbf6aefc69b553df1b8bdae10a126e54bc652"
+      },
+      "actual": {
+        "rows": 6735,
+        "sha256": "81dc617dfab780432afed70ea52363b400aea400bf4db9282900cb50a080c54a"
+      }
+    },
+    "spell_script_names": {
+      "expected": {
+        "rows": 5638,
+        "sha256": "b030411a300ad85ccbf93fffb8c042218e6d2b15adbc22f49bbbb89f861914e2"
+      },
+      "actual": {
+        "rows": 8470,
+        "sha256": "f8325f1c3a7542cc7eff7ca5cc435eed3444c16291d6ba07da8cba2aa90ec4b1"
+      }
+    },
+    "spell_scripts": {
+      "expected": {
+        "rows": 130,
+        "sha256": "13d6c727256a9eccc29a94dd4e8f2deddc1b6bad00f72d502207797e64f72a86"
+      },
+      "actual": {
+        "rows": 132,
+        "sha256": "79d9fce3123ef73d0ff15825bb15e26022c4707c537b24534b209d144375a96c"
+      }
+    },
+    "spell_target_position": {
+      "expected": {
+        "rows": 684,
+        "sha256": "6d9f58f8e361943ef506defabe458691413ff87343632ff8779b1c05989897ce"
+      },
+      "actual": {
+        "rows": 861,
+        "sha256": "9a6638fb1c68ebd2e1930b5eeb08cbedc15107c3fa49fa72ebee2951c7d65397"
+      }
+    },
+    "spell_threat": {
+      "expected": {
+        "rows": 106,
+        "sha256": "46cf68e0a8a1e2f25a829c73b153184d591556ff8925cae21f4d33f9edbf7fa8"
+      },
+      "actual": {
+        "rows": 211,
+        "sha256": "14f0483af73bb29fdba286819cee6b2c84ebb9189b76dcd15f71959be3dcf5fb"
+      }
+    },
+    "spelldifficulty_dbc": {
+      "expected": {
+        "rows": 604,
+        "sha256": "c8c1ebab19f19125334b988db11018eaa5c42aac71ebd36d6fc5cba6aa7669dd"
+      },
+      "actual": {
+        "rows": 556,
+        "sha256": "162590a1d8ef53b2ae37045d011c78c21882413ad566dd27cbe9ca58a7856c64"
+      }
+    },
+    "spellvisual_dbc": {
+      "expected": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "actual": {
+        "rows": 12,
+        "sha256": "552fcaf75c6b5e26bb6b4f0ffb1c56e0507cb4cb8a756dd39d62e58407d22bf6"
+      }
+    },
+    "taxipathnode_dbc": {
+      "expected": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "actual": {
+        "rows": 61,
+        "sha256": "b2cb685a17209560226087cfedd276d718995761032e79e288170161cd4c0559"
+      }
+    },
+    "trainer": {
+      "expected": {
+        "rows": 127,
+        "sha256": "9b26798ccb4c957c4fdfea4ca6f9e66b530166129804765bb6f811d433c49294"
+      },
+      "actual": {
+        "rows": 150,
+        "sha256": "b864f44349b84b36b48ae68d0fa295ef8c32b74460ef5224a572befa7aeff96c"
+      }
+    },
+    "trainer_spell": {
+      "expected": {
+        "rows": 11156,
+        "sha256": "4ca21ede6fae54eafe7326d0acd0d8f2dbb28220f34e33c51253f5e41561bf7b"
+      },
+      "actual": {
+        "rows": 12029,
+        "sha256": "e647c99b3acb6febd4afdb83ed74115b0d2ef6483bd5ecff06587541206f8e12"
+      }
+    },
+    "vehicle_accessory": {
+      "expected": {
+        "rows": 1,
+        "sha256": "7ffdaec35eb181bd2a4a93a0ac6379948cbfe9902488fd32b29ab7e0716a2d23"
+      },
+      "actual": {
+        "rows": 11,
+        "sha256": "3df0cd754221628d00ca8a878f08759850226569b28d5497f7c506988b5d5632"
+      }
+    },
+    "vehicle_dbc": {
+      "expected": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "actual": {
+        "rows": 1,
+        "sha256": "2370376ced05bb8bc40665afb7dca8326ed495ebd2b4696ac95a719a7574418f"
+      }
+    },
+    "vehicle_seat_addon": {
+      "expected": {
+        "rows": 32,
+        "sha256": "24f8ff5ceb0a9b81f36c4f2139d34a7f667b4e044a1745b2e6db939b78082928"
+      },
+      "actual": {
+        "rows": 34,
+        "sha256": "cfc0d65bfb96df4da29383b193a576de2bd34a5bcb619cf9e578d2dba474268c"
+      }
+    },
+    "vehicle_template_accessory": {
+      "expected": {
+        "rows": 199,
+        "sha256": "115b5283327c02e9b008781f3a95b103984d32e8e7b086c5e28a5be3171fd6a9"
+      },
+      "actual": {
+        "rows": 222,
+        "sha256": "449954d1f45b188e1786ad4f8415433fe706f00e80e9024157fa1058d13e7097"
+      }
+    },
+    "vehicleseat_dbc": {
+      "expected": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "actual": {
+        "rows": 2,
+        "sha256": "b1731e9518db701240ba905c3ba4e75fa1f323badd863afbb8e2c63dd39548c5"
+      }
+    },
+    "waypoint_data": {
+      "expected": {
+        "rows": 148306,
+        "sha256": "46fe4ec75b92ea395e8f788b253b73f5e5ae09a13ac9b7862470688fe136659d"
+      },
+      "actual": {
+        "rows": 166055,
+        "sha256": "1781d45d9863929b0240b613abc850222821800b61f17474c115a57df5e4d312"
+      }
+    },
+    "waypoints": {
+      "expected": {
+        "rows": 13857,
+        "sha256": "e3998d9a42424bc4c8044455dac4a55bd6d03562d22dbe5ce28e5480699d5244"
+      },
+      "actual": {
+        "rows": 16781,
+        "sha256": "a63766a01ae9ef6b8effdc5aec9db5678051fd580322122c9ee36d035a30d7ee"
+      }
+    }
+  },
+  "additionalTables": [
+    "ascension_cache_content_token",
+    "ascension_callboard_cache_reward",
+    "ascension_callboard_cache_tier",
+    "ascension_callboard_contract",
+    "ascension_callboard_quest_points",
+    "ascension_class_stats",
+    "ascension_npc_overhead_icons",
+    "ascension_prestigious_cache_reward",
+    "ascension_quest_marker_style",
+    "ascension_race_class_stats",
+    "ascension_void_portal_group",
+    "ascension_wildcard_boss_marks",
+    "ascension_wildcard_tooltip_links",
+    "charsections_dbc",
+    "coa_bloodforged_catalogue",
+    "coa_boss",
+    "coa_boss_flex",
+    "coa_boss_leash",
+    "coa_boss_leash_point",
+    "coa_boss_schedule",
+    "coa_boss_summon",
+    "coa_challenge_definition",
+    "coa_challenge_reward",
+    "coa_challenge_spell",
+    "coa_client_quest_super_track",
+    "coa_client_shapeshift_form",
+    "coa_client_skill_line_ability",
+    "coa_client_spell_description",
+    "coa_client_super_track",
+    "coa_client_vanity_collection",
+    "coa_cosmetic_pet_appearance",
+    "coa_crows_cache_rewards",
+    "coa_daily_login_rewards",
+    "coa_dungeon_boss_kit",
+    "coa_dungeon_bosses",
+    "coa_dungeon_creature_damage",
+    "coa_dungeon_creature_heal",
+    "coa_dungeon_health",
+    "coa_dungeon_loot_variant",
+    "coa_dungeon_mark_bosses",
+    "coa_dungeon_normal_spell_damage",
+    "coa_dungeon_spell_damage",
+    "coa_lfg_teleport_suggestion",
+    "coa_mc_fire_lord_cache_pool",
+    "coa_mc_item_count",
+    "coa_mc_item_pool",
+    "coa_mc_token_loot",
+    "coa_mystic_enchant_aura_link",
+    "coa_mystic_enchant_bonus",
+    "coa_mystic_enchant_minion_aura",
+    "coa_mystic_enchant_proc",
+    "coa_mythic_champion_path",
+    "coa_mythic_forces",
+    "coa_mythic_reward",
+    "coa_name_filter",
+    "coa_spell_damage_info",
+    "coa_spell_fix",
+    "coa_test_zone_bonus",
+    "coa_world_boss",
+    "coa_world_boss_level",
+    "creature_display_preset",
+    "creature_display_preset_variety",
+    "custom_emote_marks",
+    "emotetextsound_dbc",
+    "ethereal_bazaar_cache_pool",
+    "ethereal_bazaar_pool",
+    "ethereal_bazaar_set_cache",
+    "gameobject_scale",
+    "item_template_coa",
+    "manastorm_Endgame_group_scaling",
+    "manastorm_Endgame_scaling_curve",
+    "manastorm_affix_catalog",
+    "manastorm_affix_policy",
+    "manastorm_affix_rank_spell",
+    "manastorm_cache_bracket",
+    "manastorm_cache_unlock_requirement",
+    "manastorm_chaotic_link_spawn",
+    "manastorm_coa_encounter_rewards",
+    "manastorm_coa_material_cache_chance",
+    "manastorm_coa_token_rewards",
+    "manastorm_creature_pool",
+    "manastorm_creature_pool_segment",
+    "manastorm_floor_experience",
+    "manastorm_greedy_demon_loot_pool",
+    "manastorm_greedy_demon_rule",
+    "manastorm_group_scaling",
+    "manastorm_hub_return",
+    "manastorm_material_cache_pool",
+    "manastorm_potential_reward",
+    "manastorm_private_creature",
+    "manastorm_reward_group_multiplier",
+    "manastorm_reward_rule",
+    "manastorm_scaling_curve",
+    "manastorm_segment",
+    "manastorm_segment_spawn",
+    "manastorm_treasure_keeper_rule",
+    "manastorm_unlock",
+    "manastorm_unlock_grant",
+    "manastorm_unlock_message",
+    "manastorm_unlock_trigger",
+    "recovery_worldforged_offer",
+    "recruit_milestone_rewards",
+    "recruit_rewards",
+    "spellvisualeffectname_dbc",
+    "spellvisualkit_dbc",
+    "spellvisualkitmodelattach_dbc",
+    "worldforged_upgrade",
+    "xp_hotspot_location",
+    "xp_hotspot_setting"
+  ],
+  "unexpectedAdditionalTables": [
+    "ascension_cache_content_token",
+    "ascension_callboard_cache_reward",
+    "ascension_callboard_cache_tier",
+    "ascension_callboard_contract",
+    "ascension_callboard_quest_points",
+    "ascension_class_stats",
+    "ascension_npc_overhead_icons",
+    "ascension_prestigious_cache_reward",
+    "ascension_quest_marker_style",
+    "ascension_race_class_stats",
+    "ascension_void_portal_group",
+    "ascension_wildcard_boss_marks",
+    "ascension_wildcard_tooltip_links",
+    "charsections_dbc",
+    "coa_bloodforged_catalogue",
+    "coa_boss",
+    "coa_boss_flex",
+    "coa_boss_leash",
+    "coa_boss_leash_point",
+    "coa_boss_schedule",
+    "coa_boss_summon",
+    "coa_challenge_definition",
+    "coa_challenge_reward",
+    "coa_challenge_spell",
+    "coa_client_quest_super_track",
+    "coa_client_shapeshift_form",
+    "coa_client_skill_line_ability",
+    "coa_client_spell_description",
+    "coa_client_super_track",
+    "coa_client_vanity_collection",
+    "coa_cosmetic_pet_appearance",
+    "coa_crows_cache_rewards",
+    "coa_daily_login_rewards",
+    "coa_dungeon_boss_kit",
+    "coa_dungeon_bosses",
+    "coa_dungeon_creature_damage",
+    "coa_dungeon_creature_heal",
+    "coa_dungeon_health",
+    "coa_dungeon_loot_variant",
+    "coa_dungeon_mark_bosses",
+    "coa_dungeon_normal_spell_damage",
+    "coa_dungeon_spell_damage",
+    "coa_lfg_teleport_suggestion",
+    "coa_mc_fire_lord_cache_pool",
+    "coa_mc_item_count",
+    "coa_mc_item_pool",
+    "coa_mc_token_loot",
+    "coa_mystic_enchant_aura_link",
+    "coa_mystic_enchant_bonus",
+    "coa_mystic_enchant_minion_aura",
+    "coa_mystic_enchant_proc",
+    "coa_mythic_champion_path",
+    "coa_mythic_forces",
+    "coa_mythic_reward",
+    "coa_name_filter",
+    "coa_spell_damage_info",
+    "coa_spell_fix",
+    "coa_test_zone_bonus",
+    "coa_world_boss",
+    "coa_world_boss_level",
+    "creature_display_preset",
+    "creature_display_preset_variety",
+    "custom_emote_marks",
+    "emotetextsound_dbc",
+    "ethereal_bazaar_cache_pool",
+    "ethereal_bazaar_pool",
+    "ethereal_bazaar_set_cache",
+    "gameobject_scale",
+    "item_template_coa",
+    "manastorm_Endgame_group_scaling",
+    "manastorm_Endgame_scaling_curve",
+    "manastorm_affix_catalog",
+    "manastorm_affix_policy",
+    "manastorm_affix_rank_spell",
+    "manastorm_cache_bracket",
+    "manastorm_cache_unlock_requirement",
+    "manastorm_chaotic_link_spawn",
+    "manastorm_coa_encounter_rewards",
+    "manastorm_coa_material_cache_chance",
+    "manastorm_coa_token_rewards",
+    "manastorm_creature_pool",
+    "manastorm_creature_pool_segment",
+    "manastorm_floor_experience",
+    "manastorm_greedy_demon_loot_pool",
+    "manastorm_greedy_demon_rule",
+    "manastorm_group_scaling",
+    "manastorm_hub_return",
+    "manastorm_material_cache_pool",
+    "manastorm_potential_reward",
+    "manastorm_private_creature",
+    "manastorm_reward_group_multiplier",
+    "manastorm_reward_rule",
+    "manastorm_scaling_curve",
+    "manastorm_segment",
+    "manastorm_segment_spawn",
+    "manastorm_treasure_keeper_rule",
+    "manastorm_unlock",
+    "manastorm_unlock_grant",
+    "manastorm_unlock_message",
+    "manastorm_unlock_trigger",
+    "recovery_worldforged_offer",
+    "recruit_milestone_rewards",
+    "recruit_rewards",
+    "spellvisualeffectname_dbc",
+    "spellvisualkit_dbc",
+    "spellvisualkitmodelattach_dbc",
+    "worldforged_upgrade",
+    "xp_hotspot_location",
+    "xp_hotspot_setting"
+  ]
+}
