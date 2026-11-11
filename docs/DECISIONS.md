@@ -262,3 +262,9 @@ component, the favicon and the wordmark; contrast re-checked (WCAG AA).
 game panel, no purple). The palette values in `launcher/ui-v3/src/app.css` are the single source; every component references
 those tokens (no hard-coded colours), so the owner's final choice applies everywhere. Recorded value = whatever app.css holds
 at release.
+
+## D-033b Palette = orange on Battle.net charcoal (owner, supersedes D-033's purple); website follows the launcher (P18.2b)
+2026-11-11 · Owner (via the ui-v3 agent): orange primary actions on dark charcoal, ember-brown game panel, no purple. The website
+adopts the launcher's look (layout language, typography Noto Sans + Plus Jakarta Sans, tokens from launcher/ui-v3/src/app.css).
+Real WoW/Ascension art on the website follows D-032: loaded from a gitignored local client-art folder for local/private builds;
+public/production builds exclude it until the owner records P17.6 (public operation).
