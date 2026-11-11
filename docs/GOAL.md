@@ -61,6 +61,6 @@ text and art — no copied branding). Observed reference (2026-11-11, React/Vite
 CTA), **Features catalog** (one page per feature — they have 45), **News** (posts), **Timeline** (content roadmap/history).
 Ours adds what a production server needs: register/login/account (same API as the launcher, P16.5; SRP6 server-side,
 email verification, captcha, password reset), **Download** (our launcher), How to connect, realm status + online count,
-Armory (characters, guilds), Rules/FAQ, Discord, bug report link. Features catalog content comes from our verified
+Armory (characters, guilds), Rules/FAQ, bug report link (no Discord, D-028). Features catalog content comes from our verified
 inventory (`docs/feature-inventory.md` + `refs/bronzebeard-live/`), so every feature page describes something proven.
 Deployed with the server (P17); TLS, rate limiting, no client files ever served publicly (D-011).

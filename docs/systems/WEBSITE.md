@@ -76,7 +76,7 @@ our numbers in §3 are our own.
 
 ### 2.1 Primary navigation
 `[wordmark]  Features · News · Timeline · Armory · Status ●  ·····  [How to play ▾]  [Account ▾ | Log in]  [Download]`
-- "How to play ▾" = Download, How to connect, Rules, FAQ, Discord, Bug report.
+- "How to play ▾" = Download, How to connect, Rules, FAQ, Bug report.
 - The status beacon (● green/amber/grey + players online) sits in the nav on desktop; a full-width strip on mobile.
 - Footer: all pages grouped (Game · Community · Account · Legal), disclaimer, build version + date, RSS link.
 
@@ -110,7 +110,6 @@ shell, content only after the API answers (auth or live data). Indexable = in `s
 | `/account/privacy/` | Armory visibility, data export, delete account | C | user | no | |
 | `/rules/` | Realm rules | S | – | yes | versioned; register requires accepting the current version |
 | `/faq/` | FAQ | S | – | yes | `FAQPage` structured data |
-| `/discord/` | Discord | S | – | yes | invite link from config, rules summary; no widget |
 | `/bugs/` | Bug report | S | – | yes | how to report + template; link to tracker (config) |
 | `/legal/` | Legal notice / imprint, disclaimer | S | – | yes | content from owner (P17.6) |
 | `/privacy/` | Privacy policy | S | – | yes | lists exactly what §6.3 collects |
@@ -133,7 +132,7 @@ Account and Armory routes use a single shell per route family; Caddy rewrites `/
 4. **"Proven, not promised":** count of published features / total inventory rows with a progress bar
    (from the build's inventory snapshot, §4.3) and a link to the catalog. Honest by design: it shows e.g. "12 of 43".
 5. **Timeline teaser:** last 4 timeline items.
-6. **Join:** Discord + Register/Download CTAs.
+6. **Join:** Register/Download CTAs.
 
 #### 2.3.2 Feature page template (`/features/<slug>/`)
 | Block | Content | Source |
@@ -247,14 +246,13 @@ value, never hard-coded in content.
 - Locked accounts (`bb_auth.account.locked` or an active `account_banned` row) can log in to the website to see the
   status ("Your account is suspended until …") but cannot change email or create launcher devices.
 
-#### 2.3.10 Rules, FAQ, Discord, Bug report, Legal/privacy, 404
+#### 2.3.10 Rules, FAQ, Bug report, Legal/privacy, 404
 - **Rules:** numbered sections with anchors, a version + effective date in front-matter; changing them bumps the version
   and the next login asks to accept (API stores `rulesAcceptedVersion`).
 - **FAQ:** Q/A in Markdown, grouped (Getting started, Account, Gameplay, Technical); first answers include case-insensitive
   passwords, "is my live character back?" (no — live data never existed for us), supported client build.
-- **Discord:** what the server is for, invite button (config `DISCORD_INVITE_URL`, `rel="noopener"`), no widget/iframe.
 - **Bug report:** what makes a good report (steps, character name, time, launcher diagnostics export — LAUNCHER §2.12),
-  template to copy, link to the tracker (config `BUG_TRACKER_URL`; Discord forum channel or a Git issue tracker — owner
+  template to copy, link to the tracker (config `BUG_TRACKER_URL`; a Git issue tracker — owner
   decision P18.2), security issues → `security.txt` contact, never in public.
 - **Legal / Privacy:** owner-supplied text (P17.6); the privacy page is generated in part from §6.3's data table so it can
   not drift.
@@ -426,8 +424,8 @@ website/content/
 ├── features/<slug>.mdx        one per feature page (§4.3)
 ├── news/<yyyy>/<yyyy-mm-dd>-<slug>.mdx
 ├── timeline/<yyyy-mm-dd>-<slug>.md   (or <yyyy-mm>- for month precision)
-├── pages/{rules,faq,discord,bugs,legal,privacy}.md
-└── data/site.yaml             realm host, Discord URL, bug tracker URL, social links (no secrets)
+├── pages/{rules,faq,bugs,legal,privacy}.md
+└── data/site.yaml             realm host, bug tracker URL (no secrets; no Discord, D-028)
 ```
 Validated by Astro content collections with Zod schemas; the build fails on any schema error, unknown key, missing
 image or broken internal link. Allowed MDX components: `<Callout>`, `<Figure>`, `<FeatureLink id>`, `<NewsLink>`,
