@@ -162,7 +162,11 @@ pub fn link_or_copy(src: &Path, dst: &Path, allow_link: bool) -> Result<bool> {
     }
     let tmp = dst.with_extension("copying");
     std::fs::copy(src, &tmp).ctx(src)?;
-    File::open(&tmp).and_then(|f| f.sync_all()).ctx(&tmp)?;
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(&tmp)
+        .and_then(|f| f.sync_all())
+        .ctx(&tmp)?;
     std::fs::rename(&tmp, dst).ctx(dst)?;
     Ok(false)
 }

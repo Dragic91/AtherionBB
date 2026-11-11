@@ -173,4 +173,4 @@ data we authored, launcher updates).
 - [ ] P18.3 Pages: Home, Features catalog, News, Timeline, Download, How to connect, Rules/FAQ, Armory, Account (register/login/reset/verify), realm status. Exit: e2e tests (Playwright) green against a local API.
 - [ ] P18.4 Content: every feature page sourced from a VERIFIED/AUTO-VERIFIED inventory row; news + timeline from the live research. Exit: no feature page without evidence.
 - [ ] P18.5 Deploy with P17 (TLS, rate limits, captcha, security headers). Exit: staging URL passes a security scan + Lighthouse ≥ 90.
-- [ ] P10.A03-1 Reborn Drain Soul per-tick Soul Shards on wcr (docs/systems/P7.5-gameplay-reborn.md)
+- [x] P10.A03-1 Reborn Drain Soul per-tick Soul Shards on wcr (docs/systems/P7.5-gameplay-reborn.md) → incorrect CoA test on wcr; Bronzebeard regression passes (21 Reborn shards) — docs/systems/P7.5-gameplay-reborn.md

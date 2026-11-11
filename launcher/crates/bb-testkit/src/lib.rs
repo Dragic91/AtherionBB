@@ -482,7 +482,7 @@ async fn handle(mut sock: TcpStream, sh: Arc<Shared>) -> std::io::Result<()> {
     let size = data.len();
 
     let is_object = path.starts_with("/objects/");
-    let _guard = if is_object {
+    let mut guard = if is_object {
         let now = sh.inflight.fetch_add(1, Ordering::SeqCst) + 1;
         sh.max_inflight.fetch_max(now, Ordering::SeqCst);
         Some(InflightGuard(sh.clone()))
@@ -545,12 +545,21 @@ async fn handle(mut sock: TcpStream, sh: Arc<Shared>) -> std::io::Result<()> {
         _ => body.len(),
     };
     let delay = *sh.chunk_delay.lock().unwrap();
-    for chunk in body[..send_limit].chunks(8192) {
+    let chunks: Vec<&[u8]> = body[..send_limit].chunks(8192).collect();
+    let last = chunks.len().saturating_sub(1);
+    for (i, chunk) in chunks.iter().enumerate() {
+        if i == last && send_limit == body.len() {
+            // The client cannot finish before this point, so the in-flight count never overlaps.
+            guard.take();
+        }
         sock.write_all(chunk).await?;
-        if let Some(d) = delay {
+        if let Some(d) = delay
+            && i != last
+        {
             tokio::time::sleep(d).await;
         }
     }
+    drop(guard);
     if let Some(Fault::Stall(_, d)) = fault {
         sock.flush().await?;
         tokio::time::sleep(d).await;

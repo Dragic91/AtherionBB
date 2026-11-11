@@ -28,9 +28,13 @@ spell_ranks rows) do **not** reach a Bronzebeard character. Each Reborn copy eit
 it explicitly. Evidence: `spell_script_names` has `-1100633 spell_pal_lay_on_hands`, `1120154 spell_pal_seal_of_righteousness`,
 `-1130881 spell_sha_nature_guardian`, `1174396 spell_mage_fingers_of_frost`, `1128682 spell_mage_combustion_proc`,
 `1131789 spell_ascension_reborn_righteous_defense`, `-1163373 spell_sha_frozen_power`, `1171761
-spell_mage_deep_freeze_immunity_state`. None of these Reborn IDs appears in the log. The spell_proc stock rows also check out:
-for all 20 IDs sampled, Blizzard's DBC and the Reborn copy share the same `ProcFlags`, and only the reshaped stock record has 0
-(table in §5).
+spell_mage_deep_freeze_immunity_state`. None of these Reborn IDs appears in the log. The spell_proc stock rows (#25/#32/#87) also check out. I sampled 20 IDs
+(1120, 6346, 7001, 8178, 16180, 16952, 21890, 23551, 27243, 31794, 36032, 44449, 45234, 64343, 324, 12966, 46910, 51123, 12536,
+16870):
+- For 18 of them the server's stock record has `ProcFlags` 0 or a reshaped value, while the Reborn copy keeps Blizzard's value.
+  Example: 45234 Focused Will is 139944 in Blizzard's DBC, 0 on the server, and 139944 in Reborn 1145234.
+- 31794 has no Reborn copy.
+- Reborn Furious Attacks 1146910 keeps the reshaped value 20, so it still procs on auto-attacks (low, A05 warrior).
 **The errors that matter for the 9 classes are the ones that name a Reborn ID (11xxxxx).** §2 lists them.
 
 ## Summary
@@ -53,7 +57,7 @@ Line counts per class (ERROR lines, 22,184 in total):
 | 3 | wrong spawn mask, map 929 | 2047 | COA-DATA | — | none (CoA dev model gallery, see note) |
 | 4 | Item wrong Subclass | 1914 | COA-DATA | — | none (core uses the DBC value) |
 | 5 | Item wrong Material | 1112 | COA-DATA | — | none (core uses the DBC value) |
-| 6 | No model data (`creature_model_info`) | 894 | split: 880 COA-DATA, **14 BB** | C01, C05 | §6 |
+| 6 | No model data (`creature_model_info`) | 894 | split: 880 COA-DATA, **14 BB** | C01, C05 | §5 |
 | 7 | Item set part without `item_set_names` | 836 | COA-DATA | — | none (locale name of the set only) |
 | 8 | Item wrong display id | 601 | COA-DATA | — | none (core uses the DBC value = client) |
 | 9 | difficulty entry has a different `family` | 298 | COA-DATA | E03 | none |
@@ -297,7 +301,7 @@ listed at `:2908-2924` work the same way. A criterion without a row **never prog
 Protection/Holy paladin (Guarded by the Light).
 
 **Root cause.** Ascension reshaped these spells in `Spell.dbc`. CoA restores the stock layout for the **stock IDs** only, so
-the stock scripts bind again: `RESTORES[]` in `src/server/coa/AscensionStockScriptShapes.h:121-193`, applied per `spellInfo->Id`
+the stock scripts bind again: `RESTORES[]` in `src/server/coa/AscensionStockScriptShapes.h:125-201`, applied per `spellInfo->Id`
 by `ApplyAscensionStockScriptShapes` (`AscensionStockScriptShapes.cpp:80-92`, called from `AscensionCompat.cpp:10502`). The
 Reborn copies have the same Ascension layout and get the stock script copied (twin rule), but they are **not** in `RESTORES[]`.
 Their handlers are dropped at load:
@@ -306,13 +310,13 @@ Their handlers are dropped at load:
 |---|---|---|---|
 | 1124604, 1164491–1164495 Furious Howl r1–r6 | `spell_hun_target_self_and_pet` OnObjectAreaTargetSelect, Target 20 | `PartyBuff(24604/64491…64495, 0/1)` (`.h:135-137`) | the wolf's Furious Howl buffs only the caster (TargetA 1), not hunter + party |
 | 1153434 Call of the Wild | same | `PartyBuff(53434, 0/1)` | same |
-| 1159088, 1159089 Improved Spell Reflection | `spell_warr_improved_spell_reflection` OnEffectProc EFFECT_1 DUMMY | `Aura(59088/59089, 1, AURA_DUMMY)` (`.h:126`) | the talent's party reflect never runs |
-| 1163521 Guarded by the Light | `spell_pal_guarded_by_the_light` OnEffectHitTarget, effect 77 | `{63521, 0, {}, {EFFECT_SCRIPT_EFFECT…}}` (`.h:173`) | the Divine Plea refresh never runs |
+| 1159088, 1159089 Improved Spell Reflection | `spell_warr_improved_spell_reflection` OnEffectProc EFFECT_1 DUMMY | `Aura(59088/59089, 1, AURA_DUMMY)` (`.h:130`) | the talent's party reflect never runs |
+| 1163521 Guarded by the Light | `spell_pal_guarded_by_the_light` OnEffectHitTarget, effect 77 | `{63521, 0, {}, {EFFECT_SCRIPT_EFFECT…}}` (`.h:180`) | the Divine Plea refresh never runs |
 
 Evidence: the DBC layouts of stock and Reborn are identical on the server (stock 24604 and 1124604:
 `Eff [6,6] Aura [344,124] TgtA [1,1] TgtB [27,27]`; 59088 and 1159088: `Aura [4,42,186]`; 63521 and 1163521: `Eff [173]`). The
 log names only the Reborn IDs, because the stock IDs were restored. CoA already does this by hand for some Reborn IDs:
-`MaxHealthPercentHeal(1128176…1147893)` in `DEAD_CATALOG_SLOTS` (`.h:205-207`).
+`MaxHealthPercentHeal(1128176…1147893)` in `DEAD_CATALOG_SLOTS` (`.h:217-219`).
 
 **Proposed fix.** Branch `bb/reborn-stock-shapes`, code in `src/server/coa/AscensionStockScriptShapes.h`. Add the Reborn twins
 next to their stock entries:
@@ -371,13 +375,13 @@ affected.
 
 **Proposed fix.** Branch `bb/reborn-soul-fire-ranks`, pending SQL. Insert `spell_ranks` rows `(1106353,1106353,1)`,
 `(1106353,1117924,2)`, `(1106353,1130545,3)`, `(1106353,1147824,4)`, `(1106353,1147825,5)`. The table "still provides the chains
-the client file does not list" (`SpellMgr.cpp:1389-1390`). Check first that no rule needs the client's rank number (4/5/6) to
+the client file does not list" (`SpellMgr.cpp:1390-1391`). Check first that no rule needs the client's rank number (4/5/6) to
 match. If one does, the alternative is a code change that lets `LoadClientSpellRankChains` close the gaps.
 
 **Test.** Boot: the "chain 1106353" line is gone. `verify_all.py --stages source`. In game, a warlock who learns Soul Fire rank 4
 loses rank 2 from the spellbook, and the spell coefficient matches rank 1's `spell_bonus_data`.
 
-## §6 BB-RELEVANT (low) — #6 continent creatures without `creature_model_info` (14 of 894 lines)
+## §5 BB-RELEVANT (low) — #6 continent creatures without `creature_model_info` (14 of 894 lines)
 
 **Inventory:** C01/C05 (Expanded Azeroth rares and NPCs).
 

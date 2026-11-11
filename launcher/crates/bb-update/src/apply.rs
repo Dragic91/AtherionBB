@@ -252,9 +252,38 @@ fn finish(meta: &Meta, j: &Journal, fp: &Failpoints) -> Result<()> {
             fsx::remove_file_if_exists(&meta.object(sha))?;
         }
     }
+    // Deleting the .obj links changes the placed files' NTFS change time: refresh the
+    // fingerprints so the next check takes the fast path (a crash here only costs a re-hash).
+    refresh_fingerprints(meta, j)?;
     fp.check("cleaned")?;
     fsx::remove_file_if_exists(&meta.journal())?;
     fp.check("journal-deleted")?;
+    Ok(())
+}
+
+fn refresh_fingerprints(meta: &Meta, j: &Journal) -> Result<()> {
+    let Some(mut st) = crate::state::State::load(meta)? else {
+        return Ok(());
+    };
+    if st.version != j.to_version {
+        return Ok(());
+    }
+    let mut changed = false;
+    for e in &j.entries {
+        if !matches!(e.op, Op::Add | Op::Replace) {
+            continue;
+        }
+        if let Some(f) = st.files.get_mut(&e.path)
+            && let Ok(fpr) = fsx::fingerprint(&meta.target(&e.path))
+            && f.fingerprint.as_ref() != Some(&fpr)
+        {
+            f.fingerprint = Some(fpr);
+            changed = true;
+        }
+    }
+    if changed {
+        st.save_to(&meta.state())?;
+    }
     Ok(())
 }
 
