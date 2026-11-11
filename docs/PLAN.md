@@ -3,13 +3,13 @@
 Marks: `[ ]` todo · `[~]` in progress · `[x]` done (evidence on the line) · `[!]` blocked (B-NNN) · `[-]` not applicable (D-NNN).
 
 ### P0 Bootstrap the repository
-- [ ] P0.1 Create every file of **Appendix A** at its path, byte-exact (scripts `chmod +x`). Copy this file to `docs/MASTER_PROMPT.md`. Exit: `find . -type f | sort` matches the Appendix A index.
-- [ ] P0.2 `git init`, set the default branch `main`, first commit `bootstrap: repository skeleton from master prompt`. Exit: clean `git status`.
-- [ ] P0.3 Create `docs/PLAN.md` from §6 and add the first `docs/PROGRESS.md` line. Exit: committed.
-- [ ] P0.4 Post gate H1 (client source) in `docs/HUMAN_GATES.md` and tell the user in chat in one line; then continue with P1. Exit: H1 posted.
+- [x] P0.1 Create every file of **Appendix A** at its path, byte-exact (scripts `chmod +x`). Copy this file to `docs/MASTER_PROMPT.md`. Exit: `find . -type f | sort` matches the Appendix A index. → docs/evidence/P0-files.txt
+- [x] P0.2 `git init`, set the default branch `main`, first commit `bootstrap: repository skeleton from master prompt`. Exit: clean `git status`. → commit 9f9648d
+- [x] P0.3 Create `docs/PLAN.md` from §6 and add the first `docs/PROGRESS.md` line. Exit: committed. → commit 9f9648d
+- [x] P0.4 Post gate H1 (client source) in `docs/HUMAN_GATES.md` and tell the user in chat in one line; then continue with P1. Exit: H1 posted. → docs/HUMAN_GATES.md H1
 
 ### P1 Environment
-- [ ] P1.1 Confirm WSL2 + Ubuntu 24.04 + free disk ≥150 GB + RAM. Record versions in `docs/evidence/P1-env.txt`. Exit: file exists.
+- [!] P1.1 Confirm WSL2 + Ubuntu 24.04 + free disk ≥150 GB + RAM. Record versions in `docs/evidence/P1-env.txt`. Exit: file exists. → B-001 (no WSL distro yet; gate H8)
 - [ ] P1.2 `server/scripts/00-install-deps.sh`. Exit: cmake, clang++, mysql, python3 ≥3.11 and tmux all print versions; MySQL running.
 - [ ] P1.3 Build `mpqcli` (Linux) and set `MPQCLI` in `server/bronzebeard.env`. Get a Windows `mpqcli.exe` for the client checks. Exit: `mpqcli --help` works.
 - [ ] P1.4 `cp server/bronzebeard.env.example server/bronzebeard.env`. Generate a strong `DB_PASS` (letters+digits only) and save it in the env file (gitignored). Exit: common.sh loads with no warnings.
@@ -18,17 +18,17 @@ Marks: `[ ]` todo · `[~]` in progress · `[x]` done (evidence on the line) · `
 The machine is fresh, and everything is downloaded. The client comes from the **Conquest of AzerothCore public bug-test launcher**
 (coa-development.org → "Download launcher"). Its registration is behind Cloudflare Turnstile and tied to the user's own account, so
 installing it and letting it download the client is gate **H1**: one human sitting. Fallback: a client folder or archive from the group's old test rig.
-- [ ] P2.1 Open gate **H1** in P0. Until it's answered, keep doing P1, P3, P4, P9.1 and the P16/P17 design work. When H1 is answered,
+- [x] P2.1 Open gate **H1** in P0. Until it's answered, keep doing P1, P3, P4, P9.1 and the P16/P17 design work. When H1 is answered, → refs/client-facts.md § CoA launcher; refs/coa-launcher-analysis.md
       locate the launcher's client folder (search `find /mnt/[c-z] -maxdepth 7 -iname Ascension.exe 2>/dev/null`; the launcher install
       path is recorded in H1). Read the launcher's own files for its update manifest/endpoint format and its client layout, and note them in
       `refs/client-facts.md` § "CoA launcher" (needed for P16 behaviour parity). P2.2 copies that folder; all our work happens on the copy.
       Exit: client path + launcher facts recorded.
-- [ ] P2.2 Run `01-snapshot-client.ps1 -Source <path>` via interop → `D:\Bronzebeard\client` (or the largest free drive; record it) + `client/manifests/pristine-manifest.csv`. Check it is a real Ascension client: `Ascension.exe` + `Extensions.dll` + `Data\` with custom patch archives. A stock 3.3.5a client is **not** sufficient (no Ascension DBCs → Reborn is off, no realm card or custom UI). Exit: manifest committed.
-- [ ] P2.3 `02-configure-client.ps1 -RealmAddress 127.0.0.1`. Exit: realmlist.wtf correct for every locale.
-- [ ] P2.4 Inventory the client: Ascension.exe version, the list of `Data\*.MPQ` with sizes, the locale, whether `*.ORIGINAL` copies exist. Write it to `refs/client-facts.md` § "This install". Exit: committed.
+- [x] P2.2 Run `01-snapshot-client.ps1 -Source <path>` via interop → `D:\Bronzebeard\client` (or the largest free drive; record it) + `client/manifests/pristine-manifest.csv`. Check it is a real Ascension client: `Ascension.exe` + `Extensions.dll` + `Data\` with custom patch archives. A stock 3.3.5a client is **not** sufficient (no Ascension DBCs → Reborn is off, no realm card or custom UI). Exit: manifest committed. → E:\Bronzebeard\game\client; client/manifests/pristine-manifest.csv; docs/evidence/P2-snapshot-2026-11-11.txt (199/199 match CoA manifest)
+- [x] P2.3 `02-configure-client.ps1 -RealmAddress 127.0.0.1`. Exit: realmlist.wtf correct for every locale. → docs/evidence/P2.3-configure-client.txt
+- [x] P2.4 Inventory the client: Ascension.exe version, the list of `Data\*.MPQ` with sizes, the locale, whether `*.ORIGINAL` copies exist. Write it to `refs/client-facts.md` § "This install". Exit: committed. → refs/client-facts.md § This install; docs/evidence/P2.4-client-inventory.txt
 
 ### P3 Core
-- [ ] P3.1 `server/scripts/10-fetch-source.sh` (pin `core/SOURCE_PIN`). Then decide: stay on the pin, or move to the current `main` tip (`--update`) if it's newer. Record it in DECISIONS. Exit: the checkout's HEAD matches the pin.
+- [x] P3.1 `server/scripts/10-fetch-source.sh` (pin `core/SOURCE_PIN`). Then decide: stay on the pin, or move to the current `main` tip (`--update`) if it's newer. Record it in DECISIONS. Exit: the checkout's HEAD matches the pin. → D-013; core/SOURCE_PIN 4c45493 (Windows clone; the WSL clone follows in P1)
 - [ ] P3.2 Read the core's `AGENTS.md`, `.agents/docs/*`, `docs/coa/README.md`, `docs/coa/verification.md`, `apps/coa-world/README.md`, `apps/coa-dbc/README.md`, `apps/coa-gameplay-test/README.md`, and every `modules/*/README.md` that mentions Bronzebeard/Reborn/wcr. Exit: `refs/coa-repo-facts.md` re-verified line by line (fix anything that changed).
 - [ ] P3.3 Map Warcraft Reborn: list every file and function that branches on `WarcraftReborn`/`IsRebornCharacter`/`ClassModel`, plus every SQL file that mentions Bronzebeard. Write `docs/systems/A00-wcr-map.md`. Exit: committed.
 
