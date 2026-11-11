@@ -1,0 +1,6 @@
+source   PASSED           82.1 s  15 passed, 0 failed
+build    SKIPPED           0.0 s
+unit     SKIPPED           0.0 s
+harness  SKIPPED           0.0 s
+gameplay SKIPPED           0.0 s
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/wt/fix4/.cache/verify-all/20261111-211148/report.json

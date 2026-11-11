@@ -26,21 +26,21 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 
 | ID | Feature | Owner | Proof | Status | Evidence |
 |---|---|---|---|---|---|
-| B01 | Mystic Enchantments for the 9 classes: Legendary (1 active), Epic, Artifact (gold, **Bronzebeard-exclusive**), utility (fandom guide, features page) | `src/server/coa/AscensionMysticEnchant*.cpp` | apply one of each rarity; altar UI; proc scenarios in harness | PARTIAL | audit systems/B01.md |
-| B02 | Mystic scrolls, reforging, extraction into the collection | `AscensionMysticEnchant*.cpp`, `AscensionWarcraftRebornScrollShops.cpp` | reforge + extract flow; collection persists after relog | PARTIAL | audit systems/B02.md |
+| B01 | Mystic Enchantments for the 9 classes: Legendary (1 active), Epic, Artifact (gold, **Bronzebeard-exclusive**), utility (fandom guide, features page) | `src/server/coa/AscensionMysticEnchant*.cpp` | apply one of each rarity; altar UI; proc scenarios in harness | PARTIAL | audit systems/B01.md; fix3 merged b1f23b6a5 (docs/evidence/P10-B01-fix-verify.txt), combined verify 24/24 + live VERIFY PASSED |
+| B02 | Mystic scrolls, reforging, extraction into the collection | `AscensionMysticEnchant*.cpp`, `AscensionWarcraftRebornScrollShops.cpp` | reforge + extract flow; collection persists after relog | PARTIAL | audit systems/B02.md; fix3 merged b1f23b6a5 (docs/evidence/P10-B02-fix-verify.txt), combined verify 24/24 + live VERIFY PASSED |
 | B03 | Mystic/Ancient Enchanting Altars + map markers | world SQL template 80148; `client/AncientEnchantingAltars` addon | `.go` to an altar; markers visible | UNTESTED | audit systems/B03.md |
 | B04 | Heirlooms | `AscensionHeirloomWeaponStore.cpp` | buy/equip, scaling | UNTESTED | audit systems/B04.md |
-| B05 | Item/quest scaling | `AscensionItemScaling*.cpp`, `AscensionQuestScaling.cpp` | scaled item stats at 2 levels | UNTESTED | audit systems/B05.md |
+| B05 | Item/quest scaling | `AscensionItemScaling*.cpp`, `AscensionQuestScaling.cpp` | scaled item stats at 2 levels | UNTESTED | audit systems/B05.md; fix3 merged b1f23b6a5 (docs/evidence/P10-B05-fix-verify.txt), combined verify 24/24 + live VERIFY PASSED |
 | B06 | Level scaling / "adjustable difficulty" (Expanded Azeroth update) | `modules/mod-destiny-weaver` | Weaver menu toggle | UNTESTED | audit systems/B06.md |
 
 ## C. Open world & creatures
 
 | ID | Feature | Owner | Proof | Status | Evidence |
 |---|---|---|---|---|---|
-| C01 | Expanded Azeroth: new POIs, rares, custom quests (e.g. Goldshire) | world DB package `data/coa-world`, `docs/coa/npc-restoration.md` | `world_data.py audit` clean; visit 5 POIs | PARTIAL | audit systems/C01.md |
+| C01 | Expanded Azeroth: new POIs, rares, custom quests (e.g. Goldshire) | world DB package `data/coa-world`, `docs/coa/npc-restoration.md` | `world_data.py audit` clean; visit 5 POIs | PARTIAL | audit systems/C01.md; fix3 merged b1f23b6a5 (docs/evidence/P10-C01-fix-verify.txt), combined verify 24/24 + live VERIFY PASSED |
 | C02 | 1,800+ Worldforged items, ground pickups | `modules/mod-worldforged-pickups` (has Bronzebeard evidence), `mod-worldforged-upgrades` | pickup + upgrade flows | UNTESTED | audit systems/C02.md |
 | C03 | Creature RPG overhaul: stats match role, updated creature classes, block chance/value, vulnerabilities/resistances | `docs/coa/monster-linear-resistance.md`, `captured-item-stats.md` (UNVERIFIED owner) | compare 10 creatures' stats with the source rules | PARTIAL | audit systems/C03.md |
-| C04 | Creatures drop the gear they wear | `captured-item-stats.md` (UNVERIFIED owner) | kill a caster humanoid; loot table | PARTIAL | audit systems/C04.md |
+| C04 | Creatures drop the gear they wear | `captured-item-stats.md` (UNVERIFIED owner) | kill a caster humanoid; loot table | PARTIAL | audit systems/C04.md; fix3 merged b1f23b6a5 (docs/evidence/P10-C04-fix-verify.txt), combined verify 24/24 + live VERIFY PASSED |
 | C05 | Enhanced + custom world bosses; Heroic world bosses (e.g. Setis), Kaldros Depthbreaker | world DB | spawn present; kill loop in harness | PARTIAL | audit systems/C05.md; fix2 merged 7f48ae6ba (docs/evidence/P10-C05-fix-verify.txt), live deploy VERIFY PASSED |
 
 ## D. Challenge modes
@@ -79,10 +79,10 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 
 | ID | Feature | Owner | Proof | Status | Evidence |
 |---|---|---|---|---|---|
-| G01 | Transmogrification + Vanity collection (needs an active realm type) | CoA collections, `CoA.RealmType` | collection lists items | PARTIAL | audit systems/G01.md |
+| G01 | Transmogrification + Vanity collection (needs an active realm type) | CoA collections, `CoA.RealmType` | collection lists items | PARTIAL | audit systems/G01.md; fix3 merged b1f23b6a5 (docs/evidence/P10-G01-fix-verify.txt), combined verify 24/24 + live VERIFY PASSED |
 | G02 | Toggle: hide other players' custom transmogs/spell effects | UNVERIFIED owner: no server code found; likely client-side (A00-core-classification) | option present | UNTESTED | audit systems/G02.md |
-| G03 | Path to Ascension tutorial book | `mod-path-to-ascension` | opens | PARTIAL | audit systems/G03.md |
-| G04 | Portable mail/gadgets, Scrolls of Retreat, teleport action bar, Treasure Keeper, Hero's Call Board, Battle Horn, change potions, Titan scrolls | respective `mod-*` | use each once | PARTIAL | audit systems/G04.md |
+| G03 | Path to Ascension tutorial book | `mod-path-to-ascension` | opens | PARTIAL | audit systems/G03.md; fix3 merged b1f23b6a5 (docs/evidence/P10-G03-fix-verify.txt), combined verify 24/24 + live VERIFY PASSED |
+| G04 | Portable mail/gadgets, Scrolls of Retreat, teleport action bar, Treasure Keeper, Hero's Call Board, Battle Horn, change potions, Titan scrolls | respective `mod-*` | use each once | PARTIAL | audit systems/G04.md; fix3 merged b1f23b6a5 (docs/evidence/P10-G04-fix-verify.txt), combined verify 24/24 + live VERIFY PASSED |
 | G05 | Rotation assist (`/s .rotation`) | `CoA.RotationAssist.Enable` | works for 1 class | N/A-BB | audit systems/G05.md; D-024 (off) |
 | G06 | Manastorm | `mod-manastorm-endless`, `Ascension.Manastorm.Enable=0` | decide N/A-BB vs enabled (docs/DECISIONS.md) | N/A-BB | D-020; refs/bronzebeard-live/G06.md |
 

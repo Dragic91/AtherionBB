@@ -1,0 +1,29 @@
+== deploy 2026-11-11T22:18:05+01:00 at b1f23b6a5 merge: fix batch 3 — Mystic Enchants, content and QoL (B01 slots + proc-script hooks, B02 realm-wide collection + Ascension names, B05 creature loot level, C04 gear drops, C01 call board quests + rotation, G03 Bronzebeard PtA profile)
+-- Up-to-date: /home/bronzebeard/bb-runtime/install/etc/modules/treasure_keeper.conf.dist
+-- Up-to-date: /home/bronzebeard/bb-runtime/install/etc/modules/war_games.conf.dist
+-- Up-to-date: /home/bronzebeard/bb-runtime/install/etc/modules/worldforged_upgrades.conf.dist
+[bb] build OK at b1f23b6a5 → /home/bronzebeard/bb-runtime/install
+[bb] worldserver: server shutdown 1
+[bb] worldserver stopped
+[bb] authserver stopped
+[bb] configs generated in /home/bronzebeard/bb-runtime/install/etc (worldserver, authserver, dbimport, 24 module configs)
+[bb] per-realm env overrides that 60-start.sh will export:
+[bb] starting authserver (port 3724)
+[bb] starting worldserver (realm 1 'Bronzebeard - Warcraft Reborn', port 8085) with:
+[bb] World Initialized In 0 Minutes 17 Seconds
+[bb] now run: ./scripts/70-verify.sh
+== processes & ports
+== worldserver log (/home/bronzebeard/bb-runtime/run/logs/world.out)
+  WARN  18165 ERROR lines — compare with the last known-good run (world.out.prev)
+== configuration
+== databases
+== realm card (authserver.conf)
+
+VERIFY: PASSED (1 warnings)
+== applied updates this start:
+2026-11-11 22:19:14 INFO >> Applying update "rev_20261111_300_bb_mystic_enchant_account_collection.sql" 'C31DF60'...
+2026-11-11 22:19:14 INFO >> Applied 1 query. Containing 10 new and 81 archived updates.
+2026-11-11 22:19:15 INFO >> Applying update "rev_20261111_300_bb_ascension_item_names.sql" '37469AB'...
+2026-11-11 22:19:17 INFO >> Applying update "rev_20261111_310_bb_callboard_quests.sql" '74F504C'...
+2026-11-11 22:19:17 INFO >> Applying update "rev_20261111_311_bb_callboard_rotation.sql" '20BDFF8'...
+2026-11-11 22:19:17 INFO >> Applied 3 queries. Containing 753 new and 5100 archived updates.

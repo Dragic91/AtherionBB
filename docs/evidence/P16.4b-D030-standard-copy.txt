@@ -1,0 +1,21 @@
+﻿P16.4b / D-030 - re-create the standard profile as a copy of the baseline (script: launcher bb-launch install --seed, copy semantics)
+[2026-11-11 21:15:01Z] before: hard-link counts in the standard profile
+[2026-11-11 21:15:01Z]   Ascension.exe: 3 links
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\client\Ascension.exe
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\standard\Ascension.exe
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\ultra-hd\Ascension.exe
+[2026-11-11 21:15:01Z]   Extensions.dll: 2 links
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\standard\Extensions.dll
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\ultra-hd\Extensions.dll
+[2026-11-11 21:15:01Z]   Data\common.MPQ: 3 links
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\ultra-hd\Data\common.MPQ
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\client\Data\common.MPQ
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\standard\Data\common.MPQ
+[2026-11-11 21:15:01Z]   Data\patch-Q.MPQ: 3 links
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\ultra-hd\Data\patch-Q.MPQ
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\client\Data\patch-Q.MPQ
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\standard\Data\patch-Q.MPQ
+[2026-11-11 21:15:01Z]   Data\enUS\locale-enUS.MPQ: 3 links
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\ultra-hd\Data\enUS\locale-enUS.MPQ
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\profiles\standard\Data\enUS\locale-enUS.MPQ
+[2026-11-11 21:15:01Z]      \Bronzebeard\game\client\Data\enUS\locale-enUS.MPQ

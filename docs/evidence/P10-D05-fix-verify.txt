@@ -1,0 +1,13 @@
+source   PASSED           85.8 s  15 passed, 0 failed
+build    PASSED            0.6 s  build
+unit     PASSED            1.1 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED           65.2 s  2 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/wt/fix4/.cache/verify-all/20261111-210837/report.json
+
+== first run: activation refused with code 8 (the summoned Hakkar had pulled the group into combat before the start; scenario reordered, control Hakkar in a second Ascended instance)
+build    PASSED            0.4 s  build
+unit     PASSED            0.8 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay FAILED          137.8 s  1 passed, 1 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/wt/fix4/.cache/verify-all/20261111-210419/report.json
