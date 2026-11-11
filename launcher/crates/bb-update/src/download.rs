@@ -298,7 +298,8 @@ fn hash_prefix(path: &Path, len: u64) -> Result<Sha256> {
     let mut buf = vec![0u8; 1 << 20];
     let mut left = len;
     while left > 0 {
-        let n = f.read(&mut buf[..(left.min(buf.len() as u64) as usize)]).ctx(path)?;
+        let want = left.min(buf.len() as u64) as usize;
+        let n = f.read(&mut buf[..want]).ctx(path)?;
         if n == 0 {
             break;
         }

@@ -48,7 +48,7 @@ installing it and letting it download the client is gate **H1**: one human sitti
 
 ### P7 First boot
 - [x] P7.1 `60-start.sh` (first start can take 30 min). Exit: `World Initialized`. → World Initialized In 0 Minutes 27 Seconds; Warcraft Reborn: 314 rank ladders, 13081 trainer spells, 34 class trainers (docs/evidence/P7-verify-2026-11-11-first.txt)
-- [ ] P7.2 `70-verify.sh`. Exit: `VERIFY: PASSED`; output saved to `docs/evidence/P7-verify-<date>.txt`.
+- [x] P7.2 `70-verify.sh`. Exit: `VERIFY: PASSED`; output saved to `docs/evidence/P7-verify-<date>.txt`. → docs/evidence/P7-verify-2026-11-11.txt (VERIFY: PASSED, 1 warning = known ERROR lines under P7.3 triage)
 - [ ] P7.3 Triage every ERROR line of the first boot into: known upstream (link), Bronzebeard-relevant (create an inventory task), harmless (explain). Exit: `docs/systems/P7-boot-errors.md`.
 - [x] P7.4 `65-account.sh` → a GM test account `BBADMIN` and a player account `BBPLAYER` (passwords in the env file only). Exit: accounts exist. → docs/evidence/P7.4-accounts.txt (BBADMIN id 1 gm 3, BBPLAYER id 2 gm 0; passwords only in bronzebeard.env + E:\Bronzebeard\secrets\game-accounts.txt)
 - [x] P7.5 Run `verify_all.py` `build`, `unit` and `gameplay` stages, focused on Reborn scenarios (`catalog.py --query reborn`). Exit: PASSED or failures filed as inventory tasks. → docs/systems/P7.5-gameplay-reborn.md (unit PASSED; gameplay 33/37, 4 failures classified: 2 pre-existing Hero, 1 non-Reborn precondition, 1 BB defect → P10.A03-1)

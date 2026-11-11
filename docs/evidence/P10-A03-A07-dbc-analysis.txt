@@ -404,3 +404,12 @@ ERROR _SpellScript::_Validate: Spell `1152285` did not pass Validate() function 
 ERROR _SpellScript::_Validate: Spell `1152286` did not pass Validate() function of script `spell_dk_will_of_the_necropolis` - script will not be added to the spell
 TalentAbility (ReqLevel, TabTEInvestment): [((20, 10), 13), ((30, 20), 9), ((40, 30), 12), ((50, 40), 23), ((60, 50), 31)]
 TE needed to fill each tree (ct,tab): [((36, 2), 88), ((36, 3), 71), ((36, 4), 70), ((37, 5), 78), ((37, 6), 77), ((37, 7), 65), ((38, 8), 75), ((38, 9), 67), ((38, 10), 70), ((39, 11), 76), ((39, 12), 70), ((39, 13), 69), ((40, 14), 97), ((40, 15), 63), ((40, 16), 71), ((41, 17), 66), ((41, 18), 70), ((41, 19), 71), ((42, 20), 76), ((42, 21), 75), ((42, 22), 71), ((43, 20), 71), ((43, 23), 69), ((43, 24), 86), ((44, 7), 69), ((44, 14), 70), ((44, 25), 63)]
+Druid    3: Mark of the Wild, Wrath, Healing Touch
+Hunter   3: Raptor Strike, Auto Shot, Quick Shot
+Mage     3: Fireball, Frost Armor, Arcane Intellect
+Paladin  4: Devotion Aura, Holy Light, Seal of Righteousness, Crusader Strike
+Priest   3: Smite, Power Word: Fortitude, Lesser Heal
+Rogue    3: Sinister Strike, Stealth, Eviscerate
+Shaman   3: Healing Wave, Lightning Bolt, Rockbiter Weapon
+Warlock  3: Shadow Bolt, Demon Skin, Summon Imp
+Warrior  4: Heroic Strike, Rend, Battle Stance, Battle Shout
