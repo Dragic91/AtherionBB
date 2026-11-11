@@ -1,6 +1,6 @@
 {
   "build_directory": "@VERIFY_BUILD_DIR@",
   "worldserver_config": "@VERIFY_ETC_DIR@/worldserver.conf",
-  "modules_config_dir": "@ETC_DIR@/modules",
+  "modules_config_dir": "@VERIFY_MODULES_DIR@",
   "dbc_directory": "@DATA_DIR@/dbc"
 }

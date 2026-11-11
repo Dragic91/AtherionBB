@@ -87,11 +87,21 @@ done < <(read_kv_file "$CONF_DIR/realm.conf")
 # The gameplay runner stages its own module configs into <worldserver_config dir>/modules and refuses a directory
 # that already holds *.conf (verify_all.py module_staging_problems). So it gets its own copy of worldserver.conf in
 # $RUN_DIR/verify-etc (empty modules/), while modules_config_dir points at our generated module configs.
+# Test-only module configs: the live ones + deterministic pins (conf/verify-pins/<module>.overrides.conf), so
+# scenarios do not depend on the date (e.g. the Hero's Call Board zone rotation). The live server is unaffected.
+VERIFY_MODULES_DIR="$RUN_DIR/verify-modules"
+rm -rf "$VERIFY_MODULES_DIR"; mkdir -p "$VERIFY_MODULES_DIR"
+cp "$ETC_DIR"/modules/*.conf "$VERIFY_MODULES_DIR"/
+for ov in "$CONF_DIR"/verify-pins/*.overrides.conf; do
+  target="$VERIFY_MODULES_DIR/$(basename "${ov%.overrides.conf}").conf"
+  [[ -f "$target" ]] || die "$ov targets $target, which does not exist"
+  conf_apply_file "$target" "$ov"
+done
 mkdir -p "$VERIFY_ETC_DIR/modules"
 rm -f "$VERIFY_ETC_DIR"/modules/*.conf
 cp "$ws" "$VERIFY_ETC_DIR/worldserver.conf"; chmod 600 "$VERIFY_ETC_DIR/worldserver.conf"
 if [[ -d "$SRC_DIR/conf" ]]; then
-  sed -e "s#@ETC_DIR@#$ETC_DIR#g" -e "s#@DATA_DIR@#$DATA_DIR#g" -e "s#@VERIFY_BUILD_DIR@#$VERIFY_BUILD_DIR#g" -e "s#@VERIFY_ETC_DIR@#$VERIFY_ETC_DIR#g" \
+  sed -e "s#@ETC_DIR@#$ETC_DIR#g" -e "s#@DATA_DIR@#$DATA_DIR#g" -e "s#@VERIFY_BUILD_DIR@#$VERIFY_BUILD_DIR#g" -e "s#@VERIFY_ETC_DIR@#$VERIFY_ETC_DIR#g" -e "s#@VERIFY_MODULES_DIR@#$VERIFY_MODULES_DIR#g" \
     "$CONF_DIR/verify-all.json.template" > "$SRC_DIR/conf/verify-all.json"
 fi
 
