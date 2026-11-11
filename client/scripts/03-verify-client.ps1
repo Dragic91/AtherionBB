@@ -31,7 +31,9 @@ $exe = Join-Path $ClientDir "Ascension.exe"
 if (Test-Path $exe) { Write-Host "  info  Ascension.exe $((Get-Item $exe).VersionInfo.FileVersion)" }
 
 Write-Host "== realmlist"
-$wtfs = Get-ChildItem (Join-Path $ClientDir "Data") -Recurse -Filter realmlist.wtf -ErrorAction SilentlyContinue
+$wtfs = @(Get-ChildItem (Join-Path $ClientDir "Data") -Recurse -Filter realmlist.wtf -ErrorAction SilentlyContinue)
+$rootWtf = Join-Path $ClientDir "realmlist.wtf"
+if (Test-Path $rootWtf) { $wtfs += Get-Item $rootWtf }
 if (-not $wtfs) { Fail "no realmlist.wtf (run 02-configure-client.ps1)" }
 foreach ($w in $wtfs) {
   $c = (Get-Content $w.FullName -Raw).Trim()
