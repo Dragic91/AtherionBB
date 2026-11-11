@@ -64,3 +64,20 @@ installed on this PC (copied into `E:\Bronzebeard\game\client`), applies our own
 pristine and HD profiles, writes our realmlist and launches the game. The update feed runs locally. The CoA launcher is not
 used again after the first download. · Boundary: client and Blizzard/Ascension files are never put on a public server; if
 the project ever goes public, revisit this entry before publishing anything (P17.6). · Revisit: before any public release.
+
+## D-011 Update pipeline = CoA's model, on a private feed (extends D-010)
+2026-11-11 · Context: the owner wants CoA's update pipeline (refs/coa-launcher-analysis.md §2, §6): make an update,
+publish it, and every launcher picks it up, including a full client install on any of the owner's PCs.
+· Decision: same model as CoA:
+- **Manifest** `latest.json` = `{schema, version, minimumLauncherVersion?, files[{path,size,sha256}]}`, plus an ed25519
+  signature that our launcher checks (CoA has none).
+- **Object store** `objects/<sha256>`, content-addressed. Publishing uploads only new hashes.
+- **Launcher** plan → download (resume via .part, retries, SHA-256) → transactional apply with rollback; keeps player
+  changes; realmlist written at launch.
+- **Launcher self-update** from the same host (`/downloads/launcher/`).
+- **Publish tool** in this repo (P16.3): input = a release folder (game files + our patches); output = new objects + a
+  signed manifest; channels `stable` / `test`; every release is kept so we can roll back.
+- **Feed host is private**: LAN on the owner's main PC, and a private network (e.g. Tailscale) + launcher login for the
+  owner's other PCs away from home. No public URL, because the feed holds client files (D-010 boundary).
+· Consequences: the full client can be installed from our feed onto the owner's own machines; the CoA launcher is only
+needed for the first download. · Revisit: before any public release (P17.6); a public feed may carry only our own files.
