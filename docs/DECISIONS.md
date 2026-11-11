@@ -214,3 +214,8 @@ Swap ui → ui-v2 once P16.4 engine bindings land. Stack (Tauri 2 + Svelte 5) un
 ## D-028 No Discord anywhere (owner, 2026-11-11)
 No Discord integration, links, widgets, Rich Presence or "Discord" cards in the launcher, website or client. Community
 features use our own social panel/news instead. Applies to LAUNCHER.md, WEBSITE.md and all UI work.
+
+## D-028a Discord allowed after all (owner, 2026-11-11) — amends D-028
+Owner: "we can add a discord". Discord is in: an invite link + a community card (online/member counts if the invite API
+provides them) on the website and in the launcher, invite URL in config (`DISCORD_INVITE_URL`; hidden when empty). No Discord
+Rich Presence and no embedded widgets/iframes unless the owner asks. Our own social panel/news stay.
