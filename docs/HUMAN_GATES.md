@@ -5,7 +5,7 @@ ticks the box and fills the "Answer" line. The agent checks this file at the sta
 
 - [x] **H1 — The client (required).** Register at https://coa-development.org/ (captcha), download and install their launcher,
       let it download the full client. Write the launcher install path and the client folder (it contains Ascension.exe +
-      Extensions.dll + Data\). Fallback: a client folder/archive from the old test rig. Answer: launcher `C:UsersDragic91DesktopConquestOfAzerothConquestOfAzeroth.exe` (v0.7.6) client `E:BronzebeardClient` — 2026-11-11: download COMPLETE (release 2026-11-07-01, 199 files, 43.22 GB); snapshot taken in P2.2.
+      Extensions.dll + Data\). Fallback: a client folder/archive from the old test rig. Answer: launcher `C:\Users\Dragic91\Desktop\ConquestOfAzeroth\ConquestOfAzeroth.exe` (v0.7.6) client `E:\Bronzebeard\Client` — 2026-11-11: download COMPLETE (release 2026-11-07-01, 199 files, 43.22 GB); snapshot taken in P2.2.
 - [ ] **H2 — Old rig DataDir (optional, saves hours).** WSL path of the rig's DataDir (dbc/ maps/ vmaps/ mmaps/), if it
       still exists. Answer: `__________`
 - [ ] **H3 — Passwords.** Put real values for DB_PASS in `server/bronzebeard.env` (the agent never invents secrets
