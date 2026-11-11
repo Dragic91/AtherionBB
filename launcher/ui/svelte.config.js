@@ -9,6 +9,8 @@ const config = {
     adapter: adapter({ fallback: "index.html" }),
     // Never inline scripts into index.html beyond SvelteKit's bootstrap (strict CSP, §6.2).
     output: { bundleStrategy: "single" },
+    // shared engine bindings (launcher/engine-ts)
+    alias: { $engine: "../engine-ts/src" },
   },
 };
 

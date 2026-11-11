@@ -17,21 +17,24 @@ Bronzebeard’s own identity on top of that: snow peaks, forges, bronze and gold
 ```bash
 cd launcher/ui-v2
 npm ci
-npm run dev        # http://127.0.0.1:1421, opens the browser (mock engine)
-npm run check      # svelte-check, fails on warnings
-npm run build      # static site → build/ (load this from Tauri)
-npm run shots      # Playwright screenshots → screenshots/ (needs a build)
-npm run axe        # axe-core WCAG 2.1 AA + best-practice check (needs a build)
-npm run perf       # FCP/LCP/bytes probe → screenshots/perf-report.json (needs a build)
+npm run dev        # http://127.0.0.1:1421, opens the browser (MOCK engine, --mode mock)
+npm run dev:tauri  # same port, REAL engine (what tauri.conf.json beforeDevCommand starts)
+npm run check      # svelte-check, fails on warnings (type-checks against the real facade)
+npm run build      # static site → build/, REAL engine (embedded by src-tauri)
+npm run build:mock # static site with the mock, for shots / axe / perf (rebuild with `build` before cargo)
+npm run shots      # Playwright screenshots → screenshots/ (needs build:mock)
+npm run axe        # axe-core WCAG 2.1 AA + best-practice check (needs build:mock)
+npm run perf       # FCP/LCP/bytes probe → screenshots/perf-report.json (needs build:mock)
 ```
 
 Versions are exact pins, and every one was released at least two weeks before 2026-11-11. They match `launcher/ui`,
 plus `@playwright/test` 1.64.1 and `@axe-core/playwright` 4.14.0.
 
-**Wiring into Tauri (lead):** point `build.frontendDist` to `../ui-v2/build` and `devUrl` to
-`http://127.0.0.1:1421`. The dev port is 1421, so it does not clash with ui v1 on 1420.
+**Wired into Tauri (2026-11-11):** `src-tauri/tauri.conf.json` `frontendDist = ../ui-v2/build`, `devUrl =
+http://127.0.0.1:1421`, `build.rs UI_DIST`, `lib.rs DEV_PORT`. The app CSP equals the build meta CSP (route-announcer
+style hash, `media-src self`).
 
-**Mock controls in the browser:**
+**Mock controls in the browser (mock mode only):**
 - `Ctrl+Shift+D`, or the small “Mock” pill bottom-left, jumps to any engine state.
 - Deep links also work, e.g.
   `/?page=home&scenario=downloading`, `&dialog=repair`, `&wizard=3`, `&panel=notifications`,
@@ -40,31 +43,18 @@ plus `@playwright/test` 1.64.1 and `@axe-core/playwright` 4.14.0.
   blocked-login blocked-launcher realm-offline signed-out`.
 - Page shortcuts: `Ctrl+1…9`.
 
-## Engine interface: swapping the mock is one line
+## Engine interface
 
-The UI imports **only** `src/lib/engine.ts`:
-
-```ts
-export * from "./engine/mock";   // ← today
-export * from "./engine/types";
-```
-
-When `launcher/ui/src/lib/engine/` (Tauri commands, events and stores) lands, change the first line to:
-
-```ts
-export * from "../../../ui/src/lib/engine";   // real bridge (must export the names below)
-```
-
-**What the real module must provide:**
-- the same function names and signatures as `src/lib/engine/mock.ts`;
-- the types in `src/lib/engine/types.ts` (move them, or re-export them);
-- `IS_MOCK = false`, which hides the mock panel. `mockControl`, `scenarios` and `simulateGameExit` may be no-op stubs.
+The UI imports **only** `src/lib/engine.ts` → `./engine/impl` → `$engine/facade` (`launcher/engine-ts/src/facade`,
+the real engine). `vite --mode mock` aliases `./engine/impl` to `./engine/mock.ts`. Types live in the facade
+(`src/lib/engine/types.ts` re-exports them). What is real and what is a P16.5 / P16.6 stub: `launcher/engine-ts/README.md`.
+Pages whose data needs the server API show a “Not connected yet” note (`engine.connected`, `NOT_CONNECTED_TEXT`).
 
 Events go through `on(event, cb) → unlisten` and map to the Tauri events in §3.11 of `LAUNCHER.md`: `engine-state`,
 `engine-progress`, `game-state`, `realm-status`, `launcher-update`, `notice`. Errors are thrown as
 `{code, message, details?, step?}`.
 
-### Mock calls the engine side must implement, by feature
+### Calls by feature (the mock and the facade both implement them)
 
 **§3.11 core**
 

@@ -43,7 +43,7 @@ http://:{$BB_FEED_PORT} {
 	# defines @needs_token: not a public path AND no static device token (generated, outside git). The static
 	# device tokens stay as the owner's bootstrap / API-down fallback; every other request is checked by bb-api
 	# (P16.5): feed tokens issued at launcher login, 204 = serve, 401 = no/invalid/revoked token, 403 = channel
-	# not granted (its answer is returned as is). API down = 502 for session tokens, static tokens keep working.
+	# not granted (its answer is returned as is). API down: session feed tokens fail, static tokens keep working.
 	import {$BB_FEED_TOKENS}
 	route @needs_token {
 		forward_auth {$BB_FEED_API:127.0.0.1:8095} {

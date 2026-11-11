@@ -38,10 +38,19 @@ Write-Output ("Bronzebeard launcher CI - {0:u}" -f $started.ToUniversalTime())
 Run 'toolchain' 'cargo --version && rustc --version && node --version && npm --version'
 
 if (-not $SkipUi) {
+    # shared engine bindings first (both UIs import them through the $engine alias)
+    $eng = Join-Path $PSScriptRoot 'engine-ts'
+    Run 'engine-ts: npm ci' 'npm ci --no-audit --no-fund' $eng
+    Run 'engine-ts: tsc' 'npm run check' $eng
     $ui = Join-Path $PSScriptRoot 'ui'
     Run 'ui: npm ci' 'npm ci --no-audit --no-fund' $ui
     Run 'ui: svelte-check' 'npm run check' $ui
     Run 'ui: build' 'npm run build' $ui
+    # ui-v2 is the UI src-tauri embeds today (tauri.conf.json frontendDist; build.rs UI_DIST)
+    $ui2 = Join-Path $PSScriptRoot 'ui-v2'
+    Run 'ui-v2: npm ci' 'npm ci --no-audit --no-fund' $ui2
+    Run 'ui-v2: svelte-check' 'npm run check' $ui2
+    Run 'ui-v2: build (real engine)' 'npm run build' $ui2
 }
 
 Run 'cargo fmt --check' 'cargo fmt --all -- --check'

@@ -1,4 +1,4 @@
-# Implementation notes — P16.2 / P16.3 / P16.4
+# Implementation notes — P16.2 / P16.3 / P16.4 / P16.5 (launcher side)
 
 Choices made where `docs/systems/LAUNCHER.md` was ambiguous or silent, smallest reasonable option each
 time. Each is a candidate for a spec or D-entry update by the lead.
@@ -202,3 +202,106 @@ time. Each is a candidate for a spec or D-entry update by the lead.
     state machine, P16.5 stubs, README) for ui-v2; `launcher/ui` only got two functional pages (Game folders = wizard,
     Maintenance) and its dial now follows the real engine. `launchBehaviorAsked` (ask once on first Play) is a
     settings key; asking is the UI's job (ui-v2).
+
+## P16.4b: D-030, ui-v2 on the real engine, shared engine-ts (2026-11-11)
+61. **D-030 implemented in the planner** (`bb-update::plan`): a file whose source is a *seed* (adoption folder, e.g. the
+    `.bronzebeard-baseline` snapshot) gets `linkable = false`, so staging copies it (tmp + fsync + rename); this is
+    stricter than "marked folders only": no seed is a launcher-managed profile, so none is ever linked. Siblings
+    (other profiles) still link. Regression test `bb-update/tests/plan.rs::adopted_baseline_files_are_copies_not_links`
+    (synthetic baseline fixture with the marker): writes *in place* into every adopted file and asserts the baseline
+    hashes are unchanged; with the one line reverted it fails on exactly that assertion. Engine writes were already
+    replace-by-rename (apply, realmlist, Config.wtf, WTF restore, settings, tokens); the plan's space check now counts
+    the copied bytes (stage_bytes). UI warns that profiles share unchanged files (wizard step 5, Settings switch).
+62. **`launcher/engine-ts`** = the old `ui/src/lib/engine` (moved unchanged) + `facade/` (the UI surface; first written
+    as ui-v2's mock interface). Consumers use a kit alias `$engine` + Vite `resolve.dedupe` (engine-ts has its own
+    node_modules for tsc). `ui` keeps `$lib/engine` as a re-export. ui-v2: `src/lib/engine/impl.ts` → `$engine/facade`;
+    `vite --mode mock` aliases `./engine/impl` to the mock (the real bundle contains no mock data; checked by grep).
+63. **New shell commands:** `tray_menu`, `releases_list` (channel release + `previousVersion` chain, each fetched as
+    a pinned, signature-checked manifest; the feed has no signed index yet), `rollback_to` (pin any version + install;
+    pin restored if the op cannot start), `wizard_plan` (plan for a not-yet-created profile: `allow_hardlinks=false` so
+    the target folder is not created by the link probe), `logs_tail`. New settings keys `closeBehavior` (default `ask`;
+    the UI asks, Rust honours minimize/tray), `fontScale`, `backgroundDownloads` (scheduler notifies only when off).
+    Tray menu: Play Bronzebeard, Profile ▸ Standard / Ultra-HD (idle only; emits `settings-changed`), Pause / resume
+    updates, Check for updates, Open launcher, Quit.
+64. **Settings mapping** (facade): UI keys `limitWhilePlayingKbps`, `updateSchedule {from,to "HH:MM"}`, `windowMode`
+    (`borderless` = `windowed-fullscreen`, new `default` = leave Config.wtf), `resolution`, `returnToLauncherOnExit` map to
+    the shell keys; only changed keys are sent; `syncWtfBetweenPcs`, `autoUpdateAddons`, `feedAutoDetect` are not
+    available yet (always false, never stored). Changing start-with-Windows calls `autostart_set`; a bandwidth change
+    during a download is applied live.
+65. **Wizard (real):** feed step stores the URL + DPAPI device token and shows the signed release; target folder =
+    the shell's suggestion (`<libraryRoot>\Standard`); review = `wizard_plan` (hashes the source: ~1 min for 43 GB);
+    Standard + Ultra-HD: the second profile is created (mode `full`, linked from Standard) when the first install ends.
+66. **ui-v2 embedded** (`tauri.conf.json`, `build.rs UI_DIST`, `lib.rs DEV_PORT = 1421`); CSP = the build's meta CSP
+    (`style-src-attr 'unsafe-hashes'` + the route-announcer hash, `media-src 'self'`). ui and ui-v2 both stay; ui-v3
+    (another agent) replaces ui-v2 by changing those three places.
+
+## P16.5 (launcher side): account API client, session, facade, Caddy forward_auth (2026-11-11)
+67. **`crates/bb-api-client`** (no Tauri dependency; depends on bb-sign for DPAPI and bb-update for `atomic_write`; no new
+    crates: reqwest 0.13 without its `json` feature, bodies via serde_json). One typed call per endpoint the launcher uses
+    (login/session/refresh/logout, feed token rotation + channels, realm status + history, characters / deleted /
+    services / delete / restore, stats, friends, armory search/character/guild, world DB search/detail, content,
+    health, captcha + register for the live proof). Typed: auth, session, feed token/channels, realm status, health,
+    characters, deleted characters. `serde_json::Value` passthrough (shapes documented on each call, copied from the
+    route handlers): stats, friends, armory, world DB, content, service/delete/restore results, realm history.
+68. **Errors** `{code, message, status?, retryAfter?, field?}`: the API's `error.code`; `unauthorized` for a 401 without
+    one; `rate_limited` + `retryAfter` from `Retry-After` (else body `retryAfter`, else 60 s) for 429; `api_unreachable`
+    for connect/timeout/transport; `bad_response` for an undecodable 2xx. 10 s whole-request timeout, no redirects, no
+    proxy env, rustls ring. Base URL rule `base_url_ok` = a copy of `bb_client::service::feed_url_ok` (https anywhere,
+    http only loopback / RFC 1918 / 100.64/10; no credentials, query or fragment) so neither crate depends on the other.
+    The shell's account commands return this type directly (Tauri serialises it), not `CmdError` (`&'static` code).
+69. **Password**: `Password(String)` zeroed on drop, Debug prints `Password(<redacted>)`; `login` serialises the body into
+    a pre-sized buffer (no reallocation copies) and drops the password before sending. The body bytes inside reqwest are
+    not zeroed (no API for it). Token types (`SessionToken`, `FeedToken`, `StoredSession`, the `ApiClient` bearer) have
+    redacting Debug impls; unit test `password_never_in_debug` + the 429 wire test check errors too.
+70. **Session store**: `session.bin` = DPAPI (CurrentUser, entropy `bronzebeard-session-v1`) of JSON `{schema:1,
+    sessionToken, expiresAt, account{id,name}, feedToken{token,expiresAt,channels}, deviceId, deviceName, lastUsed}`,
+    tmp + fsync + rename. DPAPI failure on save → memory only + `warning` (the facade shows it as a notice); an
+    unreadable or tampered file at start is deleted and logged, never used. `device-id` = 32 random hex characters in a
+    plain file beside it (not secret; one launcher session per device on the API; survives logout).
+71. **Saved accounts / quick switch**: each remembered sign-in also writes `sessions\<ACCOUNT>.bin` (same format; account
+    names `[A-Za-z0-9]{1,17}` only, so the file name is safe). `account_switch` makes that copy active and checks it with
+    `/v1/auth/session` (401 → forgotten, `login_required`); `account_forget` revokes it on the API when reachable (logout
+    with its bearer) and deletes the file. `remember=false` keeps the session in memory only and removes an old
+    `session.bin`. `lastAccountName` is saved on a remembered login and on switch.
+72. **401 rule**: every authenticated shell command maps a 401 to `login_required` after clearing the active session and
+    its saved copy; `auth_login` keeps `invalid_credentials` (the facade says "Wrong account name or password").
+    `auth_session` with the API unreachable returns the stored session with `offline: true` (update and Play keep working
+    on its feed token). Refresh / rotation are serialised by an async mutex (two concurrent refreshes would revoke each
+    other's new token).
+73. **Feed token source**: `engine::feed_cfg` uses the active session's feed token while it is unexpired, else the DPAPI
+    device token (`feed-token.bin`, owner bootstrap). `auth_session` rotates the feed token (`POST /v1/feed/token`) and
+    refreshes the session (`POST /v1/auth/refresh`) when either expires within 3 days; no background timer (the UI calls
+    `authSession()` at start). The TCP-probe `realm_status` command is unchanged; the facade tries `realm_status_api`
+    first and falls back to it.
+74. **Setting `apiUrl`** (default `http://127.0.0.1:8095`, `""` = no account server; same http-on-LAN rule; T-SET row).
+    Not in the installer's `feed.json` defaults yet: another PC sets it in settings (or P16.6 adds it to `feed.json`).
+75. **Facade, real now**: `authSession` (null = not signed in → the UI's sign-in screen; "Play offline" stays a UI-local
+    session), `authLogin`, `authLogout`, `accountsSaved`, `accountSwitch`, `accountForget`, `charactersGet`,
+    `deletedCharactersGet`, `characterService`, `characterDelete` (confirm name taken from the fetched list; the UI asks
+    first), `characterRestore`, `statsGet`, `armorySearch` (the first 8 hits completed with their armory page),
+    `dbSearch` (`all` = item + quest + npc: the API allows 30 searches/min), `newsGet`, `carouselGet` (≤ 4 news items,
+    local art keys by category, never remote URLs), `devFeedGet`, `patchNotesGet` (API patch notes merged with the feed's
+    release notes, newest first), `realmStatus` (API, probe fallback), `friendsGet` (in-game friend lists + online flag).
+    Approximations, marked in code: population bands (UNVERIFIED against the client's labels), armory `lastSeen` from
+    today/week/earlier, unknown class names show warrior art, per-character achievements / honor / arena / item level are
+    0 (not in the API). Still stubs: `authRegister` / `accountChangePassword` (website flows with captcha + email; codes
+    `register_on_website` / `password_on_website`), screenshots, chat, `presenceSet`, launcher self-update, maintenance
+    schedule (no endpoint), Discord counts. `connected`: accounts, realmApi, news, armory = true; social stays false
+    (friend lists work but were only verified empty; there is no chat).
+76. **`engine-ts/src/stubs.ts` deleted**: nothing imported it except `index.ts`'s re-export (whose `account` name would
+    also collide with the new `api.ts` group). `launcher/ui`'s Account page uses its own fake data.
+77. **Caddy forward_auth** (`server/feed/Caddyfile`): requests matching `@needs_token` (not public AND no static device
+    token) go through `route { forward_auth 127.0.0.1:8095 { uri /v1/feed/authorize; copy_headers X-Bb-Account } }`;
+    2xx → file_server, otherwise bb-api's answer (401 / 403) is returned as is. Static device tokens skip the API (owner
+    bootstrap, and the fallback while bb-api is down: session feed tokens then fail; UNVERIFIED: Caddy answers 502, not tested with bb-api stopped). `start-feed.ps1` accepts a
+    missing or empty token file (warning) and `-Api` (loopback only). Proof in `docs/evidence/P16.5-launcher-api-tests.txt`.
+78. **Live test** `launcher/tests/p165-live.ps1`: makes `BBLTEST<6 digits>` (gmlevel 1 → PTR/test channel, because the feed
+    only has `channels/test.json`) via `65-account.sh` with the password passed through WSLENV, runs
+    `cargo test -p bb-api-client --test live` (exactly 2 logins, 1 failed), one register call for a second BBLTEST name
+    (ALTCHA solved in the test, Origin `http://127.0.0.1:4321` = the `web.origins` default), and always cleans up inside
+    WSL (bb_web rows via the `bb_api` user from `api/api.env`, bb_auth rows via `bb` from `bronzebeard.env`, account
+    delete guarded by `LIKE 'BBLTEST%'`). The registration cannot be completed over HTTP (dev endpoints off, mail mode
+    outbox): only the 202 `pending` answer is shown. Without `BB_API_LIVE=1` the test prints `SKIP` (CI).
+79. **Not verified here**: the Tauri commands inside the running app (the lead builds it; they are thin wrappers over the
+    live-tested client), the DPAPI-failure fallback (not provokable on this PC), friend presence with real friend data,
+    character services / delete / restore on a real character (only the 404 / 400 paths ran: the test account has none).

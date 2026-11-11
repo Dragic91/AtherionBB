@@ -732,3 +732,17 @@ export async function discordGet(): Promise<import("./types").DiscordInfo> {
   await wait(350);
   return { inviteUrl: "https://discord.gg/bronzebeard-example", online: 214, members: 1_386, name: "Bronzebeard Community" };
 }
+
+// ---- facade extras (real engine has these too; see launcher/engine-ts/src/facade)
+export * from "./types";
+/** Mock: every server-backed feature pretends to be live. */
+export const connected: import("./types").Connected = { accounts: true, realmApi: true, news: true, social: true, armory: true, launcherUpdate: true, wtfSync: true };
+export const NOT_CONNECTED_TEXT: Record<keyof import("./types").Connected, string> = { accounts: "", realmApi: "", news: "", social: "", armory: "", launcherUpdate: "", wtfSync: "" };
+export async function feedConnect(feedUrl: string, _token?: string): Promise<import("./types").FeedTest> {
+  await wait(900);
+  const ok = /^https?:\/\//.test(feedUrl);
+  return { ok, tokenStored: true, version: ok ? "1.2.0" : null, channel: "stable", offline: false, error: ok ? null : { code: "invalid_input", message: "The address must start with https://" } };
+}
+export async function wizardSuggestions(): Promise<import("./types").WizardSuggestions> {
+  return { libraryRoot: "D:\Games\Bronzebeard", suggested: { pristine: "D:\Games\Bronzebeard\Standard", hd: "D:\Games\Bronzebeard\Ultra-HD" }, clients: ["E:\Bronzebeard\game\client"] };
+}

@@ -99,16 +99,16 @@
           <span class="flame" aria-hidden="true"></span>
           <div>
             <div class="rn">{r.name}</div>
-            <div class="rs">{r.online === "online" ? "Online" : r.online === "login-only" ? "Login server only" : "Offline"} · {r.population} population</div>
+            <div class="rs">{r.online === "online" ? "Online" : r.online === "login-only" ? "Login server only" : "Offline"}{r.source === "tcp-probe" ? " · ports 3724 / 8085" : ` · ${r.population} population`}</div>
           </div>
         </div>
         <dl>
-          <div><dt>Players</dt><dd class="num">{r.playersOnline}</dd></div>
-          <div><dt>Uptime</dt><dd class="num">{r.online === "offline" ? "—" : duration(r.uptimeSec)}</dd></div>
+          <div><dt>Players</dt><dd class="num">{r.source === "tcp-probe" ? "—" : r.playersOnline}</dd></div>
+          <div><dt>Uptime</dt><dd class="num">{r.online === "offline" || r.source === "tcp-probe" ? "—" : duration(r.uptimeSec)}</dd></div>
           <div><dt>Latency</dt><dd class="num">{r.latencyMs != null ? `${r.latencyMs} ms` : "—"}</dd></div>
           <div><dt>Endpoint</dt><dd>{r.endpoint.id.toUpperCase()}</dd></div>
         </dl>
-        <div class="dbc" class:bad={!r.dbcMatch}><Icon name={r.dbcMatch ? "shield" : "alert"} size={14} />{r.dbcMatch ? "Client and server data match" : "Client and server data differ"}</div>
+        <div class="dbc" class:bad={!r.dbcMatch}><Icon name={r.dbcMatch ? "shield" : "alert"} size={14} />{r.source === "tcp-probe" ? "Players, uptime and the data check arrive with the realm API (P16.5)" : r.dbcMatch ? "Client and server data match" : "Client and server data differ"}</div>
         {#if app.maintenance}
           <div class="maint"><Icon name="clock" size={14} />Maintenance in {inFuture(app.maintenance.startsAt, app.now)}</div>
         {/if}

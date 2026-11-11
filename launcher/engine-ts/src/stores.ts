@@ -77,6 +77,8 @@ export async function startEngine(pollMs = 2000): Promise<() => void> {
       void refresh();
     }),
   );
+  // tray "Profile" switch (and any other shell-side settings change)
+  un.push(await listen<Settings>("settings-changed", (e) => settings.set(e.payload)));
   un.push(
     await listen<Notice>("notice", (e) =>
       notices.update((n) => [{ ...e.payload, at: Date.now() }, ...n].slice(0, 50)),

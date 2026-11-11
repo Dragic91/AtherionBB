@@ -508,3 +508,75 @@ fn seed_folder_supplies_matching_files_and_is_never_written() {
     let again = plan_of(&i);
     assert!(!again.needs_update);
 }
+
+/// D-030 regression: adoption from a folder marked `.bronzebeard-baseline` copies, never
+/// hard-links. Writing *into* an adopted profile file (as a careless tool would) must leave the
+/// baseline file's bytes unchanged. Links stay allowed between launcher-managed profiles.
+#[test]
+fn adopted_baseline_files_are_copies_not_links() {
+    use std::io::{Seek, SeekFrom, Write};
+    let d = tmp();
+    let baseline = d.path().join("baseline");
+    let profile = d.path().join("standard");
+    let files = base_files(41);
+    let mut tree: Vec<(&str, Vec<u8>)> = files
+        .iter()
+        .map(|f| (f.path.as_str(), f.data.clone()))
+        .collect();
+    tree.push((
+        ".bronzebeard-baseline",
+        b"synthetic fixture baseline".to_vec(),
+    ));
+    bb_testkit::write_tree(&baseline, &tree);
+    let before = tree_hashes(&baseline);
+    let m = manifest_for("test", "1.0.0", 1, &files);
+    let mut i = input(&profile, &m, "pristine");
+    i.seeds = vec![baseline.clone()];
+    let p = plan_of(&i);
+    assert_eq!(p.download_bytes, 0, "everything comes from the baseline");
+    assert!(p.seed_files > 0);
+    bb_update::apply::apply(&bb_update::state::Meta::new(&profile), &p, &opts()).unwrap();
+    // write in place into every adopted file (no rename): the baseline must not see it
+    for f in &files {
+        let mut h = std::fs::OpenOptions::new()
+            .write(true)
+            .open(rel_path(&profile, &f.path))
+            .unwrap();
+        h.seek(SeekFrom::Start(0)).unwrap();
+        h.write_all(b"WRITTEN-INTO-PROFILE").unwrap();
+        h.sync_all().unwrap();
+    }
+    assert_eq!(tree_hashes(&baseline), before, "baseline hashes unchanged");
+    for f in &files {
+        assert_eq!(
+            sha256_hex(&std::fs::read(rel_path(&baseline, &f.path)).unwrap()),
+            f.entry.sha256,
+            "{}",
+            f.path
+        );
+    }
+    for c in p.add.iter() {
+        assert!(
+            !c.linkable,
+            "{} would be hard-linked to the baseline",
+            c.path
+        );
+    }
+
+    // a second profile seeded from the first (sibling = launcher-managed) may still link
+    let hd = d.path().join("ultra-hd");
+    let fresh = d.path().join("fresh");
+    let files2 = base_files(42);
+    let m2 = manifest_for("test", "1.0.0", 1, &files2);
+    install(&fresh, &m2, &files2);
+    let mut j = input(&hd, &m2, "pristine");
+    j.siblings = vec![fresh.clone()];
+    let p2 = plan_of(&j);
+    assert_eq!(p2.download_bytes, 0);
+    if p2.hard_links {
+        assert!(
+            p2.add.iter().all(|c| c.linkable),
+            "siblings keep hard links"
+        );
+    }
+}

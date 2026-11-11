@@ -3,7 +3,22 @@
 // few that have harmless browser fallbacks (bootstrap/settings), so a UI can render standalone.
 import { invoke } from "@tauri-apps/api/core";
 import type {
+  AccountStats,
+  ApiRealmStatus,
+  ArmoryCharacter,
+  ArmoryCharacterHit,
+  ArmoryGuildHit,
   Bootstrap,
+  Character,
+  ContentFeed,
+  ContentKind,
+  DbKind,
+  DbSearchResult,
+  DeletedCharacterInfo,
+  FeedChannelInfo,
+  FriendList,
+  SavedAccountInfo,
+  Session,
   CheckResult,
   CommandError,
   DetectedClients,
@@ -14,6 +29,9 @@ import type {
   FolderReport,
   ForeignReport,
   PlayResult,
+  LogLine,
+  ReleaseInfo,
+  WizardPlan,
   ProfileId,
   RealmStatus,
   Settings,
@@ -53,6 +71,8 @@ export const app = {
   /** Start with Windows (HKCU Run), optional --minimized. Also stored in settings. */
   autostartSet: (enabled: boolean, minimized: boolean) => call<void>("autostart_set", { enabled, minimized }),
   autostartGet: () => call<string | null>("autostart_get"),
+  /** Labels of the native tray menu (top to bottom), for a preview in Settings. */
+  trayMenu: () => call<string[]>("tray_menu"),
 };
 
 // ---------------------------------------------------------------- feed
@@ -66,6 +86,12 @@ export const feed = {
 
 // ---------------------------------------------------------------- wizard + profiles
 export const wizard = {
+  /**
+   * Plan for a profile that does not exist yet (Review step): files from the source (always copied,
+   * D-030), files / bytes to download, free space. Read-only; hashes the source.
+   */
+  plan: (path: string, mode: "adopt" | "in-place" | "full", source?: string, profile?: ProfileId) =>
+    call<WizardPlan>("wizard_plan", { path, mode, source, profile }),
   probeFolder: (path: string, purpose: FolderPurpose) => call<FolderReport>("wizard_probe_folder", { path, purpose }),
   detectClients: () => call<DetectedClients>("wizard_detect_clients"),
   /**
@@ -99,6 +125,10 @@ export const engine = {
   /** Pin the previous release and install it (one-PC rollback). */
   rollbackPrevious: (profile?: ProfileId) => call<{ pinnedVersion: string }>("rollback_previous", { profile }),
   unpin: () => call<void>("unpin"),
+  /** Version history: channel release + its previousVersion chain, newest first (signature-checked). */
+  releases: (limit?: number) => call<(ReleaseInfo & { installed: boolean })[]>("releases_list", { limit }),
+  /** Pin any listed version and install it now (roll back / forward). */
+  rollbackTo: (version: string, profile?: ProfileId) => call<{ pinnedVersion: string }>("rollback_to", { version, profile }),
 };
 
 // ---------------------------------------------------------------- addons (components)
@@ -132,10 +162,45 @@ export const diagnostics = {
   export: () => call<string>("diagnostics_export"),
   /** 10-line text for the clipboard. */
   summary: () => call<string>("diagnostics_summary"),
+  /** Newest launcher log lines (JSON, redacted at write time), oldest first. */
+  logTail: (lines?: number) => call<LogLine[]>("logs_tail", { lines }),
 };
 
-// ---------------------------------------------------------------- realm (fallback probe until P16.5)
+// ---------------------------------------------------------------- realm (TCP probe; the API status is account.realmStatus)
 export const realm = {
-  /** TCP probe of auth 3724 / world 8085 (source "tcp-probe"). P16.5 switches to /v1/realm/status. */
+  /** TCP probe of auth 3724 / world 8085 (source "tcp-probe"): the fallback for account.realmStatus() (/v1/realm/status). */
   status: () => call<RealmStatus>("realm_status"),
+};
+
+// ---------------------------------------------------------------- account API (P16.5, src-tauri/src/account.rs)
+// Errors: {code, message, status?, retryAfter?, field?}. `login_required` = the session was rejected (401) and has
+// been cleared; `invalid_credentials` = wrong name/password; `rate_limited` + retryAfter (s); `api_unreachable` =
+// offline (update/play keep working on the stored feed token).
+export const account = {
+  /** POST /v1/auth/login. The password is wiped in Rust after the request body is built; `remember` = DPAPI. */
+  login: (account: string, password: string, remember: boolean) => call<Session>("auth_login", { account, password, remember }),
+  /** Stored session checked with the API (+ refresh / feed-token rotation when < 3 days are left); null = none. */
+  session: () => call<Session | null>("auth_session"),
+  logout: () => call<void>("auth_logout"),
+  refresh: () => call<Session>("auth_refresh"),
+  saved: () => call<SavedAccountInfo[]>("accounts_saved"),
+  switchTo: (name: string) => call<Session>("account_switch", { name }),
+  forget: (name: string) => call<SavedAccountInfo[]>("account_forget", { name }),
+  characters: () => call<Character[]>("account_characters"),
+  charactersDeleted: () => call<DeletedCharacterInfo[]>("account_characters_deleted"),
+  /** Sets the `at_login` flag; the client offers the change at the next character select. */
+  characterService: (guid: number, service: "rename" | "customize" | "faction" | "race") =>
+    call<{ guid: number; service: string; pendingServices: string[] }>("character_service", { guid, service }),
+  characterDelete: (guid: number, confirmName: string) =>
+    call<{ guid: number; restorableUntil: string | null }>("character_delete", { guid, confirmName }),
+  characterRestore: (guid: number) => call<{ guid: number; name: string }>("character_restore", { guid }),
+  stats: () => call<AccountStats>("account_stats"),
+  friends: () => call<FriendList[]>("account_friends"),
+  feedChannels: () => call<{ channels: FeedChannelInfo[] }>("feed_channels"),
+  armorySearchCharacters: (q: string) => call<ArmoryCharacterHit[]>("armory_search", { q, kind: "character" }),
+  armorySearchGuilds: (q: string) => call<ArmoryGuildHit[]>("armory_search", { q, kind: "guild" }),
+  armoryCharacter: (name: string) => call<ArmoryCharacter>("armory_character", { name }),
+  dbSearch: (kind: DbKind, q: string, page = 1) => call<DbSearchResult>("db_search", { kind, q, page }),
+  content: (kind: ContentKind) => call<ContentFeed>("content_get", { kind }),
+  realmStatus: () => call<ApiRealmStatus>("realm_status_api"),
 };

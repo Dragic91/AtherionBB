@@ -39,12 +39,12 @@
     <div class="r1">
       <span class="dot" class:ok={r?.online === "online"} class:warn={r?.online === "login-only"} class:err={r?.online === "offline"} class:pulse={r?.online === "online"}></span>
       <span class="rt">{realmText}</span>
-      {#if r?.online === "online"}<span class="pl num">{r.playersOnline} playing</span>{/if}
+      {#if r?.online === "online" && r.source !== "tcp-probe"}<span class="pl num">{r.playersOnline} playing</span>{/if}
     </div>
     <div class="r2 num">
       <span class="live">{e?.channel === "test" ? "PTR" : "LIVE"}</span>
       {e?.installedVersion ?? "—"} · build {r?.build ?? 12340}
-      {#if r?.online === "online"} · up {duration(r.uptimeSec)}{/if}
+      {#if r?.online === "online" && r.source !== "tcp-probe"} · up {duration(r.uptimeSec)}{/if}
     </div>
     {#if r && !r.dbcMatch}
       <div class="r3"><Icon name="alert" size={14} /> Client and server data differ — update</div>

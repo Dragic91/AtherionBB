@@ -169,6 +169,26 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
             ],
         ),
         (
+            "apiUrl",
+            vec![
+                json!(""),
+                json!("http://127.0.0.1:8095"),
+                json!("https://bb.tailnet.ts.net/api"),
+                json!("https://example.org/api/"),
+                json!("http://192.168.0.32:8095/"),
+                json!("http://100.101.102.103:8095"),
+            ],
+            vec![
+                json!("http://8.8.8.8:8095/"),
+                json!("http://bb.lan/"),
+                json!("https://user:pw@bb/"),
+                json!("https://bb/?token=x"),
+                json!("ftp://x"),
+                json!(8095),
+                json!(null),
+            ],
+        ),
+        (
             "feedCaPin",
             vec![json!(null), json!("ab".repeat(32))],
             vec![json!("AB".repeat(32)), json!("abc"), json!(true)],
@@ -286,6 +306,22 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
                 json!([]),
             ],
         ),
+        (
+            "closeBehavior",
+            vec![
+                json!("ask"),
+                json!("close"),
+                json!("minimize"),
+                json!("tray"),
+            ],
+            vec![json!("hide"), json!(true)],
+        ),
+        (
+            "fontScale",
+            vec![json!(0.8), json!(1.0), json!(1.5)],
+            vec![json!(0.5), json!(2), json!("1")],
+        ),
+        ("backgroundDownloads", vec![json!(false)], vec![json!("no")]),
     ]
 }
 

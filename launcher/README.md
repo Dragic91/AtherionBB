@@ -3,7 +3,7 @@
 Status: **P16.2 skeleton, P16.3 engine + publisher + private feed, P16.4 client side (adopt, Play, repair, profiles)
 built and tested on the owner PC** (spec: `docs/systems/LAUNCHER.md`; evidence `docs/evidence/P16.3-live.txt`,
 `docs/evidence/P16.4-tests.txt`). Choices the spec left open: `IMPLEMENTATION-NOTES.md`.
-The visual layer is being redone in `ui-v2/`; it uses the engine bindings in `ui/src/lib/engine/` (see its README).
+The app embeds `ui-v2/` (real engine; `tauri.conf.json` + `build.rs` `UI_DIST` + `lib.rs` `DEV_PORT` name the UI, so ui-v3 is a three-line switch). Every UI imports the shared bindings in `engine-ts/` (README there: real vs stubbed).
 
 - Behaviour reference: `refs/coa-launcher-analysis.md` (study of the CoA launcher v0.7.6). Ours is an independent,
   unique Bronzebeard design and better than CoA's on every row of the spec's comparison table.
@@ -23,7 +23,9 @@ The visual layer is being redone in `ui-v2/`; it uses the engine bindings in `ui
 | `crates/bb-publish` | publisher CLI: keygen, key-export, build (--dry-run, --public), diff, promote, rollback, verify, list, gc, sign-file, sync |
 | `crates/bb-client` | client side: folder validation, adoption (seed by hash, hard links), realmlist + Config.wtf, graphics toggles, cache clear, foreign-MPQ scan (mpqcli), launch + process watch, WTF backup/restore, diagnostics zip, autostart, engine façade (`service`); `bb-launch` CLI driver |
 | `src-tauri/` | Tauri 2 shell: frameless window, settings sanitiser, single instance, JSON logs, engine commands + events (`engine.rs`), tray, update scheduler |
-| `ui/` | Svelte 5 app (Direction B working theme); `ui/src/lib/engine/` = framework-light engine bindings shared with `ui-v2/`; `ui/mocks/` = the three design mocks |
+| `engine-ts/` | UI-agnostic TypeScript engine bindings: raw commands + stores + Play state machine (`$engine`) and the UI facade (`$engine/facade`) |
+| `ui-v2/` | Svelte 5 UI "Forgelight" (embedded today; `npm run dev` = in-browser mock, `dev:tauri` / `build` = real engine) |
+| `ui/` | Svelte 5 app v1 (Direction B), kept building; `ui/mocks/` = the three design mocks |
 | `assets-src/` | original art sources + `PROVENANCE.md` (fonts are SIL OFL, bundled) |
 | `installer/` | `feed.json` template (NSIS in P16.6) |
 | `keys/` | pinned public keys: `feed-keys.pub.json` (bb-feed-2026a), `updater-keys.pub.json` (bb-updater-2026a); private keys in `E:\Bronzebeard\secrets\signing\` (offline backup = owner task) |
@@ -34,9 +36,9 @@ The engine crates have no Tauri dependency, so the publisher builds on Linux too
 ## Build and test (Windows)
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File launcher\ci.ps1   # UI check/build, fmt, clippy -D warnings, tests, cargo deny
-cd launcher\ui; npm ci; npm run build                                 # UI only
+cd launcher\engine-ts; npm ci; cd ..\ui-v2; npm ci; npm run build      # UI only (real engine; build:mock = mock)
 cd launcher; cargo test --workspace --features bb-update/failpoints   # all Rust tests incl. crash injection
-cd launcher\ui; npm run tauri dev                                     # run the app against the Vite dev server
+cargo build -p bronzebeard-launcher --features tauri/custom-protocol   # debug app with the embedded ui-v2 build
 cd launcher\ui; npm run mocks                                         # the three design mocks with bundled fonts
 ```
 Publisher: `tools\publish\publish.ps1 <command> …` (builds `bb-publish` in release mode on first use; set
@@ -54,5 +56,5 @@ launcher\target\release\bb-launch.exe verify --root E:\Bronzebeard\game\profiles
 launcher\target\release\bb-launch.exe play --root E:\Bronzebeard\game\profiles\standard
 cargo build --release -p bronzebeard-launcher --features tauri/custom-protocol   # the app with the embedded UI
 ```
-Never point `--root` at `E:\Bronzebeard\game\client` (the baseline; the launcher refuses to manage it in place) and
-never write into a profile file by hand: adopted files are hard links to the baseline (IMPLEMENTATION-NOTES 45).
+Never point `--root` at `E:\Bronzebeard\game\client` (the baseline; the launcher refuses to manage it in place);
+adoption copies from the baseline, never hard-links (D-030, IMPLEMENTATION-NOTES 61). Profiles may share files with each other by hard link (Ultra-HD ← Standard), so a tool that writes into such a file changes both profiles; Repair restores it.

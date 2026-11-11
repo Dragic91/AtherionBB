@@ -18,32 +18,60 @@
   let feedState = $state<"idle" | "checking" | "ok" | "fail">("idle");
   let detected = $state<{ path: string; version: string; sizeBytes: number }[] | null>(null);
   let mode = $state<SourceMode>("adopt");
-  let path = $state("E:\\Bronzebeard\\game\\client");
-  let target = $state("D:\\Games\\Bronzebeard\\Standard");
+  // source client (adopt / in-place) and new profile folder, pre-filled from the engine
+  let path = $state("");
+  let target = $state("");
+  let feedMsg = $state("");
   let probe = $state<FolderProbe | null>(null);
   let probing = $state(false);
   let profiles = $state<ProfileId[]>(["pristine"]);
   let plan = $state<InstallPlan | null>(null);
+  let planError = $state("");
 
   onMount(() => {
-    void engine.wizardDetectClients().then((d) => (detected = d));
-    if (step >= 3) void check();
-    if (step >= 5) void makePlan();
-    if (step >= 1) feedState = "ok";
+    void engine.wizardDetectClients().then((d) => {
+      detected = d;
+      if (!path && d.length) path = d[0].path;
+    });
+    void engine.wizardSuggestions().then((s) => {
+      if (!target) target = s.suggested.pristine;
+      if (step >= 3) void check();
+      if (step >= 5) void makePlan();
+    });
+    if (step >= 2) feedState = "ok";
   });
 
   async function testFeed() {
     feedState = "checking";
-    await new Promise((r) => setTimeout(r, 900));
-    feedState = /^https:\/\//.test(feedUrl) ? "ok" : "fail";
+    try {
+      const t = await engine.feedConnect(feedUrl.trim(), token);
+      token = "";
+      feedState = t.ok ? "ok" : "fail";
+      const where = t.channel === "test" ? "PTR" : "Live";
+      feedMsg = t.ok
+        ? `Signature valid · release ${t.version} on ${where}${t.offline ? " (cached copy, feed unreachable)" : ""}${t.tokenStored ? " · device token stored (DPAPI)" : ""}`
+        : `${t.error?.message ?? "The feed did not answer."}${t.error?.code ? ` (${t.error.code})` : ""}`;
+    } catch (e) {
+      feedState = "fail";
+      feedMsg = (e as { message?: string }).message ?? String(e);
+    }
   }
   async function check() {
     probing = true;
-    probe = await engine.wizardProbeFolder(mode === "in-place" ? path : target, mode);
-    probing = false;
+    try {
+      probe = await engine.wizardProbeFolder(mode === "in-place" ? path : target, mode);
+    } finally {
+      probing = false;
+    }
   }
   async function makePlan() {
-    plan = await engine.wizardPlan(mode, profiles);
+    plan = null;
+    planError = "";
+    try {
+      plan = await engine.wizardPlan(mode, profiles, mode === "in-place" ? path : target, path);
+    } catch (e) {
+      planError = (e as { message?: string }).message ?? String(e);
+    }
   }
   function next() {
     if (step === 3) void makePlan();
@@ -55,9 +83,14 @@
     step === 1 ? feedState === "ok" : step === 3 ? !!probe?.ok && !probing : step === 4 ? profiles.length > 0 : true,
   );
   async function install() {
-    await engine.profileCreate(mode, target, profiles);
+    try {
+      await engine.profileCreate(mode, mode === "in-place" ? path : target, profiles, path);
+    } catch (e) {
+      planError = (e as { message?: string }).message ?? String(e);
+      return;
+    }
     app.wizardOpen = false;
-    app.toast("success", "Profile created — starting the download");
+    app.toast("success", "Profile created — starting the install");
     await engine.engineUpdate();
   }
   function toggleProfile(p: ProfileId) {
@@ -98,23 +131,21 @@
           </div>
         {:else if step === 1}
           <h2 id="wzh">Connect to the update feed</h2>
-          <p class="muted">Pre-filled from your installer. The launcher found the feed on your network automatically.</p>
+          <p class="muted">Pre-filled from your installer. Paste the device token you were given; it is stored with Windows DPAPI, never in settings.</p>
           <div class="grid2">
             <div class="field"><label for="furl">Feed address</label><input id="furl" class="input" bind:value={feedUrl} /></div>
             <div class="field"><label for="ftok">Device token <span class="dim">(or sign in later)</span></label><input id="ftok" class="input" type="password" placeholder="bbfeed_…" bind:value={token} /></div>
           </div>
           <div class="detect">
-            <span class="chip active"><Icon name="network" size={14} />LAN · 192.168.1.40</span>
-            <span class="chip"><Icon name="cloud" size={14} />Tailscale · bb.tailnet.ts.net</span>
             <button class="btn sm" onclick={testFeed}>{feedState === "checking" ? "Checking…" : "Test connection"}</button>
           </div>
-          {#if feedState === "ok"}<p class="ok-line"><Icon name="shield" size={15} />Signature valid · release 1.2.0 on stable · key bb-feed-2026a</p>{/if}
-          {#if feedState === "fail"}<p class="error-text">The address must start with https:// (error BB-FEED-DNS).</p>{/if}
+          {#if feedState === "ok"}<p class="ok-line"><Icon name="shield" size={15} />{feedMsg}</p>{/if}
+          {#if feedState === "fail"}<p class="error-text" role="alert">{feedMsg}</p>{/if}
         {:else if step === 2}
           <h2 id="wzh">Where does the game come from?</h2>
           <div class="opts three">
             <button class="opt" role="radio" aria-checked={mode === "adopt"} onclick={() => (mode = "adopt")}>
-              <Icon name="copy" size={22} /><b>Adopt an existing client</b><span>Recommended. Reuses your files by hard link — only the changes are downloaded. Your folder is never modified.</span>
+              <Icon name="copy" size={22} /><b>Adopt an existing client</b><span>Recommended. Copies your files into a new profile (never linked to your folder) — only the changes are downloaded. Your folder is never modified.</span>
             </button>
             <button class="opt" role="radio" aria-checked={mode === "in-place"} onclick={() => (mode = "in-place")}>
               <Icon name="folder" size={22} /><b>Manage in place</b><span>The chosen folder becomes the profile. Your WTF, add-ons and screenshots are kept.</span>
@@ -128,7 +159,7 @@
             {#if detected}
               {#each detected as d}
                 <button class="found" aria-pressed={path === d.path} onclick={() => (path = d.path)}>
-                  <Icon name="mountain" size={18} /><span class="ft"><b class="mono">{d.path}</b><span>{d.version} · {bytes(d.sizeBytes)}</span></span>
+                  <Icon name="mountain" size={18} /><span class="ft"><b class="mono">{d.path}</b><span>{d.version}{d.sizeBytes ? ` · ${bytes(d.sizeBytes)}` : ""}</span></span>
                   {#if path === d.path}<Icon name="check" size={16} />{/if}
                 </button>
               {/each}
@@ -155,10 +186,10 @@
               {/each}
             {/if}
           </ul>
-          {#if probe?.ok}<p class="ok-line"><Icon name="disk" size={15} />{bytes(probe.freeBytes)} free · {probe.hardLinks ? "hard links supported: adoption costs no extra space" : "no hard links: files will be copied"}</p>{/if}
+          {#if probe?.ok}<p class="ok-line"><Icon name="disk" size={15} />{bytes(probe.freeBytes)} free · {probe.hardLinks ? "hard links supported: a second profile shares unchanged files with the first" : "no hard links: every profile is a full copy"}</p>{/if}
         {:else if step === 4}
           <h2 id="wzh">Pick your profiles</h2>
-          <p class="muted">Each profile is its own folder with its own settings. The second shares every common file with the first.</p>
+          <p class="muted">Each profile is its own folder with its own settings. The second shares every unchanged file with the first (hard links): editing such a file in one profile changes it in both; Repair restores it.</p>
           <div class="opts">
             <button class="opt prof" role="checkbox" aria-checked={profiles.includes("pristine")} onclick={() => toggleProfile("pristine")}>
               <span class="pimg graded"><img src="/img/valley-sm.webp" alt="" /></span><b>Standard</b><span>The release as made for the realm. Fast on any PC.</span>
@@ -176,9 +207,12 @@
               <div><span class="big num">{bytes(plan.downloadBytes)}</span><span>download</span></div>
               <div><span class="big num">~{duration(plan.etaSec)}</span><span>estimated time</span></div>
             </div>
-            <p class="ok-line"><Icon name="disk" size={15} />{bytes(plan.freeBytes)} free on the target drive — enough room.</p>
+            <p class="ok-line"><Icon name="disk" size={15} />{plan.version ? `Release ${plan.version} · ` : ""}{plan.spaceNeeded ? `needs ${bytes(plan.spaceNeeded)} · ` : ""}{bytes(plan.freeBytes)} free on the target drive{plan.copiesFromSource ? " · files are copied from your client, never linked to it" : ""}</p>
+          {:else if planError}
+            <p class="error-text" role="alert">{planError}</p>
           {:else}
             <div class="skel h110"></div>
+            <p class="dim">Hashing your client to see what can be reused — this can take a minute.</p>
           {/if}
         {/if}
       </div>

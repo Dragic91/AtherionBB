@@ -14,6 +14,8 @@ pub const SCHEMA_VERSION: u64 = 1;
 pub const LAUNCH_ARGS: [&str; 3] = ["-console", "-windowed", "-d3d9"];
 pub const MIN_W: u32 = 1040;
 pub const MIN_H: u32 = 680;
+/// bb-api on the main PC (server/api listens on 127.0.0.1:8095; behind Caddy it is `https://<host>/api`).
+pub const DEFAULT_API_URL: &str = "http://127.0.0.1:8095";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -108,6 +110,9 @@ pub struct Settings {
     pub feed_url: String,
     pub feed_ca_pin: Option<String>,
     pub realm_endpoint_override: Option<String>,
+    /// Account / realm / armory API base (P16.5, `server/api`): https, or http on loopback / LAN / tailnet;
+    /// `""` = no account server (the launcher runs on the device token only).
+    pub api_url: String,
     pub auto_check_updates: bool,
     pub check_interval_minutes: u32,
     pub max_parallel_downloads: u32,
@@ -134,6 +139,12 @@ pub struct Settings {
     pub launch_resolution: String,
     /// Named addon sets: name → component ids (QoL "addon profiles").
     pub addon_sets: BTreeMap<String, Vec<String>>,
+    /// Window close button: `ask` (the UI asks once), `close`, `minimize`, `tray`.
+    pub close_behavior: String,
+    /// Text size on top of `uiScale` (0.8-1.5).
+    pub font_scale: f64,
+    /// Scheduler may download updates in the background (else it only notifies).
+    pub background_downloads: bool,
 }
 
 /// Defaults that depend on the machine / installer (`feed.json`).
@@ -174,6 +185,7 @@ impl Settings {
             feed_url: d.feed_url.clone(),
             feed_ca_pin: d.feed_ca_pin.clone(),
             realm_endpoint_override: None,
+            api_url: DEFAULT_API_URL.into(),
             auto_check_updates: true,
             check_interval_minutes: 60,
             max_parallel_downloads: 4,
@@ -193,6 +205,9 @@ impl Settings {
             launch_window_mode: "default".into(),
             launch_resolution: String::new(),
             addon_sets: BTreeMap::new(),
+            close_behavior: "ask".into(),
+            font_scale: 1.0,
+            background_downloads: true,
         }
     }
 }
@@ -481,6 +496,11 @@ pub fn sanitize(raw: &Value, d: &Defaults) -> (Settings, Vec<String>) {
                     .map(|x| s.realm_endpoint_override = Some(x.into()))
                     .is_some(),
             },
+            "apiUrl" => v
+                .as_str()
+                .filter(|x| x.is_empty() || bb_api_client::base_url_ok(x))
+                .map(|x| s.api_url = x.into())
+                .is_some(),
             "autoCheckUpdates" => v.as_bool().map(|x| s.auto_check_updates = x).is_some(),
             "checkIntervalMinutes" => int_range(v, 15, 1440)
                 .map(|x| s.check_interval_minutes = x as u32)
@@ -519,6 +539,15 @@ pub fn sanitize(raw: &Value, d: &Defaults) -> (Settings, Vec<String>) {
                 .map(|x| s.launch_resolution = x.into())
                 .is_some(),
             "addonSets" => addon_sets(v).map(|x| s.addon_sets = x).is_some(),
+            "closeBehavior" => one_of(v, &["ask", "close", "minimize", "tray"])
+                .map(|x| s.close_behavior = x)
+                .is_some(),
+            "fontScale" => v
+                .as_f64()
+                .filter(|x| x.is_finite() && (0.8..=1.5).contains(x))
+                .map(|x| s.font_scale = x)
+                .is_some(),
+            "backgroundDownloads" => v.as_bool().map(|x| s.background_downloads = x).is_some(),
             _ => {
                 issues.push(format!("{k} (unknown, dropped)"));
                 continue;

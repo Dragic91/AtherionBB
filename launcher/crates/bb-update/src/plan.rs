@@ -45,7 +45,7 @@ pub struct PlanInput<'a> {
     /// Tests: pretend this much space is free.
     pub free_space_override: Option<u64>,
     /// Read-only seed folders (adoption, §2.2): a file at the same relative path with equal size
-    /// and SHA-256 is hard-linked / copied instead of downloaded. Never written.
+    /// and SHA-256 is copied (never hard-linked, D-030) instead of downloaded. Never written.
     pub seeds: Vec<PathBuf>,
     /// Parallel readers for hashing (verify/repair/seed); default `min(4, cores)`.
     pub hash_threads: usize,
@@ -547,8 +547,13 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
         {
             Source::Local(p.clone())
         } else if let Some(p) = seed_content.get(&sha) {
+            // D-030: a seed (adoption source, e.g. the `.bronzebeard-baseline` snapshot) is not a
+            // launcher-managed profile, so its files are always COPIED, never hard-linked: a write
+            // into the profile file must never reach the source. Links stay allowed between
+            // profiles (siblings), where repair can always restore a file.
             seed_files += 1;
             seed_bytes += c.size;
+            c.linkable = false;
             Source::Local(p.clone())
         } else {
             feed.insert(sha.clone(), c.size);

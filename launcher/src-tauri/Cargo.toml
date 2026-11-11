@@ -20,6 +20,7 @@ tauri-plugin-single-instance.workspace = true
 tauri-plugin-opener.workspace = true
 bb-manifest.workspace = true
 bb-client.workspace = true
+bb-api-client.workspace = true
 bb-update.workspace = true
 bb-sign.workspace = true
 tokio.workspace = true

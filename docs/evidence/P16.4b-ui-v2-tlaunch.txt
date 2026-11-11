@@ -1,0 +1,17 @@
+﻿P16.4b T-LAUNCH from the new UI (ui-v2 on the real engine) — PASS (2026-11-11)
+App: launcher release build (cargo build --release -p bronzebeard-launcher --features tauri/custom-protocol), ui-v2 embedded, real engine (engine-ts facade).
+Settings: feed http://127.0.0.1:8380/, channel test (PTR), profile pristine = E:\Bronzebeard\game\profiles\standard (re-created as a copy, P16.4b-D030-standard-copy.txt).
+Driven by Windows UI Automation + mouse clicks on the app's own controls; screenshots are PrintWindow captures of single windows only.
+
+[22:29] Home: 'Up to date · verified', PLAY Bronzebeard 0.1.0 · Standard              -> P16.4b-ui-v2-home-ready.png
+[22:30] Wizard (Game location): steps 1-4 real (signature check of release 0.1.0 on PTR; detected clients; folder probe) -> P16.4b-ui-v2-wizard-*.png (not installed)
+[22:30] PLAY clicked -> ask-once launch prompt (launchBehaviorAsked=false)            -> P16.4b-ui-v2-launch-prompt.png
+[22:30] 'Keep open' + Remember -> PLAY: game pid 3160 started: E:\Bronzebeard\game\profiles\standard\Ascension.exe
+[22:32] BBPLAYER logged in (credential read from the secrets file by the script, never printed); realm card 'BRONZEBEARD / Warcraft Reborn', 'Realm is Online', Game Mode: Warcraft Reborn -> P16.4b-ui-v2-tlaunch-realm-select.png (game window only)
+        (first attempt: the client had a remembered user name, keys landed in the wrong fields -> 'information not valid'; that capture was deleted; second attempt clicked each field)
+[22:33] launcher while playing: 'IN GAME · Playing for 00:02:18', status 'Game running' -> P16.4b-ui-v2-tlaunch-in-game.png
+[22:33] game closed with WM_CLOSE (CloseMainWindow): exited after 0.5 s; launcher back to PLAY -> P16.4b-ui-v2-tlaunch-after-exit.png
+launcher log: {"msg":"game started","pid":3160,"profile":"pristine"} / {"msg":"game exited","code":"Some(0)","crashed":false,"pid":3160}
+last-play.json: preflight ok (journal clean) · graphics unchanged · cache kept · realmlist written root + Data\enUS (127.0.0.1) · config unchanged · spawn pid 3160 args []
+client\scripts\03-verify-client.ps1 -ClientDir ...\standard -RealmAddress 127.0.0.1 -> CLIENT VERIFY: PASSED (all pristine files unchanged; realmlist ok; authserver answers)
+baseline vs pristine-manifest.csv after Play: 199/199 match

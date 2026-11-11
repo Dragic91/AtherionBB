@@ -298,6 +298,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
+name = "bb-api-client"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "bb-sign",
+ "bb-update",
+ "getrandom 0.4.3",
+ "hex",
+ "reqwest",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror 2.0.21",
+ "time",
+ "tokio",
+ "url",
+ "zeroize",
+]
+
+[[package]]
 name = "bb-client"
 version = "0.1.0"
 dependencies = [
@@ -531,6 +553,7 @@ dependencies = [
 name = "bronzebeard-launcher"
 version = "0.1.0"
 dependencies = [
+ "bb-api-client",
  "bb-client",
  "bb-manifest",
  "bb-sign",

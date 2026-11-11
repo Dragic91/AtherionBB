@@ -23,6 +23,8 @@ const config = {
       },
     },
     output: { bundleStrategy: "single" },
+    // the shared engine bindings (launcher/engine-ts); `$engine/facade` is the UI surface
+    alias: { $engine: "../engine-ts/src" },
   },
 };
 

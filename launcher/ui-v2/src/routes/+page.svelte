@@ -77,6 +77,14 @@
     }
   }
   const Current = $derived(pages[app.page]);
+  // Pages whose data needs a server part that is not live yet: say so instead of showing nothing.
+  const NEEDS: Partial<Record<Page, keyof engine.Connected>> = { news: "news", armory: "armory", database: "armory", stats: "armory", account: "accounts", screenshots: "social" };
+  const notConnected = $derived.by(() => {
+    const k = NEEDS[app.page];
+    if (!k || engine.connected[k]) return "";
+    if (app.page === "screenshots") return "The screenshot gallery (tags, notes, posting) arrives with the community service (P16.5). “Open folder” works now.";
+    return engine.NOT_CONNECTED_TEXT[k];
+  });
 </script>
 
 <svelte:window onkeydown={keys} />
@@ -98,6 +106,7 @@
         <main id="main" bind:this={main} tabindex="-1" aria-label={PAGE_TITLES[app.page]}>
           {#key app.page}
             <div class="pagewrap" in:fade={{ duration: app.reducedMotion ? 100 : 320, delay: app.reducedMotion ? 0 : 60 }}>
+              {#if notConnected}<p class="nc" role="note"><b>Not connected yet.</b> {notConnected}</p>{/if}
               <Current />
             </div>
           {/key}
@@ -126,5 +135,7 @@
   main { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; }
   main:focus { outline: none; }
   .pagewrap { min-height: 100%; container-type: inline-size; container-name: page; }
+  .nc { margin: 16px 24px 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(0, 0, 0, 0.55); color: var(--text-2); font-size: 0.86rem; }
+  .nc b { color: var(--gold-100); }
   .boot { position: fixed; inset: 0; display: grid; place-items: center; z-index: 1; }
 </style>

@@ -166,7 +166,8 @@ fn feed_cfg(app: &AppHandle, s: &Settings) -> Result<FeedConfig, CmdError> {
     }
     Ok(FeedConfig {
         url,
-        token: token_load(app),
+        // P16.5: the signed-in session's feed token first; the DPAPI device token (owner bootstrap) as fallback
+        token: crate::account::active_feed_token(app).or_else(|| token_load(app)),
         channel: s.channel.clone(),
         pinned: s.pinned_version.clone(),
     })
@@ -678,6 +679,170 @@ pub fn unpin(app: AppHandle) -> Result<(), CmdError> {
     save_patch(&app, json!({"pinnedVersion": null})).map(|_| ())
 }
 
+/// "Version history" (§3.9): the channel's current release, then its `previousVersion` chain
+/// (each manifest fetched from `releases/<v>/` and signature-checked), newest first. Stops at
+/// the first release the feed no longer has (gc) or after `limit` (1-20, default 10).
+#[tauri::command]
+pub async fn releases_list(app: AppHandle, limit: Option<u32>) -> Result<Value, CmdError> {
+    let s = settings_of(&app);
+    let mut cfg = feed_cfg(&app, &s)?;
+    cfg.pinned = None;
+    let installed: Option<String> = s.profiles.get(&s.active_profile).and_then(|p| {
+        bb_update::state::State::load(&bb_update::state::Meta::new(Path::new(&p.path)))
+            .ok()
+            .flatten()
+            .map(|st| st.version)
+    });
+    let sh = app.state::<Shell>();
+    let head = sh.engine.fetch_or_cached(&cfg).await.map_err(err)?;
+    let limit = limit.unwrap_or(10).clamp(1, 20) as usize;
+    let mut out = vec![];
+    let mut seen = BTreeSet::new();
+    let mut cur = Some(head);
+    while let Some(r) = cur.take() {
+        let m = &r.manifest;
+        if !seen.insert(m.version.clone()) {
+            break;
+        }
+        let mut v = release_info(&r);
+        v["installed"] = json!(installed.as_deref() == Some(m.version.as_str()));
+        out.push(v);
+        if out.len() >= limit {
+            break;
+        }
+        if let Some(prev) = m.previous_version.clone() {
+            let mut pc = cfg.clone();
+            pc.pinned = Some(prev.clone());
+            match sh.engine.fetch(&pc).await {
+                Ok(p) => cur = Some(p),
+                Err(e) => tracing::info!(version = prev, code = e.code, "history ends here"),
+            }
+        }
+    }
+    Ok(json!(out))
+}
+
+/// Pin any listed release (§3.9 "roll back to version X") and install it now.
+#[tauri::command]
+pub fn rollback_to(
+    app: AppHandle,
+    version: String,
+    profile: Option<String>,
+) -> Result<Value, CmdError> {
+    if bb_manifest::parse_version(&version).is_none() {
+        return Err(CmdError::new("invalid_input", "not a release version"));
+    }
+    busy_check(&app)?;
+    let s = settings_of(&app);
+    let profile = resolve_profile(&s, profile);
+    spec_for(&s, &profile)?;
+    let old = s.pinned_version.clone();
+    save_patch(&app, json!({"pinnedVersion": version}))?;
+    if let Err(e) = start_op(app.clone(), "update", profile, vec![]) {
+        let _ = save_patch(&app, json!({"pinnedVersion": old}));
+        return Err(e);
+    }
+    Ok(json!({"pinnedVersion": version}))
+}
+
+/// Wizard "Review" (§2.2 step 6) for a profile that does not exist yet: what adopting /
+/// managing / installing into `path` would take. Read-only: the target folder is not created
+/// (no hard-link probe; D-030 copies seeds anyway), the source is only read and hashed.
+#[tauri::command]
+pub async fn wizard_plan(
+    app: AppHandle,
+    path: String,
+    mode: String,
+    source: Option<String>,
+    profile: Option<String>,
+) -> Result<Value, CmdError> {
+    let profile = profile.unwrap_or_else(|| "pristine".into());
+    if profile != "pristine" && profile != "hd" {
+        return Err(CmdError::new("invalid_input", "profile: pristine | hd"));
+    }
+    let purpose = match mode.as_str() {
+        "adopt" | "full" => "new",
+        "in-place" => "in-place",
+        _ => {
+            return Err(CmdError::new(
+                "invalid_input",
+                "mode: adopt | in-place | full",
+            ));
+        }
+    };
+    let r = wizard_probe_folder(app.clone(), path.clone(), purpose.into())?;
+    if r["ok"] != json!(true) {
+        return Err(CmdError::new("folder_rejected", r["problems"].to_string()));
+    }
+    let mut spec = ProfileSpec::new(&profile, Path::new(&path));
+    spec.allow_hardlinks = false;
+    if mode == "adopt" {
+        let src = source.ok_or_else(|| CmdError::new("invalid_input", "adopt needs a source"))?;
+        let rs = wizard_probe_folder(app.clone(), src.clone(), "source".into())?;
+        if rs["ok"] != json!(true) {
+            return Err(CmdError::new("source_rejected", rs["problems"].to_string()));
+        }
+        spec.seeds = vec![PathBuf::from(src)];
+    }
+    let s = settings_of(&app);
+    spec.siblings = s
+        .profiles
+        .iter()
+        .filter(|(k, _)| k.as_str() != profile)
+        .map(|(_, v)| PathBuf::from(&v.path))
+        .collect();
+    let cfg = feed_cfg(&app, &s)?;
+    let sh = app.state::<Shell>();
+    let rel = sh.engine.fetch_or_cached(&cfg).await.map_err(err)?;
+    let plan = service::check(&spec, &rel, PlanMode::Update)
+        .await
+        .map_err(err)?;
+    let files = plan.add.len() + plan.replace.len();
+    Ok(json!({
+        "version": rel.manifest.version,
+        "files": files,
+        "filesFromSource": plan.seed_files,
+        "seedBytes": plan.seed_bytes,
+        "filesToDownload": plan.objects.len(),
+        "downloadBytes": plan.download_bytes,
+        "spaceNeeded": plan.space_needed,
+        "freeBytes": plan.space_free,
+        "copiesFromSource": plan.seed_files > 0,
+        "warnings": plan.warnings,
+    }))
+}
+
+/// Last `lines` (1-500, default 200) entries of today's / the newest launcher log (JSON lines,
+/// already redacted when written), oldest first.
+#[tauri::command]
+pub fn logs_tail(app: AppHandle, lines: Option<u32>) -> Value {
+    let dir = app.state::<AppState>().paths.logs_dir();
+    let n = lines.unwrap_or(200).clamp(1, 500) as usize;
+    let newest = std::fs::read_dir(&dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| {
+            p.file_name()
+                .map(|f| f.to_string_lossy())
+                .is_some_and(|f| f.starts_with("launcher-") && f.ends_with(".jsonl"))
+        })
+        .max();
+    let Some(file) = newest else {
+        return json!([]);
+    };
+    let text = std::fs::read_to_string(&file).unwrap_or_default();
+    let all: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
+    let start = all.len().saturating_sub(n);
+    json!(
+        all[start..]
+            .iter()
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+            .collect::<Vec<_>>()
+    )
+}
+
 /// Enable / disable optional components (addons) for a profile, then update (§2.10).
 #[tauri::command]
 pub fn components_set(
@@ -1153,9 +1318,9 @@ pub fn start_scheduler(app: AppHandle) {
                     let idle = sh.op.lock().expect("op").is_none()
                         && sh.game.lock().expect("game").is_none();
                     let hour = bb_client::system::local_hour();
-                    if idle && s.update_window.allows(hour) {
+                    if idle && s.background_downloads && s.update_window.allows(hour) {
                         let _ = start_op(app.clone(), "update", s.active_profile.clone(), vec![]);
-                    } else if idle {
+                    } else if idle && s.background_downloads {
                         let _ = app.emit(
                             "notice",
                             json!({"kind": "update-scheduled", "window": s.update_window}),
@@ -1173,19 +1338,99 @@ pub fn start_scheduler(app: AppHandle) {
 
 // ------------------------------------------------------------------ tray
 
+/// The native tray menu, top to bottom (`id`, label). `-` = separator. The UI previews it via
+/// `tray_menu`; "Profile" is a submenu with the two profiles.
+pub const TRAY_MENU: [(&str, &str); 7] = [
+    ("play", "Play Bronzebeard"),
+    ("profile", "Profile"),
+    ("pause", "Pause / resume updates"),
+    ("check", "Check for updates"),
+    ("show", "Open launcher"),
+    ("-", ""),
+    ("quit", "Quit"),
+];
+
+#[tauri::command]
+pub fn tray_menu() -> Vec<String> {
+    TRAY_MENU
+        .iter()
+        .filter(|(id, _)| !id.is_empty() && *id != "-")
+        .map(|(id, l)| {
+            if *id == "profile" {
+                format!("{l} ▸ Standard | Ultra-HD")
+            } else {
+                l.to_string()
+            }
+        })
+        .collect()
+}
+
+/// Tray "Profile ▸ …": switch the active profile when idle; the UI follows via `settings-changed`.
+fn tray_switch_profile(app: &AppHandle, profile: &str) {
+    let sh = app.state::<Shell>();
+    if sh.op.lock().expect("op").is_some() || sh.game.lock().expect("game").is_some() {
+        let _ = app.emit(
+            "notice",
+            json!({"kind": "play-failed", "error": CmdError::new("busy", "wait until the update or the game has finished")}),
+        );
+        return;
+    }
+    if !settings_of(app).profiles.contains_key(profile) {
+        let _ = app.emit(
+            "notice",
+            json!({"kind": "play-failed", "error": CmdError::new("no_profile", format!("profile {profile} is not set up"))}),
+        );
+        return;
+    }
+    if let Ok(s) = save_patch(app, json!({"activeProfile": profile})) {
+        let _ = app.emit("settings-changed", settings::to_value(&s));
+    }
+}
+
+/// Tray "Pause / resume updates".
+fn tray_pause_resume(app: &AppHandle) {
+    let running = app.state::<Shell>().op.lock().expect("op").is_some();
+    let r = if running {
+        engine_pause(app.clone())
+    } else {
+        engine_resume(app.clone())
+    };
+    if let Err(e) = r {
+        tracing::info!(code = e.code, "tray pause/resume: {}", e.message);
+    }
+}
+
 pub fn build_tray(app: &tauri::App) -> tauri::Result<()> {
-    use tauri::menu::{Menu, MenuItem};
+    use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
     use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-    let play_i = MenuItem::with_id(app, "play", "Play", true, None::<&str>)?;
-    let show_i = MenuItem::with_id(app, "show", "Show launcher", true, None::<&str>)?;
-    let check_i = MenuItem::with_id(app, "check", "Check for updates", true, None::<&str>)?;
-    let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&play_i, &show_i, &check_i, &quit_i])?;
+    fn label(id: &str) -> &'static str {
+        TRAY_MENU
+            .iter()
+            .find(|(i, _)| *i == id)
+            .map(|(_, l)| *l)
+            .unwrap_or("?")
+    }
+    let play_i = MenuItem::with_id(app, "play", label("play"), true, None::<&str>)?;
+    let std_i = MenuItem::with_id(app, "profile:pristine", "Standard", true, None::<&str>)?;
+    let hd_i = MenuItem::with_id(app, "profile:hd", "Ultra-HD", true, None::<&str>)?;
+    let prof_m = Submenu::with_items(app, label("profile"), true, &[&std_i, &hd_i])?;
+    let pause_i = MenuItem::with_id(app, "pause", label("pause"), true, None::<&str>)?;
+    let check_i = MenuItem::with_id(app, "check", label("check"), true, None::<&str>)?;
+    let show_i = MenuItem::with_id(app, "show", label("show"), true, None::<&str>)?;
+    let sep = PredefinedMenuItem::separator(app)?;
+    let quit_i = MenuItem::with_id(app, "quit", label("quit"), true, None::<&str>)?;
+    let menu = Menu::with_items(
+        app,
+        &[&play_i, &prof_m, &pause_i, &check_i, &show_i, &sep, &quit_i],
+    )?;
     let mut b = TrayIconBuilder::with_id("main")
         .tooltip("Bronzebeard")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, ev| match ev.id.as_ref() {
+            "profile:pristine" => tray_switch_profile(app, "pristine"),
+            "profile:hd" => tray_switch_profile(app, "hd"),
+            "pause" => tray_pause_resume(app),
             "play" => {
                 let a = app.clone();
                 tauri::async_runtime::spawn(async move {
@@ -1245,6 +1490,15 @@ mod tests {
     fn colour_escapes_stripped() {
         assert_eq!(super::strip_colour("|cff00ff00Questie|r v9"), "Questie v9");
         assert_eq!(super::strip_colour("plain"), "plain");
+    }
+
+    #[test]
+    fn tray_menu_preview_matches_native_menu() {
+        let m = super::tray_menu();
+        assert_eq!(m.first().map(String::as_str), Some("Play Bronzebeard"));
+        assert_eq!(m.last().map(String::as_str), Some("Quit"));
+        assert!(m.iter().any(|l| l.starts_with("Profile ▸")));
+        assert_eq!(m.len(), super::TRAY_MENU.len() - 1, "separator not listed");
     }
 
     #[test]

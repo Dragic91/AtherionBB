@@ -7,6 +7,11 @@ export type Channel = "stable" | "test";
 export interface CommandError {
   code: string;
   message: string;
+  /** Account API errors (P16.5) also carry these. */
+  status?: number;
+  /** Seconds, for code "rate_limited" (from Retry-After). */
+  retryAfter?: number;
+  field?: string;
 }
 
 export interface ProfileCfg {
@@ -57,6 +62,8 @@ export interface Settings {
   feedUrl: string;
   feedCaPin: string | null;
   realmEndpointOverride: string | null;
+  /** Account / realm / armory API base (P16.5): https, or http on loopback / LAN / tailnet; "" = none. */
+  apiUrl: string;
   autoCheckUpdates: boolean;
   checkIntervalMinutes: number;
   maxParallelDownloads: number;
@@ -76,6 +83,12 @@ export interface Settings {
   launchWindowMode: "default" | "windowed" | "fullscreen" | "windowed-fullscreen";
   launchResolution: string;
   addonSets: Record<string, string[]>;
+  /** Window close button: ask (UI asks once), close, minimize, tray. */
+  closeBehavior: "ask" | "close" | "minimize" | "tray";
+  /** 0.8-1.5, text size on top of uiScale. */
+  fontScale: number;
+  /** Scheduler may download in the background (else notify only). */
+  backgroundDownloads: boolean;
 }
 
 export interface Bootstrap {
@@ -331,23 +344,180 @@ export interface RealmStatus {
 
 export type FolderKind = "profile" | "addons" | "screenshots" | "wtf" | "logs" | "wtf-backups";
 
-// ---- P16.5 (server API) shapes, stubbed until server/api exists
+// ---- P16.5 account API (server/api routes/*.rs → src-tauri/src/account.rs → api.ts `account`)
+/** `auth_login` / `auth_session` / `auth_refresh` / `account_switch`. Tokens never reach the UI. */
 export interface Session {
   account: { id: number; name: string };
   expiresAt: string;
+  feedToken: { channels: Channel[]; expiresAt: string };
+  deviceName: string;
+  /** true = the account server is unreachable; the stored session + feed token are used offline. */
+  offline: boolean;
+  /** Kept on this PC (DPAPI) — false = this run only. */
+  remembered: boolean;
+  /** Set when DPAPI failed and the session lives in memory only (LAUNCHER §2.3). */
+  warning: string | null;
 }
+export interface SavedAccountInfo {
+  name: string;
+  /** epoch ms */
+  lastUsed: number;
+  active: boolean;
+}
+/** `GET /v1/account/characters` entry. */
+export interface Character {
+  guid: number;
+  name: string;
+  level: number;
+  race: string;
+  raceId: number;
+  class: string;
+  classId: number;
+  gender: "Male" | "Female";
+  faction: "Alliance" | "Horde";
+  zoneId: number;
+  zone: string | null;
+  guild: string | null;
+  guildRank: string | null;
+  online: boolean;
+  playedSec: number;
+  /** copper */
+  money: number;
+  honorKills: number;
+  lastLogout: string | null;
+  pendingServices: ("rename" | "customize" | "faction" | "race")[];
+  hidden: boolean;
+}
+export interface DeletedCharacterInfo {
+  guid: number;
+  name: string;
+  level: number;
+  race: string;
+  class: string;
+  deletedAt: string;
+  restorableUntil: string | null;
+}
+export interface AccountStats {
+  characters: number;
+  maxLevel: number;
+  maxLevelCount: number;
+  playedSec: number;
+  money: number;
+  honorKills: number;
+  achievements: number;
+  byClass: { name: string; count: number }[];
+  byRace: { name: string; count: number }[];
+  byLevelBand: { band: string; count: number }[];
+  table: Character[];
+}
+/** `GET /v1/account/friends`: in-game friend lists per own character. */
+export interface FriendList {
+  character: string;
+  friends: { name: string; level: number; class: string; race: string; online: boolean; note: string | null }[];
+}
+export interface ArmoryCharacterHit {
+  name: string;
+  level: number;
+  race: string;
+  class: string;
+  guild?: string;
+}
+export interface ArmoryGuildHit {
+  name: string;
+  memberCount: number;
+}
+export interface ArmoryCharacter {
+  name: string;
+  level: number;
+  race: string;
+  class: string;
+  gender: string;
+  lastSeen: "today" | "week" | "earlier";
+  guild?: string;
+  equipment: { slot: string; itemId: number; name: string; quality: number; itemLevel: number }[];
+  professions: { name: string; skill: number; max: number }[];
+  achievementPoints: number;
+  achievements: number;
+  honorKills: number;
+  badges: string[];
+}
+export type DbKind = "item" | "quest" | "npc" | "spell" | "zone";
+export interface DbHit {
+  id: number;
+  name: string;
+  quality?: number;
+  itemLevel?: number;
+  requiredLevel?: number;
+  level?: number;
+  minLevel?: number;
+  maxLevel?: number;
+  subname?: string | null;
+  rank?: number | string | null;
+  parent?: string | null;
+}
+export interface DbSearchResult {
+  type: DbKind;
+  q: string;
+  page: number;
+  pageSize: number;
+  hasMore: boolean;
+  results: DbHit[];
+}
+export type ContentKind = "news" | "patch-notes" | "timeline" | "dev-feed";
+/** Website content build item (`website/dist-feed/news.json`). */
 export interface NewsItem {
   id: string;
   date: string;
-  category: "release" | "maintenance" | "news";
+  category: "release" | "maintenance" | "news" | string;
   title: string;
   body: string;
   url?: string;
+  summary?: string;
+  version?: string;
 }
-export interface Character {
+export interface ContentFeed {
+  schema?: number;
+  items: NewsItem[];
+}
+/** `GET /v1/realm/status` */
+export interface ApiRealmStatus {
   name: string;
-  level: number;
-  race: number;
-  class: number;
   online: boolean;
+  authOnline: boolean;
+  flags: number;
+  population: number;
+  uptimeSec: number;
+  playersOnline: number;
+  build: number;
+  dbcSet: string;
+  checkedAt: string;
+}
+export interface FeedChannelInfo {
+  id: Channel | string;
+  /** "Live" (stable) / "PTR" (test) */
+  name: string;
+  allowed: boolean;
+}
+
+export interface WizardPlan {
+  version: string;
+  files: number;
+  filesFromSource: number;
+  seedBytes: number;
+  filesToDownload: number;
+  downloadBytes: number;
+  spaceNeeded: number;
+  freeBytes: number;
+  /** D-030: seed files are copied, never hard-linked to the source. */
+  copiesFromSource: boolean;
+  warnings: string[];
+}
+
+/** One `launcher-YYYYMMDD.jsonl` entry. */
+export interface LogLine {
+  ts: string;
+  level: string;
+  target: string;
+  msg: string;
+  fields?: Record<string, unknown>;
 }

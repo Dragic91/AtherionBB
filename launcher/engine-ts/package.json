@@ -1,0 +1,20 @@
+{
+  "name": "@bronzebeard/engine-ts",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Bronzebeard launcher engine bindings: typed Tauri commands, events, Svelte stores, Play state machine and a UI-facing facade. UI-agnostic (no components, no styling).",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit -p ."
+  },
+  "license": "UNLICENSED",
+  "peerDependencies": {
+    "@tauri-apps/api": "2.12.4",
+    "svelte": "5.57.3"
+  },
+  "devDependencies": {
+    "@tauri-apps/api": "2.12.4",
+    "svelte": "5.57.3",
+    "typescript": "6.0.3"
+  }
+}

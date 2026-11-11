@@ -1,0 +1,61 @@
+P16.5 launcher API client - live test (2026-11-11T21:42:43Z)
+API http://127.0.0.1:8095/, feed http://127.0.0.1:8380/, login account BBLTEST807509 (gmlevel 1, made by the core), register name BBLTEST106751
+
+== (a) create BBLTEST807509 through the worldserver console (65-account.sh)
+  scrubbed 1 occurrence(s) in /home/bronzebeard/bb-runtime/run/logs/world.out
+  [bb] account BBLTEST807509 (id 35) ready, gmlevel 1
+
+== (b) cargo test -p bb-api-client --test live (BB_API_LIVE=1)
+  
+  running 1 test
+  PASS health ok=true version=0.1.0
+  PASS wrong password -> 401 invalid_credentials
+  PASS login -> account BBLTEST807509 (id 35), session until 2026-12-11T21:42:47Z, feed token channels ["stable", "test"] until 2026-12-11T21:42:47Z
+  PASS session -> BBLTEST807509 until 2026-12-11T21:42:47Z
+  PASS account characters -> [] (new account)
+  PASS deleted characters -> []
+  PASS stats -> characters 0, maxLevel 60, achievements 0
+  PASS friends/presence -> [] (no characters, so no friend lists)
+  PASS character services/restore on a guid the account does not own -> 404, unknown service -> 400
+  PASS character delete on a foreign guid -> 404 not_found
+  PASS realm status -> name "Bronzebeard - Warcraft Reborn", online true, authOnline true, players 0, uptime 629 s, build 12340
+  PASS realm status history 24h -> 144 buckets
+  PASS armory search -> 0 characters / 0 guilds; q<3 -> 400 field q; unknown character/guild -> 404
+  PASS world DB: item search "sword" -> 25 results (hasMore true), item 66340 = "Archaic Sword"; quest/npc "wolf" -> 16/25
+  PASS content: news 2 items, patch-notes 0, dev-feed 2, timeline 404 not_found
+  PASS feed channels -> Live=stable (allowed), PTR=test (allowed)
+  PASS Caddy forward_auth: channels/test.json no token -> 401, bogus token -> 401, session feed token -> 200
+  PASS feed token rotation -> new token, channels ["stable", "test"], until 2026-12-11T21:42:48Z
+  PASS Caddy forward_auth after rotation: old feed token -> 401 (revoked), new -> 200
+  PASS refresh -> new session token; old token -> 401; new token valid
+  PASS feed token survives session rotation (moved to the new session)
+  PASS logout -> 204; old session -> 401 on session and characters
+  PASS Caddy forward_auth after logout: feed token -> 401 (revoked)
+  PASS register BBLTEST106751 (ALTCHA solved, maxnumber 50000, Origin http://127.0.0.1:4321) -> 202 status pending (email verification; outbox mail not checkable over HTTP)
+  LIVE RESULT: 24 steps passed
+  .
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+  
+cargo test exit code: 0
+
+== (c) cleanup (always)
+  cleanup: BBLTEST807509 bb_web.session rows deleted: 2
+  cleanup: BBLTEST807509 bb_web.feed_token rows deleted: 2
+  cleanup: BBLTEST807509 bb_web.account_profile rows deleted: 0
+  cleanup: BBLTEST807509 bb_web.audit_log rows deleted: 3
+  cleanup: BBLTEST807509 bb_web.email_token rows deleted: 0
+  cleanup: BBLTEST807509 bb_web.hidden_character rows deleted: 0
+  cleanup: BBLTEST807509 realmcharacters rows deleted: 1
+  cleanup: BBLTEST807509 account_access rows deleted: 1
+  cleanup: BBLTEST807509 bb_auth.account rows deleted: 1 (id 35)
+  cleanup: BBLTEST807509 bb_web.registration rows deleted: 0
+  cleanup: BBLTEST807509 anonymous audit rows deleted: 0
+  cleanup: BBLTEST106751 has no bb_auth.account row
+  cleanup: BBLTEST106751 bb_web.registration rows deleted: 1
+  cleanup: BBLTEST106751 anonymous audit rows deleted: 1
+  CHECK remaining bb_auth.account LIKE 'BBLTEST%': 0
+  CHECK remaining bb_web.registration LIKE 'BBLTEST%': 0
+
+== (d) result
+cleanup: OK - no BBLTEST account or registration remains
+P16.5 LAUNCHER LIVE: PASSED

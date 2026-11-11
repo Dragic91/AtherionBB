@@ -1,6 +1,7 @@
 //! Bronzebeard launcher shell (LAUNCHER.md §6). P16.2 scope: frameless window with custom title
 //! bar, settings load/save with the §2.8 sanitiser, single instance, structured logging.
 
+pub mod account;
 pub mod commands;
 pub mod engine;
 pub mod logging;
@@ -23,6 +24,10 @@ pub fn now_rfc3339_millis() -> String {
         .expect("formats")
 }
 
+/// Dev server port of the UI that `tauri.conf.json` points at (ui-v2 = 1421, ui v1 = 1420; the
+/// next UI changes this one constant together with `build.devUrl`).
+pub const DEV_PORT: u16 = 1421;
+
 /// Only our own bundled pages may load in the WebView (§6.3).
 fn navigation_allowed(url: &url::Url) -> bool {
     let own = url.scheme() == "tauri"
@@ -30,7 +35,7 @@ fn navigation_allowed(url: &url::Url) -> bool {
     let dev = cfg!(debug_assertions)
         && url.scheme() == "http"
         && matches!(url.host_str(), Some("127.0.0.1") | Some("localhost"))
-        && url.port() == Some(1420);
+        && url.port() == Some(DEV_PORT);
     own || dev
 }
 
@@ -78,6 +83,7 @@ pub fn run() {
     }
     let minimized_start = std::env::args().any(|a| a == "--minimized");
     let shell = engine::Shell::new(&paths.config_dir, exe_dir.clone());
+    let accounts = account::AccountState::load(&paths.config_dir);
     let state = AppState {
         paths: paths.clone(),
         defaults,
@@ -98,6 +104,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(state)
         .manage(shell)
+        .manage(accounts)
         .invoke_handler(tauri::generate_handler![
             commands::bootstrap,
             commands::settings_get,
@@ -137,7 +144,32 @@ pub fn run() {
             engine::diagnostics_preview,
             engine::diagnostics_summary,
             engine::diagnostics_export,
-            engine::open_folder
+            engine::open_folder,
+            engine::tray_menu,
+            engine::releases_list,
+            engine::rollback_to,
+            engine::wizard_plan,
+            engine::logs_tail,
+            account::auth_login,
+            account::auth_session,
+            account::auth_logout,
+            account::auth_refresh,
+            account::accounts_saved,
+            account::account_switch,
+            account::account_forget,
+            account::account_characters,
+            account::account_characters_deleted,
+            account::character_service,
+            account::character_delete,
+            account::character_restore,
+            account::account_stats,
+            account::account_friends,
+            account::armory_search,
+            account::armory_character,
+            account::db_search,
+            account::content_get,
+            account::feed_channels,
+            account::realm_status_api
         ])
         .setup(move |app| {
             let st = app.state::<AppState>();
@@ -176,13 +208,18 @@ pub fn run() {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 let state = window.state::<AppState>();
                 save_window_geometry(window, &state);
-                let to_tray = state
-                    .settings
-                    .lock()
-                    .expect("settings lock")
-                    .launch_behavior
-                    == "tray";
-                if to_tray {
+                let (to_tray, to_min) = {
+                    let s = state.settings.lock().expect("settings lock");
+                    (
+                        s.launch_behavior == "tray" || s.close_behavior == "tray",
+                        s.close_behavior == "minimize",
+                    )
+                };
+                if to_min {
+                    api.prevent_close();
+                    let _ = window.minimize();
+                    tracing::info!("close button: minimized (closeBehavior)");
+                } else if to_tray {
                     // tray mode: the close button hides; "Quit" in the tray menu exits
                     api.prevent_close();
                     let _ = window.hide();
