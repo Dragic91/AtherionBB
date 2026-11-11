@@ -13,11 +13,11 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 | A01 | Realm card "Bronzebeard - Warcraft Reborn", mode 12, art "Bronzebeard" (rig guide §2.4) | auth `realmlist` rows (server/sql) | 70-verify card checks; client screenshot of realm select | UNTESTED | |
 | A02 | Only the original 9 classes at creation; no CoA 21-class picker (features.ascension.gg) | `CoA.ClassModel=wcr` → `src/server/coa/AscensionFreepick.cpp` | env line in log; create one of each class | UNTESTED | |
 | A03 | Reborn class spells/tooltips (stock ID + 1,100,000) loaded from client DBCs | `src/server/coa/AscensionWarcraftReborn*.cpp` | no "class spells are unavailable" line; `coa-dbc-viewer record --id 1101454`; learn a spell, check its ID | UNTESTED | |
-| A04 | New race/class combos: Undead Paladin, Undead Hunter, Troll Warlock, Gnome Priest (+ others) (ascension.gg news 497) | UNVERIFIED owner: DBC `ChrRaces/CharBaseInfo`, `playercreateinfo*` world tables, WCR rules | SQL: `playercreateinfo` rows for each combo; create each combo | UNTESTED | |
+| A04 | New race/class combos: Undead Paladin, Undead Hunter, Troll Warlock, Gnome Priest (+ others) (ascension.gg news 497) | pending migration `rev_20260917_02` (all realms, not wcr-specific) — see docs/systems/A00-wcr-map.md | SQL: `playercreateinfo` rows for each combo; create each combo | UNTESTED | |
 | A05 | WotLK talent trees from level 10, plus new talents (e.g. melee Survival Hunter) | `AscensionWarcraftReborn<Class>.cpp`, Talent.dbc | gameplay harness: talent learn scenarios; talent UI check | UNTESTED | |
 | A06 | All class skills trainable at the class trainer; class quests repurposed (news 497) | `AscensionWarcraftReborn.cpp` (`FromTrainer`), `mod-spellbook` | trainer list for each class at levels 10/20/40/60 | UNTESTED | |
 | A07 | "Essential spells unlocked while leveling" (features page) | WCR rules | level-up learn events in harness | UNTESTED | |
-| A08 | Death Knight not creatable on Bronzebeard (9 classes only) | creation rules (`StockClass` includes 6) | attempt to create a DK must fail/hidden | UNTESTED | |
+| A08 | Death Knight not creatable on Bronzebeard (9 classes only) | `CharacterCreating.Disabled.ClassMask = 32` (D-015); server does not block class 6 on wcr (A00-wcr-map) | attempt to create a DK must fail/hidden | UNTESTED | |
 | A09 | XP: ×1.5 vanilla rate (alpha), optional ×1 (features page); "Aura of Experience" event (news 527) | `Rate.XP.*` in worldserver.conf, `mod-dynamic-xp` | compute XP for a fixed kill/quest vs the ×1 baseline | UNTESTED | |
 | A10 | Progressive Vanilla → TBC → WotLK (level cap 60 first) | UNVERIFIED owner: `MaxPlayerLevel`, `Expansion`, content gating | decide the target phase (record in docs/DECISIONS.md), check cap | UNTESTED | |
 | A11 | Prestige Mode (reset to 1 at cap; WCR spec stays locked) | `modules/mod-coa-prestige` (WCR section) | harness/prestige scenario; Chromie gossip | UNTESTED | |
@@ -50,7 +50,7 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 | D01 | 50+ Hardcore Trials, accepted at level 1 from the Challenger; stackable | `modules/mod-coa-challenges` | trial list; accept/stack two | UNTESTED | |
 | D02 | Hardcore Mode: 1 life; no AH/guild bank/realm bank/arena/BG/LFG/mail; hardcore-only trade/group | mod-coa-challenges (rules) | each restriction denied | UNTESTED | |
 | D03 | Adventure Mode (raise world strength) | mod-coa-challenges (UNVERIFIED) | toggle | UNTESTED | |
-| D04 | Trial Architect | UNVERIFIED owner | find; else MISSING | UNTESTED | |
+| D04 | Trial Architect | UNVERIFIED owner: client flag only, no server code found (A00-core-classification) | find; else MISSING | UNTESTED | |
 | D05 | Raid Trials | mod-coa-challenges / mod-coa-raid-difficulty | trial activation in raid | UNTESTED | |
 
 ## E. Dungeons, raids, PvP
@@ -63,7 +63,7 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 | E04 | Hybrid Risk: PvE, PvP and opt-in High-Risk on one realm | `AscensionHighRisk*.cpp`, `HighRisk.*` keys | toggle; death → chest (HighRisk.Losses) | UNTESTED | |
 | E05 | Cross-faction grouping, guilds, auction house, battlegrounds | `mod-cfbg` + core config (`AllowTwoSide.*`) | cross-faction invite/guild/AH/BG | UNTESTED | |
 | E06 | Battlegrounds incl. Alterac Valley; arenas; War Games | core, `mod-war-games` | queue; War Games NPC 9990001 | UNTESTED | |
-| E07 | Blood Bowl event | UNVERIFIED owner | find; else MISSING | UNTESTED | |
+| E07 | Blood Bowl event | UNVERIFIED owner | find; else MISSING | MISSING | A00-core-classification: only collectible model rows, no event code |
 
 ## F. Professions & economy
 
@@ -80,7 +80,7 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 | ID | Feature | Owner | Proof | Status | Evidence |
 |---|---|---|---|---|---|
 | G01 | Transmogrification + Vanity collection (needs an active realm type) | CoA collections, `CoA.RealmType` | collection lists items | UNTESTED | |
-| G02 | Toggle: hide other players' custom transmogs/spell effects | client option (UNVERIFIED) | option present | UNTESTED | |
+| G02 | Toggle: hide other players' custom transmogs/spell effects | UNVERIFIED owner: no server code found; likely client-side (A00-core-classification) | option present | UNTESTED | |
 | G03 | Path to Ascension tutorial book | `mod-path-to-ascension` | opens | UNTESTED | |
 | G04 | Portable mail/gadgets, Scrolls of Retreat, teleport action bar, Treasure Keeper, Hero's Call Board, Battle Horn, change potions, Titan scrolls | respective `mod-*` | use each once | UNTESTED | |
 | G05 | Rotation assist (`/s .rotation`) | `CoA.RotationAssist.Enable` | works for 1 class | UNTESTED | |

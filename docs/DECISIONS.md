@@ -105,3 +105,10 @@ listed as a second realm. · Decision: `authserver.overrides.conf` sets `RealmCa
 `Image = "Bronzebeard"`; 40-configure.sh sets `RealmCards.Realm.<id>.DescriptionSpell` from `CARD_DESC_SPELL`; 55-realmlist
 deletes any `!` rows; `CARD_ID` is gone. Matches the core's own test (`RealmCardTest.cpp:44`). · Consequences: game mode 12
 = Warcraft Reborn on the client side stays UNVERIFIED until the first login (P8.2).
+
+## D-015 Death Knight blocked at character creation by config
+2026-11-11 · Context: P3.3 (`docs/systems/A00-wcr-map.md`): on a wcr realm the server treats class 6 as Reborn, the world
+package has DK start rows, and nothing compares the class with `CoA.ClassModel`. Live Bronzebeard had the 9 original classes
+(inventory A08). · Decision: `CharacterCreating.Disabled.ClassMask = 32` in worldserver.overrides.conf (stock AzerothCore key,
+worldserver.conf.dist:2025-2040). No core change. · Proof pending: P10.A08 (create a DK must fail; the client may still draw
+the DK button, which is a client-UI task under D-012).

@@ -30,7 +30,7 @@ installing it and letting it download the client is gate **H1**: one human sitti
 ### P3 Core
 - [x] P3.1 `server/scripts/10-fetch-source.sh` (pin `core/SOURCE_PIN`). Then decide: stay on the pin, or move to the current `main` tip (`--update`) if it's newer. Record it in DECISIONS. Exit: the checkout's HEAD matches the pin. → D-013; core/SOURCE_PIN 4c45493 (Windows clone; the WSL clone follows in P1)
 - [x] P3.2 Read the core's `AGENTS.md`, `.agents/docs/*`, `docs/coa/README.md`, `docs/coa/verification.md`, `apps/coa-world/README.md`, `apps/coa-dbc/README.md`, `apps/coa-gameplay-test/README.md`, and every `modules/*/README.md` that mentions Bronzebeard/Reborn/wcr. Exit: `refs/coa-repo-facts.md` re-verified line by line (fix anything that changed). → refs/coa-repo-facts.md re-verified at 4c45493; docs/evidence/P3.2-facts-reverify.md; S1-S4 spot-checked in code by the lead
-- [ ] P3.3 Map Warcraft Reborn: list every file and function that branches on `WarcraftReborn`/`IsRebornCharacter`/`ClassModel`, plus every SQL file that mentions Bronzebeard. Write `docs/systems/A00-wcr-map.md`. Exit: committed.
+- [x] P3.3 Map Warcraft Reborn: list every file and function that branches on `WarcraftReborn`/`IsRebornCharacter`/`ClassModel`, plus every SQL file that mentions Bronzebeard. Write `docs/systems/A00-wcr-map.md`. Exit: committed. → docs/systems/A00-wcr-map.md; docs/systems/A00-core-classification.md (146 rows: 55 BB-NEEDED, 29 SHARED, 30 COA-ONLY, 32 UNKNOWN)
 
 ### P4 Build
 - [ ] P4.1 `server/scripts/20-build.sh`. Exit: all 7 binaries + `etc/modules/coa.conf.dist` present; log in `docs/evidence/P4-build.txt`.
