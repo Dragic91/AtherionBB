@@ -1,0 +1,41 @@
+# cargo-deny policy (LAUNCHER.md §6.5): licences, advisories, sources.
+[graph]
+# The launcher ships for Windows only; the publisher/engine crates also build on Linux, but the
+# Linux GTK/WebKit stack of Tauri never ships, so the shipped target is what is checked.
+targets = ["x86_64-pc-windows-msvc"]
+
+[advisories]
+version = 2
+yanked = "deny"
+ignore = []
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "CC0-1.0",
+    "MPL-2.0",
+    "Unlicense",
+    "0BSD",
+]
+
+[licenses.private]
+# Our own crates are publish = false.
+ignore = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

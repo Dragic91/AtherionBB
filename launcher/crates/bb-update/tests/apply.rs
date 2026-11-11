@@ -25,18 +25,31 @@ fn v1() -> Release {
     files.push(FixFile::new("Data/keep.MPQ", det_bytes(101, 3000)));
     files.push(FixFile::new("Data/obsolete.MPQ", det_bytes(102, 1000)));
     files.push(FixFile::new("Data/obsolete-mod.MPQ", det_bytes(103, 1000)));
-    files.push(FixFile::new("Data/enUS/replace-me.MPQ", det_bytes(104, 2000)));
+    files.push(FixFile::new(
+        "Data/enUS/replace-me.MPQ",
+        det_bytes(104, 2000),
+    ));
     let m = manifest_for("test", "1.0.0", 1, &files);
     Release { m, files }
 }
 
 fn v2() -> Release {
     let mut files = base_files(100);
-    files[0] = FixFile::new("Ascension.exe", det_bytes(200, 3100)).mode(bb_manifest::Mode::Required);
+    files[0] =
+        FixFile::new("Ascension.exe", det_bytes(200, 3100)).mode(bb_manifest::Mode::Required);
     files.push(FixFile::new("Data/keep.MPQ", det_bytes(101, 3000)));
-    files.push(FixFile::new("Data/enUS/replace-me.MPQ", det_bytes(204, 2100)));
-    files.push(FixFile::new("Interface/AddOns/BBCore/BBCore.toc", b"## Title: BB".to_vec()));
-    files.push(FixFile::new("Interface/AddOns/BBCore/deep/x/core.lua", det_bytes(205, 500)));
+    files.push(FixFile::new(
+        "Data/enUS/replace-me.MPQ",
+        det_bytes(204, 2100),
+    ));
+    files.push(FixFile::new(
+        "Interface/AddOns/BBCore/BBCore.toc",
+        b"## Title: BB".to_vec(),
+    ));
+    files.push(FixFile::new(
+        "Interface/AddOns/BBCore/deep/x/core.lua",
+        det_bytes(205, 500),
+    ));
     let mut m = manifest_for("test", "1.1.0", 2, &files);
     m.deletes = vec![DeleteEntry {
         path: "Data/patch-RETIRED.MPQ".into(),
@@ -109,14 +122,34 @@ fn reference_trees_are_what_we_expect() {
     let (old, new, names) = reference();
     assert_eq!(old.state_version.as_deref(), Some("1.0.0"));
     assert_eq!(new.state_version.as_deref(), Some("1.1.0"));
-    assert!(new.files.contains_key("Interface/AddOns/BBCore/deep/x/core.lua"));
+    assert!(
+        new.files
+            .contains_key("Interface/AddOns/BBCore/deep/x/core.lua")
+    );
     assert!(!new.files.contains_key("Data/obsolete.MPQ"));
     assert!(!new.files.contains_key("Data/obsolete-mod.MPQ"));
     assert!(!new.files.contains_key("Data/patch-RETIRED.MPQ"));
-    assert_eq!(new.files["WTF/Config.wtf"], old.files["WTF/Config.wtf"], "player data untouched");
+    assert_eq!(
+        new.files["WTF/Config.wtf"], old.files["WTF/Config.wtf"],
+        "player data untouched"
+    );
     // every step is covered: journal, 4 new dirs, backups/placements, state, commit, cleanup
-    for must in ["staged", "journal-written", "dir-created:0", "dir-created:3", "state-new-written", "journal-committed", "state-renamed", "preserved", "cleaned", "journal-deleted"] {
-        assert!(names.iter().any(|n| n == must), "missing failpoint {must} in {names:?}");
+    for must in [
+        "staged",
+        "journal-written",
+        "dir-created:0",
+        "dir-created:3",
+        "state-new-written",
+        "journal-committed",
+        "state-renamed",
+        "preserved",
+        "cleaned",
+        "journal-deleted",
+    ] {
+        assert!(
+            names.iter().any(|n| n == must),
+            "missing failpoint {must} in {names:?}"
+        );
     }
     assert!(names.iter().filter(|n| n.starts_with("backed-up:")).count() >= 5);
     assert!(names.iter().filter(|n| n.starts_with("placed:")).count() >= 4);
@@ -140,10 +173,16 @@ fn crash_after_every_apply_step_recovers_to_exact_old_or_new() {
         let after = snap(d.path());
         if i >= commit_idx {
             assert_eq!(after, new, "crash at {name} must finish the new release");
-            assert!(matches!(rec, Recovery::Completed | Recovery::Nothing), "{name}: {rec:?}");
+            assert!(
+                matches!(rec, Recovery::Completed | Recovery::Nothing),
+                "{name}: {rec:?}"
+            );
         } else {
             assert_eq!(after, old, "crash at {name} must restore the old release");
-            assert!(matches!(rec, Recovery::RolledBack | Recovery::Nothing), "{name}: {rec:?}");
+            assert!(
+                matches!(rec, Recovery::RolledBack | Recovery::Nothing),
+                "{name}: {rec:?}"
+            );
         }
         assert!(!d.path().join(".bronzebeard/transaction.json").exists());
         assert!(!d.path().join(".bronzebeard/stage").exists() || i < 1);
@@ -154,7 +193,9 @@ fn crash_after_every_apply_step_recovers_to_exact_old_or_new() {
         assert_eq!(snap(d.path()), new, "after re-run from crash at {name}");
         if i < commit_idx {
             // the preserved copy exists after the successful re-run
-            let pres = d.path().join(".bronzebeard/preserved/1.0.0/Data/obsolete-mod.MPQ");
+            let pres = d
+                .path()
+                .join(".bronzebeard/preserved/1.0.0/Data/obsolete-mod.MPQ");
             assert_eq!(std::fs::read(pres).unwrap(), b"player edit", "{name}");
         }
     }
@@ -166,7 +207,11 @@ fn crash_during_recovery_is_idempotent() {
     // crash points inside the apply that leave a journal behind
     let crash_points: Vec<&String> = names
         .iter()
-        .filter(|n| n.starts_with("placed:") || n.as_str() == "journal-committed" || n.as_str() == "state-renamed")
+        .filter(|n| {
+            n.starts_with("placed:")
+                || n.as_str() == "journal-committed"
+                || n.as_str() == "state-renamed"
+        })
         .collect();
     for cp in crash_points {
         // collect recovery step names for this crash point
@@ -174,14 +219,25 @@ fn crash_during_recovery_is_idempotent() {
         setup_v1(d.path());
         let t = cp.clone();
         let p = plan_v2(d.path());
-        let _ = apply::apply(&Meta::new(d.path()), &p, &opts_with(Failpoints::new(Arc::new(move |n: &str| n == t))));
+        let _ = apply::apply(
+            &Meta::new(d.path()),
+            &p,
+            &opts_with(Failpoints::new(Arc::new(move |n: &str| n == t))),
+        );
         let rnames = Arc::new(Mutex::new(vec![]));
         let r2 = rnames.clone();
-        let committed = apply::read_journal(&Meta::new(d.path())).unwrap().unwrap().phase == apply::Phase::Committed;
-        apply::recover(d.path(), &Failpoints::new(Arc::new(move |n: &str| {
-            r2.lock().unwrap().push(n.to_string());
-            false
-        })))
+        let committed = apply::read_journal(&Meta::new(d.path()))
+            .unwrap()
+            .unwrap()
+            .phase
+            == apply::Phase::Committed;
+        apply::recover(
+            d.path(),
+            &Failpoints::new(Arc::new(move |n: &str| {
+                r2.lock().unwrap().push(n.to_string());
+                false
+            })),
+        )
         .unwrap();
         let expect = if committed { &new } else { &old };
         assert_eq!(&snap(d.path()), expect);
@@ -190,13 +246,22 @@ fn crash_during_recovery_is_idempotent() {
             setup_v1(d.path());
             let t = cp.clone();
             let p = plan_v2(d.path());
-            let _ = apply::apply(&Meta::new(d.path()), &p, &opts_with(Failpoints::new(Arc::new(move |n: &str| n == t))));
+            let _ = apply::apply(
+                &Meta::new(d.path()),
+                &p,
+                &opts_with(Failpoints::new(Arc::new(move |n: &str| n == t))),
+            );
             let t2 = rn.clone();
-            let e = apply::recover(d.path(), &Failpoints::new(Arc::new(move |n: &str| n == t2))).unwrap_err();
+            let e = apply::recover(d.path(), &Failpoints::new(Arc::new(move |n: &str| n == t2)))
+                .unwrap_err();
             assert!(matches!(e, Error::Failpoint(_)));
             // second restart
             apply::recover(d.path(), &Failpoints::default()).unwrap();
-            assert_eq!(&snap(d.path()), expect, "crash at {cp}, then in recovery at {rn}");
+            assert_eq!(
+                &snap(d.path()),
+                expect,
+                "crash at {cp}, then in recovery at {rn}"
+            );
         }
     }
 }
@@ -266,5 +331,8 @@ fn no_change_writes_nothing() {
     .unwrap();
     assert!(!p.needs_state_write);
     apply::apply(&Meta::new(d.path()), &p, &opts()).unwrap();
-    assert_eq!(std::fs::read(d.path().join(".bronzebeard/state.json")).unwrap(), st);
+    assert_eq!(
+        std::fs::read(d.path().join(".bronzebeard/state.json")).unwrap(),
+        st
+    );
 }

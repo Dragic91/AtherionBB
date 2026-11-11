@@ -367,7 +367,11 @@ impl Drop for InflightGuard {
     }
 }
 
-async fn write_head(sock: &mut TcpStream, status: u16, headers: &[(String, String)]) -> std::io::Result<()> {
+async fn write_head(
+    sock: &mut TcpStream,
+    status: u16,
+    headers: &[(String, String)],
+) -> std::io::Result<()> {
     let reason = match status {
         200 => "OK",
         206 => "Partial Content",
@@ -500,7 +504,11 @@ async fn handle(mut sock: TcpStream, sh: Arc<Shared>) -> std::io::Result<()> {
     {
         let (a, b) = spec.split_once('-').unwrap_or((spec, ""));
         let a: usize = a.parse().unwrap_or(0);
-        let b: usize = if b.is_empty() { size.saturating_sub(1) } else { b.parse().unwrap_or(size) };
+        let b: usize = if b.is_empty() {
+            size.saturating_sub(1)
+        } else {
+            b.parse().unwrap_or(size)
+        };
         if a >= size {
             log(416);
             return write_head(
@@ -522,12 +530,23 @@ async fn handle(mut sock: TcpStream, sh: Arc<Shared>) -> std::io::Result<()> {
         ("Accept-Ranges".into(), "bytes".into()),
         (
             "Cache-Control".into(),
-            if is_object { "public, max-age=31536000, immutable".into() } else { "no-store".into() },
+            if is_object {
+                "public, max-age=31536000, immutable".into()
+            } else {
+                "no-store".into()
+            },
         ),
     ];
     if status == 206 {
-        let s = if matches!(fault, Some(Fault::BadContentRange)) { start + 1 } else { start };
-        hdrs.push(("Content-Range".into(), format!("bytes {s}-{}/{size}", end - 1)));
+        let s = if matches!(fault, Some(Fault::BadContentRange)) {
+            start + 1
+        } else {
+            start
+        };
+        hdrs.push((
+            "Content-Range".into(),
+            format!("bytes {s}-{}/{size}", end - 1),
+        ));
     }
     if matches!(fault, Some(Fault::ContentEncoding)) {
         hdrs.push(("Content-Encoding".into(), "gzip".into()));

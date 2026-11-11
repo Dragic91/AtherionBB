@@ -1,0 +1,239 @@
+P16.3 engine crate tests — 2026-11-11T19:25:24Z
+> cargo test -p bb-manifest -p bb-sign -p bb-update -p bb-testkit -p bb-publish -p bb-e2e --features bb-update/failpoints --locked --no-fail-fast -- --test-threads=4
+cargo 1.99.1 (5f94df478 2026-08-27)
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+
+   Compiling bb-manifest v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-manifest)
+   Compiling bb-sign v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-sign)
+   Compiling tempfile v3.27.0
+   Compiling uuid v1.29.0
+   Compiling regex-automata v0.4.18
+   Compiling rusty-fork v0.3.1
+   Compiling proptest v1.12.0
+   Compiling bb-update v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-update)
+   Compiling bb-testkit v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-testkit)
+   Compiling globset v0.4.21
+   Compiling bb-publish v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-publish)
+   Compiling bb-e2e v0.1.0 (E:\Bronzebeard\repo\launcher\tests\e2e)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.44s
+     Running unittests src\lib.rs (target\debug\deps\bb_e2e-7616687128e1129a.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\e2e0.rs (target\debug\deps\e2e0-c9fe558268a74edd.exe)
+
+running 2 tests
+E2E-0 step 2 install v1: 7 files, 7 objects, 4320039 bytes downloaded in 8 ms
+E2E-0 step 3 update v1→v2: add 1 replace 3 delete 1 keep 3; 4 objects fetched
+E2E-0 step 6 after crash: re-fetched 0 objects (the rest were kept in downloads/)
+E2E-0 PASSED in 258 ms
+test e2e0_publish_install_update_repair_rollback_crash_recover ... ok
+E2E-0 timing: maxParallelDownloads=1 → 8273 ms, =4 → 3815 ms
+test e2e0_parallel_vs_sequential_timing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.17s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_manifest-a72ac5ba86a88961.exe)
+
+running 18 tests
+test path::tests::addon_folder_detection ... ok
+test path::tests::accepts_normal_paths ... ok
+test path::tests::rejects_protected ... ok
+test path::tests::rejects_reserved_names ... ok
+test path::tests::rejects_syntax ... ok
+test tests::delete_rules ... ok
+test tests::base_is_valid_and_roundtrips ... ok
+test tests::component_rules ... ok
+test tests::file_rules ... ok
+test tests::path_validator_fuzz_ascii ... ok
+test tests::profile_and_component_filter ... ok
+test tests::schema_gate_and_body_cap ... ok
+test tests::spec_example_shape_parses ... ok
+test tests::top_level_rules ... ok
+test tests::unknown_file_field_rejected_unknown_top_level_ignored ... ok
+test tests::parser_fuzz_bytes ... ok
+test tests::path_validator_fuzz ... ok
+test tests::parser_fuzz_mutation ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_publish-438046a91a8feb0d.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\deps\bb_publish-cab6f24ee8b7c67e.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\publish.rs (target\debug\deps\publish-29e8e1cc6821c8f8.exe)
+
+running 17 tests
+test dbc_set_is_order_independent_and_content_bound ... ok
+test addon_rules_and_component_cycles ... ok
+test build_writes_objects_release_history_channel_and_verifies ... ok
+test deep_verify_detects_same_size_corruption ... ok
+test dry_run_writes_nothing_and_reports_uploads ... ok
+test missing_required_files_refused ... ok
+test profile_layer_may_not_shadow_shared_file ... ok
+test mpq_dbc_rules ... ok
+test protected_paths_refused_unless_excluded ... ok
+test gc_keeps_referenced_objects_only ... ok
+test public_mode_refuses_non_own ... ok
+test sign_file_and_keygen ... ok
+test promote_and_rollback_t_roll ... ok
+test second_release_uploads_only_new_hashes_and_diff_shows_changes ... ok
+test verify_detects_missing_object_and_tampering ... ok
+test version_rules ... ok
+test cli_end_to_end_smoke ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_sign-542d2f3a6d14aed4.exe)
+
+running 12 tests
+test keyfile::tests::dpapi_roundtrip ... ok
+test dpapi::tests::roundtrip_and_entropy_bound ... ok
+test tests::empty_trust_refuses_everything ... ok
+test tests::flipped_byte_in_data_fails ... ok
+test tests::flipped_byte_in_signature_fails ... ok
+test tests::good_signature_verifies ... ok
+test tests::malformed_sig_files ... ok
+test tests::pub_json_roundtrip_and_rotation ... ok
+test tests::wrong_key_id_and_wrong_key ... ok
+test keyfile::tests::passphrase_roundtrip_and_wrong_passphrase ... ok
+test keyfile::tests::tampered_ciphertext_or_public_key_refused ... ok
+test keyfile::tests::refuses_git_work_tree ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_testkit-db20bab75a6dcffa.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_update-b91dd6325cbaa82c.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\apply.rs (target\debug\deps\apply-2bcb79c8e222cb24.exe)
+
+running 7 tests
+test copy_fallback_without_hard_links ... ok
+test locked_target_rolls_back ... ok
+test no_change_writes_nothing ... ok
+test reference_trees_are_what_we_expect ... ok
+test unreadable_journal_stops_and_keeps_everything ... ok
+test crash_after_every_apply_step_recovers_to_exact_old_or_new ... ok
+test crash_during_recovery_is_idempotent ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+
+     Running tests\download.rs (target\debug\deps\download-7d47626600fe6049.exe)
+
+running 21 tests
+test content_encoding_is_rejected ... ok
+test complete_objects_are_not_downloaded_again ... ok
+test bad_content_range_retries ... ok
+test corrupt_prefix_is_detected_and_restarted ... ok
+test missing_object_is_feed_incomplete ... ok
+test oversize_is_fatal ... ok
+test hash_mismatch_then_ok ... ok
+test hash_mismatch_forever_fails ... ok
+test pause_keeps_part_and_resume_finishes ... ok
+test persistent_5xx_gives_up_after_five_attempts ... ok
+test redirect_is_refused ... ok
+test resume_uses_range_and_rehashes_prefix ... ok
+test parallel_download_respects_limit_and_auth_header ... ok
+test sequential_is_largest_first ... ok
+test server_errors_then_ok ... ok
+test status_200_instead_of_206_restarts_at_zero ... ok
+test truncated_body_resumes ... ok
+test unauthorized_is_fatal ... ok
+test progress_events_are_emitted ... ok
+test stall_then_resume ... ok
+test bandwidth_cap_is_respected ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
+
+     Running tests\plan.rs (target\debug\deps\plan-ac2fa6f5fbbf5c2f.exe)
+
+running 17 tests
+test already_downloaded_object_is_reused ... ok
+test explicit_deletes ... ok
+test case_only_rename_is_not_deleted ... ok
+test fresh_install_adds_everything_and_counts_bytes ... ok
+test components_on_off ... ok
+test graphics_toggles_follow_settings_in_repair ... ok
+test fast_path_then_slow_path ... ok
+test mpq_toggle_kept_on_update_restored_on_repair ... ok
+test profile_filter_and_sibling_reuse ... ok
+test player_dll_kept_required_dll_restored ... ok
+test obsolete_unmodified_deleted_modified_preserved_custom_dll_kept ... ok
+test renamed_file_reuses_local_bytes ... ok
+test space_check_refuses_before_download ... ok
+test same_size_different_content_is_replaced ... ok
+test verify_mode_reports_without_changing ... ok
+test seed_rules ... ok
+test user_editable_rules ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests\trust.rs (target\debug\deps\trust-334880578757bc50.exe)
+
+running 7 tests
+test expired_manifest_refused ... ok
+test good_manifest_is_accepted_and_raises_sequence ... ok
+test flipped_byte_and_wrong_key_refused ... ok
+test wrong_channel_refused ... ok
+test lower_sequence_refused_unless_pinned ... ok
+test trust_store_persists ... ok
+test feed_client_fetches_verifies_and_maps_errors ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests bb_e2e
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_manifest
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_publish
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_sign
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_testkit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_update
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo test exit code: 0

@@ -15,8 +15,14 @@ pub enum Error {
     Manifest(#[from] bb_manifest::ManifestError),
     #[error(transparent)]
     Signature(#[from] bb_sign::SignError),
-    #[error("manifest sequence {got} is lower than the highest seen ({highest}) for channel {channel}")]
-    RollbackRefused { channel: String, got: u64, highest: u64 },
+    #[error(
+        "manifest sequence {got} is lower than the highest seen ({highest}) for channel {channel}"
+    )]
+    RollbackRefused {
+        channel: String,
+        got: u64,
+        highest: u64,
+    },
     #[error("pinned version {pinned} requested but the feed returned {got}")]
     PinMismatch { pinned: String, got: String },
     #[error("no release published yet")]

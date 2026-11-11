@@ -27,7 +27,9 @@ impl PublishError {
 
 pub type Result<T> = std::result::Result<T, PublishError>;
 
-pub(crate) fn io<E: std::fmt::Display>(ctx: impl std::fmt::Display) -> impl FnOnce(E) -> PublishError {
+pub(crate) fn io<E: std::fmt::Display>(
+    ctx: impl std::fmt::Display,
+) -> impl FnOnce(E) -> PublishError {
     move |e| PublishError::Io(format!("{ctx}: {e}"))
 }
 

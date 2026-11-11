@@ -96,10 +96,13 @@ pub struct ModeRule {
 impl ReleaseDef {
     pub fn load(path: &Path) -> Result<(ReleaseDef, PathBuf)> {
         let text = std::fs::read_to_string(path).map_err(io(path.display()))?;
-        let def: ReleaseDef =
-            toml::from_str(&text).map_err(|e| PublishError::Validation(format!("{}: {e}", path.display())))?;
+        let def: ReleaseDef = toml::from_str(&text)
+            .map_err(|e| PublishError::Validation(format!("{}: {e}", path.display())))?;
         if def.schema != 1 {
-            return Err(PublishError::Validation(format!("release.toml schema {} unsupported", def.schema)));
+            return Err(PublishError::Validation(format!(
+                "release.toml schema {} unsupported",
+                def.schema
+            )));
         }
         let dir = path
             .parent()
@@ -124,7 +127,9 @@ impl ReleaseDef {
                 toml::Value::Table(t) => {
                     for key in t.keys() {
                         if key != "mode" && key != "linkable" {
-                            return Err(PublishError::Validation(format!("modes.{k}: unknown key {key}")));
+                            return Err(PublishError::Validation(format!(
+                                "modes.{k}: unknown key {key}"
+                            )));
                         }
                     }
                     ModeRule {
@@ -137,7 +142,11 @@ impl ReleaseDef {
                         linkable: t.get("linkable").and_then(|l| l.as_bool()),
                     }
                 }
-                _ => return Err(PublishError::Validation(format!("modes.{k}: string or table expected"))),
+                _ => {
+                    return Err(PublishError::Validation(format!(
+                        "modes.{k}: string or table expected"
+                    )));
+                }
             };
             out.push(rule);
         }

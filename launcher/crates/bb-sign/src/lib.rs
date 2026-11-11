@@ -174,8 +174,8 @@ impl TrustedKeys {
             let arr: [u8; 32] = raw
                 .try_into()
                 .map_err(|_| SignError::BadKeyFile("key is not 32 bytes".into()))?;
-            let vk = VerifyingKey::from_bytes(&arr)
-                .map_err(|e| SignError::BadKeyFile(e.to_string()))?;
+            let vk =
+                VerifyingKey::from_bytes(&arr).map_err(|e| SignError::BadKeyFile(e.to_string()))?;
             t.insert(&k.key_id, vk);
         }
         Ok(t)
@@ -241,7 +241,10 @@ mod tests {
         let mut raw = B64.decode(&s.sig).unwrap();
         raw[10] ^= 0x80;
         s.sig = B64.encode(raw);
-        assert_eq!(t.verify(data, &s.to_json_bytes()).unwrap_err().code(), "sig_invalid");
+        assert_eq!(
+            t.verify(data, &s.to_json_bytes()).unwrap_err().code(),
+            "sig_invalid"
+        );
     }
 
     #[test]

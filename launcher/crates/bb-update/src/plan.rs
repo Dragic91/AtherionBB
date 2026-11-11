@@ -236,7 +236,9 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
             component: t.component.clone(),
         };
         let kept_entry = || StateFile {
-            sha256: s.map(|s| s.sha256.clone()).unwrap_or_else(|| t.sha256.clone()),
+            sha256: s
+                .map(|s| s.sha256.clone())
+                .unwrap_or_else(|| t.sha256.clone()),
             size: s.map(|s| s.size).unwrap_or(t.size),
             mode: tmode,
             fingerprint: None,
@@ -251,18 +253,26 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
                 let gfx = (name == "d3d9.dll" && input.graphics.d3d9_off)
                     || (name == "dxgi.dll" && input.graphics.dxgi_off);
                 if gfx {
-                    keep.push(Keep { path: t.path.clone(), reason: KeepReason::GraphicsToggle });
+                    keep.push(Keep {
+                        path: t.path.clone(),
+                        reason: KeepReason::GraphicsToggle,
+                    });
                     new_files.insert(t.path.clone(), kept_entry());
                     continue;
                 }
                 if mode == PlanMode::Update && (is_mpq(&t.path) || is_dll(&t.path)) {
-                    keep.push(Keep { path: t.path.clone(), reason: KeepReason::Toggle });
+                    keep.push(Keep {
+                        path: t.path.clone(),
+                        reason: KeepReason::Toggle,
+                    });
                     new_files.insert(t.path.clone(), kept_entry());
                     continue;
                 }
                 // Repair restores the renamed patch: the twin goes away, its bytes may be reused.
                 if let Ok(h) = hasher.hash(&twin) {
-                    local_content.entry(h.clone()).or_insert_with(|| meta.target(&twin));
+                    local_content
+                        .entry(h.clone())
+                        .or_insert_with(|| meta.target(&twin));
                 }
                 delete.push(Change {
                     path: twin.clone(),
@@ -280,7 +290,10 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
         }
 
         if tmode == Mode::Seed {
-            keep.push(Keep { path: t.path.clone(), reason: KeepReason::Seed });
+            keep.push(Keep {
+                path: t.path.clone(),
+                reason: KeepReason::Seed,
+            });
             new_files.insert(t.path.clone(), kept_entry());
             continue;
         }
@@ -294,8 +307,13 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
         {
             let fp = fsx::fingerprint(&l)?;
             if s.fingerprint.as_ref() == Some(&fp) {
-                keep.push(Keep { path: t.path.clone(), reason: KeepReason::UpToDate });
-                local_content.entry(t.sha256.clone()).or_insert_with(|| l.clone());
+                keep.push(Keep {
+                    path: t.path.clone(),
+                    reason: KeepReason::UpToDate,
+                });
+                local_content
+                    .entry(t.sha256.clone())
+                    .or_insert_with(|| l.clone());
                 new_files.insert(t.path.clone(), installed(Some(fp)));
                 continue;
             }
@@ -306,7 +324,10 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
         let h = hasher.hash(&t.path)?;
         local_content.entry(h.clone()).or_insert_with(|| l.clone());
         if fp.size == t.size && h == t.sha256 {
-            keep.push(Keep { path: t.path.clone(), reason: KeepReason::UpToDate });
+            keep.push(Keep {
+                path: t.path.clone(),
+                reason: KeepReason::UpToDate,
+            });
             new_files.insert(t.path.clone(), installed(Some(fp)));
             continue;
         }
@@ -322,7 +343,10 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
                     replace.push(change(t, Op::Replace));
                     new_files.insert(t.path.clone(), installed(None));
                 } else {
-                    keep.push(Keep { path: t.path.clone(), reason: KeepReason::UserModified });
+                    keep.push(Keep {
+                        path: t.path.clone(),
+                        reason: KeepReason::UserModified,
+                    });
                     if mode == PlanMode::Update {
                         warnings.push(format!("{} was changed locally and is kept", t.path));
                     }
@@ -330,7 +354,10 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
                 }
             }
             Mode::Managed if mode == PlanMode::Update && is_dll(&t.path) => {
-                keep.push(Keep { path: t.path.clone(), reason: KeepReason::PlayerDll });
+                keep.push(Keep {
+                    path: t.path.clone(),
+                    reason: KeepReason::PlayerDll,
+                });
                 new_files.insert(t.path.clone(), kept_entry());
             }
             _ => {
@@ -353,7 +380,10 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
                 let op = if h == s.sha256 {
                     Op::Delete
                 } else if is_dll(p) {
-                    keep.push(Keep { path: p.clone(), reason: KeepReason::ObsoleteKept });
+                    keep.push(Keep {
+                        path: p.clone(),
+                        reason: KeepReason::ObsoleteKept,
+                    });
                     continue;
                 } else {
                     Op::Preserve
@@ -368,7 +398,10 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
                 });
                 scheduled_delete.insert(fold(p));
             } else if meta.target(&disabled_twin(p)).is_file() {
-                keep.push(Keep { path: p.clone(), reason: KeepReason::ObsoleteKept });
+                keep.push(Keep {
+                    path: p.clone(),
+                    reason: KeepReason::ObsoleteKept,
+                });
             }
         }
 
@@ -428,7 +461,10 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
         let obj = meta.object(&sha);
         let src = if std::fs::metadata(&obj).is_ok_and(|md| md.len() == c.size) {
             Source::Downloaded
-        } else if let Some(p) = local_content.get(&sha).or_else(|| sibling_content.get(&sha)) {
+        } else if let Some(p) = local_content
+            .get(&sha)
+            .or_else(|| sibling_content.get(&sha))
+        {
             Source::Local(p.clone())
         } else {
             feed.insert(sha.clone(), c.size);

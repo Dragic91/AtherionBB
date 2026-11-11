@@ -20,7 +20,10 @@ impl Signer {
     pub fn from_key_file(path: &Path, passphrase: Option<&[u8]>) -> Result<Signer> {
         let f = bb_sign::keyfile::read_key_file(path)?;
         let key = f.open(passphrase)?;
-        Ok(Signer { key, key_id: f.key_id })
+        Ok(Signer {
+            key,
+            key_id: f.key_id,
+        })
     }
 }
 
@@ -30,7 +33,9 @@ pub struct FeedDir {
 
 impl FeedDir {
     pub fn new(root: &Path) -> Self {
-        Self { root: root.to_path_buf() }
+        Self {
+            root: root.to_path_buf(),
+        }
     }
 
     pub fn path(&self, rel: &str) -> PathBuf {
@@ -84,7 +89,8 @@ impl FeedDir {
     /// Write `rel` and `rel.sig` atomically (json first, then sig).
     pub fn write_signed(&self, rel: &str, bytes: &[u8], signer: &Signer) -> Result<()> {
         let sig = bb_sign::sign(bytes, &signer.key, &signer.key_id).to_json_bytes();
-        bb_update::fsx::atomic_write(&self.path(rel), bytes).map_err(|e| PublishError::Io(e.to_string()))?;
+        bb_update::fsx::atomic_write(&self.path(rel), bytes)
+            .map_err(|e| PublishError::Io(e.to_string()))?;
         bb_update::fsx::atomic_write(&self.path(&format!("{rel}.sig")), &sig)
             .map_err(|e| PublishError::Io(e.to_string()))?;
         Ok(())
@@ -102,9 +108,11 @@ impl FeedDir {
     pub fn manifest(&self, rel: &str) -> Result<Option<Manifest>> {
         match self.read(rel)? {
             None => Ok(None),
-            Some(b) => Ok(Some(bb_manifest::parse(&b).map_err(|e| {
-                PublishError::Inconsistent(format!("{rel}: {e}"))
-            })?)),
+            Some(b) => {
+                Ok(Some(bb_manifest::parse(&b).map_err(|e| {
+                    PublishError::Inconsistent(format!("{rel}: {e}"))
+                })?))
+            }
         }
     }
 

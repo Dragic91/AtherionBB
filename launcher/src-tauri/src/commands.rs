@@ -1,0 +1,106 @@
+//! Tauri commands (LAUNCHER.md §3.11). Every command is in the capability allow-list and checks
+//! its inputs in Rust. Errors are typed `{code, message}`.
+
+use std::sync::Mutex;
+
+use serde::Serialize;
+use serde_json::{Value, json};
+use tauri::{AppHandle, State};
+use tauri_plugin_opener::OpenerExt;
+
+use crate::paths::Paths;
+use crate::settings::{self, Defaults, LoadReport, Settings};
+
+pub struct AppState {
+    pub paths: Paths,
+    pub defaults: Defaults,
+    pub settings: Mutex<Settings>,
+    pub load_report: LoadReport,
+}
+
+#[derive(Debug, Serialize)]
+pub struct CmdError {
+    pub code: &'static str,
+    pub message: String,
+}
+
+impl CmdError {
+    fn new(code: &'static str, message: impl Into<String>) -> Self {
+        Self {
+            code,
+            message: message.into(),
+        }
+    }
+}
+
+/// External links: https URLs from this fixed table only (§6.3).
+pub const EXTERNAL: [(&str, &str); 2] = [
+    ("tailscale-download", "https://tailscale.com/download"),
+    (
+        "webview2-runtime",
+        "https://developer.microsoft.com/microsoft-edge/webview2/",
+    ),
+];
+
+#[tauri::command]
+pub fn bootstrap(app: AppHandle, state: State<'_, AppState>) -> Value {
+    let s = state.settings.lock().expect("settings lock").clone();
+    json!({
+        "version": app.package_info().version.to_string(),
+        "identifier": app.config().identifier,
+        "feedConfigured": !s.feed_url.is_empty(),
+        "settings": settings::to_value(&s),
+        "settingsIssues": state.load_report.issues,
+        "corruptBackup": state.load_report.corrupt_backup.as_ref().map(|p| p.display().to_string()),
+        "configDir": state.paths.config_dir.display().to_string(),
+        "logDir": state.paths.logs_dir().display().to_string(),
+    })
+}
+
+#[tauri::command]
+pub fn settings_get(state: State<'_, AppState>) -> Value {
+    settings::to_value(&state.settings.lock().expect("settings lock"))
+}
+
+/// Accepts a full or partial settings object; stores and returns the sanitised result.
+#[tauri::command]
+pub fn settings_save(state: State<'_, AppState>, settings: Value) -> Result<Value, CmdError> {
+    if !settings.is_object() {
+        return Err(CmdError::new("invalid_input", "settings must be an object"));
+    }
+    let mut cur = state.settings.lock().expect("settings lock");
+    let merged = settings::merged(&cur, &settings);
+    let (stored, issues) = settings::save(&state.paths.settings_file(), &merged, &state.defaults)
+        .map_err(|e| CmdError::new("io", e.to_string()))?;
+    if !issues.is_empty() {
+        tracing::warn!(
+            ?issues,
+            "settings_save: invalid values replaced by defaults"
+        );
+    }
+    tracing::info!("settings saved");
+    *cur = stored.clone();
+    Ok(settings::to_value(&stored))
+}
+
+#[tauri::command]
+pub fn open_external(app: AppHandle, key: String) -> Result<(), CmdError> {
+    let url = EXTERNAL
+        .iter()
+        .find(|(k, _)| *k == key)
+        .map(|(_, u)| *u)
+        .ok_or_else(|| CmdError::new("invalid_input", "unknown link"))?;
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| CmdError::new("open_failed", e.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn external_table_is_https_only() {
+        for (_, u) in super::EXTERNAL {
+            assert!(u.starts_with("https://"), "{u}");
+        }
+    }
+}

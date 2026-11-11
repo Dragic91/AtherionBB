@@ -92,7 +92,11 @@ pub fn read_journal(meta: &Meta) -> Result<Option<Journal>> {
 }
 
 /// Link/copy every add/replace source to `stage/<n>`, build the journal entries.
-pub fn stage(meta: &Meta, plan: &Plan, opts: &ApplyOptions) -> Result<(Vec<JournalEntry>, Vec<String>)> {
+pub fn stage(
+    meta: &Meta,
+    plan: &Plan,
+    opts: &ApplyOptions,
+) -> Result<(Vec<JournalEntry>, Vec<String>)> {
     fsx::remove_dir_all_if_exists(&meta.stage())?;
     std::fs::create_dir_all(meta.stage()).ctx(meta.stage())?;
     let mut entries = vec![];
@@ -107,7 +111,11 @@ pub fn stage(meta: &Meta, plan: &Plan, opts: &ApplyOptions) -> Result<(Vec<Journ
                 _ => meta.object(sha),
             };
             let dst = meta.stage().join(n.to_string());
-            fsx::link_or_copy(&src, &dst, opts.allow_hardlinks && plan.hard_links && c.linkable)?;
+            fsx::link_or_copy(
+                &src,
+                &dst,
+                opts.allow_hardlinks && plan.hard_links && c.linkable,
+            )?;
             let len = std::fs::metadata(&dst).ctx(&dst)?.len();
             if len != c.size {
                 return Err(Error::StageMismatch(c.path.clone()));
@@ -164,11 +172,21 @@ pub fn apply(meta: &Meta, plan: &Plan, opts: &ApplyOptions) -> Result<()> {
         for e in &j.entries {
             let target = meta.target(&e.path);
             if e.existed {
-                fsx::rename_retry(&target, &meta.backup().join(e.n.to_string()), opts.rename_retries, opts.rename_delay)?;
+                fsx::rename_retry(
+                    &target,
+                    &meta.backup().join(e.n.to_string()),
+                    opts.rename_retries,
+                    opts.rename_delay,
+                )?;
                 fp.check(&format!("backed-up:{}", e.n))?;
             }
             if matches!(e.op, Op::Add | Op::Replace) {
-                fsx::rename_retry(&meta.stage().join(e.n.to_string()), &target, opts.rename_retries, opts.rename_delay)?;
+                fsx::rename_retry(
+                    &meta.stage().join(e.n.to_string()),
+                    &target,
+                    opts.rename_retries,
+                    opts.rename_delay,
+                )?;
                 fp.check(&format!("placed:{}", e.n))?;
             }
         }

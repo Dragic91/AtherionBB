@@ -27,7 +27,13 @@ async fn fixture(sizes: &[usize]) -> Fx {
         let data = det_bytes(1000 + i as u64, *s);
         let sha = sha256_hex(&data);
         std::fs::write(feed.path().join("objects").join(&sha), &data).unwrap();
-        objs.push((ObjectReq { sha256: sha, size: *s as u64 }, data));
+        objs.push((
+            ObjectReq {
+                sha256: sha,
+                size: *s as u64,
+            },
+            data,
+        ));
     }
     let server = FeedServer::start(feed.path(), Some(TOKEN)).await;
     Fx {
@@ -58,7 +64,9 @@ impl Fx {
         }
     }
     fn part(&self, i: usize) -> std::path::PathBuf {
-        self.dl.path().join(format!("{}.part", self.objs[i].0.sha256))
+        self.dl
+            .path()
+            .join(format!("{}.part", self.objs[i].0.sha256))
     }
     fn obj_path(&self, i: usize) -> String {
         format!("/objects/{}", self.objs[i].0.sha256)
@@ -80,11 +88,12 @@ async fn parallel_download_respects_limit_and_auth_header() {
     assert_eq!(r.bytes_received, 210_000);
     let max = fx.server.max_inflight();
     assert!((2..=3).contains(&max), "max in flight {max}");
-    assert!(fx
-        .server
-        .requests()
-        .iter()
-        .all(|r| r.authorization.as_deref() == Some("Bearer test-token-123")));
+    assert!(
+        fx.server
+            .requests()
+            .iter()
+            .all(|r| r.authorization.as_deref() == Some("Bearer test-token-123"))
+    );
 }
 
 #[tokio::test]
@@ -102,7 +111,9 @@ async fn sequential_is_largest_first() {
 async fn resume_uses_range_and_rehashes_prefix() {
     let fx = fixture(&[100_000]).await;
     write_prefix(&fx.part(0), &fx.objs[0].1, 40_000);
-    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap();
+    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap();
     fx.assert_all_present();
     assert_eq!(r.resumed, 1);
     assert_eq!(r.bytes_received, 60_000);
@@ -117,9 +128,15 @@ async fn corrupt_prefix_is_detected_and_restarted() {
     let mut bad = fx.objs[0].1.clone();
     bad[10] ^= 0xFF;
     write_prefix(&fx.part(0), &bad, 20_000);
-    download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap();
+    download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap();
     fx.assert_all_present();
-    assert_eq!(fx.server.object_requests(), 2, "resume, mismatch, then full restart");
+    assert_eq!(
+        fx.server.object_requests(),
+        2,
+        "resume, mismatch, then full restart"
+    );
 }
 
 #[tokio::test]
@@ -127,7 +144,9 @@ async fn status_200_instead_of_206_restarts_at_zero() {
     let fx = fixture(&[50_000]).await;
     write_prefix(&fx.part(0), &fx.objs[0].1, 10_000);
     fx.server.add_fault("/objects/", Fault::IgnoreRange, 1);
-    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap();
+    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap();
     fx.assert_all_present();
     assert_eq!(r.bytes_received, 50_000);
     assert_eq!(r.resumed, 0);
@@ -138,7 +157,9 @@ async fn bad_content_range_retries() {
     let fx = fixture(&[50_000]).await;
     write_prefix(&fx.part(0), &fx.objs[0].1, 10_000);
     fx.server.add_fault("/objects/", Fault::BadContentRange, 1);
-    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap();
+    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap();
     fx.assert_all_present();
     assert_eq!(r.retries, 1);
 }
@@ -147,7 +168,9 @@ async fn bad_content_range_retries() {
 async fn content_encoding_is_rejected() {
     let fx = fixture(&[5_000]).await;
     fx.server.add_fault("/objects/", Fault::ContentEncoding, 10);
-    let e = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap_err();
+    let e = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap_err();
     assert_eq!(e.code(), "feed_misconfigured", "{e}");
     assert_eq!(fx.server.object_requests(), 1, "no retry");
 }
@@ -156,7 +179,9 @@ async fn content_encoding_is_rejected() {
 async fn oversize_is_fatal() {
     let fx = fixture(&[5_000]).await;
     fx.server.add_fault("/objects/", Fault::Oversize(10), 10);
-    let e = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap_err();
+    let e = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap_err();
     assert!(matches!(e, Error::Oversize(_)), "{e}");
     assert!(!fx.part(0).exists());
 }
@@ -167,7 +192,9 @@ async fn stall_then_resume() {
     fx.server
         .add_fault("/objects/", Fault::Stall(16_384, Duration::from_secs(3)), 1);
     let t = Instant::now();
-    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap();
+    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap();
     fx.assert_all_present();
     assert!(t.elapsed() < Duration::from_secs(3), "stall watchdog fired");
     let reqs = fx.server.requests();
@@ -180,7 +207,9 @@ async fn stall_then_resume() {
 async fn truncated_body_resumes() {
     let fx = fixture(&[60_000]).await;
     fx.server.add_fault("/objects/", Fault::Truncate(25_000), 1);
-    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap();
+    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap();
     fx.assert_all_present();
     assert_eq!(r.resumed, 1);
 }
@@ -189,7 +218,9 @@ async fn truncated_body_resumes() {
 async fn server_errors_then_ok() {
     let fx = fixture(&[5_000]).await;
     fx.server.add_fault("/objects/", Fault::Status(503), 2);
-    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap();
+    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap();
     fx.assert_all_present();
     assert_eq!(r.retries, 2);
     fx.server.add_fault("/objects/", Fault::Status(429), 1);
@@ -199,8 +230,13 @@ async fn server_errors_then_ok() {
 async fn persistent_5xx_gives_up_after_five_attempts() {
     let fx = fixture(&[5_000]).await;
     fx.server.add_fault("/objects/", Fault::Status(500), 100);
-    let e = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap_err();
-    assert!(matches!(e, Error::DownloadFailed { attempts: 5, .. }), "{e}");
+    let e = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(e, Error::DownloadFailed { attempts: 5, .. }),
+        "{e}"
+    );
     assert_eq!(fx.server.object_requests(), 5);
 }
 
@@ -209,11 +245,15 @@ async fn unauthorized_is_fatal() {
     let fx = fixture(&[5_000]).await;
     let mut o = fx.opts();
     o.token = None;
-    let e = download_objects(fx.dl.path(), &fx.reqs(), o).await.unwrap_err();
+    let e = download_objects(fx.dl.path(), &fx.reqs(), o)
+        .await
+        .unwrap_err();
     assert_eq!(e.code(), "login_required");
     assert_eq!(fx.server.object_requests(), 1);
     fx.server.add_fault("/objects/", Fault::Status(403), 1);
-    let e = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap_err();
+    let e = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap_err();
     assert_eq!(e.code(), "login_required");
 }
 
@@ -221,8 +261,13 @@ async fn unauthorized_is_fatal() {
 async fn missing_object_is_feed_incomplete() {
     let fx = fixture(&[5_000]).await;
     let mut reqs = fx.reqs();
-    reqs.push(ObjectReq { sha256: "ab".repeat(32), size: 10 });
-    let e = download_objects(fx.dl.path(), &reqs, fx.opts()).await.unwrap_err();
+    reqs.push(ObjectReq {
+        sha256: "ab".repeat(32),
+        size: 10,
+    });
+    let e = download_objects(fx.dl.path(), &reqs, fx.opts())
+        .await
+        .unwrap_err();
     assert_eq!(e.code(), "feed_incomplete");
 }
 
@@ -230,15 +275,20 @@ async fn missing_object_is_feed_incomplete() {
 async fn redirect_is_refused() {
     let fx = fixture(&[5_000]).await;
     fx.server.add_fault("/objects/", Fault::Redirect, 1);
-    let e = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap_err();
+    let e = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap_err();
     assert_eq!(e.code(), "feed_misconfigured");
 }
 
 #[tokio::test]
 async fn hash_mismatch_then_ok() {
     let fx = fixture(&[20_000]).await;
-    fx.server.add_fault("/objects/", Fault::CorruptByte(1234), 1);
-    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap();
+    fx.server
+        .add_fault("/objects/", Fault::CorruptByte(1234), 1);
+    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap();
     fx.assert_all_present();
     assert_eq!(r.retries, 1);
     // second request started from zero, not resumed
@@ -249,9 +299,16 @@ async fn hash_mismatch_then_ok() {
 async fn hash_mismatch_forever_fails() {
     let fx = fixture(&[20_000]).await;
     fx.server.add_fault("/objects/", Fault::CorruptByte(5), 100);
-    let e = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap_err();
+    let e = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap_err();
     assert!(matches!(e, Error::DownloadFailed { .. }));
-    assert!(!fx.dl.path().join(format!("{}.obj", fx.objs[0].0.sha256)).exists());
+    assert!(
+        !fx.dl
+            .path()
+            .join(format!("{}.obj", fx.objs[0].0.sha256))
+            .exists()
+    );
 }
 
 #[tokio::test]
@@ -284,7 +341,9 @@ async fn pause_keeps_part_and_resume_finishes() {
     let partial = std::fs::metadata(fx.part(0)).unwrap().len();
     assert!(partial > 0 && partial < 400_000, "partial {partial}");
     fx.server.set_chunk_delay(None);
-    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap();
+    let r = download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap();
     fx.assert_all_present();
     assert_eq!(r.bytes_received, 400_000 - partial);
 }
@@ -312,8 +371,12 @@ async fn progress_events_are_emitted() {
 #[tokio::test]
 async fn complete_objects_are_not_downloaded_again() {
     let fx = fixture(&[5_000, 6_000]).await;
-    download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap();
+    download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap();
     fx.server.clear_requests();
-    download_objects(fx.dl.path(), &fx.reqs(), fx.opts()).await.unwrap();
+    download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap();
     assert_eq!(fx.server.object_requests(), 0);
 }

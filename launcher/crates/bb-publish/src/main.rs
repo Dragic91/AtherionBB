@@ -11,7 +11,11 @@ use bb_publish::{PublishError, Result};
 use clap::{Parser, Subcommand, ValueEnum};
 
 #[derive(Parser)]
-#[command(name = "bb-publish", version, about = "Publish Bronzebeard releases to the update feed")]
+#[command(
+    name = "bb-publish",
+    version,
+    about = "Publish Bronzebeard releases to the update feed"
+)]
 struct Cli {
     #[command(subcommand)]
     cmd: Cmd,
@@ -66,8 +70,11 @@ enum Cmd {
         /// Refuse every file whose origin is not `own`.
         #[arg(long)]
         public: bool,
-        #[command(flatten)]
-        key: Option<KeyArgs>,
+        /// Protected signing key (required unless --dry-run).
+        #[arg(long)]
+        key: Option<PathBuf>,
+        #[arg(long, default_value = "BB_KEY_PASSPHRASE")]
+        passphrase_env: String,
         /// mpqcli v0.12.0 executable (or env BB_MPQCLI) for the DBFilesClient checks.
         #[arg(long)]
         mpqcli: Option<PathBuf>,
@@ -165,7 +172,11 @@ fn run(cli: Cli) -> Result<()> {
             passphrase_env,
             pub_file,
         } => {
-            let prot = protection.unwrap_or(if cfg!(windows) { Prot::Dpapi } else { Prot::Passphrase });
+            let prot = protection.unwrap_or(if cfg!(windows) {
+                Prot::Dpapi
+            } else {
+                Prot::Passphrase
+            });
             let pass;
             let p = match prot {
                 Prot::Dpapi => ops::Protection::Dpapi,
@@ -174,7 +185,9 @@ fn run(cli: Cli) -> Result<()> {
                         PublishError::Signing(format!("set {passphrase_env} to the key passphrase"))
                     })?;
                     if pass.len() < 12 {
-                        return Err(PublishError::Signing("passphrase must be at least 12 characters".into()));
+                        return Err(PublishError::Signing(
+                            "passphrase must be at least 12 characters".into(),
+                        ));
                     }
                     ops::Protection::Passphrase {
                         pass: pass.as_bytes(),
@@ -184,7 +197,10 @@ fn run(cli: Cli) -> Result<()> {
             };
             let (path, entry) = ops::keygen(&key_id, &out, p)?;
             println!("private key: {}", path.display());
-            println!("{}", serde_json::to_string_pretty(&entry).expect("serialises"));
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&entry).expect("serialises")
+            );
             if let Some(pf) = pub_file {
                 ops::merge_pub_key(&pf, entry)?;
                 println!("public key added to {}", pf.display());
@@ -196,12 +212,23 @@ fn run(cli: Cli) -> Result<()> {
             dry_run,
             public,
             key,
+            passphrase_env,
             mpqcli,
             report,
         } => {
-            let signer = match (&key, dry_run) {
-                (Some(k), false) => Some(k.signer()?),
-                (None, false) => return Err(PublishError::Signing("--key is required (or use --dry-run)".into())),
+            let signer = match (key, dry_run) {
+                (Some(k), false) => Some(
+                    KeyArgs {
+                        key: k,
+                        passphrase_env,
+                    }
+                    .signer()?,
+                ),
+                (None, false) => {
+                    return Err(PublishError::Signing(
+                        "--key is required (or use --dry-run)".into(),
+                    ));
+                }
                 _ => None,
             };
             let lister = mpq_lister(&mpqcli);
@@ -240,17 +267,18 @@ fn run(cli: Cli) -> Result<()> {
                 };
                 prepare(Path::new(&target), &opts)?.manifest
             } else {
-                fd.release(&target)?
-                    .ok_or_else(|| PublishError::Validation(format!("release {target} not found")))?
+                fd.release(&target)?.ok_or_else(|| {
+                    PublishError::Validation(format!("release {target} not found"))
+                })?
             };
-            let old = match (&against, &channel) {
-                (Some(v), _) => Some(
-                    fd.release(v)?
-                        .ok_or_else(|| PublishError::Validation(format!("release {v} not found")))?,
-                ),
-                (None, Some(c)) => fd.channel(c)?,
-                (None, None) => fd.channel(&new.channel)?,
-            };
+            let old =
+                match (&against, &channel) {
+                    (Some(v), _) => Some(fd.release(v)?.ok_or_else(|| {
+                        PublishError::Validation(format!("release {v} not found"))
+                    })?),
+                    (None, Some(c)) => fd.channel(c)?,
+                    (None, None) => fd.channel(&new.channel)?,
+                };
             let r = ops::diff(&fd, old.as_ref(), &new);
             if json {
                 println!("{}", serde_json::to_string_pretty(&r).expect("serialises"));
@@ -265,16 +293,36 @@ fn run(cli: Cli) -> Result<()> {
             version,
             key,
         } => {
-            let m = ops::promote(&FeedDir::new(&feed), &from, &to, &version, &key.signer()?, None)?;
-            println!("promoted {} to {} as sequence {}", m.version, m.channel, m.sequence);
+            let m = ops::promote(
+                &FeedDir::new(&feed),
+                &from,
+                &to,
+                &version,
+                &key.signer()?,
+                None,
+            )?;
+            println!(
+                "promoted {} to {} as sequence {}",
+                m.version, m.channel, m.sequence
+            );
         }
-        Cmd::Rollback { feed, channel, to, key } => {
+        Cmd::Rollback {
+            feed,
+            channel,
+            to,
+            key,
+        } => {
             let m = ops::rollback(&FeedDir::new(&feed), &channel, &to, &key.signer()?, None)?;
-            println!("{} now serves {} (rollbackOf) as sequence {}", m.channel, m.version, m.sequence);
+            println!(
+                "{} now serves {} (rollbackOf) as sequence {}",
+                m.channel, m.version, m.sequence
+            );
         }
         Cmd::Verify { feed, keys, deep } => {
-            let kb = std::fs::read(&keys).map_err(|e| PublishError::Io(format!("{}: {e}", keys.display())))?;
-            let tk = bb_sign::TrustedKeys::from_pub_json(&kb).map_err(|e| PublishError::Signing(e.to_string()))?;
+            let kb = std::fs::read(&keys)
+                .map_err(|e| PublishError::Io(format!("{}: {e}", keys.display())))?;
+            let tk = bb_sign::TrustedKeys::from_pub_json(&kb)
+                .map_err(|e| PublishError::Signing(e.to_string()))?;
             let r = ops::verify(&FeedDir::new(&feed), &tk, deep)?;
             println!(
                 "verify: {} manifests, {} objects{}",
@@ -297,12 +345,18 @@ fn run(cli: Cli) -> Result<()> {
                     e.version,
                     e.created_at,
                     e.bytes,
-                    e.rollback_of.map(|r| format!("  rollbackOf {r}")).unwrap_or_default(),
+                    e.rollback_of
+                        .map(|r| format!("  rollbackOf {r}"))
+                        .unwrap_or_default(),
                     if e.current { "  ← current" } else { "" }
                 );
             }
         }
-        Cmd::Gc { feed, keep, dry_run } => {
+        Cmd::Gc {
+            feed,
+            keep,
+            dry_run,
+        } => {
             let r = ops::gc(&FeedDir::new(&feed), keep, dry_run)?;
             println!(
                 "gc{}: keep {:?}, remove releases {:?}, {} objects ({} bytes)",

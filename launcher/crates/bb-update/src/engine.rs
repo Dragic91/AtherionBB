@@ -36,7 +36,11 @@ pub fn prune_parts(meta: &Meta, plan: &Plan) {
 }
 
 /// Recover, plan and (unless `Verify`) download + apply.
-pub async fn run(input: &PlanInput<'_>, dl: Option<DownloadOptions>, ap: &ApplyOptions) -> Result<Outcome> {
+pub async fn run(
+    input: &PlanInput<'_>,
+    dl: Option<DownloadOptions>,
+    ap: &ApplyOptions,
+) -> Result<Outcome> {
     let meta = Meta::new(input.root);
     let recovery = apply::recover(input.root, &ap.failpoints)?;
     let state = State::load(&meta)?;
@@ -52,7 +56,8 @@ pub async fn run(input: &PlanInput<'_>, dl: Option<DownloadOptions>, ap: &ApplyO
     prune_parts(&meta, &plan);
     let mut report = None;
     if !plan.objects.is_empty() {
-        let opts = dl.ok_or_else(|| Error::Internal("plan needs downloads but no feed configured".into()))?;
+        let opts = dl
+            .ok_or_else(|| Error::Internal("plan needs downloads but no feed configured".into()))?;
         report = Some(download::download_objects(&meta.downloads(), &plan.objects, opts).await?);
     }
     let applied = plan.needs_state_write;

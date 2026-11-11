@@ -1,0 +1,46 @@
+# Release definition for bb-publish (LAUNCHER.md §4.2). Copy to releases/<version>.toml.
+# Paths point OUTSIDE the repo: client files are never committed (D-010/D-011).
+schema = 1
+version = "1.0.0"
+channel = "test"                       # publish to test, then: publish.ps1 promote --version 1.0.0
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes_file = "../notes/1.0.0.md"
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'   # TOML literal string: no escapes
+core_addons = []                       # Interface/AddOns/<Folder> shipped without a component
+
+[requires]
+dbcSet = "auto"                        # computed from dbc_dir; launcher compares with realm.json
+serverCore = "4c45493"
+
+[[layer]]                              # later layers override earlier ones
+source = "E:/Bronzebeard/game/client"  # pristine snapshot, read only
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", "CLIENT-RELEASE.json", "README.txt"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/1.0.0"   # output of repo scripts (patched exe, patch-BB.MPQ, ...)
+origin = "own"
+
+# [[layer]]
+# source = "E:/Bronzebeard/game/hd-pack/2.0"
+# origin = "thirdparty"
+# profile = ["hd"]
+
+[modes]                                # glob → mode, or { mode = "...", linkable = false }; later patterns win
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"
+
+# [[component]]
+# id = "addon.questie"
+# title = "Questie"
+# source = "E:/Bronzebeard/addons/Questie"
+# origin = "thirdparty"
+# target = "Interface/AddOns/Questie"
+# default = false
+
+# [[delete]]
+# path = "Data/patch-OLD.MPQ"
+# sha256 = ["<sha256 of the retired file>"]

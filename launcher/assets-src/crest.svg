@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+  <!-- Bronzebeard crest: original design for this project (hex shield, anvil, braided-beard chevrons). -->
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E2B47A"/>
+      <stop offset=".55" stop-color="#C08A4E"/>
+      <stop offset="1" stop-color="#7A5530"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 3 L57 15 L57 41 L32 61 L7 41 L7 15 Z" fill="#1E242A" stroke="url(#b)" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M32 9 L52 18.5 L52 39 L32 55 L12 39 L12 18.5 Z" fill="none" stroke="#38424B" stroke-width="1.2"/>
+  <path d="M17 22 H47 L43 28 H37 V33 L42 38 H22 L27 33 V28 H21 Z" fill="url(#b)"/>
+  <path d="M23 43 L32 50 L41 43" fill="none" stroke="#4FD1C5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M27 46.5 L32 50.5 L37 46.5" fill="none" stroke="#4FD1C5" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+</svg>

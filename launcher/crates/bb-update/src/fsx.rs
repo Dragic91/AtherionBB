@@ -48,7 +48,9 @@ pub fn fsync_dir(_dir: &Path) -> Result<()> {
 
 /// tmp → fsync → rename → fsync dir (§3.7: "All JSON written atomically").
 pub fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
-    let dir = path.parent().ok_or_else(|| Error::Internal("no parent".into()))?;
+    let dir = path
+        .parent()
+        .ok_or_else(|| Error::Internal("no parent".into()))?;
     std::fs::create_dir_all(dir).ctx(dir)?;
     let tmp = path.with_extension(format!("tmp-{}", std::process::id()));
     {
@@ -186,7 +188,9 @@ pub fn hard_links_work(dir: &Path) -> bool {
 pub fn free_space(path: &Path) -> Result<u64> {
     let mut p = path;
     while !p.exists() {
-        p = p.parent().ok_or_else(|| Error::Internal("no existing ancestor".into()))?;
+        p = p
+            .parent()
+            .ok_or_else(|| Error::Internal("no existing ancestor".into()))?;
     }
     fs4::available_space(p).ctx(p)
 }

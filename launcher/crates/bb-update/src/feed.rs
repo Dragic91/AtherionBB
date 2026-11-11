@@ -38,7 +38,10 @@ impl FeedClient {
             if let Some(t) = &self.token {
                 req = req.header(AUTHORIZATION, format!("Bearer {t}"));
             }
-            let mut resp = req.send().await.map_err(|e| Error::Network(e.to_string()))?;
+            let mut resp = req
+                .send()
+                .await
+                .map_err(|e| Error::Network(e.to_string()))?;
             let st = resp.status().as_u16();
             match st {
                 200 => {}
@@ -48,11 +51,18 @@ impl FeedClient {
                 300..=399 => return Err(Error::FeedMisconfigured(format!("redirect {st}"))),
                 _ => return Err(Error::Network(format!("HTTP {st}"))),
             }
-            if resp.content_length().is_some_and(|l| l as usize > MAX_BODY_BYTES) {
+            if resp
+                .content_length()
+                .is_some_and(|l| l as usize > MAX_BODY_BYTES)
+            {
                 return Err(Error::Manifest(bb_manifest::ManifestError::TooLarge));
             }
             let mut out = Vec::new();
-            while let Some(c) = resp.chunk().await.map_err(|e| Error::Network(e.to_string()))? {
+            while let Some(c) = resp
+                .chunk()
+                .await
+                .map_err(|e| Error::Network(e.to_string()))?
+            {
                 if out.len() + c.len() > MAX_BODY_BYTES {
                     return Err(Error::Manifest(bb_manifest::ManifestError::TooLarge));
                 }
@@ -80,7 +90,9 @@ impl FeedClient {
         let bytes = self.get(&rel).await?;
         let sig = match self.get(&format!("{rel}.sig")).await {
             Err(Error::NoRelease) => {
-                return Err(Error::Signature(bb_sign::SignError::Malformed("missing .sig".into())));
+                return Err(Error::Signature(bb_sign::SignError::Malformed(
+                    "missing .sig".into(),
+                )));
             }
             r => r?,
         };

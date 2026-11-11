@@ -47,8 +47,14 @@ fn fast_path_then_slow_path() {
     std::fs::write(&f, &files[2].data).unwrap();
     let p = plan_of(&input(d.path(), &m, "pristine"));
     assert!(!p.needs_update);
-    assert!(p.needs_state_write, "fingerprint refresh is written to state");
-    assert_eq!(keep_reason(&p, "Data/common.MPQ"), Some(KeepReason::UpToDate));
+    assert!(
+        p.needs_state_write,
+        "fingerprint refresh is written to state"
+    );
+    assert_eq!(
+        keep_reason(&p, "Data/common.MPQ"),
+        Some(KeepReason::UpToDate)
+    );
 }
 
 #[test]
@@ -106,7 +112,10 @@ fn graphics_toggles_follow_settings_in_repair() {
     i.mode = PlanMode::Repair;
     i.graphics.d3d9_off = true;
     let p = plan_of(&i);
-    assert_eq!(keep_reason(&p, "d3d9.dll"), Some(KeepReason::GraphicsToggle));
+    assert_eq!(
+        keep_reason(&p, "d3d9.dll"),
+        Some(KeepReason::GraphicsToggle)
+    );
     assert_eq!(paths(&p.add), vec!["dxgi.dll"]);
 }
 
@@ -120,7 +129,10 @@ fn player_dll_kept_required_dll_restored() {
     std::fs::write(rel_path(d.path(), "dxvk-helper.dll"), b"player build").unwrap();
     std::fs::write(rel_path(d.path(), "Extensions.dll"), b"tampered").unwrap();
     let p = plan_of(&input(d.path(), &m, "pristine"));
-    assert_eq!(keep_reason(&p, "dxvk-helper.dll"), Some(KeepReason::PlayerDll));
+    assert_eq!(
+        keep_reason(&p, "dxvk-helper.dll"),
+        Some(KeepReason::PlayerDll)
+    );
     assert_eq!(paths(&p.replace), vec!["Extensions.dll"]);
     // required: a .DISABLED toggle is not honoured either
     std::fs::remove_file(rel_path(d.path(), "Extensions.dll")).unwrap();
@@ -155,12 +167,18 @@ fn user_editable_rules() {
     // repair: untouched unless ticked
     let mut i = input(d.path(), &m2, "pristine");
     i.mode = PlanMode::Repair;
-    assert_eq!(keep_reason(&plan_of(&i), "dxvk.conf"), Some(KeepReason::UserModified));
+    assert_eq!(
+        keep_reason(&plan_of(&i), "dxvk.conf"),
+        Some(KeepReason::UserModified)
+    );
     i.restore_user_editable = BTreeSet::from(["dxvk.conf".to_string()]);
     assert_eq!(paths(&plan_of(&i).replace), vec!["dxvk.conf"]);
     // missing → installed
     std::fs::remove_file(rel_path(d.path(), "dxvk.conf")).unwrap();
-    assert_eq!(paths(&plan_of(&input(d.path(), &m2, "pristine")).add), vec!["dxvk.conf"]);
+    assert_eq!(
+        paths(&plan_of(&input(d.path(), &m2, "pristine")).add),
+        vec!["dxvk.conf"]
+    );
 }
 
 #[test]
@@ -177,7 +195,10 @@ fn seed_rules() {
     for mode in [PlanMode::Update, PlanMode::Repair] {
         let mut i = input(d.path(), &m2, "pristine");
         i.mode = mode;
-        assert_eq!(keep_reason(&plan_of(&i), "Data/seed.txt"), Some(KeepReason::Seed));
+        assert_eq!(
+            keep_reason(&plan_of(&i), "Data/seed.txt"),
+            Some(KeepReason::Seed)
+        );
     }
     std::fs::remove_file(rel_path(d.path(), "Data/seed.txt")).unwrap();
     let mut i = input(d.path(), &m2, "pristine");
@@ -206,7 +227,10 @@ fn obsolete_unmodified_deleted_modified_preserved_custom_dll_kept() {
     assert!(del.contains(&("Data/old-b.MPQ".into(), Op::Preserve)));
     assert_eq!(del.len(), 2);
     assert_eq!(keep_reason(&p, "old.dll"), Some(KeepReason::ObsoleteKept));
-    assert_eq!(keep_reason(&p, "Data/old-c.MPQ"), Some(KeepReason::ObsoleteKept));
+    assert_eq!(
+        keep_reason(&p, "Data/old-c.MPQ"),
+        Some(KeepReason::ObsoleteKept)
+    );
     bb_update::apply::apply(&bb_update::state::Meta::new(d.path()), &p, &opts()).unwrap();
     let pres = d.path().join(".bronzebeard/preserved/1.0.0/Data/old-b.MPQ");
     assert_eq!(std::fs::read(pres).unwrap(), b"modified");
@@ -222,17 +246,40 @@ fn explicit_deletes() {
     install(d.path(), &m, &files);
     // files the launcher never owned (e.g. from an adopted folder)
     std::fs::write(rel_path(d.path(), "Data/patch-OLD.MPQ"), b"old patch").unwrap();
-    std::fs::write(rel_path(d.path(), "Data/patch-OTHER.MPQ"), b"someone else's").unwrap();
+    std::fs::write(
+        rel_path(d.path(), "Data/patch-OTHER.MPQ"),
+        b"someone else's",
+    )
+    .unwrap();
     std::fs::write(rel_path(d.path(), "Data/patch-FORCE.MPQ"), b"whatever").unwrap();
     let mut m2 = manifest_for("test", "1.1.0", 2, &files);
     m2.deletes = vec![
-        DeleteEntry { path: "Data/patch-OLD.MPQ".into(), sha256: vec![sha256_hex(b"old patch")], force: false },
-        DeleteEntry { path: "Data/patch-OTHER.MPQ".into(), sha256: vec![sha256_hex(b"old patch")], force: false },
-        DeleteEntry { path: "Data/patch-FORCE.MPQ".into(), sha256: vec![], force: true },
-        DeleteEntry { path: "Data/absent.MPQ".into(), sha256: vec![sha256_hex(b"x")], force: false },
+        DeleteEntry {
+            path: "Data/patch-OLD.MPQ".into(),
+            sha256: vec![sha256_hex(b"old patch")],
+            force: false,
+        },
+        DeleteEntry {
+            path: "Data/patch-OTHER.MPQ".into(),
+            sha256: vec![sha256_hex(b"old patch")],
+            force: false,
+        },
+        DeleteEntry {
+            path: "Data/patch-FORCE.MPQ".into(),
+            sha256: vec![],
+            force: true,
+        },
+        DeleteEntry {
+            path: "Data/absent.MPQ".into(),
+            sha256: vec![sha256_hex(b"x")],
+            force: false,
+        },
     ];
     let p = plan_of(&input(d.path(), &m2, "pristine"));
-    assert_eq!(paths(&p.delete), vec!["Data/patch-FORCE.MPQ", "Data/patch-OLD.MPQ"]);
+    assert_eq!(
+        paths(&p.delete),
+        vec!["Data/patch-FORCE.MPQ", "Data/patch-OLD.MPQ"]
+    );
     assert_eq!(p.warnings.len(), 1);
     assert!(p.warnings[0].contains("patch-OTHER"));
 }
@@ -241,8 +288,14 @@ fn explicit_deletes() {
 fn components_on_off() {
     let d = tmp();
     let mut files = base_files(11);
-    files.push(FixFile::new("Interface/AddOns/Questie/Questie.toc", b"toc".to_vec()).component("addon.questie"));
-    files.push(FixFile::new("Interface/AddOns/Questie/Questie.lua", b"lua".to_vec()).component("addon.questie"));
+    files.push(
+        FixFile::new("Interface/AddOns/Questie/Questie.toc", b"toc".to_vec())
+            .component("addon.questie"),
+    );
+    files.push(
+        FixFile::new("Interface/AddOns/Questie/Questie.lua", b"lua".to_vec())
+            .component("addon.questie"),
+    );
     let mut m = manifest_for("test", "1.0.0", 1, &files);
     m.components = vec![Component {
         id: "addon.questie".into(),
@@ -260,16 +313,30 @@ fn components_on_off() {
     let p = install_with(&i, &files);
     assert_eq!(p.add.len(), 2);
     // player adds a file inside the managed addon folder; and edits one owned file
-    std::fs::write(rel_path(d.path(), "Interface/AddOns/Questie/mine.lua"), b"x").unwrap();
-    std::fs::write(rel_path(d.path(), "Interface/AddOns/Questie/Questie.lua"), b"edited").unwrap();
+    std::fs::write(
+        rel_path(d.path(), "Interface/AddOns/Questie/mine.lua"),
+        b"x",
+    )
+    .unwrap();
+    std::fs::write(
+        rel_path(d.path(), "Interface/AddOns/Questie/Questie.lua"),
+        b"edited",
+    )
+    .unwrap();
     // disable → unmodified owned file deleted, modified preserved, player file untouched
     let p = plan_of(&input(d.path(), &m, "pristine"));
     let del: Vec<(String, Op)> = p.delete.iter().map(|c| (c.path.clone(), c.op)).collect();
     assert_eq!(
         del,
         vec![
-            ("Interface/AddOns/Questie/Questie.lua".to_string(), Op::Preserve),
-            ("Interface/AddOns/Questie/Questie.toc".to_string(), Op::Delete)
+            (
+                "Interface/AddOns/Questie/Questie.lua".to_string(),
+                Op::Preserve
+            ),
+            (
+                "Interface/AddOns/Questie/Questie.toc".to_string(),
+                Op::Delete
+            )
         ]
     );
 }
@@ -291,7 +358,10 @@ fn profile_filter_and_sibling_reuse() {
     assert_eq!(p.objects.len(), 1, "only the hd file is downloaded");
     assert_eq!(p.download_bytes, 4000);
     assert_eq!(
-        p.add.iter().filter(|c| matches!(c.source, Some(Source::Local(_)))).count(),
+        p.add
+            .iter()
+            .filter(|c| matches!(c.source, Some(Source::Local(_))))
+            .count(),
         3
     );
 }
@@ -372,7 +442,10 @@ fn verify_mode_reports_without_changing() {
     assert_eq!(paths(&out.plan.replace), vec!["Ascension.exe"]);
     assert!(!out.applied);
     assert_eq!(tree_hashes(d.path()), before);
-    assert_eq!(bb_update::state::State::load(&bb_update::state::Meta::new(d.path())).unwrap(), st);
+    assert_eq!(
+        bb_update::state::State::load(&bb_update::state::Meta::new(d.path())).unwrap(),
+        st
+    );
 }
 
 #[test]
@@ -384,7 +457,10 @@ fn already_downloaded_object_is_reused() {
     let p = plan_of(&input(d.path(), &m, "pristine"));
     assert_eq!(p.objects.len(), 2);
     assert_eq!(
-        p.add.iter().filter(|c| c.source == Some(Source::Downloaded)).count(),
+        p.add
+            .iter()
+            .filter(|c| c.source == Some(Source::Downloaded))
+            .count(),
         1
     );
 }

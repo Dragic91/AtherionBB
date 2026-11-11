@@ -194,3 +194,11 @@ against a cap-60 config; classify such failures as "not Bronzebeard" (P10).
 defaults in `docs/OWNER-DECISIONS.md` (rule: final live → realm data → existing reconstruction) are applied as P10 work;
 the owner can override any line there and the agent re-applies. D-021 is amended by A09 (stock curve + rate 1). P17.6
 (public operation) is NOT defaulted.
+
+## D-026 Launcher stack Tauri 2 + Svelte 5; design B "Runeforged Stone" as working default
+2026-11-11 · Context: P16.2 (spec docs/systems/LAUNCHER.md §6, §7). · Decision: Tauri 2 shell with Rust engine crates
+(`bb-manifest`, `bb-sign`, `bb-update`, `bb-testkit`, `bb-publish`; no Tauri dependency, reusable on Linux) and a Svelte 5 UI;
+exact-pinned dependencies ≥ 2 weeks old; direction B is the working theme, mocks A/B/C in `launcher/ui/mocks/` — the owner
+may pick another (one-line theme switch). · Evidence: `docs/evidence/P16.2-ci.txt` (ci.ps1 green: svelte-check, fmt,
+clippy -D warnings, 116 tests, cargo deny), `docs/evidence/P16.3-tests.txt`. · Open: feed/updater key pairs (owner + offline
+backup), Caddy feed host, Linux build of the engine crates (needs Rust in WSL).

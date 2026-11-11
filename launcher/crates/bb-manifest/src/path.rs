@@ -104,7 +104,10 @@ pub fn protected_reason(path: &str) -> Option<&'static str> {
     if segs.iter().any(|s| s.starts_with('.')) {
         return Some("dot-file or dot-dir (.bronzebeard/, .coa-launcher/, ...)");
     }
-    if segs.iter().any(|s| s.eq_ignore_ascii_case("SavedVariables")) {
+    if segs
+        .iter()
+        .any(|s| s.eq_ignore_ascii_case("SavedVariables"))
+    {
         return Some("SavedVariables/");
     }
     if segs
@@ -191,7 +194,8 @@ mod tests {
     #[test]
     fn rejects_reserved_names() {
         for p in [
-            "CON", "con.txt", "Data/PRN", "aux.dll", "NUL.MPQ", "COM1", "com9.x", "LPT1", "lpt5.dll",
+            "CON", "con.txt", "Data/PRN", "aux.dll", "NUL.MPQ", "COM1", "com9.x", "LPT1",
+            "lpt5.dll",
         ] {
             assert!(
                 matches!(validate_path(p), Err(PathError::ReservedName(_))),

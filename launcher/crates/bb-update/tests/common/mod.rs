@@ -10,8 +10,10 @@ use bb_update::state::{Meta, State};
 
 pub fn base_files(seed: u64) -> Vec<FixFile> {
     vec![
-        FixFile::new("Ascension.exe", bb_testkit::det_bytes(seed, 3000)).mode(bb_manifest::Mode::Required),
-        FixFile::new("Extensions.dll", bb_testkit::det_bytes(seed + 1, 2000)).mode(bb_manifest::Mode::Required),
+        FixFile::new("Ascension.exe", bb_testkit::det_bytes(seed, 3000))
+            .mode(bb_manifest::Mode::Required),
+        FixFile::new("Extensions.dll", bb_testkit::det_bytes(seed + 1, 2000))
+            .mode(bb_manifest::Mode::Required),
         FixFile::new("Data/common.MPQ", bb_testkit::det_bytes(seed + 2, 5000)),
     ]
 }
@@ -64,9 +66,14 @@ pub fn keep_reason(p: &Plan, path: &str) -> Option<bb_update::plan::KeepReason> 
     p.keep.iter().find(|k| k.path == path).map(|k| k.reason)
 }
 
-pub fn expected_tree(files: &[FixFile], extra: &[(&str, &[u8])]) -> std::collections::BTreeMap<String, String> {
-    let mut m: std::collections::BTreeMap<String, String> =
-        files.iter().map(|f| (f.path.clone(), f.entry.sha256.clone())).collect();
+pub fn expected_tree(
+    files: &[FixFile],
+    extra: &[(&str, &[u8])],
+) -> std::collections::BTreeMap<String, String> {
+    let mut m: std::collections::BTreeMap<String, String> = files
+        .iter()
+        .map(|f| (f.path.clone(), f.entry.sha256.clone()))
+        .collect();
     for (p, d) in extra {
         m.insert(p.to_string(), bb_testkit::sha256_hex(d));
     }

@@ -54,19 +54,24 @@ impl MpqLister for MpqCli {
             .output()
             .map_err(|e| PublishError::Io(format!("mpqcli: {e}")))?;
         if !out.status.success() {
-            return Err(PublishError::Validation(format!("mpqcli extract {member} failed")));
+            return Err(PublishError::Validation(format!(
+                "mpqcli extract {member} failed"
+            )));
         }
         let name = member.replace('\\', "/");
         let file = name.rsplit('/').next().unwrap_or(&name);
         let candidates = [dir.join(&name), dir.join(file)];
         for c in candidates {
             if c.is_file() {
-                let h = bb_update::fsx::sha256_file(&c).map_err(|e| PublishError::Io(e.to_string()))?;
+                let h =
+                    bb_update::fsx::sha256_file(&c).map_err(|e| PublishError::Io(e.to_string()))?;
                 let _ = std::fs::remove_dir_all(&dir);
                 return Ok(h);
             }
         }
-        Err(PublishError::Io(format!("mpqcli extracted nothing for {member}")))
+        Err(PublishError::Io(format!(
+            "mpqcli extracted nothing for {member}"
+        )))
     }
 }
 

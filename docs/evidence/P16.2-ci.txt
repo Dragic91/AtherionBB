@@ -1,0 +1,459 @@
+﻿Bronzebeard launcher CI - 2026-11-11 19:28:36Z
+
+=== toolchain
+> cargo --version && rustc --version && node --version && npm --version
+cargo 1.99.1 (5f94df478 2026-08-27)
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+v26.13.0
+11.20.0
+--- toolchain: exit 0 in 0 s
+
+=== ui: npm ci
+> npm ci --no-audit --no-fund
+
+> bronzebeard-launcher-ui@0.1.0 prepare
+> svelte-kit sync || echo ''
+
+
+added 60 packages in 3s
+--- ui: npm ci: exit 0 in 3 s
+
+=== ui: svelte-check
+> npm run check
+
+> bronzebeard-launcher-ui@0.1.0 check
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings
+
+1794425322831 START "e:\\Bronzebeard\\repo\\launcher\\ui"
+1794425322832 COMPLETED 202 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS
+--- ui: svelte-check: exit 0 in 3 s
+
+=== ui: build
+> npm run build
+
+> bronzebeard-launcher-ui@0.1.0 build
+> vite build
+
+vite v8.3.5 building ssr environment for production...
+transforming...
+✓ 174 modules transformed.
+rendering chunks...
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 193 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/client/_app/version.json                            0.02 kB │ gzip:  0.04 kB
+.svelte-kit/output/client/.vite/manifest.json                          0.39 kB │ gzip:  0.20 kB
+.svelte-kit/output/client/_app/immutable/assets/bundle.QagLDzwu.css    9.67 kB │ gzip:  2.73 kB
+.svelte-kit/output/client/_app/immutable/bundle.BArP8kUL.js          126.00 kB │ gzip: 44.94 kB
+
+✓ built in 120ms
+computing gzip size...
+.svelte-kit/output/server/.vite/manifest.json                         3.20 kB │ gzip:  0.57 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.KMg-6ECn.css    9.60 kB │ gzip:  2.70 kB
+.svelte-kit/output/server/entries/pages/_layout.ts.js                 0.09 kB │ gzip:  0.08 kB
+.svelte-kit/output/server/env.js                                      0.13 kB │ gzip:  0.12 kB
+.svelte-kit/output/server/entries/fallbacks/layout.svelte.js          0.26 kB │ gzip:  0.20 kB
+.svelte-kit/output/server/chunks/env.js                               0.26 kB │ gzip:  0.16 kB
+.svelte-kit/output/server/internal.js                                 0.40 kB │ gzip:  0.19 kB
+.svelte-kit/output/server/chunks/internal.js                          0.72 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/entries/fallbacks/error.svelte.js           4.12 kB │ gzip:  1.65 kB
+.svelte-kit/output/server/chunks/index-server.js                      4.71 kB │ gzip:  1.74 kB
+.svelte-kit/output/server/chunks/shared.js                           10.49 kB │ gzip:  3.37 kB
+.svelte-kit/output/server/chunks/exports.js                          11.15 kB │ gzip:  3.61 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js              11.29 kB │ gzip:  3.84 kB
+.svelte-kit/output/server/chunks/utils.js                            31.66 kB │ gzip:  9.33 kB
+.svelte-kit/output/server/chunks/internal2.js                        35.50 kB │ gzip: 10.19 kB
+.svelte-kit/output/server/remote-entry.js                            54.35 kB │ gzip: 12.00 kB
+.svelte-kit/output/server/chunks/server.js                          117.88 kB │ gzip: 31.05 kB
+.svelte-kit/output/server/index.js                                  125.45 kB │ gzip: 31.90 kB
+
+✓ built in 1.53s
+
+Run npm run preview to preview your production build locally.
+
+> Using @sveltejs/adapter-static
+  Wrote site to "build"
+  ✔ done
+--- ui: build: exit 0 in 3 s
+
+=== cargo fmt --check
+> cargo fmt --all -- --check
+--- cargo fmt --check: exit 0 in 0 s
+
+=== cargo clippy -D warnings
+> cargo clippy --workspace --all-targets --features bb-update/failpoints --locked -- -D warnings
+   Compiling cssparser-macros v0.7.1
+    Checking bb-manifest v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-manifest)
+   Compiling quick-xml v0.42.0
+    Checking bb-sign v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-sign)
+    Checking bb-e2e v0.1.0 (E:\Bronzebeard\repo\launcher\tests\e2e)
+    Checking bb-update v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-update)
+    Checking bb-testkit v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-testkit)
+    Checking bb-publish v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-publish)
+    Checking plist v1.10.3
+    Checking tauri-utils v2.10.2
+   Compiling cssparser v0.37.0
+   Compiling selectors v0.38.0
+   Compiling dom_query v0.28.0
+    Checking tauri-runtime v2.12.2
+    Checking tauri-runtime-wry v2.12.3
+   Compiling tauri-build v2.7.4
+   Compiling tauri-plugin v2.7.2
+   Compiling tauri-codegen v2.7.4
+   Compiling tauri v2.12.5
+   Compiling tauri-plugin-opener v2.7.2
+   Compiling tauri-macros v2.7.4
+   Compiling bronzebeard-launcher v0.1.0 (E:\Bronzebeard\repo\launcher\src-tauri)
+    Checking tauri-plugin-single-instance v2.5.4
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 31.00s
+--- cargo clippy -D warnings: exit 0 in 31 s
+
+=== cargo test
+> cargo test --workspace --features bb-update/failpoints --locked
+   Compiling windows-sys v0.61.2
+   Compiling uuid v1.29.0
+   Compiling darling_core v0.21.3
+   Compiling parking_lot_core v0.9.12
+   Compiling bb-manifest v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-manifest)
+   Compiling icu_normalizer v2.1.1
+   Compiling curve25519-dalek v4.1.3
+   Compiling aho-corasick v1.1.5
+   Compiling quick-xml v0.42.0
+   Compiling cssparser v0.37.0
+   Compiling rustls v0.23.46
+   Compiling toml v0.9.8
+   Compiling parking_lot v0.12.5
+   Compiling idna_adapter v1.2.1
+   Compiling ed25519-dalek v2.2.0
+   Compiling idna v1.1.0
+   Compiling regex-automata v0.4.18
+   Compiling url v2.5.8
+   Compiling string_cache v0.9.0
+   Compiling web_atoms v0.2.6
+   Compiling markup5ever v0.39.0
+   Compiling html5ever v0.39.0
+   Compiling selectors v0.38.0
+   Compiling cfb v0.14.0
+   Compiling regex v1.13.1
+   Compiling dom_query v0.28.0
+   Compiling infer v0.22.0
+   Compiling urlpattern v0.6.0
+   Compiling schemars v0.8.22
+   Compiling plist v1.10.3
+   Compiling mio v1.2.4
+   Compiling socket2 v0.6.5
+   Compiling winapi-util v0.1.11
+   Compiling same-file v1.0.6
+   Compiling tempfile v3.27.0
+   Compiling tokio v1.54.1
+   Compiling walkdir v2.5.0
+   Compiling bb-sign v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-sign)
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling anstyle-wincon v3.0.11
+   Compiling anstyle-query v1.1.5
+   Compiling anstream v1.0.0
+   Compiling crypto-common v0.1.7
+   Compiling clap_builder v4.6.7
+   Compiling digest v0.10.7
+   Compiling clap_derive v4.6.7
+   Compiling bstr v1.13.1
+   Compiling globset v0.4.21
+   Compiling sha2 v0.10.9
+   Compiling tao v0.37.2
+   Compiling dirs-sys v0.5.0
+   Compiling softbuffer v0.4.8
+   Compiling tokio-util v0.7.20
+   Compiling tokio-rustls v0.26.6
+   Compiling tower v0.5.3
+   Compiling bb-testkit v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-testkit)
+   Compiling muda v0.20.0
+   Compiling h2 v0.4.20
+   Compiling dirs v7.0.0
+   Compiling tower-http v0.6.11
+   Compiling window-vibrancy v0.8.1
+   Compiling nu-ansi-term v0.50.3
+   Compiling rusty-fork v0.3.1
+   Compiling tracing-subscriber v0.3.23
+   Compiling proptest v1.12.0
+   Compiling hyper v1.12.0
+   Compiling hyper-util v0.1.21
+   Compiling hyper-rustls v0.27.10
+   Compiling darling_macro v0.21.3
+   Compiling reqwest v0.13.5
+   Compiling bb-update v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-update)
+   Compiling clap v4.6.7
+   Compiling darling v0.21.3
+   Compiling serde_with_macros v3.17.0
+   Compiling serde_with v3.17.0
+   Compiling tauri-utils v2.10.2
+   Compiling tauri-runtime v2.12.2
+   Compiling tauri-runtime-wry v2.12.3
+   Compiling tauri-build v2.7.4
+   Compiling tauri-plugin v2.7.2
+   Compiling tauri-codegen v2.7.4
+   Compiling bb-publish v0.1.0 (E:\Bronzebeard\repo\launcher\crates\bb-publish)
+   Compiling bb-e2e v0.1.0 (E:\Bronzebeard\repo\launcher\tests\e2e)
+   Compiling tauri v2.12.5
+   Compiling tauri-macros v2.7.4
+   Compiling tauri-plugin-opener v2.7.2
+   Compiling bronzebeard-launcher v0.1.0 (E:\Bronzebeard\repo\launcher\src-tauri)
+   Compiling tauri-plugin-single-instance v2.5.4
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 50s
+     Running unittests src\lib.rs (target\debug\deps\bb_e2e-c69e637908cd1143.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\e2e0.rs (target\debug\deps\e2e0-c51b1ef86add8383.exe)
+
+running 2 tests
+test e2e0_publish_install_update_repair_rollback_crash_recover ... ok
+test e2e0_parallel_vs_sequential_timing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.16s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_manifest-eccbde47f2d2f218.exe)
+
+running 18 tests
+test path::tests::rejects_reserved_names ... ok
+test path::tests::accepts_normal_paths ... ok
+test path::tests::addon_folder_detection ... ok
+test path::tests::rejects_syntax ... ok
+test tests::base_is_valid_and_roundtrips ... ok
+test path::tests::rejects_protected ... ok
+test tests::profile_and_component_filter ... ok
+test tests::delete_rules ... ok
+test tests::file_rules ... ok
+test tests::spec_example_shape_parses ... ok
+test tests::component_rules ... ok
+test tests::top_level_rules ... ok
+test tests::unknown_file_field_rejected_unknown_top_level_ignored ... ok
+test tests::schema_gate_and_body_cap ... ok
+test tests::path_validator_fuzz_ascii ... ok
+test tests::parser_fuzz_bytes ... ok
+test tests::path_validator_fuzz ... ok
+test tests::parser_fuzz_mutation ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_publish-3546a43052f7dedb.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\deps\bb_publish-5513453647ac9fa6.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\publish.rs (target\debug\deps\publish-1eff445bfca3e024.exe)
+
+running 17 tests
+test missing_required_files_refused ... ok
+test profile_layer_may_not_shadow_shared_file ... ok
+test protected_paths_refused_unless_excluded ... ok
+test dbc_set_is_order_independent_and_content_bound ... ok
+test public_mode_refuses_non_own ... ok
+test addon_rules_and_component_cycles ... ok
+test sign_file_and_keygen ... ok
+test mpq_dbc_rules ... ok
+test build_writes_objects_release_history_channel_and_verifies ... ok
+test dry_run_writes_nothing_and_reports_uploads ... ok
+test deep_verify_detects_same_size_corruption ... ok
+test verify_detects_missing_object_and_tampering ... ok
+test version_rules ... ok
+test second_release_uploads_only_new_hashes_and_diff_shows_changes ... ok
+test gc_keeps_referenced_objects_only ... ok
+test promote_and_rollback_t_roll ... ok
+test cli_end_to_end_smoke ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_sign-b2ff163c27e0dcbc.exe)
+
+running 12 tests
+test tests::good_signature_verifies ... ok
+test tests::wrong_key_id_and_wrong_key ... ok
+test tests::flipped_byte_in_signature_fails ... ok
+test tests::empty_trust_refuses_everything ... ok
+test tests::malformed_sig_files ... ok
+test tests::pub_json_roundtrip_and_rotation ... ok
+test tests::flipped_byte_in_data_fails ... ok
+test keyfile::tests::dpapi_roundtrip ... ok
+test dpapi::tests::roundtrip_and_entropy_bound ... ok
+test keyfile::tests::passphrase_roundtrip_and_wrong_passphrase ... ok
+test keyfile::tests::tampered_ciphertext_or_public_key_refused ... ok
+test keyfile::tests::refuses_git_work_tree ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_testkit-6305e419212bbd89.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_update-6a73968d1ba035f0.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\apply.rs (target\debug\deps\apply-f7bf3a65f55aced4.exe)
+
+running 7 tests
+test no_change_writes_nothing ... ok
+test unreadable_journal_stops_and_keeps_everything ... ok
+test reference_trees_are_what_we_expect ... ok
+test copy_fallback_without_hard_links ... ok
+test locked_target_rolls_back ... ok
+test crash_after_every_apply_step_recovers_to_exact_old_or_new ... ok
+test crash_during_recovery_is_idempotent ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+
+     Running tests\download.rs (target\debug\deps\download-b76197bb653e1a81.exe)
+
+running 21 tests
+test oversize_is_fatal ... ok
+test redirect_is_refused ... ok
+test content_encoding_is_rejected ... ok
+test missing_object_is_feed_incomplete ... ok
+test complete_objects_are_not_downloaded_again ... ok
+test sequential_is_largest_first ... ok
+test unauthorized_is_fatal ... ok
+test resume_uses_range_and_rehashes_prefix ... ok
+test hash_mismatch_then_ok ... ok
+test status_200_instead_of_206_restarts_at_zero ... ok
+test bad_content_range_retries ... ok
+test corrupt_prefix_is_detected_and_restarted ... ok
+test truncated_body_resumes ... ok
+test server_errors_then_ok ... ok
+test persistent_5xx_gives_up_after_five_attempts ... ok
+test hash_mismatch_forever_fails ... ok
+test pause_keeps_part_and_resume_finishes ... ok
+test progress_events_are_emitted ... ok
+test parallel_download_respects_limit_and_auth_header ... ok
+test stall_then_resume ... ok
+test bandwidth_cap_is_respected ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+
+     Running tests\plan.rs (target\debug\deps\plan-f06acebb70e485f3.exe)
+
+running 17 tests
+test fresh_install_adds_everything_and_counts_bytes ... ok
+test already_downloaded_object_is_reused ... ok
+test space_check_refuses_before_download ... ok
+test case_only_rename_is_not_deleted ... ok
+test player_dll_kept_required_dll_restored ... ok
+test user_editable_rules ... ok
+test explicit_deletes ... ok
+test verify_mode_reports_without_changing ... ok
+test mpq_toggle_kept_on_update_restored_on_repair ... ok
+test profile_filter_and_sibling_reuse ... ok
+test renamed_file_reuses_local_bytes ... ok
+test graphics_toggles_follow_settings_in_repair ... ok
+test same_size_different_content_is_replaced ... ok
+test fast_path_then_slow_path ... ok
+test obsolete_unmodified_deleted_modified_preserved_custom_dll_kept ... ok
+test seed_rules ... ok
+test components_on_off ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests\trust.rs (target\debug\deps\trust-982d9de30efc93f8.exe)
+
+running 7 tests
+test expired_manifest_refused ... ok
+test flipped_byte_and_wrong_key_refused ... ok
+test good_manifest_is_accepted_and_raises_sequence ... ok
+test wrong_channel_refused ... ok
+test lower_sequence_refused_unless_pinned ... ok
+test trust_store_persists ... ok
+test feed_client_fetches_verifies_and_maps_errors ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src\lib.rs (target\debug\deps\bronzebeard_launcher_lib-6a05bbc47f87adbf.exe)
+
+running 15 tests
+test commands::tests::external_table_is_https_only ... ok
+test logging::tests::redacts_bearer_and_key_values ... ok
+test settings::tests::unknown_keys_dropped_and_secrets_never_stored ... ok
+test settings::tests::merged_patch_from_ui ... ok
+test tests::navigation_policy ... ok
+test settings::tests::defaults_are_the_spec_values ... ok
+test settings::tests::table_covers_every_key ... ok
+test settings::tests::missing_file_gives_defaults_without_backup ... ok
+test settings::tests::every_key_valid_kept_invalid_default ... ok
+test settings::tests::partial_file_keeps_valid_keys ... ok
+test logging::tests::writes_json_lines_and_redacts_fields ... ok
+test settings::tests::save_sanitises_roundtrips_and_is_atomic ... ok
+test paths::tests::feed_json_is_sanitised ... ok
+test logging::tests::prune_by_age_and_size ... ok
+test settings::tests::corrupt_file_is_backed_up_and_defaults_used ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src\main.rs (target\debug\deps\bronzebeard_launcher-f74991b3d5a81aef.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_e2e
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_manifest
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_publish
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_sign
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_testkit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_update
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bronzebeard_launcher_lib
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+--- cargo test: exit 0 in 206 s
+
+=== cargo deny
+> cargo deny check
+advisories ok, bans ok, licenses ok, sources ok
+--- cargo deny: exit 0 in 1 s
+
+CI: PASSED in 247 s

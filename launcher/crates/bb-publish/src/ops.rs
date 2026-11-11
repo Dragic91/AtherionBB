@@ -29,7 +29,8 @@ pub fn diff(feed: &FeedDir, old: Option<&Manifest>, new: &Manifest) -> DiffRepor
     let o: HashMap<&str, &bb_manifest::FileEntry> = old
         .map(|m| m.files.iter().map(|f| (f.path.as_str(), f)).collect())
         .unwrap_or_default();
-    let n: HashMap<&str, &bb_manifest::FileEntry> = new.files.iter().map(|f| (f.path.as_str(), f)).collect();
+    let n: HashMap<&str, &bb_manifest::FileEntry> =
+        new.files.iter().map(|f| (f.path.as_str(), f)).collect();
     let mut r = DiffReport {
         from: old.map(|m| m.version.clone()),
         to: new.version.clone(),
@@ -45,7 +46,8 @@ pub fn diff(feed: &FeedDir, old: Option<&Manifest>, new: &Manifest) -> DiffRepor
                     r.changed.push(f.path.clone());
                 }
                 if p.mode() != f.mode() || p.linkable() != f.linkable() {
-                    r.mode_changes.push(format!("{}: {:?} → {:?}", f.path, p.mode(), f.mode()));
+                    r.mode_changes
+                        .push(format!("{}: {:?} → {:?}", f.path, p.mode(), f.mode()));
                 }
             }
         }
@@ -65,8 +67,17 @@ pub fn diff(feed: &FeedDir, old: Option<&Manifest>, new: &Manifest) -> DiffRepor
 
 impl DiffReport {
     pub fn print(&self) {
-        println!("diff {} → {}", self.from.as_deref().unwrap_or("(nothing)"), self.to);
-        for (label, list) in [("added", &self.added), ("changed", &self.changed), ("removed", &self.removed), ("mode", &self.mode_changes)] {
+        println!(
+            "diff {} → {}",
+            self.from.as_deref().unwrap_or("(nothing)"),
+            self.to
+        );
+        for (label, list) in [
+            ("added", &self.added),
+            ("changed", &self.changed),
+            ("removed", &self.removed),
+            ("mode", &self.mode_changes),
+        ] {
             for p in list {
                 println!("  {label:<8} {p}");
             }
@@ -90,23 +101,38 @@ impl DiffReport {
 fn require_objects(feed: &FeedDir, m: &Manifest) -> Result<()> {
     for f in &m.files {
         if !feed.has_object(&f.sha256, f.size) {
-            return Err(PublishError::Inconsistent(format!("object for {} missing", f.path)));
+            return Err(PublishError::Inconsistent(format!(
+                "object for {} missing",
+                f.path
+            )));
         }
     }
     Ok(())
 }
 
 /// Re-sign release `version` (published on `from`) for channel `to` with the next sequence.
-pub fn promote(feed: &FeedDir, from: &str, to: &str, version: &str, signer: &Signer, now: Option<String>) -> Result<Manifest> {
+pub fn promote(
+    feed: &FeedDir,
+    from: &str,
+    to: &str,
+    version: &str,
+    signer: &Signer,
+    now: Option<String>,
+) -> Result<Manifest> {
     let src = feed
         .release(version)?
         .ok_or_else(|| PublishError::Validation(format!("release {version} not found")))?;
     let on_from = src.channel == from
         || feed.history(from)?.iter().any(|(_, rel)| {
-            feed.manifest(rel).ok().flatten().is_some_and(|m| m.version == version)
+            feed.manifest(rel)
+                .ok()
+                .flatten()
+                .is_some_and(|m| m.version == version)
         });
     if !on_from {
-        return Err(PublishError::Validation(format!("release {version} was never published on {from}")));
+        return Err(PublishError::Validation(format!(
+            "release {version} was never published on {from}"
+        )));
     }
     require_objects(feed, &src)?;
     let mut m = src;
@@ -121,7 +147,13 @@ pub fn promote(feed: &FeedDir, from: &str, to: &str, version: &str, signer: &Sig
 }
 
 /// Publish release `to`'s file list on `channel` as a new sequence with `rollbackOf`.
-pub fn rollback(feed: &FeedDir, channel: &str, to: &str, signer: &Signer, now: Option<String>) -> Result<Manifest> {
+pub fn rollback(
+    feed: &FeedDir,
+    channel: &str,
+    to: &str,
+    signer: &Signer,
+    now: Option<String>,
+) -> Result<Manifest> {
     let src = feed
         .release(to)?
         .ok_or_else(|| PublishError::Validation(format!("release {to} not found")))?;
@@ -164,7 +196,10 @@ impl VerifyReport {
 pub fn verify(feed: &FeedDir, keys: &TrustedKeys, deep: bool) -> Result<VerifyReport> {
     let mut r = VerifyReport::default();
     let releases: BTreeSet<String> = feed.release_versions()?.into_iter().collect();
-    let mut rels: Vec<(String, bool)> = releases.iter().map(|v| (FeedDir::release_rel(v), true)).collect();
+    let mut rels: Vec<(String, bool)> = releases
+        .iter()
+        .map(|v| (FeedDir::release_rel(v), true))
+        .collect();
     for ch in feed.channels()? {
         rels.push((format!("channels/{ch}.json"), true));
         let hist = feed.history(&ch)?;
@@ -172,10 +207,13 @@ pub fn verify(feed: &FeedDir, keys: &TrustedKeys, deep: bool) -> Result<VerifyRe
             rels.push((rel.clone(), false));
         }
         // pointer must equal the newest history entry
-        if let (Some((_, last)), Some(ptr)) = (hist.last(), feed.read(&format!("channels/{ch}.json"))?)
+        if let (Some((_, last)), Some(ptr)) =
+            (hist.last(), feed.read(&format!("channels/{ch}.json"))?)
             && feed.read(last)?.as_deref() != Some(&ptr[..])
         {
-            r.problems.push(format!("channels/{ch}.json is not the newest history entry"));
+            r.problems.push(format!(
+                "channels/{ch}.json is not the newest history entry"
+            ));
         }
     }
     let mut checked: HashSet<String> = HashSet::new();
@@ -211,14 +249,21 @@ pub fn verify(feed: &FeedDir, keys: &TrustedKeys, deep: bool) -> Result<VerifyRe
             r.objects_checked += 1;
             let p = feed.object(&f.sha256);
             match std::fs::metadata(&p) {
-                Err(_) => r.problems.push(format!("{rel}: object {} for {} missing", f.sha256, f.path)),
-                Ok(md) if md.len() != f.size => {
-                    r.problems.push(format!("{rel}: object {} has size {} not {}", f.sha256, md.len(), f.size))
-                }
+                Err(_) => r
+                    .problems
+                    .push(format!("{rel}: object {} for {} missing", f.sha256, f.path)),
+                Ok(md) if md.len() != f.size => r.problems.push(format!(
+                    "{rel}: object {} has size {} not {}",
+                    f.sha256,
+                    md.len(),
+                    f.size
+                )),
                 Ok(_) if deep => {
-                    let h = bb_update::fsx::sha256_file(&p).map_err(|e| PublishError::Io(e.to_string()))?;
+                    let h = bb_update::fsx::sha256_file(&p)
+                        .map_err(|e| PublishError::Io(e.to_string()))?;
                     if h != f.sha256 {
-                        r.problems.push(format!("object {} is corrupt (hash {h})", f.sha256));
+                        r.problems
+                            .push(format!("object {} is corrupt (hash {h})", f.sha256));
                     }
                 }
                 Ok(_) => {}
@@ -285,9 +330,9 @@ pub fn gc(feed: &FeedDir, keep: usize, dry_run: bool) -> Result<GcReport> {
         }
     }
     rel.sort_by(|a, b| {
-        b.created_at
-            .cmp(&a.created_at)
-            .then_with(|| bb_manifest::parse_version(&b.version).cmp(&bb_manifest::parse_version(&a.version)))
+        b.created_at.cmp(&a.created_at).then_with(|| {
+            bb_manifest::parse_version(&b.version).cmp(&bb_manifest::parse_version(&a.version))
+        })
     });
     let mut kept: BTreeSet<String> = rel.iter().take(keep).map(|m| m.version.clone()).collect();
     let mut referenced: HashSet<String> = HashSet::new();
@@ -339,9 +384,15 @@ pub enum Protection<'a> {
 }
 
 /// New key → `<out>/<key-id>.key.json` (protected) and the public entry.
-pub fn keygen(key_id: &str, out_dir: &Path, prot: Protection<'_>) -> Result<(PathBuf, bb_sign::PublicKeyEntry)> {
+pub fn keygen(
+    key_id: &str,
+    out_dir: &Path,
+    prot: Protection<'_>,
+) -> Result<(PathBuf, bb_sign::PublicKeyEntry)> {
     if !bb_manifest::is_component_id(key_id) {
-        return Err(PublishError::Validation(format!("key id {key_id:?} must match ^[a-z0-9][a-z0-9._-]{{0,63}}$")));
+        return Err(PublishError::Validation(format!(
+            "key id {key_id:?} must match ^[a-z0-9][a-z0-9._-]{{0,63}}$"
+        )));
     }
     let key = bb_sign::generate_key();
     let f = match prot {
@@ -359,7 +410,10 @@ pub fn keygen(key_id: &str, out_dir: &Path, prot: Protection<'_>) -> Result<(Pat
 pub fn merge_pub_key(pub_file: &Path, entry: bb_sign::PublicKeyEntry) -> Result<()> {
     let mut f: bb_sign::PublicKeyFile = match std::fs::read(pub_file) {
         Ok(b) => serde_json::from_slice(&b).map_err(|e| PublishError::Validation(e.to_string()))?,
-        Err(_) => bb_sign::PublicKeyFile { schema: 1, keys: vec![] },
+        Err(_) => bb_sign::PublicKeyFile {
+            schema: 1,
+            keys: vec![],
+        },
     };
     f.keys.retain(|k| k.key_id != entry.key_id);
     f.keys.push(entry);

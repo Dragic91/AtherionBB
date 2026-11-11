@@ -41,4 +41,3 @@ impl std::fmt::Debug for Failpoints {
         f.write_str("Failpoints")
     }
 }
-

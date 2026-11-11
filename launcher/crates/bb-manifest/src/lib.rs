@@ -29,7 +29,9 @@ const MAX_TEXT_FIELD: usize = 1024;
 const MAX_COMPONENTS: usize = 1024;
 const MAX_DELETES: usize = 100_000;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, Default)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, Default,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum Mode {
     #[default]
@@ -263,7 +265,8 @@ pub fn parse(bytes: &[u8]) -> Result<Manifest, ManifestError> {
     if bytes.len() > MAX_BODY_BYTES {
         return Err(ManifestError::TooLarge);
     }
-    let h: Header = serde_json::from_slice(bytes).map_err(|e| ManifestError::Json(e.to_string()))?;
+    let h: Header =
+        serde_json::from_slice(bytes).map_err(|e| ManifestError::Json(e.to_string()))?;
     if h.schema != SCHEMA {
         return Err(ManifestError::LauncherTooOld(h.schema));
     }
@@ -278,7 +281,9 @@ pub fn parse_validated(bytes: &[u8], opts: &ValidateOptions) -> Result<Manifest,
 }
 
 pub fn is_sha256_hex(s: &str) -> bool {
-    s.len() == 64 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    s.len() == 64
+        && s.bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 pub fn is_component_id(s: &str) -> bool {
@@ -330,9 +335,13 @@ pub fn validate(m: &Manifest, opts: &ValidateOptions) -> Result<(), ManifestErro
     if parse_version(&m.version).is_none() {
         return Err(ManifestError::Version(m.version.clone()));
     }
-    for v in [&m.minimum_launcher_version, &m.previous_version, &m.rollback_of]
-        .into_iter()
-        .flatten()
+    for v in [
+        &m.minimum_launcher_version,
+        &m.previous_version,
+        &m.rollback_of,
+    ]
+    .into_iter()
+    .flatten()
     {
         if parse_version(v).is_none() {
             return Err(ManifestError::Version(v.clone()));
@@ -408,7 +417,12 @@ fn validate_components(cs: &[Component]) -> Result<(), ManifestError> {
     // Cycle detection (DFS with colours).
     let graph: BTreeMap<&str, Vec<&str>> = cs
         .iter()
-        .map(|c| (c.id.as_str(), c.depends_on.iter().map(String::as_str).collect()))
+        .map(|c| {
+            (
+                c.id.as_str(),
+                c.depends_on.iter().map(String::as_str).collect(),
+            )
+        })
         .collect();
     let mut colour: BTreeMap<&str, u8> = BTreeMap::new();
     fn dfs<'a>(

@@ -1,0 +1,70 @@
+/* Direction B — "Runeforged Stone" (recommended; the app's working default theme). */
+:root {
+  --desk: #07090B;
+  --bg: #0F1215;          /* granite-950 */
+  --panel: #1E242A;       /* granite-800 */
+  --rail: #13171B;
+  --rail-on: #1E242A;
+  --border: #38424B;      /* granite-600 */
+  --track: #262E35;
+  --accent: #C08A4E;      /* bronze-400 */
+  --on-accent: #0F1215;
+  --heading: #C08A4E;
+  --signal: #4FD1C5;      /* rune-400 */
+  --glow: #A7F0E8;        /* rune-200 */
+  --focus: #4FD1C5;
+  --text: #EEF2F4;        /* frost-50 */
+  --text-2: #C9D1D7;
+  --muted: #8A96A1;       /* slate-400 */
+  --ok: #6CCB8C; --warn: #E8B44C; --err: #E0625A;
+  --play: #4FD1C5; --on-play: #0F1215;
+  --font-wordmark: "Cinzel Decorative", "Cinzel", serif;
+  --font-heading: "Cinzel", serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+/* idle: slow light sweep across the bronze trim */
+.titlebar { position: relative; }
+.titlebar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, transparent 0, var(--accent) 40%, #E2B47A 50%, var(--accent) 60%, transparent 100%);
+  background-size: 300% 100%; animation: sweep 8s linear infinite; opacity: .8;
+}
+@keyframes sweep { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+
+.home-b { display: grid; grid-template-rows: auto auto; gap: 22px; justify-items: center; }
+.dial { position: relative; width: 340px; height: 340px; }
+.dial-svg { width: 100%; height: 100%; overflow: visible; }
+.dial-outer { fill: none; stroke: var(--accent); stroke-width: 3; }
+.dial-track { fill: #13171B; stroke: var(--border); stroke-width: 26; }
+.rune path { fill: none; stroke: #4A5560; stroke-width: 1.8; stroke-linecap: round; transition: stroke 220ms ease-out, filter 220ms ease-out; }
+.rune.lit path { stroke: var(--signal); filter: drop-shadow(0 0 4px var(--glow)); }
+.rune.lit-verify path { stroke: var(--glow); }
+.rune.lit-apply path { stroke: #E2B47A; filter: drop-shadow(0 0 4px #E2B47A); }
+.dial-face { fill: var(--panel); stroke: var(--border); stroke-width: 2; }
+.dial-notch { stroke: var(--accent); stroke-width: 2; }
+.dial-inner { transform-origin: 0 0; transition: transform 500ms cubic-bezier(.2,.8,.2,1); }
+.dial.ready .dial-inner { transform: rotate(30deg); }
+.dial-center { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; pointer-events: none; }
+.dial-play {
+  pointer-events: auto; width: 150px; height: 150px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #2A333B, #161B20); color: var(--signal);
+  border: 2px solid var(--accent); font-size: 24px; text-transform: uppercase;
+  box-shadow: inset 0 0 0 6px #0F1215, 0 0 0 0 rgba(79,209,197,0);
+  transition: box-shadow 220ms ease-out, transform 120ms ease-out;
+}
+.dial-play.state-Ready { color: var(--text); background: radial-gradient(circle at 50% 35%, #2F8F86, #1A4E4A); box-shadow: inset 0 0 0 6px #0F1215, 0 0 28px rgba(79,209,197,.55); }
+.dial-play.state-UpdateAvailable .play-label, .dial-play.state-Updating .play-label, .dial-play.state-Paused .play-label { font-size: 13px; letter-spacing: .04em; }
+.dial-wrap { display: grid; justify-items: center; gap: 8px; }
+.dial-play:hover:not(:disabled) { transform: translateY(-1px); }
+.dial-status { font-size: 13px; color: var(--muted); }
+.tablets { width: 100%; }
+.tablet { background: linear-gradient(180deg, #232A31, #1A1F24); border-color: #3E4952; border-top: 2px solid var(--accent); transition: transform 160ms ease-out, box-shadow 160ms ease-out; }
+.tablet:hover, .tablet:focus-visible { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.45); }
+.cat-maintenance { border-top-color: var(--warn); }
+.beacon-stone { background: linear-gradient(180deg, #2A333B, #161B20); }
+.beacon.online .beacon-stone { box-shadow: 0 0 18px rgba(79,209,197,.55), inset 0 -10px 16px rgba(79,209,197,.5); border-color: var(--signal); }
+.status { display: grid; grid-template-columns: auto 1fr 320px; }
+.progress-fill.phase-verify { background: var(--glow); }
+.progress-fill.phase-apply { background: #E2B47A; }
+.frame.reduced .dial.ready .dial-inner { transform: none; }
+@media (prefers-reduced-motion: reduce) { .dial.ready .dial-inner { transform: none; } .titlebar::after { animation: none; } }

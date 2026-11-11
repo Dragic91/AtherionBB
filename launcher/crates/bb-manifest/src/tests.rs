@@ -35,13 +35,18 @@ fn base() -> Manifest {
         clear_cache: false,
         notes: String::new(),
         components: vec![],
-        files: vec![file("Ascension.exe"), file("Data/patch-BB.MPQ"), file("Extensions.dll")],
+        files: vec![
+            file("Ascension.exe"),
+            file("Data/patch-BB.MPQ"),
+            file("Extensions.dll"),
+        ],
         deletes: vec![],
     }
 }
 
 fn sorted(mut m: Manifest) -> Manifest {
-    m.files.sort_by(|a, b| a.path.as_bytes().cmp(b.path.as_bytes()));
+    m.files
+        .sort_by(|a, b| a.path.as_bytes().cmp(b.path.as_bytes()));
     m
 }
 
@@ -161,15 +166,32 @@ fn top_level_rules() {
     for bad in ["2026-11-20", "2026-11-20T18:04:11+01:00", "yesterday"] {
         let mut m = base();
         m.created_at = bad.into();
-        assert!(matches!(v(&m), Err(ManifestError::Timestamp { .. })), "{bad}");
+        assert!(
+            matches!(v(&m), Err(ManifestError::Timestamp { .. })),
+            "{bad}"
+        );
     }
 
     let mut m = base();
     m.expires_at = Some("2026-11-21T00:00:00Z".into());
     let before = OffsetDateTime::parse("2026-11-20T00:00:00Z", &Rfc3339).unwrap();
     let after = OffsetDateTime::parse("2026-11-22T00:00:00Z", &Rfc3339).unwrap();
-    validate(&m, &ValidateOptions { expected_channel: None, now: Some(before) }).unwrap();
-    let e = validate(&m, &ValidateOptions { expected_channel: None, now: Some(after) }).unwrap_err();
+    validate(
+        &m,
+        &ValidateOptions {
+            expected_channel: None,
+            now: Some(before),
+        },
+    )
+    .unwrap();
+    let e = validate(
+        &m,
+        &ValidateOptions {
+            expected_channel: None,
+            now: Some(after),
+        },
+    )
+    .unwrap_err();
     assert_eq!(e.code(), "feed_stale");
 
     let mut m = base();
@@ -194,7 +216,10 @@ fn file_rules() {
     // case-insensitive duplicate
     let mut m = base();
     m.files.push(file("data/patch-bb.mpq"));
-    assert!(matches!(v(&sorted(m)), Err(ManifestError::DuplicatePath(_))));
+    assert!(matches!(
+        v(&sorted(m)),
+        Err(ManifestError::DuplicatePath(_))
+    ));
     // file vs dir clash, also case-insensitive
     let mut m = base();
     m.files.push(file("Data"));
@@ -203,10 +228,19 @@ fn file_rules() {
     m.files.push(file("ascension.exe/x"));
     assert!(matches!(v(&sorted(m)), Err(ManifestError::FileDirClash(_))));
     // bad path / protected
-    for p in ["WTF/Config.wtf", "Data\\x", "CON", "a/../b", ".bronzebeard/x"] {
+    for p in [
+        "WTF/Config.wtf",
+        "Data\\x",
+        "CON",
+        "a/../b",
+        ".bronzebeard/x",
+    ] {
         let mut m = base();
         m.files.push(file(p));
-        assert!(matches!(v(&sorted(m)), Err(ManifestError::Path { .. })), "{p}");
+        assert!(
+            matches!(v(&sorted(m)), Err(ManifestError::Path { .. })),
+            "{p}"
+        );
     }
     // size
     let mut m = base();
@@ -262,14 +296,20 @@ fn component_rules() {
     for bad in ["", "Addon", "-x", "a b", &"a".repeat(65)] {
         let mut m = base();
         m.components = vec![comp(bad, &[])];
-        assert!(matches!(v(&m), Err(ManifestError::ComponentId(_))), "{bad:?}");
+        assert!(
+            matches!(v(&m), Err(ManifestError::ComponentId(_))),
+            "{bad:?}"
+        );
     }
     let mut m = base();
     m.components = vec![comp("a", &[]), comp("a", &[])];
     assert!(matches!(v(&m), Err(ManifestError::DuplicateComponent(_))));
     let mut m = base();
     m.components = vec![comp("a", &["zz"])];
-    assert!(matches!(v(&m), Err(ManifestError::UnknownDependency { .. })));
+    assert!(matches!(
+        v(&m),
+        Err(ManifestError::UnknownDependency { .. })
+    ));
     let mut m = base();
     m.components = vec![comp("a", &["b"]), comp("b", &["c"]), comp("c", &["a"])];
     assert!(matches!(v(&m), Err(ManifestError::DependencyCycle(_))));
@@ -287,10 +327,16 @@ fn component_rules() {
     v(&sorted(m.clone())).unwrap();
     let mut m2 = m.clone();
     m2.files.last_mut().unwrap().component = Some("addon.zz".into());
-    assert!(matches!(v(&sorted(m2)), Err(ManifestError::UnknownComponent { .. })));
+    assert!(matches!(
+        v(&sorted(m2)),
+        Err(ManifestError::UnknownComponent { .. })
+    ));
     let mut m3 = m.clone();
     m3.files.last_mut().unwrap().optional = false;
-    assert!(matches!(v(&sorted(m3)), Err(ManifestError::OptionalComponent(_))));
+    assert!(matches!(
+        v(&sorted(m3)),
+        Err(ManifestError::OptionalComponent(_))
+    ));
     // core addon without component: managed ok, user-editable not
     let mut m4 = base();
     m4.files.push(file("Interface/AddOns/Core/Core.toc"));
@@ -302,7 +348,11 @@ fn component_rules() {
 #[test]
 fn delete_rules() {
     let mut m = base();
-    m.deletes = vec![DeleteEntry { path: "Data/old.MPQ".into(), sha256: vec![H.into()], force: false }];
+    m.deletes = vec![DeleteEntry {
+        path: "Data/old.MPQ".into(),
+        sha256: vec![H.into()],
+        force: false,
+    }];
     v(&m).unwrap();
     m.deletes[0].sha256.clear();
     assert!(matches!(v(&m), Err(ManifestError::DeleteNoHash(_))));

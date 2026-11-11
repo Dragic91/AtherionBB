@@ -63,8 +63,15 @@ fn wrong_channel_refused() {
     let d = tempfile::tempdir().unwrap();
     let feed = FixtureFeed::new(d.path());
     let (b, s) = signed(&feed, "test", "1.0.0", 1);
-    let e = accept(&b, &s, &feed.trusted_keys(), Request::Channel("stable"), &mut TrustStore::default(), NOW)
-        .unwrap_err();
+    let e = accept(
+        &b,
+        &s,
+        &feed.trusted_keys(),
+        Request::Channel("stable"),
+        &mut TrustStore::default(),
+        NOW,
+    )
+    .unwrap_err();
     assert_eq!(e.code(), "wrong_channel");
 }
 
@@ -76,8 +83,15 @@ fn expired_manifest_refused() {
     m.expires_at = Some("2026-11-11T00:00:00Z".into());
     let b = m.to_json_bytes();
     let s = bb_sign::sign(&b, &feed.key, &feed.key_id).to_json_bytes();
-    let e = accept(&b, &s, &feed.trusted_keys(), Request::Channel("stable"), &mut TrustStore::default(), NOW)
-        .unwrap_err();
+    let e = accept(
+        &b,
+        &s,
+        &feed.trusted_keys(),
+        Request::Channel("stable"),
+        &mut TrustStore::default(),
+        NOW,
+    )
+    .unwrap_err();
     assert_eq!(e.code(), "feed_stale");
 }
 
@@ -92,7 +106,17 @@ fn lower_sequence_refused_unless_pinned() {
     accept(&b2, &s2, &keys, Request::Channel("stable"), &mut t, NOW).unwrap();
     // replay of the old channel file (freeze / rollback attack)
     let e = accept(&b1, &s1, &keys, Request::Channel("stable"), &mut t, NOW).unwrap_err();
-    assert!(matches!(e, Error::RollbackRefused { got: 1, highest: 2, .. }), "{e}");
+    assert!(
+        matches!(
+            e,
+            Error::RollbackRefused {
+                got: 1,
+                highest: 2,
+                ..
+            }
+        ),
+        "{e}"
+    );
     // a real rollback is a new sequence with old content → accepted
     let mut rb = manifest_for("stable", "1.0.0", 3, &files());
     rb.rollback_of = Some("1.0.0".into());
@@ -102,10 +126,32 @@ fn lower_sequence_refused_unless_pinned() {
     assert_eq!(m.rollback_of.as_deref(), Some("1.0.0"));
     assert_eq!(t.highest_sequence["stable"], 3);
     // user pin of an exact version may go lower, and does not move the high-water mark
-    let m = accept(&b1, &s1, &keys, Request::Pinned { channel: "stable", version: "1.0.0" }, &mut t, NOW).unwrap();
+    let m = accept(
+        &b1,
+        &s1,
+        &keys,
+        Request::Pinned {
+            channel: "stable",
+            version: "1.0.0",
+        },
+        &mut t,
+        NOW,
+    )
+    .unwrap();
     assert_eq!(m.sequence, 1);
     assert_eq!(t.highest_sequence["stable"], 3);
-    let e = accept(&b1, &s1, &keys, Request::Pinned { channel: "stable", version: "1.1.0" }, &mut t, NOW).unwrap_err();
+    let e = accept(
+        &b1,
+        &s1,
+        &keys,
+        Request::Pinned {
+            channel: "stable",
+            version: "1.1.0",
+        },
+        &mut t,
+        NOW,
+    )
+    .unwrap_err();
     assert_eq!(e.code(), "pin_mismatch");
 }
 
@@ -129,34 +175,60 @@ async fn feed_client_fetches_verifies_and_maps_errors() {
     let client = FeedClient::new(url.clone(), Some("tok".into())).unwrap();
     let mut t = TrustStore::default();
     // nothing published yet
-    let e = client.fetch_manifest(Request::Channel("test"), &keys, &mut t, NOW).await.unwrap_err();
+    let e = client
+        .fetch_manifest(Request::Channel("test"), &keys, &mut t, NOW)
+        .await
+        .unwrap_err();
     assert_eq!(e.code(), "no_release");
     let m = manifest_for("test", "1.0.0", 1, &files());
     feed.publish(&m, &files());
-    let (got, _) = client.fetch_manifest(Request::Channel("test"), &keys, &mut t, NOW).await.unwrap();
+    let (got, _) = client
+        .fetch_manifest(Request::Channel("test"), &keys, &mut t, NOW)
+        .await
+        .unwrap();
     assert_eq!(got, m);
     let (pinned, _) = client
-        .fetch_manifest(Request::Pinned { channel: "test", version: "1.0.0" }, &keys, &mut t, NOW)
+        .fetch_manifest(
+            Request::Pinned {
+                channel: "test",
+                version: "1.0.0",
+            },
+            &keys,
+            &mut t,
+            NOW,
+        )
         .await
         .unwrap();
     assert_eq!(pinned.version, "1.0.0");
     // no token → login
     let anon = FeedClient::new(url.clone(), None).unwrap();
-    let e = anon.fetch_manifest(Request::Channel("test"), &keys, &mut t, NOW).await.unwrap_err();
+    let e = anon
+        .fetch_manifest(Request::Channel("test"), &keys, &mut t, NOW)
+        .await
+        .unwrap_err();
     assert_eq!(e.code(), "login_required");
     // busy
     server.add_fault("/channels/", bb_testkit::Fault::Status(503), 1);
-    let e = client.fetch_manifest(Request::Channel("test"), &keys, &mut t, NOW).await.unwrap_err();
+    let e = client
+        .fetch_manifest(Request::Channel("test"), &keys, &mut t, NOW)
+        .await
+        .unwrap_err();
     assert_eq!(e.code(), "feed_busy");
     // tampered on the server
     let p = d.path().join("channels/test.json");
     let mut b = std::fs::read(&p).unwrap();
     b[20] ^= 1;
     std::fs::write(&p, b).unwrap();
-    let e = client.fetch_manifest(Request::Channel("test"), &keys, &mut t, NOW).await.unwrap_err();
+    let e = client
+        .fetch_manifest(Request::Channel("test"), &keys, &mut t, NOW)
+        .await
+        .unwrap_err();
     assert_eq!(e.code(), "sig_invalid");
     // missing .sig
     std::fs::remove_file(d.path().join("channels/test.json.sig")).unwrap();
-    let e = client.fetch_manifest(Request::Channel("test"), &keys, &mut t, NOW).await.unwrap_err();
+    let e = client
+        .fetch_manifest(Request::Channel("test"), &keys, &mut t, NOW)
+        .await
+        .unwrap_err();
     assert_eq!(e.code(), "sig_malformed");
 }

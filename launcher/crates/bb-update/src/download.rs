@@ -102,7 +102,8 @@ impl Bucket {
     /// Returns how long to wait before `n` bytes may be sent.
     fn take(&mut self, n: usize) -> Duration {
         let now = Instant::now();
-        self.tokens = (self.tokens + now.duration_since(self.last).as_secs_f64() * self.rate).min(self.cap);
+        self.tokens =
+            (self.tokens + now.duration_since(self.last).as_secs_f64() * self.rate).min(self.cap);
         self.last = now;
         self.tokens -= n as f64;
         if self.tokens >= 0.0 {
@@ -138,7 +139,11 @@ impl From<Error> for Attempt {
 }
 
 /// Download every object into `dir` as `<sha256>.obj`. Already complete objects are skipped.
-pub async fn download_objects(dir: &Path, objects: &[ObjectReq], opts: DownloadOptions) -> Result<DownloadReport> {
+pub async fn download_objects(
+    dir: &Path,
+    objects: &[ObjectReq],
+    opts: DownloadOptions,
+) -> Result<DownloadReport> {
     std::fs::create_dir_all(dir).ctx(dir)?;
     let started = Instant::now();
     let bucket = (opts.bandwidth_kbps > 0).then(|| {
@@ -317,7 +322,11 @@ async fn try_once(sh: &Shared, o: &ObjectReq) -> std::result::Result<(), Attempt
         std::fs::remove_file(&part).ctx(&part)?;
         len = 0;
     }
-    let mut hasher = if len > 0 { hash_prefix(&part, len)? } else { Sha256::new() };
+    let mut hasher = if len > 0 {
+        hash_prefix(&part, len)?
+    } else {
+        Sha256::new()
+    };
     if len == o.size {
         return finish(sh, o, &part, &obj, hasher);
     }
@@ -358,7 +367,9 @@ async fn try_once(sh: &Shared, o: &ObjectReq) -> std::result::Result<(), Attempt
                 .unwrap_or("");
             if len == 0 || got != want {
                 let _ = std::fs::remove_file(&part);
-                return Err(Attempt::Retry(format!("bad Content-Range {got:?}, expected {want:?}")));
+                return Err(Attempt::Retry(format!(
+                    "bad Content-Range {got:?}, expected {want:?}"
+                )));
             }
             sh.resumed.fetch_add(1, Ordering::Relaxed);
             sh.bytes_done.fetch_add(len, Ordering::Relaxed);
@@ -409,7 +420,9 @@ async fn try_once(sh: &Shared, o: &ObjectReq) -> std::result::Result<(), Attempt
         let chunk = match tokio::time::timeout(sh.opts.stall_timeout, resp.chunk()).await {
             Err(_) => {
                 f.sync_all().ctx(&part)?;
-                return Err(Attempt::Retry("stalled (no data for the stall timeout)".into()));
+                return Err(Attempt::Retry(
+                    "stalled (no data for the stall timeout)".into(),
+                ));
             }
             Ok(Err(e)) => {
                 f.sync_all().ctx(&part)?;
@@ -432,13 +445,18 @@ async fn try_once(sh: &Shared, o: &ObjectReq) -> std::result::Result<(), Attempt
         f.write_all(&chunk).ctx(&part)?;
         hasher.update(&chunk);
         len += chunk.len() as u64;
-        sh.bytes_done.fetch_add(chunk.len() as u64, Ordering::Relaxed);
-        sh.bytes_received.fetch_add(chunk.len() as u64, Ordering::Relaxed);
+        sh.bytes_done
+            .fetch_add(chunk.len() as u64, Ordering::Relaxed);
+        sh.bytes_received
+            .fetch_add(chunk.len() as u64, Ordering::Relaxed);
     }
     f.sync_all().ctx(&part)?;
     drop(f);
     if len < o.size {
-        return Err(Attempt::Retry(format!("connection closed at {len}/{} bytes", o.size)));
+        return Err(Attempt::Retry(format!(
+            "connection closed at {len}/{} bytes",
+            o.size
+        )));
     }
     finish(sh, o, &part, &obj, hasher)
 }
@@ -454,7 +472,10 @@ fn finish(
     if got != o.sha256 {
         std::fs::remove_file(part).ctx(part)?;
         // Undo progress for the bad bytes; the retry starts at 0.
-        sh.bytes_done.fetch_sub(o.size.min(sh.bytes_done.load(Ordering::Relaxed)), Ordering::Relaxed);
+        sh.bytes_done.fetch_sub(
+            o.size.min(sh.bytes_done.load(Ordering::Relaxed)),
+            Ordering::Relaxed,
+        );
         return Err(Attempt::Retry(format!("hash mismatch (got {got})")));
     }
     std::fs::rename(part, obj).ctx(obj)?;

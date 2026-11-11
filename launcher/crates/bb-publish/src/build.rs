@@ -61,7 +61,10 @@ impl BuildReport {
         );
         println!("  files: {}  total: {} bytes", self.files, self.total_bytes);
         for (o, c) in &self.origins {
-            println!("  origin {o:<10} {:>7} files {:>14} bytes", c.files, c.bytes);
+            println!(
+                "  origin {o:<10} {:>7} files {:>14} bytes",
+                c.files, c.bytes
+            );
         }
         for w in &self.overrides {
             println!("  override: {w}");
@@ -75,8 +78,15 @@ impl BuildReport {
         for (mpq, list) in &self.mpq_listings {
             println!("  mpq {mpq}: {} members", list.len());
         }
-        let verb = if self.dry_run { "would upload" } else { "uploaded" };
-        println!("  {verb} {} objects, {} bytes", self.new_objects, self.new_object_bytes);
+        let verb = if self.dry_run {
+            "would upload"
+        } else {
+            "uploaded"
+        };
+        println!(
+            "  {verb} {} objects, {} bytes",
+            self.new_objects, self.new_object_bytes
+        );
     }
 }
 
@@ -117,7 +127,8 @@ fn globset(pats: &[String]) -> Result<GlobSet> {
     for p in pats {
         b.add(glob(p)?);
     }
-    b.build().map_err(|e| PublishError::Validation(e.to_string()))
+    b.build()
+        .map_err(|e| PublishError::Validation(e.to_string()))
 }
 
 fn is_runtime_log(rel: &str) -> bool {
@@ -127,7 +138,10 @@ fn is_runtime_log(rel: &str) -> bool {
 
 fn walk(dir: &Path) -> Result<Vec<(String, PathBuf, u64)>> {
     if !dir.is_dir() {
-        return Err(PublishError::Validation(format!("source folder {} does not exist", dir.display())));
+        return Err(PublishError::Validation(format!(
+            "source folder {} does not exist",
+            dir.display()
+        )));
     }
     let mut out = vec![];
     for e in walkdir::WalkDir::new(dir).follow_links(false) {
@@ -148,7 +162,10 @@ fn walk(dir: &Path) -> Result<Vec<(String, PathBuf, u64)>> {
             .expect("inside walk root")
             .to_string_lossy()
             .replace('\\', "/");
-        let size = e.metadata().map_err(|e| PublishError::Io(e.to_string()))?.len();
+        let size = e
+            .metadata()
+            .map_err(|e| PublishError::Io(e.to_string()))?
+            .len();
         out.push((rel, e.path().to_path_buf(), size));
     }
     out.sort();
@@ -162,12 +179,16 @@ pub fn dbc_set(dir: &Path) -> Result<(String, BTreeMap<String, String>)> {
     for e in rd.flatten() {
         let name = e.file_name().to_string_lossy().to_ascii_lowercase();
         if name.ends_with(".dbc") && e.path().is_file() {
-            let h = bb_update::fsx::sha256_file(&e.path()).map_err(|e| PublishError::Io(e.to_string()))?;
+            let h = bb_update::fsx::sha256_file(&e.path())
+                .map_err(|e| PublishError::Io(e.to_string()))?;
             by_name.insert(name, h);
         }
     }
     if by_name.is_empty() {
-        return Err(PublishError::Validation(format!("no *.dbc files in {}", dir.display())));
+        return Err(PublishError::Validation(format!(
+            "no *.dbc files in {}",
+            dir.display()
+        )));
     }
     let mut s = String::new();
     for (n, h) in &by_name {
@@ -200,9 +221,14 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
                 )));
             }
             if prev.component.is_some() || c.component.is_some() {
-                return Err(PublishError::Validation(format!("{}: component file collides with {}", c.rel, prev.layer)));
+                return Err(PublishError::Validation(format!(
+                    "{}: component file collides with {}",
+                    c.rel, prev.layer
+                )));
             }
-            report.overrides.push(format!("{} ({} replaces {})", c.rel, c.layer, prev.layer));
+            report
+                .overrides
+                .push(format!("{} ({} replaces {})", c.rel, c.layer, prev.layer));
         }
         files.insert(k, c);
         Ok(())
@@ -267,7 +293,11 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
     }
 
     // 2. Boundary + addon rules.
-    let core_addons: Vec<String> = def.core_addons.iter().map(|s| s.to_ascii_lowercase()).collect();
+    let core_addons: Vec<String> = def
+        .core_addons
+        .iter()
+        .map(|s| s.to_ascii_lowercase())
+        .collect();
     for c in files.values() {
         if opts.public && c.origin != Origin::Own {
             return Err(PublishError::Validation(format!(
@@ -302,11 +332,13 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
     let mut sources = BTreeMap::new();
     for c in files.values() {
         let key = c.src.to_string_lossy().to_string();
-        let fp = bb_update::fsx::fingerprint(&c.src).map_err(|e| PublishError::Io(e.to_string()))?;
+        let fp =
+            bb_update::fsx::fingerprint(&c.src).map_err(|e| PublishError::Io(e.to_string()))?;
         let sha = match cache.entries.get(&key) {
             Some((f, h)) if f == &fp => h.clone(),
             _ => {
-                let h = bb_update::fsx::sha256_file(&c.src).map_err(|e| PublishError::Io(e.to_string()))?;
+                let h = bb_update::fsx::sha256_file(&c.src)
+                    .map_err(|e| PublishError::Io(e.to_string()))?;
                 cache.entries.insert(key, (fp, h.clone()));
                 h
             }
@@ -358,9 +390,9 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
     };
     match def.requires.dbc_set.as_deref() {
         Some("auto") => {
-            let (h, _) = dbc
-                .as_ref()
-                .ok_or_else(|| PublishError::Validation("requires.dbcSet = \"auto\" needs dbc_dir".into()))?;
+            let (h, _) = dbc.as_ref().ok_or_else(|| {
+                PublishError::Validation("requires.dbcSet = \"auto\" needs dbc_dir".into())
+            })?;
             requires.dbc_set = Some(h.clone());
         }
         Some(v) => requires.dbc_set = Some(v.to_string()),
@@ -384,7 +416,10 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
         )));
     }
     if feed.release(&def.version)?.is_some() {
-        return Err(PublishError::Validation(format!("release {} already exists in the feed", def.version)));
+        return Err(PublishError::Validation(format!(
+            "release {} already exists in the feed",
+            def.version
+        )));
     }
 
     let notes = match (&def.notes_file, &def.notes) {
@@ -425,7 +460,10 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
         if !f.path.to_ascii_lowercase().ends_with(".mpq") {
             continue;
         }
-        let hd = f.profile.as_ref().is_some_and(|p| p.iter().any(|x| x == "hd"));
+        let hd = f
+            .profile
+            .as_ref()
+            .is_some_and(|p| p.iter().any(|x| x == "hd"));
         let check_foreign = hd || f.origin == Origin::Thirdparty;
         let check_own = f.origin == Origin::Own;
         if !check_foreign && !check_own {
@@ -450,10 +488,18 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
         }
         if check_own && !dbcs.is_empty() {
             let (_, by_name) = dbc.as_ref().ok_or_else(|| {
-                PublishError::Validation(format!("{} changes DBCs: dbc_dir is required to compare", f.path))
+                PublishError::Validation(format!(
+                    "{} changes DBCs: dbc_dir is required to compare",
+                    f.path
+                ))
             })?;
             for m in &dbcs {
-                let name = m.replace('/', "\\").rsplit('\\').next().unwrap_or(m).to_ascii_lowercase();
+                let name = m
+                    .replace('/', "\\")
+                    .rsplit('\\')
+                    .next()
+                    .unwrap_or(m)
+                    .to_ascii_lowercase();
                 let got = lister.member_sha256(src, m)?;
                 match by_name.get(&name) {
                     Some(h) if *h == got => {}
@@ -480,7 +526,8 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
     }
     if !opts.dry_run {
         let b = serde_json::to_vec(&cache).map_err(|e| PublishError::Io(e.to_string()))?;
-        bb_update::fsx::atomic_write(&cache_path, &b).map_err(|e| PublishError::Io(e.to_string()))?;
+        bb_update::fsx::atomic_write(&cache_path, &b)
+            .map_err(|e| PublishError::Io(e.to_string()))?;
     }
     Ok(Prepared {
         manifest,

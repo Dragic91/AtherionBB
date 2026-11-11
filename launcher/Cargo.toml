@@ -6,14 +6,14 @@ members = [
     "crates/bb-update",
     "crates/bb-testkit",
     "crates/bb-publish",
-    #"src-tauri",
-    #"tests/e2e",
+    "src-tauri",
+    "tests/e2e",
 ]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 license = "UNLICENSED"
 publish = false
 

@@ -22,7 +22,8 @@ pub struct TrustStore {
 impl TrustStore {
     pub fn load(path: &Path) -> Result<TrustStore> {
         match std::fs::read(path) {
-            Ok(b) => serde_json::from_slice(&b).map_err(|_| Error::Internal("trust.json unreadable".into())),
+            Ok(b) => serde_json::from_slice(&b)
+                .map_err(|_| Error::Internal("trust.json unreadable".into())),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(TrustStore {
                 schema: 1,
                 ..Default::default()

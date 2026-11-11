@@ -73,7 +73,13 @@ fn rand_bytes<const N: usize>() -> [u8; N] {
     b
 }
 
-fn derive(pass: &[u8], salt: &[u8], log_n: u8, r: u32, p: u32) -> Result<Zeroizing<[u8; 32]>, KeyFileError> {
+fn derive(
+    pass: &[u8],
+    salt: &[u8],
+    log_n: u8,
+    r: u32,
+    p: u32,
+) -> Result<Zeroizing<[u8; 32]>, KeyFileError> {
     let params = scrypt::Params::new(log_n, r, p, 32)
         .map_err(|e| KeyFileError::Malformed(format!("scrypt params: {e}")))?;
     let mut k = Zeroizing::new([0u8; 32]);
@@ -83,7 +89,12 @@ fn derive(pass: &[u8], salt: &[u8], log_n: u8, r: u32, p: u32) -> Result<Zeroizi
 }
 
 impl SecretKeyFile {
-    pub fn seal_passphrase(key: &SigningKey, key_id: &str, pass: &[u8], log_n: u8) -> Result<Self, KeyFileError> {
+    pub fn seal_passphrase(
+        key: &SigningKey,
+        key_id: &str,
+        pass: &[u8],
+        log_n: u8,
+    ) -> Result<Self, KeyFileError> {
         let salt: [u8; 16] = rand_bytes();
         let nonce: [u8; 24] = rand_bytes();
         let (r, p) = (8, 1);
@@ -131,7 +142,9 @@ impl SecretKeyFile {
                 .map_err(|e| KeyFileError::Malformed(e.to_string()))
         };
         let seed: Zeroizing<Vec<u8>> = match &self.protection {
-            Protection::Dpapi { blob } => Zeroizing::new(dpapi::unprotect(&dec(blob)?, DPAPI_ENTROPY)?),
+            Protection::Dpapi { blob } => {
+                Zeroizing::new(dpapi::unprotect(&dec(blob)?, DPAPI_ENTROPY)?)
+            }
             Protection::Scrypt {
                 log_n,
                 r,
@@ -160,7 +173,9 @@ impl SecretKeyFile {
             .map_err(|_| KeyFileError::Malformed("seed length".into()))?;
         let key = SigningKey::from_bytes(&arr);
         if crate::public_key_b64(&key.verifying_key()) != self.public_key {
-            return Err(KeyFileError::Malformed("public key does not match private key".into()));
+            return Err(KeyFileError::Malformed(
+                "public key does not match private key".into(),
+            ));
         }
         Ok(key)
     }
@@ -222,8 +237,14 @@ mod tests {
         let json = serde_json::to_string(&f).unwrap();
         assert!(!json.contains(&B64.encode(k.to_bytes())));
         let back: SecretKeyFile = serde_json::from_str(&json).unwrap();
-        assert_eq!(back.open(Some(b"correct horse")).unwrap().to_bytes(), k.to_bytes());
-        assert!(matches!(back.open(Some(b"wrong")), Err(KeyFileError::Decrypt)));
+        assert_eq!(
+            back.open(Some(b"correct horse")).unwrap().to_bytes(),
+            k.to_bytes()
+        );
+        assert!(matches!(
+            back.open(Some(b"wrong")),
+            Err(KeyFileError::Decrypt)
+        ));
         assert!(matches!(back.open(None), Err(KeyFileError::NeedPassphrase)));
     }
 
@@ -239,7 +260,10 @@ mod tests {
         assert!(matches!(f.open(Some(b"pw")), Err(KeyFileError::Decrypt)));
         let mut g = SecretKeyFile::seal_passphrase(&k, "id", b"pw", 10).unwrap();
         g.public_key = crate::public_key_b64(&crate::generate_key().verifying_key());
-        assert!(matches!(g.open(Some(b"pw")), Err(KeyFileError::Malformed(_))));
+        assert!(matches!(
+            g.open(Some(b"pw")),
+            Err(KeyFileError::Malformed(_))
+        ));
     }
 
     #[cfg(windows)]
@@ -258,11 +282,17 @@ mod tests {
         let p = d.path().join("keys").join("k.json");
         let k = crate::generate_key();
         let f = SecretKeyFile::seal_passphrase(&k, "id", b"pw", 10).unwrap();
-        assert!(matches!(write_key_file(&p, &f), Err(KeyFileError::InsideGit(_))));
+        assert!(matches!(
+            write_key_file(&p, &f),
+            Err(KeyFileError::InsideGit(_))
+        ));
         let e = tempfile::tempdir().unwrap();
         let q = e.path().join("k.json");
         write_key_file(&q, &f).unwrap();
-        assert!(matches!(write_key_file(&q, &f), Err(KeyFileError::Exists(_))));
+        assert!(matches!(
+            write_key_file(&q, &f),
+            Err(KeyFileError::Exists(_))
+        ));
         let back = read_key_file(&q).unwrap();
         assert_eq!(back.open(Some(b"pw")).unwrap().to_bytes(), k.to_bytes());
     }
