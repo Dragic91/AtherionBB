@@ -3,8 +3,8 @@ resolver = "3"
 members = [
     "crates/bb-manifest",
     "crates/bb-sign",
-    #"crates/bb-update",
-    #"crates/bb-testkit",
+    "crates/bb-update",
+    "crates/bb-testkit",
     #"crates/bb-publish",
     #"src-tauri",
     #"tests/e2e",

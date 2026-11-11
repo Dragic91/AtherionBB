@@ -3,7 +3,9 @@
 #[cfg(feature = "failpoints")]
 use std::sync::Arc;
 
-use crate::error::{Error, Result};
+#[cfg(feature = "failpoints")]
+use crate::error::Error;
+use crate::error::Result;
 
 #[cfg(feature = "failpoints")]
 pub type Hook = Arc<dyn Fn(&str) -> bool + Send + Sync>;
@@ -40,7 +42,3 @@ impl std::fmt::Debug for Failpoints {
     }
 }
 
-#[allow(dead_code)]
-fn _assert_error_used(e: Error) -> Error {
-    e
-}

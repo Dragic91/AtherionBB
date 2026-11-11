@@ -1,0 +1,375 @@
+id	directory	type	name	ascension_only	map_tiles	vmap_files	mmap_files	status
+0	Azeroth	world	Eastern Kingdoms	no	721	392	530	complete
+1	Kalimdor	world	Kalimdor	no	988	575	779	complete
+13	test	world	Testing	no	0	1	0	no-terrain
+25	ScottTest	world	Scott Test	no	0	1	0	no-terrain
+30	PVPZone01	bg	Alterac Valley	no	35	18	28	complete
+33	Shadowfang	dungeon	Shadowfang Keep	no	25	13	26	complete
+34	StormwindJail	dungeon	Stormwind Stockade	no	0	1	5	no-terrain
+35	StormwindPrison	world	Stormwind Prison	no	0	1	5	no-terrain
+36	DeadminesInstance	dungeon	Deadmines	no	36	13	30	complete
+37	PVPZone02	world	Azshara Crater	no	30	19	22	complete
+42	Collin	world	Collin's Test	no	0	1	0	no-terrain
+43	WailingCaverns	dungeon	Wailing Caverns	no	0	1	6	no-terrain
+44	Monastery	world	Monastery	no	0	1	5	no-terrain
+47	RazorfenKraulInstance	dungeon	Razorfen Kraul	no	6	7	7	complete
+48	Blackfathom	dungeon	Blackfathom Deeps	no	0	1	5	no-terrain
+70	Uldaman	dungeon	Uldaman	no	0	1	4	no-terrain
+90	GnomeragonInstance	dungeon	Gnomeregan	no	0	1	7	no-terrain
+109	SunkenTemple	dungeon	Sunken Temple	no	0	1	5	no-terrain
+129	RazorfenDowns	dungeon	Razorfen Downs	no	24	5	4	complete
+169	EmeraldDream	raid	Emerald Dream	no	256	37	0	missing-mmaps
+178	Ghostlands	dungeon	Ghostlands	no	48	30	48	complete
+189	MonasteryInstances	dungeon	Scarlet Monastery	no	36	8	9	complete
+209	TanarisInstance	dungeon	Zul'Farrak	no	21	21	22	complete
+229	BlackRockSpire	dungeon	Blackrock Spire	no	0	1	7	no-terrain
+230	BlackrockDepths	dungeon	Blackrock Depths	no	0	1	7	no-terrain
+249	OnyxiaLairInstance	raid	Onyxia's Lair	no	4	5	5	complete
+269	CavernsOfTime	dungeon	Opening of the Dark Portal	no	39	8	21	complete
+289	SchoolofNecromancy	dungeon	Scholomance	no	16	12	17	complete
+309	Zul'Gurub	raid	Zul'Gurub	no	25	23	26	complete
+329	Stratholme	dungeon	Stratholme	no	20	18	21	complete
+349	Mauradon	dungeon	Maraudon	no	0	1	9	no-terrain
+369	DeeprunTram	world	Deeprun Tram	no	12	13	13	complete
+389	OrgrimmarInstance	dungeon	Ragefire Chasm	no	0	1	5	no-terrain
+400	SilithusTest	world	Siltithus Setis	no	0	0	0	no-terrain
+409	MoltenCore	raid	Molten Core	no	0	1	7	no-terrain
+429	DireMaul	dungeon	Dire Maul	no	0	1	11	no-terrain
+449	AlliancePVPBarracks	world	Alliance PVP Barracks	no	0	1	5	no-terrain
+450	HordePVPBarracks	world	Horde PVP Barracks	no	0	1	5	no-terrain
+451	development	world	Development Land	no	0	0	0	no-terrain
+469	BlackwingLair	raid	Blackwing Lair	no	16	16	12	complete
+489	PVPZone03	bg	Warsong Gulch	no	16	9	13	complete
+509	AhnQiraj	raid	Ruins of Ahn'Qiraj	no	40	23	30	complete
+529	PVPZone04	bg	Arathi Basin	no	16	8	17	complete
+530	Expansion01	world	Outland	no	800	408	499	complete
+531	AhnQirajTemple	raid	Ahn'Qiraj Temple	no	25	17	15	complete
+532	Karazahn	raid	Karazhan	no	9	10	10	complete
+533	Stratholme Raid	raid	Naxxramas	no	24	23	25	complete
+534	HyjalPast	raid	The Battle for Mount Hyjal	no	30	31	31	complete
+535	Stratholmeraidlk	raid	Naxxramas	no	24	23	25	complete
+540	HellfireMilitary	dungeon	Hellfire Citadel: The Shattered Halls	no	0	1	6	no-terrain
+542	HellfireDemon	dungeon	Hellfire Citadel: The Blood Furnace	no	0	1	6	no-terrain
+543	HellfireRampart	dungeon	Hellfire Citadel: Ramparts	no	72	17	31	complete
+544	HellfireRaid	raid	Magtheridon's Lair	no	0	1	5	no-terrain
+545	CoilfangPumping	dungeon	Coilfang: The Steamvault	no	0	1	6	no-terrain
+546	CoilfangMarsh	dungeon	Coilfang: The Underbog	no	0	1	6	no-terrain
+547	CoilfangDraenei	dungeon	Coilfang: The Slave Pens	no	0	1	7	no-terrain
+548	CoilfangRaid	raid	Coilfang: Serpentshrine Cavern	no	0	1	11	no-terrain
+550	TempestKeepRaid	raid	Tempest Keep	no	0	1	7	no-terrain
+552	TempestKeepArcane	dungeon	Tempest Keep: The Arcatraz	no	0	1	6	no-terrain
+553	TempestKeepAtrium	dungeon	Tempest Keep: The Botanica	no	0	1	7	no-terrain
+554	TempestKeepFactory	dungeon	Tempest Keep: The Mechanar	no	0	1	5	no-terrain
+555	AuchindounShadow	dungeon	Auchindoun: Shadow Labyrinth	no	0	1	7	no-terrain
+556	AuchindounDemon	dungeon	Auchindoun: Sethekk Halls	no	0	1	5	no-terrain
+557	AuchindounEthereal	dungeon	Auchindoun: Mana-Tombs	no	0	1	5	no-terrain
+558	AuchindounDraenei	dungeon	Auchindoun: Auchenai Crypts	no	0	1	5	no-terrain
+559	PVPZone05	arena	Nagrand Arena	no	9	2	10	complete
+560	HillsbradPast	dungeon	The Escape From Durnholde	no	36	32	36	complete
+562	bladesedgearena	arena	Blade's Edge Arena	no	9	10	10	complete
+564	BlackTemple	raid	Black Temple	no	30	19	25	complete
+565	GruulsLair	raid	Gruul's Lair	no	0	1	5	no-terrain
+566	NetherstormBG	bg	Eye of the Storm	no	36	11	25	complete
+568	ZulAman	raid	Zul'Aman	no	25	21	21	complete
+571	Northrend	world	Northrend	no	1131	437	434	complete
+572	PVPLordaeron	arena	Ruins of Lordaeron	no	25	13	17	complete
+573	ExteriorTest	world	ExteriorTest	no	29	0	0	missing-vmapsmmaps
+574	Valgarde70	dungeon	Utgarde Keep	no	64	22	53	complete
+575	UtgardePinnacle	dungeon	Utgarde Pinnacle	no	64	37	50	complete
+576	Nexus70	dungeon	The Nexus	no	0	1	6	no-terrain
+578	Nexus80	dungeon	The Oculus	no	64	10	17	complete
+580	SunwellPlateau	raid	The Sunwell	no	30	14	28	complete
+582	Transport176244	world	Transport: Rut'theran to Auberdine	no	0	0	0	no-terrain
+584	Transport176231	world	Transport: Menethil to Theramore	no	0	0	0	no-terrain
+585	Sunwell5ManFix	dungeon	Magister's Terrace	no	90	11	29	complete
+586	Transport181645	world	Transport: Exodar to Auberdine	no	0	0	0	no-terrain
+587	Transport177233	world	Transport: Feathermoon Ferry	no	0	0	0	no-terrain
+588	Transport176310	world	Transport: Menethil to Auberdine	no	0	0	0	no-terrain
+589	Transport175080	world	Transport: Orgrimmar to Grom'Gol	no	0	0	0	no-terrain
+590	Transport176495	world	Transport: Grom'Gol to Undercity	no	0	0	0	no-terrain
+591	Transport164871	world	Transport: Undercity to Orgrimmar	no	0	0	0	no-terrain
+592	Transport186238	world	Transport: Borean Tundra Test	no	0	0	0	no-terrain
+593	Transport20808	world	Transport: Booty Bay to Ratchet	no	0	0	0	no-terrain
+594	Transport187038	world	Transport: Howling Fjord Sister Mercy (Quest)	no	0	0	0	no-terrain
+595	StratholmeCOT	dungeon	The Culling of Stratholme	no	36	20	25	complete
+596	Transport187263	world	Transport: Naglfar	no	0	0	0	no-terrain
+597	CraigTest	world	Craig Test	no	0	0	0	no-terrain
+598	Sunwell5Man	dungeon	Sunwell Fix (Unused)	no	0	1	5	no-terrain
+599	Ulduar70	dungeon	Halls of Stone	no	25	7	8	complete
+600	DrakTheronKeep	dungeon	Drak'Tharon Keep	no	25	21	24	complete
+601	Azjol_Uppercity	dungeon	Azjol-Nerub	no	16	5	5	complete
+602	Ulduar80	dungeon	Halls of Lightning	no	49	16	33	complete
+603	UlduarRaid	raid	Ulduar	no	82	50	67	complete
+604	GunDrak	dungeon	Gundrak	no	25	5	5	complete
+605	development_nonweighted	world	Development Land (non-weighted textures)	no	9	0	0	missing-vmapsmmaps
+606	QA_DVD	world	QA and DVD	no	2	0	0	missing-vmapsmmaps
+607	NorthrendBG	bg	Strand of the Ancients	no	68	32	69	complete
+608	DalaranPrison	dungeon	Violet Hold	no	25	2	2	complete
+609	DeathKnightStart	world	Ebon Hold	no	42	32	38	complete
+610	Transport_Tirisfal _Vengeance_Landing	world	Transport: Tirisfal to Vengeance Landing	no	0	0	0	no-terrain
+612	Transport_Menethil_Valgarde	world	Transport: Menethil to Valgarde	no	0	0	0	no-terrain
+613	Transport_Orgrimmar_Warsong_Hold	world	Transport: Orgrimmar to Warsong Hold	no	0	0	0	no-terrain
+614	Transport_Stormwind_Valiance_Keep	world	Transport: Stormwind to Valiance Keep	no	0	0	0	no-terrain
+615	ChamberOfAspectsBlack	raid	The Obsidian Sanctum	no	16	5	17	complete
+616	NexusRaid	raid	The Eye of Eternity	no	25	0	1	missing-vmaps
+617	DalaranArena	arena	Dalaran Sewers	no	9	2	2	complete
+618	OrgrimmarArena	arena	The Ring of Valor	no	9	2	2	complete
+619	Azjol_LowerCity	dungeon	Ahn'kahet: The Old Kingdom	no	49	50	50	complete
+620	Transport_Moa'ki_Unu'pe	world	Transport: Moa'ki to Unu'pe	no	0	0	0	no-terrain
+621	Transport_Moa'ki_Kamagua	world	Transport: Moa'ki to Kamagua	no	0	0	0	no-terrain
+622	Transport192241	world	Transport: Orgrim's Hammer	no	0	0	0	no-terrain
+623	Transport192242	world	Transport: The Skybreaker	no	0	0	0	no-terrain
+624	WintergraspRaid	raid	Vault of Archavon	no	9	7	6	complete
+625	MidLevel15_New	dungeon	Mid-level Test 15	no	9	0	1	missing-vmaps
+626	MidLevel30_New	dungeon	Mid-level Test 30	no	9	0	1	missing-vmaps
+627	MidLevel45_New	dungeon	Mid-level Test 45	no	9	0	1	missing-vmaps
+628	IsleofConquest	bg	Isle of Conquest	no	83	56	62	complete
+631	IcecrownCitadel	raid	Icecrown Citadel	no	89	21	68	complete
+632	IcecrownCitadel5Man	dungeon	The Forge of Souls	no	6	7	6	complete
+641	Transport_AllianceAirshipBG	world	Transport: Alliance Airship BG	no	0	0	0	no-terrain
+642	Transport_HordeAirshipBG	world	Transport: HordeAirshipBG	no	0	0	0	no-terrain
+644	Uldum	world	Halls of Origination	no	0	0	0	no-terrain
+645	BlackRockSpire_4_0	dungeon	Blackrock Caverns	no	9	10	10	complete
+647	Transport_Orgrimmar_to_Thunderbluff	world	Transport: Orgrimmar to Thunder Bluff	no	0	0	0	no-terrain
+649	ArgentTournamentRaid	raid	Trial of the Crusader	no	25	9	9	complete
+650	ArgentTournamentDungeon	dungeon	Trial of the Champion	no	16	10	12	complete
+657	SkywallDungeon	world	The Vortex Pinnacle	no	0	0	0	no-terrain
+658	QuarryofTears	dungeon	Pit of Saron	no	9	10	10	complete
+666	Shadowfang	dungeon	Test Dev Dungeon	no	25	13	26	complete
+668	HallsOfReflection	dungeon	Halls of Reflection	no	20	19	20	complete
+672	Transport197347	world	Transport: The Skybreaker (Icecrown Citadel Raid)	no	0	0	0	no-terrain
+673	Transport197348	world	Transport: Orgrim's Hammer (Icecrown Citadel Raid)	no	0	0	0	no-terrain
+712	Transport197349	world	Transport: The Skybreaker (IC Dungeon)	no	0	0	0	no-terrain
+713	Transport197350	world	Transport: Orgrim's Hammer (IC Dungeon)	no	0	0	0	no-terrain
+714	Transport201835	world	Transport: The Royal Breaker (Battle Royal)	no	0	0	0	no-terrain
+718	Transport201834	world	Trasnport: The Mighty Wind (Icecrown Citadel Raid)	no	0	0	0	no-terrain
+723	Stormwind	world	Stormwind	no	25	23	26	complete
+724	ChamberofAspectsRed	raid	The Ruby Sanctum	no	16	5	17	complete
+726	CataclysmCTF	bg	Twin Peaks	yes	9	6	10	complete
+754	SkywallRaid	world	Throne of the Four Winds	yes	0	0	0	no-terrain
+755	UldumDungeon	world	Lost City of the Tol'vir	yes	0	0	0	no-terrain
+800	InstanceName	raid	Battle Royale	yes	56	20	57	complete
+801	Emperor	world	Ortus Mallum	yes	0	0	0	no-terrain
+806	TwistingNether	world	Twisting Nether	yes	16	15	14	complete
+807	MageArtifact	world	MageArtifact	yes	16	10	10	complete
+808	TwistingNetherPVP	world	Twisting Nether	yes	16	15	14	complete
+809	InstanceName	world	InstanceName	yes	56	20	57	complete
+820	TirisFortress	dungeon	Frozen Tears Sanctum	yes	49	2	2	complete
+821	TinketechShowdown	dungeon	Tinkertech Showdown	yes	28	15	13	complete
+850	HousingHuman	world	Housing Human	yes	0	0	0	no-terrain
+859	Troll raid	world	Broken Islands Test	yes	0	0	0	no-terrain
+860	azerothHD	world	AzerothHDDev	yes	0	0	0	no-terrain
+861	kalimdorHD	world	KalimdorHDDev	yes	0	0	0	no-terrain
+862	Pandaria	world	PandariaDev	yes	0	0	0	no-terrain
+863	Draenor	world	DraenorDev	yes	0	0	0	no-terrain
+864	BrokenIsles	world	BrokenIslesDev	yes	0	0	0	no-terrain
+865	kultiras	world	KultirasMapDev	yes	0	0	0	no-terrain
+866	zandalar	world	ZandalarDev	yes	0	0	0	no-terrain
+867	TheShadowlands	world	TheShadowlandsDev	yes	0	0	0	no-terrain
+868	DragonIsles	world	DragonIslesDev	yes	0	0	0	no-terrain
+869	KhazAlgarSurface	world	KhazAlgarSurfaceDev	yes	0	0	0	no-terrain
+870	KhazAlgar	world	KhazAlgarDev	yes	0	0	0	no-terrain
+871	SEtest01	world	SEtest01	yes	0	0	0	no-terrain
+873	SEtest03	world	SEtest03	yes	0	0	0	no-terrain
+874	SEtest04	world	SEtest04	yes	0	0	0	no-terrain
+875	SEtest05	world	SEtest05	yes	0	0	0	no-terrain
+880	setisbossmap	raid	Setis (PvE)	yes	42	36	43	complete
+881	azuregosbossmap	raid	Azuregos (PvE)	yes	6	7	7	complete
+882	kazzakbossmap	raid	Lord Kazzak (PvE)	yes	25	22	25	complete
+883	soggothbossmap	raid	Soggoth (PvE)	yes	9	2	6	complete
+884	Feralasbossmap	world	Depthbreaker's Hollow	yes	4	5	5	complete
+885	Emerissbossmap	raid	Emeriss (PvE)	yes	5	6	6	complete
+886	Taerarbossmap	raid	Taerar (PvE)	yes	16	17	17	complete
+887	Ysondrebossmap	raid	Ysondre (PvE)	yes	20	20	21	complete
+888	Lethonbossmap	raid	Lethon (PvE)	yes	4	5	5	complete
+889	Frostgiantnbossmap	raid	Snowgrave (PvE)	yes	6	6	5	complete
+890	Atalzulbossmap	raid	Atal'zull (PvE)	yes	4	5	5	complete
+891	Kaldrosbossmap	raid	Kaldros Depthbreaker (PvE)	yes	4	5	5	complete
+900	Shialannd	world	Future Northrend	yes	1131	458	453	complete
+901	Newnerub	world	Newnerub	yes	197	108	195	complete
+902	Blacklineage	world	Blacklineage	yes	25	7	5	complete
+903	stormwindsewer	world	Stormwind Sewer	yes	9	10	3	complete
+904	orgrimmardepths	world	Orgrimmar Depths	yes	24	7	10	complete
+905	Mishfaramos	world	Mish Faramos	yes	0	0	0	no-terrain
+906	Harvestisland	world	Harvest Island	yes	0	0	0	no-terrain
+907	AzzarArchipelago	world	Fading Island	yes	156	72	157	complete
+908	Alvaencounter	dungeon	Frozen Reach	yes	36	10	37	complete
+909	Azzarfaire	world	Azzar Faire	yes	72	32	73	complete
+910	Newnerub	world	Newnerub	yes	197	108	195	complete
+920	SpellDevMap	world	SpellDevMap	yes	20	5	4	complete
+921	BlackDevMap	world	BlackDevMap	yes	9	0	8	missing-vmaps
+922	DungeonDevMap	dungeon	DungeonDevMap	yes	21	22	7	complete
+923	RaidDevMap	world	RaidDevMap	yes	21	22	7	complete
+924	OutdoorDevMap	world	OutdoorDevMap	yes	21	22	7	complete
+925	MinigamesDevMap	world	MinigamesDevMap	yes	21	22	7	complete
+926	RobinDevMap	world	RobinDevMap	yes	1	2	2	complete
+927	Azerothdev	world	Azerothdev	yes	30	25	29	complete
+928	Kalimdordev	world	Kalimdordev	yes	36	31	37	complete
+929	AdtDevMap	world	AdtDevMap	yes	35	17	16	complete
+930	Underworld	world	Underworld	yes	20	11	21	complete
+931	Astaroth	world	Astaroth	yes	9	2	3	complete
+932	WrinkleInTime	world	A Wrinkle in Time	yes	9	0	1	missing-vmaps
+933	dreamlikedungeon	world	Regret's Chasm	yes	25	17	9	complete
+934	azerothdev_bb	dungeon	AzerothDev BB	yes	8	9	9	complete
+936	InquisitorialDungeon	dungeon	Vaults of the Inquisition	yes	9	3	3	complete
+937	SinisterLairDungeon	dungeon	Road to De Other Side	yes	16	3	3	complete
+938	AzgaNecromancerDungeon	dungeon	Azga Necromancer Dungeon	yes	7	5	8	complete
+939	VultureCultSanctuaryDungeon	dungeon	Vulture Cult Sanctuary Dungeon	yes	6	7	7	complete
+940	ShadowboneDepthsDungeon	dungeon	Shadow Bone Depths	yes	54	17	55	complete
+941	TempleOfEmbersDungeon	dungeon	Temple Of Embers	yes	80	26	81	complete
+950	AspectsTrials	world	Aspects Trials	yes	0	0	0	no-terrain
+951	Helyarevenge	raid	Helya Revenge	yes	141	102	114	complete
+959	AzerothAscUpdate	world	Druk'Thar	yes	145	84	95	complete
+960	MiniGames	dungeon	Mini Games	yes	21	11	11	complete
+961	oceanbattle	dungeon	Ocean Battle	yes	198	84	182	complete
+962	Transport Ocean Battle	world	Transport: Orgrim's Hammer (IC Dungeon)	yes	0	0	0	no-terrain
+963	Transport Ocean Battle Enemy Ship	world	Transport: Orgrim's Hammer (IC Dungeon)	yes	0	0	0	no-terrain
+964	Transport Ocean Battle Enemy Ship 2	world	Transport: Orgrim's Hammer (IC Dungeon)	yes	0	0	0	no-terrain
+965	oceanbattle2	world	Ocean Battle 2	yes	130	131	2	complete
+967	dreamlikedream	world	Inevitable Future	yes	25	8	9	complete
+968	AzzarEvent	raid	The Abbys	yes	25	10	2	complete
+969	Transport Ocean Battle	world	Transport: Orgrim's Hammer (IC Dungeon)	yes	0	0	0	no-terrain
+970	orgrimmardepthstabern	dungeon	Shaded Echo Tavern	yes	1	2	2	complete
+971	stormwindsewerroom	dungeon	Stormwind Sewer Room	yes	9	10	3	complete
+972	orgrimmardepthsunderroof	dungeon	Orgrimmar Depths	yes	24	7	7	complete
+980	tolvirarena	arena	Tol'viron Arena	yes	20	19	21	complete
+981	Robodrome_arena	world	The Robodrome	yes	0	0	0	no-terrain
+982	coliseumarena	arena	Coliseum of Past Echoes	yes	17	11	18	complete
+983	nerubianarena	arena	Imperial Arena of Thakraj	yes	16	17	17	complete
+984	maldraxxuscoliseum	arena	Maldraxxus Coliseum	yes	4	5	5	complete
+985	nagrandarena2	arena	Nagrand Arena	yes	9	10	10	complete
+986	bladesedgearena2b	arena	Blade's Edge Arena	yes	25	17	26	complete
+987	PVPZone03HD	bg	Warsong Gulch	yes	9	10	10	complete
+988	PVPZone04HD	bg	Arathi Basin	yes	25	24	26	complete
+998	ValleyOfPower	bg	Temple of Kotmogu	yes	25	15	16	complete
+1001	TwistingNether	world	Twisting Nether	yes	16	15	14	complete
+1002	TwistingNether	world	Twisting Nether	yes	16	15	14	complete
+1003	TwistingNether	world	Twisting Nether	yes	16	15	14	complete
+1004	TwistingNether	world	Twisting Nether	yes	16	15	14	complete
+1005	TwistingNether	world	Twisting Nether	yes	16	15	14	complete
+1006	TwistingNether	world	Twisting Nether	yes	16	15	14	complete
+1007	karazhanarena	arena	Guardian's Hall	yes	6	3	3	complete
+1008	ulduararena	arena	Spark of Creator	yes	6	7	5	complete
+1009	CoA PvP	world	CoA PvP	yes	0	0	0	no-terrain
+1010	CoaSpellVisuals	world	CoaSpellVisuals	yes	0	0	0	no-terrain
+1043	RingOfValorScenario	world	Brawl'gar Arena	yes	0	0	0	no-terrain
+1134	ShadoPanArena	arena	The Tiger's Peak	yes	6	6	7	complete
+1171	custom_marsh	world	custom_marsh	yes	9	9	10	complete
+1177	SpellVisualMap	world	SpellVisualMap	yes	25	0	1	missing-vmaps
+1199	INSTWOOD	world	Instwood	yes	4	5	5	complete
+1200	Lordaeron	world	Lordaeron	yes	4	5	5	complete
+1201	STRATHOLME_HARBOR	world	Haunted Valley	yes	4	5	5	complete
+1280	TrollRaid2	bg	Southshore vs. Tarren Mill	yes	36	33	37	complete
+1383	UldumNew	world	UldumNew	yes	0	0	0	no-terrain
+1401	BaradinHoldArena	arena	Baradin Hold Arena	yes	42	16	34	complete
+1402	obeliskofthestarts	arena	Obelisk of the Stars	yes	18	19	19	complete
+1403	thetwistingnether	arena	The Twisting Nether	yes	9	7	2	complete
+1404	pvp5v5map1	bg	pvp5v5map1	yes	0	0	0	no-terrain
+1504	BlackrookHoldArena	arena	Black Rook Hold Arena	yes	9	5	10	complete
+1552	valsharaharena	arena	Ashamane's Fall	yes	9	9	10	complete
+1681	ABWinter	bg	Arathi Basin Winter	yes	16	8	17	complete
+1682	WSGWinter	bg	Warsong Gulch Winter	yes	16	12	14	complete
+1683	ulduaroutarena	arena	The Inventor's Library	yes	9	10	10	complete
+1684	gundrakarena	arena	Amphitheater of Anguish	yes	9	10	10	complete
+1686	AlcazTDM	bg	Assault on Alcaz Island	yes	6	5	7	complete
+1690	AlteracTDM	bg	Alterac Assault	yes	15	16	16	complete
+1693	AndorhalTDM	bg	Andorhal Attack	yes	11	10	12	complete
+1696	BayOfStormsTDM	bg	War on Zin-Malor	yes	17	18	18	complete
+1700	BladespireTDM	bg	Battle of Bladespire Hold	yes	11	12	12	complete
+1703	BootyBayTDM	bg	Battle of Booty Bay	yes	10	7	11	complete
+1706	BurningSteppesTDM	bg	Skirmish in the Steppes	yes	12	13	13	complete
+1709	CauldronTDM	bg	Clash in The Cauldron	yes	7	8	8	complete
+1713	DeatholmeTDM	bg	Deatholme Deathmatch	yes	9	10	10	complete
+1716	DireMaulTDM	bg	Battle of Dire Maul	yes	10	11	11	complete
+1718	FeathermoonTDM	bg	Feathermoon Clash	yes	22	13	23	complete
+1720	FrostwhisperGorgeTDM	bg	Frostwhisper Fallout	yes	12	12	13	complete
+1722	GreymaneWallTDM	bg	Silverpine Showdown	yes	12	9	13	complete
+1725	HalaaTDM	bg	Battle for Nagrand	yes	17	17	18	complete
+1727	HellfireTDM	bg	Hellfire Havoc	yes	20	19	21	complete
+1730	HyjalTDM	bg	War of the World Tree	yes	12	10	13	complete
+1731	Grizlosbrawlers	dungeon	Grizlo's Brawlers Guild	yes	0	1	0	no-terrain
+1733	IronforgeAirstripTDM	bg	Airstrip Assault	yes	8	8	9	complete
+1735	LushwaterTDM	bg	Bloodshed in The Barrens	yes	8	9	9	complete
+1737	NorthGatePassTDM	bg	Battle of North Gate Pass	yes	0	0	0	no-terrain
+1740	QirajTDM	bg	Excavation of Ahn'Qiraj	yes	12	13	13	complete
+1741	StonewatchTDM	bg	Stonewatch Slaughter	yes	9	10	10	complete
+1748	StromgardeTDM	bg	Slaughter in Stromgarde	yes	12	13	13	complete
+1751	TheramoreTDM	bg	Battle for Theramore	yes	9	7	10	complete
+1753	TorWathaTDM	bg	Tor'Watha	yes	9	10	10	complete
+1754	UngoroTDM	bg	Carnage in the Crater	yes	25	15	26	complete
+1755	WarsongLumberTDM	bg	Warsong Lumber War	yes	12	12	13	complete
+1757	WindshearTDM	bg	War of Windshear Crag	yes	8	8	10	complete
+1758	Northrend_Crucible	dungeon	The Crucible (Staging)	yes	30	30	30	complete
+1759	Northrend_Crucible	dungeon	The Crucible	yes	30	30	30	complete
+1760	RedridgeMountains	dungeon	Redridge Mountains	yes	25	22	26	complete
+1761	AlteracMountains	dungeon	Alterac Mountains	yes	25	26	26	complete
+1762	BlastedLands	dungeon	Blasted Lands	yes	25	21	26	complete
+1763	EasternPlaguelands	dungeon	Eastern Plaguelands	yes	49	42	48	complete
+1764	Feralas	dungeon	Feralas	yes	49	46	50	complete
+1765	HillsbradFoothills	dungeon	Hillsbrad Foothills	yes	49	46	49	complete
+1766	SilverpineForest	dungeon	Silverpine Forest	yes	49	35	46	complete
+1767	Tanaris	dungeon	Tanaris	yes	49	38	49	complete
+1768	WesternPlaguelands	dungeon	Western Plaguelands	yes	25	26	26	complete
+1769	Westfall	dungeon	Westfall	yes	49	36	47	complete
+1770	Winterspring	dungeon	Winterspring	yes	49	28	44	complete
+1771	custom_marsh	dungeon	The Grim Marsh	yes	9	9	10	complete
+1772	custom_snow	dungeon	Snow Crate	yes	14	10	15	complete
+1773	custom_troll	dungeon	custom_troll	yes	12	21	13	complete
+1774	custom_tropical	dungeon	Eonar's Cradle	yes	4	5	5	complete
+1775	custom_tuskarr	dungeon	Iskarr Village	yes	12	9	13	complete
+1776	custom_vrykul1	dungeon	Vardrheim	yes	28	10	19	complete
+1777	custom_vrykul2	dungeon	custom_vrykul2	yes	12	6	13	complete
+1778	Darkwhisper	dungeon	Darkwhisper Gorge	yes	9	8	10	complete
+1779	Jaedenar	dungeon	Shadow Hold	yes	6	7	7	complete
+1780	JinthaAlor	dungeon	Jintha'Alor	yes	0	0	0	no-terrain
+1781	ForgottenMine	dungeon	Forgotten Mine	yes	9	7	10	complete
+1782	BlastedLands	dungeon	Blasted Lands - Test	yes	25	21	26	complete
+1783	Elwynn	dungeon	Elwynn Forest	yes	24	25	25	complete
+1784	BlackrookHoldArena	dungeon	Black Rook Hold Arena	yes	9	5	10	complete
+1785	valsharaharena	dungeon	Ashamane's Fall	yes	9	9	10	complete
+1786	obeliskofthestarts	dungeon	Obelisk of the Stars	yes	18	19	19	complete
+1787	BaradinHoldArena	dungeon	Baradin Hold	yes	42	16	34	complete
+1788	ShadoPanArena	dungeon	The Tiger's Peak	yes	6	6	7	complete
+1789	RingOfValorScenario	dungeon	Brawl'gar Arena	yes	0	0	0	no-terrain
+1790	ulduararena	dungeon	Spark of Creator	yes	6	7	5	complete
+1792	ValleyOfPower	dungeon	Temple of Kotmogu	yes	25	15	16	complete
+1793	tolvirarena	dungeon	Tol'viron Arena	yes	20	19	21	complete
+1794	TwistingNether	dungeon	Twisting Nether	yes	16	15	14	complete
+1795	AzuremystIsle	dungeon	Bloodmyst Isle	yes	56	23	52	complete
+1797	BloodmystIsle	dungeon	Azuremyst Isle	yes	63	29	61	complete
+1798	EversongWoods	dungeon	Eversong Woods	yes	64	35	59	complete
+1799	Ghostlands	dungeon	Ghostlands	yes	48	30	48	complete
+1800	HellfirePeninsula	dungeon	Hellfire Peninsula	yes	88	49	69	complete
+1801	Nagrand	dungeon	Nagrand	yes	90	53	66	complete
+1802	Netherstorm	dungeon	Netherstorm	yes	72	37	49	complete
+1803	QuelDanas	dungeon	Isle of Quel'Danas	yes	38	12	36	complete
+1804	ShadowmoonValley	dungeon	Shadowmoon Valley	yes	81	38	58	complete
+1805	TerokkarForest	dungeon	Terokkar Forest	yes	81	65	76	complete
+1806	Zangarmarsh	dungeon	Zangarmarsh	yes	70	56	64	complete
+1807	Karazhan_Crypts	dungeon	Karazhan Crypts	yes	9	5	5	complete
+1808	PilgrimIsland	world	Pilgrim's Isle	yes	0	0	0	no-terrain
+1809	PilgrimIsland	world	Pilgrim's Isle	yes	0	0	0	no-terrain
+1810	EldaraTower	world	EldaraTower	yes	0	0	0	no-terrain
+1811	GronnMapTest	world	GronnMapTest	yes	0	0	0	no-terrain
+1900	IsleofKings	world	Isle of Kings	yes	9	8	10	complete
+1901	cu_LD_beast	world	cu_LD_beast	yes	9	8	7	complete
+1902	cu_LD_demon	world	cu_LD_demon	yes	12	10	10	complete
+1903	cu_LD_demon2	world	cu_LD_demon2	yes	12	11	11	complete
+1904	cu_LD_draenei	world	cu_LD_draenei	yes	6	7	6	complete
+1905	cu_LD_living	world	cu_LD_living	yes	15	10	10	complete
+1906	cu_LD_nightborne	world	cu_LD_nightborne	yes	9	7	4	complete
+1907	ppl5_snow_bg	world	5ppl_snow_bg	yes	25	7	26	complete
+1908	ppl5_troll_bg	bg	Zanza's Isle	yes	30	7	10	complete
+1909	ppl5_tropical_bg	world	5ppl_tropical_bg	yes	9	6	10	complete
+1910	ppl5_twillight_bg	world	5ppl_twillight_bg	yes	20	12	21	complete
+1911	ppl5_uldum_bg	bg	Akhen City Ruins	yes	12	6	13	complete
+1912	TorWatha	dungeon	TorWatha	yes	4	3	5	complete
+1995	Odyssey	world	Odyssey	yes	0	0	0	no-terrain
+2000	intemporel_test	world	intemporel_test	yes	0	0	0	no-terrain
+2001	intemporel_test_2	world	This is a REAL map	yes	0	0	0	no-terrain
+2003	intemporel_test4	world	intemporel_test4	yes	0	0	0	no-terrain
+2004	MyInternalTest4	world	MyInternalTest4	yes	0	0	0	no-terrain
+3000	TestBG	bg	Alterac Valley	yes	0	0	0	no-terrain
+3001	IntemporelTest14	world	IntemporelTest14	yes	0	0	0	no-terrain
+3690	BrawlersGuild	world	Brawler's Guild	yes	0	0	0	no-terrain
+4000	TESTDONTTOUCH	world	TESTDONTTOUCH	yes	0	0	0	no-terrain

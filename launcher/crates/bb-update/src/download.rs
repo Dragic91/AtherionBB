@@ -318,7 +318,7 @@ async fn try_once(sh: &Shared, o: &ObjectReq) -> std::result::Result<(), Attempt
     }
     let mut hasher = if len > 0 { hash_prefix(&part, len)? } else { Sha256::new() };
     if len == o.size {
-        return finish(sh, o, &part, &obj, hasher, 0);
+        return finish(sh, o, &part, &obj, hasher);
     }
 
     let url = sh
@@ -400,7 +400,6 @@ async fn try_once(sh: &Shared, o: &ObjectReq) -> std::result::Result<(), Attempt
         .ctx(&part)?;
     f.seek(SeekFrom::End(0)).ctx(&part)?;
     let mut resp = resp;
-    let mut received = 0u64;
     loop {
         if sh.opts.cancel.load(Ordering::SeqCst) {
             f.sync_all().ctx(&part)?;
@@ -432,7 +431,6 @@ async fn try_once(sh: &Shared, o: &ObjectReq) -> std::result::Result<(), Attempt
         f.write_all(&chunk).ctx(&part)?;
         hasher.update(&chunk);
         len += chunk.len() as u64;
-        received += chunk.len() as u64;
         sh.bytes_done.fetch_add(chunk.len() as u64, Ordering::Relaxed);
         sh.bytes_received.fetch_add(chunk.len() as u64, Ordering::Relaxed);
     }
@@ -441,7 +439,7 @@ async fn try_once(sh: &Shared, o: &ObjectReq) -> std::result::Result<(), Attempt
     if len < o.size {
         return Err(Attempt::Retry(format!("connection closed at {len}/{} bytes", o.size)));
     }
-    finish(sh, o, &part, &obj, hasher, received)
+    finish(sh, o, &part, &obj, hasher)
 }
 
 fn finish(
@@ -450,7 +448,6 @@ fn finish(
     part: &Path,
     obj: &Path,
     hasher: Sha256,
-    received: u64,
 ) -> std::result::Result<(), Attempt> {
     let got = hex::encode(hasher.finalize());
     if got != o.sha256 {
@@ -459,7 +456,6 @@ fn finish(
         sh.bytes_done.fetch_sub(o.size.min(sh.bytes_done.load(Ordering::Relaxed)), Ordering::Relaxed);
         return Err(Attempt::Retry(format!("hash mismatch (got {got})")));
     }
-    let _ = received;
     std::fs::rename(part, obj).ctx(obj)?;
     Ok(())
 }

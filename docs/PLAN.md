@@ -38,8 +38,8 @@ installing it and letting it download the client is gate **H1**: one human sitti
 
 ### P5 Server data (all maps)
 - [x] P5.1 (needs H1) Look for an old rig's DataDir (`find / -path '*/dbc/Spell.dbc' 2>/dev/null`, WSL distro `AscAuth`, `~/coa`). If found and complete → set `RIG_DATADIR`. Exit: decision recorded. → D-018 (no rig DataDir; extract from pristine snapshot)
-- [ ] P5.2 `server/scripts/30-extract-data.sh` (rig copy, or extraction from the pristine snapshot; run mmaps in the background). Exit: dbc/maps/vmaps/mmaps populated; `client_dbc.py check` clean; counts in `docs/evidence/P5-data.txt`.
-- [ ] P5.3 Map coverage: list every map ID in Map.dbc (`coa-dbc-viewer search --data run/data/dbc --table Map`), and mark which have maps/vmaps/mmaps. Flag Ascension-only maps (not in stock 3.3.5a). Exit: `docs/systems/M00-map-coverage.md`, no terrain map missing.
+- [x] P5.2 `server/scripts/30-extract-data.sh` (rig copy, or extraction from the pristine snapshot; run mmaps in the background). Exit: dbc/maps/vmaps/mmaps populated; `client_dbc.py check` clean; counts in `docs/evidence/P5-data.txt`. → docs/evidence/P5-data.txt (dbc 369, maps 11890, vmaps 29059, mmaps 8472; client_dbc check 0 problems)
+- [x] P5.3 Map coverage: list every map ID in Map.dbc (`coa-dbc-viewer search --data run/data/dbc --table Map`), and mark which have maps/vmaps/mmaps. Flag Ascension-only maps (not in stock 3.3.5a). Exit: `docs/systems/M00-map-coverage.md`, no terrain map missing. → docs/systems/M00-map-coverage.md + docs/evidence/P5.3-map-coverage.tsv (no playable terrain map missing)
 
 ### P6 Configure + databases
 - [x] P6.1 `40-configure.sh`. Exit: generated confs; `AC_CO_A_CLASS_MODEL=wcr` listed. → docs/evidence/P6.1-configure.txt (RealmCards 0/12/Bronzebeard/1397607, ClassModel wcr in coa.conf D-019, DK mask 32)
