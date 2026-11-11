@@ -1,4 +1,4 @@
-//! `bb-publish` CLI (LAUNCHER.md §4.3). Exit codes: 0 ok, 1 validation, 2 IO, 3 signing, 4 feed inconsistent.
+//! `bb-publish` CLI (LAUNCHER.md Â§4.3). Exit codes: 0 ok, 1 validation, 2 IO, 3 signing, 4 feed inconsistent.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -7,6 +7,7 @@ use bb_publish::build::{BuildOptions, build, prepare};
 use bb_publish::feeddir::{FeedDir, Signer};
 use bb_publish::mpq::{MpqCli, MpqLister};
 use bb_publish::ops;
+use bb_publish::sync;
 use bb_publish::{PublishError, Result};
 use clap::{Parser, Subcommand, ValueEnum};
 
@@ -149,6 +150,30 @@ enum Cmd {
         file: PathBuf,
         #[command(flatten)]
         key: KeyArgs,
+    },
+    /// Copy the feed to another root: objects → releases → history → aux → channels (last).
+    /// `--to` is a directory (local/UNC) or an rsync destination (`user@host:/srv/feed`).
+    Sync {
+        #[arg(long)]
+        feed: PathBuf,
+        #[arg(long)]
+        to: String,
+        /// feed-keys.pub.json; the source feed must pass `verify` before anything is sent.
+        #[arg(long)]
+        keys: PathBuf,
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Write a passphrase-protected copy of a key file (offline backup of a DPAPI key).
+    KeyExport {
+        #[command(flatten)]
+        key: KeyArgs,
+        /// Output file (e.g. on the backup USB stick). Must not exist yet.
+        #[arg(long)]
+        out: PathBuf,
+        /// Environment variable holding the backup passphrase (≥ 12 characters).
+        #[arg(long, default_value = "BB_BACKUP_PASSPHRASE")]
+        backup_passphrase_env: String,
     },
 }
 
@@ -348,7 +373,7 @@ fn run(cli: Cli) -> Result<()> {
                     e.rollback_of
                         .map(|r| format!("  rollbackOf {r}"))
                         .unwrap_or_default(),
-                    if e.current { "  ← current" } else { "" }
+                    if e.current { "  â† current" } else { "" }
                 );
             }
         }
@@ -370,6 +395,44 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::SignFile { file, key } => {
             let out = ops::sign_file(&file, &key.signer()?)?;
             println!("wrote {}", out.display());
+        }
+        Cmd::Sync {
+            feed,
+            to,
+            keys,
+            dry_run,
+        } => {
+            let kb = std::fs::read(&keys)
+                .map_err(|e| PublishError::Io(format!("{}: {e}", keys.display())))?;
+            let tk = bb_sign::TrustedKeys::from_pub_json(&kb)
+                .map_err(|e| PublishError::Signing(e.to_string()))?;
+            let fd = FeedDir::new(&feed);
+            ops::verify(&fd, &tk, false)?.result()?;
+            let r = sync::sync(&fd, &sync::SyncTarget::parse(&to), dry_run)?;
+            r.print();
+        }
+        Cmd::KeyExport {
+            key,
+            out,
+            backup_passphrase_env,
+        } => {
+            let pass = std::env::var(&backup_passphrase_env).map_err(|_| {
+                PublishError::Signing(format!(
+                    "set {backup_passphrase_env} to the backup passphrase"
+                ))
+            })?;
+            if pass.len() < 12 {
+                return Err(PublishError::Signing(
+                    "passphrase must be at least 12 characters".into(),
+                ));
+            }
+            let s = key.signer()?;
+            ops::key_export(&s, &out, pass.as_bytes())?;
+            println!(
+                "wrote passphrase-protected copy of {} to {}",
+                s.key_id,
+                out.display()
+            );
         }
     }
     Ok(())

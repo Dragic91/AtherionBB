@@ -1,4 +1,10 @@
 {
   "schema": 1,
-  "keys": []
+  "keys": [
+    {
+      "keyId": "bb-feed-2026a",
+      "alg": "ed25519",
+      "publicKey": "cQiGX2MPM0QiSpspwljTcUo0ut61Dlm3sE1mPWKMjeE="
+    }
+  ]
 }

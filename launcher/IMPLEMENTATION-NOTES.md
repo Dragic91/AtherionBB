@@ -1,4 +1,4 @@
-# Implementation notes — P16.2 / P16.3
+# Implementation notes — P16.2 / P16.3 / P16.4
 
 Choices made where `docs/systems/LAUNCHER.md` was ambiguous or silent, smallest reasonable option each
 time. Each is a candidate for a spec or D-entry update by the lead.
@@ -46,10 +46,7 @@ time. Each is a candidate for a spec or D-entry update by the lead.
 15. **Manifest rules made explicit:** `optional` and `component` must be set together; `profile` /
     `profiles` values are `pristine` / `hd`; channel is `stable` / `test`; timestamps must end in `Z`;
     build metadata (`+x`) is not allowed in versions (it does not order).
-16. **Not implemented in P16.3:** `bb-publish sync`, `server/scripts/90-publish.sh` (outside `launcher/`),
-    the Caddy feed host and the live LAN install timing. `tests/e2e` has a synthetic stand-in
-    (`e2e0_parallel_vs_sequential_timing`: 1 vs 4 parallel downloads against a latency-injecting feed).
-
+16. **P16.3 completed later** (sync, 90-publish.sh, Caddy feed host, live LAN check): see notes 36-44.
 ## Engine (§3.5–§3.8)
 17. **Download errors:** `Content-Encoding` other than identity and any 3xx are fatal
     (`feed_misconfigured`), not retried; 416 deletes the `.part` and retries; a bad `Content-Range`
@@ -70,9 +67,9 @@ time. Each is a candidate for a spec or D-entry update by the lead.
     `journal-written`, `dir-created:i`, `backed-up:n`, `placed:n`, `state-new-written`,
     `journal-committed`, `state-renamed`, `preserved`, `cleaned`, `journal-deleted`; recovery adds
     `rb-restored:n`, `rb-removed:n`, `rb-cleaned`, `rb-journal-deleted`.
-23. **Verify/plan hashing** is sequential for now (spec: parallel, `min(4, cores)`), P16.4.
-24. **Not implemented in P16.3** (belong to P16.4+): foreign-MPQ scan, unknown files in `Data\`,
-    adoption/seeding from `game\client`, fake `Ascension.exe` (argv/cwd recorder), `feedCaPin`.
+23. **Verify/plan hashing** runs `min(4, cores)` readers (`fsx::sha256_files_parallel`), P16.4.
+24. **P16.4 added** the foreign-MPQ scan, unknown files in `Data\`, adoption/seeding and the stand-in game exe test
+    (notes 45-60); `feedCaPin` is still open (P16.5/P16.6).
 
 ## Shell and settings (§2.8, §2.12, §6)
 25. **Settings sanitiser:** invalid → default **per key** (an invalid entry inside `profiles` resets the
@@ -96,10 +93,7 @@ time. Each is a candidate for a spec or D-entry update by the lead.
     variant is designed after the owner picks a direction.
 31. **Mocks** are plain HTML/CSS/JS (open from `file://`; Chromium blocks `file://` fonts, so
     `npm run mocks` serves them with the bundled fonts). `#progress=NN` opens a paused mid-update state.
-32. **Keys not generated.** Feed and updater key pairs are a human gate (`E:\Bronzebeard\secrets\signing\`
-    + offline backup). `keys/feed-keys.pub.json` has an empty key list, so a launcher built now trusts
-    no feed. `bb-publish keygen --key-id bb-feed-2026a --out E:\Bronzebeard\secrets\signing --pub-file
-    launcher\keys\feed-keys.pub.json` does it (DPAPI-protected by default on Windows).
+32. **Keys:** generated in P16.3 (note 36).
 33. **CI:** no GitHub repo yet, so `ci.ps1` (Windows) is the CI. The Linux run of the engine crates is not
     done here (the code has `cfg(unix)` paths for fingerprints/fsync but they were not compiled).
 34. **Not done in P16.2:** tray, updater plugin, `vitest`/Playwright UI tests, `tauri-driver` smoke, the
@@ -112,3 +106,99 @@ time. Each is a candidate for a spec or D-entry update by the lead.
     rust-version 1.85). Fixed with `cargo update -p plist --precise 1.10.3` (2026-10-21), which brings
     quick-xml 0.42.0 (2026-08-22), and the workspace `rust-version` raised to 1.88 (also the MSRV of
     the let-chains the code uses). Now: advisories ok, bans ok, licenses ok, sources ok.
+
+## P16.3 completion: keys, feed host, sync (2026-11-11)
+36. **Keys generated** with `bb-publish keygen` (DPAPI, CurrentUser): `bb-feed-2026a` (pinned in
+    `keys/feed-keys.pub.json`, compiled into `bb-client::keys`) and `bb-updater-2026a` (in
+    `keys/updater-keys.pub.json`; the Tauri updater needs minisign format, so P16.6 converts this raw ed25519 key or
+    replaces it). Private files: `E:\Bronzebeard\secrets\signing\`. **Offline backup = owner task**:
+    `bb-publish key-export` (new command) writes a passphrase-protected copy (scrypt + XChaCha20-Poly1305) and re-opens
+    it before reporting success; a DPAPI blob alone cannot be restored on another PC or Windows account.
+37. **Caddy v2.11.7** (newest release at least 2 weeks old; 2.11.8/2.11.9 are from November). Zip SHA-512 checked
+    against the release checksums file; the cosign signature was not checked (no cosign here). The exe SHA-256 is
+    pinned in `server/feed/start-feed.ps1`.
+38. **Plain http on the LAN for now.** `server/feed/Caddyfile` serves `http://` on 127.0.0.1 + the private LAN address
+    only; TLS (Tailscale certificate or `tls internal` + `feedCaPin`) is not wired. So the shell's `feedUrl` sanitiser
+    now accepts `http://` only for loopback, RFC 1918 and 100.64/10 (tailnet) addresses
+    (`bb_client::service::feed_url_ok`); https stays allowed everywhere.
+39. **Token check in Caddy:** `start-feed.ps1` turns `secrets\feed-tokens.env` into a generated `@needs_token` matcher
+    (one `header Authorization "Bearer …"` line per device inside a `not {}` block, which Caddy ORs). Public prefixes:
+    `/launcher/`, `/news/`, `/keys/`. Dot-files, `*.tmp`, `*.part` → 404; non-GET/HEAD → 405; no directory listing;
+    the access log drops query strings and the Authorization/Cookie headers.
+40. **`bb-publish sync`:** target = directory (local/UNC, copied by the binary: tmp + fsync + rename; objects skipped
+    when present with the right size, other files when byte-identical) or an rsync destination (`user@host:/path`,
+    `rsync://`; `--ignore-existing` for objects, `--checksum` otherwise). Runs `verify` against the pinned keys
+    first; never deletes on the target; never sends dot-files. Order: objects, releases, history, realm, news, keys,
+    launcher, channels.
+41. **`server/scripts/90-publish.sh`** forwards to `bb-publish` (`BB_PUBLISH_BIN` or a cargo build) and refuses the
+    signing commands (`build/promote/rollback/sign-file/keygen/key-export`) unless `BB_PUBLISH_ALLOW_SIGNING=1`
+    (§4.5: the production server never holds the private key). Rust 1.99.0 is now installed in WSL; the engine
+    crates + publisher build and test on Linux (note 33's open point is closed for those crates).
+42. **Feed objects are copies**, not hard links to `game\client` (46.96 GB in `E:\Bronzebeard\feed\objects`): a link
+    would tie the served object to the baseline file's data. Publishing the baseline took 2 min 27 s.
+43. **Baseline release definition** `tools/publish/releases/0.1.0-baseline.toml` keeps `CLIENT-RELEASE.json`,
+    `README.txt` and the `.URL` file so `03-verify-client.ps1` (which checks every pristine-manifest row) passes on a
+    launcher profile; it excludes `.bronzebeard-baseline` (a dot-file would be refused) and `**/*.log`.
+44. **Downloader:** `DownloadOptions.bandwidth_live` (shared `AtomicU32`) makes the token bucket read the limit per
+    chunk, so "limit while playing" and a UI slider change a running download.
+
+## P16.4: bb-client, adoption, Play, UI wiring (2026-11-11)
+45. **Hard-link hazard (open decision).** Seeding by hard link (spec §2.2) makes profile files share data with the
+    baseline. The engine only renames, but any tool that writes *into* a profile file writes into the baseline: during
+    T-FOREIGN a test `Copy-Item` over `Data\patch-Q.MPQ` did exactly that (restored from the verified feed object,
+    baseline re-verified 199/199, see `docs/evidence/P16.4-tests.txt`). Options for the lead/owner: (a) keep links but
+    set the read-only attribute on linked files (shared with the baseline file; the engine then has to clear it before
+    deleting backups), (b) copy instead of link when the seed is a baseline (+43 GB per profile, ~55 s on this NVMe),
+    (c) keep as is and warn in the UI. `allowHardLinks=false` already gives (b) per user.
+46. **Seeding** = `PlanInput.seeds`: for an add/replace not available locally, in a sibling or in `downloads\`, a file
+    at the same relative path in a seed with equal size is hashed (parallel) and, if equal, used as `Source::Local`
+    (hard link or copy through the normal stage). Seeds are only read; T-ADOPT shows no change to the source (hash,
+    size, LastWriteTime). Seed files the release does not contain are reported (`seed_extras`), never copied.
+47. **Folder rules** (`bb_client::folder`): drive root, `%USERPROFILE%` itself, Documents/Desktop, `%WINDIR%`, Program
+    Files (three env vars), OneDrive (three env vars), launcher folder nested either way, UNC + mapped network drives
+    (`GetDriveTypeW`), any junction/symlink component, > 120 chars, not normalised. Baseline = the marker
+    `.bronzebeard-baseline` **or** a known path `<drive>:\Bronzebeard\game\client` (the existing snapshot has no
+    marker yet; `01-snapshot-client.ps1` writes it on its next run). The probe (write/rename/hard-link/delete) runs in
+    the folder or its nearest existing parent and does not create the folder.
+48. **Realmlist writer:** rewrites every `set realmlist` line in root + every `Data\<xxXX>\realmlist.wtf` and **always
+    ensures** the root file and each locale file exist (spec: only "if none exist"); needed so
+    `03-verify-client.ps1` passes. Files it created are remembered (`<name>.created` in `realmlist-backups\`) so "back
+    up the original once" never backs up our own file. Every write is tmp + rename (safe for hard-linked targets).
+49. **Config.wtf:** `fixConfigRealmlist` removes only `SET realmList` lines whose value differs from the host
+    (02-configure also removed realmName/portal; the spec says realmList only). `launchWindowMode` /
+    `launchResolution` map to `gxWindow`/`gxMaximize`/`gxResolution`; one backup `config-backups\Config.wtf.orig`.
+50. **Process:** std `Command` with `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP`, stdio null (std still sets
+    bInheritHandles for those null handles; nothing else is inheritable). Exit watch = blocking `Child::wait` on a
+    thread (WaitForSingleObject), crash = exit code ≠ 0 or a new file in `Errors\`. Double launch = ToolHelp snapshot
+    + `QueryFullProcessImageNameW` inside the profile.
+51. **Runtime writes (T-RUNTIME-WRITES):** two sessions (94 s and 474 s, login to the realm/character screen) wrote no
+    manifest file, so no `linkable:false` entry is needed now. Runtime-only paths the publisher should exclude if they
+    ever appear in a layer: `DLL_Logs/**`, `Interface/AddOns/Blizzard_*/*.pub` (plus `*.log`, already dropped).
+    In-world sessions: UNVERIFIED.
+52. **Offline:** the last verified manifest per channel is cached in `%APPDATA%\Bronzebeard\Launcher\manifests\`
+    (signature re-checked, sequence not raised); each profile stores the release it installed
+    (`.bronzebeard\release.json` + `.sig`) for verify / foreign scan without a feed.
+53. **Uninstall** removes owned files + `.bronzebeard\` and prunes empty dirs; keeps WTF/Screenshots/Interface/Cache/
+    Logs/Errors unless asked; refuses a baseline folder and a running game.
+54. **Diagnostics zip** is written by our own store-only ZIP writer (`bb_client::zip`, CRC-32, no ZIP64) to avoid a
+    new dependency; Windows `tar` reads it (test). GPU/driver come from the display class registry key (no DXGI/COM).
+55. **Shell commands** (all in the capability allow-list, inputs checked in Rust): see `ui/src/lib/engine/README.md`.
+    One engine op at a time; `engine_pause` sets the download cancel flag (only while checking/downloading);
+    `engine_resume` re-runs the last paused/failed op. One-PC rollback = pin `previousVersion` (there is no release
+    index on the feed yet; a signed `releases/index.json` for "Version history" is P16.6).
+56. **Scheduler:** every `checkIntervalMinutes` (first after 5 s) the active profile is checked; an update emits
+    `notice:update-available` and downloads in the background only when idle, no game running and the local hour is
+    inside `updateWindow` (otherwise `notice:update-scheduled`).
+57. **Tray** (Tauri `tray-icon` feature; its crates were already in the lockfile, cargo deny ok): Play / Show launcher /
+    Check for updates / Quit; left click shows the window. `launchBehavior = tray` also makes the close button hide
+    to the tray. `--minimized` (used by start with Windows) starts hidden.
+58. **Device token** (owner bootstrap before login): `%APPDATA%\Bronzebeard\Launcher\feed-token.bin`, DPAPI with entropy
+    `bronzebeard-feed-token-v1`, 32-256 chars of `A-Za-z0-9-_.~`. For the T-LAUNCH run it was written with
+    `ProtectedData.Protect` (same API); the UI path (`feed_token_set`) is the normal way.
+59. **D-028a:** the only Discord item is an invite link read from the installer's `feed.json` (`discordInvite`,
+    `https://discord.gg/<code>` or `https://discord.com/invite/<code>`), exposed as `bootstrap().links.discordInvite`
+    (null = hide) and opened via `open_external("discord-invite")`. No Rich Presence, no Discord setting.
+60. **UI:** per the lead's instruction the engine bindings live in `ui/src/lib/engine/` (types, api, stores, Play
+    state machine, P16.5 stubs, README) for ui-v2; `launcher/ui` only got two functional pages (Game folders = wizard,
+    Maintenance) and its dial now follows the real engine. `launchBehaviorAsked` (ask once on first Play) is a
+    settings key; asking is the UI's job (ui-v2).

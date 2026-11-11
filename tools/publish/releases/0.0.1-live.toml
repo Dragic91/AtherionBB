@@ -1,0 +1,16 @@
+# P16.3 live check: own-only synthetic release on the `test` channel (no client files).
+# Payload generated outside the repo at E:\Bronzebeard\build\live-test\0.0.1 (random bytes, seed 42).
+schema = 1
+version = "0.0.1"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = false
+notes = "P16.3 live check payload (synthetic, own only)."
+
+[[layer]]
+source = "E:/Bronzebeard/build/live-test/0.0.1"
+origin = "own"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"

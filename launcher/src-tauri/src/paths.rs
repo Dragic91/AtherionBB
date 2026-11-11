@@ -107,3 +107,58 @@ mod tests {
         );
     }
 }
+
+/// Community links from the installer's `feed.json` (`discordInvite`), D-028a: a Discord invite
+/// link / community card is allowed as a config value and hidden when empty. No Rich Presence.
+/// Only `https://discord.gg/<code>` or `https://discord.com/invite/<code>` are accepted.
+pub fn community_links(exe_dir: Option<&Path>) -> serde_json::Value {
+    let invite = exe_dir
+        .and_then(|d| std::fs::read(d.join("feed.json")).ok())
+        .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+        .and_then(|v| {
+            v.get("discordInvite")
+                .and_then(|x| x.as_str())
+                .map(str::to_string)
+        })
+        .filter(|u| valid_discord_invite(u));
+    serde_json::json!({ "discordInvite": invite })
+}
+
+pub fn valid_discord_invite(u: &str) -> bool {
+    let code = u
+        .strip_prefix("https://discord.gg/")
+        .or_else(|| u.strip_prefix("https://discord.com/invite/"));
+    code.is_some_and(|c| {
+        (2..=32).contains(&c.len()) && c.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+    })
+}
+
+#[cfg(test)]
+mod link_tests {
+    #[test]
+    fn discord_invite_rule() {
+        assert!(super::valid_discord_invite("https://discord.gg/abcDEF12"));
+        assert!(super::valid_discord_invite(
+            "https://discord.com/invite/bronze-beard"
+        ));
+        assert!(!super::valid_discord_invite("http://discord.gg/x1"));
+        assert!(!super::valid_discord_invite(
+            "https://evil.com/discord.gg/x"
+        ));
+        assert!(!super::valid_discord_invite("https://discord.gg/"));
+        let t = tempfile::tempdir().unwrap();
+        assert_eq!(
+            super::community_links(Some(t.path()))["discordInvite"],
+            serde_json::Value::Null
+        );
+        std::fs::write(
+            t.path().join("feed.json"),
+            br#"{"discordInvite":"https://discord.gg/abc123"}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            super::community_links(Some(t.path()))["discordInvite"],
+            "https://discord.gg/abc123"
+        );
+    }
+}

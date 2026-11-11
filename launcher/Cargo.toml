@@ -6,6 +6,7 @@ members = [
     "crates/bb-update",
     "crates/bb-testkit",
     "crates/bb-publish",
+    "crates/bb-client",
     "src-tauri",
     "tests/e2e",
 ]
@@ -24,6 +25,7 @@ bb-sign = { path = "crates/bb-sign" }
 bb-update = { path = "crates/bb-update" }
 bb-testkit = { path = "crates/bb-testkit" }
 bb-publish = { path = "crates/bb-publish" }
+bb-client = { path = "crates/bb-client" }
 
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = "=1.0.154"
@@ -54,9 +56,9 @@ fs4 = { version = "=0.13.1", features = ["sync"] }
 tempfile = "=3.27.0"
 proptest = "=1.12.0"
 url = "=2.5.8"
-windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Security", "Win32_Security_Cryptography", "Win32_System_IO"] }
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Security", "Win32_Security_Cryptography", "Win32_System_IO", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Threading", "Win32_System_Registry", "Win32_System_SystemInformation"] }
 
-tauri = { version = "=2.12.5", features = [] }
+tauri = { version = "=2.12.5", features = ["tray-icon"] }
 tauri-build = { version = "=2.7.4", features = [] }
 tauri-plugin-single-instance = "=2.5.4"
 tauri-plugin-opener = "=2.7.2"

@@ -1,0 +1,20 @@
+# P10 B01 fix: Mystic Enchant slot config and its sources (2026-11-11, read-only queries)
+
+## Config line for coa.conf (CoA.ClientIntegerConfigs), as tested in ~/bb-runtime/run/modules-fix3/coa.conf
+CoA.ClientIntegerConfigs = "CONFIG_MAX_LEGENDARY_RANDOM_ENCHANTS_REBORN=1,CONFIG_MAX_ARTIFACT_RANDOM_ENCHANTS_REBORN=1,CONFIG_MAX_EPIC_RANDOM_ENCHANTS_REBORN=3,CONFIG_MAX_RARE_RANDOM_ENCHANTS_REBORN=6,CONFIG_RARE_RANDOM_ENCHANT_REBORN_UNLOCK_LEVEL_1=10,CONFIG_RARE_RANDOM_ENCHANT_REBORN_UNLOCK_LEVEL_2=10,CONFIG_RARE_RANDOM_ENCHANT_REBORN_UNLOCK_LEVEL_3=10,CONFIG_RARE_RANDOM_ENCHANT_REBORN_UNLOCK_LEVEL_4=25,CONFIG_RARE_RANDOM_ENCHANT_REBORN_UNLOCK_LEVEL_5=25,CONFIG_RARE_RANDOM_ENCHANT_REBORN_UNLOCK_LEVEL_6=25,CONFIG_EPIC_RANDOM_ENCHANT_REBORN_UNLOCK_LEVEL_1=15,CONFIG_EPIC_RANDOM_ENCHANT_REBORN_UNLOCK_LEVEL_2=25,CONFIG_EPIC_RANDOM_ENCHANT_REBORN_UNLOCK_LEVEL_3=25,CONFIG_LEGENDARY_RANDOM_ENCHANT_REBORN_UNLOCK_LEVEL_1=30,CONFIG_ARTIFACT_RANDOM_ENCHANT_REBORN_UNLOCK_LEVEL_1=35"
+
+## Tutorial.dbc (server DataDir ~/bb-runtime/run/data/dbc) strings
+<p>Mystic Enchants are your key to maximizing the potential of your character. You will therefor want to make certain that you've applied all of the enchants that you can from your collection to your active enchants. You can activates a total of 11 Mystic Enchants in a single specialization; 6 Rare, 3 Epic, 1 Legendary, and 1 Artifact.<br/><br/>
+
+## Lowest RequiredLevel per Quality of the 453 Bronzebeard LootCollector scroll items (bb_world.item_template)
+-- SELECT Quality, MIN(RequiredLevel), COUNT(*) FROM item_template WHERE entry IN (<453 pin items>) GROUP BY Quality
+4	15	162
+6	35	13
+5	30	52
+3	10	226
+
+## More Tutorial.dbc strings (grep -i)
+TutorialKeywords.dbc: Each character can have up to 11 mystic enchants active at a time, once the enchanting slot is unlocked through level progression.
+TutorialKeywords.dbc: Once unlocked, you can use up to 1 legendary, 1 artifact, 3 epic, and 6 rare quality enchants active simultaneously. Legendary Enchants typically serve as the core of your build, providing transformative effects or new crucial abilities. Artifact Enchants provide a utility spell to your kit, which can include movement abilities, defensive spells, or Crowd Control (CC). Rare and Epic Enchants offer complementary bonuses and synergistic effects that enhance or support your overall strategy.
+TutorialKeywords.dbc: This menu is shared across all characters on the same realm, and is accessible at any Enchanting Altar to apply enchants to your active slots.
+TutorialKeywords.dbc: All items in your Vanity Collection are shared across all characters on the same realm, allowing you to easily access your favorite items regardless of which character you're playing.

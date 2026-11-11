@@ -1,0 +1,14 @@
+source   PASSED           79.4 s  15 passed, 0 failed
+build    PASSED           23.9 s  build
+unit     PASSED            2.1 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED           49.1 s  2 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/wt/fix4/.cache/verify-all/20261111-202903/report.json
+
+== earlier run incl. war-games-private-arena (level 80 fixtures, refused on the cap-60 realm: Invalid player level)
+source   PASSED           80.6 s  15 passed, 0 failed
+build    PASSED            0.6 s  build
+unit     PASSED            0.9 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay FAILED          119.8 s  2 passed, 1 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/wt/fix4/.cache/verify-all/20261111-202506/report.json

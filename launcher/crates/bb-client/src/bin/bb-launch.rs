@@ -1,0 +1,465 @@
+//! `bb-launch`: headless driver for the launcher engine (the same `bb-client` code the Tauri app
+//! runs). Used for the owner-PC live checks (P16.3 live install, P16.4 T-* tests) and support.
+//! The trust store / manifest cache default to `%LOCALAPPDATA%\Bronzebeard\bb-launch\`, separate
+//! from the app's. The feed token comes from an environment variable, never argv.
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
+use std::time::Instant;
+
+use bb_client::service::{self, Engine, FeedConfig, LaunchOptions, ProfileSpec, Release, Transfer};
+use bb_update::plan::PlanMode;
+use clap::{Parser, Subcommand};
+
+#[derive(Parser)]
+#[command(
+    name = "bb-launch",
+    version,
+    about = "Bronzebeard launcher engine driver"
+)]
+struct Cli {
+    /// Trust store + manifest cache directory.
+    #[arg(long, global = true)]
+    config_dir: Option<PathBuf>,
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+
+#[derive(clap::Args, Clone)]
+struct FeedArgs {
+    /// Feed root, e.g. http://127.0.0.1:8380/
+    #[arg(long)]
+    feed: String,
+    /// Environment variable holding the device token.
+    #[arg(long, default_value = "BB_FEED_TOKEN")]
+    token_env: String,
+    #[arg(long, default_value = "stable")]
+    channel: String,
+    #[arg(long)]
+    pinned: Option<String>,
+}
+
+#[derive(clap::Args, Clone)]
+struct ProfileArgs {
+    /// Profile folder.
+    #[arg(long)]
+    root: PathBuf,
+    /// `pristine` (Standard) or `hd` (Ultra-HD).
+    #[arg(long, default_value = "pristine")]
+    profile: String,
+    /// Read-only adoption source (repeatable).
+    #[arg(long)]
+    seed: Vec<PathBuf>,
+    /// Sibling profile for hard-link reuse (repeatable).
+    #[arg(long)]
+    sibling: Vec<PathBuf>,
+    #[arg(long)]
+    no_hardlinks: bool,
+    #[arg(long)]
+    d3d9_off: bool,
+    #[arg(long)]
+    dxgi_off: bool,
+}
+
+#[derive(Subcommand)]
+enum Cmd {
+    /// Validate a folder (purpose: new | in-place | source).
+    Probe {
+        folder: PathBuf,
+        #[arg(long, default_value = "new")]
+        purpose: String,
+    },
+    /// Update / install / adopt (with --seed) / repair a profile from the feed.
+    Install {
+        #[command(flatten)]
+        feed: FeedArgs,
+        #[command(flatten)]
+        p: ProfileArgs,
+        #[arg(long, default_value_t = 4)]
+        parallel: usize,
+        #[arg(long, default_value_t = 0)]
+        bandwidth_kbps: u32,
+        #[arg(long)]
+        repair: bool,
+        /// Only plan (what would be downloaded / seeded).
+        #[arg(long)]
+        dry_run: bool,
+        #[arg(long)]
+        json: Option<PathBuf>,
+    },
+    /// Read-only verify + foreign MPQ scan of a profile (release from the profile).
+    Verify {
+        #[command(flatten)]
+        p: ProfileArgs,
+        #[arg(long)]
+        mpqcli: Option<PathBuf>,
+        #[arg(long)]
+        json: Option<PathBuf>,
+    },
+    /// Play sequence + launch; waits for exit (or kills after --kill-after seconds).
+    Play {
+        #[command(flatten)]
+        p: ProfileArgs,
+        #[arg(long, default_value = "127.0.0.1")]
+        realm: String,
+        #[arg(long)]
+        no_hd_patches: bool,
+        #[arg(long)]
+        clear_cache: bool,
+        #[arg(long)]
+        kill_after: Option<u64>,
+        /// Write the pid here as soon as the game started.
+        #[arg(long)]
+        pid_file: Option<PathBuf>,
+    },
+    /// SHA-256 of every file below a folder (parallel), as JSON {path: sha256}.
+    HashTree {
+        dir: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Compare two hash-tree JSON files: changed / added / removed.
+    DiffTree { before: PathBuf, after: PathBuf },
+    /// Files of a seed folder that the release does not contain.
+    SeedExtras {
+        #[command(flatten)]
+        feed: FeedArgs,
+        seed: PathBuf,
+    },
+    /// Realm reachability probe (auth 3724 + world 8085).
+    Realm { host: String },
+}
+
+fn die(e: impl std::fmt::Display) -> ! {
+    eprintln!("bb-launch: {e}");
+    std::process::exit(1)
+}
+
+fn config_dir(c: &Option<PathBuf>) -> PathBuf {
+    c.clone().unwrap_or_else(|| {
+        let base = std::env::var_os("LOCALAPPDATA")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("."));
+        base.join("Bronzebeard").join("bb-launch")
+    })
+}
+
+fn feed_cfg(f: &FeedArgs) -> FeedConfig {
+    if !service::feed_url_ok(&f.feed) {
+        die(format!(
+            "feed URL {} not allowed (https, or http on loopback/LAN)",
+            f.feed
+        ));
+    }
+    let mut url = url::Url::parse(&f.feed).unwrap_or_else(|e| die(e));
+    if !url.path().ends_with('/') {
+        url.set_path(&format!("{}/", url.path()));
+    }
+    FeedConfig {
+        url,
+        token: std::env::var(&f.token_env).ok().filter(|t| !t.is_empty()),
+        channel: f.channel.clone(),
+        pinned: f.pinned.clone(),
+    }
+}
+
+fn profile(p: &ProfileArgs) -> ProfileSpec {
+    let mut s = ProfileSpec::new(&p.profile, &p.root);
+    s.seeds = p.seed.clone();
+    s.siblings = p.sibling.clone();
+    s.allow_hardlinks = !p.no_hardlinks;
+    s.graphics.d3d9_off = p.d3d9_off;
+    s.graphics.dxgi_off = p.dxgi_off;
+    s
+}
+
+fn write_json<T: serde::Serialize>(p: &Option<PathBuf>, v: &T) {
+    if let Some(p) = p {
+        let b = serde_json::to_vec_pretty(v).expect("serialises");
+        std::fs::write(p, b).unwrap_or_else(|e| die(format!("{}: {e}", p.display())));
+    }
+}
+
+fn hash_tree(dir: &Path) -> std::collections::BTreeMap<String, String> {
+    let mut rels = vec![];
+    let mut paths = vec![];
+    for e in walkdir::WalkDir::new(dir)
+        .follow_links(false)
+        .into_iter()
+        .flatten()
+    {
+        if e.file_type().is_file() {
+            let rel = e
+                .path()
+                .strip_prefix(dir)
+                .expect("below")
+                .to_string_lossy()
+                .replace('\\', "/");
+            if rel.starts_with(".bronzebeard/") {
+                continue;
+            }
+            rels.push(rel);
+            paths.push(e.path().to_path_buf());
+        }
+    }
+    let hs = bb_update::fsx::sha256_files_parallel(&paths, bb_update::fsx::hash_threads());
+    rels.into_iter()
+        .zip(hs)
+        .map(|(r, h)| (r, h.unwrap_or_else(|| "<unreadable>".into())))
+        .collect()
+}
+
+#[tokio::main]
+async fn main() {
+    let cli = Cli::parse();
+    let cfg = config_dir(&cli.config_dir);
+    let engine = Engine::new(bb_client::keys::feed_keys(), &cfg);
+    match cli.cmd {
+        Cmd::Probe { folder, purpose } => {
+            let pur = match purpose.as_str() {
+                "new" => bb_client::folder::Purpose::NewProfile,
+                "in-place" => bb_client::folder::Purpose::ManageInPlace,
+                "source" => bb_client::folder::Purpose::AdoptSource,
+                _ => die("purpose: new | in-place | source"),
+            };
+            let ctx = bb_client::folder::FolderCtx {
+                launcher_dir: std::env::current_exe()
+                    .ok()
+                    .and_then(|p| p.parent().map(Path::to_path_buf)),
+                baselines: bb_client::folder::default_baselines(),
+                env: None,
+            };
+            let r = bb_client::folder::validate(&folder, pur, &ctx);
+            println!("{}", serde_json::to_string_pretty(&r).expect("json"));
+            if !r.ok {
+                std::process::exit(1);
+            }
+        }
+        Cmd::Install {
+            feed,
+            p,
+            parallel,
+            bandwidth_kbps,
+            repair,
+            dry_run,
+            json,
+        } => {
+            let f = feed_cfg(&feed);
+            let t0 = Instant::now();
+            let rel = engine
+                .fetch(&f)
+                .await
+                .unwrap_or_else(|e| die(format!("{}: {e}", e.code)));
+            println!(
+                "release {} ({} seq {}) {} files, {} bytes, verified with {}",
+                rel.manifest.version,
+                rel.manifest.channel,
+                rel.manifest.sequence,
+                rel.manifest.files.len(),
+                rel.manifest.total_size(),
+                bb_client::keys::feed_keys().len()
+            );
+            let spec = profile(&p);
+            let mode = if repair {
+                PlanMode::Repair
+            } else {
+                PlanMode::Update
+            };
+            if dry_run {
+                let plan = service::check(&spec, &rel, mode)
+                    .await
+                    .unwrap_or_else(|e| die(format!("{}: {e}", e.code)));
+                println!(
+                    "plan: add {} replace {} delete {} keep {} | download {} objects {} bytes | seed {} files {} bytes | hard links {} | {} ms",
+                    plan.add.len(),
+                    plan.replace.len(),
+                    plan.delete.len(),
+                    plan.keep.len(),
+                    plan.objects.len(),
+                    plan.download_bytes,
+                    plan.seed_files,
+                    plan.seed_bytes,
+                    plan.hard_links,
+                    t0.elapsed().as_millis()
+                );
+                write_json(&json, &plan);
+                return;
+            }
+            let last = Arc::new(std::sync::Mutex::new(Instant::now()));
+            let tr = Transfer {
+                parallel,
+                progress: Some(Arc::new(move |pr: &bb_update::download::Progress| {
+                    let mut l = last.lock().expect("lock");
+                    if pr.phase != "downloading" || l.elapsed().as_secs() >= 2 {
+                        *l = Instant::now();
+                        eprintln!(
+                            "  [{}] {}/{} files {}/{} bytes {:.1} MiB/s eta {:?}",
+                            pr.phase,
+                            pr.files_done,
+                            pr.files_total,
+                            pr.bytes_done,
+                            pr.bytes_total,
+                            pr.rate_bps / 1048576.0,
+                            pr.eta_sec
+                        );
+                    }
+                })),
+                ..Default::default()
+            };
+            tr.bandwidth_kbps.store(bandwidth_kbps, Ordering::Relaxed);
+            let r = service::run(&spec, &rel, mode, Some(&f), &tr)
+                .await
+                .unwrap_or_else(|e| die(format!("{}: {e}", e.code)));
+            let d = r.download.clone().unwrap_or_default();
+            println!(
+                "{:?} {}: add {} replace {} delete {} keep {} | downloaded {} objects {} bytes in {} ms (parallel {}) | seeded {} files {} bytes | hard links {} | total {} ms",
+                r.mode,
+                r.version,
+                r.plan.add.len(),
+                r.plan.replace.len(),
+                r.plan.delete.len(),
+                r.plan.keep.len(),
+                d.objects,
+                d.bytes_received,
+                d.elapsed_ms,
+                parallel,
+                r.plan.seed_files,
+                r.plan.seed_bytes,
+                r.plan.hard_links,
+                t0.elapsed().as_millis()
+            );
+            write_json(&json, &r);
+        }
+        Cmd::Verify { p, mpqcli, json } => {
+            let spec = profile(&p);
+            let rel = Release::from_profile(&spec.root, &engine.keys).unwrap_or_else(|e| die(e));
+            let lister: Option<Arc<dyn bb_client::foreign::MpqLister>> = match mpqcli {
+                Some(exe) => Some(Arc::new(bb_client::foreign::MpqCli { exe })),
+                None => bb_client::foreign::find_mpqcli(None).map(|m| Arc::new(m) as _),
+            };
+            let r = service::verify(&spec, &rel, lister)
+                .await
+                .unwrap_or_else(|e| die(e));
+            println!(
+                "verify {}: {} files, missing {:?}, modified {:?}, kept {:?}, foreign {:?}, flagged {:?}, {} ms -> {}",
+                r.version,
+                r.files,
+                r.missing,
+                r.modified,
+                r.kept,
+                r.foreign
+                    .archives
+                    .iter()
+                    .map(|a| &a.path)
+                    .collect::<Vec<_>>(),
+                r.foreign
+                    .flagged()
+                    .map(|a| (&a.path, a.dbc_entries.as_ref().map(|d| d.len())))
+                    .collect::<Vec<_>>(),
+                r.elapsed_ms,
+                if r.ok { "OK" } else { "PROBLEMS" }
+            );
+            write_json(&json, &r);
+        }
+        Cmd::Play {
+            p,
+            realm,
+            no_hd_patches,
+            clear_cache,
+            kill_after,
+            pid_file,
+        } => {
+            let spec = profile(&p);
+            let o = LaunchOptions {
+                realm_host: realm,
+                ascension_hd_patches: !no_hd_patches,
+                clear_cache_on_launch: clear_cache,
+                fix_config_realmlist: true,
+                account_name: None,
+                extra_args: vec![],
+                window_mode: "default".into(),
+                resolution: String::new(),
+            };
+            let (h, steps) = match service::play(&spec, &o) {
+                Ok(x) => x,
+                Err((steps, step, e)) => {
+                    for s in steps {
+                        println!("  ok   {:<10} {}", s.step, s.detail);
+                    }
+                    die(format!("step {step} failed: {}: {e}", e.code))
+                }
+            };
+            for s in &steps {
+                println!("  ok   {:<10} {}", s.step, s.detail);
+            }
+            if let Some(pf) = &pid_file {
+                std::fs::write(pf, h.pid.to_string()).unwrap_or_else(|e| die(e));
+            }
+            let pid = h.pid;
+            let waiter = std::thread::spawn(move || h.wait());
+            if let Some(secs) = kill_after {
+                std::thread::sleep(std::time::Duration::from_secs(secs));
+                let _ = std::process::Command::new("taskkill")
+                    .args(["/PID", &pid.to_string()])
+                    .status();
+            }
+            let exit = waiter.join().expect("watch thread");
+            println!(
+                "game-exit pid {} code {:?} after {} s, crashed {}, new error files {:?}",
+                exit.pid, exit.exit_code, exit.run_secs, exit.crashed, exit.new_error_files
+            );
+        }
+        Cmd::HashTree { dir, out } => {
+            let t0 = Instant::now();
+            let m = hash_tree(&dir);
+            write_json(&Some(out.clone()), &m);
+            println!(
+                "{} files hashed in {} ms -> {}",
+                m.len(),
+                t0.elapsed().as_millis(),
+                out.display()
+            );
+        }
+        Cmd::DiffTree { before, after } => {
+            let rd = |p: &Path| -> std::collections::BTreeMap<String, String> {
+                serde_json::from_slice(&std::fs::read(p).unwrap_or_else(|e| die(e)))
+                    .unwrap_or_else(|e| die(e))
+            };
+            let (a, b) = (rd(&before), rd(&after));
+            let mut n = 0;
+            for (k, v) in &b {
+                match a.get(k) {
+                    None => {
+                        println!("added    {k}");
+                        n += 1;
+                    }
+                    Some(x) if x != v => {
+                        println!("changed  {k}");
+                        n += 1;
+                    }
+                    _ => {}
+                }
+            }
+            for k in a.keys().filter(|k| !b.contains_key(*k)) {
+                println!("removed  {k}");
+                n += 1;
+            }
+            println!(
+                "{n} differences ({} files before, {} after)",
+                a.len(),
+                b.len()
+            );
+        }
+        Cmd::SeedExtras { feed, seed } => {
+            let f = feed_cfg(&feed);
+            let rel = engine.fetch(&f).await.unwrap_or_else(|e| die(e));
+            for x in service::seed_extras(&seed, &rel.manifest, "pristine") {
+                println!("{x}");
+            }
+        }
+        Cmd::Realm { host } => {
+            println!("{host}: {:?}", service::probe_realm(&host).await);
+        }
+    }
+}

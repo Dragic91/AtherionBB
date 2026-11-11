@@ -818,3 +818,81 @@ fn cli_end_to_end_smoke() {
     let o = run(&["build", bad.to_str().unwrap(), "--feed", feed, "--dry-run"]);
     assert_eq!(o.status.code(), Some(1));
 }
+
+#[test]
+fn sync_copies_in_order_skips_hidden_and_existing_objects() {
+    let e = env();
+    let t = e.toml("r1.toml", &release_toml("1.0.0", "test", "", ""));
+    e.build(&t).unwrap();
+    let fd = e.fd();
+    assert!(e.feed.join(".publish-cache.json").exists());
+    let to = e.root.join("mirror");
+    let target = bb_publish::sync::SyncTarget::Dir(to.clone());
+
+    let dry = bb_publish::sync::sync(&fd, &target, true).unwrap();
+    assert!(!to.exists(), "dry run writes nothing");
+    let r = bb_publish::sync::sync(&fd, &target, false).unwrap();
+    assert_eq!(dry.sections, r.sections);
+    let names: Vec<&str> = r.sections.iter().map(|s| s.0.as_str()).collect();
+    assert_eq!(names, bb_publish::sync::ORDER.to_vec());
+    assert_eq!(names.last(), Some(&"channels"));
+    let objs = r.sections.iter().find(|s| s.0 == "objects").unwrap();
+    assert!(objs.1 > 0);
+    // the mirror is a complete, valid feed; the hash cache (local paths) is not sent
+    assert!(!to.join(".publish-cache.json").exists());
+    ops::verify(&FeedDir::new(&to), &e.keys(), true)
+        .unwrap()
+        .result()
+        .unwrap();
+
+    // second run: nothing new
+    let again = bb_publish::sync::sync(&fd, &target, false).unwrap();
+    assert!(
+        again.sections.iter().all(|s| s.1 == 0),
+        "{:?}",
+        again.sections
+    );
+    assert_eq!(again.skipped_existing_objects, objs.1);
+
+    // a new release sends only its new objects, then the pointer
+    let t2 = e.toml(
+        "r2.toml",
+        &release_toml("1.0.1", "test", "", "")
+            .replace("source = \"overlay\"", "source = \"overlay2\""),
+    );
+    write_tree(
+        &e.root.join("overlay2"),
+        &[("Ascension.exe", det_bytes(11, 4100))],
+    );
+    e.build(&t2).unwrap();
+    let r3 = bb_publish::sync::sync(&fd, &target, false).unwrap();
+    let o3 = r3.sections.iter().find(|s| s.0 == "objects").unwrap();
+    assert_eq!(o3.1, 1, "{:?}", r3.sections);
+    let ch = r3.sections.iter().find(|s| s.0 == "channels").unwrap();
+    assert_eq!(ch.1, 2, "pointer + sig");
+    assert_eq!(
+        FeedDir::new(&to).channel("test").unwrap().unwrap().version,
+        "1.0.1"
+    );
+
+    // overlapping target refused
+    assert!(
+        bb_publish::sync::sync(
+            &fd,
+            &bb_publish::sync::SyncTarget::Dir(e.feed.join("x")),
+            false
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn key_export_round_trips_with_passphrase() {
+    let e = env();
+    let out = e.root.join("backup.key.json");
+    ops::key_export(&e.signer, &out, b"correct horse battery").unwrap();
+    let s = Signer::from_key_file(&out, Some(b"correct horse battery")).unwrap();
+    assert_eq!(s.key.verifying_key(), e.signer.key.verifying_key());
+    assert!(Signer::from_key_file(&out, Some(b"wrong passphrase!!")).is_err());
+    assert!(ops::key_export(&e.signer, &out, b"correct horse battery").is_err());
+}

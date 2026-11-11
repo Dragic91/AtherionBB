@@ -33,6 +33,39 @@ pub struct WindowGeom {
     pub maximized: bool,
 }
 
+/// QoL "schedule updates": downloads only start inside [startHour, endHour) local time.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateWindow {
+    pub enabled: bool,
+    pub start_hour: u32,
+    pub end_hour: u32,
+}
+
+impl Default for UpdateWindow {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            start_hour: 2,
+            end_hour: 6,
+        }
+    }
+}
+
+impl UpdateWindow {
+    /// Whether `hour` (0-23, local) is inside the window (wraps past midnight).
+    pub fn allows(&self, hour: u32) -> bool {
+        if !self.enabled || self.start_hour == self.end_hour {
+            return true;
+        }
+        if self.start_hour < self.end_hour {
+            (self.start_hour..self.end_hour).contains(&hour)
+        } else {
+            hour >= self.start_hour || hour < self.end_hour
+        }
+    }
+}
+
 impl Default for WindowGeom {
     fn default() -> Self {
         Self {
@@ -85,6 +118,22 @@ pub struct Settings {
     pub log_level: String,
     pub dismissed_notices: Vec<String>,
     pub window: WindowGeom,
+    // P16.4 quality-of-life keys (LAUNCHER.md addendum 2)
+    /// The first Play asked "minimise / tray / keep open" (answer stored in launchBehavior).
+    pub launch_behavior_asked: bool,
+    /// Bring the launcher back when the game closes.
+    pub return_on_game_exit: bool,
+    /// Bandwidth cap while the game runs (0 = same as bandwidthLimitKbps).
+    pub bandwidth_limit_while_playing_kbps: u32,
+    pub update_window: UpdateWindow,
+    pub start_with_windows: bool,
+    pub start_minimized: bool,
+    /// `default` (leave Config.wtf), `windowed`, `fullscreen`, `windowed-fullscreen`.
+    pub launch_window_mode: String,
+    /// `""` (leave) or `WxH`.
+    pub launch_resolution: String,
+    /// Named addon sets: name → component ids (QoL "addon profiles").
+    pub addon_sets: BTreeMap<String, Vec<String>>,
 }
 
 /// Defaults that depend on the machine / installer (`feed.json`).
@@ -135,6 +184,15 @@ impl Settings {
             log_level: "info".into(),
             dismissed_notices: vec![],
             window: WindowGeom::default(),
+            launch_behavior_asked: false,
+            return_on_game_exit: true,
+            bandwidth_limit_while_playing_kbps: 0,
+            update_window: UpdateWindow::default(),
+            start_with_windows: false,
+            start_minimized: true,
+            launch_window_mode: "default".into(),
+            launch_resolution: String::new(),
+            addon_sets: BTreeMap::new(),
         }
     }
 }
@@ -179,6 +237,50 @@ pub fn is_profile_path(s: &str) -> bool {
                 !c.is_control() && !matches!(c, '/' | ':' | '*' | '?' | '"' | '<' | '>' | '|')
             })
     })
+}
+
+fn update_window(v: &Value) -> Option<UpdateWindow> {
+    let o = v.as_object()?;
+    if o.keys()
+        .any(|k| !matches!(k.as_str(), "enabled" | "startHour" | "endHour"))
+    {
+        return None;
+    }
+    Some(UpdateWindow {
+        enabled: o.get("enabled")?.as_bool()?,
+        start_hour: int_range(o.get("startHour")?, 0, 23)? as u32,
+        end_hour: int_range(o.get("endHour")?, 0, 23)? as u32,
+    })
+}
+
+fn addon_sets(v: &Value) -> Option<BTreeMap<String, Vec<String>>> {
+    let o = v.as_object()?;
+    if o.len() > 32 {
+        return None;
+    }
+    let mut out = BTreeMap::new();
+    for (k, x) in o {
+        if !bb_manifest::is_component_id(k) {
+            return None;
+        }
+        out.insert(
+            k.clone(),
+            string_list(x, 256, bb_manifest::is_component_id)?,
+        );
+    }
+    Some(out)
+}
+
+fn bandwidth(v: &Value) -> Option<u32> {
+    v.as_u64()
+        .filter(|x| *x == 0 || (256..=10_000_000).contains(x))
+        .map(|x| x as u32)
+}
+
+/// Feed URL: https, or plain http on loopback / private LAN / tailnet only (owner LAN feed
+/// before TLS, LAUNCHER.md §5); no credentials, query or fragment.
+fn is_feed_url(s: &str) -> bool {
+    s.len() <= 2048 && (is_https_url(s) || bb_client::service::feed_url_ok(s))
 }
 
 fn is_https_url(s: &str) -> bool {
@@ -354,7 +456,7 @@ pub fn sanitize(raw: &Value, d: &Defaults) -> (Settings, Vec<String>) {
                 .is_some(),
             "feedUrl" => v
                 .as_str()
-                .filter(|x| x.is_empty() || is_https_url(x))
+                .filter(|x| x.is_empty() || is_feed_url(x))
                 .map(|x| s.feed_url = x.into())
                 .is_some(),
             "feedCaPin" => match v {
@@ -386,11 +488,7 @@ pub fn sanitize(raw: &Value, d: &Defaults) -> (Settings, Vec<String>) {
             "maxParallelDownloads" => int_range(v, 1, 8)
                 .map(|x| s.max_parallel_downloads = x as u32)
                 .is_some(),
-            "bandwidthLimitKbps" => v
-                .as_u64()
-                .filter(|x| *x == 0 || (256..=10_000_000).contains(x))
-                .map(|x| s.bandwidth_limit_kbps = x as u32)
-                .is_some(),
+            "bandwidthLimitKbps" => bandwidth(v).map(|x| s.bandwidth_limit_kbps = x).is_some(),
             "allowHardLinks" => v.as_bool().map(|x| s.allow_hard_links = x).is_some(),
             "autoUpdateLauncher" => v.as_bool().map(|x| s.auto_update_launcher = x).is_some(),
             "notifyOnRelease" => v.as_bool().map(|x| s.notify_on_release = x).is_some(),
@@ -401,6 +499,26 @@ pub fn sanitize(raw: &Value, d: &Defaults) -> (Settings, Vec<String>) {
                 .map(|x| s.dismissed_notices = x)
                 .is_some(),
             "window" => window(v).map(|x| s.window = x).is_some(),
+            "launchBehaviorAsked" => v.as_bool().map(|x| s.launch_behavior_asked = x).is_some(),
+            "returnOnGameExit" => v.as_bool().map(|x| s.return_on_game_exit = x).is_some(),
+            "bandwidthLimitWhilePlayingKbps" => bandwidth(v)
+                .map(|x| s.bandwidth_limit_while_playing_kbps = x)
+                .is_some(),
+            "updateWindow" => update_window(v).map(|x| s.update_window = x).is_some(),
+            "startWithWindows" => v.as_bool().map(|x| s.start_with_windows = x).is_some(),
+            "startMinimized" => v.as_bool().map(|x| s.start_minimized = x).is_some(),
+            "launchWindowMode" => one_of(
+                v,
+                &["default", "windowed", "fullscreen", "windowed-fullscreen"],
+            )
+            .map(|x| s.launch_window_mode = x)
+            .is_some(),
+            "launchResolution" => v
+                .as_str()
+                .filter(|x| bb_client::wtf::valid_resolution(x))
+                .map(|x| s.launch_resolution = x.into())
+                .is_some(),
+            "addonSets" => addon_sets(v).map(|x| s.addon_sets = x).is_some(),
             _ => {
                 issues.push(format!("{k} (unknown, dropped)"));
                 continue;

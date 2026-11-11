@@ -36,7 +36,16 @@ New-Item -ItemType Directory -Force -Path $Dest | Out-Null
 robocopy $Source $Dest /MIR /COPY:DAT /DCOPY:DAT /R:1 /W:1 /NFL /NDL /NP /XD Cache Logs Errors .coa-launcher | Out-Host
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed with exit code $LASTEXITCODE" }
 
-$files = Get-ChildItem $Dest -Recurse -File | Where-Object { $_.FullName -notmatch '\\(WTF|Cache|Logs|Errors|Screenshots)\\' }
+# Baseline marker (docs/systems/LAUNCHER.md section 2.2): the Bronzebeard launcher may adopt (seed from)
+# this folder read-only, but refuses to "manage it in place" or uninstall it. robocopy /MIR removes it
+# on a re-run (it is not in the source), so it is written again here. Not part of the manifest.
+$marker = Join-Path $Dest ".bronzebeard-baseline"
+$markerText = "Bronzebeard baseline client snapshot - read only. Created by client/scripts/01-snapshot-client.ps1`r`n" +
+  "source=$Source`r`ncreated=$((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'))`r`n"
+[IO.File]::WriteAllText($marker, $markerText, [Text.Encoding]::ASCII)
+Write-Host "[bb] wrote baseline marker $marker"
+
+$files = Get-ChildItem $Dest -Recurse -File | Where-Object { $_.FullName -notmatch '\\(WTF|Cache|Logs|Errors|Screenshots)\\' -and $_.Name -ne ".bronzebeard-baseline" }
 $total = ($files | Measure-Object Length -Sum).Sum
 Write-Host ("[bb] {0} files, {1:N1} GB" -f $files.Count, ($total / 1GB))
 

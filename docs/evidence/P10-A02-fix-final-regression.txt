@@ -1,0 +1,61 @@
+# fix1 final regression (branch bb/fix1-classes @ b5486aa0a)
+## source --base bronzebeard/main
+unit     SKIPPED           0.0 s
+harness  SKIPPED           0.0 s
+gameplay SKIPPED           0.0 s
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/wt/fix1/.cache/verify-all/20261111-203214/report.json
+
+## unit,gameplay --query reborn
+source   SKIPPED           0.0 s
+build    SKIPPED           0.0 s
+unit     PASSED            0.8 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay FAILED          402.8 s  21 passed, 24 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/wt/fix1/.cache/verify-all/20261111-203324/report.json
+
+## per case
+== bb-A02-creation-class-gate passed
+== bb-A03-reborn-improved-spell-reflection-party passed
+== bb-A03-reborn-rank-chains passed
+== bb-A05-reborn-savage-roar-native-buff passed
+== bb-A05-reborn-stock-talent-opcode-refused passed
+== bb-A06-reborn-trainer-levels passed
+== bb-A08-no-death-knight-login passed
+== bb-warlock-reborn-drain-soul-shard-per-tick-wcr passed
+== draenei-shaman-reborn-racials-8457 failed
+== hero-dark-apotheosis-threat-and-shield-6246 failed
+== item-scaling-armor-damage-modifier-9342 failed
+== item-scaling-reborn-armor failed
+== pve-armor-creature-attacker failed
+== pvp-armor-arena-10463 failed
+== pvp-armor-bloodforged-sets-10463 failed
+== pvp-armor-player-victim-10463 failed
+== pvp-armor-season-one-sets-10463 failed
+== reborn-dark-apotheosis-passives-6246 failed
+== reborn-guardian-aoe-avoidance passed
+== reborn-mystic-cauterize failed
+== reborn-mystic-glyph-of-life-tap-dark-pact failed
+== reborn-mystic-heavy-thunder failed
+== reborn-mystic-murder-rush-10890 passed
+== reborn-mystic-rush-of-blood-10890 passed
+== reborn-mystic-seed-of-life failed
+== reborn-mystic-shadow-mastery-crit failed
+== reborn-mystic-shield-masters-resolve failed
+== reborn-rogue-backstab-requires-behind passed
+== reborn-shaman-rockbiter-weapon-both-7834 passed
+== reborn-shaman-weapon-imbue-procs-8854 passed
+== templar-blessed-padding failed
+== trainer-mystic-scroll-shop-not-outside-reborn failed
+== venomancer-vile-fury-genesis-chitin failed
+== warcraft-reborn-guardian-mystic-scrolls passed
+== warcraft-reborn-hunter-dual-wield-11323 passed
+== warcraft-reborn-imp-attacks-without-autocast-10225 passed
+== warcraft-reborn-improved-revenge-8370 failed
+== warcraft-reborn-prestige-8326 passed
+== warcraft-reborn-rank-chain-scripted-ranks passed
+== warcraft-reborn-specialization-slots passed
+== warcraft-reborn-trainer-mystic-scroll-shop passed
+== wardrobe-incarnation-spell-overlays-8325 failed
+== warlock-reborn-drain-soul-shard-per-tick-8858 failed
+== witch-hunter-dark-chivalry failed
+== worldforged-bloodied-axe-mystic-scroll-9764 failed

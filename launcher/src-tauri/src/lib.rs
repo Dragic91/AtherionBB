@@ -2,6 +2,7 @@
 //! bar, settings load/save with the §2.8 sanitiser, single instance, structured logging.
 
 pub mod commands;
+pub mod engine;
 pub mod logging;
 pub mod paths;
 pub mod settings;
@@ -75,6 +76,8 @@ pub fn run() {
     if let Some(b) = &report.corrupt_backup {
         tracing::warn!(backup = %b.display(), "settings.json was corrupt; defaults in use");
     }
+    let minimized_start = std::env::args().any(|a| a == "--minimized");
+    let shell = engine::Shell::new(&paths.config_dir, exe_dir.clone());
     let state = AppState {
         paths: paths.clone(),
         defaults,
@@ -94,11 +97,47 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_opener::init())
         .manage(state)
+        .manage(shell)
         .invoke_handler(tauri::generate_handler![
             commands::bootstrap,
             commands::settings_get,
             commands::settings_save,
-            commands::open_external
+            commands::open_external,
+            engine::feed_token_set,
+            engine::feed_token_clear,
+            engine::feed_status,
+            engine::engine_state,
+            engine::wizard_probe_folder,
+            engine::wizard_detect_clients,
+            engine::profile_create,
+            engine::profile_remove,
+            engine::engine_check,
+            engine::engine_update,
+            engine::engine_repair,
+            engine::engine_pause,
+            engine::engine_resume,
+            engine::engine_set_bandwidth,
+            engine::engine_verify,
+            engine::rollback_previous,
+            engine::unpin,
+            engine::components_set,
+            engine::addon_set_apply,
+            engine::addons_user,
+            engine::play,
+            engine::cache_clear,
+            engine::foreign_scan,
+            engine::foreign_disable,
+            engine::wtf_backup,
+            engine::wtf_backups_list,
+            engine::wtf_restore,
+            engine::autostart_set,
+            engine::autostart_get,
+            engine::system_info,
+            engine::realm_status,
+            engine::diagnostics_preview,
+            engine::diagnostics_summary,
+            engine::diagnostics_export,
+            engine::open_folder
         ])
         .setup(move |app| {
             let st = app.state::<AppState>();
@@ -110,6 +149,7 @@ pub fn run() {
                     .min_inner_size(settings::MIN_W as f64, settings::MIN_H as f64)
                     .decorations(false)
                     .resizable(true)
+                    .visible(!minimized_start)
                     .data_directory(paths.webview_dir())
                     .on_navigation(|u| {
                         let ok = navigation_allowed(u);
@@ -126,13 +166,30 @@ pub fn run() {
             if geom.maximized {
                 let _ = w.maximize();
             }
+            if let Err(e) = engine::build_tray(app) {
+                tracing::warn!("tray icon unavailable: {e}");
+            }
+            engine::start_scheduler(app.handle().clone());
             Ok(())
         })
         .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { .. } = event {
+            if let WindowEvent::CloseRequested { api, .. } = event {
                 let state = window.state::<AppState>();
                 save_window_geometry(window, &state);
-                tracing::info!("launcher closing");
+                let to_tray = state
+                    .settings
+                    .lock()
+                    .expect("settings lock")
+                    .launch_behavior
+                    == "tray";
+                if to_tray {
+                    // tray mode: the close button hides; "Quit" in the tray menu exits
+                    api.prevent_close();
+                    let _ = window.hide();
+                    tracing::info!("window hidden to tray");
+                } else {
+                    tracing::info!("launcher closing");
+                }
             }
         })
         .run(tauri::generate_context!())

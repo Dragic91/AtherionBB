@@ -1,0 +1,112 @@
+P16.3 live check — owner PC (Windows 11, NVMe E:), 2026-11-11
+=============================================================
+Device tokens are never printed here (E:\Bronzebeard\secrets\feed-tokens.env, outside git).
+
+1. Signing keys (bb-publish keygen, DPAPI CurrentUser protection; files outside the repo)
+-----------------------------------------------------------------------------------
+> target\release\bb-publish.exe keygen --key-id bb-feed-2026a    --out E:\Bronzebeard\secrets\signing --pub-file keys\feed-keys.pub.json
+private key: E:\Bronzebeard\secrets\signing\bb-feed-2026a.key.json      (protection: {"kind":"dpapi", blob})
+public key : cQiGX2MPM0QiSpspwljTcUo0ut61Dlm3sE1mPWKMjeE=  -> launcher\keys\feed-keys.pub.json (pinned, compiled into bb-client)
+> ... keygen --key-id bb-updater-2026a --out E:\Bronzebeard\secrets\signing --pub-file keys\updater-keys.pub.json
+private key: E:\Bronzebeard\secrets\signing\bb-updater-2026a.key.json
+public key : 2H5dRDG5N/qzLFW+8ZnLlP1rGdintCfv5Tr0ikxFvBg=  -> launcher\keys\updater-keys.pub.json
+OWNER TASK (human gate): DPAPI blobs only open for this Windows user on this PC. Make the offline backup:
+  $env:BB_BACKUP_PASSPHRASE = '<12+ chars, write it down separately>'
+  tools\publish\publish.ps1 key-export --key E:\Bronzebeard\secrets\signing\bb-feed-2026a.key.json    --out <USB>\bb-feed-2026a.backup.key.json
+  tools\publish\publish.ps1 key-export --key E:\Bronzebeard\secrets\signing\bb-updater-2026a.key.json --out <USB>\bb-updater-2026a.backup.key.json
+  (key-export re-opens the written file with the passphrase before it reports success; tested in key_export_round_trips_with_passphrase)
+
+2. Feed host: Caddy v2.11.7 (published 2026-10-03) on this PC
+--------------------------------------------------------------
+download: github.com/caddyserver/caddy/releases/download/v2.11.7/caddy_2.11.7_windows_amd64.zip
+SHA-512 from caddy_2.11.7_checksums.txt: c308154504e53755958ffc62d8a2657ab17eefd6dd25c45dbb2c3d93d29519971f77ca652f7d0f2bcb7f980b9ba3822478865e29969d0272d7613550a43152b1
+computed SHA-512 of the zip            : identical -> "match: True"
+installed: E:\Bronzebeard\tools\caddy\v2.11.7\caddy.exe  (v2.11.7 h1:yj0Y4fYZGPkSvibBJ1sTWE33xC0fxztVyXEW5iIdUT4=)
+caddy.exe SHA-256 5F93A9BD555F3AAC9D33AF2756BA14B3519D8CCA4FFD55256BDAEAB444C9DB2A (pinned in server\feed\start-feed.ps1, checked at every start)
+(cosign signature of the checksums file not checked: no cosign on this PC.)
+
+> server\feed\start-feed.ps1 -NewToken main-pc ; -NewToken live-test     (2 device tokens)
+> server\feed\start-feed.ps1 -Background
+[feed] serving E:\Bronzebeard\feed on http://127.0.0.1:8380/ http://192.168.0.32:8380/ (2 device token(s))
+netstat: TCP 127.0.0.1:8380 LISTENING / TCP 192.168.0.32:8380 LISTENING   (no 0.0.0.0; WSL vEthernet 172.23.144.1:8380 -> no answer)
+
+Auth / header probe (curl, every path once without and once with a device token):
+host          path                         no-token  token
+127.0.0.1     /channels/test.json            401      200
+127.0.0.1     /objects/<sha256>              401      200
+127.0.0.1     /.publish-cache.json           404      404   (dot-files never served: holds local source paths)
+127.0.0.1     /keys/  /news/x.json           404      404   (public prefixes, nothing published there yet)
+127.0.0.1     /releases/                     401      404   (no directory listing)
+192.168.0.32  same table                     same     same
+wrong token on /channels/test.json -> 401 ; POST -> 405
+objects: "HTTP/1.1 206 Partial Content", Content-Range: bytes 10-19/10534, Accept-Ranges: bytes,
+         Cache-Control: private, max-age=31536000, immutable, no Content-Encoding even with "Accept-Encoding: gzip"
+channels: Cache-Control: no-store
+
+3. Own-only release on `test` (synthetic payload, 215 files, 674,839,652 bytes, origin own)
+-----------------------------------------------------------------------------------------
+> publish.ps1 build releases/0.0.1-live.toml --feed E:/Bronzebeard/feed --public --dry-run
+release 0.0.1 -> test (sequence 1) [dry run]   would upload 215 objects, 674839652 bytes
+> publish.ps1 build releases/0.0.1-live.toml --feed E:/Bronzebeard/feed --public --key ...bb-feed-2026a.key.json
+release 0.0.1 -> test (sequence 1)  uploaded 215 objects, 674839652 bytes   (2.4 s)
+> publish.ps1 verify --feed E:/Bronzebeard/feed --keys launcher/keys/feed-keys.pub.json --deep
+verify: 3 manifests, 215 objects (deep)  VERIFY FEED: OK
+
+Install into scratch folders through Caddy (bb-launch = the launcher's own engine, pinned key, token from env):
+== lan-p1: feed http://192.168.0.32:8380/ maxParallelDownloads=1
+Update 0.0.1: add 215 | downloaded 215 objects 674839652 bytes in 1742 ms (parallel 1) | total 1833 ms
+== lan-p4: feed http://192.168.0.32:8380/ maxParallelDownloads=4
+Update 0.0.1: add 215 | downloaded 215 objects 674839652 bytes in  568 ms (parallel 4) | total  671 ms
+== lo-p1:  feed http://127.0.0.1:8380/    maxParallelDownloads=1
+Update 0.0.1: add 215 | downloaded 215 objects 674839652 bytes in 2757 ms (parallel 1) | total 2851 ms
+== lo-p4:  feed http://127.0.0.1:8380/    maxParallelDownloads=4
+Update 0.0.1: add 215 | downloaded 215 objects 674839652 bytes in  605 ms (parallel 4) | total  711 ms
+=> parallel 4 is 3.1x (LAN address) / 4.6x (loopback) faster than the sequential run (CoA downloads one file at a time).
+   Both runs stay on this PC (server and client share the NVMe), so these are upper bounds; the run from another
+   PC over the real network is P16.6 E2E-1.
+installed trees vs source (bb-launch hash-tree / diff-tree): lan-p1 0, lan-p4 0, lo-p1 0, lo-p4 0 differences (215 files)
+second run (no-op): add 0 replace 0 keep 215 | downloaded 0 bytes | total 22 ms
+verify: 215 files, missing [], modified [], foreign [] -> OK (123 ms)
+bandwidth limit 102400 KiB/s (100 MiB/s): downloaded 674839652 bytes in 6513 ms  (expected 6.44 s at the cap)
+wrong device token: "bb-launch: login_required: login required (HTTP 401)"
+
+4. Baseline client release (layered, origin client) on the PRIVATE feed
+---------------------------------------------------------------------
+tools/publish/releases/0.1.0-baseline.toml: one layer = E:/Bronzebeard/game/client (read in place, nothing copied
+into a release folder), excludes WTF/Cache/Logs/Errors/Screenshots/**/realmlist.wtf/.coa-launcher/.bronzebeard-baseline/*.log;
+Ascension.exe + Extensions.dll required, dxvk.conf user-editable; requires.dbcSet = auto (368 DBCs from the WSL DataDir).
+> publish.ps1 build releases/0.1.0-baseline.toml --feed E:/Bronzebeard/feed --dry-run
+release 0.1.0 -> test (sequence 2) [dry run]
+  files: 199  total: 46408184980 bytes   origin client 199 files
+  would upload 182 objects, 46284784710 bytes   (66 s, hashing 43 GB)
+> publish.ps1 build releases/0.1.0-baseline.toml --feed E:/Bronzebeard/feed --key ...
+release 0.1.0 -> test (sequence 2)  uploaded 182 objects, 46284784710 bytes  (2 min 27 s)
+> publish.ps1 list --feed E:/Bronzebeard/feed
+test    seq    1  0.0.1   2026-11-11T19:49:43Z      674839652 bytes
+test    seq    2  0.1.0   2026-11-11T20:12:28Z    46408184980 bytes  <- current
+> publish.ps1 verify ... --deep        verify: 5 manifests, 397 objects (deep)  VERIFY FEED: OK  (41 s)
+The object store (E:\Bronzebeard\feed\objects, 46.96 GB) holds the client files. Exposure check: Caddy binds only
+127.0.0.1 and the private LAN address (start-feed.ps1 refuses any non-private address and never uses 0.0.0.0);
+every path except /launcher, /news, /keys answers 401 without a device token (table in 2.). The Windows network
+profile of "Ethernet" is "Public", so the Windows firewall blocks inbound 8380 from other PCs until the owner adds
+a LAN-only rule (owner task, needs admin). No router port forward exists or is needed.
+The baseline was never written by the publisher: E:\Bronzebeard\game\client hashes = client\manifests\pristine-manifest.csv
+(199/199) before and after (see P16.4-tests.txt T-ADOPT).
+
+5. bb-publish sync + server/scripts/90-publish.sh (Linux, P17)
+-------------------------------------------------------------
+Rust 1.99.0 installed in WSL (rustup, minimal); engine crates + publisher built and tested on Linux:
+cargo test --locked -p bb-manifest -p bb-sign -p bb-update -p bb-publish on x86_64-unknown-linux-gnu: bb-manifest 18,
+bb-sign 10 (the 2 DPAPI tests are Windows-only), bb-update download 21 / plan 18 / trust 7 (apply needs
+--features failpoints, not run there), bb-publish 1 + 19 -> every "test result: ok"; release build of bb-publish 40 s.
+> BB_PUBLISH_BIN=~/bb-launcher-target/release/bb-publish ./90-publish.sh list --feed /mnt/e/Bronzebeard/feed
+test    seq    1  0.0.1 ...      test    seq    2  0.1.0 ... <- current
+> ./90-publish.sh verify --feed /mnt/e/Bronzebeard/feed --keys .../feed-keys.pub.json
+verify: 5 manifests, 397 objects  VERIFY FEED: OK
+> ./90-publish.sh sync --feed /mnt/e/Bronzebeard/feed --to /tmp/bb-feed-mirror --keys ... --dry-run
+  objects 397 files 46959624362 bytes / releases 4 / history 4 / realm 0 / news 0 / keys 0 / launcher 0 / channels 2 (last)
+sync [dry run]: nothing written (/tmp/bb-feed-mirror does not exist afterwards)
+> ./90-publish.sh build x.toml ...   -> "[bb] ERROR: 'build' signs with the private feed key; run it on the signing PC" (exit 1)
+Unit/integration: sync_copies_in_order_skips_hidden_and_existing_objects (order objects->...->channels, dry run writes
+nothing, .publish-cache.json never sent, mirror passes deep verify, second run sends 0, next release sends 1 object +
+pointer, overlapping target refused), sync::tests::target_parse (dir / UNC / rsync targets).

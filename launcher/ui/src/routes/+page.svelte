@@ -10,6 +10,10 @@
   import Addons from "$lib/pages/Addons.svelte";
   import SettingsPage from "$lib/pages/Settings.svelte";
   import Account from "$lib/pages/Account.svelte";
+  import Setup from "$lib/pages/Setup.svelte";
+  import Tools from "$lib/pages/Tools.svelte";
+  import { checkNow, saveSettings, startEngine } from "$lib/engine";
+  import { play } from "$lib/play.svelte";
   import { bootstrap, type Bootstrap, type Settings } from "$lib/bridge";
   import type { Page } from "$lib/types";
 
@@ -23,6 +27,9 @@
       boot = await bootstrap();
       page = boot.settings.startPage ?? "home";
       profile = boot.settings.activeProfile ?? "pristine";
+      play.onSetup = () => (page = "setup");
+      await startEngine();
+      if ((boot.settings.profiles as Record<string, unknown> | undefined)?.[profile]) void checkNow(profile);
     } catch (e) {
       error = String((e as { message?: string }).message ?? e);
     }
@@ -38,7 +45,15 @@
 </script>
 
 <div class="frame {motionClass}" style:zoom={boot?.settings.uiScale ?? 1}>
-  <TitleBar {profile} onprofile={(p) => (profile = p)} onaccount={() => (page = "account")} />
+  <TitleBar
+    {profile}
+    onprofile={async (p) => {
+      profile = p;
+      await saveSettings({ activeProfile: p });
+      void checkNow(p);
+    }}
+    onaccount={() => (page = "account")}
+  />
   <div class="body">
     <Rail {page} onnav={(p) => (page = p)} />
     <main class="page">
@@ -52,6 +67,10 @@
         <News />
       {:else if page === "addons"}
         <Addons />
+      {:else if page === "setup"}
+        <Setup />
+      {:else if page === "tools"}
+        <Tools />
       {:else if page === "settings"}
         <SettingsPage
           settings={boot.settings}

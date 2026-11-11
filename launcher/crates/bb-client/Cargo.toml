@@ -1,0 +1,37 @@
+[package]
+name = "bb-client"
+description = "Bronzebeard client side: folder validation, adoption, realmlist/Config.wtf, graphics toggles, cache, foreign-MPQ scan, launch + process watch, WTF backup, diagnostics, engine service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "bb-launch"
+path = "src/bin/bb-launch.rs"
+
+[dependencies]
+bb-manifest.workspace = true
+bb-sign.workspace = true
+bb-update.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+url.workspace = true
+time.workspace = true
+walkdir.workspace = true
+tracing.workspace = true
+clap.workspace = true
+uuid.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[dev-dependencies]
+bb-testkit.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

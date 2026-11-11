@@ -5,6 +5,8 @@
     ["home", "Home"],
     ["news", "News"],
     ["addons", "Addons"],
+    ["setup", "Game folders"],
+    ["tools", "Maintenance"],
     ["settings", "Settings"],
   ];
 </script>

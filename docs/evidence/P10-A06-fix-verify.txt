@@ -1,0 +1,6 @@
+source   PASSED           83.2 s  15 passed, 0 failed
+build    PASSED           77.9 s  build
+unit     PASSED            1.0 s  1 tests, 0 failed
+harness  PASSED           19.4 s  1 passed, 0 failed, 0 unavailable
+gameplay PASSED          177.0 s  5 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/wt/fix1/.cache/verify-all/20261111-195354/report.json

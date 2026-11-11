@@ -37,6 +37,38 @@ pub fn sha256_file(path: &Path) -> Result<String> {
     Ok(hex::encode(h.finalize()))
 }
 
+/// Default reader count for verify/seed hashing (§2.9: `min(4, cores)`).
+pub fn hash_threads() -> usize {
+    std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .clamp(1, 4)
+}
+
+/// Hash many files with `threads` readers. Result order = input order; unreadable → `None`.
+pub fn sha256_files_parallel(paths: &[PathBuf], threads: usize) -> Vec<Option<String>> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let next = AtomicUsize::new(0);
+    let out: Vec<std::sync::Mutex<Option<String>>> =
+        paths.iter().map(|_| std::sync::Mutex::new(None)).collect();
+    std::thread::scope(|s| {
+        for _ in 0..threads.clamp(1, 16).min(paths.len().max(1)) {
+            s.spawn(|| {
+                loop {
+                    let i = next.fetch_add(1, Ordering::Relaxed);
+                    if i >= paths.len() {
+                        break;
+                    }
+                    *out[i].lock().expect("slot") = sha256_file(&paths[i]).ok();
+                }
+            });
+        }
+    });
+    out.into_iter()
+        .map(|m| m.into_inner().expect("slot"))
+        .collect()
+}
+
 /// Flush a directory entry (no-op on Windows, where rename is durable once the handle is flushed).
 pub fn fsync_dir(_dir: &Path) -> Result<()> {
     #[cfg(unix)]

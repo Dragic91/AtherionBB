@@ -1,0 +1,109 @@
+P16.4 acceptance tests — owner PC, 2026-11-11
+============================================
+Feed: Caddy http://127.0.0.1:8380/ (P16.3-live.txt), channel test, release 0.1.0 = baseline client (199 files,
+46,408,184,980 bytes, origin client). Engine driver: bb-launch (crates/bb-client/src/bin) = the same bb-client code
+the Tauri app calls; T-LAUNCH ran through the real launcher app (release build, embedded UI).
+Profiles: E:\Bronzebeard\game\profiles\standard (pristine), E:\Bronzebeard\game\profiles\ultra-hd (hd),
+probe copy E:\Bronzebeard\scratch\runtime-probe. Server running (authserver 3724 + worldserver 8085).
+
+T-ADOPT  — PASS
+---------------
+source before: bb-launch hash-tree E:\Bronzebeard\game\client -> 201 files hashed in 11.7 s
+               vs client\manifests\pristine-manifest.csv: 199 rows matching, 0 problems
+probe target : {"ok": true, "problems": [], "hardLinks": true, "contents": "missing"}
+probe in-place on E:\Bronzebeard\game\client: ok=false, code "baseline" (known baseline path; marker logic added to
+               01-snapshot-client.ps1 for future snapshots)
+dry run      : plan: add 199 | download 0 objects 0 bytes | seed 199 files 46408184980 bytes | hard links true | 11.8 s
+adopt        : Update 0.1.0: add 199 replace 0 delete 0 keep 0 | downloaded 0 objects 0 bytes |
+               seeded 199 files 46408184980 bytes | hard links true | total 11.8 s
+source after : 199 rows matching pristine-manifest.csv, 0 problems; hash-tree diff before/after: 0 differences;
+               name/size/LastWriteTime of all 201 files unchanged: True
+link check   : fsutil hardlink list ...\standard\Data\patch.MPQ ->
+               \Bronzebeard\game\client\Data\patch.MPQ + \Bronzebeard\game\profiles\standard\Data\patch.MPQ
+profile      : 199 rows of pristine-manifest.csv matching, 0 problems
+Ultra-HD     : bb-launch install --profile hd --root ...\ultra-hd --sibling ...\standard ->
+               add 199 | downloaded 0 bytes | 157 ms (hard links via the sibling profile; common.MPQ has 3 links)
+Unit: bb-update plan::seed_folder_supplies_matching_files_and_is_never_written (same-size different-content seed
+file is downloaded, seed tree hash unchanged, foreign seed file not copied).
+
+T-RUNTIME-WRITES — PASS (no manifest file written; no linkable:false needed yet)
+-------------------------------------------------------------------------------
+Run on a COPY profile (adopted with --no-hardlinks: 199 files / 46.4 GB seeded by copy in 54.6 s, 0 bytes downloaded)
+so a runtime write could not reach the baseline through a hard link.
+session 1: Play -> login (BBPLAYER) -> realm/character screen, 94 s, killed;  session 2: login, idle 474 s, the game
+exited by itself (exit code 0, detected).
+hash-tree before vs after (199 manifest files): changed 0, removed 0. Added only (never manifest files):
+  Ascension_d3d9.log, MemoryBridge.log, realmlist.wtf, Data/enUS/realmlist.wtf, WTF/Config.wtf, WTF/Custom/GlueConfig.json,
+  Cache/WDB/enUS/*.wdb (9), Logs/*.txt|*.log (17), DLL_Logs/<date>_release.txt,
+  Interface/AddOns/Blizzard_{ArenaUI,BarbershopUI,BattlefieldMinimap,Calendar,GMSurveyUI,GlyphUI,TimeManager,TokenUI,TradeSkillUI}/*.pub
+UNVERIFIED: an in-world session (no character on BBPLAYER yet) and client-side patching; repeat before shipping a
+release that the game itself might rewrite.
+
+T-REALM  — PASS
+---------------
+Play (from the launcher app, T-LAUNCH) wrote:
+  ...\standard\realmlist.wtf           = [set realmlist 127.0.0.1] 25 bytes (own file, 1 link: not shared with the baseline)
+  ...\standard\Data\enUS\realmlist.wtf = [set realmlist 127.0.0.1] 25 bytes
+> client\scripts\03-verify-client.ps1 -ClientDir E:\Bronzebeard\game\profiles\standard -RealmAddress 127.0.0.1 -Mpqcli ...
+  PASS Ascension.exe / Extensions.dll / common / common-2 / expansion / lichking.MPQ ; Ascension.exe 3, 3, 5, 12340
+  PASS enUS\realmlist.wtf = set realmlist 127.0.0.1 ; PASS standard\realmlist.wtf = set realmlist 127.0.0.1
+  PASS all pristine files unchanged ; PASS no Patch-ZZ*.MPQ ; PASS authserver 127.0.0.1:3724 answers
+  CLIENT VERIFY: PASSED
+Unit: realmlist::rewrite_cases (CRLF/LF, case, duplicates, BOM, realmlistx), write_all_* (create root + locale files,
+read-only cleared, original backed up once, created files remembered), hard_linked_target_is_replaced_not_written_through;
+wtf::config_edits / edit_config_backs_up_once (stale SET realmList removed, accountName, gx CVars, one backup).
+
+T-LAUNCH — PASS (screenshot docs/evidence/P16.4-launch.png, cropped to the game window)
+---------------------------------------------------------------------------------------
+Real launcher (target\release\bronzebeard-launcher.exe, settings: feed http://127.0.0.1:8380/, channel test, profile
+pristine = ...\standard, device token stored with DPAPI). The Play button was clicked through Windows UI Automation:
+[21:33:59] Play button found; invoking
+[21:34:00] game pid 10868 started 0.6 s after the click: E:\Bronzebeard\game\profiles\standard\Ascension.exe
+[21:34:00] launcher window minimized: Minimized              (launchBehavior = minimize)
+[21:34:23] login keys sent (BBPLAYER)
+[21:34:44] screenshot -> realm selection card "BRONZEBEARD - Warcraft Reborn", "Realm is Online", Game Mode: Warcraft Reborn
+[21:34:44] Stop-Process of the game (test)
+[21:34:47] launcher window state after exit: Normal          (returnOnGameExit restored it)
+launcher log: {"msg":"game started","pid":10868,"profile":"pristine"} / {"msg":"game exited","code":"Some(-1)","crashed":true,"pid":10868}
+(.bronzebeard\last-play.json: preflight ok, graphics unchanged, cache kept, realmlist written root + Data\enUS, config unchanged, spawn pid 10868 args [])
+Before Play the app fetched + verified the channel manifest and planned (no update needed), as §2.6 step 2 requires.
+Unit: process::spawn_watch_and_double_launch_refusal (ToolHelp snapshot finds the process by image path inside the
+profile, second launch -> "game_running", exit code reported); exit of a natural session (474 s, code 0) above.
+
+T-REPAIR — PASS
+---------------
+WTF before: WTF\Custom\GlueConfig.json 998EF38B...
+deleted Data\patch-A.MPQ (2,066,702,857 bytes); Extensions.dll replaced by a modified copy (link removed first)
+verify : missing ["Data/patch-A.MPQ"], modified ["Extensions.dll"] -> PROBLEMS (11.2 s, 4 readers)
+repair : Repair 0.1.0: add 1 replace 1 keep 197 | downloaded 2 objects 2073760777 bytes in 5.0 s | total 16.4 s
+verify : missing [], modified [], foreign [] -> OK
+WTF unchanged: True ; profile vs pristine-manifest.csv: 199/199 ; baseline vs before: 0 differences
+
+T-FOREIGN — PASS
+----------------
+Fixture made with the pinned mpqcli v0.12.0: `mpqcli create -g wow-wotlk` of a folder with DBFilesClient\Spell.dbc.
+Integration test crates/bb-client/tests/foreign_mpqcli.rs (real mpqcli): patch-Q (DBFilesClient\Spell.dbc) flagged,
+Patch-ZZ99 (textures only) listed not flagged, a manifest archive with DBCs ignored, disable -> .DISABLED -> clean.
+On the real profile: Data\patch-ZQ.MPQ (fixture) ->
+  verify 0.1.0: foreign ["Data/patch-ZQ.MPQ"], flagged [("Data/patch-ZQ.MPQ", 1 DBC entry)] -> PROBLEMS
+  fixture removed -> verify OK
+
+INCIDENT during T-FOREIGN (fixed, baseline verified): the first attempt copied the fixture as Data\patch-Q.MPQ, a
+name that exists in the release. Copy-Item overwrote the profile file IN PLACE, and that file was a hard link, so the
+1,276-byte fixture was written into E:\Bronzebeard\game\client\Data\patch-Q.MPQ. Restored at once from the verified
+feed object (sha256 ce69c198...b6c7, re-hashed before use), original LastWriteTime set back. Check after restore:
+201 files, pristine-manifest.csv 199/199 matching, hash-tree diff vs the T-ADOPT "before" snapshot: 0 differences,
+name/size/LastWriteTime differences: 0 (creation time and NTFS file id of that one file are new). The profile file was
+re-seeded (hard link, 0 bytes download). The launcher never writes in place; the risk is a user/tool writing into a
+hard-linked profile file. See IMPLEMENTATION-NOTES.md note 45 (open decision for the lead/owner).
+Final check after all tests (Ultra-HD links, re-seed, CI): E:\Bronzebeard\game\client 201 files, pristine-manifest.csv
+199/199 matching, 0 problems.
+
+Automated tests (launcher\ci.ps1, Windows): CI: PASSED in 219 s
+  svelte-check 0 errors / 0 warnings, ui build, cargo fmt --check, clippy -D warnings (all targets, failpoints),
+  cargo deny: advisories ok, bans ok, licenses ok, sources ok
+  tests: bb-client 22 + foreign_mpqcli 1, e2e0 2, bb-manifest 18, bb-publish 1 + 19, bb-sign 12, bb-update apply 7 /
+  download 21 / plan 18 / trust 7, shell 19  = 147 tests, 0 failed (P16.3 end: 116)
+  bb-client unit tests: folder (forbidden-location table, contents/probe, junction), realmlist (3), wtf (3), toggles,
+  cache (junction refusal), foreign, process (spawn/watch/double launch), system (info, autostart round trip), zip (3,
+  incl. Windows tar reads our archive), diag (redaction, export contents), service feed URL rule, pinned keys.

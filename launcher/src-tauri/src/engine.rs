@@ -1,0 +1,1257 @@
+//! Engine wiring for the shell (LAUNCHER.md §2.2–§2.12, §3.11): profiles, update / repair /
+//! verify, pause / resume, bandwidth (incl. "limit while playing"), scheduled background
+//! updates, rollback, components, Play sequence + game watch, WTF backup, foreign MPQ scan,
+//! diagnostics, autostart, tray. All heavy work is in `bb-client`; this module only holds state,
+//! reads settings and emits events.
+//!
+//! Events: `engine-progress` (download progress), `engine-state` (op start / finish / error),
+//! `game-state` (running / exited), `notice` (update available, crash, schedule).
+
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use bb_client::service::{self, Engine, FeedConfig, LaunchOptions, ProfileSpec, Release, Transfer};
+use bb_update::plan::{GraphicsToggles, PlanMode};
+use serde::Serialize;
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter, Manager};
+
+use crate::commands::{AppState, CmdError};
+use crate::settings::{self, ProfileCfg, Settings};
+
+const TOKEN_ENTROPY: &[u8] = b"bronzebeard-feed-token-v1";
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OpInfo {
+    pub kind: String,
+    pub profile: String,
+    pub started_ms: u128,
+    pub phase: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GameInfo {
+    pub profile: String,
+    pub pid: u32,
+    pub started_ms: u128,
+}
+
+/// Shell-side engine state (managed by Tauri).
+pub struct Shell {
+    pub engine: Engine,
+    pub op: Mutex<Option<OpInfo>>,
+    pub cancel: Mutex<Arc<AtomicBool>>,
+    pub bandwidth: Arc<AtomicU32>,
+    pub game: Mutex<Option<GameInfo>>,
+    pub last_progress: Mutex<Option<Value>>,
+    /// Last op that stopped (paused/failed) and can be resumed: (kind, profile).
+    pub resumable: Mutex<Option<(String, String)>>,
+    pub last_exit: Mutex<Option<bb_client::process::GameExit>>,
+    pub epoch: Instant,
+    pub launcher_dir: Option<PathBuf>,
+}
+
+impl Shell {
+    pub fn new(config_dir: &Path, launcher_dir: Option<PathBuf>) -> Shell {
+        Shell {
+            engine: Engine::new(bb_client::keys::feed_keys(), config_dir),
+            op: Mutex::new(None),
+            cancel: Mutex::new(Arc::new(AtomicBool::new(false))),
+            bandwidth: Arc::new(AtomicU32::new(0)),
+            game: Mutex::new(None),
+            last_progress: Mutex::new(None),
+            resumable: Mutex::new(None),
+            last_exit: Mutex::new(None),
+            epoch: Instant::now(),
+            launcher_dir,
+        }
+    }
+    fn ms(&self) -> u128 {
+        self.epoch.elapsed().as_millis()
+    }
+}
+
+fn err(e: bb_client::ClientError) -> CmdError {
+    CmdError {
+        code: e.code,
+        message: e.message,
+    }
+}
+
+fn settings_of(app: &AppHandle) -> Settings {
+    app.state::<AppState>()
+        .settings
+        .lock()
+        .expect("settings lock")
+        .clone()
+}
+
+fn save_patch(app: &AppHandle, patch: Value) -> Result<Settings, CmdError> {
+    let st = app.state::<AppState>();
+    let mut cur = st.settings.lock().expect("settings lock");
+    let merged = settings::merged(&cur, &patch);
+    let (stored, issues) = settings::save(&st.paths.settings_file(), &merged, &st.defaults)
+        .map_err(|e| CmdError::new("io", e.to_string()))?;
+    if !issues.is_empty() {
+        return Err(CmdError::new(
+            "invalid_input",
+            format!("rejected settings: {issues:?}"),
+        ));
+    }
+    *cur = stored.clone();
+    Ok(stored)
+}
+
+// ------------------------------------------------------------------ device token (DPAPI)
+
+fn token_file(app: &AppHandle) -> PathBuf {
+    app.state::<AppState>()
+        .paths
+        .config_dir
+        .join("feed-token.bin")
+}
+
+pub fn token_load(app: &AppHandle) -> Option<String> {
+    let b = std::fs::read(token_file(app)).ok()?;
+    let plain = bb_sign::dpapi::unprotect(&b, TOKEN_ENTROPY).ok()?;
+    String::from_utf8(plain).ok()
+}
+
+fn token_ok(t: &str) -> bool {
+    (32..=256).contains(&t.len())
+        && t.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~'))
+}
+
+#[tauri::command]
+pub fn feed_token_set(app: AppHandle, token: String) -> Result<(), CmdError> {
+    let t = token.trim();
+    if !token_ok(t) {
+        return Err(CmdError::new(
+            "invalid_input",
+            "a device token is 32-256 characters of A-Z a-z 0-9 - _ . ~",
+        ));
+    }
+    let blob = bb_sign::dpapi::protect(t.as_bytes(), TOKEN_ENTROPY)
+        .map_err(|e| CmdError::new("dpapi", e.to_string()))?;
+    bb_update::fsx::atomic_write(&token_file(&app), &blob)
+        .map_err(|e| CmdError::new("io", e.to_string()))?;
+    tracing::info!("device token stored (DPAPI)");
+    Ok(())
+}
+
+#[tauri::command]
+pub fn feed_token_clear(app: AppHandle) -> Result<(), CmdError> {
+    let _ = std::fs::remove_file(token_file(&app));
+    Ok(())
+}
+
+fn feed_cfg(app: &AppHandle, s: &Settings) -> Result<FeedConfig, CmdError> {
+    if s.feed_url.is_empty() {
+        return Err(CmdError::new(
+            "no_feed",
+            "no feed configured (Settings → Feed)",
+        ));
+    }
+    let mut url =
+        url::Url::parse(&s.feed_url).map_err(|e| CmdError::new("invalid_input", e.to_string()))?;
+    if !url.path().ends_with('/') {
+        let p = format!("{}/", url.path());
+        url.set_path(&p);
+    }
+    Ok(FeedConfig {
+        url,
+        token: token_load(app),
+        channel: s.channel.clone(),
+        pinned: s.pinned_version.clone(),
+    })
+}
+
+fn spec_for(s: &Settings, profile: &str) -> Result<ProfileSpec, CmdError> {
+    let p = s
+        .profiles
+        .get(profile)
+        .ok_or_else(|| CmdError::new("no_profile", format!("profile {profile} is not set up")))?;
+    let mut spec = ProfileSpec::new(profile, Path::new(&p.path));
+    spec.components = p.components.iter().cloned().collect();
+    spec.graphics = GraphicsToggles {
+        d3d9_off: s.graphics_compatibility,
+        dxgi_off: s.disable_graphics_enhancements,
+    };
+    spec.allow_hardlinks = s.allow_hard_links;
+    spec.siblings = s
+        .profiles
+        .iter()
+        .filter(|(k, _)| k.as_str() != profile)
+        .map(|(_, v)| PathBuf::from(&v.path))
+        .collect();
+    Ok(spec)
+}
+
+fn resolve_profile(s: &Settings, p: Option<String>) -> String {
+    p.unwrap_or_else(|| s.active_profile.clone())
+}
+
+// ------------------------------------------------------------------ status
+
+#[tauri::command]
+pub async fn feed_status(app: AppHandle) -> Result<Value, CmdError> {
+    let s = settings_of(&app);
+    let token = token_load(&app).is_some();
+    let base = json!({
+        "feedUrl": s.feed_url, "channel": s.channel, "pinnedVersion": s.pinned_version,
+        "tokenStored": token, "keys": bb_client::keys::feed_keys().len(),
+    });
+    let cfg = match feed_cfg(&app, &s) {
+        Ok(c) => c,
+        Err(e) => return Ok(json!({"base": base, "ok": false, "error": e})),
+    };
+    let sh = app.state::<Shell>();
+    match sh.engine.fetch(&cfg).await {
+        Ok(r) => Ok(json!({"base": base, "ok": true, "release": release_info(&r)})),
+        Err(e) => Ok(json!({"base": base, "ok": false, "error": err(e)})),
+    }
+}
+
+fn release_info(r: &Release) -> Value {
+    let m = &r.manifest;
+    json!({
+        "version": m.version, "channel": m.channel, "sequence": m.sequence, "createdAt": m.created_at,
+        "notes": m.notes, "files": m.files.len(), "bytes": m.total_size(),
+        "previousVersion": m.previous_version, "rollbackOf": m.rollback_of,
+        "minimumLauncherVersion": m.minimum_launcher_version, "clearCache": m.clear_cache,
+        "components": m.components, "offline": r.offline,
+    })
+}
+
+#[tauri::command]
+pub fn engine_state(app: AppHandle) -> Value {
+    let sh = app.state::<Shell>();
+    let s = settings_of(&app);
+    let profiles: Vec<Value> = s
+        .profiles
+        .iter()
+        .map(|(id, p)| {
+            let st =
+                bb_update::state::State::load(&bb_update::state::Meta::new(Path::new(&p.path)))
+                    .ok()
+                    .flatten();
+            json!({
+                "id": id, "path": p.path, "components": p.components,
+                "installedVersion": st.as_ref().map(|x| x.version.clone()),
+                "channel": st.as_ref().map(|x| x.channel.clone()),
+                "updatedAt": st.as_ref().map(|x| x.updated_at.clone()),
+                "pendingClearCache": st.as_ref().is_some_and(|x| x.pending_clear_cache),
+                "running": !bb_client::process::running_in(Path::new(&p.path)).is_empty(),
+            })
+        })
+        .collect();
+    json!({
+        "op": *sh.op.lock().expect("op"),
+        "progress": *sh.last_progress.lock().expect("progress"),
+        "game": *sh.game.lock().expect("game"),
+        "lastExit": *sh.last_exit.lock().expect("exit"),
+        "resumable": sh.resumable.lock().expect("res").as_ref().map(|(k, p)| json!({"kind": k, "profile": p})),
+        "bandwidthKbps": sh.bandwidth.load(Ordering::Relaxed),
+        "activeProfile": s.active_profile,
+        "profiles": profiles,
+    })
+}
+
+// ------------------------------------------------------------------ wizard
+
+#[tauri::command]
+pub fn wizard_probe_folder(
+    app: AppHandle,
+    path: String,
+    purpose: String,
+) -> Result<Value, CmdError> {
+    let pur = match purpose.as_str() {
+        "new" => bb_client::folder::Purpose::NewProfile,
+        "in-place" => bb_client::folder::Purpose::ManageInPlace,
+        "source" => bb_client::folder::Purpose::AdoptSource,
+        _ => {
+            return Err(CmdError::new(
+                "invalid_input",
+                "purpose: new | in-place | source",
+            ));
+        }
+    };
+    if path.len() > 400 {
+        return Err(CmdError::new("invalid_input", "path too long"));
+    }
+    let ctx = bb_client::folder::FolderCtx {
+        launcher_dir: app.state::<Shell>().launcher_dir.clone(),
+        baselines: bb_client::folder::default_baselines(),
+        env: None,
+    };
+    let r = bb_client::folder::validate(Path::new(&path), pur, &ctx);
+    Ok(serde_json::to_value(r).expect("json"))
+}
+
+#[tauri::command]
+pub fn wizard_detect_clients(app: AppHandle) -> Value {
+    let s = settings_of(&app);
+    json!({
+        "clients": bb_client::folder::detect_clients(),
+        "libraryRoot": s.library_root,
+        "suggested": {
+            "pristine": format!("{}\\Standard", s.library_root),
+            "hd": format!("{}\\Ultra-HD", s.library_root),
+        },
+    })
+}
+
+/// `mode`: `adopt` (seed from `source`, read-only), `in-place` (the folder becomes the
+/// profile), `full` (download everything). Starts an install op; progress via events.
+#[tauri::command]
+pub fn profile_create(
+    app: AppHandle,
+    profile: String,
+    path: String,
+    mode: String,
+    source: Option<String>,
+) -> Result<(), CmdError> {
+    if profile != "pristine" && profile != "hd" {
+        return Err(CmdError::new("invalid_input", "profile: pristine | hd"));
+    }
+    let purpose = match mode.as_str() {
+        "adopt" | "full" => "new",
+        "in-place" => "in-place",
+        _ => {
+            return Err(CmdError::new(
+                "invalid_input",
+                "mode: adopt | in-place | full",
+            ));
+        }
+    };
+    let r = wizard_probe_folder(app.clone(), path.clone(), purpose.into())?;
+    if r["ok"] != json!(true) {
+        return Err(CmdError::new("folder_rejected", r["problems"].to_string()));
+    }
+    let seeds = match (mode.as_str(), &source) {
+        ("adopt", Some(src)) => {
+            let rs = wizard_probe_folder(app.clone(), src.clone(), "source".into())?;
+            if rs["ok"] != json!(true) {
+                return Err(CmdError::new("source_rejected", rs["problems"].to_string()));
+            }
+            vec![PathBuf::from(src)]
+        }
+        ("adopt", None) => {
+            return Err(CmdError::new(
+                "invalid_input",
+                "adopt needs a source folder",
+            ));
+        }
+        _ => vec![],
+    };
+    let s = settings_of(&app);
+    let mut profiles = s.profiles.clone();
+    profiles.insert(
+        profile.clone(),
+        ProfileCfg {
+            path: path.clone(),
+            components: vec![],
+        },
+    );
+    save_patch(
+        &app,
+        json!({"profiles": profiles, "activeProfile": profile}),
+    )?;
+    start_op(app, "install", profile, seeds)
+}
+
+#[tauri::command]
+pub fn profile_remove(
+    app: AppHandle,
+    profile: String,
+    remove_files: bool,
+    remove_user_data: bool,
+) -> Result<Value, CmdError> {
+    busy_check(&app)?;
+    let s = settings_of(&app);
+    let p = s
+        .profiles
+        .get(&profile)
+        .ok_or_else(|| CmdError::new("no_profile", "unknown profile"))?
+        .clone();
+    let mut rep = json!({"removedFiles": 0});
+    if remove_files {
+        rep = serde_json::to_value(
+            bb_client::service::uninstall(Path::new(&p.path), remove_user_data).map_err(err)?,
+        )
+        .expect("json");
+    }
+    let mut profiles = s.profiles.clone();
+    profiles.remove(&profile);
+    let active = if s.active_profile == profile {
+        profiles
+            .keys()
+            .next()
+            .cloned()
+            .unwrap_or_else(|| "pristine".into())
+    } else {
+        s.active_profile.clone()
+    };
+    save_patch(&app, json!({"profiles": profiles, "activeProfile": active}))?;
+    Ok(rep)
+}
+
+// ------------------------------------------------------------------ ops
+
+fn busy_check(app: &AppHandle) -> Result<(), CmdError> {
+    let sh = app.state::<Shell>();
+    if let Some(o) = &*sh.op.lock().expect("op") {
+        return Err(CmdError::new("busy", format!("{} is running", o.kind)));
+    }
+    Ok(())
+}
+
+fn emit_state(app: &AppHandle, v: Value) {
+    let _ = app.emit("engine-state", v);
+}
+
+/// Start an engine op in the background. `kind`: install | update | repair.
+fn start_op(
+    app: AppHandle,
+    kind: &str,
+    profile: String,
+    seeds: Vec<PathBuf>,
+) -> Result<(), CmdError> {
+    let s = settings_of(&app);
+    let mut spec = spec_for(&s, &profile)?;
+    spec.seeds = seeds;
+    let cfg = feed_cfg(&app, &s)?;
+    {
+        let sh = app.state::<Shell>();
+        let mut op = sh.op.lock().expect("op");
+        if let Some(o) = &*op {
+            return Err(CmdError::new("busy", format!("{} is running", o.kind)));
+        }
+        if sh
+            .game
+            .lock()
+            .expect("game")
+            .as_ref()
+            .is_some_and(|g| g.profile == profile)
+        {
+            return Err(CmdError::new(
+                "game_running",
+                "close the game before updating this profile",
+            ));
+        }
+        *op = Some(OpInfo {
+            kind: kind.into(),
+            profile: profile.clone(),
+            started_ms: sh.ms(),
+            phase: "checking".into(),
+        });
+        *sh.cancel.lock().expect("cancel") = Arc::new(AtomicBool::new(false));
+        *sh.resumable.lock().expect("res") = None;
+    }
+    let kind = kind.to_string();
+    emit_state(
+        &app,
+        json!({"event": "started", "kind": kind, "profile": profile}),
+    );
+    tauri::async_runtime::spawn(async move {
+        let r = run_op(&app, &kind, &spec, &cfg, &s).await;
+        let sh = app.state::<Shell>();
+        *sh.op.lock().expect("op") = None;
+        match r {
+            Ok(v) => {
+                tracing::info!(kind, profile = spec.id, "engine op finished");
+                emit_state(
+                    &app,
+                    json!({"event": "finished", "kind": kind, "profile": spec.id, "result": v}),
+                );
+            }
+            Err(e) => {
+                tracing::warn!(kind, code = e.code, "engine op failed: {}", e.message);
+                if matches!(
+                    e.code,
+                    "paused" | "feed_unreachable" | "download_failed" | "feed_busy"
+                ) {
+                    *sh.resumable.lock().expect("res") = Some((kind.clone(), spec.id.clone()));
+                }
+                emit_state(
+                    &app,
+                    json!({"event": "failed", "kind": kind, "profile": spec.id, "error": e}),
+                );
+            }
+        }
+    });
+    Ok(())
+}
+
+async fn run_op(
+    app: &AppHandle,
+    kind: &str,
+    spec: &ProfileSpec,
+    cfg: &FeedConfig,
+    s: &Settings,
+) -> Result<Value, CmdError> {
+    let sh = app.state::<Shell>();
+    let rel = sh.engine.fetch(cfg).await.map_err(err)?;
+    let min = rel.manifest.minimum_launcher_version.clone();
+    if let Some(min) = &min {
+        let me = app.package_info().version.to_string();
+        if bb_manifest::parse_version(&me) < bb_manifest::parse_version(min) {
+            return Err(CmdError::new(
+                "launcher_update_required",
+                format!(
+                    "release {} needs launcher {min} (this is {me})",
+                    rel.manifest.version
+                ),
+            ));
+        }
+    }
+    let mode = if kind == "repair" {
+        PlanMode::Repair
+    } else {
+        PlanMode::Update
+    };
+    let app2 = app.clone();
+    let progress: bb_update::download::ProgressFn =
+        Arc::new(move |p: &bb_update::download::Progress| {
+            let v = serde_json::to_value(p).unwrap_or(Value::Null);
+            let shp = app2.state::<Shell>();
+            if let Some(o) = shp.op.lock().expect("op").as_mut() {
+                o.phase = p.phase.to_string();
+            }
+            *shp.last_progress.lock().expect("progress") = Some(v.clone());
+            let _ = app2.emit("engine-progress", v);
+        });
+    let playing = sh.game.lock().expect("game").is_some();
+    sh.bandwidth.store(
+        if playing && s.bandwidth_limit_while_playing_kbps > 0 {
+            s.bandwidth_limit_while_playing_kbps
+        } else {
+            s.bandwidth_limit_kbps
+        },
+        Ordering::Relaxed,
+    );
+    let t = Transfer {
+        parallel: s.max_parallel_downloads as usize,
+        bandwidth_kbps: sh.bandwidth.clone(),
+        cancel: sh.cancel.lock().expect("cancel").clone(),
+        progress: Some(progress),
+    };
+    let r = service::run(spec, &rel, mode, Some(cfg), &t)
+        .await
+        .map_err(err)?;
+    Ok(json!({
+        "version": r.version, "mode": r.mode, "added": r.plan.add.len(), "replaced": r.plan.replace.len(),
+        "deleted": r.plan.delete.len(), "kept": r.plan.keep.len(), "downloadBytes": r.plan.download_bytes,
+        "seedFiles": r.plan.seed_files, "seedBytes": r.plan.seed_bytes, "hardLinks": r.plan.hard_links,
+        "download": r.download, "elapsedMs": r.elapsed_ms as u64, "warnings": r.plan.warnings,
+        "notes": rel.manifest.notes,
+    }))
+}
+
+/// Plan only: what an update / repair would do (Repair confirm dialog, §2.9) or the check.
+#[tauri::command]
+pub async fn engine_check(
+    app: AppHandle,
+    profile: Option<String>,
+    mode: Option<String>,
+) -> Result<Value, CmdError> {
+    let s = settings_of(&app);
+    let profile = resolve_profile(&s, profile);
+    let spec = spec_for(&s, &profile)?;
+    let cfg = feed_cfg(&app, &s)?;
+    let sh = app.state::<Shell>();
+    let rel = sh.engine.fetch_or_cached(&cfg).await.map_err(err)?;
+    let mode = match mode.as_deref() {
+        Some("repair") => PlanMode::Repair,
+        _ => PlanMode::Update,
+    };
+    let plan = service::check(&spec, &rel, mode).await.map_err(err)?;
+    Ok(json!({
+        "release": release_info(&rel),
+        "needsUpdate": plan.needs_update,
+        "add": plan.add.iter().map(|c| &c.path).collect::<Vec<_>>(),
+        "replace": plan.replace.iter().map(|c| &c.path).collect::<Vec<_>>(),
+        "delete": plan.delete.iter().map(|c| json!({"path": c.path, "op": c.op})).collect::<Vec<_>>(),
+        "keep": plan.keep.iter().filter(|k| k.reason != bb_update::plan::KeepReason::UpToDate)
+            .map(|k| json!({"path": k.path, "reason": k.reason})).collect::<Vec<_>>(),
+        "downloadBytes": plan.download_bytes, "seedBytes": plan.seed_bytes,
+        "spaceNeeded": plan.space_needed, "spaceFree": plan.space_free, "warnings": plan.warnings,
+    }))
+}
+
+#[tauri::command]
+pub fn engine_update(app: AppHandle, profile: Option<String>) -> Result<(), CmdError> {
+    let p = resolve_profile(&settings_of(&app), profile);
+    start_op(app, "update", p, vec![])
+}
+
+#[tauri::command]
+pub fn engine_repair(app: AppHandle, profile: Option<String>) -> Result<(), CmdError> {
+    let p = resolve_profile(&settings_of(&app), profile);
+    start_op(app, "repair", p, vec![])
+}
+
+#[tauri::command]
+pub fn engine_pause(app: AppHandle) -> Result<(), CmdError> {
+    let sh = app.state::<Shell>();
+    let op = sh.op.lock().expect("op").clone();
+    match op {
+        Some(o) if o.phase == "downloading" || o.phase == "checking" => {
+            sh.cancel
+                .lock()
+                .expect("cancel")
+                .store(true, Ordering::Relaxed);
+            Ok(())
+        }
+        Some(o) => Err(CmdError::new(
+            "not_pausable",
+            format!("cannot pause while {}", o.phase),
+        )),
+        None => Err(CmdError::new("idle", "nothing to pause")),
+    }
+}
+
+#[tauri::command]
+pub fn engine_resume(app: AppHandle) -> Result<(), CmdError> {
+    let r = app.state::<Shell>().resumable.lock().expect("res").clone();
+    match r {
+        Some((kind, profile)) => start_op(app, &kind, profile, vec![]),
+        None => Err(CmdError::new("idle", "nothing to resume")),
+    }
+}
+
+/// Live bandwidth change (KiB/s, 0 = unlimited) without touching settings.
+#[tauri::command]
+pub fn engine_set_bandwidth(app: AppHandle, kbps: u32) -> Result<(), CmdError> {
+    if kbps != 0 && kbps < 256 {
+        return Err(CmdError::new("invalid_input", "0 or at least 256 KiB/s"));
+    }
+    app.state::<Shell>()
+        .bandwidth
+        .store(kbps, Ordering::Relaxed);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn engine_verify(app: AppHandle, profile: Option<String>) -> Result<Value, CmdError> {
+    let s = settings_of(&app);
+    let profile = resolve_profile(&s, profile);
+    let spec = spec_for(&s, &profile)?;
+    let sh = app.state::<Shell>();
+    let rel = match feed_cfg(&app, &s) {
+        Ok(cfg) => sh.engine.fetch_or_cached(&cfg).await.map_err(err)?,
+        Err(_) => Release::from_profile(&spec.root, &sh.engine.keys).map_err(err)?,
+    };
+    let lister = bb_client::foreign::find_mpqcli(sh.launcher_dir.as_deref())
+        .map(|m| Arc::new(m) as Arc<dyn bb_client::foreign::MpqLister>);
+    let r = service::verify(&spec, &rel, lister).await.map_err(err)?;
+    Ok(serde_json::to_value(r).expect("json"))
+}
+
+/// Pin the previous release (one-PC rollback, §3.9) and update to it; `unpin` returns to the channel.
+#[tauri::command]
+pub async fn rollback_previous(app: AppHandle, profile: Option<String>) -> Result<Value, CmdError> {
+    let s = settings_of(&app);
+    let profile = resolve_profile(&s, profile);
+    let spec = spec_for(&s, &profile)?;
+    let sh = app.state::<Shell>();
+    let cur = Release::from_profile(&spec.root, &sh.engine.keys).map_err(err)?;
+    let prev = cur.manifest.previous_version.clone().ok_or_else(|| {
+        CmdError::new(
+            "no_previous",
+            format!("release {} has no previous version", cur.manifest.version),
+        )
+    })?;
+    save_patch(&app, json!({"pinnedVersion": prev}))?;
+    start_op(app, "update", profile, vec![])?;
+    Ok(json!({"pinnedVersion": prev}))
+}
+
+#[tauri::command]
+pub fn unpin(app: AppHandle) -> Result<(), CmdError> {
+    save_patch(&app, json!({"pinnedVersion": null})).map(|_| ())
+}
+
+/// Enable / disable optional components (addons) for a profile, then update (§2.10).
+#[tauri::command]
+pub fn components_set(
+    app: AppHandle,
+    profile: Option<String>,
+    components: Vec<String>,
+) -> Result<(), CmdError> {
+    let s = settings_of(&app);
+    let profile = resolve_profile(&s, profile);
+    let mut profiles = s.profiles.clone();
+    let p = profiles
+        .get_mut(&profile)
+        .ok_or_else(|| CmdError::new("no_profile", "unknown profile"))?;
+    let set: BTreeSet<String> = components.into_iter().collect();
+    p.components = set.into_iter().collect();
+    save_patch(&app, json!({"profiles": profiles}))?;
+    start_op(app, "update", profile, vec![])
+}
+
+#[tauri::command]
+pub fn addon_set_apply(
+    app: AppHandle,
+    profile: Option<String>,
+    name: String,
+) -> Result<(), CmdError> {
+    let s = settings_of(&app);
+    let list = s
+        .addon_sets
+        .get(&name)
+        .cloned()
+        .ok_or_else(|| CmdError::new("invalid_input", "unknown addon set"))?;
+    components_set(app, profile, list)
+}
+
+/// User-installed addons (`Interface\AddOns` folders not owned by the release), read-only.
+#[tauri::command]
+pub fn addons_user(app: AppHandle, profile: Option<String>) -> Result<Value, CmdError> {
+    let s = settings_of(&app);
+    let spec = spec_for(&s, &resolve_profile(&s, profile))?;
+    let st = bb_update::state::State::load(&bb_update::state::Meta::new(&spec.root))
+        .ok()
+        .flatten();
+    let owned: BTreeSet<String> = st
+        .map(|s| {
+            s.files
+                .keys()
+                .filter_map(|p| bb_manifest::path::addon_folder(p).map(|f| f.to_ascii_lowercase()))
+                .collect()
+        })
+        .unwrap_or_default();
+    let dir = spec.root.join("Interface").join("AddOns");
+    let mut out = vec![];
+    for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        if !e.file_type().is_ok_and(|t| t.is_dir())
+            || owned.contains(&name.to_ascii_lowercase())
+            || name.starts_with("Blizzard_")
+        {
+            continue;
+        }
+        let toc = std::fs::read_to_string(e.path().join(format!("{name}.toc"))).unwrap_or_default();
+        let field = |k: &str| {
+            toc.lines()
+                .find_map(|l| l.strip_prefix(&format!("## {k}:")))
+                .map(|v| strip_colour(v.trim()))
+                .unwrap_or_default()
+        };
+        out.push(json!({"folder": name, "title": field("Title"), "version": field("Version"), "notes": field("Notes")}));
+    }
+    Ok(json!(out))
+}
+
+/// Remove WoW colour escapes (`|cffRRGGBB…|r`) from .toc fields.
+fn strip_colour(s: &str) -> String {
+    let mut out = String::new();
+    let mut it = s.chars().peekable();
+    while let Some(c) = it.next() {
+        if c == '|' {
+            match it.peek() {
+                Some('c') | Some('C') => {
+                    it.next();
+                    for _ in 0..8 {
+                        it.next();
+                    }
+                    continue;
+                }
+                Some('r') | Some('R') => {
+                    it.next();
+                    continue;
+                }
+                _ => {}
+            }
+        }
+        out.push(c);
+    }
+    out
+}
+
+// ------------------------------------------------------------------ play
+
+#[tauri::command]
+pub async fn play(app: AppHandle, profile: Option<String>) -> Result<Value, CmdError> {
+    let s = settings_of(&app);
+    let profile = resolve_profile(&s, profile);
+    let spec = spec_for(&s, &profile)?;
+    busy_check(&app)?;
+    {
+        let sh = app.state::<Shell>();
+        if sh.game.lock().expect("game").is_some() {
+            return Err(CmdError::new("game_running", "the game is already running"));
+        }
+    }
+    // step 2: fast check + update first (online only)
+    let mut updated = false;
+    if s.auto_check_updates
+        && let Ok(cfg) = feed_cfg(&app, &s)
+    {
+        let sh = app.state::<Shell>();
+        match sh.engine.fetch(&cfg).await {
+            Ok(rel) => {
+                let plan = service::check(&spec, &rel, PlanMode::Update)
+                    .await
+                    .map_err(err)?;
+                if plan.needs_update {
+                    start_op(app.clone(), "update", profile.clone(), vec![])?;
+                    // wait for the op to finish
+                    loop {
+                        tokio::time::sleep(Duration::from_millis(250)).await;
+                        if app.state::<Shell>().op.lock().expect("op").is_none() {
+                            break;
+                        }
+                    }
+                    let again = service::check(&spec, &rel, PlanMode::Update)
+                        .await
+                        .map_err(err)?;
+                    if again.needs_update {
+                        return Err(CmdError::new(
+                            "update_failed",
+                            "the update did not finish; see the error and retry",
+                        ));
+                    }
+                    updated = true;
+                    if !s.auto_launch_after_update {
+                        return Ok(json!({"updated": true, "launched": false}));
+                    }
+                }
+            }
+            Err(e) => tracing::warn!(
+                "update check before Play failed ({}); playing offline",
+                e.code
+            ),
+        }
+    }
+    let host = service::resolve_realm_host(
+        s.realm_endpoint_override.as_deref(),
+        &["127.0.0.1".to_string()],
+    )
+    .await;
+    let o = LaunchOptions {
+        realm_host: host,
+        ascension_hd_patches: s.ascension_hd_patches,
+        clear_cache_on_launch: s.clear_cache_on_launch,
+        fix_config_realmlist: s.fix_config_realmlist,
+        account_name: (s.prefill_account_name && !s.last_account_name.is_empty())
+            .then(|| s.last_account_name.clone()),
+        extra_args: s.extra_launch_args.clone(),
+        window_mode: s.launch_window_mode.clone(),
+        resolution: s.launch_resolution.clone(),
+    };
+    let spec2 = spec.clone();
+    let res = tokio::task::spawn_blocking(move || service::play(&spec2, &o))
+        .await
+        .map_err(|e| CmdError::new("internal", e.to_string()))?;
+    let (handle, steps) = match res {
+        Ok(x) => x,
+        Err((steps, step, e)) => {
+            tracing::warn!(step, code = e.code, done = ?steps, "play failed: {}", e.message);
+            return Err(CmdError::new(e.code, format!("{step}: {}", e.message)));
+        }
+    };
+    let pid = handle.pid;
+    tracing::info!(pid, profile, "game started");
+    let sh = app.state::<Shell>();
+    *sh.game.lock().expect("game") = Some(GameInfo {
+        profile: profile.clone(),
+        pid,
+        started_ms: sh.ms(),
+    });
+    if s.bandwidth_limit_while_playing_kbps > 0 {
+        sh.bandwidth
+            .store(s.bandwidth_limit_while_playing_kbps, Ordering::Relaxed);
+    }
+    let _ = app.emit(
+        "game-state",
+        json!({"state": "running", "pid": pid, "profile": profile}),
+    );
+    // step 8: watch on a worker thread
+    let app2 = app.clone();
+    let normal_bw = s.bandwidth_limit_kbps;
+    std::thread::spawn(move || {
+        let exit = handle.wait();
+        tracing::info!(pid = exit.pid, code = ?exit.exit_code, crashed = exit.crashed, "game exited");
+        let sh = app2.state::<Shell>();
+        *sh.game.lock().expect("game") = None;
+        sh.bandwidth.store(normal_bw, Ordering::Relaxed);
+        *sh.last_exit.lock().expect("exit") = Some(exit.clone());
+        let _ = app2.emit("game-state", json!({"state": "exited", "exit": exit}));
+        if exit.crashed {
+            let _ = app2.emit("notice", json!({"kind": "crash", "exit": exit}));
+        }
+        if settings_of(&app2).return_on_game_exit
+            && let Some(w) = app2.get_webview_window("main")
+        {
+            let _ = w.show();
+            let _ = w.unminimize();
+            let _ = w.set_focus();
+        }
+    });
+    // step 9: launcher behaviour
+    if let Some(w) = app.get_webview_window("main") {
+        match s.launch_behavior.as_str() {
+            "minimize" => {
+                let _ = w.minimize();
+            }
+            "tray" => {
+                let _ = w.hide();
+            }
+            "close" => {
+                let a = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(Duration::from_millis(250)).await;
+                    a.exit(0);
+                });
+            }
+            _ => {}
+        }
+    }
+    Ok(json!({"updated": updated, "launched": true, "pid": pid, "steps": steps}))
+}
+
+// ------------------------------------------------------------------ maintenance
+
+#[tauri::command]
+pub fn cache_clear(app: AppHandle, profile: Option<String>) -> Result<Value, CmdError> {
+    let s = settings_of(&app);
+    let spec = spec_for(&s, &resolve_profile(&s, profile))?;
+    if !bb_client::process::running_in(&spec.root).is_empty() {
+        return Err(CmdError::new("game_running", "close the game first"));
+    }
+    Ok(serde_json::to_value(bb_client::cache::clear(&spec.root).map_err(err)?).expect("json"))
+}
+
+#[tauri::command]
+pub fn foreign_scan(app: AppHandle, profile: Option<String>) -> Result<Value, CmdError> {
+    let s = settings_of(&app);
+    let spec = spec_for(&s, &resolve_profile(&s, profile))?;
+    let sh = app.state::<Shell>();
+    let rel = Release::from_profile(&spec.root, &sh.engine.keys).map_err(err)?;
+    let known = service::known_paths(&rel.manifest, &spec);
+    let lister = bb_client::foreign::find_mpqcli(sh.launcher_dir.as_deref());
+    let r = bb_client::foreign::scan(
+        &spec.root,
+        &known,
+        lister
+            .as_ref()
+            .map(|l| l as &dyn bb_client::foreign::MpqLister),
+    )
+    .map_err(err)?;
+    Ok(serde_json::to_value(r).expect("json"))
+}
+
+#[tauri::command]
+pub fn foreign_disable(
+    app: AppHandle,
+    profile: Option<String>,
+    path: String,
+) -> Result<String, CmdError> {
+    let s = settings_of(&app);
+    let spec = spec_for(&s, &resolve_profile(&s, profile))?;
+    let sh = app.state::<Shell>();
+    let rel = Release::from_profile(&spec.root, &sh.engine.keys).map_err(err)?;
+    let known = service::known_paths(&rel.manifest, &spec);
+    bb_client::foreign::disable(&spec.root, &path, &known).map_err(err)
+}
+
+fn wtf_backup_dir(app: &AppHandle) -> PathBuf {
+    app.state::<AppState>().paths.local_dir.join("wtf-backups")
+}
+
+#[tauri::command]
+pub fn wtf_backup(app: AppHandle, profile: Option<String>) -> Result<Value, CmdError> {
+    let s = settings_of(&app);
+    let id = resolve_profile(&s, profile);
+    let spec = spec_for(&s, &id)?;
+    let b = bb_client::wtf::backup(&spec.root, &wtf_backup_dir(&app), &id).map_err(err)?;
+    Ok(serde_json::to_value(b).expect("json"))
+}
+
+#[tauri::command]
+pub fn wtf_backups_list(app: AppHandle) -> Value {
+    let mut v: Vec<Value> = std::fs::read_dir(wtf_backup_dir(&app))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().ends_with(".zip"))
+        .map(|e| json!({"name": e.file_name().to_string_lossy(), "bytes": e.metadata().map(|m| m.len()).unwrap_or(0)}))
+        .collect();
+    v.sort_by(|a, b| b["name"].as_str().cmp(&a["name"].as_str()));
+    json!(v)
+}
+
+/// Restore by archive *name* from the backup folder (no arbitrary paths from the UI).
+#[tauri::command]
+pub fn wtf_restore(
+    app: AppHandle,
+    profile: Option<String>,
+    name: String,
+) -> Result<String, CmdError> {
+    if name.contains(['/', '\\']) || !name.ends_with(".zip") || name.starts_with('.') {
+        return Err(CmdError::new("invalid_input", "backup name"));
+    }
+    let s = settings_of(&app);
+    let spec = spec_for(&s, &resolve_profile(&s, profile))?;
+    if !bb_client::process::running_in(&spec.root).is_empty() {
+        return Err(CmdError::new("game_running", "close the game first"));
+    }
+    let aside =
+        bb_client::wtf::restore(&spec.root, &wtf_backup_dir(&app).join(&name)).map_err(err)?;
+    Ok(aside.display().to_string())
+}
+
+// ------------------------------------------------------------------ system
+
+#[tauri::command]
+pub fn autostart_set(app: AppHandle, enabled: bool, minimized: bool) -> Result<(), CmdError> {
+    let exe = std::env::current_exe().map_err(|e| CmdError::new("io", e.to_string()))?;
+    bb_client::system::autostart_set(enabled, &exe, minimized).map_err(err)?;
+    save_patch(
+        &app,
+        json!({"startWithWindows": enabled, "startMinimized": minimized}),
+    )
+    .map(|_| ())
+}
+
+#[tauri::command]
+pub fn autostart_get() -> Option<String> {
+    bb_client::system::autostart_get()
+}
+
+#[tauri::command]
+pub fn system_info() -> Value {
+    serde_json::to_value(bb_client::system::info()).expect("json")
+}
+
+/// Fallback realm status (no API until P16.5): TCP probe of auth 3724 / world 8085.
+#[tauri::command]
+pub async fn realm_status(app: AppHandle) -> Value {
+    let s = settings_of(&app);
+    let host = s
+        .realm_endpoint_override
+        .clone()
+        .unwrap_or_else(|| "127.0.0.1".into());
+    let st = service::probe_realm(&host).await;
+    json!({"host": host, "status": st, "source": "tcp-probe"})
+}
+
+fn diag_input(app: &AppHandle) -> bb_client::diag::DiagInput {
+    let st = app.state::<AppState>();
+    let s = settings_of(app);
+    let mut facts = vec![
+        (
+            "launcher".to_string(),
+            app.package_info().version.to_string(),
+        ),
+        ("feed".to_string(), s.feed_url.clone()),
+        ("channel".to_string(), s.channel.clone()),
+        (
+            "pinnedVersion".to_string(),
+            format!("{:?}", s.pinned_version),
+        ),
+        (
+            "tokenStored".to_string(),
+            token_load(app).is_some().to_string(),
+        ),
+    ];
+    if let Some(e) = &*app.state::<Shell>().last_exit.lock().expect("exit") {
+        facts.push(("lastGameExit".into(), format!("{e:?}")));
+    }
+    bb_client::diag::DiagInput {
+        log_dir: st.paths.logs_dir(),
+        settings_json: serde_json::to_string_pretty(&settings::to_value(&s)).unwrap_or_default(),
+        profiles: s
+            .profiles
+            .iter()
+            .map(|(id, p)| bb_client::diag::DiagProfile {
+                id: id.clone(),
+                root: PathBuf::from(&p.path),
+            })
+            .collect(),
+        facts,
+    }
+}
+
+#[tauri::command]
+pub fn diagnostics_preview(app: AppHandle) -> Value {
+    json!(bb_client::diag::preview(&diag_input(&app)))
+}
+
+#[tauri::command]
+pub fn diagnostics_summary(app: AppHandle) -> String {
+    bb_client::diag::summary_text(&diag_input(&app))
+}
+
+#[tauri::command]
+pub fn diagnostics_export(app: AppHandle) -> Result<String, CmdError> {
+    let desktop = std::env::var_os("USERPROFILE")
+        .map(|u| PathBuf::from(u).join("Desktop"))
+        .filter(|d| d.is_dir())
+        .unwrap_or_else(|| app.state::<AppState>().paths.local_dir.clone());
+    let p = bb_client::diag::export(&diag_input(&app), &desktop).map_err(err)?;
+    tracing::info!(path = %p.display(), "diagnostics exported");
+    Ok(p.display().to_string())
+}
+
+/// Open a known folder in Explorer: `profile`, `addons`, `screenshots`, `wtf`, `logs`
+/// (launcher logs), `wtf-backups`.
+#[tauri::command]
+pub fn open_folder(app: AppHandle, kind: String, profile: Option<String>) -> Result<(), CmdError> {
+    use tauri_plugin_opener::OpenerExt;
+    let st = app.state::<AppState>();
+    let s = settings_of(&app);
+    let dir = match kind.as_str() {
+        "logs" => st.paths.logs_dir(),
+        "wtf-backups" => wtf_backup_dir(&app),
+        k => {
+            let spec = spec_for(&s, &resolve_profile(&s, profile))?;
+            match k {
+                "profile" => spec.root,
+                "addons" => spec.root.join("Interface").join("AddOns"),
+                "screenshots" => spec.root.join("Screenshots"),
+                "wtf" => spec.root.join("WTF"),
+                _ => return Err(CmdError::new("invalid_input", "unknown folder kind")),
+            }
+        }
+    };
+    std::fs::create_dir_all(&dir).map_err(|e| CmdError::new("io", e.to_string()))?;
+    app.opener()
+        .open_path(dir.display().to_string(), None::<&str>)
+        .map_err(|e| CmdError::new("open_failed", e.to_string()))
+}
+
+// ------------------------------------------------------------------ background scheduler
+
+/// Every `checkIntervalMinutes`: check the active profile; if an update exists, notify, and
+/// download it in the background when inside the update window and the game is not running.
+pub fn start_scheduler(app: AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(Duration::from_secs(5)).await;
+        loop {
+            let s = settings_of(&app);
+            if s.auto_check_updates
+                && !s.feed_url.is_empty()
+                && s.profiles.contains_key(&s.active_profile)
+                && let Ok(v) = engine_check(app.clone(), None, None).await
+                && v["needsUpdate"] == json!(true)
+            {
+                {
+                    let _ = app.emit(
+                        "notice",
+                        json!({"kind": "update-available", "release": v["release"]}),
+                    );
+                    let sh = app.state::<Shell>();
+                    let idle = sh.op.lock().expect("op").is_none()
+                        && sh.game.lock().expect("game").is_none();
+                    let hour = bb_client::system::local_hour();
+                    if idle && s.update_window.allows(hour) {
+                        let _ = start_op(app.clone(), "update", s.active_profile.clone(), vec![]);
+                    } else if idle {
+                        let _ = app.emit(
+                            "notice",
+                            json!({"kind": "update-scheduled", "window": s.update_window}),
+                        );
+                    }
+                }
+            }
+            tokio::time::sleep(Duration::from_secs(
+                s.check_interval_minutes.max(15) as u64 * 60,
+            ))
+            .await;
+        }
+    });
+}
+
+// ------------------------------------------------------------------ tray
+
+pub fn build_tray(app: &tauri::App) -> tauri::Result<()> {
+    use tauri::menu::{Menu, MenuItem};
+    use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+    let play_i = MenuItem::with_id(app, "play", "Play", true, None::<&str>)?;
+    let show_i = MenuItem::with_id(app, "show", "Show launcher", true, None::<&str>)?;
+    let check_i = MenuItem::with_id(app, "check", "Check for updates", true, None::<&str>)?;
+    let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&play_i, &show_i, &check_i, &quit_i])?;
+    let mut b = TrayIconBuilder::with_id("main")
+        .tooltip("Bronzebeard")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, ev| match ev.id.as_ref() {
+            "play" => {
+                let a = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    if let Err(e) = play(a.clone(), None).await {
+                        let _ = a.emit("notice", json!({"kind": "play-failed", "error": e}));
+                    }
+                });
+            }
+            "show" => show_main(app),
+            "check" => {
+                let a = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    let r = engine_check(a.clone(), None, None).await;
+                    let _ = a.emit("notice", json!({"kind": "check", "result": r.ok()}));
+                });
+            }
+            "quit" => {
+                let sh = app.state::<Shell>();
+                if sh.op.lock().expect("op").is_some() {
+                    sh.cancel
+                        .lock()
+                        .expect("cancel")
+                        .store(true, Ordering::Relaxed);
+                }
+                app.exit(0);
+            }
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, ev| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = ev
+            {
+                show_main(tray.app_handle());
+            }
+        });
+    if let Some(icon) = app.default_window_icon() {
+        b = b.icon(icon.clone());
+    }
+    b.build(app)?;
+    Ok(())
+}
+
+pub fn show_main(app: &AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn colour_escapes_stripped() {
+        assert_eq!(super::strip_colour("|cff00ff00Questie|r v9"), "Questie v9");
+        assert_eq!(super::strip_colour("plain"), "plain");
+    }
+
+    #[test]
+    fn device_token_rule() {
+        assert!(super::token_ok("TESTtokenTESTtokenTESTtokenTESTtoken-_.~"));
+        assert!(!super::token_ok("short"));
+        assert!(!super::token_ok(&"x".repeat(31)));
+        assert!(!super::token_ok(&format!("{} ", "x".repeat(40))));
+    }
+}

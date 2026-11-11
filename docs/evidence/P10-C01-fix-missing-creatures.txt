@@ -1,0 +1,36 @@
+# P10 C01 fix: Bronzebeard-only creatures the 33 skipped call-board quests need (not in bb_world)
+# entry, name in the warcraft-reborn creaturecache (if cached), cache modes, quests
+7529	Atal'zul, the Soulreaver	conquest-of-azeroth,conquest-of-azeroth-	quests 1005300
+80878	NOT IN WCR CACHE		quests 81341
+92701	NOT IN WCR CACHE		quests 100081
+101002	NOT IN WCR CACHE		quests 100079
+254093	NOT IN WCR CACHE		quests 354000
+254312	NOT IN WCR CACHE		quests 18035
+305293	NOT IN WCR CACHE		quests 18035
+305295	NOT IN WCR CACHE		quests 18085
+325310	Winterspring - Geyser Reading	coa-ptr,conquest-of-azeroth,free-pick,se	quests 17929
+325311	NOT IN WCR CACHE		quests 18075
+354026	Val'xas	coa-alpha,coa-ptr,conquest-of-azeroth,fr	quests 18098
+354029	Collune	coa-ptr,free-pick,warcraft-reborn	quests 17930
+354030	NOT IN WCR CACHE		quests 18005
+354033	Akaariel	free-pick,warcraft-reborn	quests 18016
+354035	Icewhomp	coa-alpha,conquest-of-azeroth,conquest-o	quests 18011
+354036	Zazzuth'ul	coa-alpha,conquest-of-azeroth,conquest-o	quests 18021
+354042	Zar'nai	conquest-of-azeroth,free-pick,season-10-	quests 18033
+354045	Zealot Francena	coa-ptr,free-pick,warcraft-reborn	quests 18038
+354046	Kasavon the Bleak	warcraft-reborn	quests 18043
+354049	Sethrivan the Corruptor	coa-alpha,conquest-of-azeroth,conquest-o	quests 18114
+354051	Akorzal the Cold	coa-ptr,free-pick,season-9,warcraft-rebo	quests 18052
+354053	Kethrevon the Dark	free-pick,season-9,warcraft-reborn	quests 18057
+354056	Zealot Anselm	coa-ptr,free-pick,warcraft-reborn	quests 18062
+354057	High Priestess Azil	conquest-of-azeroth,conquest-of-azeroth-	quests 18108
+354058	Drahga Shadowburner	free-pick,season-9,warcraft-reborn	quests 18087
+354061	Vel'Kash	free-pick,season-9,warcraft-reborn	quests 18082
+354062	The Speaker Kuuran	warcraft-reborn	quests 18113
+354066	Rexidius	warcraft-reborn	quests 18103
+354067	Unstable Power Crystal	coa-alpha,coa-ptr,conquest-of-azeroth,fr	quests 18067
+354069	NOT IN WCR CACHE		quests 18072
+354070	King Vashak	free-pick,warcraft-reborn	quests 18077
+454003	The Will of Soggoth	coa-alpha,conquest-of-azeroth,free-pick,	quests 1006500
+1432582	NOT IN WCR CACHE		quests 18060
+1432589	NOT IN WCR CACHE		quests 18041

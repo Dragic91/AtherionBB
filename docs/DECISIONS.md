@@ -226,3 +226,13 @@ Rich Presence and no embedded widgets/iframes unless the owner asks. Our own soc
 working mock W1 "Forge-lit Hall". Evidence: `docs/evidence/P18.2-build.txt`, `P18.3-tests.txt` (49 unit + 151 Playwright
 tests, Lighthouse 98–100 standalone). · Follow-up (owner feedback on the launcher, applies here too): the flat SVG hero art
 is replaced by the launcher redesign's licensed cinematic assets, logo and fonts (P18.2b) so launcher + website are one brand.
+
+## D-030 Launcher profiles never hard-link to the baseline client
+2026-11-11 · Context: P16.4 T-FOREIGN copied a test MPQ over `Data\patch-Q.MPQ` in the standard profile; the profile file
+was a hard link, so the write landed in the baseline `E:\Bronzebeard\game\client`. It was restored from the verified feed
+object and the whole baseline was re-hashed against `client/manifests/pristine-manifest.csv` (result in PROGRESS).
+· Decision: adoption **copies** from a folder marked `.bronzebeard-baseline` (43 GB once per machine; ~800 GB free);
+hard links are allowed only between launcher-managed profiles (e.g. Ultra-HD ← Standard), where repair can always restore
+a file; the launcher's own updates always replace files (new file + rename), never write in place. The UI warns that
+profiles share unchanged files. · Consequences: P16.5 changes `bb-client` adoption + a regression test that writes into a
+profile file and asserts the baseline hash is unchanged.

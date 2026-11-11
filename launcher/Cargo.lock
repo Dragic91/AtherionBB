@@ -298,6 +298,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
+name = "bb-client"
+version = "0.1.0"
+dependencies = [
+ "bb-manifest",
+ "bb-sign",
+ "bb-testkit",
+ "bb-update",
+ "clap",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "time",
+ "tokio",
+ "tracing",
+ "url",
+ "uuid",
+ "walkdir",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "bb-e2e"
 version = "0.1.0"
 dependencies = [
@@ -509,7 +531,10 @@ dependencies = [
 name = "bronzebeard-launcher"
 version = "0.1.0"
 dependencies = [
+ "bb-client",
  "bb-manifest",
+ "bb-sign",
+ "bb-update",
  "serde",
  "serde_json",
  "tauri",
@@ -519,6 +544,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "time",
+ "tokio",
  "tracing",
  "tracing-subscriber",
  "url",

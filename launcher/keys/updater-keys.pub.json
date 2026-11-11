@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "keys": [
+    {
+      "keyId": "bb-updater-2026a",
+      "alg": "ed25519",
+      "publicKey": "2H5dRDG5N/qzLFW+8ZnLlP1rGdintCfv5Tr0ikxFvBg="
+    }
+  ]
+}

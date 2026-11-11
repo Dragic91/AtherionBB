@@ -38,6 +38,9 @@ pub struct DownloadOptions {
     pub parallel: usize,
     /// 0 = unlimited (KiB/s = 1024 bytes per second).
     pub bandwidth_kbps: u32,
+    /// When set, the limit is read from here on every chunk (0 = unlimited), so the caller can
+    /// change it mid-download (e.g. "limit while playing"). Overrides `bandwidth_kbps`.
+    pub bandwidth_live: Option<Arc<std::sync::atomic::AtomicU32>>,
     pub attempts: u32,
     pub backoff_base: Duration,
     pub connect_timeout: Duration,
@@ -56,6 +59,7 @@ impl DownloadOptions {
             token: None,
             parallel: 4,
             bandwidth_kbps: 0,
+            bandwidth_live: None,
             attempts: 5,
             backoff_base: Duration::from_secs(1),
             connect_timeout: Duration::from_secs(15),
@@ -146,8 +150,8 @@ pub async fn download_objects(
 ) -> Result<DownloadReport> {
     std::fs::create_dir_all(dir).ctx(dir)?;
     let started = Instant::now();
-    let bucket = (opts.bandwidth_kbps > 0).then(|| {
-        let rate = opts.bandwidth_kbps as f64 * 1024.0;
+    let bucket = (opts.bandwidth_kbps > 0 || opts.bandwidth_live.is_some()).then(|| {
+        let rate = (opts.bandwidth_kbps.max(1)) as f64 * 1024.0;
         tokio::sync::Mutex::new(Bucket {
             rate,
             cap: rate / 4.0,
@@ -437,7 +441,25 @@ async fn try_once(sh: &Shared, o: &ObjectReq) -> std::result::Result<(), Attempt
             return Err(Attempt::Fatal(Error::Oversize(o.sha256.clone())));
         }
         if let Some(b) = &sh.bucket {
-            let wait = b.lock().await.take(chunk.len());
+            let wait = {
+                let mut g = b.lock().await;
+                let kbps = match &sh.opts.bandwidth_live {
+                    Some(l) => l.load(Ordering::Relaxed),
+                    None => sh.opts.bandwidth_kbps,
+                };
+                if kbps == 0 {
+                    g.last = Instant::now();
+                    Duration::ZERO
+                } else {
+                    let rate = kbps as f64 * 1024.0;
+                    if (rate - g.rate).abs() > f64::EPSILON {
+                        g.rate = rate;
+                        g.cap = rate / 4.0;
+                        g.tokens = g.tokens.min(g.cap);
+                    }
+                    g.take(chunk.len())
+                }
+            };
             if !wait.is_zero() {
                 tokio::time::sleep(wait).await;
             }

@@ -156,8 +156,11 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
                 json!(""),
                 json!("https://bb.tailnet.ts.net/"),
                 json!("https://192.168.1.10:8443/feed/"),
+                json!("http://127.0.0.1:8380/"),
+                json!("http://192.168.0.32:8380/"),
             ],
             vec![
+                json!("http://8.8.8.8/"),
                 json!("http://bb.lan/"),
                 json!("https://user:pw@bb/"),
                 json!("https://bb/?token=x"),
@@ -229,7 +232,84 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
                 json!("1280x780"),
             ],
         ),
+        ("launchBehaviorAsked", vec![json!(true)], vec![json!("yes")]),
+        ("returnOnGameExit", vec![json!(false)], vec![json!(0)]),
+        (
+            "bandwidthLimitWhilePlayingKbps",
+            vec![json!(0), json!(1024)],
+            vec![json!(100), json!(-1), json!("1024")],
+        ),
+        (
+            "updateWindow",
+            vec![
+                json!({"enabled": true, "startHour": 1, "endHour": 7}),
+                json!({"enabled": false, "startHour": 22, "endHour": 5}),
+            ],
+            vec![
+                json!({"enabled": true, "startHour": 24, "endHour": 7}),
+                json!({"enabled": true, "startHour": 1}),
+                json!({"enabled": true, "startHour": 1, "endHour": 2, "x": 1}),
+                json!(true),
+            ],
+        ),
+        ("startWithWindows", vec![json!(true)], vec![json!(1)]),
+        ("startMinimized", vec![json!(false)], vec![json!(null)]),
+        (
+            "launchWindowMode",
+            vec![
+                json!("default"),
+                json!("windowed"),
+                json!("fullscreen"),
+                json!("windowed-fullscreen"),
+            ],
+            vec![json!("borderless"), json!(1)],
+        ),
+        (
+            "launchResolution",
+            vec![json!(""), json!("1920x1080"), json!("3840x2160")],
+            vec![
+                json!("1920*1080"),
+                json!("100x100"),
+                json!("big"),
+                json!(1080),
+            ],
+        ),
+        (
+            "addonSets",
+            vec![
+                json!({}),
+                json!({"raiding": ["addon.questie", "addon.dbm"], "minimal": []}),
+            ],
+            vec![
+                json!({"Bad Name": []}),
+                json!({"x": ["dup", "dup"]}),
+                json!([]),
+            ],
+        ),
     ]
+}
+
+#[test]
+fn update_window_wraps_midnight() {
+    let w = UpdateWindow {
+        enabled: true,
+        start_hour: 22,
+        end_hour: 5,
+    };
+    assert!(w.allows(23) && w.allows(0) && w.allows(4) && !w.allows(5) && !w.allows(12));
+    let w = UpdateWindow {
+        enabled: true,
+        start_hour: 2,
+        end_hour: 6,
+    };
+    assert!(w.allows(2) && w.allows(5) && !w.allows(6) && !w.allows(1));
+    assert!(
+        UpdateWindow {
+            enabled: false,
+            ..w.clone()
+        }
+        .allows(12)
+    );
 }
 
 #[test]

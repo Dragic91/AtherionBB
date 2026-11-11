@@ -44,6 +44,11 @@ pub struct PlanInput<'a> {
     pub allow_hardlinks: bool,
     /// Tests: pretend this much space is free.
     pub free_space_override: Option<u64>,
+    /// Read-only seed folders (adoption, §2.2): a file at the same relative path with equal size
+    /// and SHA-256 is hard-linked / copied instead of downloaded. Never written.
+    pub seeds: Vec<PathBuf>,
+    /// Parallel readers for hashing (verify/repair/seed); default `min(4, cores)`.
+    pub hash_threads: usize,
 }
 
 impl<'a> PlanInput<'a> {
@@ -59,6 +64,8 @@ impl<'a> PlanInput<'a> {
             siblings: vec![],
             allow_hardlinks: true,
             free_space_override: None,
+            seeds: vec![],
+            hash_threads: fsx::hash_threads(),
         }
     }
 }
@@ -146,6 +153,9 @@ pub struct Plan {
     pub space_needed: u64,
     pub space_free: u64,
     pub hard_links: bool,
+    /// Files / bytes taken from a seed folder instead of the feed.
+    pub seed_files: usize,
+    pub seed_bytes: u64,
     /// Any file operation to do.
     pub needs_update: bool,
     /// `state.json` differs from what this plan would write (version, components, fingerprints).
@@ -204,6 +214,40 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
         meta: &meta,
         cache: HashMap::new(),
     };
+    // Parallel pre-hash of every present target that will need its full hash (§2.9).
+    {
+        let mut want: Vec<(String, PathBuf)> = vec![];
+        for t in &targets {
+            let l = meta.target(&t.path);
+            let Ok(md) = std::fs::metadata(&l) else {
+                continue;
+            };
+            if !md.is_file() || md.len() != t.size || t.mode() == Mode::Seed {
+                continue;
+            }
+            let fast = mode == PlanMode::Update
+                && t.mode() != Mode::Required
+                && s_files.get(&t.path).is_some_and(|s| {
+                    s.sha256 == t.sha256
+                        && s.fingerprint.is_some()
+                        && fsx::fingerprint(&l).ok().as_ref() == s.fingerprint.as_ref()
+                });
+            if !fast {
+                want.push((t.path.clone(), l));
+            }
+        }
+        if want.len() > 1 {
+            let paths: Vec<PathBuf> = want.iter().map(|w| w.1.clone()).collect();
+            for ((rel, _), h) in want
+                .into_iter()
+                .zip(fsx::sha256_files_parallel(&paths, input.hash_threads))
+            {
+                if let Some(h) = h {
+                    hasher.cache.insert(rel, h);
+                }
+            }
+        }
+    }
 
     let mut add = vec![];
     let mut replace = vec![];
@@ -452,10 +496,46 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
         }
     }
 
+    // Seed folders (adoption): same relative path, same size, same hash (hashed in parallel).
+    let mut seed_content: HashMap<String, PathBuf> = HashMap::new();
+    if !input.seeds.is_empty() {
+        let mut cand: Vec<(String, PathBuf)> = vec![];
+        let mut seen: HashSet<String> = HashSet::new();
+        for c in add.iter().chain(replace.iter()) {
+            let sha = c.sha256.clone().expect("content");
+            if local_content.contains_key(&sha)
+                || sibling_content.contains_key(&sha)
+                || seen.contains(&sha)
+                || std::fs::metadata(meta.object(&sha)).is_ok_and(|md| md.len() == c.size)
+            {
+                continue;
+            }
+            for sd in &input.seeds {
+                let p = fsx::rel_path(sd, &c.path);
+                if std::fs::metadata(&p).is_ok_and(|md| md.is_file() && md.len() == c.size) {
+                    cand.push((sha.clone(), p));
+                    seen.insert(sha.clone());
+                    break;
+                }
+            }
+        }
+        let paths: Vec<PathBuf> = cand.iter().map(|c| c.1.clone()).collect();
+        for ((sha, p), h) in cand
+            .into_iter()
+            .zip(fsx::sha256_files_parallel(&paths, input.hash_threads))
+        {
+            if h.as_deref() == Some(sha.as_str()) {
+                seed_content.insert(sha, p);
+            }
+        }
+    }
+
     // Sources (§3.5 step 5) and byte counts.
     let hard_links = input.allow_hardlinks && fsx::hard_links_work(&meta.dir);
     let mut feed: BTreeMap<String, u64> = BTreeMap::new();
     let mut stage_bytes = 0u64;
+    let mut seed_files = 0usize;
+    let mut seed_bytes = 0u64;
     for c in add.iter_mut().chain(replace.iter_mut()) {
         let sha = c.sha256.clone().expect("add/replace has content");
         let obj = meta.object(&sha);
@@ -465,6 +545,10 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
             .get(&sha)
             .or_else(|| sibling_content.get(&sha))
         {
+            Source::Local(p.clone())
+        } else if let Some(p) = seed_content.get(&sha) {
+            seed_files += 1;
+            seed_bytes += c.size;
             Source::Local(p.clone())
         } else {
             feed.insert(sha.clone(), c.size);
@@ -538,6 +622,8 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
         space_needed,
         space_free,
         hard_links,
+        seed_files,
+        seed_bytes,
         needs_update,
         needs_state_write,
         new_state,

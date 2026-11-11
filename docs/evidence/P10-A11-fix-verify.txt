@@ -1,0 +1,21 @@
+source   PASSED           82.4 s  15 passed, 0 failed
+build    PASSED            0.6 s  build
+unit     PASSED            1.0 s  1 tests, 0 failed
+harness  FAILED            0.5 s  0 passed, 1 failed, 0 unavailable
+gameplay PASSED          122.0 s  3 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/wt/fix1/.cache/verify-all/20261111-202751/report.json
+== apps/coa-tests/prestige_realm_cap/run.py: failed (0.487 s)
+$ /usr/bin/python3 -B apps/coa-tests/prestige_realm_cap/run.py
+/tmp/tmpkj9525ig/prestige.cpp: In function ‘uint32_t PrestigeSpecialization(Player*)’:
+/tmp/tmpkj9525ig/prestige.cpp:40:10: error: ‘HasFreepickBuild’ was not declared in this scope
+   40 |     if (!HasFreepickBuild(player))
+      |          ^~~~~~~~~~~~~~~~
+Traceback (most recent call last):
+  File "/home/bronzebeard/bb-runtime/wt/fix1/apps/coa-tests/prestige_realm_cap/run.py", line 113, in <module>
+    main()
+  File "/home/bronzebeard/bb-runtime/wt/fix1/apps/coa-tests/prestige_realm_cap/run.py", line 106, in main
+    subprocess.run([os.environ.get("CXX", "c++"), "-std=c++20", "-Wall", "-Wextra", "-Werror",
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['c++', '-std=c++20', '-Wall', '-Wextra', '-Werror', '-I', '/home/bronzebeard/bb-runtime/wt/fix1/modules/mod-coa-prestige/src', '/tmp/tmpkj9525ig/prestige.cpp', '-o', '/tmp/tmpkj9525ig/prestige']' returned non-zero exit status 1.
+

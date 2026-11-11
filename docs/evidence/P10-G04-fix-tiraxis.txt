@@ -1,0 +1,10 @@
+# P10 G04 fix: where the Tiraxis (900007) spawns stand (2026-11-11, read-only)
+-- SELECT guid,id,map,position_x,position_y FROM creature WHERE id=900007
+9000001 900007 map=0 x=-8803.8 y=670.2 zone(terrain maps + AreaTable.dbc)=(1519, 'Stormwind City')
+9000002 900007 map=0 x=-4956 y=-909 zone(terrain maps + AreaTable.dbc)=(1, 'Dun Morogh')
+9000003 900007 map=1 x=9865 y=2341 zone(terrain maps + AreaTable.dbc)=(1657, 'Darnassus')
+9000004 900007 map=530 x=-4031 y=-11738 zone(terrain maps + AreaTable.dbc)=(3557, 'The Exodar')
+9000005 900007 map=1 x=1677 y=-4460 zone(terrain maps + AreaTable.dbc)=(1637, 'Orgrimmar')
+9000006 900007 map=0 x=1579 y=191 zone(terrain maps + AreaTable.dbc)=(85, 'Tirisfal Glades')
+9000007 900007 map=1 x=-1204 y=103 zone(terrain maps + AreaTable.dbc)=(1638, 'Thunder Bluff')
+9000008 900007 map=530 x=9655 y=-7147 zone(terrain maps + AreaTable.dbc)=(3487, 'Silvermoon City')

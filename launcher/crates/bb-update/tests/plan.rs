@@ -464,3 +464,47 @@ fn already_downloaded_object_is_reused() {
         1
     );
 }
+
+#[test]
+fn seed_folder_supplies_matching_files_and_is_never_written() {
+    let d = tmp();
+    let profile = d.path().join("profile");
+    let seed = d.path().join("seed");
+    let files = base_files(40);
+    // seed: exe matches, dll same size but different bytes, MPQ matches, plus an unknown file
+    let mut bad_dll = files[1].data.clone();
+    bad_dll[7] ^= 0xff;
+    bb_testkit::write_tree(
+        &seed,
+        &[
+            ("Ascension.exe", files[0].data.clone()),
+            ("Extensions.dll", bad_dll),
+            ("Data/common.MPQ", files[2].data.clone()),
+            ("Data/foreign.MPQ", b"not in manifest".to_vec()),
+        ],
+    );
+    let before = tree_hashes(&seed);
+    let m = manifest_for("test", "1.0.0", 1, &files);
+    let mut i = input(&profile, &m, "pristine");
+    i.seeds = vec![seed.clone()];
+    i.hash_threads = 3;
+    let p = plan_of(&i);
+    assert_eq!(p.seed_files, 2);
+    assert_eq!(p.seed_bytes, 3000 + 5000);
+    assert_eq!(p.objects.len(), 1, "only the differing DLL is downloaded");
+    assert_eq!(p.download_bytes, 2000);
+    // place the one missing object, apply, compare
+    put_objects(&profile, &files[1..2]);
+    let p = plan_of(&i);
+    assert_eq!(p.download_bytes, 0);
+    bb_update::apply::apply(&bb_update::state::Meta::new(&profile), &p, &opts()).unwrap();
+    let got = tree_hashes(&profile);
+    for f in &files {
+        assert_eq!(got.get(&f.path), Some(&f.entry.sha256), "{}", f.path);
+    }
+    assert_eq!(tree_hashes(&seed), before, "seed untouched");
+    assert!(!profile.join("Data/foreign.MPQ").exists());
+    // re-plan: up to date
+    let again = plan_of(&i);
+    assert!(!again.needs_update);
+}

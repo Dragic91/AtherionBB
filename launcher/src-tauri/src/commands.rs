@@ -25,7 +25,7 @@ pub struct CmdError {
 }
 
 impl CmdError {
-    fn new(code: &'static str, message: impl Into<String>) -> Self {
+    pub(crate) fn new(code: &'static str, message: impl Into<String>) -> Self {
         Self {
             code,
             message: message.into(),
@@ -54,6 +54,7 @@ pub fn bootstrap(app: AppHandle, state: State<'_, AppState>) -> Value {
         "corruptBackup": state.load_report.corrupt_backup.as_ref().map(|p| p.display().to_string()),
         "configDir": state.paths.config_dir.display().to_string(),
         "logDir": state.paths.logs_dir().display().to_string(),
+        "links": crate::paths::community_links(std::env::current_exe().ok().as_deref().and_then(std::path::Path::parent)),
     })
 }
 
@@ -85,13 +86,29 @@ pub fn settings_save(state: State<'_, AppState>, settings: Value) -> Result<Valu
 
 #[tauri::command]
 pub fn open_external(app: AppHandle, key: String) -> Result<(), CmdError> {
-    let url = EXTERNAL
-        .iter()
-        .find(|(k, _)| *k == key)
-        .map(|(_, u)| *u)
-        .ok_or_else(|| CmdError::new("invalid_input", "unknown link"))?;
+    // the configured community invite (feed.json, validated) is the only non-table link
+    let invite = (key == "discord-invite")
+        .then(|| {
+            crate::paths::community_links(
+                std::env::current_exe()
+                    .ok()
+                    .as_deref()
+                    .and_then(std::path::Path::parent),
+            )["discordInvite"]
+                .as_str()
+                .map(str::to_string)
+        })
+        .flatten();
+    let url: String = match invite {
+        Some(u) => u,
+        None => EXTERNAL
+            .iter()
+            .find(|(k, _)| *k == key)
+            .map(|(_, u)| u.to_string())
+            .ok_or_else(|| CmdError::new("invalid_input", "unknown link"))?,
+    };
     app.opener()
-        .open_url(url, None::<&str>)
+        .open_url(&url, None::<&str>)
         .map_err(|e| CmdError::new("open_failed", e.to_string()))
 }
 

@@ -1,0 +1,27 @@
+# Baseline release: the pristine CoA/Ascension client (E:\Bronzebeard\game\client, CoA launcher
+# release 2026-11-07-01) adopted as-is, layered (read in place, never copied into a release folder).
+# origin = client  ->  this feed is PRIVATE (D-011): LAN/localhost + device token only, never public.
+# Kept: CLIENT-RELEASE.json / README.txt / *.URL so client/scripts/03-verify-client.ps1 finds every
+# file of client/manifests/pristine-manifest.csv in a launcher profile.
+schema = 1
+version = "0.1.0"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = false
+notes = "Baseline: the pristine client snapshot (CoA launcher release 2026-11-07-01), no Bronzebeard changes yet."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "4c45493"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"

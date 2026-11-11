@@ -1,0 +1,28 @@
+source   PASSED           82.6 s  15 passed, 0 failed
+build    PASSED            1.2 s  build
+unit     PASSED            2.0 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED           49.5 s  2 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/wt/fix4/.cache/verify-all/20261111-202129/report.json
+
+== harness highrisk
+source   SKIPPED           0.0 s
+build    SKIPPED           0.0 s
+unit     SKIPPED           0.0 s
+harness  PASSED            1.2 s  1 passed, 0 failed, 0 unavailable
+gameplay SKIPPED           0.0 s
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/wt/fix4/.cache/verify-all/20261111-202113/report.json
+
+== first run (incl. probabilistic/config-dependent scenarios)
+source   PASSED           91.0 s  15 passed, 0 failed
+build    PASSED          121.3 s  build
+unit     PASSED            1.6 s  1 tests, 0 failed
+harness  UNAVAILABLE       3.9 s  1 passed, 0 failed, 1 unavailable
+gameplay FAILED          272.0 s  4 passed, 1 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/wt/fix4/.cache/verify-all/20261111-200913/report.json
+source   PASSED           70.1 s  15 passed, 0 failed
+build    PASSED            6.9 s  build
+unit     PASSED            0.8 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay FAILED           77.1 s  3 passed, 1 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/wt/fix4/.cache/verify-all/20261111-201838/report.json

@@ -432,3 +432,27 @@ pub fn sign_file(file: &Path, signer: &Signer) -> Result<PathBuf> {
     bb_update::fsx::atomic_write(&out, &sig).map_err(|e| PublishError::Io(e.to_string()))?;
     Ok(out)
 }
+
+/// Offline backup: re-seal a loaded key with a passphrase (scrypt + XChaCha20-Poly1305).
+pub fn key_export(signer: &Signer, out: &Path, pass: &[u8]) -> Result<()> {
+    if out.exists() {
+        return Err(PublishError::Validation(format!(
+            "{} exists; refusing to overwrite",
+            out.display()
+        )));
+    }
+    let f = bb_sign::keyfile::SecretKeyFile::seal_passphrase(
+        &signer.key,
+        &signer.key_id,
+        pass,
+        bb_sign::keyfile::DEFAULT_LOG_N,
+    )?;
+    bb_sign::keyfile::write_key_file(out, &f)?;
+    // read back and open once, so a bad backup is noticed now and not on the day it is needed
+    let back = bb_sign::keyfile::read_key_file(out)?;
+    let k = back.open(Some(pass))?;
+    if k.verifying_key() != signer.key.verifying_key() {
+        return Err(PublishError::Signing("backup does not round-trip".into()));
+    }
+    Ok(())
+}
