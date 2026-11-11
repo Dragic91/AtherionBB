@@ -8,6 +8,16 @@ export function forbiddenFiles(paths: string[]): string[] {
   return paths.filter((p) => CLIENT_EXTENSIONS.some((ext) => p.toLowerCase().endsWith(ext)));
 }
 
+/**
+ * D-032/D-033b: client-origin art must not reach a non-private build. Returns every file under a client-art folder and
+ * every text file (html/css/js/json/xml/txt) that references /client-art/.
+ */
+export function clientArtLeaks(paths: string[], read: (p: string) => string): string[] {
+  const out = paths.filter((p) => /(^|\/)client-art(\/|$)/i.test(p));
+  for (const p of paths) if (/\.(html|css|js|mjs|json|xml|txt|caddy)$/i.test(p) && read(p).includes('/client-art/')) out.push(`${p} (reference)`);
+  return out;
+}
+
 /** Inline <script> bodies (any type except JSON data blocks are executable; we hash all of them anyway). */
 export function inlineScripts(html: string): string[] {
   const out: string[] = [];

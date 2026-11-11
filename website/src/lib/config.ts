@@ -3,13 +3,17 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import yaml from 'js-yaml';
 import type { BuildMode } from './gate.ts';
+import { assertArtAllowed, privateArt } from '../../scripts/out-dir.mjs';
 
 const truthy = (v: string | undefined) => v !== undefined && ['1', 'true', 'yes', 'on'].includes(v.toLowerCase());
 
 /** PUBLIC_MODE (WEBSITE §0 gate P17.6): off by default → no Register, no Download. */
 export const PUBLIC_MODE = truthy(process.env.PUBLIC_MODE);
 export const BUILD_MODE = (process.env.BB_BUILD ?? 'production') as BuildMode;
-export const THEME = (process.env.BB_THEME ?? 'w1') as 'w1' | 'w2' | 'w3';
+export const THEME = 'w1'; // one theme: the P18.2b reference look (design/tokens.json)
+/** PRIVATE_ART=1: include client-origin art (D-032/D-033b); never with PUBLIC_MODE. Output goes to dist-private/. */
+export const PRIVATE_ART = privateArt();
+assertArtAllowed();
 export const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
 const pkg = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8')) as { version: string };

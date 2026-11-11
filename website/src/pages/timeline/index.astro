@@ -1,7 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHead from '../../components/PageHead.astro';
 import TimelineItem from '../../components/TimelineItem.astro';
+import Art from '../../components/Art.astro';
+import Icon from '../../components/Icon.astro';
+import { KEY_ART } from '../../lib/art.ts';
+import { SITE } from '../../lib/config.ts';
 import { timelineDateLabel, timelineItems } from '../../lib/content.ts';
 
 const items = await timelineItems();
@@ -16,17 +19,26 @@ const filters = [
 ];
 ---
 <BaseLayout title="Timeline" description="The history of Bronzebeard on Ascension and the milestones of its restoration.">
-  <PageHead title="Timeline" lead="From the alpha announcement in December 2024 to the shutdown in September 2026 — and the restoration since." />
-  <div class="container">
+  <header class="tl-hero">
+    <Art k={KEY_ART.timeline} class="tl-hero__bg" eager />
+    <div class="container tl-hero__inner">
+      <h1>Timeline</h1>
+      <p class="tl-hero__sub"><strong>{SITE.realmName.split(' - ')[0]}</strong>: from the alpha announcement in December 2024 to the shutdown in September 2026 — and the restoration since.</p>
+      <a class="tl-hero__jump" href="#era-next"><Icon name="chevron-down" size={18} />View what is next</a>
+    </div>
+  </header>
+  <div class="container tl-page">
     <div class="chips tl-filter" role="group" aria-label="Filter the timeline">
-      {filters.map((f, i) => <button type="button" class="btn btn--small btn--secondary" aria-pressed={i === 0 ? 'true' : 'false'} data-tl-filter={f.key}>{f.label}</button>)}
+      {filters.map((f, i) => <button type="button" class="btn btn--small" aria-pressed={i === 0 ? 'true' : 'false'} data-tl-filter={f.key}>{f.label}</button>)}
     </div>
     {eras.map((era) => {
       const list = items.filter((i) => i.data.era === era.key);
       return list.length > 0 && (
         <section class="tl-era" data-tl-era={era.key} aria-labelledby={`era-${era.key}`}>
-          <h2 id={`era-${era.key}`}>{era.title}</h2>
-          <p class="muted">{era.lead}</p>
+          <div class="tl-era__head">
+            <h2 id={`era-${era.key}`}>{era.title}</h2>
+            <p>{era.lead}</p>
+          </div>
           <ol class="tl">
             {list.map((i) => (
               <TimelineItem title={i.data.title} dateLabel={timelineDateLabel(i.data)} date={i.data.precision === 'approx' ? undefined : i.data.date} precision={i.data.precision} era={i.data.era} kind={i.data.kind} body={i.data.body} unverified={i.data.unverified} confidence={i.data.confidence} links={i.data.links} />
@@ -48,34 +60,55 @@ const filters = [
       document.querySelectorAll('[data-tl-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     }),
   );
-  // Nodes ignite once as they scroll into view (reduced motion: CSS removes the transition).
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.setAttribute('data-lit', ''); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
-    items.forEach((el) => io.observe(el));
-  } else items.forEach((el) => el.setAttribute('data-lit', ''));
 </script>
 
 <style>
-  .tl-filter { display: flex; flex-wrap: wrap; gap: var(--bb-space-2); margin-bottom: var(--bb-space-8); }
-  .tl-filter [aria-pressed='true'] { border-color: var(--bb-surface-accent); color: var(--bb-surface-accent); }
+  .tl-hero { position: relative; isolation: isolate; overflow: hidden; text-align: center; padding-block: 44px 46px; }
+  .tl-hero :global(.tl-hero__bg) { position: absolute; inset: 0; z-index: -2; }
+  .tl-hero :global(.tl-hero__bg img) { filter: blur(7px); transform: scale(1.08); opacity: .6; }
+  .tl-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(11 12 15 / .55), rgb(11 12 15 / .8) 70%, var(--bb-surface-bg)); }
+  .tl-hero__inner { display: grid; justify-items: center; gap: 14px; }
+  .tl-hero h1 { font: 700 var(--bb-size-page)/1.05 var(--bb-font-ui); letter-spacing: -.035em; color: var(--bb-brand-gold-200); text-shadow: 0 3px 16px rgb(0 0 0 / .8); margin: 0; }
+  .tl-hero__sub { font-size: 16.8px; color: #d8cfc0; max-width: 46em; margin: 0; }
+  .tl-hero__sub strong { color: var(--bb-brand-gold-300); }
+  .tl-hero__jump { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 22px; border-radius: var(--bb-radius-full); background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .12); color: #cfc9be; font: 700 15.4px var(--bb-font-ui); text-decoration: none; margin-top: 10px; }
+  .tl-hero__jump:hover { color: #fff; background: rgb(255 255 255 / .1); }
+  .tl-page { padding-bottom: var(--bb-space-16); }
+  .tl-filter { justify-content: center; margin: 0 0 var(--bb-space-8); }
   .tl-era { margin-bottom: var(--bb-space-12); }
-  .tl { list-style: none; margin: var(--bb-space-6) 0 0; padding: 0; position: relative; display: grid; gap: var(--bb-space-6); }
-  .tl::before { content: ''; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: var(--bb-brand-bronze-400); opacity: .6; }
-  .tl :global(.tl-item) { display: grid; grid-template-columns: 24px 1fr; column-gap: var(--bb-space-4); row-gap: var(--bb-space-2); }
-  .tl :global(.tl-item__date) { grid-column: 2; font-family: var(--bb-font-heading); font-weight: 700; color: var(--bb-surface-accent); display: flex; flex-wrap: wrap; gap: var(--bb-space-2); align-items: center; }
-  .tl :global(.tl-item--approx .tl-item__date) { color: var(--bb-surface-warn); }
-  .tl :global(.tl-item__node) { grid-column: 1; grid-row: 1 / span 2; width: 24px; height: 24px; color: var(--bb-brand-bronze-400); background: var(--bb-surface-bg); transition: color 220ms var(--bb-motion-ease), filter 220ms var(--bb-motion-ease); }
-  .tl :global(.tl-item[data-lit] .tl-item__node) { color: var(--bb-brand-rune-400); filter: drop-shadow(0 0 6px rgb(79 209 197 / .6)); }
-  .tl :global(.tl-item--approx .tl-item__node svg) { stroke-dasharray: 3 2; }
-  .tl :global(.tl-item__card) { grid-column: 2; }
-  .tl :global(.tl-item--approx .tl-item__card) { border-style: dashed; border-color: var(--bb-surface-warn); }
-  .tl :global(.tl-item__card h3) { font-size: var(--bb-size-lg); margin-bottom: var(--bb-space-2); }
-  .tl :global(.tl-item__card p:last-child) { margin-bottom: 0; }
+  .tl-era__head { text-align: center; max-width: 60ch; margin: 0 auto var(--bb-space-8); }
+  .tl-era__head h2 { font-size: clamp(26px, 2.4vw, 32px); margin-bottom: 6px; }
+  .tl-era__head p { color: var(--bb-surface-muted); margin: 0; }
+  .tl { list-style: none; margin: 0 auto; padding: 0 0 0 30px; position: relative; display: grid; gap: 28px; max-width: 1180px; }
+  .tl::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 1px; background: var(--bb-brand-gold-line); opacity: .75; }
+  .tl :global(.tl-item) { position: relative; }
+  .tl :global(.tl-item__node) { position: absolute; left: -30px; top: 50%; width: 13px; height: 13px; margin-top: -6px; border-radius: 50%; border: 1.5px solid var(--bb-brand-gold-line); background: var(--bb-surface-bg); }
+  .tl :global(.tl-item__node)::after { content: ''; position: absolute; left: 12px; top: 5px; width: 17px; height: 1px; background: var(--bb-brand-gold-line); opacity: .75; }
+  .tl :global(.tl-item__card) { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 10px; min-height: 210px; align-content: start; padding: 24px 24px 22px; border: 1px solid #3a3326; border-radius: 12px; background: linear-gradient(180deg, #151515, #0e0e0e); box-shadow: 0 12px 32px rgb(0 0 0 / .45); }
+  .tl :global(.tl-item__art) { position: absolute; inset: 0; z-index: -1; }
+  .tl :global(.tl-item__art img) { filter: blur(1.5px); opacity: .55; transform: scale(1.04); }
+  .tl :global(.tl-item__art)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(12 12 12 / .8), rgb(12 12 12 / .3)); }
+  .tl :global(.tl-item__card h3) { font: 700 clamp(24px, 2vw, 30px)/1.12 var(--bb-font-headline); letter-spacing: -.02em; color: #fffaf0; text-shadow: 0 2px 6px rgb(0 0 0 / .8); margin: 0; }
+  .tl :global(.tl-item__body) { font-size: 15.2px; color: rgb(255 252 246 / .92); margin: 0; max-width: 46ch; text-shadow: 0 1px 3px rgb(0 0 0 / .8); }
+  .tl :global(.tl-item__links) { font-size: 13px; margin: 0; display: grid; }
+  .tl :global(.tl-item__date) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: auto; padding-top: 14px; color: #fff; font-weight: 700; }
+  .tl :global(.tl-item__date strong) { width: 100%; }
+  .tl :global(.tl-item__when) { display: inline-flex; align-items: center; gap: 8px; }
+  .tl :global(.tl-item--approx .tl-item__card) { border-style: dashed; border-color: rgb(232 180 76 / .6); }
+  .tl :global(.tl-item--approx .tl-item__node) { border-style: dashed; border-color: var(--bb-surface-warn); }
   @media (min-width: 1024px) {
+    .tl { padding-left: 0; gap: 0; }
     .tl::before { left: 50%; }
-    .tl :global(.tl-item) { grid-template-columns: 1fr 24px 1fr; }
-    .tl :global(.tl-item__node) { grid-column: 2; }
-    .tl :global(.tl-item:nth-child(odd) .tl-item__date), .tl :global(.tl-item:nth-child(odd) .tl-item__card) { grid-column: 1; text-align: right; justify-content: flex-end; }
-    .tl :global(.tl-item:nth-child(even) .tl-item__date), .tl :global(.tl-item:nth-child(even) .tl-item__card) { grid-column: 3; }
+    .tl :global(.tl-item) { width: calc(50% - 34px); }
+    /* alternate sides; each card starts halfway down the previous one (min-height keeps same-side cards apart) */
+    .tl :global(.tl-item:nth-child(odd)) { justify-self: start; }
+    .tl :global(.tl-item:nth-child(even)) { justify-self: end; }
+    .tl :global(.tl-item + .tl-item) { margin-top: -130px; }
+    .tl :global(.tl-item:nth-child(odd) .tl-item__node) { left: auto; right: -40px; }
+    .tl :global(.tl-item:nth-child(odd) .tl-item__node)::after { left: -19px; }
+    .tl :global(.tl-item:nth-child(even) .tl-item__node) { left: -40px; }
+    .tl :global(.tl-item:nth-child(even) .tl-item__node)::after { left: 12px; }
+    .tl :global(.tl-item__card) { min-height: 300px; padding: 30px 26px 24px; }
+    .tl :global(.tl-item:last-child) { margin-bottom: 0; }
   }
 </style>

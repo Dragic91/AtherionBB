@@ -1,5 +1,5 @@
 ---
-// Rules, FAQ, Discord, Bug report, Legal, Privacy (WEBSITE §2.3.10): parchment reading view + version/effective date.
+// Rules, FAQ, Discord, Bug report, Legal, Privacy (WEBSITE §2.3.10): dark reading panel + version/effective date.
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import { formatDate } from '../i18n/index.ts';
@@ -9,7 +9,7 @@ const d = entry.data;
 ---
 <BaseLayout title={d.title} description={d.description} jsonLd={jsonLd}>
   <div class="container container--reading static-page">
-    <article class="parchment prose">
+    <article class="read prose">
       <h1>{d.title}</h1>
       <p class="meta">
         {d.version && <>Version {d.version} · </>}

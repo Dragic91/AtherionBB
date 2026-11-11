@@ -6,7 +6,7 @@ interface Props { proof: Array<{ id: string; status: string; evidence: string; r
 const { proof } = Astro.props;
 const word = (s: string) => (s === 'VERIFIED' ? 'Verified in game with the client' : s === 'AUTO-VERIFIED' ? 'Verified by an automated gameplay check' : `Not proven yet (${s})`);
 ---
-<section class="parchment proof" aria-labelledby="proof-h">
+<section class="read proof" aria-labelledby="proof-h">
   <h2 id="proof-h">Proven by</h2>
   <table>
     <thead><tr><th scope="col">Inventory</th><th scope="col">Status</th><th scope="col">Evidence</th></tr></thead>

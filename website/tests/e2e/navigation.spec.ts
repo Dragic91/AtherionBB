@@ -6,7 +6,7 @@ test.beforeEach(async ({ request }) => resetMock(request));
 test('primary navigation reaches every section (desktop)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop nav');
   await page.goto(DEFAULT + '/');
-  for (const [name, url, h1] of [['Features', '/features/', 'Features'], ['News', '/news/', 'News'], ['Timeline', '/timeline/', 'Timeline'], ['Armory', '/armory/', 'Armory']] as const) {
+  for (const [name, url, h1] of [['Features', '/features/', 'Discover Bronzebeard'], ['News', '/news/', 'News & Updates'], ['Timeline', '/timeline/', 'Timeline'], ['Armory', '/armory/', 'Armory']] as const) {
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name, exact: true }).click();
     await expect(page).toHaveURL(DEFAULT + url);
     await expect(page.locator('h1')).toHaveText(h1);
@@ -36,7 +36,7 @@ test('mobile drawer opens, traps focus, closes on Escape @mobile', async ({ page
   await expect(page.locator('#nav-drawer')).toBeHidden();
   await toggle.click();
   await page.locator('#nav-drawer').getByRole('link', { name: 'News', exact: true }).click();
-  await expect(page.locator('h1')).toHaveText('News');
+  await expect(page.locator('h1')).toHaveText('News & Updates');
 });
 
 test('skip link moves focus to main content @mobile', async ({ page }) => {

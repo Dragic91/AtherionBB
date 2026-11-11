@@ -1,72 +1,77 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHead from '../../components/PageHead.astro';
 import FeatureCard from '../../components/FeatureCard.astro';
+import Art from '../../components/Art.astro';
+import Icon from '../../components/Icon.astro';
 import { builtFeatures, candidateCount, inventory } from '../../lib/content.ts';
-import { CATEGORIES, CATEGORY_LABELS } from '../../lib/feature-map.ts';
+import { CATEGORIES, CATEGORY_LABELS, type Category } from '../../lib/feature-map.ts';
+import { KEY_ART } from '../../lib/art.ts';
+import { PUBLIC_MODE } from '../../lib/config.ts';
 
 const features = await builtFeatures();
 const published = features.filter((f) => f.gate.disposition === 'publish');
 const cats = CATEGORIES.filter((c) => features.some((f) => f.data.category === c));
+const LEADS: Record<Category, string> = {
+  classes: 'The original nine classes, rebuilt with Warcraft Reborn spells and new ways to grow your character.',
+  power: 'Systems that make every character a little different.',
+  world: 'A larger, livelier Azeroth to explore.',
+  challenge: 'For players who want the long road.',
+  'dungeons-pvp': 'Group content and battlegrounds.',
+  professions: 'Crafting and gathering, reworked.',
+  cosmetics: 'Looks and quality of life.',
+  'world-map': 'Zones and places of the realm.',
+};
+let n = 0;
 ---
-<BaseLayout title="Features" description="Every Bronzebeard system that is proven on our realm, one page each.">
-  <PageHead title="Features" lead={`Every feature page is backed by a test on our realm. ${published.length} of ${candidateCount()} planned pages are proven so far.`} />
-  <div class="container">
+<BaseLayout title="Features" description="Every Bronzebeard system that is proven on our realm, one page each." bodyClass="navy">
+  <header class="hub">
+    <Art k={KEY_ART.features} class="hub__bg" eager />
+    <div class="container hub__inner">
+      <p class="hub__eyebrow">Bronzebeard features</p>
+      <h1 class="hub__title">Discover Bronzebeard</h1>
+      <p class="hub__sub">Every feature page is backed by a test on our realm. {published.length} of {candidateCount()} planned pages are proven so far.</p>
+      {PUBLIC_MODE ? <a class="btn btn--red" href="/download/"><Icon name="download" size={20} />Download the launcher</a> : <a class="btn btn--red" href="/connect/"><Icon name="play" size={20} />How to connect</a>}
+      <a class="hub__explore" href="#catalog">Explore features <Icon name="arrow-down" size={14} /></a>
+    </div>
+  </header>
+  <div class="container catalog" id="catalog">
     {features.length === 0 ? (
-      <div class="notice" data-testid="features-empty">
-        <h2>Nothing proven yet</h2>
-        <p>No Bronzebeard system has passed its in-game test with recorded evidence yet, so there are no feature pages. That is on purpose: we only describe what we can show working. {inventory.counts.rows} systems and maps are being tested; follow the <a href="/timeline/">timeline</a> and the <a href="/news/">news</a>.</p>
-      </div>
+      <section class="cat">
+        <h2 class="cat__title">Nothing proven yet</h2>
+        <div class="notice" data-testid="features-empty">
+          <p>No Bronzebeard system has passed its in-game test with recorded evidence yet, so there are no feature pages. That is on purpose: we only describe what we can show working. {inventory.counts.rows} systems and maps are being tested; follow the <a href="/timeline/">timeline</a> and the <a href="/news/">news</a>.</p>
+        </div>
+      </section>
     ) : (
-      <>
-        <div class="catalog-tools">
-          <div class="field">
-            <label for="feature-search">Search features</label>
-            <input id="feature-search" class="input" type="search" autocomplete="off" data-feature-search />
+      cats.map((c) => (
+        <section class="cat" aria-labelledby={`cat-${c}`}>
+          <h2 class="cat__title" id={`cat-${c}`}>{CATEGORY_LABELS[c]}</h2>
+          <p class="cat__lead">{LEADS[c]}</p>
+          <div class="cat__cards">
+            {features.filter((f) => f.data.category === c).map((f) => <FeatureCard slug={f.data.slug} title={f.data.title} summary={f.data.summary} category={f.data.category} artKey={f.data.art} proven={f.gate.disposition === 'publish'} flip={n++ % 2 === 1} />)}
           </div>
-          <div class="chips" role="group" aria-label="Filter by category">
-            <button type="button" class="btn btn--small btn--secondary" aria-pressed="true" data-cat="all">All</button>
-            {cats.map((c) => <button type="button" class="btn btn--small btn--secondary" aria-pressed="false" data-cat={c}>{CATEGORY_LABELS[c]}</button>)}
-          </div>
-        </div>
-        <p class="meta" aria-live="polite" data-feature-count>{features.length} features</p>
-        <div class="grid grid--4" data-feature-grid>
-          {features.map((f) => <FeatureCard slug={f.data.slug} title={f.data.title} summary={f.data.summary} category={f.data.category} proven={f.gate.disposition === 'publish'} />)}
-        </div>
-      </>
+        </section>
+      ))
     )}
   </div>
 </BaseLayout>
 
-<script>
-  const grid = document.querySelector('[data-feature-grid]');
-  const search = document.querySelector<HTMLInputElement>('[data-feature-search]');
-  const count = document.querySelector('[data-feature-count]');
-  let cat = 'all';
-  function apply() {
-    if (!grid) return;
-    const q = (search?.value ?? '').trim().toLowerCase();
-    let n = 0;
-    grid.querySelectorAll<HTMLElement>('[data-category]').forEach((card) => {
-      const show = (cat === 'all' || card.dataset.category === cat) && (!q || (card.dataset.search ?? '').includes(q));
-      card.hidden = !show;
-      if (show) n++;
-    });
-    if (count) count.textContent = `${n} feature${n === 1 ? '' : 's'}`;
-  }
-  search?.addEventListener('input', apply);
-  document.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((b) =>
-    b.addEventListener('click', () => {
-      cat = b.dataset.cat ?? 'all';
-      document.querySelectorAll('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      apply();
-    }),
-  );
-</script>
-
 <style>
-  .catalog-tools { display: grid; gap: var(--bb-space-4); margin-bottom: var(--bb-space-4); }
-  .catalog-tools .field { max-width: 420px; }
-  .chips { display: flex; flex-wrap: wrap; gap: var(--bb-space-2); }
-  .chips [aria-pressed='true'] { border-color: var(--bb-surface-accent); color: var(--bb-surface-accent); }
+  .hub { position: relative; isolation: isolate; overflow: hidden; text-align: center; min-height: min(540px, 70vh); display: grid; align-items: center; background: var(--bb-brand-navy); }
+  .hub :global(.hub__bg) { position: absolute; inset: 0; z-index: -2; background: radial-gradient(ellipse at 50% 30%, #1d2335, var(--bb-brand-navy) 70%); }
+  .hub :global(.hub__bg img) { object-position: 50% 22%; opacity: .7; }
+  .hub::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 45%, rgb(7 13 24 / .35), rgb(7 13 24 / .78) 75%), linear-gradient(180deg, transparent 75%, var(--bb-brand-navy)); }
+  .hub__inner { display: grid; justify-items: center; gap: 14px; padding-block: 72px 56px; }
+  @media (max-width: 767px) { .hub { min-height: 0; } .hub__inner { padding-block: 48px 40px; } }
+  .hub__eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #bca779; margin: 0 0 6px; }
+  .hub__title { font-family: var(--bb-font-hub); font-weight: 700; font-size: var(--bb-size-hub); line-height: 1.02; color: var(--bb-brand-gold-200); text-shadow: 0 3px 16px #020811; margin: 0; }
+  .hub__sub { font-size: 17px; line-height: 1.75; color: #e1e6ed; text-shadow: 0 2px 4px #020811; max-width: 44em; margin: 4px 0 18px; }
+  .hub__explore { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: #d8c79c; text-decoration: none; margin-top: 18px; min-height: 32px; }
+  .hub__explore:hover { text-decoration: underline; }
+  .catalog { padding-block: 36px var(--bb-space-16); max-width: calc(1408px + 2 * var(--bb-gutter)); }
+  .cat { margin-bottom: var(--bb-space-12); }
+  .cat__title { font: 700 clamp(30px, 3vw, 43px)/1.15 var(--bb-font-body); color: #fff2ce; margin: 0 0 10px; }
+  .cat__lead { color: #ddd3c3; margin: 0 0 22px; }
+  .cat__cards { display: grid; gap: 22px; }
+  .catalog .notice { max-width: 760px; }
 </style>

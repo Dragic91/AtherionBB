@@ -1,0 +1,12 @@
+---
+// Key-art frame: client art in local/private builds (src/lib/art.ts, D-032), a neutral dark surface otherwise.
+// Decorative unless alt is given.
+import { art } from '../lib/art.ts';
+interface Props { k?: string; small?: boolean; class?: string; alt?: string; eager?: boolean }
+const { k, small = false, class: cls = '', alt = '', eager = false } = Astro.props;
+const src = art(k, small);
+---
+<div class={`art ${src ? '' : 'art--empty'} ${cls}`} data-art={src ? 'client' : 'none'}>
+  {src && <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />}
+  <slot />
+</div>

@@ -3,7 +3,7 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { t } from '../i18n/index.ts';
-import { BUILD_MODE, SITE_URL, THEME } from '../lib/config.ts';
+import { BUILD_MODE, PRIVATE_ART, SITE_URL, THEME } from '../lib/config.ts';
 
 interface Props {
   title: string;
@@ -18,7 +18,7 @@ interface Props {
 const { title, description, noindex = false, unproven = false, jsonLd = [], ogType = 'website', bodyClass, footerNote } = Astro.props;
 const fullTitle = title === 'Bronzebeard' ? 'Bronzebeard · Warcraft Reborn' : `${title} · Bronzebeard`;
 const canonical = new URL(Astro.url.pathname, SITE_URL + '/').toString();
-const robots = noindex || unproven || BUILD_MODE !== 'production' ? 'noindex, nofollow' : 'index, follow';
+const robots = noindex || unproven || PRIVATE_ART || BUILD_MODE !== 'production' ? 'noindex, nofollow' : 'index, follow';
 ---
 <!doctype html>
 <html lang="en" data-theme={THEME}>
@@ -29,11 +29,10 @@ const robots = noindex || unproven || BUILD_MODE !== 'production' ? 'noindex, no
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
     <link rel="canonical" href={canonical} />
-    <meta name="color-scheme" content={THEME === 'w3' ? 'light' : 'dark'} />
-    <meta name="theme-color" content="#121315" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0E0E10" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/cinzel-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title="Bronzebeard news (RSS)" href="/news/rss.xml" />
     <link rel="alternate" type="application/feed+json" title="Bronzebeard news (JSON Feed)" href="/news/feed.json" />
     <meta property="og:type" content={ogType} />
@@ -48,7 +47,7 @@ const robots = noindex || unproven || BUILD_MODE !== 'production' ? 'noindex, no
   </head>
   <body class={bodyClass}>
     <a class="skip-link" href="#main">{t('nav.skip')}</a>
-    {BUILD_MODE !== 'production' && <div class="mode-banner">{BUILD_MODE} build — not public</div>}
+    {(BUILD_MODE !== 'production' || PRIVATE_ART) && <div class="mode-banner">{[BUILD_MODE !== 'production' && `${BUILD_MODE} build — not public`, PRIVATE_ART && 'private build with client art (D-032) — never publish'].filter(Boolean).join(' · ')}</div>}
     {unproven && <div class="unproven-banner" role="note">Not yet proven — not public. This page is hidden from production builds until its inventory rows are verified.</div>}
     <Nav />
     <main id="main" tabindex="-1">

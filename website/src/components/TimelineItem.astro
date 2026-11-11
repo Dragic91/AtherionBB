@@ -1,21 +1,27 @@
 ---
+// Timeline card (reference look): rounded dark card, optional blurred key art behind, serif bold title, date at the bottom.
 import { marked } from '../lib/inline-md.ts';
-import Knot from './art/Knot.astro';
+import Art from './Art.astro';
+import Icon from './Icon.astro';
+import { art, timelineArtKey } from '../lib/art.ts';
 interface Props { title: string; dateLabel: string; date?: string; precision: 'day' | 'month' | 'approx'; era: string; kind: string; body: string; unverified: boolean; confidence: string; links: string[] }
 const { title, dateLabel, date, precision, era, kind, body, unverified, confidence, links } = Astro.props;
 const approx = era !== 'next' && (precision === 'approx' || unverified);
+const key = timelineArtKey(title);
 ---
 <li class={`tl-item tl-item--${era}${approx ? ' tl-item--approx' : ''}`} data-era={era} data-kind={kind} data-tl-item>
-  <div class="tl-item__date">
-    {date ? <time datetime={date}>{dateLabel}</time> : <span>{dateLabel}</span>}
-    {approx && <span class="chip chip--warn">approximate</span>}
-    {unverified && <span class="chip chip--warn">unverified</span>}
-  </div>
-  <div class="tl-item__node" aria-hidden="true"><Knot /></div>
-  <div class="card tl-item__card">
+  <span class="tl-item__node" aria-hidden="true"></span>
+  <div class="tl-item__card">
+    {art(key, true) && <Art k={key} small class="tl-item__art" />}
     <h3>{title}</h3>
-    <p set:html={marked(body)} />
-    {links.length > 0 && <p class="meta">{links.map((l) => <a href={l}>{l}</a>)}</p>}
-    {confidence !== 'high' && <p class="meta">Confidence: {confidence}</p>}
+    <p class="tl-item__body" set:html={marked(body)} />
+    {links.length > 0 && <p class="tl-item__links">{links.map((l) => <a href={l}>{l}</a>)}</p>}
+    <div class="tl-item__date">
+      {era === 'next' ? <strong>Planned</strong> : <strong>{kind === 'milestone' ? 'Milestone' : kind === 'systems' ? 'Systems' : kind === 'community' ? 'Community' : 'Content'}</strong>}
+      <span class="tl-item__when"><Icon name="calendar" size={16} />{date ? <time datetime={date}>{dateLabel}</time> : <span>{dateLabel}</span>}</span>
+      {approx && <span class="chip chip--warn">approximate</span>}
+      {unverified && <span class="chip chip--warn">unverified</span>}
+      {confidence !== 'high' && <span class="chip">confidence: {confidence}</span>}
+    </div>
   </div>
 </li>

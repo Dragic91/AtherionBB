@@ -10,21 +10,19 @@ const out = join(site, 'public/fonts');
 mkdirSync(out, { recursive: true });
 
 const files: Array<[string, string]> = [
+  ['@fontsource/marcellus', 'marcellus-latin-400-normal.woff2'],
+  ['@fontsource/marcellus', 'marcellus-latin-ext-400-normal.woff2'],
+  ['@fontsource/gelasio', 'gelasio-latin-700-normal.woff2'],
+  ['@fontsource/gelasio', 'gelasio-latin-ext-700-normal.woff2'],
   ['@fontsource/cinzel-decorative', 'cinzel-decorative-latin-700-normal.woff2'],
   ['@fontsource/cinzel-decorative', 'cinzel-decorative-latin-ext-700-normal.woff2'],
-  ['@fontsource/cinzel', 'cinzel-latin-600-normal.woff2'],
-  ['@fontsource/cinzel', 'cinzel-latin-700-normal.woff2'],
-  ['@fontsource/cinzel', 'cinzel-latin-ext-600-normal.woff2'],
-  ['@fontsource/cinzel', 'cinzel-latin-ext-700-normal.woff2'],
-  ['@fontsource-variable/inter', 'inter-latin-wght-normal.woff2'],
-  ['@fontsource-variable/inter', 'inter-latin-ext-wght-normal.woff2'],
   ['@fontsource/jetbrains-mono', 'jetbrains-mono-latin-400-normal.woff2'],
   ['@fontsource/jetbrains-mono', 'jetbrains-mono-latin-ext-400-normal.woff2'],
 ];
 const licences: Array<[string, string]> = [
+  ['@fontsource/marcellus', 'OFL-marcellus.txt'],
+  ['@fontsource/gelasio', 'OFL-gelasio.txt'],
   ['@fontsource/cinzel-decorative', 'OFL-cinzel-decorative.txt'],
-  ['@fontsource/cinzel', 'OFL-cinzel.txt'],
-  ['@fontsource-variable/inter', 'OFL-inter.txt'],
   ['@fontsource/jetbrains-mono', 'OFL-jetbrains-mono.txt'],
 ];
 for (const [pkg, f] of files) {

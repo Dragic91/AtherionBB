@@ -5,11 +5,12 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import yaml from 'js-yaml';
-import { cspHeader, forbiddenFiles, inlineScripts, inlineStyles, internalLinks, resolves, sha256Base64 } from '../src/lib/build-checks.ts';
+import { clientArtLeaks, cspHeader, forbiddenFiles, inlineScripts, inlineStyles, internalLinks, resolves, sha256Base64 } from '../src/lib/build-checks.ts';
+import { outDir, privateArt } from './out-dir.mjs';
 import { exportNews, validateLauncherNews, type NewsFrontMatter } from '../src/lib/news-export.ts';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..');
-const dist = join(site, process.env.BB_OUT_DIR ?? 'dist');
+const dist = join(site, outDir());
 const errors: string[] = [];
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const files = walk(dist).map((f) => relative(dist, f).replace(/\\/g, '/'));
@@ -18,6 +19,13 @@ const fileSet = new Set(files);
 // T-DIST (rule 1.4.1)
 const bad = forbiddenFiles(files);
 if (bad.length) errors.push(`client files in dist/: ${bad.join(', ')}`);
+
+// Client art (D-032/D-033b): only PRIVATE_ART builds may contain or reference it.
+const artFiles = files.filter((f) => f.startsWith('client-art/'));
+if (!privateArt()) {
+  const leaks = clientArtLeaks(files, (f) => readFileSync(join(dist, f), 'utf8'));
+  if (leaks.length) errors.push(`client art in a non-private build: ${leaks.slice(0, 5).join(', ')}`);
+}
 
 // CSP: hash every inline script and <style>; style="" attributes are not allowed at all.
 const scriptHashes: string[] = [];
@@ -78,7 +86,7 @@ mkdirSync(feedDir, { recursive: true });
 writeFileSync(join(feedDir, 'news.json'), JSON.stringify(feed, null, 2) + '\n');
 
 const report = existsSync(join(site, 'src/generated/build-report.txt')) ? readFileSync(join(site, 'src/generated/build-report.txt'), 'utf8').split('\n').slice(0, 4).join('\n') : '';
-console.log(`[postbuild] ${files.length} files, ${htmlFiles.length} HTML pages; client files: ${bad.length}; script hashes: ${new Set(scriptHashes).size}; style hashes: ${uniqStyles.length}; CSS ${(cssGz / 1024).toFixed(1)} KB gz; max JS/page ${(maxJs / 1024).toFixed(1)} KB gz; launcher news items: ${feed.items.length}`);
+console.log(`[postbuild] ${files.length} files, ${htmlFiles.length} HTML pages; client files: ${bad.length}; script hashes: ${new Set(scriptHashes).size}; style hashes: ${uniqStyles.length}; CSS ${(cssGz / 1024).toFixed(1)} KB gz; max JS/page ${(maxJs / 1024).toFixed(1)} KB gz; launcher news items: ${feed.items.length}; client art: ${privateArt() ? `${artFiles.length} files (PRIVATE_ART)` : 'none'}`);
 if (report) console.log(report);
 if (errors.length) {
   for (const e of errors) console.error('[postbuild] FAIL', e);

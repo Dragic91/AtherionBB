@@ -1,25 +1,31 @@
 ---
-// Wordmark (WEBSITE §1.4.2): "BRONZEBEARD" + "Warcraft Reborn" set in our own type, no logo art.
-interface Props { size?: 'nav' | 'hero'; as?: 'span' | 'h1' }
+// Our own mark + wordmark (WEBSITE §1.4.2): a bronze disc with two white peaks (shared with the launcher, project-owned)
+// and "Bronzebeard / Warcraft Reborn" set in Marcellus. No third-party logo artwork.
+interface Props { size?: 'nav' | 'hero'; as?: 'span' | 'div' }
 const { size = 'nav', as: Tag = 'span' } = Astro.props;
 ---
 <Tag class={`wordmark wordmark--${size}`}>
-  <span class="wordmark__name">Bronzebeard</span>
-  <span class="wordmark__sub">Warcraft Reborn</span>
+  <svg class="wordmark__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <circle cx="16" cy="16" r="15" class="wm-ring" />
+    <circle cx="16" cy="16" r="12.6" class="wm-disc" />
+    <path class="wm-peaks" d="M7.6 21.4 13.2 11.7l3.3 5.6 1.9-3.1 5.9 7.2H7.6Z" />
+  </svg>
+  {size === 'hero' && (
+    <span class="wordmark__text">
+      <span class="wordmark__name">Bronzebeard</span>
+      <span class="wordmark__sub">Warcraft Reborn</span>
+    </span>
+  )}
 </Tag>
 
 <style>
-  .wordmark { display: inline-flex; flex-direction: column; line-height: 1; margin: 0; color: var(--bb-surface-nav-text); }
-  .wordmark__name { font-family: var(--bb-font-wordmark); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--bb-brand-gold-400);
-    background: linear-gradient(100deg, var(--bb-brand-gold-400) 0%, var(--bb-brand-gold-400) 40%, var(--bb-brand-gold-300) 50%, var(--bb-brand-gold-400) 60%, var(--bb-brand-gold-400) 100%);
-    background-size: 300% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-  .wordmark__sub { font-family: var(--bb-font-heading); font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--bb-brand-bronze-400); }
-  .wordmark--nav .wordmark__name { font-size: 20px; }
-  .wordmark--nav .wordmark__sub { font-size: 10px; margin-top: 4px; letter-spacing: .32em; }
-  .wordmark--hero { color: var(--bb-surface-hero-text); }
-  .wordmark--hero .wordmark__name { font-size: var(--bb-size-hero); animation: bb-sweep 20s var(--bb-motion-ease) infinite; }
-  .wordmark--hero .wordmark__sub { font-size: clamp(14px, 2vw, 22px); margin-top: var(--bb-space-3); }
-  /* 8 s light sweep, repeated every 20 s (§3.7) */
-  @keyframes bb-sweep { 0% { background-position: 100% 0; } 40%, 100% { background-position: 0 0; } }
-  @media (prefers-reduced-motion: reduce) { .wordmark--hero .wordmark__name { animation: none; } }
+  .wordmark { display: inline-flex; align-items: center; gap: 14px; line-height: 1; margin: 0; }
+  .wordmark__mark { flex: none; width: 34px; height: 34px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .6)); }
+  .wm-ring { fill: #1d1712; stroke: var(--bb-brand-gold-line); stroke-width: 1.6; }
+  .wm-disc { fill: #b87440; }
+  .wm-peaks { fill: #fff; }
+  .wordmark__text { display: grid; gap: 6px; }
+  .wordmark__name { font-family: var(--bb-font-display); font-size: 30px; letter-spacing: .04em; text-transform: uppercase; color: var(--bb-brand-gold-400); text-shadow: 0 2px 6px rgb(0 0 0 / .7); }
+  .wordmark__sub { font-family: var(--bb-font-ui); font-weight: 700; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--bb-surface-chip); }
+  .wordmark--hero .wordmark__mark { width: 72px; height: 72px; }
 </style>

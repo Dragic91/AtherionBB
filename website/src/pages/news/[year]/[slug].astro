@@ -5,6 +5,8 @@ import { mdxComponents } from '../../../components/mdx/index.ts';
 import { formatDate } from '../../../i18n/index.ts';
 import { newsPosts, newsUrl, publishedFeatures, readingMinutes } from '../../../lib/content.ts';
 import { SITE_URL } from '../../../lib/config.ts';
+import Art from '../../../components/Art.astro';
+import { newsArtKey } from '../../../lib/art.ts';
 
 export async function getStaticPaths() {
   const all = await newsPosts();
@@ -27,16 +29,17 @@ const jsonLd = [
   ] },
 ];
 ---
-<BaseLayout title={d.title} description={d.summary} ogType="article" jsonLd={jsonLd}>
+<BaseLayout title={d.title} description={d.summary} ogType="article" jsonLd={jsonLd} bodyClass="warm">
   <div class="container container--reading post">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/news/">News</a> <span aria-hidden="true">›</span> <span aria-current="page">{d.title}</span></nav>
-    <article class="parchment prose">
+    <Art k={newsArtKey(d.slug, d.category)} class="post__cover framed" eager />
+    <article class="read prose">
       <p class="meta"><span class="chip">{d.category}</span> · <time datetime={d.date}>{formatDate(d.date)}</time> · {d.author} · {readingMinutes(entry.body ?? '')} min read</p>
       <h1>{d.title}</h1>
       <Content components={mdxComponents} />
     </article>
     {related.length > 0 && (
-      <section aria-labelledby="rel-h"><h2 id="rel-h">Related features</h2><ul>{related.map((f) => <li><a href={`/features/${f.data.slug}/`}>{f.data.title}</a></li>)}</ul></section>
+      <section class="read" aria-labelledby="rel-h"><h2 id="rel-h">Related features</h2><ul>{related.map((f) => <li><a href={`/features/${f.data.slug}/`}>{f.data.title}</a></li>)}</ul></section>
     )}
     <nav class="prevnext" aria-label="More news">
       {newer ? <a href={newsUrl(newer)} rel="prev">← {newer.data.title}</a> : <span></span>}
@@ -46,9 +49,10 @@ const jsonLd = [
 </BaseLayout>
 
 <style>
-  .post { display: grid; gap: var(--bb-space-8); padding-top: var(--bb-space-6); }
-  .crumbs { font-size: var(--bb-size-sm); color: var(--bb-surface-muted); }
-  .post h1 { font-size: var(--bb-size-3xl); }
+  .post { display: grid; gap: var(--bb-space-6); padding-block: var(--bb-space-6) var(--bb-space-16); }
+  .post :global(.post__cover) { aspect-ratio: 820 / 300; }
+  .post h1 { font-size: clamp(28px, 2.6vw, 38px); color: var(--bb-surface-text-2); margin-top: var(--bb-space-2); }
   .prevnext { display: flex; justify-content: space-between; gap: var(--bb-space-4); flex-wrap: wrap; }
-  .prevnext a { min-height: 44px; display: inline-flex; align-items: center; }
+  .prevnext a { min-height: 44px; display: inline-flex; align-items: center; font-family: var(--bb-font-display); text-decoration: none; }
+  .prevnext a:hover { text-decoration: underline; }
 </style>

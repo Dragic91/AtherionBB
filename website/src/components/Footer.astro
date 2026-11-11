@@ -1,7 +1,8 @@
 ---
+// Footer (P18.2b reference look): warm brown band, "Follow" caps line with colourful buttons, link groups, small legal row.
 import { t } from '../i18n/index.ts';
 import { BUILD_DATE, DISCORD_URL, PUBLIC_MODE, VERSION } from '../lib/config.ts';
-import Knot from './art/Knot.astro';
+import Icon from './Icon.astro';
 
 interface Props { note?: string }
 const { note } = Astro.props;
@@ -13,44 +14,60 @@ const groups = [
   { title: t('footer.community'), links: [
     ...(PUBLIC_MODE ? [{ href: '/download/', label: t('nav.download') }] : []),
     { href: '/connect/', label: t('nav.connect') }, { href: '/rules/', label: t('nav.rules') }, { href: '/faq/', label: t('nav.faq') },
-    ...(DISCORD_URL ? [{ href: '/discord/', label: t('nav.discord') }] : []), { href: '/bugs/', label: t('nav.bugs') },
+    { href: '/bugs/', label: t('nav.bugs') },
   ] },
   { title: t('footer.account'), links: [
     ...(PUBLIC_MODE ? [{ href: '/account/register/', label: 'Register' }] : []),
     { href: '/account/login/', label: t('nav.login') }, { href: '/account/forgot/', label: 'Forgot password' }, { href: '/account/', label: t('nav.account') },
   ] },
-  { title: t('footer.legal'), links: [
-    { href: '/legal/', label: t('footer.legalNotice') }, { href: '/privacy/', label: t('footer.privacy') },
-    { href: '/.well-known/security.txt', label: t('footer.security') }, { href: '/news/rss.xml', label: t('footer.rss') },
-  ] },
+];
+const legal = [
+  { href: '/legal/', label: t('footer.legalNotice') }, { href: '/privacy/', label: t('footer.privacy') },
+  { href: '/.well-known/security.txt', label: t('footer.security') },
 ];
 ---
 <footer class="footer">
-  <div class="container container--wide">
+  <div class="container footer__inner">
+    <h2 class="footer__follow">Follow Bronzebeard</h2>
+    <div class="footer__social">
+      {DISCORD_URL && <a class="social social--discord" href="/discord/"><Icon name="chat" size={22} />Discord</a>}
+      <a class="social social--news" href="/news/"><Icon name="news" size={22} />News</a>
+      <a class="social social--rss" href="/news/rss.xml"><Icon name="rss" size={22} />{t('footer.rss')}</a>
+    </div>
     <div class="footer__groups">
       {groups.map((g) => (
         <nav aria-label={g.title}>
-          <h2 class="footer__title">{g.title}</h2>
+          <h3 class="footer__title">{g.title}</h3>
           <ul>{g.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
         </nav>
       ))}
     </div>
-    <div class="footer__trim" aria-hidden="true"><Knot /></div>
+    <nav class="footer__legal" aria-label={t('footer.legal')}>
+      {legal.map((l, i) => <>{i > 0 && <span aria-hidden="true">|</span>}<a href={l.href}>{l.label}</a></>)}
+    </nav>
     <p class="footer__disclaimer">{t('site.disclaimer')}</p>
-    <p class="meta">{t('footer.build', { version: VERSION, date: BUILD_DATE })}{note && <> · {note}</>}</p>
+    <p class="footer__meta">{t('footer.build', { version: VERSION, date: BUILD_DATE })}{note && <> · {note}</>}</p>
   </div>
 </footer>
 
 <style>
-  .footer { background: var(--bb-surface-section); border-top: 1px solid var(--bb-surface-border); padding-block: var(--bb-space-12) var(--bb-space-8); margin-top: var(--bb-space-16); }
-  .footer__groups { display: grid; gap: var(--bb-space-8); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @media (min-width: 768px) { .footer__groups { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .footer__title { font-size: var(--bb-size-md); margin-bottom: var(--bb-space-3); color: var(--bb-surface-text-2); }
-  .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--bb-space-1); }
-  .footer a { color: var(--bb-surface-text); text-decoration: none; display: inline-flex; min-height: 32px; align-items: center; }
-  .footer a:hover { color: var(--bb-surface-accent); text-decoration: underline; }
-  .footer__trim { display: flex; align-items: center; gap: var(--bb-space-3); margin: var(--bb-space-8) 0 var(--bb-space-4); color: var(--bb-brand-bronze-400); }
-  .footer__trim::before, .footer__trim::after { content: ''; flex: 1; height: 1px; background: var(--bb-brand-bronze-400); opacity: .5; }
-  .footer__trim :global(svg) { width: 18px; height: 18px; }
-  .footer__disclaimer { color: var(--bb-surface-muted); font-size: var(--bb-size-sm); max-width: 90ch; }
+  .footer { background: linear-gradient(180deg, var(--bb-brand-footer-1), var(--bb-brand-footer-2)); border-top: 1px solid #000; box-shadow: inset 0 1px 0 rgb(255 255 255 / .04); padding-block: var(--bb-space-8) var(--bb-space-6); color: var(--bb-surface-text); }
+  .footer__inner { display: grid; justify-items: center; text-align: center; gap: var(--bb-space-4); }
+  .footer__follow { font-family: var(--bb-font-ui); font-weight: 700; font-size: clamp(22px, 2vw, 28px); letter-spacing: 2px; text-transform: uppercase; color: var(--bb-surface-text-2); margin: 0; }
+  .footer__social { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+  .social { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 16px; border-radius: 4px; border: 2px solid; font: 700 18px var(--bb-font-body); color: var(--bb-surface-hero-text); text-decoration: none; box-shadow: 0 2px 4px rgb(0 0 0 / .5); }
+  .social--discord { background: var(--bb-brand-discord); border-color: var(--bb-brand-discord-line); }
+  .social--news { background: #000; border-color: #3a3a3a; }
+  .social--rss { background: var(--bb-brand-rss); border-color: var(--bb-brand-rss-line); }
+  .social:hover { filter: brightness(1.12); }
+  .footer__groups { width: 100%; max-width: 900px; display: grid; gap: var(--bb-space-6); grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--bb-space-4); text-align: left; }
+  @media (max-width: 640px) { .footer__groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .footer__title { font: 700 13px var(--bb-font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--bb-surface-muted); margin: 0 0 var(--bb-space-2); }
+  .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .footer__groups a { color: var(--bb-surface-text); text-decoration: none; display: inline-flex; min-height: 30px; align-items: center; font-size: 15px; }
+  .footer__groups a:hover, .footer__legal a:hover { color: var(--bb-surface-link); text-decoration: underline; }
+  .footer__legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: 13px; color: var(--bb-surface-muted); margin-top: var(--bb-space-2); }
+  .footer__legal a { color: var(--bb-surface-text); text-decoration: none; min-height: 24px; display: inline-flex; align-items: center; }
+  .footer__disclaimer { color: var(--bb-surface-muted); font-size: 13px; max-width: 90ch; margin: 0; }
+  .footer__meta { color: var(--bb-surface-muted); font-size: 12px; margin: 0; }
 </style>

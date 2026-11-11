@@ -1,0 +1,34 @@
+# website screenshots (P18.2b), 2026-11-11. PNGs are gitignored: they contain client-origin art (D-032).
+# private pages: PRIVATE_ART staging build (http://127.0.0.1:4330); download/register: dist-public (http://127.0.0.1:4322, no client art -> neutral surfaces). Mock API.
+home-1440x900.png (+ -full)  http://127.0.0.1:4330/
+features-1440x900.png (+ -full)  http://127.0.0.1:4330/features/
+feature-detail-1440x900.png (+ -full)  http://127.0.0.1:4330/features/mystic-enchantments/
+news-1440x900.png (+ -full)  http://127.0.0.1:4330/news/
+news-post-1440x900.png (+ -full)  http://127.0.0.1:4330/news/2026/the-restoration-begins/
+timeline-1440x900.png (+ -full)  http://127.0.0.1:4330/timeline/
+download-1440x900.png (+ -full)  http://127.0.0.1:4322/download/
+armory-1440x900.png (+ -full)  http://127.0.0.1:4330/armory/?q=thor
+login-1440x900.png (+ -full)  http://127.0.0.1:4330/account/login/
+register-1440x900.png (+ -full)  http://127.0.0.1:4322/account/register/
+home-390x844.png (+ -full)  http://127.0.0.1:4330/
+features-390x844.png (+ -full)  http://127.0.0.1:4330/features/
+feature-detail-390x844.png (+ -full)  http://127.0.0.1:4330/features/mystic-enchantments/
+news-390x844.png (+ -full)  http://127.0.0.1:4330/news/
+news-post-390x844.png (+ -full)  http://127.0.0.1:4330/news/2026/the-restoration-begins/
+timeline-390x844.png (+ -full)  http://127.0.0.1:4330/timeline/
+download-390x844.png (+ -full)  http://127.0.0.1:4322/download/
+armory-390x844.png (+ -full)  http://127.0.0.1:4330/armory/?q=thor
+login-390x844.png (+ -full)  http://127.0.0.1:4330/account/login/
+register-390x844.png (+ -full)  http://127.0.0.1:4322/account/register/
+compare-home.png  reference home-desktop.png vs home-1440x900.png
+compare-home-mobile.png  reference home-mobile.png vs home-390x844.png
+compare-features.png  reference features-desktop.png vs features-1440x900.png
+compare-features-mobile.png  reference features-mobile.png vs features-390x844.png
+compare-feature-detail.png  reference feature-detail-desktop-full.png vs feature-detail-1440x900.png
+compare-news.png  reference news-desktop.png vs news-1440x900.png
+compare-news-mobile.png  reference news-mobile.png vs news-390x844.png
+compare-timeline.png  reference timeline-desktop.png vs timeline-1440x900.png
+compare-timeline-mobile.png  reference timeline-mobile.png vs timeline-390x844.png
+# iterations: *-r1.png = first pass, *-r2.png = after round-1 fixes (merged banners, smaller hub title, lazy-image loading in shots,
+# hero copy/beacon, timeline art opacity); final (untagged) = after round-2 fixes (nav Login/Register grouping, mobile news
+# feature image overflow). compare-*.png: left = owner reference (grimfallwow.com screenshots), right = Bronzebeard.

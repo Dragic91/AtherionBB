@@ -9,3 +9,10 @@ src/styles/tokens.css
 test-results/
 playwright-report/
 tests/lighthouse/out/
+
+# client-origin art (real WoW/Ascension images from the owner's client, D-032/D-033b): never commit, never in a public build.
+# Fill with: npm run art (copies launcher/ui-v3/static/client-art) or launcher/tools/extract-client-art.py --out website/public/client-art
+public/client-art/
+dist-private/
+# screenshots show client art: keep only screenshots/SHOTS.txt
+screenshots/*.png

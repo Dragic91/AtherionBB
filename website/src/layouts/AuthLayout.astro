@@ -1,22 +1,34 @@
 ---
-// Narrow layout for the anonymous account flows (register, verify, login, forgot, reset).
+// Narrow layout for the anonymous account flows (register, verify, login, forgot, reset): dark framed panel over
+// blurred key art (neutral surface without client art).
 import BaseLayout from './BaseLayout.astro';
+import Art from '../components/Art.astro';
+import { KEY_ART } from '../lib/art.ts';
 interface Props { title: string; description: string; noindex?: boolean; lead?: string }
 const { title, description, noindex = true, lead } = Astro.props;
 ---
 <BaseLayout title={title} description={description} noindex={noindex}>
-  <div class="container auth">
-    <div class="auth__panel card">
-      <h1>{title}</h1>
-      {lead && <p class="muted">{lead}</p>}
-      <slot />
+  <div class="auth-wrap">
+    <Art k={KEY_ART.auth} class="auth-wrap__bg" eager />
+    <div class="container auth">
+      <div class="auth__panel">
+        <h1>{title}</h1>
+        {lead && <p class="auth__lead">{lead}</p>}
+        <slot />
+      </div>
+      <slot name="after" />
     </div>
-    <slot name="after" />
   </div>
 </BaseLayout>
 
 <style>
-  .auth { padding-top: var(--bb-space-12); display: grid; justify-items: center; gap: var(--bb-space-6); }
-  .auth__panel { width: 100%; max-width: 560px; }
-  .auth__panel h1 { font-size: var(--bb-size-3xl); }
+  .auth-wrap { position: relative; isolation: isolate; overflow: hidden; min-height: calc(100vh - var(--bb-nav-h) - 120px); }
+  .auth-wrap :global(.auth-wrap__bg) { position: absolute; inset: 0; z-index: -2; background: radial-gradient(ellipse at 50% 0%, #2a2216, #0b0a08 70%); }
+  .auth-wrap :global(.auth-wrap__bg img) { filter: blur(5px); opacity: .45; transform: scale(1.06); }
+  .auth-wrap::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(11 12 15 / .4), rgb(11 12 15 / .9)); }
+  .auth { padding-block: var(--bb-space-12) var(--bb-space-16); display: grid; justify-items: center; gap: var(--bb-space-6); }
+  .auth__panel { width: 100%; max-width: 540px; padding: 32px 28px; background: rgb(14 14 13 / .94); border: 1px solid #4a4230; border-radius: 4px; box-shadow: 0 0 0 1px #000, 0 18px 40px rgb(0 0 0 / .6); }
+  .auth__panel h1 { font-size: clamp(30px, 2.6vw, 36px); margin-bottom: var(--bb-space-2); }
+  .auth__lead { color: var(--bb-surface-muted); }
+  .auth__panel :global(.btn[type='submit']), .auth__panel :global(form > .btn) { background: linear-gradient(145deg, var(--bb-brand-button-gold-1), var(--bb-brand-button-gold-2)); border-color: var(--bb-brand-button-gold-line); color: var(--bb-surface-action-fg); }
 </style>

@@ -1,6 +1,6 @@
 # Bronzebeard website
 
-Static-first site for Bronzebeard (spec: `docs/systems/WEBSITE.md`). Astro (static output) + Svelte 5 islands,
+Static-first site for Bronzebeard (spec: `docs/systems/WEBSITE.md`; look: the owner reference grimfallwow.com, P18.2b — tokens in `design/tokens.json`, fonts and art provenance in `ASSETS.md`). Astro (static output) + Svelte 5 islands,
 TypeScript, no Node server in production. Content is files in `content/`; feature pages come only from proven
 inventory rows (`../docs/feature-inventory.md`, proof gate §4.3).
 
@@ -23,8 +23,10 @@ and `before=2026-10-28` so only versions at least two weeks old resolve).
 | `npm run build:all` | all three |
 | `npm run mock-api` | mock API on `http://127.0.0.1:8787` (fake data, **no real password handling**) |
 | `npm run serve -- --dir dist --port 4321` | serve a build like Caddy does: clean URLs, armory shell rewrites, `/api/*` → the API (`--api <url>|real|mock`, default `API_TARGET`), 404 status, CSP + security headers |
-| `npm run dev` | `astro dev` (staging gate) with `/api` proxied to the API of `API_TARGET` (real bb-api when it answers; for the mock start `npm run mock-api` first) |
-| `npm run mocks` | regenerate the three design mocks in `mocks/` |
+| `npm run dev` | `astro dev` (staging gate, shows client art from `public/client-art/` when present) with `/api` proxied to the API of `API_TARGET` (real bb-api when it answers; for the mock start `npm run mock-api` first) |
+| `npm run art` | copy the extracted client art (D-032) from `launcher/ui-v3/static/client-art` into the gitignored `public/client-art/` |
+| `npm run build:private` | same as build with `PRIVATE_ART=1` (client art included, noindex) → `dist-private/`; never with `PUBLIC_MODE` |
+| `node scripts/shots.ts --ref <dir>` | screenshots of the key pages (1440×900, 390×844) + side-by-side with the reference into `screenshots/` (needs a PRIVATE_ART staging build on :4330 and `dist-public` on :4322) |
 | `npm run test:unit` | vitest: parser, proof gate, tokens/contrast, T-DIST, CSP/link helpers, content lint, news export, validation |
 | `npm run test:e2e` | builds all three variants, then Playwright (Chromium; desktop + 390 px mobile) incl. axe-core checks, against `API_TARGET` (see below) |
 | `npm run test:lighthouse` | Lighthouse (mobile) on 6 pages against `dist/` (+ `dist-public/` for Register), asserts ≥ 90 in all 4 categories |
@@ -32,8 +34,8 @@ and `before=2026-10-28` so only versions at least two weeks old resolve).
 
 First run of the browser tests: `npx playwright install chromium`.
 
-Build flags (environment): `PUBLIC_MODE=1`, `BB_BUILD=production|staging|dev` (default production), `BB_THEME=w1|w2|w3`
-(default `w1` Forge-lit Hall), `BB_OUT_DIR`, `BB_SITE_URL`, `BB_REPO_ROOT` (where `docs/` lives, default `..`).
+Build flags (environment): `PUBLIC_MODE=1`, `BB_BUILD=production|staging|dev` (default production), `PRIVATE_ART=1` (client art, D-032/D-033b),
+`BB_OUT_DIR`, `BB_SITE_URL`, `BB_REPO_ROOT` (where `docs/` lives, default `..`).
 
 ## Layout
 
@@ -41,13 +43,14 @@ Build flags (environment): `PUBLIC_MODE=1`, `BB_BUILD=production|staging|dev` (d
 design/            tokens.json (W3C tokens, 3 themes) + contrast.json (pairs + targets)
 content/           features/ news/<yyyy>/ timeline/ pages/ data/site.yaml   (schemas: src/content.config.ts)
 src/pages          every route of WEBSITE §2.2
-src/components     Astro components (nav, footer, cards, beacon, proof block, MDX components, original SVG art)
+src/components     Astro components (nav, footer, cards, beacon, proof block, MDX components, mark/wordmark, icons, art frame)
 src/islands        Svelte 5 islands (account flows, armory, status) + API client, captcha, validation
 src/lib            pure logic: inventory parser, proof gate, feature map, tokens, news export, build checks
 src/generated      build outputs (gitignored): inventory.json, gate.json, build-report.txt, contrast/budget reports
-scripts/           build-tokens, copy-fonts, inventory, lint-content, postbuild, check-dist, build-mocks, run-env
+scripts/           build-tokens, copy-fonts, inventory, lint-content, postbuild, check-dist, run-env, out-dir, copy-client-art, shots
 dev/               mock-api/ (fake bb-api), serve.mjs (Caddy stand-in)
-mocks/             W1/W2/W3 design mocks (open mocks/index.html)
+public/client-art/ client-origin art (gitignored, D-032; only `astro dev` and PRIVATE_ART builds use it)
+screenshots/       review screenshots (PNGs gitignored; SHOTS.txt is the index)
 tests/             unit/ e2e/ a11y/ lighthouse/
 ```
 

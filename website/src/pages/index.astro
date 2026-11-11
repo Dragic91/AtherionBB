@@ -1,110 +1,214 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroArt from '../components/art/HeroArt.astro';
 import Wordmark from '../components/Wordmark.astro';
 import Beacon from '../components/Beacon.astro';
-import NewsCard from '../components/NewsCard.astro';
-import TrimHead from '../components/TrimHead.astro';
-import { t } from '../i18n/index.ts';
-import { DISCORD_URL, PUBLIC_MODE, SITE, SITE_URL } from '../lib/config.ts';
+import Art from '../components/Art.astro';
+import Icon from '../components/Icon.astro';
+import { formatDate } from '../i18n/index.ts';
+import { PUBLIC_MODE, SITE, SITE_URL } from '../lib/config.ts';
 import { PILLARS } from '../lib/feature-map.ts';
+import { KEY_ART, featureArtKey, newsArtKey } from '../lib/art.ts';
 import { candidateCount, inventory, newsPosts, newsUrl, publishedFeatures, timelineDateLabel, timelineItems } from '../lib/content.ts';
 
 const published = await publishedFeatures();
 const publishedSlugs = new Set(published.map((f) => f.data.slug));
-const pillars = PILLARS.map((p) => ({ ...p, href: p.slugs.find((s) => publishedSlugs.has(s)) })).filter((p) => p.href);
-const news = (await newsPosts()).slice(0, 3);
-const tl = (await timelineItems()).filter((i) => i.data.era !== 'next').slice(-4).reverse();
+const pillars = PILLARS.map((p) => ({ ...p, href: p.slugs.find((s) => publishedSlugs.has(s)), cat: published.find((f) => (p.slugs as readonly string[]).includes(f.data.slug))?.data.category })).filter((p) => p.href);
+const news = (await newsPosts()).slice(0, 4);
+const [lead, ...rest] = news;
+const items = await timelineItems();
+const tl = items.filter((i) => i.data.era !== 'next').slice(-4).reverse();
+const latestRestoration = items.filter((i) => i.data.era === 'restoration').at(-1);
 const total = candidateCount();
 const count = published.length;
-const play = PUBLIC_MODE ? '/download/' : '/connect/';
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Bronzebeard', url: SITE_URL + '/' },
   { '@context': 'https://schema.org', '@type': 'Organization', name: 'Bronzebeard', url: SITE_URL + '/' },
 ];
 ---
 <BaseLayout title="Bronzebeard" description="Bronzebeard — Warcraft Reborn: Classic+ for the original nine classes, restored as a self-hosted realm." jsonLd={jsonLd}>
-  <section class="hero" aria-label="Welcome">
-    <HeroArt />
-    <div class="hero__content container">
-      <Wordmark size="hero" as="h1" />
-      <p class="hero__pitch">{t('site.pitch')}</p>
-      <div class="btn-row">
-        <a class="btn btn--primary" href={play}>Play now</a>
-        <a class="btn btn--secondary" href="/features/">Explore features</a>
+  <section class="hero home-hero" aria-label="Welcome">
+    <Art k={KEY_ART.home} class="home-hero__bg" eager />
+    <div class="home-hero__grid container">
+      <div class="home-hero__text">
+        <Wordmark size="hero" as="div" />
+        <h1 class="home-hero__title">Warcraft Reborn,<br /> restored.</h1>
+        <p class="home-hero__pitch">Classic+ for the original nine classes, with Warcraft Reborn spells and talents — restored on a realm we run ourselves.</p>
+        <div class="btn-row home-hero__ctas">
+          <a class="btn btn--play" href={PUBLIC_MODE ? '/download/' : '/connect/'}><Icon name="play" size={18} />Play now</a>
+          {PUBLIC_MODE ? (
+            <>
+              <a class="btn btn--green" href="/account/register/">Register</a>
+              <a class="btn btn--green" href="/download/">Download</a>
+            </>
+          ) : (
+            <a class="btn btn--green" href="/features/">Features</a>
+          )}
+        </div>
+        <p class="home-hero__note">Realm {SITE.realmName} · client build {SITE.realmBuild} · <Beacon href="/status/" class="hero__beacon" /></p>
+        {latestRestoration && (
+          <a class="announce" href="/timeline/">
+            <span class="announce__caps">Restoration · {timelineDateLabel(latestRestoration.data)}</span>
+            <span class="announce__sub">{latestRestoration.data.title}</span>
+          </a>
+        )}
       </div>
-      <Beacon href="/status/" class="hero__beacon" />
+      <div class="showcase" aria-hidden="true">
+        <div class="showcase__win framed">
+          <div class="showcase__bar"><span class="showcase__dot"></span><b>Bronzebeard</b><span>/ Warcraft Reborn</span></div>
+          <Art k={KEY_ART.showcase} class="showcase__img" />
+        </div>
+        <div class="showcase__small framed"><Art k={KEY_ART.showcaseSmall} small class="showcase__img" /></div>
+        <p class="showcase__cap"><Icon name="monitor" size={16} />Ultra-HD client profile</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container home-news" aria-labelledby="news-h">
+    <div class="sec-head">
+      <h2 id="news-h">Latest News &amp; Updates</h2>
+      <a class="sec-head__more" href="/news/">All news <Icon name="arrow-right" size={20} /></a>
+    </div>
+    {lead && (
+      <article class="news-lead">
+        <Art k={newsArtKey(lead.data.slug, lead.data.category)} class="news-lead__art framed" />
+        <div class="news-lead__text">
+          <p class="news-date"><time datetime={lead.data.date}>{formatDate(lead.data.date)}</time></p>
+          <h3 class="news-lead__title"><a href={newsUrl(lead)}>{lead.data.title}</a></h3>
+          <p class="news-lead__sum">{lead.data.summary}</p>
+          <a class="readmore" href={newsUrl(lead)} aria-label={`Read the article: ${lead.data.title}`}>Read the article <Icon name="arrow-right" size={18} /></a>
+        </div>
+      </article>
+    )}
+    {rest.length > 0 && (
+      <div class="news-mini">
+        {rest.map((n) => (
+          <article class="news-mini__item">
+            <Art k={newsArtKey(n.data.slug, n.data.category)} small class="news-mini__art framed" />
+            <div>
+              <p class="news-date"><time datetime={n.data.date}>{formatDate(n.data.date)}</time></p>
+              <h3 class="news-mini__title"><a href={newsUrl(n)}>{n.data.title}</a></h3>
+              <p class="news-mini__sum">{n.data.summary}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <section class="band band--art" aria-labelledby="proof-h">
+    <Art k={KEY_ART.proof} class="band__bg" />
+    <div class="band__inner proof-count">
+      <p class="band__eyebrow">Proven, not promised</p>
+      <h2 class="band__title" id="proof-h"><span class="num" data-testid="proven-count">{count}</span> of <span class="num">{total}</span> feature pages proven</h2>
+      <p class="band__text">A feature page appears only when every inventory row behind it is verified on our realm with recorded evidence. Today {inventory.counts.proven} of {inventory.counts.rows} inventory rows are verified.</p>
+      <progress max={total} value={count} aria-label={`${count} of ${total} feature pages proven`}></progress>
+      <a class="btn btn--primary band__btn" href="/features/">See the feature catalogue</a>
+      <a class="btn btn--secondary band__btn band__btn--line" href="/timeline/">Full timeline</a>
     </div>
   </section>
 
   {pillars.length > 0 && (
-    <section class="section container" aria-labelledby="pillars-h">
-      <TrimHead title="What makes Bronzebeard" id="pillars-h" />
+    <section class="container section" aria-labelledby="pillars-h">
+      <div class="sec-head"><h2 id="pillars-h">What makes Bronzebeard</h2></div>
       <div class="grid grid--3">
         {pillars.map((p) => (
-          <a class="card card--link" href={`/features/${p.href}/`}><h3>{p.title}</h3><p class="muted">{p.blurb}</p></a>
+          <a class="pillar" href={`/features/${p.href}/`}>
+            <Art k={p.cat ? featureArtKey(p.cat) : undefined} small class="pillar__art" />
+            <span class="pillar__text"><span class="pillar__title">{p.title}</span><span class="pillar__blurb">{p.blurb}</span></span>
+          </a>
         ))}
       </div>
     </section>
   )}
 
-  <section class="section section--band" aria-labelledby="news-h">
-    <div class="container">
-      <TrimHead title="Latest news" id="news-h" />
-      <div class="grid grid--3">
-        {news.map((n) => <NewsCard href={newsUrl(n)} title={n.data.title} date={n.data.date} category={n.data.category} summary={n.data.summary} />)}
-      </div>
-      <p><a href="/news/">All news</a></p>
-    </div>
-  </section>
-
-  <section class="section container" aria-labelledby="proof-h">
-    <TrimHead title="Proven, not promised" id="proof-h" />
-    <div class="proof-count card">
-      <p class="proof-count__num"><span class="num" data-testid="proven-count">{count}</span> of <span class="num">{total}</span> feature pages proven</p>
-      <progress max={total} value={count} aria-label={`${count} of ${total} feature pages proven`}></progress>
-      <p class="muted">A feature page appears only when every inventory row behind it is verified on our realm with recorded evidence. Today {inventory.counts.proven} of {inventory.counts.rows} inventory rows are verified.</p>
-      <p><a href="/features/">See the feature catalogue</a></p>
-    </div>
-  </section>
-
-  <section class="section section--band" aria-labelledby="tl-h">
-    <div class="container">
-      <TrimHead title="From the timeline" id="tl-h" />
+  <section class="band" aria-labelledby="tl-h">
+    <div class="band__inner">
+      <p class="band__eyebrow">From the timeline</p>
+      <h2 class="band__title" id="tl-h">Bronzebeard, then and now</h2>
       <ol class="tl-teaser">
-        {tl.map((i) => <li class="card"><p class="meta">{timelineDateLabel(i.data)}</p><h3>{i.data.title}</h3></li>)}
+        {tl.map((i) => <li><span class="tl-teaser__date">{timelineDateLabel(i.data)}</span><span class="tl-teaser__title">{i.data.title}</span></li>)}
       </ol>
-      <p><a href="/timeline/">Full timeline</a></p>
+      <a class="btn btn--secondary band__btn band__btn--line" href="/timeline/">Full timeline</a>
     </div>
-  </section>
-
-  <section class="section container" aria-labelledby="join-h">
-    <TrimHead title="Join us" id="join-h" />
-    <div class="btn-row">
-      {DISCORD_URL && <a class="btn btn--secondary" href="/discord/">Discord</a>}
-      <a class="btn btn--secondary" href="/news/">Follow the news</a>
-      {PUBLIC_MODE ? <a class="btn btn--primary" href="/account/register/">Create an account</a> : <a class="btn btn--primary" href="/connect/">How to connect</a>}
-      {PUBLIC_MODE && <a class="btn btn--secondary" href="/download/">Download the launcher</a>}
-    </div>
-    <p class="meta">Realm: {SITE.realmName}, client build {SITE.realmBuild}.</p>
   </section>
 </BaseLayout>
 
 <style>
-  .hero { position: relative; isolation: isolate; min-height: min(78vh, 760px); display: grid; align-items: end; background: var(--bb-surface-hero-bg); color: var(--bb-surface-hero-text); overflow: hidden; }
-  .hero :global(.hero-art) { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-  .hero__content { padding-block: var(--bb-space-24) var(--bb-space-12); display: grid; gap: var(--bb-space-6); justify-items: start; }
-  .hero__pitch { font-size: var(--bb-size-xl); max-width: 36ch; margin: 0; color: var(--bb-surface-hero-text); }
-  .hero :global(.hero__beacon) { color: var(--bb-surface-hero-text); min-height: 32px; }
-  .proof-count { display: grid; gap: var(--bb-space-3); max-width: 720px; }
-  .proof-count__num { font-family: var(--bb-font-heading); font-size: var(--bb-size-2xl); margin: 0; color: var(--bb-surface-text-2); }
-  .proof-count__num .num { color: var(--bb-surface-accent); }
-  progress { width: 100%; height: 12px; appearance: none; border: 1px solid var(--bb-surface-border-strong); border-radius: var(--bb-radius-full); background: var(--bb-surface-section); overflow: hidden; }
-  progress::-webkit-progress-bar { background: var(--bb-surface-section); }
-  progress::-webkit-progress-value { background: var(--bb-brand-rune-400); }
-  progress::-moz-progress-bar { background: var(--bb-brand-rune-400); }
-  .tl-teaser { list-style: none; padding: 0; margin: 0 0 var(--bb-space-4); display: grid; gap: var(--bb-space-4); grid-template-columns: 1fr; }
-  @media (min-width: 768px) { .tl-teaser { grid-template-columns: repeat(4, 1fr); } }
-  .tl-teaser h3 { font-size: var(--bb-size-md); margin: 0; }
-  .tl-teaser .meta { margin: 0 0 var(--bb-space-1); }
+  /* hero */
+  .home-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--bb-surface-hero-bg); color: var(--bb-surface-hero-text); }
+  .home-hero :global(.home-hero__bg) { position: absolute; inset: 0; z-index: -2; }
+  .home-hero :global(.home-hero__bg img) { filter: blur(6px) saturate(.8); transform: scale(1.06); opacity: .55; }
+  .home-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(10 13 20 / .92) 0%, rgb(10 13 20 / .72) 55%, rgb(10 13 20 / .55) 100%), linear-gradient(180deg, transparent 70%, var(--bb-surface-bg) 100%); }
+  .home-hero__grid { display: grid; gap: var(--bb-space-8); padding-block: var(--bb-space-8) var(--bb-space-12); align-items: center; }
+  @media (min-width: 1024px) { .home-hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--bb-space-16); padding-block: 30px 72px; padding-inline: calc(var(--bb-gutter) + 60px) var(--bb-gutter); } }
+  .home-hero__text { display: grid; justify-items: start; gap: 0; }
+  .home-hero__title { font-family: var(--bb-font-headline); font-weight: 700; font-size: var(--bb-size-hero); line-height: 1.08; letter-spacing: -.035em; color: var(--bb-surface-hero-text); text-shadow: var(--bb-shadow-text); margin: 22px 0 18px; }
+  .home-hero__pitch { font-size: 17.3px; line-height: 1.5; color: #d9dce3; text-shadow: var(--bb-shadow-text); max-width: 34em; margin: 0 0 22px; }
+  .home-hero__note { font-size: 14px; color: #c4cad4; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .home-hero :global(.hero__beacon) { color: #c4cad4; font-size: 14px; min-height: 32px; text-decoration: none; }
+  .home-hero :global(.hero__beacon:hover) { text-decoration: underline; }
+  .home-hero :global(.hero__beacon .beacon__dot) { width: 9px; height: 9px; }
+  .announce { display: grid; justify-items: center; width: 100%; margin-top: 24px; padding-top: 22px; border-top: 1px solid rgb(255 255 255 / .22); text-decoration: none; text-align: center; }
+  .announce__caps { font: 700 19.5px/1.3 var(--bb-font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--bb-brand-gold-300); text-shadow: 0 4px 14px rgb(0 0 0 / .55); }
+  .announce__sub { font: 600 22px/1.35 var(--bb-font-body); color: rgb(255 241 199 / .92); text-shadow: 0 4px 14px rgb(0 0 0 / .55); }
+  .announce:hover .announce__sub { text-decoration: underline; }
+  /* showcase */
+  .showcase { position: relative; padding-bottom: 92px; max-width: 600px; justify-self: end; width: 100%; }
+  .showcase__win { border-radius: 10px; overflow: hidden; background: #0d1220; border-color: #2a3346; }
+  .showcase__bar { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; background: #121a2b; font-size: 12px; color: #c7cede; border-bottom: 1px solid #222c40; }
+  .showcase__bar b { color: #fff; }
+  .showcase__dot { width: 6px; height: 6px; border-radius: 50%; background: #c7cede; margin-right: 6px; }
+  .showcase :global(.showcase__img) { aspect-ratio: 16 / 7.5; }
+  .showcase__small { position: absolute; left: -8%; bottom: 26px; width: 54%; border-radius: 10px; overflow: hidden; border: 6px solid #1b1f29; background: #1b1f29; }
+  .showcase__small :global(.showcase__img) { aspect-ratio: 16 / 9; border-radius: 4px; }
+  .showcase__cap { position: absolute; left: -8%; bottom: -6px; display: flex; align-items: center; gap: 6px; font: 700 13px var(--bb-font-body); color: #e7e9ee; margin: 0; }
+  @media (max-width: 1023px) { .showcase { justify-self: center; padding-bottom: 70px; } .showcase__small { left: -2%; width: 50%; bottom: 24px; } .showcase__cap { left: 0; } }
+  /* news */
+  .home-news { padding-block: var(--bb-space-8) var(--bb-space-8); }
+  .news-date { font-size: 13px; letter-spacing: .02em; color: var(--bb-surface-muted); margin: 0 0 6px; }
+  .news-lead { display: grid; gap: var(--bb-space-6); padding-bottom: var(--bb-space-6); border-bottom: 1px solid var(--bb-surface-border); align-items: center; }
+  @media (min-width: 900px) { .news-lead { grid-template-columns: 432px 1fr; gap: 32px; } }
+  .news-lead :global(.news-lead__art) { aspect-ratio: 432 / 392; max-height: 392px; }
+  @media (max-width: 899px) { .news-lead :global(.news-lead__art) { aspect-ratio: 16 / 9; } }
+  .news-lead__title { font-size: clamp(24px, 2vw, 29px); line-height: 1.3; margin: 0 0 14px; max-width: 18em; }
+  .news-lead__title a, .news-mini__title a { color: var(--bb-surface-text-2); text-decoration: none; }
+  .news-lead__title a:hover, .news-mini__title a:hover { color: var(--bb-brand-gold-400); }
+  .news-lead__sum { font-size: 17px; color: #c9c8bf; max-width: 36em; margin: 0 0 14px; }
+  .readmore { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; min-height: 32px; }
+  .news-mini { display: grid; gap: var(--bb-space-6); padding-top: var(--bb-space-6); }
+  @media (min-width: 900px) { .news-mini { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
+  .news-mini__item { display: grid; grid-template-columns: 176px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 480px) { .news-mini__item { grid-template-columns: 120px 1fr; } }
+  .news-mini__item :global(.news-mini__art) { aspect-ratio: 176 / 110; }
+  .news-mini__title { font-size: 21px; line-height: 1.3; margin: 0 0 10px; }
+  .news-mini__sum { font-size: 14.5px; color: #c9c8bf; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* full-bleed bands ("21 New Custom Classes" style) */
+  .band { position: relative; isolation: isolate; overflow: hidden; background: #181818; border-top: 4px solid #000; padding-block: clamp(64px, 12vw, 180px) var(--bb-space-12); }
+  .band--art { background: #0d0d0d; border-top: 10px solid #2e2419; box-shadow: inset 0 3px 0 #4a3a28; }
+  .band :global(.band__bg) { position: absolute; inset: 0; z-index: -2; }
+  .band :global(.band__bg img) { filter: blur(3px); opacity: .5; }
+  .band--art::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(13 13 13 / .25), rgb(13 13 13 / .92) 75%); }
+  .band__inner { width: 100%; max-width: calc(836px + 2 * var(--bb-gutter)); margin-inline: auto; padding-inline: var(--bb-gutter); display: grid; gap: 14px; }
+  .band__eyebrow { font: 700 17.6px var(--bb-font-body); text-transform: uppercase; color: var(--bb-surface-text-2); margin: 0; }
+  .band__title { font: 700 clamp(30px, 3vw, 42px)/1.15 var(--bb-font-body); color: #fff; text-shadow: var(--bb-shadow-outline); margin: 0; }
+  .band__title .num { color: var(--bb-brand-gold-300); }
+  .band__text { font-size: 19px; line-height: 1.6; color: #fff; margin: 0; }
+  .band__btn { width: 100%; min-height: 50px; font-size: 17.6px; }
+  .band__btn--line { background: transparent; border: 2px solid var(--bb-brand-button-gold-line); color: var(--bb-brand-gold-300); text-transform: uppercase; letter-spacing: .06em; }
+  progress { width: 100%; height: 10px; appearance: none; border: 1px solid #5c4d2c; border-radius: 2px; background: #0b0b0b; overflow: hidden; margin: 4px 0 10px; }
+  progress::-webkit-progress-bar { background: #0b0b0b; }
+  progress::-webkit-progress-value { background: linear-gradient(90deg, var(--bb-brand-button-gold-1), var(--bb-brand-button-gold-2)); }
+  progress::-moz-progress-bar { background: var(--bb-brand-button-gold-1); }
+  .tl-teaser { list-style: none; padding: 0; margin: 6px 0 12px; display: grid; gap: 0; }
+  .tl-teaser li { display: grid; grid-template-columns: minmax(0, 11em) 1fr; gap: var(--bb-space-4); padding: 12px 0; border-bottom: 1px solid #2c2c2c; }
+  .tl-teaser__date { color: var(--bb-brand-gold-400); font-weight: 700; }
+  .tl-teaser__title { color: #fff; }
+  @media (max-width: 560px) { .tl-teaser li { grid-template-columns: 1fr; gap: 2px; } }
+  /* pillars */
+  .pillar { display: grid; border: 1px solid #2c2618; border-radius: var(--bb-radius-lg); overflow: hidden; text-decoration: none; background: #0f0f0e; }
+  .pillar :global(.pillar__art) { aspect-ratio: 16 / 8; }
+  .pillar__text { display: grid; gap: 6px; padding: 18px 20px 22px; }
+  .pillar__title { font: 700 22px var(--bb-font-body); color: #fff3cd; }
+  .pillar__blurb { color: var(--bb-surface-text); }
+  .pillar:hover { border-color: var(--bb-brand-gold-line); }
 </style>

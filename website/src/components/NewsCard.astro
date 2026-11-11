@@ -1,22 +1,32 @@
 ---
+// News row (reference "Latest articles"): framed image left, Marcellus title, date, summary.
 import { formatDate } from '../i18n/index.ts';
-interface Props { href: string; title: string; date: string; category: string; summary: string; dense?: boolean; headingLevel?: 2 | 3 }
-const { href, title, date, category, summary, dense = false, headingLevel = 3 } = Astro.props;
+import Art from './Art.astro';
+import { newsArtKey } from '../lib/art.ts';
+interface Props { href: string; slug: string; title: string; date: string; category: string; summary: string; headingLevel?: 2 | 3 }
+const { href, slug, title, date, category, summary, headingLevel = 3 } = Astro.props;
 const H = `h${headingLevel}` as 'h2' | 'h3';
 ---
-<article class={`card news-card${dense ? ' news-card--dense' : ''}`}>
-  <p class="meta"><time datetime={date}>{formatDate(date)}</time> · <span class="chip">{category}</span></p>
-  <H class="news-card__title"><a href={href}>{title}</a></H>
-  {!dense && <p class="clamp-3 muted">{summary}</p>}
+<article class="news-row">
+  <Art k={newsArtKey(slug, category)} small class="news-row__art framed" />
+  <div class="news-row__text">
+    <H class="news-row__title"><a href={href}>{title}</a></H>
+    <p class="news-row__meta"><time datetime={date}>{formatDate(date)}</time> · <span class="chip">{category}</span></p>
+    <p class="news-row__sum">{summary}</p>
+  </div>
 </article>
 
 <style>
-  .news-card { display: flex; flex-direction: column; gap: var(--bb-space-2); transition: border-color var(--bb-motion-base); }
-  .news-card:hover, .news-card:focus-within { border-color: var(--bb-brand-bronze-400); }
-  .news-card__title { font-size: var(--bb-size-lg); margin: 0; }
-  .news-card__title a { color: var(--bb-surface-text-2); text-decoration: none; }
-  .news-card__title a::after { content: ''; position: absolute; inset: 0; }
-  .news-card__title a:focus-visible { outline: none; }
-  .news-card:has(a:focus-visible) { outline: 2px solid var(--bb-surface-focus); outline-offset: 2px; }
-  .news-card .meta { margin: 0; }
+  .news-row { position: relative; display: grid; gap: 18px; padding: 22px; background: rgb(14 14 12 / .9); border: 1px solid #3a3424; border-radius: 2px; }
+  @media (min-width: 720px) { .news-row { grid-template-columns: 300px 1fr; gap: 28px; } }
+  .news-row :global(.news-row__art) { aspect-ratio: 300 / 168; border-radius: 2px; }
+  .news-row__title { font-size: clamp(22px, 2vw, 26px); line-height: 1.3; margin: 0 0 10px; }
+  .news-row__title a { color: var(--bb-surface-text-2); text-decoration: none; }
+  .news-row__title a::after { content: ''; position: absolute; inset: 0; }
+  .news-row:hover .news-row__title a { color: var(--bb-brand-gold-400); }
+  .news-row__title a:focus-visible { outline: none; }
+  .news-row:has(a:focus-visible) { outline: 2px solid var(--bb-surface-focus); outline-offset: 2px; }
+  .news-row__meta { font-size: 14px; color: var(--bb-surface-muted); margin: 0 0 12px; }
+  .news-row__meta .chip { font-size: 11.5px; }
+  .news-row__sum { color: var(--bb-surface-text); margin: 0; max-width: 72ch; }
 </style>

@@ -1,12 +1,13 @@
 // T-CONTRAST, T-DIST, CSP/link helpers, content lint, news export, validation, status mapping, site config.
 import { describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { assertArtAllowed, outDir, privateArt } from '../../scripts/out-dir.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { contrast } from '../../src/lib/contrast.ts';
 import { checkContrast, toCss } from '../../src/lib/tokens.ts';
-import { cspHeader, forbiddenFiles, inlineScripts, inlineStyles, internalLinks, resolves } from '../../src/lib/build-checks.ts';
+import { clientArtLeaks, cspHeader, forbiddenFiles, inlineScripts, inlineStyles, internalLinks, resolves } from '../../src/lib/build-checks.ts';
 import { lintMdx } from '../../src/lib/content-lint.ts';
 import { exportNews, mapCategory, toCommonMark, validateLauncherNews } from '../../src/lib/news-export.ts';
 import { accountError, confirmError, emailError, passwordError } from '../../src/islands/validate.ts';
@@ -27,16 +28,16 @@ describe('T-CONTRAST', () => {
   it('every listed pair in every theme meets its target', () => {
     expect(results.filter((r) => !r.ok).map((r) => `${r.theme} ${r.fg}/${r.bg} ${r.ratio}`)).toEqual([]);
   });
-  it('recomputes every ratio printed in WEBSITE.md §3.2 (W1) to 2 decimals', () => {
+  it('recomputes every recorded ratio (contrast.json spec, WEBSITE.md §3.2) to 2 decimals', () => {
     const withSpec = results.filter((r) => r.spec !== undefined);
     expect(withSpec.length).toBeGreaterThanOrEqual(30);
     expect(withSpec.filter((r) => !r.specOk)).toEqual([]);
   });
-  it('emits CSS variables for all three themes', () => {
+  it('emits CSS variables for the reference palette', () => {
     const css = toCss(tokens);
-    expect(css).toContain('--bb-brand-rune-400: #4FD1C5;');
-    expect(css).toContain('[data-theme="w2"]');
-    expect(css).toContain('[data-theme="w3"]');
+    expect(css).toContain('--bb-brand-gold-400: #F1D593;');
+    expect(css).toContain('--bb-surface-bg: #0B0C0F;');
+    expect(css).toContain('--bb-font-display: Marcellus');
   });
 });
 
@@ -54,6 +55,30 @@ describe('T-DIST', () => {
     const bad = spawnSync(process.execPath, ['scripts/check-dist.ts', dir], { cwd: site, encoding: 'utf8' });
     expect(bad.status).toBe(1);
     expect(bad.stderr).toMatch(/patch-4\.mpq/);
+  });
+});
+
+describe('client art (D-032/D-033b)', () => {
+  it('PRIVATE_ART selects dist-private and is refused with PUBLIC_MODE', () => {
+    expect(outDir({})).toBe('dist');
+    expect(privateArt({})).toBe(false);
+    expect(outDir({ PRIVATE_ART: '1' })).toBe('dist-private');
+    expect(outDir({ PRIVATE_ART: '1', BB_OUT_DIR: 'x' })).toBe('x');
+    expect(() => assertArtAllowed({ PRIVATE_ART: '1', PUBLIC_MODE: '1' })).toThrow(/never public/);
+    expect(() => assertArtAllowed({ PUBLIC_MODE: '1' })).not.toThrow();
+  });
+  it('clientArtLeaks finds files and references', () => {
+    const files: Record<string, string> = { 'index.html': '<img src="/client-art/x.webp">', 'a.css': 'body{}', 'client-art/x.webp': '' };
+    expect(clientArtLeaks(Object.keys(files), (p) => files[p])).toEqual(['client-art/x.webp', 'index.html (reference)']);
+    expect(clientArtLeaks(['a.css'], (p) => files[p])).toEqual([]);
+  });
+  // The default build (`npm run build`, PRIVATE_ART unset) writes dist/; PRIVATE_ART builds go to dist-private/.
+  const dist = join(site, 'dist');
+  it.skipIf(!existsSync(join(dist, 'index.html')))('dist/ (default build) contains no client-art file or reference', () => {
+    const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
+    const files = walk(dist).map((f) => f.slice(dist.length + 1).replace(/\\/g, '/'));
+    expect(clientArtLeaks(files, (p) => readFileSync(join(dist, p), 'utf8'))).toEqual([]);
+    expect(files.some((f) => /client-art/i.test(f))).toBe(false);
   });
 });
 

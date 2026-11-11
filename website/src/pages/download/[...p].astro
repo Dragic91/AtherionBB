@@ -3,7 +3,7 @@
 // until a signed release exists the page says so instead of inventing a version or checksum.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import TrimHead from '../../components/TrimHead.astro';
+
 import { PUBLIC_MODE } from '../../lib/config.ts';
 export function getStaticPaths() {
   return PUBLIC_MODE ? [{ params: { p: undefined } }] : [];
@@ -22,7 +22,7 @@ const release = null as null | { version: string; date: string; size: string; sh
       <div class="notice notice--warn" data-testid="no-release"><p>No signed launcher release is published yet. This page shows the version, size, SHA-256 and signer once the first release exists.</p></div>
     )}
     <p><strong>System requirements:</strong> Windows 10 or 11 (64-bit) with Microsoft WebView2.</p>
-    <TrimHead title="How the launcher works" />
+    <h2>How the launcher works</h2>
     <ol class="steps">
       <li><strong>Install</strong> the launcher.</li>
       <li><strong>Sign in</strong> with your Bronzebeard account.</li>

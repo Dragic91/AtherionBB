@@ -76,13 +76,13 @@
 <style>
   .status-hero { display: grid; gap: var(--bb-space-8); align-items: center; padding: var(--bb-space-8); background: var(--bb-surface-card); border: 1px solid var(--bb-surface-border); border-radius: var(--bb-radius-lg); }
   @media (min-width: 768px) { .status-hero { grid-template-columns: auto 1fr; } }
-  .disc { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #3A3F45, #1A1C1F); border: 2px solid var(--bb-brand-bronze-400); }
+  .disc { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #3A3F45, #1A1C1F); border: 2px solid var(--bb-brand-gold-line); }
   .disc__core { width: 36px; height: 36px; border-radius: 50%; background: var(--bb-surface-muted); }
-  [data-state='online'] .disc__core { background: var(--bb-surface-ok); box-shadow: 0 0 0 6px rgb(167 240 232 / .2), 0 0 24px rgb(79 209 197 / .55); animation: bb-pulse 2.4s var(--bb-motion-ease) infinite; }
+  [data-state='online'] .disc__core { background: var(--bb-surface-ok); box-shadow: 0 0 0 6px rgb(76 194 106 / .2), 0 0 24px rgb(76 194 106 / .5); animation: bb-pulse 2.4s var(--bb-motion-ease) infinite; }
   [data-state='login-only'] .disc__core { background: var(--bb-surface-warn); }
   [data-state='unknown'] .disc, [data-state='checking'] .disc { border-style: dashed; }
   [data-state='unknown'] .disc__core, [data-state='checking'] .disc__core { background: transparent; border: 2px dashed var(--bb-surface-muted); }
-  .status-label { font-family: var(--bb-font-heading); font-size: var(--bb-size-3xl); font-weight: 700; margin: 0 0 var(--bb-space-2); color: var(--bb-surface-text-2); }
+  .status-label { font-family: var(--bb-font-display); font-size: var(--bb-size-3xl); font-weight: 400; margin: 0 0 var(--bb-space-2); color: var(--bb-surface-text-2); }
   [data-state='online'] .status-label { color: var(--bb-surface-ok); }
   [data-state='login-only'] .status-label { color: var(--bb-surface-warn); }
   .kv { display: grid; grid-template-columns: max-content 1fr; gap: var(--bb-space-1) var(--bb-space-6); margin: var(--bb-space-4) 0; }

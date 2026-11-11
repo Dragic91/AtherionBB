@@ -1,7 +1,0 @@
----
-import Knot from './art/Knot.astro';
-interface Props { title: string; id?: string; level?: 2 | 3 }
-const { title, id, level = 2 } = Astro.props;
-const H = `h${level}` as 'h2' | 'h3';
----
-<div class="trim-head"><Knot /><H id={id}>{title}</H></div>

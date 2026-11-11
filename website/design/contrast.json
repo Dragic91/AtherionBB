@@ -1,54 +1,439 @@
 {
-  "$description": "Colour pairs that must keep their WCAG 2.2 contrast target (T-CONTRAST). themePairs are checked for every theme in tokens.json (theme.<id>.<role>); fixedPairs use literal token paths. 4.5 = AA normal text, 3.0 = AA large text / UI components. spec = the ratio printed in WEBSITE.md §3.2 for W1 (recomputed and compared to 2 decimals).",
+  "$description": "Colour pairs that must keep their WCAG 2.2 contrast target (T-CONTRAST). themePairs are checked for every theme in tokens.json (theme.<id>.<role>); fixedPairs use literal token paths. 4.5 = AA normal text, 3.0 = AA large text / UI components. spec = the recorded ratio for the current palette (P18.2b reference look); a palette change must update it deliberately (and WEBSITE.md §3.2).",
   "themePairs": [
-    { "fg": "text", "bg": "bg", "target": 4.5, "spec": { "w1": 16.38 } },
-    { "fg": "text", "bg": "card", "target": 4.5, "spec": { "w1": 13.39 } },
-    { "fg": "text", "bg": "section", "target": 4.5, "spec": { "w1": 15.05 } },
-    { "fg": "text-2", "bg": "bg", "target": 4.5, "spec": { "w1": 13.29 } },
-    { "fg": "text-2", "bg": "card", "target": 4.5, "spec": { "w1": 10.86 } },
-    { "fg": "muted", "bg": "bg", "target": 4.5, "spec": { "w1": 6.97 } },
-    { "fg": "muted", "bg": "section", "target": 4.5, "spec": { "w1": 6.40 } },
-    { "fg": "muted", "bg": "card", "target": 4.5, "spec": { "w1": 5.70 } },
-    { "fg": "accent", "bg": "bg", "target": 4.5, "spec": { "w1": 10.18 } },
-    { "fg": "accent", "bg": "section", "target": 4.5, "spec": { "w1": 9.35 } },
-    { "fg": "accent", "bg": "card", "target": 4.5, "spec": { "w1": 8.32 } },
-    { "fg": "action-fg", "bg": "action-bg", "target": 4.5, "spec": { "w1": 10.18 } },
-    { "fg": "action-fg", "bg": "action-hover", "target": 4.5, "spec": { "w1": 12.73 } },
-    { "fg": "chip", "bg": "bg", "target": 4.5, "spec": { "w1": 6.18 } },
-    { "fg": "chip", "bg": "card", "target": 4.5, "spec": { "w1": 5.05 } },
-    { "fg": "link", "bg": "bg", "target": 4.5, "spec": { "w1": 9.97 } },
-    { "fg": "link", "bg": "section", "target": 4.5, "spec": { "w1": 9.15 } },
-    { "fg": "link", "bg": "card", "target": 4.5, "spec": { "w1": 8.15 } },
-    { "fg": "ok", "bg": "bg", "target": 4.5, "spec": { "w1": 8.17 } },
-    { "fg": "ok", "bg": "card", "target": 4.5, "spec": { "w1": 6.68 } },
-    { "fg": "warn", "bg": "bg", "target": 4.5, "spec": { "w1": 9.79 } },
-    { "fg": "warn", "bg": "card", "target": 4.5 },
-    { "fg": "err", "bg": "bg", "target": 4.5, "spec": { "w1": 5.86 } },
-    { "fg": "err", "bg": "card", "target": 4.5, "spec": { "w1": 4.79 } },
-    { "fg": "border-strong", "bg": "bg", "target": 3.0, "spec": { "w1": 4.47 } },
-    { "fg": "border-strong", "bg": "card", "target": 3.0, "spec": { "w1": 3.65 } },
-    { "fg": "focus", "bg": "bg", "target": 3.0 },
-    { "fg": "focus", "bg": "card", "target": 3.0 },
-    { "fg": "nav-text", "bg": "nav-bg", "target": 4.5 },
-    { "fg": "nav-accent", "bg": "nav-bg", "target": 4.5 },
-    { "fg": "hero-text", "bg": "hero-bg", "target": 4.5 },
-    { "fg": "q-poor", "bg": "card", "target": 4.5 },
-    { "fg": "q-common", "bg": "card", "target": 4.5 },
-    { "fg": "q-uncommon", "bg": "card", "target": 4.5 },
-    { "fg": "q-rare", "bg": "card", "target": 4.5 },
-    { "fg": "q-epic", "bg": "card", "target": 4.5 },
-    { "fg": "q-legendary", "bg": "card", "target": 4.5 },
-    { "fg": "q-artifact", "bg": "card", "target": 4.5 },
-    { "fg": "q-heirloom", "bg": "card", "target": 4.5 }
+    {
+      "fg": "text",
+      "bg": "bg",
+      "target": 4.5,
+      "spec": {
+        "w1": 14.11
+      }
+    },
+    {
+      "fg": "text",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 13.52
+      }
+    },
+    {
+      "fg": "text",
+      "bg": "section",
+      "target": 4.5,
+      "spec": {
+        "w1": 13.07
+      }
+    },
+    {
+      "fg": "text-2",
+      "bg": "bg",
+      "target": 4.5,
+      "spec": {
+        "w1": 15.66
+      }
+    },
+    {
+      "fg": "text-2",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 15.01
+      }
+    },
+    {
+      "fg": "muted",
+      "bg": "bg",
+      "target": 4.5,
+      "spec": {
+        "w1": 8.42
+      }
+    },
+    {
+      "fg": "muted",
+      "bg": "section",
+      "target": 4.5,
+      "spec": {
+        "w1": 7.8
+      }
+    },
+    {
+      "fg": "muted",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 8.07
+      }
+    },
+    {
+      "fg": "accent",
+      "bg": "bg",
+      "target": 4.5,
+      "spec": {
+        "w1": 13.67
+      }
+    },
+    {
+      "fg": "accent",
+      "bg": "section",
+      "target": 4.5,
+      "spec": {
+        "w1": 12.67
+      }
+    },
+    {
+      "fg": "accent",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 13.1
+      }
+    },
+    {
+      "fg": "action-fg",
+      "bg": "action-bg",
+      "target": 4.5,
+      "spec": {
+        "w1": 10.98
+      }
+    },
+    {
+      "fg": "action-fg",
+      "bg": "action-hover",
+      "target": 4.5,
+      "spec": {
+        "w1": 13.62
+      }
+    },
+    {
+      "fg": "chip",
+      "bg": "bg",
+      "target": 4.5,
+      "spec": {
+        "w1": 8.33
+      }
+    },
+    {
+      "fg": "chip",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 7.98
+      }
+    },
+    {
+      "fg": "link",
+      "bg": "bg",
+      "target": 4.5,
+      "spec": {
+        "w1": 10.83
+      }
+    },
+    {
+      "fg": "link",
+      "bg": "section",
+      "target": 4.5,
+      "spec": {
+        "w1": 10.03
+      }
+    },
+    {
+      "fg": "link",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 10.38
+      }
+    },
+    {
+      "fg": "ok",
+      "bg": "bg",
+      "target": 4.5,
+      "spec": {
+        "w1": 8.6
+      }
+    },
+    {
+      "fg": "ok",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 8.24
+      }
+    },
+    {
+      "fg": "warn",
+      "bg": "bg",
+      "target": 4.5,
+      "spec": {
+        "w1": 10.3
+      }
+    },
+    {
+      "fg": "warn",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 9.88
+      }
+    },
+    {
+      "fg": "err",
+      "bg": "bg",
+      "target": 4.5,
+      "spec": {
+        "w1": 6.47
+      }
+    },
+    {
+      "fg": "err",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 6.2
+      }
+    },
+    {
+      "fg": "border-strong",
+      "bg": "bg",
+      "target": 3,
+      "spec": {
+        "w1": 4.68
+      }
+    },
+    {
+      "fg": "border-strong",
+      "bg": "card",
+      "target": 3,
+      "spec": {
+        "w1": 4.48
+      }
+    },
+    {
+      "fg": "focus",
+      "bg": "bg",
+      "target": 3,
+      "spec": {
+        "w1": 14.39
+      }
+    },
+    {
+      "fg": "focus",
+      "bg": "card",
+      "target": 3,
+      "spec": {
+        "w1": 13.79
+      }
+    },
+    {
+      "fg": "nav-text",
+      "bg": "nav-bg",
+      "target": 4.5,
+      "spec": {
+        "w1": 16.72
+      }
+    },
+    {
+      "fg": "nav-accent",
+      "bg": "nav-bg",
+      "target": 4.5,
+      "spec": {
+        "w1": 14.19
+      }
+    },
+    {
+      "fg": "hero-text",
+      "bg": "hero-bg",
+      "target": 4.5,
+      "spec": {
+        "w1": 18.11
+      }
+    },
+    {
+      "fg": "q-poor",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 7.7
+      }
+    },
+    {
+      "fg": "q-common",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 16.74
+      }
+    },
+    {
+      "fg": "q-uncommon",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 10.27
+      }
+    },
+    {
+      "fg": "q-rare",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 7.14
+      }
+    },
+    {
+      "fg": "q-epic",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 7.09
+      }
+    },
+    {
+      "fg": "q-legendary",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 8.87
+      }
+    },
+    {
+      "fg": "q-artifact",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 11.88
+      }
+    },
+    {
+      "fg": "q-heirloom",
+      "bg": "card",
+      "target": 4.5,
+      "spec": {
+        "w1": 10.94
+      }
+    }
   ],
   "fixedPairs": [
-    { "fg": "parchment.ink-900", "bg": "parchment.100", "target": 4.5, "spec": 12.62 },
-    { "fg": "parchment.ink-600", "bg": "parchment.100", "target": 4.5, "spec": 6.76 },
-    { "fg": "parchment.seal-600", "bg": "parchment.100", "target": 4.5, "spec": 6.49 },
-    { "fg": "parchment.bronze-700", "bg": "parchment.100", "target": 4.5, "spec": 5.37 },
-    { "fg": "parchment.rune-700", "bg": "parchment.100", "target": 4.5, "spec": 4.75 },
-    { "fg": "parchment.ok-700", "bg": "parchment.100", "target": 4.5, "spec": 5.23 },
-    { "fg": "theme.w1.text", "bg": "parchment.seal-600", "target": 4.5, "spec": 7.16 },
-    { "fg": "theme.w1.bg", "bg": "brand.gold-300", "target": 4.5, "spec": 12.73 }
+    {
+      "fg": "theme.w1.hero-text",
+      "bg": "brand.play-1",
+      "target": 4.5,
+      "spec": 6.34
+    },
+    {
+      "fg": "theme.w1.hero-text",
+      "bg": "brand.play-2",
+      "target": 4.5,
+      "spec": 4.62
+    },
+    {
+      "fg": "theme.w1.hero-text",
+      "bg": "brand.green-1",
+      "target": 4.5,
+      "spec": 5
+    },
+    {
+      "fg": "theme.w1.hero-text",
+      "bg": "brand.green-2",
+      "target": 4.5,
+      "spec": 4.75
+    },
+    {
+      "fg": "brand.red-text",
+      "bg": "brand.red-2",
+      "target": 4.5,
+      "spec": 6.57
+    },
+    {
+      "fg": "brand.red-text",
+      "bg": "brand.red-1",
+      "target": 4.5,
+      "spec": 10.89
+    },
+    {
+      "fg": "theme.w1.action-fg",
+      "bg": "brand.button-gold-1",
+      "target": 4.5,
+      "spec": 10.38
+    },
+    {
+      "fg": "theme.w1.action-fg",
+      "bg": "brand.button-gold-2",
+      "target": 4.5,
+      "spec": 13.62
+    },
+    {
+      "fg": "theme.w1.action-fg",
+      "bg": "brand.pill-gold-2",
+      "target": 4.5,
+      "spec": 6.83
+    },
+    {
+      "fg": "theme.w1.action-fg",
+      "bg": "brand.pill-gold-1",
+      "target": 4.5,
+      "spec": 13.83
+    },
+    {
+      "fg": "brand.gold-300",
+      "bg": "theme.w1.bg",
+      "target": 4.5,
+      "spec": 14.39
+    },
+    {
+      "fg": "brand.gold-200",
+      "bg": "brand.navy",
+      "target": 4.5,
+      "spec": 17.18
+    },
+    {
+      "fg": "brand.gold-400",
+      "bg": "theme.w1.bg",
+      "target": 4.5,
+      "spec": 13.67
+    },
+    {
+      "fg": "brand.gold-500",
+      "bg": "theme.w1.card",
+      "target": 4.5,
+      "spec": 10.38
+    },
+    {
+      "fg": "brand.gold-line",
+      "bg": "theme.w1.bg",
+      "target": 3,
+      "spec": 8.37
+    },
+    {
+      "fg": "theme.w1.hero-text",
+      "bg": "brand.discord",
+      "target": 4.5,
+      "spec": 5.5
+    },
+    {
+      "fg": "theme.w1.hero-text",
+      "bg": "brand.rss",
+      "target": 4.5,
+      "spec": 5.05
+    },
+    {
+      "fg": "theme.w1.text-2",
+      "bg": "brand.footer-1",
+      "target": 4.5,
+      "spec": 12.7
+    },
+    {
+      "fg": "theme.w1.muted",
+      "bg": "brand.footer-1",
+      "target": 4.5,
+      "spec": 6.83
+    },
+    {
+      "fg": "theme.w1.link",
+      "bg": "brand.footer-1",
+      "target": 4.5,
+      "spec": 8.78
+    }
   ]
 }

@@ -1,26 +1,44 @@
 ---
 import NewsCard from './NewsCard.astro';
+import Art from './Art.astro';
+import Icon from './Icon.astro';
+import { formatDate } from '../i18n/index.ts';
 import { newsUrl } from '../lib/content.ts';
+import { newsArtKey } from '../lib/art.ts';
 import { NEWS_CATEGORIES } from '../content.config.ts';
 import type { CollectionEntry } from 'astro:content';
-interface Props { posts: CollectionEntry<'news'>[]; page: number; pages: number }
-const { posts, page, pages } = Astro.props;
+interface Props { posts: CollectionEntry<'news'>[]; page: number; pages: number; featured?: CollectionEntry<'news'> }
+const { posts, page, pages, featured } = Astro.props;
 const pageHref = (n: number) => (n === 1 ? '/news/' : `/news/page/${n}/`);
 ---
-<div class="container">
-  <div class="chips news-filter" role="group" aria-label="Filter by category">
-    <button type="button" class="btn btn--small btn--secondary" aria-pressed="true" data-news-cat="all">All</button>
-    {NEWS_CATEGORIES.map((c) => <button type="button" class="btn btn--small btn--secondary" aria-pressed="false" data-news-cat={c}>{c}</button>)}
+<div class="container news-page">
+  {featured && (
+    <section class="news-feature" aria-label="Featured">
+      <Art k={newsArtKey(featured.data.slug, featured.data.category)} class="news-feature__art" eager />
+      <div class="news-feature__text">
+        <p class="eyebrow">{featured.data.category} · {formatDate(featured.data.date)}</p>
+        <p class="news-feature__title">{featured.data.title}</p>
+        <p class="news-feature__sum">{featured.data.summary}</p>
+        <a class="btn btn--secondary" href={newsUrl(featured)}>Read announcement</a>
+      </div>
+    </section>
+  )}
+  <div class="news-sub">
+    <h2>Latest articles</h2>
+    <div class="chips news-filter" role="group" aria-label="Filter by category">
+      <button type="button" class="btn btn--small" aria-pressed="true" data-news-cat="all">All</button>
+      {NEWS_CATEGORIES.map((c) => <button type="button" class="btn btn--small" aria-pressed="false" data-news-cat={c}>{c}</button>)}
+    </div>
   </div>
-  <div class="grid grid--3" data-news-grid>
-    {posts.map((p) => <div data-category={p.data.category}><NewsCard href={newsUrl(p)} title={p.data.title} date={p.data.date} category={p.data.category} summary={p.data.summary} headingLevel={2} /></div>)}
+  <div class="news-rows" data-news-grid>
+    {posts.map((p) => <div data-category={p.data.category}><NewsCard href={newsUrl(p)} slug={p.data.slug} title={p.data.title} date={p.data.date} category={p.data.category} summary={p.data.summary} headingLevel={3} /></div>)}
   </div>
   <p class="meta" data-news-empty hidden>No posts in this category on this page.</p>
   {pages > 1 && (
     <nav class="pager" aria-label="News pages">
-      {page > 1 && <a href={pageHref(page - 1)} rel="prev">Newer</a>}
+      {page > 1 && <a class="btn btn--secondary" href={pageHref(page - 1)} rel="prev"><Icon name="arrow-left" />Newer</a>}
       <span>Page {page} of {pages}</span>
-      {page < pages && <a href={pageHref(page + 1)} rel="next">Older</a>}
+      {page < pages && <a class="btn btn--secondary" href={pageHref(page + 1)} rel="next">More articles<Icon name="arrow-right" /></a>}
     </nav>
   )}
 </div>
@@ -40,8 +58,18 @@ const pageHref = (n: number) => (n === 1 ? '/news/' : `/news/page/${n}/`);
 </script>
 
 <style>
-  .news-filter { display: flex; flex-wrap: wrap; gap: var(--bb-space-2); margin-bottom: var(--bb-space-6); }
-  .news-filter [aria-pressed='true'] { border-color: var(--bb-surface-accent); color: var(--bb-surface-accent); }
+  .news-page { padding-bottom: var(--bb-space-12); }
+  .news-feature { display: grid; grid-template-columns: minmax(0, 1fr); background: #0f0f0d; border: 1px solid #4a4230; margin-bottom: var(--bb-space-12); }
+  @media (min-width: 900px) { .news-feature { grid-template-columns: 56% 1fr; min-height: 444px; } }
+  .news-feature :global(.news-feature__art) { aspect-ratio: 16 / 9; }
+  @media (min-width: 900px) { .news-feature :global(.news-feature__art) { aspect-ratio: auto; min-height: 260px; } }
+  .news-feature__text { display: grid; align-content: center; justify-items: start; gap: 4px; padding: 24px; }
+  @media (min-width: 900px) { .news-feature__text { padding: 40px 28px; } }
+  .news-feature .eyebrow { color: #b8aa86; margin-bottom: 8px; }
+  .news-feature__title { font-family: var(--bb-font-display); font-size: clamp(26px, 2.3vw, 31.7px); line-height: 1.3; color: var(--bb-surface-text-2); margin: 0 0 18px; }
+  .news-feature__sum { color: var(--bb-surface-text); line-height: 1.7; margin: 0 0 22px; }
+  .news-sub { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--bb-space-4); padding-bottom: 16px; margin-bottom: 24px; border-bottom: 1px solid #3a3424; }
+  .news-sub h2 { font-size: 26px; margin: 0; }
+  .news-rows { display: grid; gap: 18px; }
   .pager { display: flex; gap: var(--bb-space-6); justify-content: center; align-items: center; margin-top: var(--bb-space-8); }
-  .pager a { min-height: 44px; display: inline-flex; align-items: center; }
 </style>
