@@ -792,3 +792,17 @@ Features added to scope (beyond §2), each needs the matching API endpoints (P16
 | Channels | Live / PTR (test) channel picker — maps to our feed channels `stable` / `test` |
 | Close/tray behaviour prompt | first Play asks Minimize / Tray / Keep open, remembered |
 | Server-side companion | consider an AzerothCore module for live armory/database reads instead of direct DB access from the API (decide in P16.5) |
+
+## Addendum 2026-11-11 (2) — Quality-of-life checklist (owner: "add all quality of life")
+Every item is in scope for P16.4–P16.6 and needs a test or a screenshot as proof.
+| Area | QoL items |
+|---|---|
+| Updates | background downloads; pause/resume; bandwidth limit + "limit while playing"; schedule updates (e.g. overnight); delta by hash; one-click **repair** and **verify**; **roll back to previous version**; disk-space check before download with exact need; resume after reboot; clear progress (speed, ETA, file, MB) |
+| Launch | Play from tray menu; remember last profile (Standard/Ultra-HD); launch options (windowed/fullscreen, resolution, `-hd 0`); DXVK/graphics toggles; clear WDB cache option; close/minimize/tray on Play (asked once); return to launcher when the game closes; refuse double launch; crash detection with "send logs" |
+| Accounts | sign in once, session kept (DPAPI); **multiple saved accounts, quick switch**; optional auto-fill of the account name in the client (`SET accountName`) — never the password |
+| Addons | catalog install/update/uninstall; enable/disable per profile; addon profiles; update-all; conflict/outdated warnings; keep user-installed addons untouched |
+| Settings sync | backup/restore of `WTF\` (keybinds, macros, UI layouts, SavedVariables) to a local archive; optional sync between the owner's PCs via the private feed |
+| Status & info | realm online/offline + players + uptime; maintenance banner + restart countdown; notifications (bell) for updates/news/maintenance; patch notes; development feed |
+| System | start with Windows (optional, minimised); single instance; tray icon with menu; launcher self-update with release notes; Discord Rich Presence (optional); language picker; UI scale / font size; reduced motion; keyboard navigation |
+| Support | diagnostics export (logs, versions, file states, no secrets); copy error codes with plain-language fixes; open logs/client/screenshots folders; first-run wizard that detects existing clients automatically |
+| Safety | never touch the baseline client copy; clean uninstall (keeps game files unless asked); signed updates only; LAN/Tailscale feed auto-detection |
