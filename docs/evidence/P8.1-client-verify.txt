@@ -1,0 +1,19 @@
+﻿== files
+  PASS  Ascension.exe
+  PASS  Extensions.dll
+  PASS  Data\common.MPQ
+  PASS  Data\common-2.MPQ
+  PASS  Data\expansion.MPQ
+  PASS  Data\lichking.MPQ
+  info  Ascension.exe 3, 3, 5, 12340
+== realmlist
+  PASS  enUS\realmlist.wtf = set realmlist 127.0.0.1
+  PASS  client\realmlist.wtf = set realmlist 127.0.0.1
+== pristine files
+  PASS  all pristine files unchanged
+== add-on archives (no DBC overrides allowed)
+  PASS  no Patch-ZZ*.MPQ (pristine profile)
+== server reachability
+  PASS  authserver 127.0.0.1:3724 answers
+
+CLIENT VERIFY: PASSED

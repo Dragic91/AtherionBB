@@ -54,8 +54,8 @@ installing it and letting it download the client is gate **H1**: one human sitti
 - [ ] P7.5 Run `verify_all.py` `build`, `unit` and `gameplay` stages, focused on Reborn scenarios (`catalog.py --query reborn`). Exit: PASSED or failures filed as inventory tasks.
 
 ### P8 Client connection
-- [ ] P8.1 `03-verify-client.ps1 -Mpqcli <mpqcli.exe>` via interop. Exit: `CLIENT VERIFY: PASSED`.
-- [ ] P8.2 Smoke test: launch `Ascension.exe` from the pristine snapshot via interop, and check the authserver log for the connection. Seeing realm select, creating a character and entering the world needs eyes → gate H5 (exact steps + expected results). If a client-lab/probe harness can be set up (`docs/coa/client-lab-*.md`), do that instead and drop the gate. Exit: auth log shows the login, or H5 queued.
+- [x] P8.1 `03-verify-client.ps1 -Mpqcli <mpqcli.exe>` via interop. Exit: `CLIENT VERIFY: PASSED`. → docs/evidence/P8.1-client-verify.txt (CLIENT VERIFY: PASSED, authserver 127.0.0.1:3724 answers from Windows)
+- [~] P8.2 Smoke test: launch `Ascension.exe` from the pristine snapshot via interop, and check the authserver log for the connection. Seeing realm select, creating a character and entering the world needs eyes → gate H5 (exact steps + expected results). If a client-lab/probe harness can be set up (`docs/coa/client-lab-*.md`), do that instead and drop the gate. Exit: auth log shows the login, or H5 queued. → queued as H5.1 in docs/HUMAN_GATES.md; auth log will be checked after the login
 
 ### P9 Research: what live Bronzebeard actually did
 - [ ] P9.1 For every inventory row, research the live behaviour: ascension.gg news via search snippets and translate.goog mirrors, features.ascension.gg, the Project Ascension fandom wiki, gamer-guides, mmoprovider, YouTube descriptions, Reddit/Discord summaries quoted in articles, the archive of the Ultra-HD post. Write `refs/bronzebeard-live/<ID>.md`: expected behaviour, numbers, sources (URL + date), confidence. Exit: every row has a note or "no source found".

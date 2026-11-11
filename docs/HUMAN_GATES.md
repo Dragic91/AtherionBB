@@ -18,3 +18,16 @@ ticks the box and fills the "Answer" line. The agent checks this file at the sta
 - [ ] **H7 — IDA Pro licence (optional).** IDA Pro 8.3+ with idalib, for ida-pro-mcp. If you don't have it, answer "no" and the
       agent uses Ghidra + a Ghidra MCP bridge, or skips P9.3. Answer: `__________`
 - [x] **H8 — Install WSL2 + Ubuntu 24.04 (required, admin + reboot).** In an admin PowerShell: `wsl --install -d Ubuntu-24.04`, reboot, create the Linux user. Unblocks B-001. Answer: done 2026-11-11 by the agent at the owner's request (D-016)
+
+### H5.1 — First login smoke test (P8.2) — can be done now, the server is running
+1. Start `E:\Bronzebeard\game\client\Ascension.exe` directly (NOT through the CoA launcher — it would rewrite realmlist.wtf
+   to logon.coa-development.org).
+2. Log in with `BBADMIN` and the password from `E:\Bronzebeard\secrets\game-accounts.txt`.
+3. Realm select: expected **one** realm card "Bronzebeard - Warcraft Reborn" with the Bronzebeard art and the text
+   "A realm for the Original 9 Classes that goes beyond classic+…". Screenshot → `docs/evidence/H5-realm-select.png`.
+4. Character create: expected only the 9 original classes (no Death Knight, no CoA classes), and e.g. Undead → Paladin and
+   Hunter available. Screenshot → `docs/evidence/H5-char-create.png`. Note: the login screen still shows CoA's
+   "Descension" branding (known, Z03 — replaced by our own patch later).
+5. Create one character (any), enter the world, wait 30 s, log out. Tell the agent: what you saw at each step, and any
+   error popup / Lua error text.
+Answer: `__________`
