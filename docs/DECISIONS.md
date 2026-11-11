@@ -154,3 +154,16 @@ checks the file value. · Consequences: plan/inventory evidence for A02 uses the
 Manastorm was removed from Bronzebeard during alpha and never shipped there. · Decision: G06 = `N/A-BB`; keep
 `Ascension.Manastorm.Enable = 0`; `mod-manastorm-endless` and the client's Manastorm queue/loadout UI (CoA-modified in
 patch-B, Z03) are removal candidates under D-009. · Revisit: never for Stage 1; a Stage 2 expansion may add it on purpose.
+
+## D-021 XP rate = final live "x1" (corrects CLAUDE.md "1.5x")
+2026-11-11 · Context: refs/bronzebeard-live/A09.md (MED): the alpha ran at 1.5x; news 504 (mid-2025) set the live rate to
+"x1", described as close to WotLK 1x (≈1.5x the Vanilla curve), and moved dungeon-finder completion XP onto bosses.
+Potion of Experience (Nov 2025, for owners of a level 60) and Aura of Experience (2026-02-19, news 525 — not 527) came later.
+· Decision: Stage 1 target = final live: `Rate.XP.*` = 1 on the server's WotLK curve; dungeon-finder XP on bosses, the potion
+and the aura are audited in P10.A09. CLAUDE.md §3.1 corrected. · Proof pending: P10.A09 (fixed kill/quest XP vs. baseline).
+
+## D-022 Progression target = final live state: Vanilla+ at level cap 60
+2026-11-11 · Context: refs/bronzebeard-live/A10.md (HIGH): alpha cap 45, then 60 from 2025-05-02; live from 2025-10-03; TBC
+never launched; the realm closed 2026-09-04 at cap 60 (BWL around April 2026; AQ/Naxx/Outland going live not shown by any
+source — see M02/M04 notes). · Decision: Stage 1 = cap 60, Outland/Northrend gated; raid unlock set per the P10.E02 audit.
+TBC/WotLK phases are Stage 2. · Proof pending: P10.A10.

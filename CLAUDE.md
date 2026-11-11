@@ -100,7 +100,8 @@ bronzebeard/
 | Card game mode | `12` (0 Free-pick, 6 Wildcard, 11 CoA, 12 Warcraft Reborn) |
 | Client build / gamebuild | `12340` (a wrong gamebuild gives a black screen at realm select) |
 | Everything else in coa.conf | defaults (`CoA.RealmType = "live"`, `CoA.GameModeMask = 0`, `CoA.MapClass10ToWarrior = 1` is harmless on wcr) |
-| Live realm XP | 1.5x (alpha announcement); a x1 option existed |
+| Live realm XP | final live "x1" on the WotLK curve (alpha was 1.5x) — D-021 |
+| Progression | final live = level cap 60, Vanilla+; Outland/Northrend gated — D-022 |
 
 ### 3.2 This standalone install (our choice, differs from the 4-realm rig)
 
