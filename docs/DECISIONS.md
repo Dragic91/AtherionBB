@@ -81,3 +81,12 @@ publish it, and every launcher picks it up, including a full client install on a
   owner's other PCs away from home. No public URL, because the feed holds client files (D-010 boundary).
 · Consequences: the full client can be installed from our feed onto the owner's own machines; the CoA launcher is only
 needed for the first download. · Revisit: before any public release (P17.6); a public feed may carry only our own files.
+
+## D-012 Client binaries are ours to modify (supersedes master prompt §4.5 "read-only")
+2026-11-11 · Context: the owner decided that `Ascension.exe`, `Extensions.dll` and other client binaries are modified as
+needed for Bronzebeard (opcodes, UI, features, fixes), not only analysed. · Decision: binary changes are allowed.
+Process: analyse (IDA/Ghidra, `refs/re-notes/`) → patch a copy made from the pristine snapshot (`game\client` stays
+unmodified as the baseline) → the patch is a scripted, repeatable step in this repo (byte patches or our own DLL, with
+the original hash recorded) → test → ship as a versioned release on the private feed (D-011) → rollback = previous
+release. · Consequences: master prompt §1 "No cracking, no patching" and §4.5 "Forbidden: patching binaries" no longer
+apply to this project. Binaries still are never committed to git (they ship via the feed only) and the feed stays private.

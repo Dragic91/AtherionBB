@@ -27,5 +27,6 @@ Bronzebeard feature parity · test coverage · operations (backups, monitoring, 
 ## 4. Rules that still apply
 - Proven before ticked (CLAUDE.md §4). "Loads" ≠ "works".
 - The private feed is never public while it carries client files (D-011).
-- Ascension's own binaries (`Ascension.exe`, `Extensions.dll`): the master prompt allows read-only analysis only. Our own
-  DLLs and files can be shipped freely. Changing that rule is the owner's call → record it as a D-entry first.
+- Client binaries (`Ascension.exe`, `Extensions.dll`, any DLL) **are modified by us** when it serves Bronzebeard (D-012).
+  Patches are made from the pristine originals, which are kept unmodified, and ship as versioned releases through the
+  pipeline (D-011), so every binary change can be rolled back.
