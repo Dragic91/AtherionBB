@@ -256,3 +256,9 @@ Owner (to the ui-v3 agent): "make it purple orange, same style like ascension". 
 typography (D-027 as amended, ui-v3) with an Ascension-style palette: purple-tinted dark surfaces (bg `#141220`, game panel
 `#2b2549`) and orange primary actions (`#e8731c`, hover `#ff8a2e`) — the Play button is orange. Applied consistently to every
 component, the favicon and the wordmark; contrast re-checked (WCAG AA).
+
+## D-033a Palette being finalised by the owner directly (amends D-033)
+2026-11-11 · The owner is tuning the colours live with the ui-v3 agent (latest: orange primary on Battle.net charcoal, ember-brown
+game panel, no purple). The palette values in `launcher/ui-v3/src/app.css` are the single source; every component references
+those tokens (no hard-coded colours), so the owner's final choice applies everywhere. Recorded value = whatever app.css holds
+at release.
