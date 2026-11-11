@@ -63,6 +63,9 @@ while (( waited < timeout_s )); do
   fi
   if ! running worldserver && (( waited > 5 )); then
     tail -n 40 "$LOGS_DIR/world.out" >&2 || true
+    # stderr lines can land mid-line in world.out (stdout+stderr interleave), so list every ERROR/FATAL explicitly.
+    echo "--- ERROR/FATAL lines:" >&2
+    grep -aoE '(ERROR|FATAL)[^[:cntrl:]]*' "$LOGS_DIR/world.out" | tail -n 20 >&2 || true
     die "worldserver exited during startup — full log: $LOGS_DIR/world.out"
   fi
   sleep 5; waited=$((waited + 5))
