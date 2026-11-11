@@ -1,0 +1,58 @@
+-- bb-api least-privilege MySQL user (P16.5). Rendered and applied by `server/scripts/85-api.sh grant`, which
+-- substitutes @DB_AUTH@ @DB_CHARS@ @DB_WORLD@ @DB_WEB@ @API_USER@ and @API_PASS@ (from server/api/api.env) and
+-- feeds the result to `sudo mysql` on stdin (the password never appears in argv or a file on disk).
+-- Re-running is idempotent: the user is re-created with exactly these grants.
+--
+-- What bb-api does with each grant:
+--   auth.account          read login data; INSERT new accounts (AccountMgr::CreateAccount columns only);
+--                         UPDATE salt/verifier (password change/reset) and email (email change)
+--   auth.realmcharacters  INSERT the init row for a new account; UPDATE numchars after a character delete/restore
+--   auth.account_access / account_banned / realmlist / uptime   read only
+--   characters.characters read the armory/list columns; UPDATE at_login (character services) and the CharDelete
+--                         columns (soft delete / restore)
+--   other character tables, world tables                         read only
+--   @DB_WEB@              bb-api's own schema (sessions, tokens, registrations, migrations)
+
+CREATE DATABASE IF NOT EXISTS `@DB_WEB@` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+DROP USER IF EXISTS '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+CREATE USER '@API_USER@'@'127.0.0.1' IDENTIFIED BY '@API_PASS@';
+CREATE USER '@API_USER@'@'localhost' IDENTIFIED BY '@API_PASS@';
+
+-- ---------------------------------------------------------------- auth (bb_auth)
+GRANT SELECT (id, username, salt, verifier, email, reg_mail, joindate, last_login, last_ip, locked, online, expansion),
+      INSERT (username, salt, verifier, expansion, reg_mail, email, joindate),
+      UPDATE (salt, verifier, email)
+  ON `@DB_AUTH@`.`account` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (realmid, acctid, numchars), INSERT (realmid, acctid, numchars), UPDATE (numchars)
+  ON `@DB_AUTH@`.`realmcharacters` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (id, gmlevel, RealmID) ON `@DB_AUTH@`.`account_access` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (id, bandate, unbandate, active) ON `@DB_AUTH@`.`account_banned` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (id, name, flag, population, gamebuild) ON `@DB_AUTH@`.`realmlist` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (realmid, starttime, uptime) ON `@DB_AUTH@`.`uptime` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+
+-- ---------------------------------------------------------------- characters (bb_characters)
+GRANT SELECT (guid, account, name, race, class, gender, level, zone, map, online, totaltime, money, totalKills, logout_time,
+              at_login, deleteInfos_Account, deleteInfos_Name, deleteDate),
+      UPDATE (at_login, name, account, deleteInfos_Name, deleteInfos_Account, deleteDate)
+  ON `@DB_CHARS@`.`characters` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (guildid, name, createdate) ON `@DB_CHARS@`.`guild` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (guildid, guid, `rank`) ON `@DB_CHARS@`.`guild_member` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (guildid, rid, rname) ON `@DB_CHARS@`.`guild_rank` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (guid, bag, slot, item) ON `@DB_CHARS@`.`character_inventory` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (guid, itemEntry) ON `@DB_CHARS@`.`item_instance` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (guid, skill, value, max) ON `@DB_CHARS@`.`character_skills` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (guid, achievement) ON `@DB_CHARS@`.`character_achievement` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (guid, friend, flags, note) ON `@DB_CHARS@`.`character_social` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (memberGuid) ON `@DB_CHARS@`.`group_member` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (guid) ON `@DB_CHARS@`.`arena_team_member` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+
+-- ---------------------------------------------------------------- world (bb_world), read-only reference data
+GRANT SELECT ON `@DB_WORLD@`.`item_template` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT ON `@DB_WORLD@`.`quest_template` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT ON `@DB_WORLD@`.`creature_template` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+
+-- ---------------------------------------------------------------- own schema (bb_web): data + migrations
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, REFERENCES ON `@DB_WEB@`.* TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+
+FLUSH PRIVILEGES;

@@ -1,0 +1,10 @@
+-- Disposable test schema for bb-api's integration tests and the website contract run (85-api.sh test-db).
+-- One schema holds copies (structure only) of the core tables bb-api touches plus bb-api's own tables; it never
+-- shares data with bb_auth / bb_characters / bb_world. Placeholders: @TEST_DB@ @TEST_USER@ @TEST_PASS@.
+DROP DATABASE IF EXISTS `@TEST_DB@`;
+CREATE DATABASE `@TEST_DB@` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+DROP USER IF EXISTS '@TEST_USER@'@'127.0.0.1', '@TEST_USER@'@'localhost';
+CREATE USER '@TEST_USER@'@'127.0.0.1' IDENTIFIED BY '@TEST_PASS@';
+CREATE USER '@TEST_USER@'@'localhost' IDENTIFIED BY '@TEST_PASS@';
+GRANT ALL PRIVILEGES ON `@TEST_DB@`.* TO '@TEST_USER@'@'127.0.0.1', '@TEST_USER@'@'localhost';
+FLUSH PRIVILEGES;

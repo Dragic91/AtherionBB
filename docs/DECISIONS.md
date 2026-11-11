@@ -236,3 +236,10 @@ hard links are allowed only between launcher-managed profiles (e.g. Ultra-HD ←
 a file; the launcher's own updates always replace files (new file + rename), never write in place. The UI warns that
 profiles share unchanged files. · Consequences: P16.5 changes `bb-client` adoption + a regression test that writes into a
 profile file and asserts the baseline hash is unchanged.
+
+## D-031 bb-api: one least-privilege DB user; delete/restore restrictions
+2026-11-11 · Context: P16.5 API (`server/api`, 44 routes, SRP6 proven byte-equal with the core and live against the
+authserver — `docs/evidence/P16.5-api-tests.txt`). · Decision: a single MySQL user `bb_api` with column-level grants and no
+DELETE on the core databases (WEBSITE §5.2's three users are not needed now; revisit for P17 prod); 429 responses report the
+full window in `Retry-After`; character delete/restore only when the account is offline and the character has no guild,
+group or arena team. Runs on 127.0.0.1:8095 (tmux `bb-api` dev; systemd unit for P17).

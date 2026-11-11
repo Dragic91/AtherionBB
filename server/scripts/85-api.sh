@@ -97,7 +97,7 @@ cmd_start() {
   mkdir -p "$LOGS_DIR"
   api_env
   tmux new-session -d -s "$TMUX_API" \
-    "env BB_ENV_FILE='$BB_ENV_FILE' BB_API_ENV_FILE='$BB_API_ENV_FILE' BB_SERVER_DIR='$BB_SERVER_DIR' RUN_DIR='$RUN_DIR' BB_API_CONFIG='$BB_API_CONFIG' '$BIN' serve 2>&1 | tee -a '$API_LOG'"
+    "env BB_ENV_FILE='$BB_ENV_FILE' BB_API_ENV_FILE='$BB_API_ENV_FILE' BB_SERVER_DIR='$BB_SERVER_DIR' RUN_DIR='$RUN_DIR' BB_API_CONFIG='$BB_API_CONFIG' '$BIN' serve 2>&1 | tee -ia '$API_LOG'"
   local i
   for i in $(seq 1 30); do
     if health >/dev/null; then log "bb-api up: $(health)"; return 0; fi
@@ -108,8 +108,8 @@ cmd_start() {
 
 cmd_stop() {
   if ! tmux has-session -t "=$TMUX_API" 2>/dev/null; then log "bb-api not running"; return 0; fi
-  local pane; pane="$(tmux list-panes -t "=$TMUX_API" -F "#{pane_pid}" 2>/dev/null | head -1)"
-  tmux send-keys -t "=$TMUX_API" C-c   # SIGINT → graceful shutdown (drains in-flight requests)
+  local pane; pane="$(tmux list-panes -t "=$TMUX_API:" -F "#{pane_pid}" 2>/dev/null | head -1)"
+  tmux send-keys -t "=$TMUX_API:" C-c   # SIGINT → graceful shutdown (drains in-flight requests)
   local i
   for i in $(seq 1 20); do
     [[ -n "$pane" ]] && pgrep -P "$pane" >/dev/null 2>&1 || break

@@ -1,0 +1,63 @@
+# systemd unit for bb-api on the production Linux server (P17; WEBSITE §7.2, LAUNCHER §5).
+# Install:  sudo install -m 644 server/api/deploy/bb-api.service /etc/systemd/system/
+#           sudo install -d -m 750 /etc/bronzebeard && sudo install -m 600 <secrets> /etc/bronzebeard/api.env
+#           sudo systemctl daemon-reload && sudo systemctl enable --now bb-api
+# The binary is built by `server/scripts/85-api.sh build` (→ $INSTALL_DIR/bin/bb-api) and copied to
+# /opt/bronzebeard/bin/bb-api by the release pipeline (P17.5). Caddy proxies https://<site>/api/* and the feed's
+# forward_auth to 127.0.0.1:8095.
+[Unit]
+Description=Bronzebeard API (accounts, realm status, armory, content)
+Documentation=file:///opt/bronzebeard/server/api/README.md
+After=network-online.target mysql.service
+Wants=network-online.target
+Requires=mysql.service
+
+[Service]
+Type=simple
+User=bronzebeard
+Group=bronzebeard
+# Same layout as dev: bronzebeard.env (DB host/port/schema names, RUN_DIR), api.env (secrets), overrides TOML.
+Environment=BB_ENV_FILE=/etc/bronzebeard/bronzebeard.env
+Environment=BB_API_ENV_FILE=/etc/bronzebeard/api.env
+Environment=BB_API_CONFIG=/etc/bronzebeard/api.overrides.toml
+Environment=BB_API_LOG_FORMAT=json
+Environment=RUST_LOG=info,sqlx=warn
+ExecStartPre=/opt/bronzebeard/bin/bb-api migrate
+ExecStart=/opt/bronzebeard/bin/bb-api serve
+# SIGTERM → graceful shutdown (in-flight requests drain), then exit.
+KillSignal=SIGTERM
+TimeoutStopSec=20
+Restart=on-failure
+RestartSec=3
+
+# Hardening: the service only needs loopback TCP (MySQL, authserver probe), its config, and read access to the
+# DBC folder and website content build.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+ReadOnlyPaths=/etc/bronzebeard
+
+[Install]
+WantedBy=multi-user.target

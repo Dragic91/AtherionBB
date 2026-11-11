@@ -1,0 +1,19 @@
+[package]
+name = "bb-srp6"
+description = "AzerothCore-compatible SRP6 (salt + verifier) for bb-api, plus a minimal authserver logon client for tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sha1.workspace = true
+num-bigint.workspace = true
+num-traits.workspace = true
+rand.workspace = true
+subtle.workspace = true
+zeroize.workspace = true
+hex.workspace = true
+
+[dev-dependencies]
