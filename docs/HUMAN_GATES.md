@@ -1,0 +1,20 @@
+# Human gates — the only things an AI agent cannot do alone
+
+The agent batches these and keeps working on everything else. The human does them in one sitting, then
+ticks the box and fills the "Answer" line. The agent checks this file at the start of every session.
+
+- [ ] **H1 — The client (required).** Register at https://coa-development.org/ (captcha), download and install their launcher,
+      let it download the full client. Write the launcher install path and the client folder (it contains Ascension.exe +
+      Extensions.dll + Data\). Fallback: a client folder/archive from the old test rig. Answer: launcher `C:UsersDragic91DesktopConquestOfAzerothConquestOfAzeroth.exe` (v0.7.6) client `E:BronzebeardClient` — 2026-11-11: download IN PROGRESS (7 GB of .part files, no Ascension.exe yet). Tick when the launcher says the client is complete.
+- [ ] **H2 — Old rig DataDir (optional, saves hours).** WSL path of the rig's DataDir (dbc/ maps/ vmaps/ mmaps/), if it
+      still exists. Answer: `__________`
+- [ ] **H3 — Passwords.** Put real values for DB_PASS in `server/bronzebeard.env` (the agent never invents secrets
+      that you'd need to remember). Answer: done / not done
+- [ ] **H4 — Ultra-HD pack download.** Log in to Nexus Mods, download parts 1 + 2 of "Ascension 3.3.5a – Bronzebeard
+      Ultra-HD Mod Pack" (WoW mod 886), extract both into one folder. Answer: folder `__________`
+- [ ] **H5 — In-game acceptance session** (only for rows the agent could not auto-verify). Follow
+      `docs/feature-inventory.md` rows marked `NEEDS-HUMAN`, save screenshots to `docs/evidence/`.
+- [ ] **H6 — Irreversible decisions** the agent prepared but did not execute (listed below by the agent).
+- [ ] **H7 — IDA Pro licence (optional).** IDA Pro 8.3+ with idalib, for ida-pro-mcp. If you don't have it, answer "no" and the
+      agent uses Ghidra + a Ghidra MCP bridge, or skips P9.3. Answer: `__________`
+- [ ] **H8 — Install WSL2 + Ubuntu 24.04 (required, admin + reboot).** In an admin PowerShell: `wsl --install -d Ubuntu-24.04`, reboot, create the Linux user. Unblocks B-001. Answer: `__________`

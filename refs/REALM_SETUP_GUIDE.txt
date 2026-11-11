@@ -1,0 +1,382 @@
+=====================================================================
+  REALM SETUP GUIDE -- the four realm types on azerothcore-wotlk-coa
+=====================================================================
+
+Written 2026-10-14 from the live configuration of our local test rig.
+Each value below is what that rig actually runs, not a recommendation
+from memory. Where a setting has only been verified on the rig, it says so.
+
+Server: jealous-sound/azerothcore-wotlk-coa (main), one build.
+Client: the Ascension client (Ascension.exe, build 12340) WITH
+        Extensions.dll.
+
+
+---------------------------------------------------------------------
+ 0. THE FOUR REALM TYPES AT A GLANCE
+---------------------------------------------------------------------
+
+  #  Realm (list name)                Type             Class model
+  -  -------------------------------  ---------------  ----------------------------
+  1  Rexxar - Conquest of Azeroth     CoA              21 CoA classes (IDs 12-32)
+  2  Dawnrise - Season 10 Freepick    Free-pick        classless Hero (class 10)
+  3  Bronzebeard - Warcraft Reborn    Warcraft Reborn  the stock classes, reworked
+  4  Darkmoon - Season 10 Wildcard    Wildcard         classless Hero + Wildcard mode
+
+All four share ONE set of server binaries, ONE auth database, ONE world
+database and ONE client install. Each realm has its own worldserver
+config, port and characters database.
+
+The realm type is selected by a few CoA.* settings (section 3). Nothing
+in the client changes between realms.
+
+
+---------------------------------------------------------------------
+ 1. WHAT IS SHARED AND WHAT IS PER REALM
+---------------------------------------------------------------------
+
+ Shared by every realm
+   - binaries (authserver, worldserver)
+   - authserver and its port (3724)
+   - auth database          (rig: coa_auth)
+   - world database         (rig: coa_world)
+   - DataDir (dbc/maps/vmaps/mmaps extracted from the Ascension client)
+   - module configs in <install>/etc/modules/*.conf
+
+ Per realm
+   - worldserver.conf       (its own copy)
+   - RealmID                (matches its row in realmlist)
+   - WorldServerPort
+   - SOAP.Port              (if SOAP is on)
+   - characters database
+   - LogsDir
+   - realm-type settings    (section 3)
+
+ Rig values:
+
+  #  Realm      RealmID  Port  SOAP  Characters DB
+  -  ---------  -------  ----  ----  ----------------------------
+  1  CoA        1        8087  7878  coa_characters
+  2  Freepick   2        8088  7879  coa_characters_freepick
+  3  WC Reborn  3        8089  7880  coa_characters_wcr  
+  4  Wildcard   4        8090  7881  coa_characters_wildcard_s10
+
+
+
+---------------------------------------------------------------------
+ 2. COMMON SETUP (do this once per realm)
+---------------------------------------------------------------------
+
+ 2.1  Create the characters database
+      Create an empty schema for the realm (for example
+      coa_characters_freepick) and grant your server user access.
+      The worldserver fills it on first start (AutoSetup).
+
+ 2.2  Copy and edit worldserver.conf
+      Copy the first realm's worldserver.conf into a folder for the new
+      realm, for example <install>/realms/freepick/etc/, and change:
+
+        RealmID               = <id>
+        WorldServerPort       = <port>
+        CharacterDatabaseInfo = "host;port;user;pass;<characters db>"
+        LogsDir               = "<install>/realms/<realm>/logs"
+        SOAP.Port             = <port>
+        Updates.EnableDatabases = 2
+
+      Keep LoginDatabaseInfo, WorldDatabaseInfo and DataDir the same as
+      realm 1.
+
+      Updates.EnableDatabases = 2 means this realm updates only its own
+      characters DB. Only realm 1 should update the shared world DB.
+      After you pull and rebuild, start realm 1 once first, so that it
+      applies the world updates before the other realms load.
+      (A fresh world DB can take over 5 minutes to update.)
+
+      Never edit worldserver.conf.dist itself.
+
+      Settings the rig uses on every realm:
+        SkipCinematics      = 2
+        UpdateUptimeInterval = 1     (see 2.5)
+        CharactersPerRealm  = 10
+        PlayerStart.CustomSpells = 1
+
+ 2.3  Add the realm to realmlist (auth DB)
+      One ordinary row per realm:
+
+        INSERT INTO realmlist
+          (id, name, address, localAddress, localSubnetMask, port,
+           icon, flag, timezone, allowedSecurityLevel, population, gamebuild)
+        VALUES
+          (2, 'Dawnrise - Season 10 Freepick', '<server address>',
+           '<server address>', '255.255.255.0', 8088,
+           0, 2, 1, 0, 0, 12340);
+
+      gamebuild MUST be 12340. A wrong gamebuild leaves the client on a
+      black screen at realm select.
+
+ 2.4  Add the realm CARD (auth DB)
+      The client's realm-select screen does not draw a realm from its
+      normal row. It needs a second "card" row, a pseudo-realm whose
+      name packs the presentation fields:
+
+        <realm name>!<expansion>!<game mode>!<image>!<unlocked>!<page>!<index>!<description spell>
+
+      - <realm name> must match the real realm's name EXACTLY.
+      - <game mode>: 0 Free-pick, 6 Wildcard, 11 Conquest of Azeroth,
+        12 Warcraft Reborn.
+      - The card row is offline (flag 2), timezone 2, port 1.
+      - The default name column (varchar(32)) is too short. Widen it first:
+
+        ALTER TABLE realmlist MODIFY COLUMN `name` varchar(100)
+          CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '';
+
+      The rig's card rows (ids 100-103):
+
+        'Rexxar - Conquest of Azeroth!0!11!Rexxar!1!1!1!13977864'
+        'Dawnrise - Season 10 Freepick!0!0!Dawnrise!1!1!2!13977920'
+        'Bronzebeard - Warcraft Reborn!0!12!Bronzebeard!1!1!3!1397607'
+        'Darkmoon - Season 10 Wildcard!0!6!Darkmoon!1!1!5!13977904'
+
+      Full statement, for example:
+
+        INSERT INTO realmlist
+          (id, name, address, localAddress, localSubnetMask, port,
+           icon, flag, timezone, allowedSecurityLevel, population, gamebuild)
+        VALUES
+          (101, 'Dawnrise - Season 10 Freepick!0!0!Dawnrise!1!1!2!13977920',
+           '<server address>', '<server address>', '255.255.255.0', 1,
+           0, 2, 2, 0, 0, 12340);
+
+      Without a card, the client falls back to a hardcoded
+      "Conquest of Azeroth" card. That makes it look as if every realm
+      is CoA.
+
+      Restart the authserver after you edit realmlist.
+
+ 2.5  The "offline after authserver restart" trap
+      When the authserver starts, it marks EVERY realm offline (flag 2).
+      Running worldservers clear the flag only every UpdateUptimeInterval
+      minutes. So after restarting only the authserver, either wait up to
+      that long or clear the flag yourself:
+
+        UPDATE realmlist SET flag = flag & ~2 WHERE id IN (1,2,3,4);
+
+      (Do not clear it on the card rows. They stay offline by design.)
+
+ 2.6  Per-realm module settings -- READ THIS, it is the main trap
+      The realm-type settings (CoA.*, CoAChallenges.*) live in MODULE
+      configs. The worldserver reads module configs ONLY from the
+      compile-time folder <install>/etc/modules/. It never reads them from
+      beside the worldserver.conf you pass with -c. A coa.conf copied into
+      a realm's folder is silently ignored, and so is a CoA.* line added
+      to that realm's worldserver.conf.
+
+      To give each realm its own values, set them as ENVIRONMENT
+      VARIABLES on that worldserver's process. Environment variables
+      override every config file. The name is "AC_" plus the key,
+      uppercased, with "." turned into "_" and "_" added between words
+      and around numbers:
+
+        CoA.ClassModel                 -> AC_CO_A_CLASS_MODEL
+        CoA.RealmType                  -> AC_CO_A_REALM_TYPE
+        CoA.MapClass10ToWarrior        -> AC_CO_A_MAP_CLASS_10_TO_WARRIOR
+        CoA.ClientBooleanConfigs       -> AC_CO_A_CLIENT_BOOLEAN_CONFIGS
+        CoA.GameModeMask               -> AC_CO_A_GAME_MODE_MASK
+        CoAChallenges.GameModes.Realm  -> AC_CO_ACHALLENGES_GAME_MODES_REALM
+        AlwaysMaxSkillForLevel         -> AC_ALWAYS_MAX_SKILL_FOR_LEVEL
+
+      Example launch:
+
+        AC_CO_A_CLASS_MODEL=hero AC_CO_A_REALM_TYPE=seasonal \
+          ./worldserver -c ../realms/freepick/etc/worldserver.conf
+
+      The rig keeps a realm.conf ("Key = value" lines) beside each
+      realm's worldserver.conf, and its start script converts each line
+      to its environment variable. Copy that pattern if you run several
+      realms.
+
+      VERIFY every override in the worldserver log. Each one prints:
+        Found config value ... from environment variable
+      If that line is missing, the realm is on the defaults, which make
+      it a CoA realm.
+
+
+---------------------------------------------------------------------
+ 3. PER-REALM SETTINGS
+---------------------------------------------------------------------
+
+ All realms, set once in <install>/etc/modules/coa.conf:
+   CoA.Enable                = 1
+   CoA.PlaintextWorldHeaders = 0     (otherwise world login stalls ~30 s)
+   CoA.AllowRemoteClients    = 0     -> set to 1 if players connect from
+                                        another machine (anything not
+                                        loopback). Restart to apply.
+
+ Only the settings below differ between realms.
+
+ ------------------------------------------------------------------
+ 3.1  CONQUEST OF AZEROTH  (realm 1, game mode 11)
+ ------------------------------------------------------------------
+   Runs on the module defaults, so it needs no overrides:
+
+     CoA.ClassModel          = coa
+     CoA.RealmType           = live
+     CoA.MapClass10ToWarrior = 1     (default; harmless here)
+
+   What players see: the 21-class CoA picker at character creation.
+   Characters are created AS their class (IDs 12-32).
+
+   This is also the realm that applies world-DB updates (2.2), so start
+   it first after any update.
+
+ ------------------------------------------------------------------
+ 3.2  SEASON 10 FREE-PICK  (realm 2, game mode 0)
+ ------------------------------------------------------------------
+     CoA.ClassModel          = hero
+     CoA.RealmType           = seasonal
+     CoA.MapClass10ToWarrior = 0
+     CoA.ClientBooleanConfigs = CONFIG_LEGACY_CHARACTER_ADVANCEMENT_ENABLED=0,CONFIG_CLASS_FUSION_ENABLED=1
+
+   Why each one matters:
+   - ClassModel = hero: no class picker. Everyone is created as a Hero
+     (class 10).
+   - MapClass10ToWarrior = 0 is REQUIRED. With the default (1), every
+     Hero is quietly created as a Warrior.
+   - LEGACY_CHARACTER_ADVANCEMENT_ENABLED=0 loads the current Character
+     Advancement UI. Without it the client loads the old Season 9 UI.
+   - RealmType affects more than the label. The Vanity Collection only
+     lists items for an active realm type.
+
+ ------------------------------------------------------------------
+ 3.3  WARCRAFT REBORN  (realm 3, game mode 12)
+ ------------------------------------------------------------------
+     CoA.ClassModel = wcr
+
+   Everything else stays at the defaults. Players pick from the stock
+   classes, which use their reworked Warcraft Reborn spells and
+   tooltips.
+
+ ------------------------------------------------------------------
+ 3.4  SEASON 10 WILDCARD  (realm 4, game mode 6)
+ ------------------------------------------------------------------
+     CoA.ClassModel                = hero
+     CoA.RealmType                 = "live seasonal"
+     CoA.MapClass10ToWarrior       = 0
+     CoA.ClientBooleanConfigs      = CONFIG_LEGACY_CHARACTER_ADVANCEMENT_ENABLED=0
+     CoA.GameModeMask              = 64        (64 = Wildcard)
+     CoAChallenges.GameModes.Realm = WildCard
+     AlwaysMaxSkillForLevel        = 1
+
+   Wildcard runs on the same Hero chassis as Free-pick. The game-mode
+   mask turns on the Wildcard rules and UI, which the client receives at
+   login.
+
+   NOTE: "wcr" is NOT Wildcard. It stands for Warcraft Reborn. Wildcard
+   is ClassModel hero plus GameModeMask 64.
+
+   Other GameModeMask bits (add them together to combine modes):
+     2 Ironman, 4 Survivalist, 8 Draft, 32 Resolute, 64 Wildcard,
+     128 Felforged, 256 Nightmare, 2048 Build Draft, 4096 Crusader.
+
+
+---------------------------------------------------------------------
+ 4. CLIENT SETUP (players)
+---------------------------------------------------------------------
+
+ 1. Use the Ascension client with Extensions.dll beside Ascension.exe.
+ 2. Edit Data\enUS\realmlist.wtf so it contains one line:
+        set realmlist <server address>
+ 3. Start Ascension.exe and log in. The realm-select screen shows one
+    card per realm. Pick one.
+
+ The same client install works for every realm. Switching realms needs
+ no file changes.
+
+ If the client says "Switching Realm Data" and reloads, that is the
+ client's own realm-data step. Let it finish.
+
+
+---------------------------------------------------------------------
+ 5. STARTING AND STOPPING
+---------------------------------------------------------------------
+
+ Order: MySQL -> authserver -> worldserver(s), and realm 1 first after
+ any update.
+
+ Stop worldservers gracefully with "server shutdown 1" on the console
+ (or through SOAP), which saves characters. Killing the process does
+ not save.
+
+ On our rig (WSL distro AscAuth), the .bat files in the project folder
+ do all of this:
+
+   start-coa.bat       / stop-coac.bat       realm 1 CoA
+   start-freepick.bat  / stop-freepick.bat   realm 2 Free-pick
+   start-wcreborn.bat  / stop-wcreborn.bat   realm 3 Warcraft Reborn
+   start-wildcard.bat  / stop-wildcard.bat   realm 4 Wildcard
+   stop-coa.bat                              everything, plus MySQL and WSL
+
+   Logs: ~/coa/auth.out, ~/coa/world.out (CoA), ~/coa/world-freepick.out,
+         ~/coa/world-wildcard.out (WC Reborn), ~/coa/world-wildcard-s10.out
+
+ Our rig runs one worldserver at a time for testing. Nothing stops
+ several from running together, because their ports and characters DBs
+ are separate.
+
+
+---------------------------------------------------------------------
+ 6. CHECKLIST -- is the realm really the type you meant?
+---------------------------------------------------------------------
+
+ [ ] The worldserver log reaches "World Initialized".
+ [ ] The log shows "Found config value ... from environment variable"
+     for each per-realm setting (not needed on realm 1).
+ [ ] The realm card shows the right name and art, not the fallback
+     "Conquest of Azeroth" card.
+ [ ] Character creation:
+       CoA       -> the 21-class picker appears
+       Free-pick -> no picker; the character is a Hero, not a Warrior
+       WC Reborn -> stock class picker
+       Wildcard  -> no picker; Hero; Wildcard UI appears in game
+ [ ] Enter the world and open Character Advancement. It shows the
+     current UI, not the Season 9 one (Free-pick and Wildcard).
+
+ A clean startup only proves that loading works. Anything a player
+ does, like creating a character or learning an ability, is unproven
+ until someone actually tries it.
+
+
+---------------------------------------------------------------------
+ 7. TROUBLESHOOTING
+---------------------------------------------------------------------
+
+ Every realm behaves like CoA
+   -> The per-realm settings aren't applied. See 2.6. They are probably
+      in a file the server never reads.
+
+ Free-pick or Wildcard characters come out as Warriors
+   -> CoA.MapClass10ToWarrior is still 1. Set it to 0 for that realm.
+
+ Old (Season 9) Character Advancement window
+   -> Add CONFIG_LEGACY_CHARACTER_ADVANCEMENT_ENABLED=0 to
+      CoA.ClientBooleanConfigs.
+
+ Realm shows offline although its worldserver is running
+   -> The authserver was restarted. See 2.5.
+
+ Every card says "Conquest of Azeroth", or a card is missing
+   -> The card row is missing, or its name before the first "!" does
+      not match the realm name exactly. Check that the name column was
+      widened (2.4), then restart the authserver.
+
+ Black screen at realm select
+   -> The realm's gamebuild is not 12340.
+
+ Login hangs for ~30 seconds when entering the world
+   -> CoA.PlaintextWorldHeaders must be 0.
+
+ Players on other machines cannot get past login
+   -> CoA.AllowRemoteClients = 1, and check that the realmlist
+      address is reachable from their machine (not 127.0.0.1).
+
+ A non-CoA realm boots with an out-of-date world DB
+   -> Start realm 1 (CoA) once so that it applies the world updates.

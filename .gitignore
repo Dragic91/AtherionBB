@@ -1,0 +1,20 @@
+# --- never commit game files, secrets or runtime state (see CLAUDE.md, hard rule 5) ---
+core/azerothcore-wotlk-coa/
+server/build/
+server/install/
+server/run/
+server/bronzebeard.env
+*.MPQ
+*.mpq
+*.dbc
+*.m2
+*.blp
+*.wmo
+*.adt
+*.exe
+*.dll
+*.sql.gz
+*.log
+*.out
+client/game/
+client/packs/

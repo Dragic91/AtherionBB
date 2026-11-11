@@ -1,0 +1,52 @@
+<#
+.SYNOPSIS
+  Plan P2.2: freeze a PRISTINE copy of the Ascension client you already own, and hash it.
+
+.DESCRIPTION
+  Ascension shut down on 2026-09-04. The launcher no longer serves WoW content and must never be
+  pointed at this folder again (it is repurposed and may "update" or wipe it).
+  Source = your existing client (old rig, or C:\Program Files\Ascension Launcher\resources\client).
+  Dest   = the frozen snapshot every later step uses (default E:\Bronzebeard\game\client).
+  Writes  <repo>\client\manifests\pristine-manifest.csv  (path, size, SHA256).
+
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File .\01-snapshot-client.ps1 -Source "C:\Program Files\Ascension Launcher\resources\client"
+#>
+[CmdletBinding()]
+param(
+  [Parameter(Mandatory)] [string] $Source,
+  [string] $Dest = "E:\Bronzebeard\game\client",
+  [switch] $NoHash
+)
+$ErrorActionPreference = "Stop"
+$manifestDir = Join-Path $PSScriptRoot "..\manifests"
+New-Item -ItemType Directory -Force -Path $manifestDir | Out-Null
+
+foreach ($f in @("Ascension.exe", "Extensions.dll", "Data")) {
+  if (-not (Test-Path (Join-Path $Source $f))) { throw "Source is missing '$f' - is '$Source' an Ascension client folder?" }
+}
+if (Get-ChildItem (Join-Path $Source "Data") -Filter "Patch-ZZ*.MPQ" -ErrorAction SilentlyContinue) {
+  Write-Warning "Source already contains Patch-ZZ*.MPQ (Ultra-HD pack). The snapshot will NOT be pristine. Remove them from the copy before extracting server data."
+}
+if (Get-Process -Name "Ascension","Wow","Ascension Launcher" -ErrorAction SilentlyContinue) { throw "Close the game and the launcher first." }
+
+Write-Host "[bb] copying $Source -> $Dest (robocopy /MIR)"
+New-Item -ItemType Directory -Force -Path $Dest | Out-Null
+robocopy $Source $Dest /MIR /COPY:DAT /DCOPY:DAT /R:1 /W:1 /NFL /NDL /NP /XD Cache Logs Errors | Out-Host
+if ($LASTEXITCODE -ge 8) { throw "robocopy failed with exit code $LASTEXITCODE" }
+
+$files = Get-ChildItem $Dest -Recurse -File | Where-Object { $_.FullName -notmatch '\\(WTF|Cache|Logs|Errors|Screenshots)\\' }
+$total = ($files | Measure-Object Length -Sum).Sum
+Write-Host ("[bb] {0} files, {1:N1} GB" -f $files.Count, ($total / 1GB))
+
+$rows = foreach ($f in $files) {
+  $rel = $f.FullName.Substring($Dest.Length).TrimStart('\')
+  $hash = if ($NoHash) { "" } else { (Get-FileHash -Algorithm SHA256 -LiteralPath $f.FullName).Hash }
+  [pscustomobject]@{ Path = $rel; Size = $f.Length; SHA256 = $hash }
+}
+$out = Join-Path $manifestDir "pristine-manifest.csv"
+$rows | Sort-Object Path | Export-Csv -NoTypeInformation -Encoding UTF8 $out
+$exe = (Get-Item (Join-Path $Dest "Ascension.exe")).VersionInfo
+Write-Host "[bb] manifest: $out"
+Write-Host "[bb] Ascension.exe version: $($exe.FileVersion) / product $($exe.ProductVersion)"
+Write-Host "[bb] DONE. Next: 02-configure-client.ps1 -ClientDir '$Dest'"

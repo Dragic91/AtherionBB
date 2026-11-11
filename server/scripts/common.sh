@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Shared helpers for every server script. Source it; don't run it.
+set -euo pipefail
+
+SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SERVER_DIR="$(cd "$SCRIPTS_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$SERVER_DIR/.." && pwd)"
+ENV_FILE="${BB_ENV_FILE:-$SERVER_DIR/bronzebeard.env}"
+
+c_red=$'\e[31m'; c_grn=$'\e[32m'; c_yel=$'\e[33m'; c_off=$'\e[0m'
+log()  { printf '%s[bb]%s %s\n' "$c_grn" "$c_off" "$*"; }
+warn() { printf '%s[bb] WARN:%s %s\n' "$c_yel" "$c_off" "$*" >&2; }
+die()  { printf '%s[bb] ERROR:%s %s\n' "$c_red" "$c_off" "$*" >&2; exit 1; }
+
+if [[ ! -f "$ENV_FILE" ]]; then
+  die "missing $ENV_FILE — run: cp $SERVER_DIR/bronzebeard.env.example $ENV_FILE  (then edit it)"
+fi
+# shellcheck source=/dev/null
+source "$ENV_FILE"
+
+SRC_DIR="${SRC_DIR:-$REPO_ROOT/core/azerothcore-wotlk-coa}"
+BUILD_DIR="${BUILD_DIR:-$SERVER_DIR/build}"
+INSTALL_DIR="${INSTALL_DIR:-$SERVER_DIR/install}"
+RUN_DIR="${RUN_DIR:-$SERVER_DIR/run}"
+DATA_DIR="$RUN_DIR/data"
+LOGS_DIR="$RUN_DIR/logs"
+BACKUP_DIR="$RUN_DIR/backups"
+ETC_DIR="$INSTALL_DIR/etc"
+BIN_DIR="$INSTALL_DIR/bin"
+CONF_DIR="$SERVER_DIR/conf"
+JOBS="${JOBS:-$(nproc)}"
+
+# Building on a Windows drive (/mnt/c, /mnt/d …) through WSL is 5-20x slower and breaks file permissions.
+if [[ "$REPO_ROOT" == /mnt/* ]]; then
+  for v in SRC_DIR BUILD_DIR INSTALL_DIR RUN_DIR; do
+    [[ "${!v}" == /mnt/* ]] && die "$v=${!v} is on a Windows drive. Set $v under \$HOME (e.g. \$HOME/bb-runtime/...) in bronzebeard.env"
+  done
+fi
+
+TMUX_AUTH="bb-auth"
+TMUX_WORLD="bb-world"
+
+case "${DB_PASS:-}${DB_USER:-}" in *[\;\"\'\ ]*) die "DB_USER/DB_PASS may not contain ; quotes or spaces (they go into AzerothCore's \"host;port;user;pass;db\" strings)";; esac
+[[ "${DB_PASS:-}" == "change-me-now" ]] && warn "DB_PASS is still the example value — change it in $ENV_FILE"
+
+# mysql with the server user; the password goes through the environment, not argv.
+bb_mysql() { MYSQL_PWD="$DB_PASS" mysql -h"$DB_HOST" -P"$DB_PORT" -u"$DB_USER" --batch --skip-column-names "$@"; }
+
+# AzerothCore's IniKeyToEnvVarKey (src/common/Configuration/Config.cpp), reimplemented:
+#   CoA.ClassModel -> AC_CO_A_CLASS_MODEL ; CoA.MapClass10ToWarrior -> AC_CO_A_MAP_CLASS_10_TO_WARRIOR
+key_to_env() {
+  local k
+  k="$(printf '%s' "$1" | sed -E \
+      -e 's/([^A-Z])([A-Z])/\1_\2/g' \
+      -e 's/([^0-9])([0-9])/\1_\2/g' \
+      -e 's/([0-9])([^0-9])/\1_\2/g' \
+      -e 's/[. -]/_/g' \
+      -e 's/_+/_/g' | tr '[:lower:]' '[:upper:]')"
+  printf 'AC_%s' "$k"
+}
+
+# Trim whitespace and one pair of surrounding double quotes.
+unquote() { local v="$1"; v="${v#"${v%%[![:space:]]*}"}"; v="${v%"${v##*[![:space:]]}"}"
+  if [[ ${#v} -ge 2 && "$v" == \"*\" ]]; then v="${v:1:${#v}-2}"; fi; printf '%s' "$v"; }
+
+# Read "Key = value" lines (comments with #, blank lines ignored) → prints "key<TAB>value".
+read_kv_file() {
+  local f="$1" line key val
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    [[ "$line" =~ ^[[:space:]]*(#|$) ]] && continue
+    [[ "$line" != *=* ]] && continue
+    key="$(unquote "${line%%=*}")"; val="${line#*=}"
+    val="${val#"${val%%[![:space:]]*}"}"; val="${val%"${val##*[![:space:]]}"}"
+    printf '%s\t%s\n' "$key" "$val"
+  done < "$f"
+}
+
+# Set "Key = value" in an AzerothCore .conf: replaces the active (uncommented) line, or appends it.
+conf_set() {
+  local file="$1" key="$2" value="$3" tmp
+  tmp="$(mktemp)"
+  KEY="$key" VAL="$value" awk '
+    BEGIN { k = ENVIRON["KEY"]; v = ENVIRON["VAL"]; done = 0 }
+    {
+      line = $0
+      if (line !~ /^[ \t]*#/ && index(line, "=") > 0) {
+        lhs = substr(line, 1, index(line, "=") - 1); gsub(/^[ \t]+|[ \t]+$/, "", lhs)
+        if (lhs == k) { if (!done) print k " = " v; done = 1; next }
+      }
+      print line
+    }
+    END { if (!done) print k " = " v }' "$file" > "$tmp"
+  cat "$tmp" > "$file"; rm -f "$tmp"
+}
+
+# Apply every "Key = value" of an overrides file to a .conf.
+conf_apply_file() {
+  local conf="$1" overrides="$2" key val
+  [[ -f "$overrides" ]] || return 0
+  while IFS=$'\t' read -r key val; do conf_set "$conf" "$key" "$val"; done < <(read_kv_file "$overrides")
+}
+
+# Build "VAR=value" pairs for every key of realm.conf (used by 60-start.sh).
+realm_env_pairs() {
+  local key val
+  while IFS=$'\t' read -r key val; do printf '%s=%s\n' "$(key_to_env "$key")" "$(unquote "$val")"; done \
+    < <(read_kv_file "$CONF_DIR/realm.conf")
+}
+
+need() { command -v "$1" >/dev/null 2>&1 || die "'$1' not found — run scripts/00-install-deps.sh"; }

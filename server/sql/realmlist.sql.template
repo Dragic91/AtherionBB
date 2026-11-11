@@ -1,0 +1,37 @@
+-- Bronzebeard realm row + realm-select card. Applied by scripts/55-realmlist.sh (idempotent).
+-- @VARS@ are filled from bronzebeard.env. See refs/REALM_SETUP_GUIDE.txt §2.3–2.4.
+
+-- The card name packs 8 fields and is longer than the stock varchar(32).
+ALTER TABLE realmlist MODIFY COLUMN `name` varchar(100)
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '';
+
+-- The playable realm. gamebuild MUST be 12340 (otherwise: black screen at realm select).
+INSERT INTO realmlist
+  (id, name, address, localAddress, localSubnetMask, port,
+   icon, flag, timezone, allowedSecurityLevel, population, gamebuild)
+VALUES
+  (@REALM_ID@, '@REALM_NAME@', '@REALM_ADDRESS@', '@REALM_ADDRESS@', '255.255.255.0', @WORLD_PORT@,
+   0, 2, 1, 0, 0, 12340)
+ON DUPLICATE KEY UPDATE
+  name = VALUES(name), address = VALUES(address), localAddress = VALUES(localAddress),
+  localSubnetMask = VALUES(localSubnetMask), port = VALUES(port), icon = VALUES(icon),
+  timezone = VALUES(timezone), allowedSecurityLevel = VALUES(allowedSecurityLevel),
+  gamebuild = VALUES(gamebuild);
+
+-- The realm CARD: a pseudo-realm, always offline (flag 2), timezone 2, port 1.
+-- name = <realm name>!<expansion>!<game mode>!<image>!<unlocked>!<page>!<index>!<description spell>
+-- game mode 12 = Warcraft Reborn. The text before the first '!' must equal the realm name EXACTLY.
+INSERT INTO realmlist
+  (id, name, address, localAddress, localSubnetMask, port,
+   icon, flag, timezone, allowedSecurityLevel, population, gamebuild)
+VALUES
+  (@CARD_ID@, '@REALM_NAME@!0!12!Bronzebeard!1!1!1!@CARD_DESC_SPELL@', '@REALM_ADDRESS@', '@REALM_ADDRESS@',
+   '255.255.255.0', 1, 0, 2, 2, 0, 0, 12340)
+ON DUPLICATE KEY UPDATE
+  name = VALUES(name), address = VALUES(address), localAddress = VALUES(localAddress),
+  port = 1, flag = 2, timezone = 2, gamebuild = 12340;
+
+-- Remove the stock AzerothCore sample realm only if it is not ours (id 1 is ours here).
+DELETE FROM realmlist WHERE name = 'AzerothCore' AND id NOT IN (@REALM_ID@, @CARD_ID@);
+
+SELECT id, name, address, port, flag, timezone, gamebuild FROM realmlist ORDER BY id;

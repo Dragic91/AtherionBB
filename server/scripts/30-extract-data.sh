@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Plan P5.2 — produce the worldserver DataDir: dbc/ maps/ vmaps/ mmaps/ Cameras/.
+#
+# Option A (fastest, known-good): RIG_DATADIR set → copy the old rig's DataDir.
+# Option B: extract from the PRISTINE client snapshot (CLIENT_DIR), never from the HD-patched copy:
+#   map_extractor reads every patch*.MPQ / patch-X.MPQ, so HD archives would leak into the server data.
+#   DBCs come from apps/coa-dbc/client_dbc.py --original (the launcher's untouched NAME.ORIGINAL copies).
+#
+#   ./30-extract-data.sh            run whatever is missing
+#   ./30-extract-data.sh --force    redo everything
+source "$(dirname "$0")/common.sh"
+
+force=0; [[ "${1:-}" == "--force" ]] && force=1
+mkdir -p "$DATA_DIR"
+
+have() { [[ -d "$DATA_DIR/$1" ]] && [[ -n "$(ls -A "$DATA_DIR/$1" 2>/dev/null)" ]]; }
+
+if [[ -n "${RIG_DATADIR:-}" ]]; then
+  [[ -f "$RIG_DATADIR/dbc/Spell.dbc" ]] || die "RIG_DATADIR=$RIG_DATADIR has no dbc/Spell.dbc"
+  log "copying known-good DataDir from $RIG_DATADIR"
+  for d in dbc maps vmaps mmaps Cameras; do
+    [[ -d "$RIG_DATADIR/$d" ]] && rsync -a --delete "$RIG_DATADIR/$d/" "$DATA_DIR/$d/"
+  done
+else
+  [[ -d "$CLIENT_DIR/Data" ]] || die "CLIENT_DIR=$CLIENT_DIR has no Data/ — point it at the pristine snapshot"
+  if ls "$CLIENT_DIR"/Data/[Pp]atch-ZZ*.MPQ >/dev/null 2>&1; then
+    die "CLIENT_DIR contains Patch-ZZ*.MPQ (the Ultra-HD pack). Extract from the pristine snapshot only."
+  fi
+  work="$RUN_DIR/extract-work"; mkdir -p "$work"
+  ln -sfn "$CLIENT_DIR/Data" "$work/Data"
+  cd "$work"
+
+  if (( force )) || ! have maps; then
+    log "map_extractor (maps, Cameras, stock dbc)"
+    rm -rf dbc maps Cameras
+    "$BIN_DIR/map_extractor"
+    rsync -a --delete maps/ "$DATA_DIR/maps/"
+    [[ -d Cameras ]] && rsync -a --delete Cameras/ "$DATA_DIR/Cameras/"
+  fi
+  if (( force )) || ! have vmaps; then
+    log "vmap4_extractor + vmap4_assembler"
+    rm -rf Buildings vmaps; mkdir -p vmaps
+    "$BIN_DIR/vmap4_extractor"
+    "$BIN_DIR/vmap4_assembler" Buildings vmaps
+    rsync -a --delete vmaps/ "$DATA_DIR/vmaps/"
+    rm -rf Buildings
+  fi
+  if (( force )) || ! have mmaps; then
+    log "mmaps_generator (this can take hours)"
+    rm -rf mmaps; mkdir -p mmaps
+    # mmaps_generator reads maps/ and vmaps/ from the working directory.
+    [[ -e maps ]]  || ln -s "$DATA_DIR/maps" maps
+    [[ -e vmaps ]] || ln -s "$DATA_DIR/vmaps" vmaps
+    "$BIN_DIR/mmaps_generator"
+    rsync -a --delete mmaps/ "$DATA_DIR/mmaps/"
+  fi
+
+  if (( force )) || ! [[ -f "$DATA_DIR/dbc/Spell.dbc" && -f "$DATA_DIR/dbc/client-dbc.manifest.json" ]]; then
+    [[ -n "${MPQCLI:-}" && -x "$MPQCLI" ]] || die "set MPQCLI in bronzebeard.env (https://github.com/TheGrayDot/mpqcli)"
+    log "client DBCs via CoA client_dbc.py --original"
+    out="$RUN_DIR/client-dbc"; rm -rf "$out"
+    python3 -B "$SRC_DIR/apps/coa-dbc/client_dbc.py" extract "$CLIENT_DIR/Data" "$out" --original --mpqcli "$MPQCLI"
+    python3 -B "$SRC_DIR/apps/coa-dbc/client_dbc.py" check "$out"
+    rsync -a --delete "$out/" "$DATA_DIR/dbc/"
+  fi
+fi
+
+# Sanity: these are the folders the worldserver opens.
+for d in dbc maps vmaps mmaps; do have "$d" || die "DataDir/$d is empty"; done
+[[ -f "$DATA_DIR/dbc/Spell.dbc" ]] || die "DataDir/dbc/Spell.dbc missing"
+log "DataDir ready: $DATA_DIR"
+for d in dbc maps vmaps mmaps Cameras; do
+  [[ -d "$DATA_DIR/$d" ]] && printf '   %-8s %6s files  %s\n' "$d" "$(find "$DATA_DIR/$d" -type f | wc -l)" "$(du -sh "$DATA_DIR/$d" | cut -f1)"
+done
+python3 -B "$SRC_DIR/apps/coa-dbc/client_dbc.py" check "$DATA_DIR/dbc" || warn "client_dbc.py check reported problems — read them before continuing"

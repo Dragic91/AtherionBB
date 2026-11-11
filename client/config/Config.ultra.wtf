@@ -1,0 +1,13 @@
+# Ultra CVars for the 3.3.5a engine, merged into WTF\Config.wtf by 05-apply-ultra-cvars.ps1.
+# Conservative set of long-standing 3.3.5a CVars. Confirm each in game with /console <name>; lower
+# farclip/groundEffect* if FPS suffers. The Ultra-HD pack's own dxvk.conf handles the renderer.
+SET farclip "1277"
+SET groundEffectDensity "256"
+SET groundEffectDist "140"
+SET terrainMipLevel "0"
+SET textureFilteringMode "5"
+SET extShadowQuality "4"
+SET weatherDensity "3"
+SET spellEffectLevel "2"
+SET particleDensity "1"
+SET environmentDetail "1.5"

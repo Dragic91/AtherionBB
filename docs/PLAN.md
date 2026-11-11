@@ -1,0 +1,167 @@
+# PLAN — copied verbatim from MASTER_PROMPT §6 on 2026-11-11, then ticked here
+
+Marks: `[ ]` todo · `[~]` in progress · `[x]` done (evidence on the line) · `[!]` blocked (B-NNN) · `[-]` not applicable (D-NNN).
+
+### P0 Bootstrap the repository
+- [ ] P0.1 Create every file of **Appendix A** at its path, byte-exact (scripts `chmod +x`). Copy this file to `docs/MASTER_PROMPT.md`. Exit: `find . -type f | sort` matches the Appendix A index.
+- [ ] P0.2 `git init`, set the default branch `main`, first commit `bootstrap: repository skeleton from master prompt`. Exit: clean `git status`.
+- [ ] P0.3 Create `docs/PLAN.md` from §6 and add the first `docs/PROGRESS.md` line. Exit: committed.
+- [ ] P0.4 Post gate H1 (client source) in `docs/HUMAN_GATES.md` and tell the user in chat in one line; then continue with P1. Exit: H1 posted.
+
+### P1 Environment
+- [ ] P1.1 Confirm WSL2 + Ubuntu 24.04 + free disk ≥150 GB + RAM. Record versions in `docs/evidence/P1-env.txt`. Exit: file exists.
+- [ ] P1.2 `server/scripts/00-install-deps.sh`. Exit: cmake, clang++, mysql, python3 ≥3.11 and tmux all print versions; MySQL running.
+- [ ] P1.3 Build `mpqcli` (Linux) and set `MPQCLI` in `server/bronzebeard.env`. Get a Windows `mpqcli.exe` for the client checks. Exit: `mpqcli --help` works.
+- [ ] P1.4 `cp server/bronzebeard.env.example server/bronzebeard.env`. Generate a strong `DB_PASS` (letters+digits only) and save it in the env file (gitignored). Exit: common.sh loads with no warnings.
+
+### P2 Client (source: the Conquest of AzerothCore launcher at https://coa-development.org/)
+The machine is fresh, and everything is downloaded. The client comes from the **Conquest of AzerothCore public bug-test launcher**
+(coa-development.org → "Download launcher"). Its registration is behind Cloudflare Turnstile and tied to the user's own account, so
+installing it and letting it download the client is gate **H1**: one human sitting. Fallback: a client folder or archive from the group's old test rig.
+- [ ] P2.1 Open gate **H1** in P0. Until it's answered, keep doing P1, P3, P4, P9.1 and the P16/P17 design work. When H1 is answered,
+      locate the launcher's client folder (search `find /mnt/[c-z] -maxdepth 7 -iname Ascension.exe 2>/dev/null`; the launcher install
+      path is recorded in H1). Read the launcher's own files for its update manifest/endpoint format and its client layout, and note them in
+      `refs/client-facts.md` § "CoA launcher" (needed for P16 behaviour parity). Never modify the launcher's own client folder: P2.2 snapshots it.
+      Exit: client path + launcher facts recorded.
+- [ ] P2.2 Run `01-snapshot-client.ps1 -Source <path>` via interop → `D:\Bronzebeard\client` (or the largest free drive; record it) + `client/manifests/pristine-manifest.csv`. Check it is a real Ascension client: `Ascension.exe` + `Extensions.dll` + `Data\` with custom patch archives. A stock 3.3.5a client is **not** sufficient (no Ascension DBCs → Reborn is off, no realm card or custom UI). Exit: manifest committed.
+- [ ] P2.3 `02-configure-client.ps1 -RealmAddress 127.0.0.1`. Exit: realmlist.wtf correct for every locale.
+- [ ] P2.4 Inventory the client: Ascension.exe version, the list of `Data\*.MPQ` with sizes, the locale, whether `*.ORIGINAL` copies exist. Write it to `refs/client-facts.md` § "This install". Exit: committed.
+
+### P3 Core
+- [ ] P3.1 `server/scripts/10-fetch-source.sh` (pin `core/SOURCE_PIN`). Then decide: stay on the pin, or move to the current `main` tip (`--update`) if it's newer. Record it in DECISIONS. Exit: the checkout's HEAD matches the pin.
+- [ ] P3.2 Read the core's `AGENTS.md`, `.agents/docs/*`, `docs/coa/README.md`, `docs/coa/verification.md`, `apps/coa-world/README.md`, `apps/coa-dbc/README.md`, `apps/coa-gameplay-test/README.md`, and every `modules/*/README.md` that mentions Bronzebeard/Reborn/wcr. Exit: `refs/coa-repo-facts.md` re-verified line by line (fix anything that changed).
+- [ ] P3.3 Map Warcraft Reborn: list every file and function that branches on `WarcraftReborn`/`IsRebornCharacter`/`ClassModel`, plus every SQL file that mentions Bronzebeard. Write `docs/systems/A00-wcr-map.md`. Exit: committed.
+
+### P4 Build
+- [ ] P4.1 `server/scripts/20-build.sh`. Exit: all 7 binaries + `etc/modules/coa.conf.dist` present; log in `docs/evidence/P4-build.txt`.
+- [ ] P4.2 Install `server/conf/verify-all.json.template` (40-configure does this). Then `python -B tools/verify_all.py --plan`, and run the `source` stage. Exit: `VERIFY ALL: PASSED` for the stages run.
+
+### P5 Server data (all maps)
+- [ ] P5.1 (needs H1) Look for an old rig's DataDir (`find / -path '*/dbc/Spell.dbc' 2>/dev/null`, WSL distro `AscAuth`, `~/coa`). If found and complete → set `RIG_DATADIR`. Exit: decision recorded.
+- [ ] P5.2 `server/scripts/30-extract-data.sh` (rig copy, or extraction from the pristine snapshot; run mmaps in the background). Exit: dbc/maps/vmaps/mmaps populated; `client_dbc.py check` clean; counts in `docs/evidence/P5-data.txt`.
+- [ ] P5.3 Map coverage: list every map ID in Map.dbc (`coa-dbc-viewer search --data run/data/dbc --table Map`), and mark which have maps/vmaps/mmaps. Flag Ascension-only maps (not in stock 3.3.5a). Exit: `docs/systems/M00-map-coverage.md`, no terrain map missing.
+
+### P6 Configure + databases
+- [ ] P6.1 `40-configure.sh`. Exit: generated confs; `AC_CO_A_CLASS_MODEL=wcr` listed.
+- [ ] P6.2 `50-databases.sh` (user, schemas, dbimport with the CoA world package, realmlist + card). Exit: world >100 tables; `world_data.py audit` report in evidence.
+- [ ] P6.3 Card description spell: check that `CARD_DESC_SPELL` exists in Spell.dbc and has description text (`coa-dbc-viewer record --id <id>`). If not, find the right Bronzebeard card text spell (search Spell.dbc around 13977xxx for "Bronzebeard"/"Warcraft Reborn") and fix the env value (errata E1). Exit: decision + evidence.
+
+### P7 First boot
+- [ ] P7.1 `60-start.sh` (first start can take 30 min). Exit: `World Initialized`.
+- [ ] P7.2 `70-verify.sh`. Exit: `VERIFY: PASSED`; output saved to `docs/evidence/P7-verify-<date>.txt`.
+- [ ] P7.3 Triage every ERROR line of the first boot into: known upstream (link), Bronzebeard-relevant (create an inventory task), harmless (explain). Exit: `docs/systems/P7-boot-errors.md`.
+- [ ] P7.4 `65-account.sh` → a GM test account `BBADMIN` and a player account `BBPLAYER` (passwords in the env file only). Exit: accounts exist.
+- [ ] P7.5 Run `verify_all.py` `build`, `unit` and `gameplay` stages, focused on Reborn scenarios (`catalog.py --query reborn`). Exit: PASSED or failures filed as inventory tasks.
+
+### P8 Client connection
+- [ ] P8.1 `03-verify-client.ps1 -Mpqcli <mpqcli.exe>` via interop. Exit: `CLIENT VERIFY: PASSED`.
+- [ ] P8.2 Smoke test: launch `Ascension.exe` from the pristine snapshot via interop, and check the authserver log for the connection. Seeing realm select, creating a character and entering the world needs eyes → gate H5 (exact steps + expected results). If a client-lab/probe harness can be set up (`docs/coa/client-lab-*.md`), do that instead and drop the gate. Exit: auth log shows the login, or H5 queued.
+
+### P9 Research: what live Bronzebeard actually did
+- [ ] P9.1 For every inventory row, research the live behaviour: ascension.gg news via search snippets and translate.goog mirrors, features.ascension.gg, the Project Ascension fandom wiki, gamer-guides, mmoprovider, YouTube descriptions, Reddit/Discord summaries quoted in articles, the archive of the Ultra-HD post. Write `refs/bronzebeard-live/<ID>.md`: expected behaviour, numbers, sources (URL + date), confidence. Exit: every row has a note or "no source found".
+- [ ] P9.2 Use the shipped client as evidence: DBC rows (spells, talents, Mystic Enchants, items, maps), GlueXML/FrameXML Lua that names Bronzebeard/Reborn features, `C_*` API usage. Write the findings into the same notes. Exit: notes updated.
+- [ ] P9.3 (optional, H7) IDA MCP / Ghidra MCP on copies of `Extensions.dll`/`Ascension.exe` for the protocol/UI questions the notes still leave open. Exit: `refs/re-notes/*.md`.
+
+### P10 System restoration loop (repeat for every inventory row, in order A → B → C → D → E → F → G)
+For each row `<ID>`:
+- [ ] audit: read the owner code + the live note, then write `docs/systems/<ID>.md` (expected vs. actual, gaps, test plan)
+- [ ] test first: a gameplay scenario or harness test reproducing the expected behaviour (it fails if there's a gap)
+- [ ] fix on `bb/<ID>-<slug>` in the core (pending SQL only; no DBC edits); rewrite only if the audit proves the existing system can't reach parity
+- [ ] `verify_all.py` focused stages → PASSED; `20-build.sh`; restart; `70-verify.sh` PASSED
+- [ ] inventory status → `AUTO-VERIFIED` (or `NEEDS-HUMAN` with exact steps in H5) + evidence; PROGRESS line; commit both repos
+Track it in PLAN.md as `P10.<ID>` lines (one per row, e.g. `- [ ] P10.A02 Only 9 classes at creation`). Generate them from the inventory now.
+Exit for P10: no row is left `UNTESTED`.
+
+### P11 Maps sweep (inventory M01–M06)
+- [ ] P11.1 Scripted GM teleport tour (console `.tele`/`.go xyz` for a test character, via gameplay harness or console) to every zone, dungeon and raid entrance; log errors per map. Exit: `docs/evidence/P11-maps.txt`, zero map-load errors.
+- [ ] P11.2 Pathing: creatures in 10 sample zones path correctly (mmaps loaded: `.mmap loadedtiles`). Exit: evidence.
+- [ ] P11.3 Ascension-only maps from P5.3: enter each one and check its spawns. Exit: rows M05 verified.
+
+### P12 UI parity sweep (§4.4)
+- [ ] P12.1 For each panel in §4.4, list the opcodes/configs/data it needs (from core code + re-notes), and check that the server sends them (packet logs with `CoA.LogConsumedPackets`). Exit: `docs/systems/UI-parity.md` table, every panel ✓ or a task.
+- [ ] P12.2 Fix the gaps through P10's loop. Exit: all panels ✓ (server-side), plus visual confirmation queued in H5.
+
+### P13 Ultra-HD client profile
+- [ ] P13.1 `robocopy` pristine → `D:\Bronzebeard\client-hd /MIR`. Exit: copy exists.
+- [ ] P13.2 Pack download (H4). Then `04-install-ultra-hd.ps1 -ClientDir …client-hd -PackDir … -Mpqcli …` (must refuse DBC overrides). Exit: installed; install.json in evidence.
+- [ ] P13.3 `05-apply-ultra-cvars.ps1`; DXVK from the pack; ReShade optional (document the steps; it needs the GUI → H5). Exit: `03-verify-client.ps1 -ClientDir …client-hd -Mpqcli …` PASSED.
+- [ ] P13.4 If the pack is gone from Nexus: B-entry, `[-]` this phase, and document how to build a similar profile from the published components (Reznik shaders, Appletrey HD models) without redistributing them.
+
+### P14 Hardening and operations
+- [ ] P14.1 Daily `80-backup.sh` via cron in WSL (+ weekly `all`); test a restore into a scratch schema. Exit: restore proven.
+- [ ] P14.2 Remote play (optional): `CoA.AllowRemoteClients = 1`, LAN REALM_ADDRESS, `netsh interface portproxy` for 3724/8085, firewall rules → document in RUNBOOK (DECISIONS records whether it's enabled).
+- [ ] P14.3 `docs/RUNBOOK.md`: start/stop, accounts, backup/restore, pin update, adding a fix, troubleshooting (CLAUDE.md §7 expanded). Exit: committed.
+- [ ] P14.4 Re-run everything from scratch in a throwaway clone (`BB_ENV_FILE` with other DB names/ports) to prove the repo reproduces the server. Exit: VERIFY PASSED on the fresh run.
+
+### P15 Final acceptance
+- [ ] P15.1 Inventory: every row `AUTO-VERIFIED`/`VERIFIED`, or `N/A-BB` with a D-entry, or `BLOCKED` with a B-entry that names exactly what's missing.
+- [ ] P15.2 Final `70-verify.sh`, `verify_all.py` full run, `03-verify-client.ps1` for both profiles → evidence.
+- [ ] P15.3 `docs/FINAL_REPORT.md`: what's restored, how it was proven, what's left (with blockers/gates), the exact commit hashes of both repos.
+
+### P16 Bronzebeard launcher (own code, same behaviour as the Ascension/CoA launcher)
+Boundary (hard): our launcher **never hosts, ships or redistributes the client or Ascension/Blizzard archives**. It works on a client the
+player installed through the CoA launcher (or already had), and distributes **only our own files** (addons, configs, server-sent patch
+data we authored, launcher updates).
+- [ ] P16.1 Spec `docs/systems/LAUNCHER.md`: the behaviour to match (from P2.1 launcher facts + refs/client-facts.md): login, realm/news panel,
+      client detection, verify/repair, update, profile switch (pristine/HD), realmlist write, launch Ascension.exe, settings, self-update. Exit: spec committed.
+- [ ] P16.2 Stack decision (D-entry). Default: **Tauri 2 (Rust core + web UI)** for a small signed Windows binary. Code lives in `launcher/` at the repo root (add it to §2 layout and the README).
+- [ ] P16.3 Update feed: a signed JSON manifest (ed25519) listing our files with SHA-256 + size + URL; a server-side generator script in `server/scripts/`; delta by hash; resume on failure. Exit: unit tests for verify/repair/update pass.
+- [ ] P16.4 Client detection + verification: find Ascension.exe/Extensions.dll, compare against the player's own first-run baseline (like `client/manifests`), repair only our files, report foreign archives that override DBCs (the same rule as 03-verify-client.ps1).
+- [ ] P16.5 Accounts: login against our auth DB via a small HTTPS API (P17.2), never storing plaintext passwords; realm status from realmlist.
+- [ ] P16.6 Build, sign and test: CI builds the installer; an end-to-end test on a fresh Windows VM/user profile with the CoA-launcher client installed. Exit: install → login → update → launch works; evidence.
+
+### P17 Production readiness
+- [ ] P17.1 Hosting plan (D-entry): a Linux VPS/dedicated server (Ubuntu 24.04), not WSL; the same scripts with `BB_ENV_FILE` per environment (dev/staging/prod); systemd units instead of tmux (keep the tmux path for dev).
+- [ ] P17.2 Web + API: account registration (email verify, captcha), password reset, realm status, news, launcher feed hosting; TLS (Let's Encrypt), rate limiting; SRP6 account creation done by the server, never by hand-made hashes.
+- [ ] P17.3 Security: firewall (only 3724, 8085, 443 public), MySQL bound to localhost, `CoA.AllowRemoteClients = 1` only on prod, fail2ban for auth abuse, secrets outside git, least-privilege DB users.
+- [ ] P17.4 Ops: automated backups (off-site, restore drill), monitoring (process, ports, `World Initialized`, player count, crash restarts via AzerothCore startup scripts or systemd), log rotation, alerting.
+- [ ] P17.5 Release pipeline: core `bb/*` → staging realm → verify_all + 70-verify + smoke → prod, with a rollback plan (pin + DB backup). Exit: one full staged release done end to end.
+- [ ] P17.6 Legal/risk note in `docs/DECISIONS.md`: the owner's decision about operating publicly (Ascension was shut down by a Blizzard lawsuit in 2026), recorded and not argued further by the agent.
+
+
+### P10 rows (generated from docs/feature-inventory.md, 2026-11-11)
+- [ ] P10.A01 Realm card "Bronzebeard - Warcraft Reborn", mode 12, art "Bronzebeard"
+- [ ] P10.A02 Only the original 9 classes at creation; no CoA 21-class picker
+- [ ] P10.A03 Reborn class spells/tooltips
+- [ ] P10.A04 New race/class combos: Undead Paladin, Undead Hunter, Troll Warlock, Gnome Priest
+- [ ] P10.A05 WotLK talent trees from level 10, plus new talents
+- [ ] P10.A06 All class skills trainable at the class trainer; class quests repurposed
+- [ ] P10.A07 "Essential spells unlocked while leveling"
+- [ ] P10.A08 Death Knight not creatable on Bronzebeard
+- [ ] P10.A09 XP: ×1.5 vanilla rate
+- [ ] P10.A10 Progressive Vanilla → TBC → WotLK
+- [ ] P10.A11 Prestige Mode
+- [ ] P10.B01 Mystic Enchantments for the 9 classes: Legendary
+- [ ] P10.B02 Mystic scrolls, reforging, extraction into the collection
+- [ ] P10.B03 Mystic/Ancient Enchanting Altars + map markers
+- [ ] P10.B04 Heirlooms
+- [ ] P10.B05 Item/quest scaling
+- [ ] P10.B06 Level scaling / "adjustable difficulty"
+- [ ] P10.C01 Expanded Azeroth: new POIs, rares, custom quests
+- [ ] P10.C02 1,800+ Worldforged items, ground pickups
+- [ ] P10.C03 Creature RPG overhaul: stats match role, updated creature classes, block chance/value, vul
+- [ ] P10.C04 Creatures drop the gear they wear
+- [ ] P10.C05 Enhanced + custom world bosses; Heroic world bosses
+- [ ] P10.D01 50+ Hardcore Trials, accepted at level 1 from the Challenger; stackable
+- [ ] P10.D02 Hardcore Mode: 1 life; no AH/guild bank/realm bank/arena/BG/LFG/mail; hardcore-only trade/
+- [ ] P10.D03 Adventure Mode
+- [ ] P10.D04 Trial Architect
+- [ ] P10.D05 Raid Trials
+- [ ] P10.E01 Mythic+ dungeons
+- [ ] P10.E02 Ascended raids / raid difficulty; reimagined Onyxia; Molten Core; Zul'Gurub
+- [ ] P10.E03 Vanilla dungeon difficulties
+- [ ] P10.E04 Hybrid Risk: PvE, PvP and opt-in High-Risk on one realm
+- [ ] P10.E05 Cross-faction grouping, guilds, auction house, battlegrounds
+- [ ] P10.E06 Battlegrounds incl. Alterac Valley; arenas; War Games
+- [ ] P10.E07 Blood Bowl event
+- [ ] P10.F01 Crafting overhaul: upgrade kits
+- [ ] P10.F02 Woodcutting
+- [ ] P10.F03 Book of Artisans, Craftsman's Codex
+- [ ] P10.F04 Recovery service
+- [ ] P10.F05 Realm-wide bank, realm-wide achievements and reputations
+- [ ] P10.G01 Transmogrification + Vanity collection
+- [ ] P10.G02 Toggle: hide other players' custom transmogs/spell effects
+- [ ] P10.G03 Path to Ascension tutorial book
+- [ ] P10.G04 Portable mail/gadgets, Scrolls of Retreat, teleport action bar, Treasure Keeper, Hero's Ca
+- [ ] P10.G05 Rotation assist
+- [ ] P10.G06 Manastorm
