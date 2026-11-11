@@ -1,0 +1,32 @@
+{
+  "name": "bronzebeard-launcher-ui-v2",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Bronzebeard launcher UI v2 'Forgelight' (Svelte 5 + SvelteKit static, served by Tauri)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --open",
+    "build": "vite build",
+    "preview": "vite preview",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "shots": "node scripts/shots.mjs",
+    "axe": "node scripts/axe.mjs",
+    "perf": "node scripts/perf.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@tauri-apps/api": "2.12.4"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.64.1",
+    "@sveltejs/adapter-static": "3.0.10",
+    "@sveltejs/kit": "2.70.3",
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "svelte": "5.57.3",
+    "svelte-check": "4.7.7",
+    "typescript": "6.0.3",
+    "vite": "8.3.5"
+  }
+}

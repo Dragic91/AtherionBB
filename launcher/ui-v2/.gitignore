@@ -1,0 +1,6 @@
+node_modules/
+.svelte-kit/
+build/
+test-results/
+# side-by-side images contain third-party launcher screenshots: review only, never publish
+screenshots/compare-*.png

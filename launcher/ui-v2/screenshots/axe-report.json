@@ -1,0 +1,30 @@
+{
+  "home": {
+    "passes": 50,
+    "violations": []
+  },
+  "home-downloading": {
+    "passes": 51,
+    "violations": []
+  },
+  "settings": {
+    "passes": 41,
+    "violations": []
+  },
+  "welcome": {
+    "passes": 41,
+    "violations": []
+  },
+  "account": {
+    "passes": 43,
+    "violations": []
+  },
+  "addons": {
+    "passes": 47,
+    "violations": []
+  },
+  "diagnostics": {
+    "passes": 48,
+    "violations": []
+  }
+}
