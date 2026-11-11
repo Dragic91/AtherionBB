@@ -1,0 +1,46 @@
+# P10 B01 fix verification (2026-11-11), generated from /home/bronzebeard/bb-runtime/run/verify-fix3/run7-215631
+# worktree ~/bb-runtime/wt/fix3, branch bb/fix3-enchants-content, tested HEAD da459abc7 feat(Bronzebeard): restore 263 Hero's Call Board quests and the daily zone rotation + the working tree of this run
+# command: python3 -B tools/verify_all.py --stages source,build,unit,gameplay --base bronzebeard/main --jobs 6 --gameplay-jobs 1 --scenario <the combined selection in the run log>
+
+source   PASSED          113.3 s  15 passed, 0 failed
+build    PASSED            0.6 s  build
+unit     PASSED            1.3 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED          187.2 s  45 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix3/run7-215631/report.json
+
+## scenarios for this row
+bb-b01-mystic-slot-unlocks: passed (97 steps)
+    passed: DISCRIMINATING: w14: a fourth Rare at level 14 is refused with RE_APPLY_RARE_LIMIT -> actual 1
+    passed: DISCRIMINATING: w24: a second Epic at level 24 is refused with RE_APPLY_EPIC_LIMIT -> actual 1
+    passed: DISCRIMINATING: w25: a seventh Rare (Glyph of Overpower) is refused with RE_APPLY_RARE_LIMIT -> actual 1
+    passed: DISCRIMINATING: w60: a fourth Epic (Roar of Dread) is refused with RE_APPLY_EPIC_LIMIT -> actual 1
+    passed: DISCRIMINATING: w60: a second Legendary (Arms Mastery) is refused with RE_APPLY_LEGENDARY_LIMIT -> actual 1
+    passed: DISCRIMINATING: w60: a second Artifact (Siegebreaker) is refused with RE_APPLY_ARTIFACT_LIMIT -> actual 1
+warcraft-reborn-specialization-slots: passed (64 steps)
+    passed: DISCRIMINATING: Mortal Strike is known again -> actual 1
+    passed: DISCRIMINATING: Specialization I's button 5 is back -> actual 1112294
+    passed: DISCRIMINATING: Specialization II's Bloodthirst is restored -> actual 1
+    passed: DISCRIMINATING: Specialization II's button 7 is restored -> actual 1123881
+reborn-mystic-murder-rush-10890: passed (33 steps)
+reborn-mystic-rush-of-blood-10890: passed (42 steps)
+    passed: DISCRIMINATING: without the buff Ambush still needs Stealth -> actual 94
+warcraft-reborn-trainer-mystic-scroll-shop: passed (15 steps)
+warcraft-reborn-guardian-mystic-scrolls: passed (13 steps)
+worldforged-bloodied-axe-mystic-scroll-9764: passed (3 steps)
+    passed: DISCRIMINATING: Mystic Scroll: Brutal Execution now exists and can be granted -> actual 1
+
+## final source stage against bronzebeard/main (/home/bronzebeard/bb-runtime/run/verify-fix3/final-source-220205)
+harness  SKIPPED           0.0 s
+gameplay SKIPPED           0.0 s
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix3/final-source-220205/report.json
+
+## branch commits
+da459abc7 feat(Bronzebeard): restore 263 Hero's Call Board quests and the daily zone rotation
+5955407bc feat(Bronzebeard): Path to Ascension realm profile 5 (Bronzebeard)
+6fc7bb955 feat(Bronzebeard): scale creature loot to the creature's level
+92bcce061 feat(Bronzebeard): worn gear drops from humanoids only, dungeon bosses included
+16e45307d feat(Bronzebeard): share the Mystic Enchant collection across an account's characters
+52878b1d0 fix(Bronzebeard): undo the CoA Descension item rebrand
+6ab086448 test(Bronzebeard): Mystic Enchant slots 1 Legendary / 1 Artifact / 3 Epic / 6 Rare unlocked by level
+d4c7fa13e fix(Bronzebeard): register Mystic Enchant proc hooks only for the aura types a spell carries

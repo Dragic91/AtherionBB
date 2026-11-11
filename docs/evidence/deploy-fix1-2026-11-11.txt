@@ -1,0 +1,28 @@
+== deploy 2026-11-11T21:55:59+01:00 at d5c5057e9 merge: fix batch 1 — classes and characters (A02/A08 class gate, A03 Reborn script bindings, A05 talent packet, A06 trainer levels + class quests, A09 stock XP curve, A10 classic accounts, A11 prestige)
+-- Up-to-date: /home/bronzebeard/bb-runtime/install/etc/modules/treasure_keeper.conf.dist
+-- Up-to-date: /home/bronzebeard/bb-runtime/install/etc/modules/war_games.conf.dist
+-- Up-to-date: /home/bronzebeard/bb-runtime/install/etc/modules/worldforged_upgrades.conf.dist
+[bb] build OK at d5c5057e9 → /home/bronzebeard/bb-runtime/install
+[bb] worldserver: server shutdown 1
+[bb] worldserver stopped
+[bb] authserver stopped
+[bb] configs generated in /home/bronzebeard/bb-runtime/install/etc (worldserver, authserver, dbimport, 24 module configs)
+[bb] per-realm env overrides that 60-start.sh will export:
+[bb] starting authserver (port 3724)
+[bb] starting worldserver (realm 1 'Bronzebeard - Warcraft Reborn', port 8085) with:
+[bb] World Initialized In 0 Minutes 14 Seconds
+[bb] now run: ./scripts/70-verify.sh
+== processes & ports
+== worldserver log (/home/bronzebeard/bb-runtime/run/logs/world.out)
+  WARN  21351 ERROR lines — compare with the last known-good run (world.out.prev)
+== configuration
+== databases
+== realm card (authserver.conf)
+
+VERIFY: PASSED (1 warnings)
+== applied updates this start:
+2026-11-11 22:03:22 INFO >> Applying update "rev_20261111_bb_a03_01_reborn_rank_chains.sql" 'B72EE91'...
+2026-11-11 22:03:22 INFO >> Applying update "rev_20261111_bb_a06_01_class_quests_reward_item_only.sql" 'F86EBE1'...
+2026-11-11 22:03:22 INFO >> Applying update "rev_20261111_bb_a09_01_stock_xp_curve.sql" '628DA79'...
+2026-11-11 22:03:22 INFO >> Applying update "rev_20261111_bb_a11_01_rune_of_ascension_name.sql" '18F7B80'...
+2026-11-11 22:03:23 INFO >> Applied 4 queries. Containing 753 new and 5096 archived updates.

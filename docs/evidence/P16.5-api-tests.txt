@@ -1,0 +1,174 @@
+P16.5 / P18.5 (API half) — bb-api test evidence
+Generated 2026-11-11T21:03:39Z in WSL Ubuntu 24.04.5 LTS; rustc 1.99.0 (b940084d7 2026-09-28)
+Commands: server/scripts/85-api.sh test-db; 85-api.sh kat-build; 85-api.sh test --live (cargo test --workspace --locked -- --test-threads=1 --nocapture)
+
+== 1. cargo test (unit + bb_api_test integration + core SRP6 harness + live authserver proof) ==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.91s
+     Running unittests src/lib.rs (/home/bronzebeard/bb-api-target/debug/deps/bb_api-e3e29200c3d2c0bc)
+
+running 17 tests
+test auth::tests::cookie_and_origin_parsing ... ok
+test captcha::tests::solved_challenge_verifies_and_tampering_fails ... ok
+test config::tests::env_file_parser_handles_quotes_comments_and_expansions ... ok
+test config::tests::toml_overrides_env_and_validation_guards_dev_mode ... ok
+test dbc::tests::reads_names_and_rejects_foreign_layouts ... ok
+test ratelimit::tests::check_all_records_only_when_every_rule_passes ... ok
+test ratelimit::tests::failures_escalate_to_lockout_and_reset ... ok
+test ratelimit::tests::sliding_window_allows_limit_then_reports_retry_after ... ok
+test routes::login::tests::feed_paths_map_to_channels ... ok
+test security::tests::csrf_token_depends_on_key_and_session ... ok
+test security::tests::ip_prefixes_and_forwarded_for ... ok
+test security::tests::masks_and_formats ... ok
+test security::tests::tokens_are_random_prefixed_and_hashed ... ok
+test validate::tests::account_names ... ok
+test validate::tests::emails ... ok
+test validate::tests::like_escaping_and_search ... ok
+test validate::tests::passwords ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/main.rs (/home/bronzebeard/bb-api-target/debug/deps/bb_api-bb9af2eccd395267)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/api.rs (/home/bronzebeard/bb-api-target/debug/deps/api-3bab640ac2648bc6)
+
+running 14 tests
+test account_endpoints_rules_privacy_export_delete ... ok
+test armory_hides_gms_hidden_and_bots_and_is_injection_safe ... ok
+test characters_services_soft_delete_restore_stats_friends ... ok
+test csrf_and_cookie_flags ... ok
+test dev_endpoints_absent_unless_enabled ... ok
+test enumeration_safe_answers_are_byte_identical ... ok
+test health_headers_and_json_errors ... ok
+test launcher_login_session_feed_tokens_and_logout ... ok
+test login_rate_limit_and_captcha_after_three_failures ... ok
+test realm_status_history_world_db_and_content ... DBC names loaded from the server DataDir: 2849 areas
+ok
+test register_validation_name_taken_email_reuse_and_captcha_replay ... ok
+test register_verify_login_and_core_srp6_byte_equality ... PROOF core SRP6::CheckLogin(BBTESTREG1, <pw>, salt, verifier) = OK; wrong password = FAIL
+ok
+test reset_and_change_password_revoke_sessions_and_feed_tokens ... ok
+test rust_client_passes_the_cores_challenge_response ... PROOF core SRP6::VerifyChallengeResponse accepted the Rust client proof; K and M2 byte-identical
+ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.80s
+
+     Running tests/live.rs (/home/bronzebeard/bb-api-target/debug/deps/live-f81d38911a798753)
+
+running 1 test
+test api_account_logs_in_to_the_real_authserver_and_core_account_logs_in_to_the_api ... created BBTEST421001 through bb-api (id 5)
+PROOF authserver 127.0.0.1:3724: BBTEST421001 logged in (server M2 verified); realms: ["Bronzebeard - Warcraft Reborn", "Bronzebeard - Warcraft Reborn!0!12!Bronzebeard!1!1!1!1397607"]
+PROOF authserver refuses a wrong password: ProofRefused(4)
+live realm status: online=true authOnline=true players=0 uptimeSec=4272 build=12340 name="Bronzebeard - Warcraft Reborn"
+PROOF password changed through bb-api: authserver accepts the new password, refuses the old one
+cleanup: BBTEST421001 removed (id Some(5))
+PROOF BBTESTC428920 created by the core (AccountMgr::CreateAccount via 65-account.sh) logs in through /v1/auth/web/login and /v1/auth/login
+cleanup: BBTESTC428920 removed (id Some(6))
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.36s
+
+     Running unittests src/lib.rs (/home/bronzebeard/bb-api-target/debug/deps/bb_srp6-e869ecd8744f62fd)
+
+running 7 tests
+test client::tests::parses_a_realm_list_body ... ok
+test tests::client_and_server_challenge_agree ... ok
+test tests::interleave_skips_leading_zero_bytes_like_the_core ... ok
+test tests::length_caps_count_code_points ... ok
+test tests::n_matches_the_core_constant ... ok
+test tests::registration_roundtrip_and_case_insensitivity ... ok
+test tests::upper_only_latin_matches_the_core_rules ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/core_vectors.rs (/home/bronzebeard/bb-api-target/debug/deps/core_vectors-a84ddf79160f0008)
+
+running 1 test
+test rust_port_reproduces_core_verifiers_byte_for_byte ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_api
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_srp6
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== 2. Lint ==
+cargo clippy --workspace --all-targets --locked -- -D warnings: clean (0 warnings); cargo fmt --check: clean
+
+== 3. Leftovers after the live test (only fixture accounts BBADMIN/BBPLAYER may remain) ==
+id	username
+1	BBADMIN
+2	BBPLAYER
+bbtest_left
+0
+bb_web_sessions
+0
+bb_web_profiles
+0
+bb_web_registrations
+0
+
+== 4. Least-privilege user (sql/grants.sql.in) ==
+  Grants for bb_api@127.0.0.1
+  GRANT USAGE ON *.* TO `bb_api`@`127.0.0.1`
+  GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER ON `bb_web`.* TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`RealmID`, `gmlevel`, `id`) ON `bb_auth`.`account_access` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`active`, `bandate`, `id`, `unbandate`) ON `bb_auth`.`account_banned` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`email`, `expansion`, `id`, `joindate`, `last_ip`, `last_login`, `locked`, `online`, `reg_mail`, `salt`, `username`, `verifier`), INSERT (`email`, `expansion`, `joindate`, `reg_mail`, `salt`, `username`, `verifier`), UPDATE (`email`, `salt`, `verifier`) ON `bb_auth`.`account` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`acctid`, `numchars`, `realmid`), INSERT (`acctid`, `numchars`, `realmid`), UPDATE (`numchars`) ON `bb_auth`.`realmcharacters` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`flag`, `gamebuild`, `id`, `name`, `population`) ON `bb_auth`.`realmlist` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`realmid`, `starttime`, `uptime`) ON `bb_auth`.`uptime` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`guid`) ON `bb_characters`.`arena_team_member` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`achievement`, `guid`) ON `bb_characters`.`character_achievement` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`bag`, `guid`, `item`, `slot`) ON `bb_characters`.`character_inventory` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`guid`, `max`, `skill`, `value`) ON `bb_characters`.`character_skills` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`flags`, `friend`, `guid`, `note`) ON `bb_characters`.`character_social` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`account`, `at_login`, `class`, `deleteDate`, `deleteInfos_Account`, `deleteInfos_Name`, `gender`, `guid`, `level`, `logout_time`, `map`, `money`, `name`, `online`, `race`, `totalKills`, `totaltime`, `zone`), UPDATE (`account`, `at_login`, `deleteDate`, `deleteInfos_Account`, `deleteInfos_Name`, `name`) ON `bb_characters`.`characters` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`memberGuid`) ON `bb_characters`.`group_member` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`guid`, `guildid`, `rank`) ON `bb_characters`.`guild_member` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`guildid`, `rid`, `rname`) ON `bb_characters`.`guild_rank` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`createdate`, `guildid`, `name`) ON `bb_characters`.`guild` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT (`guid`, `itemEntry`) ON `bb_characters`.`item_instance` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT ON `bb_world`.`creature_template` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT ON `bb_world`.`item_template` TO `bb_api`@`127.0.0.1`
+  GRANT SELECT ON `bb_world`.`quest_template` TO `bb_api`@`127.0.0.1`
+
+== 5. Service on 127.0.0.1:8095 (tmux bb-api) ==
+[bb] tmux session bb-api: running
+[bb] health: {"ok":true,"uptimeSec":101,"version":"0.1.0"}
+[bb] realm: {"name":"Bronzebeard - Warcraft Reborn","online":true,"authOnline":true,"flags":0,"population":0.0,"uptimeSec":17,"playersOnline":0,"build":12340,"dbcSet":"","checkedAt":"2026-11-11T21:03:39Z"}
+-- response headers of /v1/health:
+  HTTP/1.1 200 OK
+  content-type: application/json
+  cache-control: no-store
+  content-security-policy: default-src 'none'; frame-ancestors 'none'
+  x-content-type-options: nosniff
+  x-frame-options: DENY
+  referrer-policy: no-referrer
+  cross-origin-resource-policy: same-origin
+  permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  vary: origin, access-control-request-method, access-control-request-headers
+  access-control-allow-credentials: true
+  content-length: 45
+  date: Wed, 11 Nov 2026 21:03:39 GMT
+  
+-- graceful shutdown lines from the last restart (/home/bronzebeard/bb-runtime/run/logs/api.log):
+  2026-11-11T21:01:55.479948Z  INFO shutdown requested; draining connections
+  2026-11-11T21:01:55.504582Z  INFO bb-api stopped
+  2026-11-11T21:01:57.693475Z  INFO bb-api listening addr=127.0.0.1:8095 version="0.1.0"
+-- sample live reads:
+  GET /v1/db/search?type=zone&q=elwynn -> {"hasMore":false,"page":1,"pageSize":25,"q":"elwynn","results":[{"id":12,"map":0,"name":"Elwynn Forest","parent":null,"parentId":null},{"id":2441,"map":0,"name":"Elwynn Forest","parent":"Elwynn Forest","parentId":12},{"i
+  GET /v1/db/search?type=item&q=thunderfury -> {"hasMore":true,"page":1,"pageSize":25,"q":"thunderfury","results":[{"class":2,"id":219001,"inventoryType":13,"itemLevel":92,"name":"Thunderfury, Blessed Blade of the Windseeker","quality":5,"requiredLevel":60,"subclass"
+  GET /v1/armory/search?q=bbp -> []

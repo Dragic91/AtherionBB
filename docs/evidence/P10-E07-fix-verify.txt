@@ -1,0 +1,21 @@
+source   PASSED          103.9 s  15 passed, 0 failed
+build    PASSED           12.0 s  build
+unit     PASSED            0.9 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED           52.4 s  3 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/wt/fix4/.cache/verify-all/20261111-205028/report.json
+
+== first run: crash (ChatHandler(nullptr).SendWorldText in Announce), fixed before this run
+build    PASSED            0.4 s  build
+unit     PASSED            0.8 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay FAILED          454.9 s  1 passed, 2 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/wt/fix4/.cache/verify-all/20261111-203926/report.json
+
+== source stage after tracking modules/mod-bb-blood-bowl (.gitignore whitelist)
+source   PASSED           77.2 s  15 passed, 0 failed
+build    SKIPPED           0.0 s
+unit     SKIPPED           0.0 s
+harness  SKIPPED           0.0 s
+gameplay SKIPPED           0.0 s
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/wt/fix4/.cache/verify-all/20261111-205511/report.json
