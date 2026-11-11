@@ -44,3 +44,10 @@ Bronzebeard feature parity · test coverage · operations (backups, monitoring, 
 - Client binaries (`Ascension.exe`, `Extensions.dll`, any DLL) **are modified by us** when it serves Bronzebeard (D-012).
   Patches are made from the pristine originals, which are kept unmodified, and ship as versioned releases through the
   pipeline (D-011), so every binary change can be rolled back.
+
+## 5. Deployment: a real server at the end (owner, 2026-11-11)
+When Stage 1 is proven, Bronzebeard is deployed to a dedicated Linux server (plan P17). Built for that from day one:
+- The same `server/scripts` run on WSL (dev) and on the server (staging/prod); only the env file differs (`BB_ENV_FILE`).
+- No Windows- or WSL-only assumption in server code or data; systemd units for prod, tmux for dev.
+- Release flow: dev → staging → prod, each release versioned, with DB backup + rollback (P17.5).
+- The update feed and launcher deploy with it. A feed that carries client files stays behind login/private network (D-011).

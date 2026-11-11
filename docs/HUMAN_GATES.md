@@ -17,4 +17,4 @@ ticks the box and fills the "Answer" line. The agent checks this file at the sta
 - [ ] **H6 — Irreversible decisions** the agent prepared but did not execute (listed below by the agent).
 - [ ] **H7 — IDA Pro licence (optional).** IDA Pro 8.3+ with idalib, for ida-pro-mcp. If you don't have it, answer "no" and the
       agent uses Ghidra + a Ghidra MCP bridge, or skips P9.3. Answer: `__________`
-- [ ] **H8 — Install WSL2 + Ubuntu 24.04 (required, admin + reboot).** In an admin PowerShell: `wsl --install -d Ubuntu-24.04`, reboot, create the Linux user. Unblocks B-001. Answer: `__________`
+- [x] **H8 — Install WSL2 + Ubuntu 24.04 (required, admin + reboot).** In an admin PowerShell: `wsl --install -d Ubuntu-24.04`, reboot, create the Linux user. Unblocks B-001. Answer: done 2026-11-11 by the agent at the owner's request (D-016)

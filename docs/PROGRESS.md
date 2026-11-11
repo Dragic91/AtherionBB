@@ -8,3 +8,7 @@ Format: `YYYY-MM-DD HH:MM | phase.step | what was done | evidence (path) | resul
 2026-11-11 | P3.1(part) | CoA core cloned (blob:none) to core/azerothcore-wotlk-coa at main 4c45493; pin kept at fc1340ee (D-007) | `git -C core/azerothcore-wotlk-coa log -1` | partial — not yet checked out at the pin
 2026-11-11 | P3.2 | facts re-verified at 4c45493; 8 script bugs found and fixed (S1 verify-all settings, S2/S7 realm card via RealmCards.* (D-014), S3 mmaps --config, S4 console log level, S5 exact key_to_env port, S6 case-insensitive client mount guard, S8 coa_test_* grants) + duplicate-key check now fatal | docs/evidence/P3.2-facts-reverify.md | done — scripts still unrun (needs WSL)
 2026-11-11 | P3.3 | Reborn code map + core classification (146 areas). Findings: DK not blocked on wcr (→ D-015 config fix), E07 Blood Bowl MISSING, D04/G02 no server owner, Reborn flags can diverge if DBCs fail, ClassModel read in 5 places (exact string) | docs/systems/A00-*.md | done
+2026-11-11 | P1.1 | WSL Ubuntu 24.04.5 on E:\WSL, user bronzebeard, 16 CPU / 21 GB / 16 GB swap (D-016) | docs/evidence/P1-env.txt | done
+2026-11-11 | P1.2 | deps installed, MySQL 8.0.46 running | docs/evidence/P1.2-install-deps.txt | done
+2026-11-11 | P1.3 | mpqcli v0.13.0 Linux + Windows, sha256-verified (D-017) | E:\Bronzebeard\tools\mpqcli\v0.13.0 | done
+2026-11-11 | P1.4 | bronzebeard.env created (runtime on ext4 ~/bb-runtime, D-006) | docs/evidence/P1.2-install-deps.txt | done

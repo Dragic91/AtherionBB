@@ -1,0 +1,14 @@
+== P1.1 environment, 2026-11-11T18:39:04+01:00
+host: Windows 11 Pro 10.0.26300, AMD Ryzen 7 7700X (8C/16T), 31.2 GB RAM
+wsl: WSL version 3.0.5.0 (wsl.exe --version)
+distro: Ubuntu 24.04.5 LTS, kernel 6.18.58.1-microsoft-standard-WSL2
+user: bronzebeard, passwordless sudo; password in E:\Bronzebeard\secrets\linux-user.txt (never in git)
+systemd: starting
+cpus: 16
+               total        used        free      shared  buff/cache   available
+Mem:            21Gi       834Mi        19Gi       4.2Mi       1.0Gi        20Gi
+Swap:           16Gi          0B        16Gi
+root fs (ext4 VHD at E:\WSL\Ubuntu-24.04):
+/dev/sdd       1007G  1.6G  955G   1% /
+/mnt/e:
+E:\             932G  122G  811G  13% /mnt/e

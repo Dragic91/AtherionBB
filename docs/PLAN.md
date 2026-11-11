@@ -9,10 +9,10 @@ Marks: `[ ]` todo · `[~]` in progress · `[x]` done (evidence on the line) · `
 - [x] P0.4 Post gate H1 (client source) in `docs/HUMAN_GATES.md` and tell the user in chat in one line; then continue with P1. Exit: H1 posted. → docs/HUMAN_GATES.md H1
 
 ### P1 Environment
-- [!] P1.1 Confirm WSL2 + Ubuntu 24.04 + free disk ≥150 GB + RAM. Record versions in `docs/evidence/P1-env.txt`. Exit: file exists. → B-001 (no WSL distro yet; gate H8)
-- [ ] P1.2 `server/scripts/00-install-deps.sh`. Exit: cmake, clang++, mysql, python3 ≥3.11 and tmux all print versions; MySQL running.
-- [ ] P1.3 Build `mpqcli` (Linux) and set `MPQCLI` in `server/bronzebeard.env`. Get a Windows `mpqcli.exe` for the client checks. Exit: `mpqcli --help` works.
-- [ ] P1.4 `cp server/bronzebeard.env.example server/bronzebeard.env`. Generate a strong `DB_PASS` (letters+digits only) and save it in the env file (gitignored). Exit: common.sh loads with no warnings.
+- [x] P1.1 Confirm WSL2 + Ubuntu 24.04 + free disk ≥150 GB + RAM. Record versions in `docs/evidence/P1-env.txt`. Exit: file exists. → docs/evidence/P1-env.txt (D-016)
+- [x] P1.2 `server/scripts/00-install-deps.sh`. Exit: cmake, clang++, mysql, python3 ≥3.11 and tmux all print versions; MySQL running. → docs/evidence/P1.2-install-deps.txt (cmake 3.28.3, clang 18.1.3, MySQL 8.0.46 active, Python 3.12.3, tmux 3.4)
+- [x] P1.3 Build `mpqcli` (Linux) and set `MPQCLI` in `server/bronzebeard.env`. Get a Windows `mpqcli.exe` for the client checks. Exit: `mpqcli --help` works. → D-017; Linux ~/bb-runtime/tools/mpqcli --help OK; Windows E:\Bronzebeard\tools\mpqcli\v0.13.0\mpqcli-windows-x86_64.exe version = 0.13.0
+- [x] P1.4 `cp server/bronzebeard.env.example server/bronzebeard.env`. Generate a strong `DB_PASS` (letters+digits only) and save it in the env file (gitignored). Exit: common.sh loads with no warnings. → server/bronzebeard.env (gitignored, generated DB_PASS); common.sh loads with no warnings (docs/evidence/P1.2-install-deps.txt)
 
 ### P2 Client (source: the Conquest of AzerothCore launcher at https://coa-development.org/)
 The machine is fresh, and everything is downloaded. The client comes from the **Conquest of AzerothCore public bug-test launcher**

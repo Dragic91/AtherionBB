@@ -112,3 +112,19 @@ package has DK start rows, and nothing compares the class with `CoA.ClassModel`.
 (inventory A08). · Decision: `CharacterCreating.Disabled.ClassMask = 32` in worldserver.overrides.conf (stock AzerothCore key,
 worldserver.conf.dist:2025-2040). No core change. · Proof pending: P10.A08 (create a DK must fail; the client may still draw
 the DK button, which is a client-UI task under D-012).
+
+## D-016 WSL setup: Ubuntu 24.04 on E:, user bronzebeard, 22 GB RAM
+2026-11-11 · Context: B-001 (no WSL). The owner asked the agent to create the Linux user and password itself.
+· Decision: `wsl --install -d Ubuntu-24.04 --location E:\WSL\Ubuntu-24.04` (VHD on E:, 1 TB virtual ext4). User
+`bronzebeard` with passwordless sudo (`/etc/sudoers.d/90-bronzebeard`) so scripts run unattended; the generated password
+lives only in `E:\Bronzebeard\secrets\linux-user.txt` (outside the repo). `/etc/wsl.conf`: systemd on, default user
+bronzebeard. `%USERPROFILE%\.wslconfig`: memory=22GB, processors=16, swap=16GB at `E:\WSL\swap.vhdx` (host has 31.2 GB;
+~9 GB stays for Windows + the client). · Consequences: closes B-001 / H8. Server build/runtime trees live on the ext4 VHD
+(D-006); the repo stays at /mnt/e/Bronzebeard/repo. · Revisit: memory if the gameplay harness needs more (P7.5).
+
+## D-017 mpqcli = pinned v0.13.0 release binaries, checksum-verified
+2026-11-11 · Context: P1.3 asks for a Linux mpqcli and a Windows mpqcli.exe. The project publishes release binaries with a
+checksums file. · Decision: use v0.13.0 (2026-10-15). Both binaries verified with `sha256sum -c` against the release's
+checksums.txt (linux-x86_64 `ecef6893…`, windows-x86_64.exe `45cf3048…`). Stored at `E:\Bronzebeard\tools\mpqcli\v0.13.0\`
+(outside the repo); the Linux copy is installed to `~/bb-runtime/tools/mpqcli`. · Revisit: on a new mpqcli release or if a
+DBC/MPQ operation needs a feature the binary lacks.
