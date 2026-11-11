@@ -5,7 +5,7 @@ members = [
     "crates/bb-sign",
     "crates/bb-update",
     "crates/bb-testkit",
-    #"crates/bb-publish",
+    "crates/bb-publish",
     #"src-tauri",
     #"tests/e2e",
 ]

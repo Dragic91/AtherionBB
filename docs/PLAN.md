@@ -145,7 +145,7 @@ data we authored, launcher updates).
 - [ ] P10.D01 50+ Hardcore Trials, accepted at level 1 from the Challenger; stackable
 - [ ] P10.D02 Hardcore Mode: 1 life; no AH/guild bank/realm bank/arena/BG/LFG/mail; hardcore-only trade/
 - [ ] P10.D03 Adventure Mode
-- [ ] P10.D04 Trial Architect
+- [-] P10.D04 Trial Architect → N/A-BB (D-025)
 - [ ] P10.D05 Raid Trials
 - [ ] P10.E01 Mythic+ dungeons
 - [ ] P10.E02 Ascended raids / raid difficulty; reimagined Onyxia; Molten Core; Zul'Gurub
@@ -163,7 +163,7 @@ data we authored, launcher updates).
 - [ ] P10.G02 Toggle: hide other players' custom transmogs/spell effects
 - [ ] P10.G03 Path to Ascension tutorial book
 - [ ] P10.G04 Portable mail/gadgets, Scrolls of Retreat, teleport action bar, Treasure Keeper, Hero's Ca
-- [ ] P10.G05 Rotation assist
+- [-] P10.G05 Rotation assist → N/A-BB (D-024, rotation assist off)
 - [-] P10.G06 Manastorm → N/A-BB (D-020)
 - [ ] P10.Z03 Client UI = original Bronzebeard UI (no CoA client changes)
 
