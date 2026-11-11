@@ -1,0 +1,34 @@
+{
+  "home": {
+    "passes": 39,
+    "violations": []
+  },
+  "game": {
+    "passes": 39,
+    "violations": []
+  },
+  "game-downloading": {
+    "passes": 39,
+    "violations": []
+  },
+  "settings": {
+    "passes": 39,
+    "violations": []
+  },
+  "welcome": {
+    "passes": 39,
+    "violations": []
+  },
+  "account": {
+    "passes": 39,
+    "violations": []
+  },
+  "addons": {
+    "passes": 39,
+    "violations": []
+  },
+  "diagnostics": {
+    "passes": 39,
+    "violations": []
+  }
+}

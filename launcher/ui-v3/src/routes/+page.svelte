@@ -1,0 +1,131 @@
+<script lang="ts">
+  import "../app.css";
+  import { onMount } from "svelte";
+  import { fade } from "svelte/transition";
+  import { app, PAGE_TITLES, type Page } from "$lib/app.svelte";
+  import * as engine from "$lib/engine";
+  import TitleBar from "$lib/components/TitleBar.svelte";
+  import FavBar from "$lib/components/FavBar.svelte";
+  import SocialPanel from "$lib/components/SocialPanel.svelte";
+  import WindowControls from "$lib/components/WindowControls.svelte";
+  import MaintenanceBanner from "$lib/components/MaintenanceBanner.svelte";
+  import Toasts from "$lib/components/Toasts.svelte";
+  import Drawers from "$lib/components/Drawers.svelte";
+  import Dialogs from "$lib/components/Dialogs.svelte";
+  import Wizard from "$lib/components/Wizard.svelte";
+  import Welcome from "$lib/components/Welcome.svelte";
+  import DevPanel from "$lib/components/DevPanel.svelte";
+  import Home from "$lib/pages/Home.svelte";
+  import Game from "$lib/pages/Game.svelte";
+  import News from "$lib/pages/News.svelte";
+  import PatchNotes from "$lib/pages/PatchNotes.svelte";
+  import Armory from "$lib/pages/Armory.svelte";
+  import Database from "$lib/pages/Database.svelte";
+  import Screenshots from "$lib/pages/Screenshots.svelte";
+  import Stats from "$lib/pages/Stats.svelte";
+  import Account from "$lib/pages/Account.svelte";
+  import Addons from "$lib/pages/Addons.svelte";
+  import Settings from "$lib/pages/Settings.svelte";
+  import Diagnostics from "$lib/pages/Diagnostics.svelte";
+
+  const pages = { home: Home, game: Game, news: News, patchnotes: PatchNotes, armory: Armory, database: Database, screenshots: Screenshots, stats: Stats, account: Account, addons: Addons, settings: Settings, diagnostics: Diagnostics };
+
+  // Deep links for review/screenshots: ?page=&scenario=&freeze=1&dialog=&wizard=&social=collapsed&panel=notifications|chat&news=<id>&hero=less
+  const q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
+  let main: HTMLElement | undefined = $state();
+
+  onMount(async () => {
+    const scenario = (q.get("scenario") ?? undefined) as engine.Scenario | undefined;
+    if (q.get("maintenance") === "0") engine.mockControl.setMaintenance(false);
+    await app.init({ scenario, freeze: q.get("freeze") === "1", page: (q.get("page") as Page) ?? undefined });
+    if (q.get("news")) app.newsId = q.get("news");
+    if (q.get("social") === "collapsed") app.socialCollapsed = true;
+    if (q.get("social") === "open") app.socialCollapsed = false;
+    if (q.get("panel") === "notifications") app.notificationsOpen = true;
+    if (q.get("panel") === "chat") app.chatOpen = true;
+    if (q.get("wizard")) app.wizardOpen = true;
+    if (q.get("slide")) app.slideIndex = Number(q.get("slide"));
+    if (q.get("hero") === "less") app.heroCollapsed = true;
+    const dlg = q.get("dialog");
+    if (dlg === "error") app.dialog = { kind: "error", error: (app.engine?.error ?? { code: "BB-LOCKED", message: "Data/patch-BB.MPQ is in use by another process.", step: "applying", details: "MoveFileExW failed 3× (os error 32). Transaction rolled back." }) };
+    else if (dlg === "rollback") app.dialog = { kind: "rollback", version: "1.1.3" };
+    else if (dlg === "crash") app.dialog = { kind: "crash", exitCode: 132 };
+    else if (dlg) app.dialog = { kind: dlg } as typeof app.dialog;
+  });
+
+  $effect(() => {
+    if (!app.settings) return;
+    const root = document.documentElement;
+    root.dataset.motion = app.reducedMotion ? "reduced" : "full";
+    const theme = app.settings.theme === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : app.settings.theme;
+    root.dataset.theme = theme;
+    root.style.setProperty("--font-scale", String(app.settings.fontScale ?? 1));
+    root.style.zoom = String(app.settings.uiScale ?? 1);
+  });
+
+  $effect(() => {
+    void app.page;
+    main?.scrollTo({ top: 0 });
+  });
+
+  function keys(e: KeyboardEvent) {
+    // Ctrl+1..9 page shortcuts; Alt+Left/Right history (Battle.net back/forward)
+    if (e.ctrlKey && !e.shiftKey && /^[1-9]$/.test(e.key)) {
+      const order: Page[] = ["home", "game", "news", "patchnotes", "armory", "database", "addons", "account", "settings"];
+      app.go(order[Number(e.key) - 1]);
+      e.preventDefault();
+    }
+    if (e.altKey && e.key === "ArrowLeft") app.back();
+    if (e.altKey && e.key === "ArrowRight") app.forward();
+  }
+  const Current = $derived(pages[app.page]);
+</script>
+
+<svelte:window onkeydown={keys} />
+<svelte:head><title>Bronzebeard · {PAGE_TITLES[app.page]}</title></svelte:head>
+
+<a class="skip" href="#main">Skip to content</a>
+
+{#if app.ready}
+  {#if !app.session}
+    <Welcome />
+  {:else}
+    <div class="shell" in:fade={{ duration: 200 }}>
+      <div class="col">
+        <TitleBar />
+        <FavBar />
+        <MaintenanceBanner />
+        <main id="main" bind:this={main} tabindex="-1" aria-label={PAGE_TITLES[app.page]}>
+          {#key app.page}
+            <div class="pagewrap" in:fade={{ duration: app.reducedMotion ? 0 : 160 }}>
+              <Current />
+            </div>
+          {/key}
+        </main>
+      </div>
+      <SocialPanel />
+    </div>
+    <Drawers />
+  {/if}
+  <WindowControls />
+  {#if app.wizardOpen}<Wizard />{/if}
+  <Dialogs />
+  <Toasts />
+  <DevPanel />
+{:else}
+  <div class="boot" aria-busy="true" aria-label="Loading">
+    <div class="skel bootskel"></div>
+  </div>
+{/if}
+
+<style>
+  .skip { position: fixed; left: 12px; top: -60px; z-index: 200; padding: 8px 14px; border-radius: var(--r-s); background: var(--blue); color: #fff; font-weight: 700; }
+  .skip:focus { top: 10px; }
+  .shell { display: flex; height: 100vh; background: var(--bg); }
+  .col { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0 0 0 20px; }
+  main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; padding-right: 12px; margin-top: 16px; scrollbar-gutter: stable; }
+  main:focus { outline: none; }
+  .pagewrap { min-height: 100%; container-type: inline-size; container-name: page; }
+  .boot { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); }
+  @media (max-width: 1180px) { .col { padding-left: 14px; } main { margin-top: 12px; } }
+</style>

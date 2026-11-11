@@ -1,0 +1,319 @@
+// App state (Svelte 5 runes). Subscribes to engine events once; pages read from here.
+import * as engine from "./engine";
+import type {
+  Bootstrap,
+  CarouselSlide,
+  CommandError,
+  DiscordInfo,
+  EngineState,
+  FullSettings,
+  LauncherUpdate,
+  Maintenance,
+  NewsItem,
+  Notice,
+  ProfileId,
+  RealmStatus,
+  Session,
+} from "./engine";
+import { setSoundEnabled, sfx } from "./sound";
+
+export type Page =
+  | "home"
+  | "game"
+  | "news"
+  | "patchnotes"
+  | "armory"
+  | "database"
+  | "screenshots"
+  | "stats"
+  | "account"
+  | "addons"
+  | "settings"
+  | "diagnostics";
+
+export const PAGE_TITLES: Record<Page, string> = {
+  home: "Home",
+  game: "Bronzebeard",
+  news: "News",
+  patchnotes: "Patch Notes",
+  armory: "Armory",
+  database: "Database",
+  screenshots: "Screenshots",
+  stats: "Stats",
+  account: "Account",
+  addons: "Add-ons",
+  settings: "Settings",
+  diagnostics: "Tools & Diagnostics",
+};
+
+/** Backdrop art per page (keys map to static/img/<key>.webp). */
+export const PAGE_ART: Record<Page, string> = {
+  home: "hero",
+  game: "hero",
+  news: "peaks-dusk",
+  patchnotes: "forge",
+  armory: "hall",
+  database: "runes",
+  screenshots: "aurora",
+  stats: "mine",
+  account: "village",
+  addons: "cave",
+  settings: "valley",
+  diagnostics: "forge2",
+};
+
+/** Pages that belong to the game (the current-game tab stays active on them, as in Battle.net). */
+export const GAME_PAGES: Page[] = ["game", "patchnotes", "addons", "screenshots", "stats", "account", "diagnostics"];
+
+export type DialogKind =
+  | { kind: "error"; error: CommandError }
+  | { kind: "repair" }
+  | { kind: "launch-prompt" }
+  | { kind: "close-prompt" }
+  | { kind: "launcher-update" }
+  | { kind: "rollback"; version: string }
+  | { kind: "crash"; exitCode: number }
+  | { kind: "uninstall" };
+
+export interface Toast {
+  id: number;
+  level: "info" | "success" | "warn" | "error";
+  text: string;
+}
+
+class App {
+  ready = $state(false);
+  boot = $state<Bootstrap | null>(null);
+  settings = $state<FullSettings | null>(null);
+  engine = $state<EngineState | null>(null);
+  realm = $state<RealmStatus | null>(null);
+  session = $state<Session | null>(null);
+  notices = $state<Notice[]>([]);
+  maintenance = $state<Maintenance | null>(null);
+  launcherUpdate = $state<LauncherUpdate | null>(null);
+  discord = $state<DiscordInfo | null>(null);
+  news = $state<NewsItem[] | null>(null);
+  slides = $state<CarouselSlide[]>([]);
+
+  page = $state<Page>("home");
+  newsId = $state<string | null>(null);
+  dialog = $state<DialogKind | null>(null);
+  toasts = $state<Toast[]>([]);
+  /** null = automatic (open on Home when wide enough, collapsed elsewhere); boolean = user choice. */
+  socialPref = $state<boolean | null>(null);
+  viewportW = $state(typeof window !== "undefined" ? window.innerWidth : 1280);
+  notificationsOpen = $state(false);
+  chatOpen = $state(false);
+  wizardOpen = $state(false);
+  slideIndex = $state(0);
+  now = $state(Date.now());
+  systemReducedMotion = $state(false);
+  freeze = $state(false);
+  /** Back / forward history for the title-bar arrows. */
+  history = $state<Page[]>([]);
+  future = $state<Page[]>([]);
+  /** Game page hero: expanded (key art) or "View less". */
+  heroCollapsed = $state(false);
+
+  get socialCollapsed(): boolean {
+    if (this.socialPref !== null) return this.socialPref;
+    return this.viewportW < 1200;
+  }
+  set socialCollapsed(v: boolean) {
+    this.socialPref = v;
+  }
+
+  get reducedMotion(): boolean {
+    const pref = this.settings?.reducedMotion ?? "system";
+    return pref === "on" || (pref === "system" && this.systemReducedMotion);
+  }
+  get unread(): number {
+    return this.notices.filter((n) => !n.read).length;
+  }
+  get backdrop(): string {
+    if (this.page === "home" && this.slides.length) return this.slides[this.slideIndex % this.slides.length].image;
+    return PAGE_ART[this.page];
+  }
+
+  async init(opts: { scenario?: engine.Scenario; freeze?: boolean; page?: Page } = {}) {
+    if (typeof window !== "undefined") {
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      this.systemReducedMotion = mq.matches;
+      mq.addEventListener("change", (e) => (this.systemReducedMotion = e.matches));
+      window.addEventListener("resize", () => (this.viewportW = window.innerWidth));
+    }
+    engine.on("engine-state", (s) => (this.engine = s));
+    engine.on("engine-progress", (p) => {
+      if (this.engine) this.engine = { ...this.engine, progress: p };
+    });
+    engine.on("realm-status", (r) => (this.realm = r));
+    engine.on("notice", (n) => {
+      this.notices = [n, ...this.notices];
+      this.toast(n.level, n.title);
+    });
+    engine.on("game-state", (g) => {
+      if (!g.running && g.exitCode && g.exitCode !== 0) this.dialog = { kind: "crash", exitCode: g.exitCode };
+    });
+
+    this.freeze = !!opts.freeze;
+    const [boot, session, realm, notices, maint, lu, slides, discord] = await Promise.all([
+      engine.bootstrap(),
+      engine.authSession(),
+      engine.realmStatus(),
+      engine.noticesGet(),
+      engine.maintenanceGet(),
+      engine.launcherCheck(),
+      engine.carouselGet(),
+      engine.discordGet(),
+    ]);
+    this.boot = boot;
+    this.settings = boot.settings as FullSettings;
+    this.session = session;
+    this.realm = realm;
+    this.notices = notices;
+    this.maintenance = maint;
+    this.launcherUpdate = lu;
+    this.slides = slides;
+    this.discord = discord.inviteUrl ? discord : null;
+    this.engine = await engine.engineState();
+    setSoundEnabled(this.settings.sound);
+    this.page = opts.page ?? this.settings.startPage;
+    if (opts.scenario) {
+      engine.mockControl.setScenario(opts.scenario, opts.freeze);
+      if (opts.scenario === "signed-out") this.session = null;
+    }
+    void engine.newsGet().then((n) => (this.news = n));
+    if (!opts.freeze) {
+      setInterval(() => (this.now = Date.now()), 1000);
+    }
+    this.ready = true;
+  }
+
+  go(page: Page, newsId: string | null = null, fromHistory = false) {
+    if (page === this.page && newsId === this.newsId) return;
+    if (!fromHistory) {
+      this.history = [...this.history.slice(-30), this.page];
+      this.future = [];
+    }
+    this.page = page;
+    this.newsId = newsId;
+    this.notificationsOpen = false;
+    sfx("click", 0.18);
+  }
+
+  back() {
+    const prev = this.history.at(-1);
+    if (!prev) return;
+    this.history = this.history.slice(0, -1);
+    this.future = [this.page, ...this.future];
+    this.go(prev, null, true);
+  }
+  forward() {
+    const next = this.future[0];
+    if (!next) return;
+    this.future = this.future.slice(1);
+    this.history = [...this.history, this.page];
+    this.go(next, null, true);
+  }
+
+  toast(level: Toast["level"], text: string) {
+    const id = Date.now() + Math.random();
+    this.toasts = [...this.toasts, { id, level, text }];
+    if (level === "error") sfx("error", 0.25);
+    setTimeout(() => (this.toasts = this.toasts.filter((t) => t.id !== id)), 4200);
+  }
+
+  async saveSettings(next: FullSettings) {
+    this.settings = await engine.settingsSave(next);
+    setSoundEnabled(this.settings.sound);
+    this.toast("success", "Settings saved");
+  }
+
+  async patchSettings(patch: Partial<FullSettings>) {
+    if (!this.settings) return;
+    this.settings = await engine.settingsSave({ ...this.settings, ...patch });
+  }
+
+  /** The primary Play/Update button (LAUNCHER.md §2.6). */
+  async primary() {
+    const e = this.engine;
+    if (!e || !this.settings) return;
+    try {
+      switch (e.play) {
+        case "NoProfile":
+          this.wizardOpen = true;
+          break;
+        case "UpdateAvailable":
+          sfx("confirm", 0.25);
+          await engine.engineUpdate();
+          break;
+        case "Updating":
+          await engine.enginePause();
+          break;
+        case "Paused":
+          await engine.engineResume();
+          break;
+        case "Ready":
+          if (!this.settings.launchBehaviorAsked) {
+            this.dialog = { kind: "launch-prompt" };
+            return;
+          }
+          sfx("confirm", 0.3);
+          await engine.play();
+          break;
+        case "Error":
+          await engine.engineCheck();
+          break;
+        case "Blocked":
+          if (e.blocked === "login") this.session = null;
+          else if (e.blocked === "launcher-update") this.dialog = { kind: "launcher-update" };
+          else await engine.engineCheck();
+          break;
+        default:
+          break;
+      }
+    } catch (err) {
+      this.dialog = { kind: "error", error: err as CommandError };
+    }
+  }
+
+  async launchAfterPrompt(behavior: FullSettings["launchBehavior"], remember: boolean) {
+    this.dialog = null;
+    if (remember) await this.patchSettings({ launchBehavior: behavior, launchBehaviorAsked: true });
+    sfx("confirm", 0.3);
+    try {
+      await engine.play();
+    } catch (err) {
+      this.dialog = { kind: "error", error: err as CommandError };
+    }
+  }
+
+  async switchProfile(p: ProfileId) {
+    try {
+      await engine.profileSwitch(p);
+      if (this.settings) this.settings = { ...this.settings, activeProfile: p };
+    } catch (err) {
+      this.toast("warn", (err as CommandError).message);
+    }
+  }
+
+  async switchChannel(c: "stable" | "test") {
+    await engine.channelSwitch(c);
+    if (this.settings) this.settings = { ...this.settings, channel: c };
+  }
+
+  async markNoticesRead() {
+    await engine.noticesMarkRead();
+    this.notices = this.notices.map((n) => ({ ...n, read: true }));
+  }
+}
+
+export const app = new App();
+
+/** Percent shown to the user: download bytes while downloading, 100 once verifying/applying. */
+export function progressPct(p: import("./engine").Progress | null | undefined): number {
+  if (!p) return 0;
+  if (p.phase === "checking") return p.filesTotal ? Math.round((p.filesDone / p.filesTotal) * 100) : 0;
+  if (p.phase === "downloading" || p.phase === "repairing") return p.bytesTotal ? Math.floor((p.bytesDone / p.bytesTotal) * 100) : 0;
+  return 100;
+}

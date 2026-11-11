@@ -1,0 +1,141 @@
+<script lang="ts">
+  // Top bar (Battle.net layout): app mark + menu chevron, back/forward, uppercase nav with the current game as the
+  // last tab, then download activity + notifications bell on the right.
+  import { app, GAME_PAGES, progressPct, type Page } from "$lib/app.svelte";
+  import * as engine from "$lib/engine";
+  import Icon from "./Icon.svelte";
+  import Logo from "./Logo.svelte";
+  import Popover from "./Popover.svelte";
+
+  const e = $derived(app.engine);
+  const active = $derived<Page>(GAME_PAGES.includes(app.page) ? "game" : app.page);
+  const tabs = $derived<{ id: Page; label: string }[]>([
+    { id: "home", label: "Home" },
+    { id: "news", label: "News" },
+    { id: "armory", label: "Armory" },
+    { id: "database", label: "Database" },
+    { id: "game", label: `Bronzebeard${e?.channel === "test" ? ": PTR" : ""}` },
+  ]);
+  const downloading = $derived(e?.play === "Updating" || e?.play === "Paused");
+  const pct = $derived(progressPct(e?.progress));
+
+  async function check(close: () => void) {
+    close();
+    await engine.engineCheck();
+    app.toast("info", "Checking for updates…");
+  }
+</script>
+
+<header class="bar" data-tauri-drag-region>
+  <Popover label="Bronzebeard menu" width={248} align="left" buttonClass="brand">
+    {#snippet trigger()}
+      <Logo variant="mark" size={34} />
+      <Icon name="chevDown" size={14} stroke={2.2} />
+    {/snippet}
+    {#snippet children(close)}
+      <button class="mi" onclick={() => { close(); app.go("settings"); }}><Icon name="gear" size={16} /><span class="grow">Settings</span></button>
+      <button class="mi" onclick={() => { close(); app.go("diagnostics"); }}><Icon name="wrench" size={16} /><span class="grow">Tools &amp; diagnostics</span></button>
+      <button class="mi" onclick={() => check(close)}><Icon name="refresh" size={16} /><span class="grow">Check for updates</span></button>
+      {#if app.launcherUpdate?.available}
+        <button class="mi" onclick={() => { close(); app.dialog = { kind: "launcher-update" }; }}><Icon name="download" size={16} /><span class="grow">Launcher {app.launcherUpdate.version} is ready</span><span class="new">New</span></button>
+      {/if}
+      <div class="mi-sep"></div>
+      <div class="mi-head">Language</div>
+      <button class="mi" role="menuitemradio" aria-checked="true" onclick={close}><Icon name="globe" size={16} /><span class="grow">English</span><Icon name="check" size={16} /></button>
+      <div class="mi-sep"></div>
+      <button class="mi" onclick={() => { close(); engine.openExternal("support"); }}><Icon name="external" size={16} /><span class="grow">Support</span></button>
+      <button class="mi" onclick={async () => { close(); await engine.authLogout(); app.session = null; }}><Icon name="logout" size={16} /><span class="grow">Log out</span></button>
+      <button class="mi" onclick={() => { close(); engine.windowAction("close"); }}><Icon name="power" size={16} /><span class="grow">Exit</span></button>
+      <div class="ver num">Launcher v{app.boot?.version ?? "0.3.0"}</div>
+    {/snippet}
+  </Popover>
+
+  <div class="hist">
+    <button class="sq" aria-label="Back" title="Back (Alt+Left)" disabled={!app.history.length} onclick={() => app.back()}><Icon name="arrowLeft" size={15} /></button>
+    <button class="sq" aria-label="Forward" title="Forward (Alt+Right)" disabled={!app.future.length} onclick={() => app.forward()}><Icon name="arrowRight" size={15} /></button>
+  </div>
+
+  <nav class="tabs" aria-label="Main">
+    {#each tabs as t}
+      <button class="tab" class:active={active === t.id} aria-current={active === t.id ? "page" : undefined} onclick={() => app.go(t.id)}>{t.label}</button>
+    {/each}
+  </nav>
+
+  <div class="spacer" data-tauri-drag-region></div>
+
+  {#if downloading}
+    <button class="dl" onclick={() => app.go("game")} aria-label={`${e?.play === "Paused" ? "Paused" : "Downloading"} ${pct} percent`}>
+      <span class="dl-bar"><span class="dl-fill" style:width={`${pct}%`}></span></span>
+      <span class="num">{e?.play === "Paused" ? "Paused" : `${pct}%`}</span>
+    </button>
+  {/if}
+  <button
+    class="icon-btn bell"
+    aria-label={`Notifications${app.unread ? `, ${app.unread} unread` : ""}`}
+    title="Notifications"
+    aria-expanded={app.notificationsOpen}
+    onclick={() => (app.notificationsOpen = !app.notificationsOpen)}
+  >
+    <Icon name="bell" size={20} />
+    {#if app.unread}<span class="badge-dot">{app.unread}</span>{/if}
+  </button>
+</header>
+
+<style>
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 52px;
+    margin-top: 18px;
+    padding-right: 12px;
+    flex: none;
+  }
+  :global(.brand) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 4px 0 2px;
+    border: 0;
+    border-radius: var(--r-xs);
+    background: none;
+    color: var(--text-2);
+  }
+  :global(.brand:hover) { color: var(--text); }
+  .new { font-size: 0.7rem; font-weight: 700; color: #fff; background: var(--blue); padding: 1px 6px; border-radius: var(--r-xs); }
+  .ver { padding: 8px 12px 4px; font-size: 0.76rem; color: var(--text-3); }
+  .hist { display: flex; gap: 6px; margin-left: 4px; }
+  .sq { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--r-xs); background: var(--surface); color: var(--text-2); }
+  .sq:hover:not(:disabled) { background: var(--control); color: var(--text); }
+  .sq:disabled { color: var(--text-4); cursor: default; }
+  .tabs { display: flex; height: 100%; gap: 4px; margin-left: 14px; }
+  .tab {
+    position: relative;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font-family: var(--f-head);
+    font-weight: 700;
+    font-size: 1.14rem;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color var(--t-fast);
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); }
+  .tab.active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 11px; height: 2px; background: var(--accent); }
+  .spacer { flex: 1; align-self: stretch; }
+  .dl { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; border: 0; border-radius: var(--r-xs); background: var(--surface); color: var(--text-2); font-size: 0.82rem; font-weight: 600; }
+  .dl:hover { color: var(--text); }
+  .dl-bar { width: 72px; height: 4px; border-radius: 2px; background: var(--control); overflow: hidden; }
+  .dl-fill { display: block; height: 100%; background: var(--accent); }
+  .bell { width: 36px; height: 36px; color: var(--text-2); }
+  @media (max-width: 1180px) {
+    .tabs { margin-left: 4px; gap: 0; }
+    .tab { padding: 0 9px; font-size: 1.02rem; }
+    .tab.active::after { left: 9px; right: 9px; }
+  }
+</style>

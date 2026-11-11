@@ -1,0 +1,158 @@
+<script lang="ts">
+  // Welcome / sign-in / register (Kalibros parity, LAUNCHER.md addendum). Password is sent once
+  // and never stored; saved accounts are DPAPI sessions, one click to continue.
+  import { app } from "$lib/app.svelte";
+  import * as engine from "$lib/engine";
+  import type { CommandError, SavedAccount } from "$lib/engine";
+  import { ago } from "$lib/format";
+  import { onMount } from "svelte";
+  import { fly } from "svelte/transition";
+  import Icon from "./Icon.svelte";
+  import Logo from "./Logo.svelte";
+
+  let mode = $state<"signin" | "register">("signin");
+  let account = $state(app.settings?.lastAccountName ?? "");
+  let password = $state("");
+  let email = $state("");
+  let confirm = $state("");
+  let remember = $state(true);
+  let busy = $state(false);
+  let error = $state<CommandError | null>(null);
+  let saved = $state<SavedAccount[]>([]);
+  let showPw = $state(false);
+  onMount(() => void engine.accountsSaved().then((a) => (saved = a)));
+
+  async function submit(e: SubmitEvent) {
+    e.preventDefault();
+    busy = true;
+    error = null;
+    try {
+      app.session = mode === "signin" ? await engine.authLogin(account, password, remember) : await engine.authRegister(account, email, password, confirm);
+      password = "";
+      confirm = "";
+      app.toast("success", `Welcome back, ${app.session.account.name}`);
+    } catch (err) {
+      error = err as CommandError;
+    } finally {
+      busy = false;
+    }
+  }
+  async function quick(name: string) {
+    busy = true;
+    app.session = await engine.accountSwitch(name);
+    busy = false;
+  }
+</script>
+
+<div class="welcome">
+  <header class="drag" data-tauri-drag-region></header>
+
+  <main class="stage" id="main" tabindex="-1">
+    <section class="card" aria-labelledby="wh" in:fly={{ y: 8, duration: app.reducedMotion ? 0 : 200 }}>
+      <div class="brand"><Logo variant="lockup" size={46} /></div>
+      <div class="tabs" role="tablist" aria-label="Account">
+        <button role="tab" aria-selected={mode === "signin"} onclick={() => { mode = "signin"; error = null; }}>Log in</button>
+        <button role="tab" aria-selected={mode === "register"} onclick={() => { mode = "register"; error = null; }}>Create account</button>
+      </div>
+      <h1 id="wh" class="sr-only">{mode === "signin" ? "Log in" : "Create account"}</h1>
+
+      {#if mode === "signin" && saved.length}
+        <div class="saved">
+          <div class="caps lbl">Continue as</div>
+          {#each saved.slice(0, 3) as s}
+            <button class="sv" onclick={() => quick(s.name)} disabled={busy}>
+              <span class="av">{s.avatar}</span>
+              <span class="svt"><b>{s.name}</b><span>Last used {ago(s.lastUsed)}</span></span>
+              <Icon name="chevRight" size={18} />
+            </button>
+          {/each}
+          <div class="or"><span>or log in with another account</span></div>
+        </div>
+      {/if}
+
+      <form onsubmit={submit} novalidate>
+        <div class="field">
+          <label for="acc">Account name</label>
+          <input id="acc" class="input" autocomplete="username" bind:value={account} aria-invalid={error?.code === "BB-REG-NAME" || error?.code === "BB-AUTH-EMPTY"} />
+        </div>
+        {#if mode === "register"}
+          <div class="field">
+            <label for="em">Email</label>
+            <input id="em" class="input" type="email" autocomplete="email" bind:value={email} aria-invalid={error?.code === "BB-REG-EMAIL"} />
+          </div>
+        {/if}
+        <div class="field">
+          <label for="pw">Password</label>
+          <div class="pw">
+            <input id="pw" class="input" type={showPw ? "text" : "password"} autocomplete={mode === "signin" ? "current-password" : "new-password"} bind:value={password} aria-invalid={error?.code === "BB-AUTH-401" || error?.code === "BB-REG-PASS"} />
+            <button type="button" class="icon-btn eye" aria-label={showPw ? "Hide password" : "Show password"} aria-pressed={showPw} onclick={() => (showPw = !showPw)}><Icon name="eye" size={17} /></button>
+          </div>
+        </div>
+        {#if mode === "register"}
+          <div class="field">
+            <label for="pw2">Confirm password</label>
+            <input id="pw2" class="input" type="password" autocomplete="new-password" bind:value={confirm} aria-invalid={error?.code === "BB-REG-MATCH"} />
+          </div>
+        {/if}
+        {#if error}<p class="error-text" role="alert"><Icon name="alert" size={15} /> {error.message}</p>{/if}
+        {#if mode === "signin"}
+          <label class="chk"><input type="checkbox" bind:checked={remember} /> Keep me logged in</label>
+        {/if}
+        <button class="btn primary lg submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Log In" : "Create Account"}</button>
+      </form>
+      <div class="foot">
+        <button class="lnk" onclick={() => engine.openExternal("support")}>Can’t log in?</button>
+        <button class="lnk" onclick={() => { app.session = { account: { id: 0, name: "OFFLINE" }, expiresAt: "", feedToken: { channels: ["stable"], expiresAt: "" }, deviceName: "", offline: true }; }}>Play offline</button>
+      </div>
+      <p class="fine">Your password is sent once over TLS and never stored. Sessions are protected with Windows DPAPI.</p>
+    </section>
+
+    <aside class="art" aria-label="Realm status">
+      <img src="/img/peaks-dusk.webp" alt="" />
+      {#if app.realm}
+        <div class="realm-chip"><span class="dot" class:ok={app.realm.online === "online"} class:err={app.realm.online === "offline"}></span>{app.realm.name} · {app.realm.online === "online" ? `${app.realm.playersOnline} playing now` : "offline"}</div>
+      {/if}
+    </aside>
+  </main>
+  <span class="ver num">v{app.boot?.version}</span>
+</div>
+
+<style>
+  .welcome { position: relative; height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+  .drag { position: absolute; inset: 0 120px auto 0; height: 22px; z-index: 2; }
+  .stage { flex: 1; display: grid; grid-template-columns: 420px 1fr; min-height: 0; }
+  .card { display: flex; flex-direction: column; gap: 16px; padding: 44px 40px 24px; overflow-y: auto; }
+  .brand { margin-bottom: 8px; }
+  .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line-2); }
+  .tabs button { position: relative; height: 38px; padding: 0; border: 0; background: none; color: var(--text-2); font-family: var(--f-head); font-weight: 700; font-size: 1rem; text-transform: uppercase; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { color: var(--text); }
+  .tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+  .saved { display: grid; gap: 6px; }
+  .lbl { color: var(--text-3); font-size: 0.76rem; }
+  .sv { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: var(--r-xs); background: var(--surface); color: var(--text-2); text-align: left; }
+  .sv:hover { background: var(--control); }
+  .av { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #3a3d45; color: #fff; font-weight: 700; }
+  .svt { flex: 1; display: grid; font-size: 0.82rem; color: var(--text-3); }
+  .svt b { font-size: 0.98rem; color: var(--link); font-weight: 500; }
+  .or { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 0.8rem; color: var(--text-3); }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
+  form { display: grid; gap: 14px; }
+  .input { height: 42px; }
+  .pw { position: relative; }
+  .pw .input { padding-right: 44px; }
+  .eye { position: absolute; right: 5px; top: 5px; }
+  .error-text { display: flex; align-items: center; gap: 6px; margin: 0; }
+  .chk { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; color: var(--text-2); }
+  .chk input { accent-color: var(--blue); width: 16px; height: 16px; }
+  .submit { width: 100%; --h: 46px; font-size: 1.05rem; }
+  .foot { display: flex; justify-content: space-between; }
+  .lnk { border: 0; background: none; color: var(--link); font-size: 0.92rem; padding: 0; }
+  .lnk:hover { color: #fff; text-decoration: underline; }
+  .fine { font-size: 0.78rem; margin: auto 0 0; color: var(--text-3); }
+  .art { position: relative; margin: 22px 12px 12px 0; border-radius: var(--r-s); overflow: hidden; background: var(--surface); }
+  .art img { width: 100%; height: 100%; object-fit: cover; }
+  .realm-chip { position: absolute; left: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px; border-radius: var(--r-xs); background: rgba(13, 15, 24, 0.8); font-size: 0.88rem; color: var(--text); }
+  .ver { position: absolute; left: 40px; bottom: 6px; font-size: 0.72rem; color: var(--text-4); }
+  @media (max-width: 1100px) { .stage { grid-template-columns: 380px 1fr; } .card { padding: 36px 30px 20px; } }
+</style>

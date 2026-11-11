@@ -1,0 +1,121 @@
+<script lang="ts">
+  import { app } from "$lib/app.svelte";
+  import * as engine from "$lib/engine";
+  import type { ArmoryResult } from "$lib/engine";
+  import { ago, cap, int } from "$lib/format";
+  import { onMount } from "svelte";
+  import { fade } from "svelte/transition";
+  import Icon from "$lib/components/Icon.svelte";
+
+  let q = $state("");
+  let results = $state<ArmoryResult[] | null>(null);
+  let sel = $state<ArmoryResult | null>(null);
+  let t: ReturnType<typeof setTimeout> | undefined;
+  async function search() {
+    results = null;
+    results = await engine.armorySearch(q);
+    sel = results[0] ?? null;
+  }
+  onMount(search);
+  function onInput() {
+    clearTimeout(t);
+    t = setTimeout(search, 250);
+  }
+</script>
+
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="eyebrow">Community</div>
+      <h1 class="h-display">Armory</h1>
+      <p>Search characters by name, guild, race, class or zone. Equipment links straight into the World Database.</p>
+    </div>
+  </header>
+
+  <div class="search-box">
+    <Icon name="search" />
+    <label class="sr-only" for="aq">Search characters</label>
+    <input id="aq" class="input" placeholder="Search characters — e.g. Thorgrim, Anvilmar Wardens, priest" bind:value={q} oninput={onInput} />
+  </div>
+
+  <div class="split">
+    <div class="results panel" aria-live="polite">
+      {#if !results}
+        {#each [0, 1, 2, 3] as _}<div class="skel r-skel"></div>{/each}
+      {:else if !results.length}
+        <div class="empty"><Icon name="helm" size={28} />No character matches “{q}”.</div>
+      {:else}
+        {#each results as r}
+          <button class="row cls-{r.cls}" class:on={sel?.name === r.name} onclick={() => (sel = r)}>
+            <span class="crest">{r.name[0]}</span>
+            <span class="rt"><b>{r.name}</b><span>{r.level} {r.race} {cap(r.cls)}{r.guild ? ` · <${r.guild}>` : ""}</span></span>
+            <span class="il num">{r.itemLevel}<small>ilvl</small></span>
+          </button>
+        {/each}
+      {/if}
+    </div>
+
+    {#if sel}
+      {#key sel.name}
+        <article class="sheet panel cls-{sel.cls}" in:fade={{ duration: 220 }}>
+          <div class="head">
+            <span class="crest big">{sel.name[0]}</span>
+            <div>
+              <h2>{sel.name}</h2>
+              <div class="sub">Level {sel.level} {sel.race} <span class="cc">{cap(sel.cls)}</span>{#if sel.guild} · &lt;{sel.guild}&gt;{/if}</div>
+            </div>
+          </div>
+          <dl class="facts">
+            <div><dt>Item level</dt><dd class="num">{sel.itemLevel}</dd></div>
+            <div><dt>Achievements</dt><dd class="num">{int(sel.achievementPoints)}</dd></div>
+            <div><dt>Zone</dt><dd>{sel.zone}</dd></div>
+            <div><dt>Last seen</dt><dd>{ago(sel.lastSeen, app.now)}</dd></div>
+          </dl>
+          <h3 class="caps eqh">Equipment</h3>
+          <ul class="eq">
+            {#each sel.equipment as e}
+              <li>
+                <span class="slot">{e.slot}</span>
+                <button class="item q-{e.quality}" onclick={() => app.go("database")}>{e.item}</button>
+                <span class="il num">{e.itemLevel}</span>
+              </li>
+            {/each}
+          </ul>
+        </article>
+      {/key}
+    {/if}
+  </div>
+</div>
+
+<style>
+  .split { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .results { padding: 6px 0; display: grid; }
+  .r-skel { height: 54px; margin: 4px 8px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border: 0; background: none; text-align: left; color: var(--text-2); }
+  .row:hover { background: rgba(255, 255, 255, 0.04); }
+  .row.on { background: var(--control); box-shadow: inset 3px 0 0 var(--accent); }
+  .crest { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%; background: #3a3d45; box-shadow: inset 0 0 0 2px var(--cls); color: var(--cls); font-family: var(--f-head); font-weight: 800; }
+  .crest.big { width: 64px; height: 64px; font-size: 1.5rem; box-shadow: inset 0 0 0 3px var(--cls); }
+  .rt { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); font-size: 0.84rem; color: var(--text-3); min-width: 0; }
+  .rt b { font-size: 0.98rem; color: var(--cls); font-weight: 600; }
+  .rt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .il { font-family: var(--f-head); font-weight: 700; color: var(--text); display: grid; justify-items: end; line-height: 1.1; }
+  .il small { font-size: 0.66rem; color: var(--text-3); text-transform: uppercase; }
+  .sheet { overflow: hidden; padding: 24px 0 20px; }
+  .head { display: flex; align-items: center; gap: 18px; padding: 0 24px; }
+  .head h2 { margin: 0; font-size: 1.7rem; font-weight: 800; color: var(--cls); }
+  .sub { color: var(--text-2); font-size: 0.94rem; }
+  .cc { color: var(--cls); font-weight: 600; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 24px; }
+  .facts div { padding: 10px 12px; border-radius: var(--r-s); background: var(--bg-raised); }
+  dt { font-family: var(--f-head); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-3); }
+  dd { margin: 2px 0 0; font-weight: 600; color: var(--text); }
+  .eqh { padding: 0 24px; margin: 0 0 8px; }
+  .eq { list-style: none; margin: 0; padding: 0 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+  .eq li { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--r-xs); background: var(--bg-raised); }
+  .slot { width: 72px; flex: none; font-size: 0.78rem; color: var(--text-3); }
+  .item { flex: 1; min-width: 0; border: 0; background: none; padding: 0; text-align: left; font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .eq .il { font-size: 0.86rem; }
+  @container page (max-width: 820px) { .split { grid-template-columns: 250px minmax(0, 1fr); } .eq { grid-template-columns: minmax(0, 1fr); } .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
