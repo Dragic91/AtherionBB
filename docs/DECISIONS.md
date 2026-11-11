@@ -268,3 +268,10 @@ at release.
 adopts the launcher's look (layout language, typography Noto Sans + Plus Jakarta Sans, tokens from launcher/ui-v3/src/app.css).
 Real WoW/Ascension art on the website follows D-032: loaded from a gitignored local client-art folder for local/private builds;
 public/production builds exclude it until the owner records P17.6 (public operation).
+
+## D-033c Website design = the owner's website reference grimfallwow.com (amends D-033b for the website)
+2026-11-11 · Owner: "make sure website match the website reference that I gave you". · Decision: the website matches
+grimfallwow.com's design language (rendered reference screenshots taken 2026-11-11, local only): slim icon+label top nav,
+full-bleed real-art heroes, bold serif headlines, colourful chunky CTAs, gold caps announcement line, large image news rows,
+features page with epic art hero and big rounded art cards. Our own wordmark, text and content; real WoW art per D-032
+(private builds only). The launcher keeps its Battle.net layout + orange/charcoal palette (D-033a/b).
