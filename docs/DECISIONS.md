@@ -210,3 +210,7 @@ full-bleed cinematic art, centred ornate original logo, top nav, hero + large Pl
 cards (reference screenshot of CoA v0.7.6 studied 2026-11-11). Assets only with licences that allow app use (Unsplash /
 Pexels / Pixabay / CC0 / SIL OFL fonts), each listed in `launcher/ui-v2/ASSETS.md`; no Blizzard/Ascension/CoA art or fonts.
 Swap ui → ui-v2 once P16.4 engine bindings land. Stack (Tauri 2 + Svelte 5) unchanged.
+
+## D-028 No Discord anywhere (owner, 2026-11-11)
+No Discord integration, links, widgets, Rich Presence or "Discord" cards in the launcher, website or client. Community
+features use our own social panel/news instead. Applies to LAUNCHER.md, WEBSITE.md and all UI work.

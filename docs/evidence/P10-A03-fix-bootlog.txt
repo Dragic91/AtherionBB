@@ -1,0 +1,29 @@
+/home/bronzebeard/bb-runtime/wt/fix1/.cache/verify-all/20261111-194423/gameplay/servers/slot-0-1/worldserver.log
+1 20:46:57 ERROR Spell `1131666` Effect `Index: EFFECT_0 AuraName: 226` of script `spell_rog_master_of_subtlety` did not match dbc effect data - handler bound to hook `AfterEffectApply` of AuraScript won't be executed
+1 20:46:57 ERROR Spell `1131666` Effect `Index: EFFECT_0 AuraName: 226` of script `spell_rog_master_of_subtlety` did not match dbc effect data - handler bound to hook `OnEffectPeriodic` of AuraScript won't be executed
+1 20:46:57 ERROR Spell `1152610` Effect `Index: EFFECT_1 AuraName: 4` of script `spell_dru_savage_roar` did not match dbc effect data - handler bound to hook `AfterEffectApply` of AuraScript won't be executed
+1 20:46:57 ERROR Spell `1152610` Effect `Index: EFFECT_1 AuraName: 4` of script `spell_dru_savage_roar` did not match dbc effect data - handler bound to hook `AfterEffectRemove` of AuraScript won't be executed
+1 20:46:57 ERROR Spell `1154845` Effect `Index: EFFECT_0 AuraName: 4` of script `spell_dru_glyph_of_starfire_dummy` did not match dbc effect data - handler bound to hook `OnEffectProc` of AuraScript won't be executed
+---lowest
+0
+---chains
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 280431 rank 2 (spell 280432) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 911115 rank 3 (spell 911368) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 912999 rank 3 (spell 913000) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 918182 rank 2 (spell 966049) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 931638 rank 3 (spell 931640) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 933213 rank 3 (spell 933214) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 933853 rank 3 (spell 933856) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 934151 rank 3 (spell 934153) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 963646 rank 3 (spell 963648) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 970033 rank 4 (spell 970033) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 1106353 rank 4 (spell 1130545) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 1192172 rank 2 (spell 1192172) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 1192173 rank 3 (spell 1192173) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 1192174 rank 4 (spell 1192174) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 1192175 rank 5 (spell 1192175) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 1192176 rank 6 (spell 1192176) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 1192177 rank 7 (spell 1192177) is out of order or does not exist, chain skipped.
+[0m[31;1m2026-11-11 20:46:02 ERROR SpellRank.dbc chain 1760040 rank 3 (spell 1760157) is out of order or does not exist, chain skipped.
+[0m[36m2026-11-11 20:46:02 INFO >> Loaded 23228 spell rank records (3437 chains from SpellRank.dbc, 26 from `spell_ranks`) in 13 ms
+[0m[36m2026-11-11 20:46:02 INFO >> Loaded 0 added spell rank records

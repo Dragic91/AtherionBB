@@ -803,6 +803,6 @@ Every item is in scope for P16.4–P16.6 and needs a test or a screenshot as pro
 | Addons | catalog install/update/uninstall; enable/disable per profile; addon profiles; update-all; conflict/outdated warnings; keep user-installed addons untouched |
 | Settings sync | backup/restore of `WTF\` (keybinds, macros, UI layouts, SavedVariables) to a local archive; optional sync between the owner's PCs via the private feed |
 | Status & info | realm online/offline + players + uptime; maintenance banner + restart countdown; notifications (bell) for updates/news/maintenance; patch notes; development feed |
-| System | start with Windows (optional, minimised); single instance; tray icon with menu; launcher self-update with release notes; Discord Rich Presence (optional); language picker; UI scale / font size; reduced motion; keyboard navigation |
+| System | start with Windows (optional, minimised); single instance; tray icon with menu; launcher self-update with release notes; language picker; UI scale / font size; reduced motion; keyboard navigation |
 | Support | diagnostics export (logs, versions, file states, no secrets); copy error codes with plain-language fixes; open logs/client/screenshots folders; first-run wizard that detects existing clients automatically |
 | Safety | never touch the baseline client copy; clean uninstall (keeps game files unless asked); signed updates only; LAN/Tailscale feed auto-detection |
