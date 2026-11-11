@@ -118,3 +118,23 @@ realm_env_pairs() {
 }
 
 need() { command -v "$1" >/dev/null 2>&1 || die "'$1' not found — run scripts/00-install-deps.sh"; }
+
+# Overwrite every occurrence of a secret with '*' IN PLACE (same length, same inode), so a running `tee` keeps
+# writing to the same file. Used after console commands that echo a password (65-account.sh).
+scrub_secret() {  # scrub_secret <secret> <file>...
+  local secret="$1"; shift
+  [[ -n "$secret" ]] || return 0
+  SECRET="$secret" python3 -I -c '
+import os, sys
+s = os.environ["SECRET"].encode()
+for p in sys.argv[1:]:
+    try:
+        with open(p, "r+b") as f:
+            data = f.read(); i = data.find(s); n = 0
+            while i != -1:
+                f.seek(i); f.write(b"*" * len(s)); n += 1; i = data.find(s, i + len(s))
+        print(f"scrubbed {n} occurrence(s) in {p}") if n else None
+    except FileNotFoundError:
+        pass
+' "$@"
+}

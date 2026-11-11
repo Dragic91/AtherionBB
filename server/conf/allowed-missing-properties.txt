@@ -1,0 +1,3 @@
+# Config keys whose "Missing property" notice is expected at worldserver start (70-verify.sh allows only these).
+# One key per line. Each needs a reason.
+CoAGameplayTest.Enable   # test-only; set by verify_all's gameplay runner (apps/coa-gameplay-test/run.py:1751); default false

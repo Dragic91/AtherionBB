@@ -1,0 +1,18 @@
+[bb] account BBADMIN (id 1) ready, gmlevel 3
+[bb] account BBPLAYER (id 2) ready, gmlevel 0
+== auth.account rows
++----+----------+---------+
+| id | username | gmlevel |
++----+----------+---------+
+|  1 | BBADMIN  |       3 |
+|  2 | BBPLAYER |       0 |
++----+----------+---------+
+== do the passwords appear in world.out? (must be 0)
+2
+== console replies
+AC> account create BBADMIN <redacted>
+AC> Account created: BBADMIN
+AC> account set gmlevel BBADMIN 3 -1
+AC> You change security level of account BBADMIN to 3.
+AC> account create BBPLAYER <redacted>
+AC> Account created: BBPLAYER

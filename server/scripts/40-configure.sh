@@ -73,6 +73,10 @@ for ov in "$CONF_DIR"/modules/*.overrides.conf; do
   [[ -f "$target" ]] || die "$ov targets $target, which does not exist"
   conf_apply_file "$target" "$ov"
 done
+# Manastorm (N/A on Bronzebeard, D-020) reads Manastorm.NativeDBCPath with default <DataDir>/dbc/Manastorm.dbc; pin
+# the same value so the start log has no "Missing property" notice (P7.3). Removed with the module under D-009.
+[[ -f "$ETC_DIR/modules/manastorm-endless.conf" ]] && \
+  conf_set "$ETC_DIR/modules/manastorm-endless.conf" Manastorm.NativeDBCPath "\"$DATA_DIR/dbc/Manastorm.dbc\""
 # realm.conf keys must NOT also be set in a file (the env var wins anyway, but keep one source).
 while IFS=$'\t' read -r key _; do
   grep -Rqs "^[[:space:]]*${key//./\\.}[[:space:]]*=" "$CONF_DIR/coa.overrides.conf" "$CONF_DIR"/modules/ 2>/dev/null \

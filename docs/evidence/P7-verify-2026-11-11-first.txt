@@ -1,0 +1,37 @@
+== processes & ports
+  PASS  authserver running
+  PASS  worldserver running
+  PASS  authserver listening on 3724
+  PASS  worldserver listening on 8085
+== worldserver log (/home/bronzebeard/bb-runtime/run/logs/world.out)
+  PASS  World Initialized
+  PASS  no 'Warcraft Reborn class spells are unavailable' error
+  FAIL  config FATAL/missing-property lines present
+  WARN  22187 ERROR lines — compare with the last known-good run (world.out.prev)
+== configuration
+  PASS  modules/coa.conf: CoA.Enable = 1
+  PASS  modules/coa.conf: CoA.ClassModel = "wcr" (D-019)
+  PASS  worldserver.conf: RealmID = 1
+  PASS  worldserver.conf: SourceDirectory set
+  PASS  worldserver.conf: Logger.coa enabled
+  PASS  no CoA.* keys in worldserver.conf
+  PASS  DataDir/dbc/Spell.dbc present
+  PASS  DataDir/maps populated
+  PASS  DataDir/vmaps populated
+  FAIL  DataDir/mmaps populated
+== databases
+  PASS  MySQL reachable as bb
+  PASS  world DB has 426 tables
+  PASS  realmlist[1] name = 'Bronzebeard - Warcraft Reborn'
+  PASS  realmlist port = 8085
+  PASS  realmlist gamebuild = 12340
+  PASS  realm is online (flag 0)
+  PASS  no hand-made card rows in realmlist
+== realm card (authserver.conf)
+  PASS  RealmCards.Enable = 1
+  PASS  RealmCards.Expansion = 0
+  PASS  RealmCards.GameMode = 12
+  PASS  RealmCards.Image = Bronzebeard
+  PASS  RealmCards.Realm.1.DescriptionSpell = 1397607
+
+VERIFY: FAILED (2) (1 warnings)

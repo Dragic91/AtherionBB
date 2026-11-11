@@ -32,7 +32,10 @@ if [[ -f "$wlog" ]]; then
   else
     pass "no 'Warcraft Reborn class spells are unavailable' error"
   fi
-  if grep -Eq "FATAL ERROR|Missing property" "$wlog"; then fail "config FATAL/missing-property lines present"; else pass "no missing config properties"; fi
+  if grep -aq "FATAL ERROR" "$wlog"; then fail "FATAL ERROR lines present"; else pass "no FATAL ERROR lines"; fi
+  allowed="$(sed -e 's/#.*//' -e 's/[[:space:]]//g' "$CONF_DIR/allowed-missing-properties.txt" 2>/dev/null | grep . || true)"
+  missing="$(grep -aoE 'Missing property [^ ]+' "$wlog" | awk '{print $3}' | sort -u | grep -vxF -f <(printf '%s\n' $allowed) || true)"
+  if [[ -n "$missing" ]]; then fail "missing config properties: $(echo $missing)"; else pass "no unexpected missing config properties"; fi
   errs="$(grep -c -E '\bERROR\b|\[ERROR\]' "$wlog" || true)"
   (( errs == 0 )) && pass "0 ERROR lines" || note "$errs ERROR lines — compare with the last known-good run (world.out.prev)"
 else

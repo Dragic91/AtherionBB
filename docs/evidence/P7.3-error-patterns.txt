@@ -1,0 +1,171 @@
+ERROR lines: 22184 in 135 patterns; WARN lines: 708 in 45 patterns
+Missing properties (3): CoA.BossProbe.Enable x1, CoAGameplayTest.Enable x1, Manastorm.NativeDBCPath x1
+
+== top ERROR patterns
+   8377  Table `…` does not have expected data for criteria (Entry: # Type: # for achievement #.
+          e.g. Table `achievement_criteria_data` does not have expected data for criteria (Entry: 553 Type: 28) for achievement 553.
+   3327  Spell `…` Effect `…` of script `…` did not match dbc effect data - handler bound to hook `…` of AuraScript won't be executed
+          e.g. Spell `6870` Effect `Index: EFFECT_0 AuraName: 4` of script `spell_gen_moss_covered_feet` did not match dbc effect data - handler bound to hook `OnEffectProc` of AuraScript won't be executed
+   2047  Table `…` have creature (SpawnId: # that have wrong spawn mask # including not supported difficulty modes for map (Id: #.
+          e.g. Table `creature` have creature (SpawnId: 9420001) that have wrong spawn mask 1 including not supported difficulty modes for map (Id: 929).
+   1914  Item (Entry: # has wrong Subclass value # for class #, must be #.
+          e.g. Item (Entry: 32897) has wrong Subclass value (0) for class 10, must be (4).
+   1112  Item (Entry: # does not have a correct material #, must be #.
+          e.g. Item (Entry: 72029) does not have a correct material (-1), must be 4.
+    894  No model data exist for `…` = # listed by creature (Entry: #.
+          e.g. No model data exist for `CreatureDisplayID` = 427586 listed by creature (Entry: 250305).
+    836  Item set part (Entry: # does not have entry in `…`, set will not display properly.
+          e.g. Item set part (Entry: 49429) does not have entry in `item_set_names`, set will not display properly.
+    601  Item (Entry: # does not have a correct display id #, must be #.
+          e.g. Item (Entry: 97912) does not have a correct display id (137434), must be 170607.
+    298  Creature (Entry: #, family # has different `…` in difficulty # mode (Entry: #, family #.
+          e.g. Creature (Entry: 5263, family 230) has different `family` in difficulty 1 mode (Entry: 105263, family 0).
+    272  Table `…` has data for non-existing criteria (Entry: #, ignore.
+          e.g. Table `achievement_criteria_data` has data for non-existing criteria (Entry: 520), ignore.
+    213  addToGossipMenuItems: GossipMenuId # Item # not found
+          e.g. addToGossipMenuItems: GossipMenuId 63 Item 2 not found
+    213  Not handled grouped condition, SourceGroup #
+          e.g. Not handled grouped condition, SourceGroup 63
+    209  `…` table entry for SpellId # has wrong `…` set: #
+          e.g. `spell_proc` table entry for SpellId 92137 has wrong `HitMask` set: 32767
+    170  Item (Entry: # has non existing first page (Id:#
+          e.g. Item (Entry: 478) has non existing first page (Id:500)
+    166  spelldifficulty_dbc: spell # at field id: # at spellid # does not exist in SpellStore (spell.dbc), loaded as #
+          e.g. spelldifficulty_dbc: spell 2100636 at field id: 1908 at spellid 1 does not exist in SpellStore (spell.dbc), loaded as 0
+    134  `…` table entry for SpellId # has `…` value defined, but it won't be used for defined `…` value
+          e.g. `spell_proc` table entry for SpellId 45234 has `SpellTypeMask` value defined, but it won't be used for defined `ProcFlags` value
+    116  Item set name (Entry: # not found in ItemSet.dbc, data useless.
+          e.g. Item set name (Entry: 16437) not found in ItemSet.dbc, data useless.
+    111  SourceEntry # SourceGroup # in `…` table - spell # does not have implicit targets of types: _AREA_, _CONE_, _NEARBY_ for effect #, SourceGroup needs c
+          e.g. SourceEntry 7393 SourceGroup 1 in `condition` table - spell 7393 does not have implicit targets of types: _AREA_, _CONE_, _NEARBY_ for effect 0, SourceGroup needs correction, ignoring.
+     84  Table '…' Entry # does not exist but it is used by Spell #
+          e.g. Table 'spell_loot_template' Entry 55 does not exist but it is used by Spell 55
+     79  Creature (Entry: # lists difficulty # mode entry # with `…` filled in. `…` of difficulty # mode creature is always used instead.
+          e.g. Creature (Entry: 10184) lists difficulty 1 mode entry 110184 with `ScriptName` filled in. `ScriptName` of difficulty 0 mode creature is always used instead.
+     71  Script named '…' is not assigned in the database.
+          e.g. Script named 'boss_razorgore' is not assigned in the database.
+     68  Creature entry # has SmartAI enabled but no SmartAI entries in the database.
+          e.g. Creature entry (10190) has SmartAI enabled but no SmartAI entries in the database.
+     55  Spell `…` Effect `…` of script `…` did not match dbc effect data - handler bound to hook `…` of SpellScript won't be executed
+          e.g. Spell `633` Effect `Index: EFFECT_0 Name: 67` of script `spell_pal_lay_on_hands` did not match dbc effect data - handler bound to hook `OnEffectHitTarget` of SpellScript won't be executed
+     53  Creature (Entry: # has invalid unit_class # in creature_template. Set to # (CLASS_WARRIOR).
+          e.g. Creature (Entry: 50036) has invalid unit_class (0) in creature_template. Set to 1 (CLASS_WARRIOR).
+     51  `…` table entry for SpellId # doesn't have `…` value defined, proc will not be triggered
+          e.g. `spell_proc` table entry for SpellId 45234 doesn't have `ProcFlags` value defined, proc will not be triggered
+     39  Gameobject (GUID: # Entry # GoType: # has an invalid displayId #, not loaded.
+          e.g. Gameobject (GUID: 151133 Entry 203004 GoType: 10) has an invalid displayId (9483), not loaded.
+     38  Item (Entry: # has wrong Area #
+          e.g. Item (Entry: 46856) has wrong Area (4737)
+     34  Invalid dungeon health override: map #, mode #, entry #, HP #
+          e.g. Invalid dungeon health override: map 33, mode 1, entry 83755, HP 1898
+     32  The `…` table entry for spellId # has DisableEffectsMask with effect #, but effect # is not an aura effect
+          e.g. The `spell_proc` table entry for spellId 92109 has DisableEffectsMask with effect 1, but effect 1 is not an aura effect
+     31  Table '…' Entry # isn't reference id and not referenced from loot, and thus useless.
+          e.g. Table 'reference_loot_template' Entry 30001 isn't reference id and not referenced from loot, and thus useless.
+     24  Spell # listed in `…` is not first rank of spell.
+          e.g. Spell 681441 listed in `spell_group` is not first rank of spell.
+     23  `…` table entry for SpellId # doesn'…'s required for defined `…` value, proc will not be triggered
+          e.g. `spell_proc` table entry for SpellId 12966 doesn't have `SpellPhaseMask` value defined, but it's required for defined `ProcFlags` value, proc will not be triggered
+     23  `…` has creature spawns on multiple different maps for creature guid # in pool id #, skipped.
+          e.g. `pool_creature` has creature spawns on multiple different maps for creature guid (9700001) in pool id (970000), skipped.
+     21  `…` contains gameobject (GUID: # not found in `…` table.
+          e.g. `game_event_gameobject` contains gameobject (GUID: 151830) not found in `gameobject` table.
+     20  creature_formations table leader guid # and member guid # has unsupported GroupAI flag value #. Skipped
+          e.g. creature_formations table leader guid 9013508 and member guid 9013502 has unsupported GroupAI flag value (0). Skipped
+     18  SpellRank.dbc chain # rank # (spell # is out of order or does not exist, chain skipped.
+          e.g. SpellRank.dbc chain 280431 rank 2 (spell 280432) is out of order or does not exist, chain skipped.
+     18  `…` table entry for SpellId # has `…` value defined, but it won't be used for defined `…` and `…` values
+          e.g. `spell_proc` table entry for SpellId 45234 has `HitMask` value defined, but it won't be used for defined `ProcFlags` and `SpellPhaseMask` values
+     17  Creature (GUID: # does not exist but has a record in `…`
+          e.g. Creature (GUID: 52150) does not exist but has a record in `creature_addon`
+     16  Item (Entry: # has wrong Map #
+          e.g. Item (Entry: 79261) has wrong Map (999)
+     16  Table '…' Entry # does not exist but it is used by Gameobject #
+          e.g. Table 'gameobject_loot_template' Entry 2300516 does not exist but it is used by Gameobject 2300516
+     15  Item (Entry: # has wrong LockID #
+          e.g. Item (Entry: 63349) has wrong LockID (1946)
+     14  Creature (Entry: # has wrong value # in speed_walk, set to #.
+          e.g. Creature (Entry: 102992) has wrong value (0) in speed_walk, set to 1.
+     14  Creature (Entry: # has wrong value # in speed_run, set to #.
+          e.g. Creature (Entry: 102992) has wrong value (0) in speed_run, set to 1.14286.
+     14  Quest # has `…` = # but `…` = #, set to # but need fix in DB.
+          e.g. Quest 999914 has `StartItem` = 999920 but `StartItemCount` = 0, set to 1 but need fix in DB.
+     14  Wrong skill id # in `…` table, ignoring.
+          e.g. Wrong skill id 256 in `playercreateinfo_skills` table, ignoring.
+     12  req_spell # and spell_id # in `…` table are ranks of the same spell, entry not needed, skipped
+          e.g. req_spell 19838 and spell_id 25782 in `spell_required` table are ranks of the same spell, entry not needed, skipped
+     12  Creature template (Entry: # does not exist but has a record in `…`
+          e.g. Creature template (Entry: 162816) does not exist but has a record in `creature_template_model`
+     11  Table `…` references non-existing spell (SpellId: # for TrainerId #, ignoring
+          e.g. Table `trainer_spell` references non-existing spell (SpellId: 10278) for TrainerId 3, ignoring
+     10  Item (Entry # has flag ITEM_FLAGS_CU_DURATION_REAL_TIME but it does not have duration limit
+          e.g. Item (Entry 44858) has flag ITEM_FLAGS_CU_DURATION_REAL_TIME but it does not have duration limit
+     10  Creature (Entry: # does not have any existing display id in creature_template_model.
+          e.g. Creature (Entry: 80027) does not have any existing display id in creature_template_model.
+     10  creature_formations table member guid # and leader guid # cannot have follow distance or follow angle because don't have GROUP_AI_FLAG_FOLLOW_LEADER f
+          e.g. creature_formations table member guid 79651 and leader guid 79650 cannot have follow distance or follow angle because don't have GROUP_AI_FLAG_FOLLOW_LEADER flag. Values are not gonna be used
+      9  Spell # listed in `…` does not exist
+          e.g. Spell 71761 listed in `spell_proc` does not exist
+      8  Spell (ID:# listed in `…` does not have a cone implicit target.
+          e.g. Spell (ID:11082) listed in `spell_cone` does not have a cone implicit target.
+      8  SmartAIMgr::LoadSmartAIFromDB: Creature entry # does not exist, skipped loading.
+          e.g. SmartAIMgr::LoadSmartAIFromDB: Creature entry (10185) does not exist, skipped loading.
+      7  Spell # listed in `…` has duplicate entry in the table
+          e.g. Spell 12857 listed in `spell_proc` has duplicate entry in the table
+      6  Table `…` has attribute SPELL_ATTR#_CU_POSITIVE_EFF# for spell # with no EFFECT_#
+          e.g. Table `spell_custom_attr` has attribute SPELL_ATTR0_CU_POSITIVE_EFF1 for spell 28282 with no EFFECT_1
+      6  SpellId # listed in `…` with stack rule # does not share aura assigned for group #
+          e.g. SpellId 50274 listed in `spell_group` with stack rule 3 does not share aura assigned for group 1019
+      6  Table `…` has gameobject (GUID: # Entry: # with invalid rotation quaternion (non-unit), defaulting to orientation on Z axis only
+          e.g. Table `gameobject` has gameobject (GUID: 30018 Entry: 2850) with invalid rotation quaternion (non-unit), defaulting to orientation on Z axis only
+      6  SourceGroup # in `…` table, does not exist in `…`, ignoring.
+          e.g. SourceGroup 9916212 in `condition` table, does not exist in `creature_loot_template`, ignoring.
+      6  Table `…` has script (Id: # not referring to any gameobject_template type # data# field, type # data# field, type # data # field or any spell effect #
+          e.g. Table `event_scripts` has script (Id: 8328) not referring to any gameobject_template type 10 data2 field, type 3 data6 field, type 13 data 2 field or any spell effect 61
+      5  LFGMgr::LoadLFGDungeons: Failed to load dungeon Lethon (PvE), cant find areatrigger for map #
+          e.g. LFGMgr::LoadLFGDungeons: Failed to load dungeon Lethon (PvE), cant find areatrigger for map 997
+      5  Table '…' Entry # does not exist but it is used by Creature #
+          e.g. Table 'creature_loot_template' Entry 9300252 does not exist but it is used by Creature 9300252
+      4  SpellGroup id # listed in `…` does not exist
+          e.g. SpellGroup id 1080 listed in `spell_group` does not exist
+      4  Item (Entry: # has wrong Class value #, must be #.
+          e.g. Item (Entry: 82800) has wrong Class value (15), must be (17).
+      4  Creature (Entry: # has non-existing faction template #.
+          e.g. Creature (Entry: 900001) has non-existing faction template (0).
+      4  Creature (GUID # has movement type set to WAYPOINT_MOTION_TYPE but no path assigned
+          e.g. Creature (GUID 80119) has movement type set to WAYPOINT_MOTION_TYPE but no path assigned
+      4  LFGMgr::LoadLFGDungeons: Failed to load dungeon Atal'Zul (PvE), cant find areatrigger for map #
+          e.g. LFGMgr::LoadLFGDungeons: Failed to load dungeon Atal'Zul (PvE), cant find areatrigger for map 890
+      4  LFGMgr::LoadLFGDungeons: Failed to load dungeon Azuregos (PvE), cant find areatrigger for map #
+          e.g. LFGMgr::LoadLFGDungeons: Failed to load dungeon Azuregos (PvE), cant find areatrigger for map 881
+      4  LFGMgr::LoadLFGDungeons: Failed to load dungeon Blackrock Caverns, cant find areatrigger for map #
+          e.g. LFGMgr::LoadLFGDungeons: Failed to load dungeon Blackrock Caverns, cant find areatrigger for map 645
+      4  LFGMgr::LoadLFGDungeons: Failed to load dungeon Ysondre (PvE), cant find areatrigger for map #
+          e.g. LFGMgr::LoadLFGDungeons: Failed to load dungeon Ysondre (PvE), cant find areatrigger for map 992
+
+== top WARN patterns
+    394  Ignoring authored spawn # for unknown or disabled Manastorm segment #.
+    138  Creature (Entry: # has deprecated flags_extra bit IMMUNITY_KNOCKBACK #x# set. This will be migrated to the `…` table in a future update.
+     66  Ignoring native-track trigger for unknown or disabled Manastorm unlock #.
+     66  Ignoring grant for unknown or disabled Manastorm unlock #.
+      2  PlayerDump: registered table `…` does not exist and will not be dumped
+      2  CoA changelog: skipped spell # (source #: unexpected family, effect or old value
+      2  Trainer creature template references GossipMenuId # has no `…` entries. This will fallback to MenuID #.
+      1  >> Loaded # module strings. DB table `…` is empty.
+      1  >> Loaded # module strings locale. DB table `…` is empty.
+      1  Creature (Ent### #:#:# ERROR Creature template (Entry: # does not exist but has a record in `…`
+      1  >> Loaded # sparring data. DB table `…` is empty.
+      1  >> Loaded # Game Event Saves In Game Events. DB Table `…` Is Empty.
+      1  >> Loaded # Game Rvent Prerequisites in Game Events. DB Table `…` Is Empty.
+      1  >> Loaded # Model/Equipment Changes In Game Events. DB Table `…` Is Empty.
+      1  >> Loaded # quest event Conditions In Game Events. DB Table `…` Is Empty.
+      1  >> Loaded # Conditions In Game Events. DB table `…` Is Empty.
+      1  >> Loaded # Condition Saves In Game Events. DB Table `…` Is Empty.
+      1  >> Skipped # achievement criteria with unsupported criteria types
+      1  >> Loaded # completed achievements. DB table `…` is empty.
+      1  >> Loaded # auction items. DB table `…` or `…` is empty!
+      1  >> Loaded # auctions. DB table `…` is empty.
+      1  >> Loaded # guild definitions. DB table `…` is empty.
+      1  >> Loaded # guild ranks. DB table `…` is empty.
+      1  >> Loaded # guild members. DB table `…` is empty.
+      1  >> Loaded # guild bank tab rights. DB table `…` is empty.
