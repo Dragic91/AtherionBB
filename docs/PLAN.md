@@ -174,7 +174,7 @@ data we authored, launcher updates).
 - [ ] P18.4 Content: every feature page sourced from a VERIFIED/AUTO-VERIFIED inventory row; news + timeline from the live research. Exit: no feature page without evidence.
 - [ ] P18.5 Deploy with P17 (TLS, rate limits, captcha, security headers). Exit: staging URL passes a security scan + Lighthouse ≥ 90.
 - [x] P10.A03-1 Reborn Drain Soul per-tick Soul Shards on wcr (docs/systems/P7.5-gameplay-reborn.md) → incorrect CoA test on wcr; Bronzebeard regression passes (21 Reborn shards) — docs/systems/P7.5-gameplay-reborn.md
-- [ ] P18.2b Visual pass: reuse the launcher ui-v2 licensed cinematic assets, ornate logo and fonts on the website (owner quality bar, D-027/D-029). Exit: screenshots side by side with the launcher.
+- [x] P18.2b Visual pass: reuse the launcher ui-v2 licensed cinematic assets, ornate logo and fonts on the website (owner quality bar, D-027/D-029). Exit: screenshots side by side with the launcher. → website matches grimfallwow.com reference (D-033c); website/screenshots/compare-*.png (local); 151 e2e mock pass
 
 ### P10.X Verification hygiene (from fix batch 1, 2026-11-11)
 - [ ] P10.X1 Curate the gameplay catalog into a Bronzebeard-applicable set: every scenario whose fixture uses Hero/CoA classes (10–32), level > 60, Manastorm, Wildcard or other N/A-BB systems is listed in `docs/systems/P10-scenario-scope.md` with the reason (class gate D-015/A02, cap 60 D-022, N/A-BB D-020…) and excluded via a selection file; all remaining scenarios must pass. Exit: full gameplay run on the BB set = PASSED.
