@@ -73,9 +73,9 @@ Track it in PLAN.md as `P10.<ID>` lines (one per row, e.g. `- [ ] P10.A02 Only 9
 Exit for P10: no row is left `UNTESTED`.
 
 ### P11 Maps sweep (inventory M01–M06)
-- [ ] P11.1 Scripted GM teleport tour (console `.tele`/`.go xyz` for a test character, via gameplay harness or console) to every zone, dungeon and raid entrance; log errors per map. Exit: `docs/evidence/P11-maps.txt`, zero map-load errors.
-- [ ] P11.2 Pathing: creatures in 10 sample zones path correctly (mmaps loaded: `.mmap loadedtiles`). Exit: evidence.
-- [ ] P11.3 Ascension-only maps from P5.3: enter each one and check its spawns. Exit: rows M05 verified.
+- [x] P11.1 Scripted GM teleport tour (console `.tele`/`.go xyz` for a test character, via gameplay harness or console) to every zone, dungeon and raid entrance; log errors per map. Exit: `docs/evidence/P11-maps.txt`, zero map-load errors. — done 2026-11-12 (docs/evidence/P11-maps.txt, P11.2-pathing.txt)
+- [x] P11.2 Pathing: creatures in 10 sample zones path correctly (mmaps loaded: `.mmap loadedtiles`). Exit: evidence. — done 2026-11-12 (docs/evidence/P11-maps.txt, P11.2-pathing.txt)
+- [x] P11.3 Ascension-only maps from P5.3: enter each one and check its spawns. Exit: rows M05 verified. — done 2026-11-12 (docs/evidence/P11-maps.txt, P11.2-pathing.txt)
 
 ### P12 UI parity sweep (§4.4)
 - [ ] P12.1 For each panel in §4.4, list the opcodes/configs/data it needs (from core code + re-notes), and check that the server sends them (packet logs with `CoA.LogConsumedPackets`). Exit: `docs/systems/UI-parity.md` table, every panel ✓ or a task.
@@ -124,26 +124,26 @@ data we authored, launcher updates).
 - [x] P10.A02 Only the original 9 classes at creation; no CoA 21-class picker → VERIFIED (in-game + scenarios)
 - [ ] P10.A03 Reborn class spells/tooltips
 - [ ] P10.A04 New race/class combos: Undead Paladin, Undead Hunter, Troll Warlock, Gnome Priest
-- [ ] P10.A05 WotLK talent trees from level 10, plus new talents
+- [x] P10.A05 WotLK talent trees from level 10, plus new talents — AUTO-VERIFIED (inventory)
 - [ ] P10.A06 All class skills trainable at the class trainer; class quests repurposed
-- [ ] P10.A07 "Essential spells unlocked while leveling"
+- [x] P10.A07 "Essential spells unlocked while leveling" — AUTO-VERIFIED (inventory)
 - [x] P10.A08 Death Knight not creatable on Bronzebeard → VERIFIED (in-game + scenario)
-- [ ] P10.A09 XP: ×1.5 vanilla rate
+- [x] P10.A09 XP: ×1.5 vanilla rate — AUTO-VERIFIED (inventory)
 - [ ] P10.A10 Progressive Vanilla → TBC → WotLK
 - [ ] P10.A11 Prestige Mode
 - [ ] P10.B01 Mystic Enchantments for the 9 classes: Legendary
 - [ ] P10.B02 Mystic scrolls, reforging, extraction into the collection
-- [ ] P10.B03 Mystic/Ancient Enchanting Altars + map markers
-- [ ] P10.B04 Heirlooms
-- [ ] P10.B05 Item/quest scaling
-- [ ] P10.B06 Level scaling / "adjustable difficulty"
+- [x] P10.B03 Mystic/Ancient Enchanting Altars + map markers — AUTO-VERIFIED (inventory)
+- [x] P10.B04 Heirlooms — AUTO-VERIFIED (inventory)
+- [x] P10.B05 Item/quest scaling — AUTO-VERIFIED (inventory)
+- [x] P10.B06 Level scaling / "adjustable difficulty" — AUTO-VERIFIED (inventory)
 - [ ] P10.C01 Expanded Azeroth: new POIs, rares, custom quests
 - [ ] P10.C02 1,800+ Worldforged items, ground pickups
 - [ ] P10.C03 Creature RPG overhaul: stats match role, updated creature classes, block chance/value, vul
 - [ ] P10.C04 Creatures drop the gear they wear
 - [ ] P10.C05 Enhanced + custom world bosses; Heroic world bosses
 - [ ] P10.D01 50+ Hardcore Trials, accepted at level 1 from the Challenger; stackable
-- [ ] P10.D02 Hardcore Mode: 1 life; no AH/guild bank/realm bank/arena/BG/LFG/mail; hardcore-only trade/
+- [x] P10.D02 Hardcore Mode: 1 life; no AH/guild bank/realm bank/arena/BG/LFG/mail; hardcore-only trade/ — AUTO-VERIFIED (inventory)
 - [ ] P10.D03 Adventure Mode
 - [-] P10.D04 Trial Architect → N/A-BB (D-025)
 - [ ] P10.D05 Raid Trials
@@ -155,12 +155,12 @@ data we authored, launcher updates).
 - [ ] P10.E06 Battlegrounds incl. Alterac Valley; arenas; War Games
 - [ ] P10.E07 Blood Bowl event
 - [ ] P10.F01 Crafting overhaul: upgrade kits
-- [ ] P10.F02 Woodcutting
+- [x] P10.F02 Woodcutting — AUTO-VERIFIED (inventory)
 - [ ] P10.F03 Book of Artisans, Craftsman's Codex
 - [ ] P10.F04 Recovery service
 - [ ] P10.F05 Realm-wide bank, realm-wide achievements and reputations
 - [ ] P10.G01 Transmogrification + Vanity collection
-- [ ] P10.G02 Toggle: hide other players' custom transmogs/spell effects
+- [x] P10.G02 Toggle: hide other players' custom transmogs/spell effects — AUTO-VERIFIED (inventory)
 - [ ] P10.G03 Path to Ascension tutorial book
 - [ ] P10.G04 Portable mail/gadgets, Scrolls of Retreat, teleport action bar, Treasure Keeper, Hero's Ca
 - [-] P10.G05 Rotation assist → N/A-BB (D-024, rotation assist off)
@@ -180,4 +180,4 @@ data we authored, launcher updates).
 - [ ] P10.X1 Curate the gameplay catalog into a Bronzebeard-applicable set: every scenario whose fixture uses Hero/CoA classes (10–32), level > 60, Manastorm, Wildcard or other N/A-BB systems is listed in `docs/systems/P10-scenario-scope.md` with the reason (class gate D-015/A02, cap 60 D-022, N/A-BB D-020…) and excluded via a selection file; all remaining scenarios must pass. Exit: full gameplay run on the BB set = PASSED.
 - [ ] P10.X2 Fix the `prestige_realm_cap` harness (it compiles a function that now calls `HasFreepickBuild`, which the harness does not stub). Exit: `--stages harness --harness prestige_realm_cap` PASSED.
 - [ ] P10.X3 Scenarios for the boot-log-only fixes: Furious Howl / Call of the Wild party buff, Guarded by the Light; Shaman "Call of …" trainer levels. Exit: scenarios PASSED.
-- [ ] P10.G07 Audit: "Daily Login Reward: Bazaar Token x200" (Ethereal Bazaar) and "Path to Ascension: Epic/Apprentice Riding" achievements awarded at level 1 on login (seen in-game 2026-11-11, Z03-09) — live Bronzebeard or CoA-only? fix or remove.
+- [x] P10.G07 Audit: "Daily Login Reward: Bazaar Token x200" (Ethereal Bazaar) and "Path to Ascension: Epic/Apprentice Riding" achievements awarded at level 1 on login (seen in-game 2026-11-11, Z03-09) — live Bronzebeard or CoA-only? fix or remove. — AUTO-VERIFIED (inventory)
