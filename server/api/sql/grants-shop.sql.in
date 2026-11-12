@@ -1,0 +1,35 @@
+-- bb-api grants for the P20 shop tables (docs/systems/P20-shop-spec.md §7). Rendered and applied by
+-- `server/scripts/85-api.sh grant` AFTER grants.sql.in, and only when the core's P20 migrations have created the
+-- tables (P20.3): column-level grants on a missing table would fail the whole grant step. Same placeholders as
+-- grants.sql.in. Still no DELETE in the core DBs, with ONE exception: shop_wishlist rows (a player removing an item
+-- from their own wishlist; not money). Money tables are append-only for bb-api (ledger/audit: INSERT only).
+--
+-- What bb-api does with each grant:
+--   shop_wallet          create the row on first credit, conditional debit (§8.1 step 3), credit, lock flag
+--   shop_ledger/_audit   append rows; read history and the integrity sums
+--   shop_order(_line)    create orders (§8.1), cancel/refund-request/resend state changes, GM refunds
+--   shop_payment(_event) checkout rows, webhook state machine, event de-duplication
+--   shop_notice          sale alerts, refund/balance notices, seen_at
+--   world shop_*         read the catalog; staff edits: offer price/visibility, new sale rules, promo on/off
+--   account_vanity_collection   read ownership (never written by bb-api: delivery is the worldserver's)
+
+GRANT SELECT, INSERT, UPDATE ON `@DB_AUTH@`.`shop_wallet` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT, INSERT ON `@DB_AUTH@`.`shop_ledger` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON `@DB_AUTH@`.`shop_order` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON `@DB_AUTH@`.`shop_order_line` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON `@DB_AUTH@`.`shop_payment` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON `@DB_AUTH@`.`shop_payment_event` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON `@DB_AUTH@`.`shop_wishlist` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON `@DB_AUTH@`.`shop_notice` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT, INSERT ON `@DB_AUTH@`.`shop_audit` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+
+GRANT SELECT ON `@DB_WORLD@`.`shop_category` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT, UPDATE (price_dp, flags) ON `@DB_WORLD@`.`shop_offer` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT ON `@DB_WORLD@`.`shop_bundle_line` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT, INSERT ON `@DB_WORLD@`.`shop_price_rule` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT ON `@DB_WORLD@`.`shop_pack` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT, UPDATE (enabled, starts_at, ends_at) ON `@DB_WORLD@`.`shop_promo` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+
+GRANT SELECT (account_id, item_id) ON `@DB_CHARS@`.`account_vanity_collection` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+
+FLUSH PRIVILEGES;

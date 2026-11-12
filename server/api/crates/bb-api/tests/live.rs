@@ -100,6 +100,7 @@ async fn live_state() -> Option<T> {
         master_key: Zeroizing::new([5u8; 32]),
         master_key_ephemeral: false,
         smtp_password: None,
+        shop_mock_secret: None,
     };
     let db = Db::connect(&cfg, &secrets).await.expect("connect as bb_api");
     db.migrate().await.expect("migrate bb_web");

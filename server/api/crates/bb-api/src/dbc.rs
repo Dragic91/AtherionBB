@@ -14,6 +14,7 @@ pub struct Dbc {
     pub achievement_points: HashMap<u32, u32>,
     pub spells: Vec<Spell>,
     pub spell_index: HashMap<u32, usize>,
+    pub item_icons: HashMap<u32, String>,
 }
 
 pub struct Area {
@@ -163,7 +164,23 @@ impl Dbc {
                 }
             });
         }
+        // ItemDisplayInfo 25 fields (ID = 0, InventoryIcon_1 = 5): the item's icon file name (Interface\Icons\<name>),
+        // used by the shop catalog (P20) so every surface shows the same client icon.
+        load(dir, "ItemDisplayInfo.dbc", 25, |t| {
+            d.item_icons.reserve(t.rows);
+            for r in 0..t.rows {
+                let name = t.s(r, 5);
+                if !name.is_empty() {
+                    d.item_icons.insert(t.u(r, 0), name.to_ascii_lowercase());
+                }
+            }
+        });
         d
+    }
+
+    /// Lower-cased icon name of an item display id (`inv_misc_rune_06`), if the DBC knows it.
+    pub fn item_icon(&self, display_id: i64) -> Option<&str> {
+        self.item_icons.get(&(display_id as u32)).map(String::as_str)
     }
 
     pub fn race(&self, id: i64) -> String {

@@ -1,0 +1,12 @@
+# P20 point packs (docs/systems/P20-shop-spec.md §1.6, §5.2; plan row P20.13). Owner-editable, committed; the core
+# generator (P20.4) writes them into {world}.shop_pack, bb-api's test fixtures load the same rows.
+# 1 DP = 1 USD (CERTAIN, build.b94a3cee.js@20250410010446). Bonus column = the live get_bonus_donation_price tiers
+# (CERTAIN, same capture). Pack sizes = the bonus thresholds (INFERRED: the live price_list came from an unarchived API).
+# sku	dp	bonus_dp	price_minor	currency	enabled	evidence
+pack-15	15	3	1500	USD	1	inferred:bonus-thresholds; bonus live:build.b94a3cee.js@20250410010446
+pack-25	25	5	2500	USD	1	inferred:bonus-thresholds; bonus live:build.b94a3cee.js@20250410010446
+pack-35	35	7	3500	USD	1	inferred:bonus-thresholds; bonus live:build.b94a3cee.js@20250410010446
+pack-50	50	10	5000	USD	1	inferred:bonus-thresholds; bonus live:build.b94a3cee.js@20250410010446
+pack-100	100	25	10000	USD	1	inferred:bonus-thresholds; bonus live:build.b94a3cee.js@20250410010446
+pack-200	200	55	20000	USD	1	inferred:bonus-thresholds; bonus live:build.b94a3cee.js@20250410010446
+pack-500	500	145	50000	USD	1	inferred:bonus-thresholds; bonus live:build.b94a3cee.js@20250410010446

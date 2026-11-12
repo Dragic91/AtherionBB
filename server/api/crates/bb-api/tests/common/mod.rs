@@ -93,6 +93,7 @@ pub async fn setup_with(f: impl FnOnce(&mut Config)) -> Option<T> {
         master_key: Zeroizing::new([9u8; 32]),
         master_key_ephemeral: false,
         smtp_password: None,
+        shop_mock_secret: None,
     };
     let db = Db::connect(&cfg, &secrets).await.expect("connect to bb_api_test");
     db.migrate().await.expect("migrate bb_api_test");

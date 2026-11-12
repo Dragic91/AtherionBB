@@ -28,6 +28,7 @@ pub struct Config {
     pub content: ContentCfg,
     pub armory: ArmoryCfg,
     pub worlddb: WorldDbCfg,
+    pub shop: ShopCfg,
     pub dev: DevCfg,
 }
 
@@ -41,6 +42,63 @@ pub struct ServerCfg {
     pub request_timeout_secs: u64,
     /// Origin used to build links in emails, e.g. https://bronzebeard.example
     pub public_base_url: String,
+    /// "dev" | "staging" | "production". Default production: test-only features (the mock payment provider) must be
+    /// switched on explicitly in a non-production config (P20 spec §9.5).
+    pub environment: String,
+}
+
+/// P20 shop (docs/systems/P20-shop-spec.md). Off by default; the live realm keeps today's behaviour until the owner
+/// sets `shop.enabled = true` (plan row P20.18).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ShopCfg {
+    pub enabled: bool,
+    /// Accounts allowed on /v1/shop/admin/* in addition to gmlevel >= admin_min_gmlevel.
+    pub admin_accounts: Vec<String>,
+    pub admin_min_gmlevel: u8,
+    /// Most DP one GM grant may add (spec §12 Shop.GM.MaxGrant).
+    pub max_grant: i64,
+    /// §6.5: owned bundle lines reduce the bundle price by line price × this, floored at min_price_pct of list.
+    pub bundle_owned_discount: f64,
+    pub bundle_min_price_pct: i64,
+    /// §8.5 undo window, §8.6 refund-request window.
+    pub cancel_secs: i64,
+    pub refund_days: i64,
+    pub max_lines: usize,
+    /// Base URL of the website (checkout return page, links); default = server.public_base_url.
+    pub web_url: String,
+    pub catalog_cache_secs: u64,
+    pub limits: ShopLimitsCfg,
+    pub payments: PaymentsCfg,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ShopLimitsCfg {
+    pub orders_per_hour: u32,
+    pub checkout_per_hour: u32,
+    pub refund_requests_per_day: u32,
+    pub wishlist_per_hour: u32,
+    pub reads_per_min: u32,
+    pub suggest_per_min: u32,
+    pub admin_per_min: u32,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct PaymentsCfg {
+    /// "none" | "mock" (spec §9.2). Real providers are added later, one file each.
+    pub provider: String,
+    /// Must be exactly "NO-REAL-MONEY" for the mock to start (§9.5).
+    pub mock_ack: String,
+    pub currency: String,
+    /// Free amount in whole currency units (§5.2: any whole dollar ≥ $5); 0 disables free amounts.
+    pub custom_min: i64,
+    pub custom_max: i64,
+    /// Webhook replay window in seconds (§9.3: 5 min).
+    pub webhook_tolerance_secs: i64,
+    /// Mock receipt page offers Refund / Chargeback buttons (admin/dev only, §9.3).
+    pub mock_receipt_actions: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -217,6 +275,7 @@ impl Default for Config {
             content: ContentCfg::default(),
             armory: ArmoryCfg::default(),
             worlddb: WorldDbCfg::default(),
+            shop: ShopCfg::default(),
             dev: DevCfg::default(),
         }
     }
@@ -230,8 +289,80 @@ impl Default for ServerCfg {
             body_limit_bytes: 16 * 1024,
             request_timeout_secs: 15,
             public_base_url: "http://127.0.0.1:4321".into(),
+            environment: "production".into(),
         }
     }
+}
+
+impl Default for ShopCfg {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            admin_accounts: vec![],
+            admin_min_gmlevel: 3,
+            max_grant: 10_000,
+            bundle_owned_discount: 1.0,
+            bundle_min_price_pct: 30,
+            cancel_secs: 60,
+            refund_days: 14,
+            max_lines: 20,
+            web_url: String::new(),
+            catalog_cache_secs: 30,
+            limits: ShopLimitsCfg::default(),
+            payments: PaymentsCfg::default(),
+        }
+    }
+}
+
+impl Default for ShopLimitsCfg {
+    fn default() -> Self {
+        Self {
+            orders_per_hour: 20,
+            checkout_per_hour: 10,
+            refund_requests_per_day: 5,
+            wishlist_per_hour: 60,
+            reads_per_min: 120,
+            suggest_per_min: 30,
+            admin_per_min: 120,
+        }
+    }
+}
+
+impl Default for PaymentsCfg {
+    fn default() -> Self {
+        Self {
+            provider: "none".into(),
+            mock_ack: String::new(),
+            currency: "USD".into(),
+            custom_min: 5,
+            custom_max: 500,
+            webhook_tolerance_secs: 300,
+            mock_receipt_actions: false,
+        }
+    }
+}
+
+/// True for hosts that can only be reached on this machine or a private LAN (mock payments are allowed only there).
+pub fn is_lan_host(host: &str) -> bool {
+    let h = host.trim_start_matches('[').trim_end_matches(']').to_ascii_lowercase();
+    if let Ok(ip) = h.parse::<std::net::IpAddr>() {
+        return match ip {
+            std::net::IpAddr::V4(v) => v.is_loopback() || v.is_private() || v.is_link_local(),
+            std::net::IpAddr::V6(v) => v.is_loopback() || (v.segments()[0] & 0xfe00) == 0xfc00 || (v.segments()[0] & 0xffc0) == 0xfe80,
+        };
+    }
+    h == "localhost" || [".localhost", ".local", ".lan", ".home.arpa", ".test", ".internal"].iter().any(|s| h.ends_with(s))
+}
+
+/// Host part of an origin / URL (`https://a.b:1/x` → `a.b`).
+pub fn url_host(u: &str) -> &str {
+    let rest = u.split_once("://").map_or(u, |(_, r)| r);
+    let hostport = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let hostport = hostport.rsplit_once('@').map_or(hostport, |(_, h)| h);
+    if let Some(stripped) = hostport.strip_prefix('[') {
+        return stripped.split(']').next().unwrap_or("");
+    }
+    hostport.split(':').next().unwrap_or("")
 }
 
 impl Default for DbCfg {
@@ -405,6 +536,8 @@ pub struct Secrets {
     pub master_key: Zeroizing<[u8; 32]>,
     pub master_key_ephemeral: bool,
     pub smtp_password: Option<Zeroizing<String>>,
+    /// BB_SHOP_MOCK_SECRET (mock payment webhook HMAC key, spec §9.3). Unset → derived from the master key.
+    pub shop_mock_secret: Option<Zeroizing<String>>,
 }
 
 /// Parse `KEY=value` / `KEY="value"` lines (comments, blank lines, `export` prefix tolerated). Shell expansions
@@ -592,7 +725,65 @@ impl Config {
         if self.captcha.maxnumber < 1000 {
             return Err("captcha.maxnumber must be ≥ 1000".into());
         }
+        if !["dev", "staging", "production"].contains(&self.server.environment.as_str()) {
+            return Err(format!("server.environment '{}' must be dev|staging|production", self.server.environment));
+        }
+        self.validate_shop()
+    }
+
+    /// Shop settings and the "mock can never be live by accident" guards (P20 spec §9.5, owner decision P20-O3).
+    pub fn validate_shop(&self) -> Result<(), String> {
+        let s = &self.shop;
+        let p = &s.payments;
+        if !["none", "mock"].contains(&p.provider.as_str()) {
+            return Err(format!("shop.payments.provider '{}' must be none|mock (real providers are not built yet)", p.provider));
+        }
+        if p.currency.len() != 3 || !p.currency.chars().all(|c| c.is_ascii_uppercase()) {
+            return Err("shop.payments.currency must be an ISO 4217 code such as USD".into());
+        }
+        if !(0.0..=1.0).contains(&s.bundle_owned_discount) || !(0..=100).contains(&s.bundle_min_price_pct) {
+            return Err("shop.bundle_owned_discount must be 0..=1 and shop.bundle_min_price_pct 0..=100".into());
+        }
+        if s.max_lines == 0 || s.max_lines > 50 || s.max_grant <= 0 {
+            return Err("shop.max_lines must be 1..=50 and shop.max_grant > 0".into());
+        }
+        if p.custom_min < 0 || (p.custom_min > 0 && p.custom_max < p.custom_min) {
+            return Err("shop.payments.custom_min/custom_max invalid".into());
+        }
+        if p.provider == "mock" {
+            let why = "shop.payments.provider = \"mock\" (TEST payments, no real money) refused";
+            if self.server.environment == "production" {
+                return Err(format!(
+                    "{why}: server.environment is \"production\" (set \"dev\" or \"staging\" on a private test install)"
+                ));
+            }
+            if p.mock_ack != "NO-REAL-MONEY" {
+                return Err(format!("{why}: shop.payments.mock_ack must be exactly \"NO-REAL-MONEY\""));
+            }
+            let public: Vec<&String> = self
+                .web
+                .origins
+                .iter()
+                .chain(self.cors.origins.iter())
+                .chain(std::iter::once(&self.server.public_base_url))
+                .chain((!s.web_url.is_empty()).then_some(&s.web_url))
+                .filter(|o| !is_lan_host(url_host(o)))
+                .collect();
+            if let Some(o) = public.first() {
+                return Err(format!("{why}: {o} is a public (non-LAN) origin; mock payments run only on loopback/LAN hosts"));
+            }
+        }
         Ok(())
+    }
+
+    /// Website base URL used for shop links (checkout return).
+    pub fn shop_web_url(&self) -> String {
+        let u = if self.shop.web_url.is_empty() {
+            &self.server.public_base_url
+        } else {
+            &self.shop.web_url
+        };
+        u.trim_end_matches('/').to_string()
     }
 
     pub fn all_test_schemas(&self) -> bool {
@@ -639,11 +830,13 @@ impl Secrets {
             None => return Err("BB_API_MASTER_KEY is not set (run: server/scripts/85-api.sh init)".into()),
         };
         let smtp_password = env.get("BB_API_SMTP_PASS").filter(|v| !v.is_empty()).map(Zeroizing::new);
+        let shop_mock_secret = env.get("BB_SHOP_MOCK_SECRET").filter(|v| !v.is_empty()).map(Zeroizing::new);
         Ok(Self {
             db_password: Zeroizing::new(db_password),
             master_key: Zeroizing::new(master_key),
             master_key_ephemeral: ephemeral,
             smtp_password,
+            shop_mock_secret,
         })
     }
 }

@@ -23,8 +23,8 @@ BIN="$INSTALL_DIR/bin/bb-api"
 API_ADDR="${BB_API_ADDR:-127.0.0.1:8095}"   # must match [server] bind in conf/api.overrides.toml
 API_LOG="$LOGS_DIR/api.log"
 KAT_BIN="$API_DIR/core-kat/srp6_kat"
-TEST_DB="bb_api_test"
-TEST_USER="bb_api_test"
+TEST_DB="${BB_API_TEST_DB:-bb_api_test}"      # another *_test name gives a parallel, isolated test schema
+TEST_USER="${BB_API_TEST_USER:-bb_api_test}"
 
 ensure_cargo() {
   [[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
@@ -77,6 +77,15 @@ cmd_grant() {
   render "$API_DIR/sql/grants.sql.in" DB_AUTH="$DB_AUTH" DB_CHARS="$DB_CHARS" DB_WORLD="$DB_WORLD" DB_WEB="${BB_API_DB_WEB:-bb_web}" API_USER="${BB_API_DB_USER:-bb_api}" API_PASS="$pass" \
     | sudo mysql
   log "MySQL user ${BB_API_DB_USER:-bb_api} granted (schema ${BB_API_DB_WEB:-bb_web})"
+  # P20 shop grants, once the core's P20 migrations created the tables (spec §7, plan P20.3)
+  local shop_tables
+  shop_tables="$(sudo mysql -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE (table_schema = '$DB_AUTH' AND table_name = 'shop_wallet') OR (table_schema = '$DB_WORLD' AND table_name = 'shop_offer') OR (table_schema = '$DB_CHARS' AND table_name = 'account_vanity_collection')")"
+  if [[ "$shop_tables" == "3" ]]; then
+    render "$API_DIR/sql/grants-shop.sql.in" DB_AUTH="$DB_AUTH" DB_CHARS="$DB_CHARS" DB_WORLD="$DB_WORLD" API_USER="${BB_API_DB_USER:-bb_api}" | sudo mysql
+    log "shop grants applied (sql/grants-shop.sql.in)"
+  else
+    warn "shop tables not created yet (core P20 migrations) — shop grants skipped; re-run '85-api.sh grant' after the core deploy"
+  fi
 }
 
 cmd_build() {
@@ -133,6 +142,8 @@ cmd_test_db() {
   [[ "$pass" =~ ^[A-Za-z0-9]{16,}$ ]] || die "BB_API_TEST_DB_PASS missing in $API_ENV"
   render "$API_DIR/sql/test-db.sql.in" TEST_DB="$TEST_DB" TEST_USER="$TEST_USER" TEST_PASS="$pass" | sudo mysql
   sudo mysql "$TEST_DB" < "$API_DIR/sql/test-core-schema.sql"
+  # P20 shop tables (mirror of the core's pending_db_* migrations, spec §7)
+  sudo mysql "$TEST_DB" < "$API_DIR/sql/test-shop-schema.sql"
   log "schema $TEST_DB ready (user $TEST_USER)"
 }
 

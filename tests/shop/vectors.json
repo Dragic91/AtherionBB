@@ -1,0 +1,55 @@
+{
+  "about": "P20 shop shared test vectors (docs/systems/P20-shop-spec.md §5.2, §6.5, §6.6, §8.1). bb-api (server/api/crates/bb-api/src/shop/pricing.rs) and the core's C++ purchase/credit code must both pass every case. Times are Unix seconds. Rules: sale = best active rule, never stacked; pct = percent off, discounted price floored; price_dp = absolute; a rule that does not lower the list price is ignored; equal prices -> the rule ending first. Bundle: base = sale price if on sale else list; price = base - round(sum(owned standalone list prices) * discount), floored at ceil(base * minPct / 100); all lines owned -> null (not purchasable). Credit: dp + bonus + promo; multiplier value = percent of base DP (400 = x4 -> promo = 3 x dp), biggest multiplier wins; bonus value = flat DP; threshold_gift when amountMinor >= thresholdMinor.",
+  "version": 1,
+  "sale": [
+    { "name": "no rules", "sku": "a", "list": 1000, "categorySlugs": ["mounts"], "categoryIds": [3], "now": 1000, "rules": [], "expect": null },
+    { "name": "pct offer rule", "sku": "a", "list": 1000, "categorySlugs": ["mounts"], "categoryIds": [3], "now": 1000,
+      "rules": [{ "id": 1, "scope": "offer", "ref": "a", "pct": 25, "startsAt": 0, "endsAt": 2000 }], "expect": 750, "expectRule": 1 },
+    { "name": "pct floors in the player's favour", "sku": "a", "list": 999, "categorySlugs": [], "categoryIds": [], "now": 1000,
+      "rules": [{ "id": 1, "scope": "all", "pct": 35, "startsAt": 0, "endsAt": 2000 }], "expect": 649 },
+    { "name": "inactive rules ignored (not started, ended, end exclusive)", "sku": "a", "list": 1000, "categorySlugs": [], "categoryIds": [], "now": 1000,
+      "rules": [{ "id": 1, "scope": "all", "pct": 50, "startsAt": 1001, "endsAt": 2000 }, { "id": 2, "scope": "all", "pct": 50, "startsAt": 0, "endsAt": 1000 }], "expect": null },
+    { "name": "best rule wins, never stacked", "sku": "a", "list": 1000, "categorySlugs": ["appearances", "armor"], "categoryIds": [5, 6], "now": 1000,
+      "rules": [{ "id": 1, "scope": "category", "ref": "appearances", "pct": 30, "startsAt": 0, "endsAt": 5000 },
+                { "id": 2, "scope": "offer", "ref": "a", "priceDp": 800, "startsAt": 0, "endsAt": 5000 },
+                { "id": 3, "scope": "all", "pct": 10, "startsAt": 0, "endsAt": 5000 }], "expect": 700, "expectRule": 1 },
+    { "name": "category rule by numeric id", "sku": "a", "list": 400, "categorySlugs": ["pets"], "categoryIds": [4], "now": 10,
+      "rules": [{ "id": 9, "scope": "category", "ref": "4", "pct": 50, "startsAt": 0, "endsAt": 20 }], "expect": 200 },
+    { "name": "other offer / other category do not apply", "sku": "a", "list": 400, "categorySlugs": ["pets"], "categoryIds": [4], "now": 10,
+      "rules": [{ "id": 1, "scope": "offer", "ref": "b", "pct": 50, "startsAt": 0, "endsAt": 20 }, { "id": 2, "scope": "category", "ref": "mounts", "pct": 50, "startsAt": 0, "endsAt": 20 }], "expect": null },
+    { "name": "absolute price not lower than list is ignored", "sku": "a", "list": 400, "categorySlugs": [], "categoryIds": [], "now": 10,
+      "rules": [{ "id": 1, "scope": "all", "priceDp": 400, "startsAt": 0, "endsAt": 20 }], "expect": null },
+    { "name": "equal price -> rule ending first", "sku": "a", "list": 400, "categorySlugs": [], "categoryIds": [], "now": 10,
+      "rules": [{ "id": 1, "scope": "all", "pct": 50, "startsAt": 0, "endsAt": 90 }, { "id": 2, "scope": "offer", "ref": "a", "priceDp": 200, "startsAt": 0, "endsAt": 30 }], "expect": 200, "expectRule": 2 }
+  ],
+  "bundle": [
+    { "name": "nothing owned", "base": 2000, "ownedLinePrices": [], "lines": 4, "discount": 1.0, "minPct": 30, "expect": 2000 },
+    { "name": "one owned line", "base": 2000, "ownedLinePrices": [500], "lines": 4, "discount": 1.0, "minPct": 30, "expect": 1500 },
+    { "name": "floored at 30 % of base", "base": 2000, "ownedLinePrices": [1000, 900], "lines": 4, "discount": 1.0, "minPct": 30, "expect": 600 },
+    { "name": "half discount", "base": 2000, "ownedLinePrices": [501], "lines": 4, "discount": 0.5, "minPct": 30, "expect": 1749 },
+    { "name": "floor rounds up", "base": 999, "ownedLinePrices": [2000], "lines": 3, "discount": 1.0, "minPct": 30, "expect": 300 },
+    { "name": "all lines owned -> not purchasable", "base": 2000, "ownedLinePrices": [500, 500], "lines": 2, "discount": 1.0, "minPct": 30, "expect": null }
+  ],
+  "tierBonus": [
+    { "amount": 5, "expect": 0 }, { "amount": 14, "expect": 0 }, { "amount": 15, "expect": 3 }, { "amount": 24, "expect": 3 },
+    { "amount": 25, "expect": 5 }, { "amount": 35, "expect": 7 }, { "amount": 50, "expect": 10 }, { "amount": 99, "expect": 10 },
+    { "amount": 100, "expect": 25 }, { "amount": 200, "expect": 55 }, { "amount": 499, "expect": 55 }, { "amount": 500, "expect": 145 }, { "amount": 1000, "expect": 145 }
+  ],
+  "credit": [
+    { "name": "plain pack", "dp": 50, "bonus": 10, "amountMinor": 5000, "now": 100, "promos": [], "expect": { "dp": 50, "bonus": 10, "promo": 0, "gifts": [] } },
+    { "name": "disabled promos do nothing", "dp": 50, "bonus": 10, "amountMinor": 5000, "now": 100,
+      "promos": [{ "id": 1, "kind": "multiplier", "value": 400, "enabled": false }, { "id": 2, "kind": "threshold_gift", "value": 0, "giftSku": "m", "thresholdMinor": 5000, "enabled": false }],
+      "expect": { "dp": 50, "bonus": 10, "promo": 0, "gifts": [] } },
+    { "name": "x4 event: promo = 3 x base, bonus not multiplied", "dp": 50, "bonus": 10, "amountMinor": 5000, "now": 100,
+      "promos": [{ "id": 1, "kind": "multiplier", "value": 400, "startsAt": 0, "endsAt": 200, "enabled": true }, { "id": 2, "kind": "multiplier", "value": 200, "enabled": true }],
+      "expect": { "dp": 50, "bonus": 10, "promo": 150, "gifts": [] } },
+    { "name": "expired multiplier", "dp": 50, "bonus": 10, "amountMinor": 5000, "now": 300,
+      "promos": [{ "id": 1, "kind": "multiplier", "value": 400, "startsAt": 0, "endsAt": 200, "enabled": true }], "expect": { "dp": 50, "bonus": 10, "promo": 0, "gifts": [] } },
+    { "name": "threshold gifts ($50 and $100 tiers) + flat bonus", "dp": 100, "bonus": 25, "amountMinor": 10000, "now": 100,
+      "promos": [{ "id": 1, "kind": "threshold_gift", "value": 0, "giftSku": "gift-50", "thresholdMinor": 5000, "enabled": true },
+                 { "id": 2, "kind": "threshold_gift", "value": 0, "giftSku": "gift-100", "thresholdMinor": 10000, "enabled": true },
+                 { "id": 3, "kind": "threshold_gift", "value": 0, "giftSku": "gift-200", "thresholdMinor": 20000, "enabled": true },
+                 { "id": 4, "kind": "bonus", "value": 5, "enabled": true }],
+      "expect": { "dp": 100, "bonus": 25, "promo": 5, "gifts": ["gift-50", "gift-100"] } }
+  ]
+}

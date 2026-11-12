@@ -73,6 +73,8 @@ pub fn v1(_st: &AppState) -> Router<AppState> {
         .route("/v1/db/{kind}/{id}", get(worlddb::detail))
         // content (news / patch notes / timeline from the website content build)
         .route("/v1/content/{name}", get(content::get))
+        // P20 shop (docs/systems/P20-shop-spec.md §11)
+        .merge(crate::shop::router())
 }
 
 async fn health(axum::extract::State(st): axum::extract::State<AppState>) -> Response {
@@ -271,5 +273,14 @@ pub async fn housekeeping(st: &AppState) -> ApiResult<()> {
         .execute(p)
         .await?;
     sqlx::query(&st.db.sql("DELETE FROM {web}.audit_log WHERE at < ?")).bind(t - 365 * 86400).execute(p).await?;
+    // P20 mock checkout sessions and checkout idempotency keys (bb_web helpers; money rows live in auth and stay)
+    sqlx::query(&st.db.sql("DELETE FROM {web}.shop_mock_session WHERE expires_at < ?"))
+        .bind(t - 90 * 86400)
+        .execute(p)
+        .await?;
+    sqlx::query(&st.db.sql("DELETE FROM {web}.shop_checkout_key WHERE created_at < ?"))
+        .bind(t - 7 * 86400)
+        .execute(p)
+        .await?;
     Ok(())
 }

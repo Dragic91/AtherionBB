@@ -283,5 +283,7 @@ pub async fn seed_fixtures(st: &AppState) -> ApiResult<()> {
     }
     // BBPLAYER's launcher device "Gaming PC"
     create_session(st, 2, "launcher", Some("dev-launcher-1"), "Gaming PC", "192.168.1.10".parse().unwrap()).await?;
+    // P20 shop catalog, packs, promos, BBPLAYER's wallet (skipped when the test schema has no shop tables)
+    crate::shop::fixtures::seed(st).await?;
     Ok(())
 }

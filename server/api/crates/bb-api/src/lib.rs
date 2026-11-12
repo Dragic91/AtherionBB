@@ -12,6 +12,7 @@ pub mod mail;
 pub mod ratelimit;
 pub mod routes;
 pub mod security;
+pub mod shop;
 pub mod validate;
 
 use crate::config::{Config, Secrets};
@@ -37,6 +38,8 @@ use tower_http::set_header::SetResponseHeaderLayer;
 use tower_http::trace::TraceLayer;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Largest payment webhook body (P20 spec §11).
+pub const WEBHOOK_BODY_LIMIT: usize = 64 * 1024;
 
 pub struct Inner {
     pub cfg: Config,
@@ -52,6 +55,8 @@ pub struct Inner {
     pub status_cache: tokio::sync::Mutex<Option<(Instant, routes::realm::RealmStatus)>>,
     pub trusted: Vec<IpAddr>,
     pub started: Instant,
+    /// P20 shop: catalog cache, payment provider, last integrity result.
+    pub shop: shop::ShopState,
 }
 
 #[derive(Clone)]
@@ -81,6 +86,12 @@ pub fn build_state(cfg: Config, secrets: &Secrets, db: Db) -> Result<AppState, S
         .map(|s| s.parse::<IpAddr>().map_err(|e| format!("server.trusted_proxies '{s}': {e}")))
         .collect::<Result<Vec<_>, _>>()?;
     let lockout = cfg.limits.lockout_after_failures.max(1);
+    // mock webhook key: BB_SHOP_MOCK_SECRET if set, else derived from the master key (purpose-separated)
+    let mock_key = match secrets.shop_mock_secret.as_ref() {
+        Some(s) => security::hmac(b"bb-api/shop-mock/v1", s.as_bytes()),
+        None => security::hmac(&secrets.master_key[..], b"bb-api/shop-mock/v1"),
+    };
+    let shop = shop::ShopState::new(&cfg, &db, mock_key);
     Ok(AppState(Arc::new(Inner {
         keys,
         db,
@@ -92,6 +103,7 @@ pub fn build_state(cfg: Config, secrets: &Secrets, db: Db) -> Result<AppState, S
         status_cache: tokio::sync::Mutex::new(None),
         trusted,
         started: Instant::now(),
+        shop,
         cfg,
     })))
 }
@@ -158,19 +170,28 @@ pub fn router(st: AppState) -> Router {
     }
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::list(st.cfg.cors.origins.iter().filter_map(|o| HeaderValue::from_str(o).ok())))
-        .allow_methods([Method::GET, Method::POST, Method::PATCH, Method::DELETE])
+        .allow_methods([Method::GET, Method::POST, Method::PUT, Method::PATCH, Method::DELETE])
         .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE, HeaderName::from_static("x-csrf-token")])
         .allow_credentials(true)
         .max_age(Duration::from_secs(600));
     let body_limit = st.cfg.server.body_limit_bytes;
     let timeout = Duration::from_secs(st.cfg.server.request_timeout_secs);
     let app = app
+        .layer(axum::extract::DefaultBodyLimit::max(body_limit))
+        .layer(tower_http::limit::RequestBodyLimitLayer::new(body_limit));
+    // payment webhooks: raw body up to 64 KiB (P20 spec §11), no session/CSRF
+    let hook = shop::webhook_router();
+    let hook = Router::new()
+        .merge(hook.clone())
+        .nest("/api", hook)
+        .layer(axum::extract::DefaultBodyLimit::max(WEBHOOK_BODY_LIMIT))
+        .layer(tower_http::limit::RequestBodyLimitLayer::new(WEBHOOK_BODY_LIMIT));
+    let app = app
+        .merge(hook)
         .fallback(|| async { ApiError::new(StatusCode::NOT_FOUND, "not_found", "No such endpoint") })
         .with_state(st);
     security_headers(app)
         .layer(middleware::from_fn(json_errors))
-        .layer(axum::extract::DefaultBodyLimit::max(body_limit))
-        .layer(tower_http::limit::RequestBodyLimitLayer::new(body_limit))
         .layer(tower_http::timeout::TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, timeout))
         .layer(cors)
         .layer(
@@ -207,10 +228,31 @@ pub fn spawn_background(st: AppState) -> Vec<tokio::task::JoinHandle<()>> {
             }
         }
     });
+    let s4 = st.clone();
+    let shop_jobs = tokio::spawn(async move {
+        // sale alerts every 5 min, the §8.7 integrity check every hour (first run after 5 min)
+        let mut tick = tokio::time::interval(Duration::from_secs(300));
+        let mut n: u64 = 0;
+        loop {
+            tick.tick().await;
+            if !s4.cfg.shop.enabled {
+                continue;
+            }
+            if let Err(e) = shop::wallet::sale_alerts(&s4, None).await {
+                tracing::warn!(error = %e.message, "shop sale alerts failed");
+            }
+            if n % 12 == 1 {
+                if let Err(e) = shop::integrity::run(&s4).await {
+                    tracing::warn!(error = %e.message, "shop integrity check failed");
+                }
+            }
+            n += 1;
+        }
+    });
     let s3 = st;
     let dbc = tokio::task::spawn_blocking(move || load_dbc_now(&s3));
     let dbc = tokio::spawn(async move {
         let _ = dbc.await;
     });
-    vec![sampler, housekeeping, dbc]
+    vec![sampler, housekeeping, shop_jobs, dbc]
 }
