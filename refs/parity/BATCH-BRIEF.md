@@ -31,3 +31,9 @@ Rules
   Do not edit feature-inventory.md, PLAN.md, PROGRESS.md or server/conf. Commit in the worktree, don't push. Commit repo docs on
   main only for your own files (never `git add -A`), message ending "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>".
 - Report: before/after counts, what stayed open and why, commits, report path, config changes needed.
+
+Isolation (added 2026-11-12 after two cross-agent clobbers)
+- Scripts go in your OWN subfolder of the session scratchpad (`scratchpad\<worktree-name>\`), never loose in the scratchpad root:
+  other agents overwrite same-named files there.
+- Repo commits: `git commit -m … -- <your exact paths>` (path-limited), never a bare `git commit` — the index is shared and may
+  hold another agent's staged files. Never `git reset`/`git restore --staged` other agents' files; never rewrite history.
