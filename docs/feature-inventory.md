@@ -51,7 +51,7 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 | D02 | Hardcore Mode: 1 life; no AH/guild bank/realm bank/arena/BG/LFG/mail; hardcore-only trade/group | mod-coa-challenges (rules) | each restriction denied | AUTO-VERIFIED | audit systems/D02.md; fix6: every Hardcore lock + death/trial outcome (D-025) (docs/evidence/P10-D02-verify-run.txt); deployed 750669df9 2026-11-12 (docs/evidence/P10-deploy-batch5-6-p11.txt) |
 | D03 | Adventure Mode (raise world strength) | mod-coa-challenges (UNVERIFIED) | toggle | PARTIAL | audit systems/D03.md; fix2 merged 7f48ae6ba (docs/evidence/P10-D03-fix-verify.txt), live deploy VERIFY PASSED |
 | D04 | Trial Architect | UNVERIFIED owner: client flag only, no server code found (A00-core-classification) | find; else MISSING | N/A-BB | audit systems/D04.md; D-025 |
-| D05 | Raid Trials | mod-coa-challenges / mod-coa-raid-difficulty | trial activation in raid | MISSING | audit systems/D05.md; fix4 merged 9dd0fc6cc (docs/evidence/P10-D05-fix-verify.txt), combined verify 29/29 + live VERIFY PASSED |
+| D05 | Raid Trials | mod-coa-challenges / mod-coa-raid-difficulty | trial activation in raid | PARTIAL | audit systems/D05.md; fix4 merged 9dd0fc6cc (docs/evidence/P10-D05-fix-verify.txt), combined verify 29/29 + live VERIFY PASSED; built (module, raid leader UI, unlock chain) and scenario-verified in the batch 4 combined gate 29/29, live since 9dd0fc6cc; per-level modifiers, rune rewards and the vendor are INFERRED (D-025) — open: live numbers |
 
 ## E. Dungeons, raids, PvP
 
@@ -63,7 +63,7 @@ Owners are relative to `core/azerothcore-wotlk-coa/`. "UNVERIFIED owner" means t
 | E04 | Hybrid Risk: PvE, PvP and opt-in High-Risk on one realm | `AscensionHighRisk*.cpp`, `HighRisk.*` keys | toggle; death → chest (HighRisk.Losses) | PARTIAL | audit systems/E04.md; fix4 merged 9dd0fc6cc (docs/evidence/P10-E04-fix-verify.txt), combined verify 29/29 + live VERIFY PASSED |
 | E05 | Cross-faction grouping, guilds, auction house, battlegrounds | `mod-cfbg` + core config (`AllowTwoSide.*`) | cross-faction invite/guild/AH/BG | PARTIAL | audit systems/E05.md |
 | E06 | Battlegrounds incl. Alterac Valley; arenas; War Games | core, `mod-war-games` | queue; War Games NPC 9990001 | PARTIAL | audit systems/E06.md; fix4 merged 9dd0fc6cc (docs/evidence/P10-E06-fix-verify.txt), combined verify 29/29 + live VERIFY PASSED |
-| E07 | Blood Bowl event | UNVERIFIED owner | find; else MISSING | MISSING | audit systems/E07.md; fix4 merged 9dd0fc6cc (docs/evidence/P10-E07-fix-verify.txt), combined verify 29/29 + live VERIFY PASSED |
+| E07 | Blood Bowl event | UNVERIFIED owner | find; else MISSING | PARTIAL | audit systems/E07.md; fix4 merged 9dd0fc6cc (docs/evidence/P10-E07-fix-verify.txt), combined verify 29/29 + live VERIFY PASSED; built (game_event 199, area 2177 gladiators, scoring, crash-safe payout) and scenario-verified in the batch 4 combined gate 29/29, live since 9dd0fc6cc; schedule (weekly Sun 18:00, 60 min) and chest contents INFERRED — open: live schedule/rewards |
 
 ## F. Professions & economy
 
