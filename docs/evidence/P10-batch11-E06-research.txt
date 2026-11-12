@@ -1,0 +1,64 @@
+# P10 batch 11, E06a: Twin Peaks and Temple of Kotmogu - research (2026-11-12)
+
+Data read: client DBCs in ~/bb-runtime/run/data/dbc (BattlemasterList, Map, WorldSafeLocs, AreaTable, AreaTrigger,
+PvpDifficulty, WorldStateUI, Spell, SpellDuration, GameObjectDisplayInfo; scratch reader, read-only), the
+Bronzebeard client caches (E:\Bronzebeard\refs-data\hertigservices__ascension-data\cachedata\by-mode\warcraft-reborn\
+gameobjectcache.tsv.gz), a verify world-cache copy of bb_world (coa_test_9e3336b8e4ee_world, SELECT only; the live
+bb_world was not touched), and two GPL-2.0 TrinityCore sources fetched to the session scratchpad (not committed):
+src/server/scripts/Battlegrounds/{TwinPeaks/battleground_twin_peaks.cpp,TempleOfKotmogu/battleground_temple_of_kotmogu.cpp}
+(master) and the TDB 1200.26021 world dump (release asset, 2026-02-06), grepped for map 726/998 spawns, plus
+sql/old/4.3.4/TDB0_to_TDB1_updates/world/029_twin_peaks.sql.
+
+## Client DBC (the Bronzebeard client = the server DataDir)
+- BattlemasterList 108 "Twin Peaks": map 726, type 3 (battleground), max group 5, holiday world state 5361,
+  levels 10-80. BattlemasterList 790 "Temple of Kotmogu": map 998, type 3, max group 40, levels 10-80.
+  BattlemasterList 32 "Random Battleground" lists maps 1280, 489, 529, 566, 726: Twin Peaks was in the live random
+  rotation; Kotmogu was not.
+- Map 726 "CataclysmCTF" (Twin Peaks) and 998 "ValleyOfPower" (Temple of Kotmogu): instance type 3 (battleground).
+- AreaTable: 5031 Twin Peaks (5680 Wildhammer Flag Room, 5681 Dragonmaw Flag Room, 5775/5776 strongholds);
+  6051 The Temple of Kotmogu.
+- WorldSafeLocs 726: 1760 Alliance Entrance (2142.60 175.92 43.65), 1761 Horde Entrance (1549.54 346.95 1.29),
+  1762 Horde GY (Base), 1763 Alliance GY (Base), 1764 Alliance GY (Center), 1768 Horde GY (Center).
+  WorldSafeLocs 998: 5978 Alliance Start (1784.61 1070.56 30.22), 5979 Horde Start (1780.49 1599.40 33.87),
+  6034 "Graveyard (A)" (1673 1522), 6035 "(H)" (1893 1150), 6036 "(A)" (1895 1521), 6037 "(H)" (1677 1145).
+- PvpDifficulty: 726 rows 128-135 and 998 rows 181-188, brackets 10-19 ... 60-69, 70-79, 80+ (as WSG).
+  The level-60 cap falls in the 60-69 bracket; no *_dbc row is needed.
+- AreaTrigger.dbc has no row on map 726 or 998 (WSG has 3646/3647 for its captures).
+- WorldStateUI: map 726 rows 289-293 use 1581/1582 of 1601 (flag captures), 2339/2338 (flag carried), 4247/4248
+  (time remaining) - exactly the Warsong Gulch world states. Map 998 has no WorldStateUI row.
+- Spell: 92068-92071 "Orb of Kotmogu" (dummy + trigger 844536/844538/844540/844542); 844536-844542 "Orb of Power:
+  Blue/Purple/Green/Orange" (damage taken +30 %, healing taken -7 %, damage done +10 %, stacks 10, 30 min); 844537/
+  844539/844541/844546 periodic 10 s triggers of those auras (the ramp). Flag auras 23333/23335 and Focused/Brutal
+  Assault 46392/46393 are stock.
+- GameObjectDisplayInfo: 10122-10124 TWINPEAKS_DWARVEN_GATE, 10442-10444 TWINPEAKS_ORC_GATE, 11533
+  murderball_pedestal_ball, 5995/5991 PvP runes - all present.
+- Server map data: run/data/maps has 726 and 998 (E06 audit; M03/M05: 9/25 tiles); no mmaps exist (M06).
+
+## Bronzebeard cache (warcraft-reborn gameobjectcache), all captured 2026-07-20
+- 80149-80152 "Orb of Kotmogu" type 22 (spellcaster), display 11533, size 2, Data0 92068/92069/92070/92071, Data6 1.
+- 80153 "Berserk Buff" type 6, display 5995, spell 23505, charges 1, cooldown 3; 80154 "Restoration Buff" type 6,
+  display 5991, spell 24379.
+- 206653-206655 "Wildhammer Gate" type 0, displays 10122/10123/10124; 208205-208207 "Gate" type 0, displays
+  10442-10444.
+- Flags 179830/179831 and drops 179785/179786 (stock WSG) captured in the same mode.
+- None of these entries were in bb_world (stock WSG/AB flag and buff templates only).
+
+## Live notes (refs/bronzebeard-live/E06.md)
+- Alpha article 484 lists both maps; nothing about team size, score limit, timer or rewards. No Bronzebeard-specific
+  rule source exists, so the rules follow the original Blizzard rules (marked INFERRED below).
+
+## Original rules used
+- Twin Peaks (Cataclysm): Warsong Gulch flag rules, 10 v 10, 3 captures, capture at your own flag while it is home.
+- Temple of Kotmogu (Mists of Pandaria 5.0.4): 10 v 10, four orbs, one per player, ticks every ~5 s while held,
+  more points nearer the centre, 1600 points to win (Engadget 2012-08-15 preview; judgehype preview).
+
+## Spawns used (TrinityCore TDB 1200.26021, map 726 / 998; GPL-2.0)
+- Twin Peaks: gates 206653 (2135.52 218.93 43.61), 206654 (2156.00 219.21 43.63), 206655 (2118.09 154.68 43.57),
+  208205 (1556.66 314.71 1.59), 208206 (1574.61 321.24 1.59), 208207 (1558.09 372.77 1.72), four Ghost Gates
+  180322 (y 512-517); flags at 2117.64 191.68 44.05 (Alliance) and 1578.34 344.05 2.42 (Horde) - also the capture
+  areatriggers 30/31 (sphere radius 5); buffs speed/regen/berserk; spirit guides 13116 at 2178.08 332.76 / 1879.16
+  441.91, 13117 at 1550.53 211.55 / 1818.31 153.13.
+- Temple of Kotmogu: orbs (script) blue 1716.95 1250.02, purple 1850.22 1416.82, green 1716.89 1416.62, orange
+  1850.17 1250.12; centre areatriggers 100 (box 33 x 47 x 5) and 101 (cylinder radius 50) at 1783.41 1333.56 6;
+  berserk at 1710.95/1855.37 1333.4; healing at the four script positions; spirit guides 13116 at 1895.34 1522.10
+  and 1892.09 1153.89 (east), 13117 at 1675.29 1523.86 and 1678.19 1146.75 (west).

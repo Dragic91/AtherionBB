@@ -1,0 +1,184 @@
+# P10 batch 11 (E06a Twin Peaks + Temple of Kotmogu) - final verify run, 2026-11-12
+# Worktree ~/bb-runtime/wt/fix11, branch bb/fix11-battlegrounds, base bb/bronzebeard/main c308b7c71; build ~/bb-runtime/build-fix11
+# Configs: run/verify-etc-fix11 (copy of fix9, SourceDirectory -> wt/fix11), run/modules-fix11 (copy of fix9)
+# Command: python3 -B tools/verify_all.py --stages source,build,unit,gameplay --base bb/bronzebeard/main --gameplay-jobs 1 --gameplay-db-workers 4 --output /home/bronzebeard/bb-runtime/run/verify-fix11/final-112 ... (all 72 bb-* scenarios + 7 existing BG scenarios)
+# Left out: pandaren-phoenix-battleground-ground-mount-9658, pvp-armor-arena-10463 (class-gate: CoA-class fixtures, docs/systems/P10-scenario-scope.md);
+#   level-80 BG/arena scenarios (level-cap rule).
+# Commits:
+#   4f20dab4a test(E06): battleground scenarios wait for teleports and kill in the open
+#   6cbaa83ef fix(E06): flag carrier auras may be held in Twin Peaks
+#   e934264bf feat(E06): Twin Peaks and Temple of Kotmogu battlegrounds
+
+source   PASSED           78.4 s  15 passed, 0 failed
+build    PASSED           10.2 s  build
+unit     PASSED            1.0 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED         1574.8 s  79 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix11/final-112922/report.json
+
+## Per-scenario results (game-time seconds)
+PASS arena-organizers-in-capitals-7538 1204.7
+PASS battleground-small-start 1500.5
+PASS battleground-spirit-guide-auto-queue-9490 1462.3
+PASS battleground-spirit-guide-client-queue-request-10146 1369.6
+PASS battleground-spirit-guide-queue-follows-range 1128.5
+PASS bb-A02-creation-class-gate 5.8
+PASS bb-A03-reborn-improved-spell-reflection-party 5.3
+PASS bb-A03-reborn-pet-party-buffs 7.7
+PASS bb-A03-reborn-rank-chains 4.7
+PASS bb-A04-paladin-class-mounts 39.5
+PASS bb-A04-race-class-combos-part-1 28.3
+PASS bb-A04-race-class-combos-part-2 20.1
+PASS bb-A05-reborn-guarded-by-the-light 250.5
+PASS bb-A05-reborn-savage-roar-native-buff 50.7
+PASS bb-A05-reborn-stock-talent-opcode-refused 5.8
+PASS bb-A05-reborn-talent-budget-gates 157.7
+PASS bb-A06-class-quest-rewards-item-only 6.4
+PASS bb-A06-reborn-trainer-levels 8.9
+PASS bb-A06-shaman-calls-trainer-levels 8.6
+PASS bb-A07-reborn-automatic-and-trainer-unlocks 246.8
+PASS bb-A07-reborn-level-1-spells 36.6
+PASS bb-A08-no-death-knight-login 4.6
+PASS bb-A09-lfg-completion-xp-on-bosses 9.3
+PASS bb-A09-xp-rates-x1 10.7
+PASS bb-A10-classic-session-gates-outland 28.3
+PASS bb-B03-mystic-altars-four-and-portable 1261.1
+PASS bb-B04-vanity-heirlooms-need-level-60 1394.6
+PASS bb-B05-loot-stats-at-two-levels 6.9
+PASS bb-B06-destiny-weaver-gossip-toggle 8.4
+PASS bb-C02-worldforged-pickup-once-per-character 1189.7
+PASS bb-C05-setis-heroic-lockout 1379.9
+PASS bb-C05-world-boss-shrines 1157.6
+PASS bb-D01-challengers-every-starting-zone 19.1
+PASS bb-D02-hardcore-death-keeps-character 37.7
+PASS bb-D03-harrison-jones-vendor 5.3
+PASS bb-D05-raid-trial-zul-gurub 256.1
+PASS bb-E01-mythic-plus-max-level-15 1167.7
+PASS bb-E02-onyxia-level-60-raid 1383.2
+PASS bb-E04-high-risk-disconnect-protection 258.2
+PASS bb-E06-vanilla-battlegrounds-only 32.2
+PASS bb-E07-blood-bowl-run 1158.3
+PASS bb-E07-blood-bowl-safety 1383.6
+PASS bb-F01-profession-upgrade-kit-recipes-level-60 8.8
+PASS bb-F01-thorium-setting-upgrade-kit 49.7
+PASS bb-F01-upgrade-kit-masterwork 515.9
+PASS bb-F02-elwynn-trees-stand-in-the-treeline-level-60 1389.4
+PASS bb-F02-lumber-axe-on-taking-the-trade-level-60 2.6
+PASS bb-F02-profession-xp-woodworking-woodcutting 4.2
+PASS bb-F02-woodcutting-heartwood-reaches-300 5.7
+PASS bb-F02-woodworking-refine-sawmill-level-60 1426.6
+PASS bb-F03-beginners-book-level-15 40.2
+PASS bb-F03-book-of-artisans-reached-ranks-level-60 2.8
+PASS bb-F03-craftsmans-codex-third-profession 1417.7
+PASS bb-F05-realm-bank-granted-per-account 1380.4
+PASS bb-G01-bazaar-prices-match-client 3.5
+PASS bb-G02-hide-transmog-survives-relog 20.7
+PASS bb-G07-new-character-no-riding-no-login-mail 1430.2
+PASS bb-M05-pale-reach-gilded-vale-barrier 5.8
+PASS bb-P7-classic-boss-achievements-progress 226.3
+PASS bb-b01-mystic-slot-unlocks 210.1
+PASS bb-b02-ascension-item-names 6.3
+PASS bb-b02-realm-mystic-collection 8.7
+PASS bb-c01-callboard-rotation-quests 1393.9
+PASS bb-c04-gear-loot-humanoid-bosses 6.0
+PASS bb-d05-raid-trial-blackwing-lair-stacking 1381.1
+PASS bb-e06-temple-of-kotmogu-orbs-win 899.8
+PASS bb-e06-twin-peaks-flag-capture-win 1125.6
+PASS bb-g03-pta-bronzebeard-profile 7.6
+PASS bb-m01-zone-tour-eastern-kingdoms 1403.4
+PASS bb-m01-zone-tour-kalimdor 1403.2
+PASS bb-m02-dungeon-entrances 277.6
+PASS bb-m02-raid-entrances 1417.8
+PASS bb-m03-battleground-maps 1370.6
+PASS bb-m04-outland-northrend-gated 39.7
+PASS bb-m05-ascension-maps 1404.2
+PASS bb-m06-mmap-pathing 17.7
+PASS bb-warlock-reborn-drain-soul-shard-per-tick-wcr 1465.6
+PASS high-risk-challenge-survives-battleground 1168.2
+PASS pvp-trinket-arena-health-8153 287.9
+
+## The two new scenarios, step by step
+== bb-e06-twin-peaks-flag-capture-win
+status passed | game ms 187820
+  passed    The Alliance player is in Twin Peaks (map 726) = 726
+  passed    The Horde player is in Twin Peaks (map 726) = 726
+  passed    ... on the Alliance side = 0
+  passed    ... on the Horde side = 1
+  passed    The arrival point is in the Twin Peaks zone (5031) = 5031
+  passed    The match is in preparation = 1
+  passed    The match starts and Preparation fades = 0
+  passed    The Horde player carries the Alliance flag = 1
+  passed    The Alliance flag shows as carried = 2
+  passed    The flag falls = 0
+  passed    The Alliance flag shows as dropped = 3
+  passed    The Alliance flag is back on its stand = 1
+  passed    The Alliance player carries the Horde flag = 1
+  passed    Alliance flag captures: 1 = 1
+  passed    The captured flag leaves the carrier = 0
+  passed    The Alliance player carries the Horde flag = 1
+  passed    Alliance flag captures: 2 = 2
+  passed    The captured flag leaves the carrier = 0
+  passed    The Alliance player carries the Horde flag = 1
+  passed    Alliance flag captures: 3 = 3
+  passed    The captured flag leaves the carrier = 0
+  passed    The third capture ends the match: the final scoreboard names the Alliance the winner (2 players) = 1
+  passed    The Horde player gets the same final scoreboard = 1
+  passed    The Alliance player is outside = -1
+  passed    ... back in Stormwind (map 0) = 0
+  passed    The Horde player is outside = -1
+  passed    ... back in the open world (map 0) = 0
+== bb-e06-temple-of-kotmogu-orbs-win
+status passed | game ms 658221
+  passed    a1 is in Temple of Kotmogu (map 998) = 998
+  passed    a2 is in Temple of Kotmogu (map 998) = 998
+  passed    a3 is in Temple of Kotmogu (map 998) = 998
+  passed    a4 is in Temple of Kotmogu (map 998) = 998
+  passed    h1 is in Temple of Kotmogu (map 998) = 998
+  passed    h2 is in Temple of Kotmogu (map 998) = 998
+  passed    h3 is in Temple of Kotmogu (map 998) = 998
+  passed    h4 is in Temple of Kotmogu (map 998) = 998
+  passed    a1 fights for the Alliance = 0
+  passed    a2 fights for the Alliance = 0
+  passed    a3 fights for the Alliance = 0
+  passed    a4 fights for the Alliance = 0
+  passed    h1 fights for the Horde = 1
+  passed    h2 fights for the Horde = 1
+  passed    h3 fights for the Horde = 1
+  passed    h4 fights for the Horde = 1
+  passed    The arrival point is in the Temple of Kotmogu zone (6051) = 6051
+  passed    The match is in preparation = 1
+  passed    The match starts and Preparation fades = 0
+  passed    a1 holds the blue Orb of Power (844536) = 1
+  passed    The blue orb is no longer in its place = 0
+  passed    The blue orb is held by the Alliance = 1
+  passed    Holding the orb outside the temple scores victory points = 3
+  completed Alliance points before 50 s outside the temple = 3
+  passed    Outside: 3 points every 5 seconds (10 +/- 1 ticks) = 30
+  completed Alliance points before 50 s in the temple = 33
+  passed    In the temple: 4 points every 5 seconds = 40
+  completed Alliance points before 50 s in the centre = 73
+  passed    In the centre: 5 points every 5 seconds, the most = 50
+  passed    h1 holds the orange Orb of Power (844542) = 1
+  passed    The orange orb is held by the Horde = 1
+  passed    The Horde scores with it = 3
+  completed Alliance points before the carrier kill = 128
+  passed    a2 may attack the Horde carrier = 1
+  passed    The Horde orb carrier dies = 0
+  passed    The orb leaves the dead carrier = 0
+  passed    The orange orb returns to its place = 1
+  passed    Killing an orb carrier gives the Alliance 10 points (plus a1's centre ticks) = 10
+  passed    Three reports mark h4 Idle (43680), as in the other battlegrounds = 1
+  passed    h4 is back in the open world = 0
+  passed    and carries Deserter (26013) = 1
+  passed    a2 holds the purple Orb of Power = 1
+  passed    a3 holds the green Orb of Power = 1
+  passed    a4 holds the orange Orb of Power = 1
+  passed    Four orbs in the centre reach 1600 points: the final scoreboard names the Alliance the winner (7 players after h4 left) = 1
+  passed    The Alliance stops at the 1600-point limit = 1600
+  passed    The orbs are returned when the match ends = 0
+  passed    a1 is back in the open world = 0
+  passed    h2 is back in the open world = 0
+
+## Worldserver log notes
+Wrong area flag 16384 lines (map 998 explore bit beyond 3.3.5 explored-zone fields): 12
+[0m[36m2026-11-12 11:31:16 INFO >> Loaded 12 battlegrounds in 0 ms
