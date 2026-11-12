@@ -6,7 +6,7 @@ Each batch uses ONLY its own range, for both `creature` and `gameobject`, idempo
 |---|---|---|
 | 9619001–9619099 | P19.N1 (bb/p19-n16) | used |
 | 12191001–12191099 | P19.Q0/Q1 (bb/p19-q01) | used (12191001–003) |
-| 12192001–12192999 | P19.Q2/Q3 (bb/p19-q23) | assigned |
+| 12192001–12192999 | P19.Q2/Q3 (bb/p19-q23) | used (12192001–002) |
 | 12193001–12193999 | P19.N2/N3 (bb/p19-n23) | assigned |
 | 12194001–12194999 | batch 11 battlegrounds (bb/fix11-battlegrounds) | assigned |
 | 12195001–12195999 | batch 10 (bb/fix10-polish) | assigned |
