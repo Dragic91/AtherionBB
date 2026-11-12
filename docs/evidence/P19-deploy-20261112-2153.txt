@@ -1,0 +1,59 @@
+# Release gate + deploy 2026-11-12 21:53 — core 9cafd2f40 (batch 10, fix11 battlegrounds, P19 N16/Q01/N23/N45/Q23/Q456/N5i, C03-w, fix-c03)
+## gate log (95-gate.sh)
+[bb] source at 9cafd2f40 on bronzebeard/main (2026-11-12)
+[bb] world package: coa-world-20260912.zip
+[bb] snapshot: /home/bronzebeard/bb-runtime/install → /home/bronzebeard/bb-runtime/install.gate-prev
+[bb] build OK at 9cafd2f40 → /home/bronzebeard/bb-runtime/install
+[11/11] Linking CXX executable src/server/apps/worldserver
+[bb] verification build OK at 9cafd2f40 → /home/bronzebeard/bb-runtime/build-verify (CONF_DIR /home/bronzebeard/bb-runtime/run/verify-etc)
+[bb] core 9cafd2f40 merge: fix-c03 — N45 scenario follows the C03-w curve (gate 20261112-171942: 1 real failure, 8 load flakes passed alone); Bronzebeard scope: 877 scenarios; log /home/bronzebeard/bb-runtime/run/logs/gate-20261112-195026.log
+source   PASSED           71.5 s  25 passed, 0 failed
+unit     PASSED            0.9 s  1 tests, 0 failed
+harness  PASSED           43.7 s  163 passed, 0 failed, 0 unavailable, 65 excluded
+gameplay FAILED         6789.5 s  868 passed, 9 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261112-185051/report.json
+[bb] gameplay failures: 9 — bazaar-tokens-scaled-while-leveling lfg-level-60-reward lfg-shared-final-boss-arugals-rise mythic-life-steal-6342 quest-5614-bfd-lfg-objective-akumai quest-6533-realm-first-pair trials-611-614-kill-targets-spawned westfall-militia-recruit-full-health-after-spar-11306 zul-gurub-hakkar-heart-takes-damage
+gameplay PASSED          101.3 s  9 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261112-205147/report.json
+GATE: PASSED
+[bb] backup + deploy
+[bb] dumping bb_auth → /home/bronzebeard/bb-runtime/run/backups/20261112-215332-bb_auth.sql.gz
+[bb] dumping bb_characters → /home/bronzebeard/bb-runtime/run/backups/20261112-215332-bb_characters.sql.gz
+[bb] dumping bb_web → /home/bronzebeard/bb-runtime/run/backups/20261112-215332-bb_web.sql.gz
+[bb] dumping bb_world → /home/bronzebeard/bb-runtime/run/backups/20261112-215332-bb_world.sql.gz
+== deploy 2026-11-12T21:53:47+01:00 at 9cafd2f40 merge: fix-c03 — N45 scenario follows the C03-w curve (gate 20261112-171942: 1 real failure, 8 load flakes passed alone)
+[bb] worldserver: server shutdown 1
+[bb] worldserver stopped
+[bb] authserver stopped
+[bb] configs generated in /home/bronzebeard/bb-runtime/install/etc (worldserver, authserver, dbimport, 26 module configs)
+[bb] per-realm env overrides that 60-start.sh will export:
+[bb] starting worldserver (realm 1 'Bronzebeard - Warcraft Reborn', port 8085) with:
+[bb] World Initialized In 0 Minutes 11 Seconds
+[bb] now run: ./scripts/70-verify.sh
+== processes & ports
+== worldserver log (/home/bronzebeard/bb-runtime/run/logs/world.out)
+  WARN  18329 ERROR lines — compare with the last known-good run (world.out.prev)
+== configuration
+== databases
+== realm card (authserver.conf)
+
+VERIFY: PASSED (1 warnings)
+== database updates applied at this start:
+2026-11-12 21:54:22 INFO >> Applying update "rev_20261116_45_bb_p19_n45_03_n5b_normal_templates.sql" '9662807'...
+2026-11-12 21:54:22 INFO >> Applying update "rev_20261116_45_bb_p19_n45_04_difficulty_and_kill_credit.sql" 'C0301BD'...
+2026-11-12 21:54:22 INFO >> Applying update "rev_20261116_45_bb_p19_n45_05_efry_single_spawn.sql" 'F3092DA'...
+2026-11-12 21:54:22 INFO >> Applying update "rev_20261116_90_bb_coa_branding_texts.sql" '009A93D'...
+2026-11-12 21:54:22 INFO >> Applying update "rev_20261116_91_bb_tiraxis_lists.sql" '6F6A79D'...
+2026-11-12 21:54:22 INFO >> Applying update "rev_20261116_92_bb_callboard_rewards.sql" '188BA7D'...
+2026-11-12 21:54:22 INFO >> Applying update "rev_20261116_93_bb_c03w_trial_health_modifiers.sql" '50D191E'...
+2026-11-12 21:54:22 INFO >> Applying update "rev_20261117_40_p19_q456_quest_fields.sql" '14B2F99'...
+2026-11-12 21:54:23 INFO >> Applying update "rev_20261117_41_p19_q456_lfg_reward_quests.sql" '1C3B4D1'...
+2026-11-12 21:54:23 INFO >> Applying update "rev_20261117_42_p19_q456_callboard_offers.sql" '21ACEC4'...
+2026-11-12 21:54:23 INFO >> Applying update "rev_20261117_43_p19_q456_commissions.sql" '0885AE4'...
+2026-11-12 21:54:23 INFO >> Applying update "rev_20261117_44_p19_q456_pta_mount_up_givers.sql" '44ED56E'...
+2026-11-12 21:54:24 INFO >> Applying update "rev_20261117_45_p19_q456_battleground_reward_quests.sql" '6B180DC'...
+2026-11-12 21:54:24 INFO >> Applying update "rev_20261118_50_bb_p19_n5i_01_inferred_quest_npcs.sql" '3608F0B'...
+2026-11-12 21:54:24 INFO >> Applied 37 queries. Containing 753 new and 5114 archived updates.
+[bb] deployed; log /home/bronzebeard/bb-runtime/run/logs/deploy-20261112-195026.log
+
+## previous gate 20261112-171942 at 14b10be78: 868/877, 9 failed; 8 passed alone (load), 1 real: bb-P19-N45-new-creatures-in-game expected the pre-C03-w curve -> fixed in fe9d0a1d3, merged 9cafd2f40
