@@ -46,3 +46,5 @@ The owner can override any line: change the "Owner" column and the agent re-appl
 | P19-Q7 | 770 quests where only the reputation reward amount differs from the Bronzebeard quest cache | **use the cache amounts** | the cache is what live Bronzebeard clients showed | |
 | P19-N3 | Creature health/mana multipliers differ from the Bronzebeard creature cache (C03 scope) | **use the cache multipliers for in-scope (stage ≤ 5, Classic) creatures** | same rule; C03 "stats match role" follows live data | |
 | P19-I2 | 26,222 other-Ascension items differ | **only fix items obtainable on Bronzebeard** (loot/vendor/quest-reachable at stage ≤ 5) | the rest is never seen by a player here | |
+| P10-H | 58 harness scripts need MSVC, CoA workspace tools or datamine folders that a Linux host doesn't have | **excluded as `host-unavailable` in `bronzebeard-harness-scope.json`** (they still run with `--harness NAME`) | they test build tooling, not Bronzebeard behaviour | |
+| G01-h | Full heirloom caches 1339065–1339071 are in the Bronzebeard cache but no price/vendor source exists | **not sold** (listed open) | no source; inventing a price breaks the 1:1 rule | |
