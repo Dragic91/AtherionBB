@@ -17,7 +17,7 @@ const word = (s: string) => (s === 'VERIFIED' ? 'Verified in game with the clien
           <td><strong>{p.status}</strong><br /><span class="meta">{word(p.status)}</span></td>
           <td>
             {p.refs.length === 0 && <span class="meta">{p.evidence || '—'}</span>}
-            {p.refs.map((r) => SITE.evidenceBaseUrl ? <a href={`${SITE.evidenceBaseUrl}/${r}`}>{r}</a> : <span class="mono">{r}</span>)}
+            {p.refs.length > 0 && <ul class="proof__refs">{p.refs.map((r) => <li>{SITE.evidenceBaseUrl ? <a href={`${SITE.evidenceBaseUrl}/${r}`}>{r}</a> : <span class="mono">{r}</span>}</li>)}</ul>}
           </td>
         </tr>
       ))}
@@ -25,3 +25,10 @@ const word = (s: string) => (s === 'VERIFIED' ? 'Verified in game with the clien
   </table>
   <p class="meta">Inventory snapshot {inventory.sha256.slice(0, 12)} from {inventory.date}.</p>
 </section>
+
+<style>
+  /* one evidence reference per line; long file names wrap instead of widening the table */
+  .proof__refs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .proof__refs li { margin: 0; padding: 0; overflow-wrap: anywhere; }
+  .proof__refs li::before { content: none; }
+</style>

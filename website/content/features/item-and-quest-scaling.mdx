@@ -1,0 +1,36 @@
+---
+title: "Item and quest scaling"
+slug: item-and-quest-scaling
+category: power
+summary: "Quests rise with your level, and creature loot matches the level you see the creature at, so a zone stays worth playing."
+inventory: [B05]
+numbers:
+  - { label: "Quest scaling curves", value: "5535", source: "docs/evidence/P10-B05-config.txt" }
+  - { label: "Items that scale", value: "20267", source: "docs/evidence/P10-B05-config.txt" }
+screenshots: []
+art: ls-zulfarrak
+related: [adjustable-difficulty, heirlooms, worldforged-items]
+sources: ["refs/bronzebeard-live/B05.md", "docs/systems/B05.md", "docs/evidence/P10-B05-verify-run.txt", "docs/evidence/P10-B05-fix-verify.txt", "docs/evidence/P10-B05-config.txt"]
+order: 50
+draft: false
+updated: "2026-11-12"
+---
+
+## What it is
+
+With open-world scaling, Bronzebeard's world keeps pace with you. Quests rise to your level and pay experience to
+match, and the gear creatures drop is made for the level they fight at.
+
+## How it works on our realm
+
+- **Quests.** A quest's level follows yours, a little behind you, up to that quest's own limit. It never drops below
+  its original level, and its experience is paid at the scaled level.
+- **Creature loot.** Gear from a creature takes the level you see that creature at. Armor looted from a level-46
+  creature has more armor and a higher required level than the same piece from a level-16 one.
+- **Chests and quest rewards** take your own level.
+- **Set when it drops.** An item keeps the level it was looted at, so it does not change as you level further.
+
+## Changes from live
+
+One live player reported that Worldforged items scaled about five levels around their zone. No other source confirms
+it, and on our realm Worldforged items keep their own level. That is our restoration choice.

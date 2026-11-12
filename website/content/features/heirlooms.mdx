@@ -1,0 +1,37 @@
+---
+title: "Heirlooms"
+slug: heirlooms
+category: power
+summary: "Weapons that scale with your level, chosen with an Heirloom Weapon Token, and collection heirlooms for accounts with a level 60."
+inventory: [B04]
+numbers:
+  - { label: "Weapons in the token store", value: "22", source: "docs/systems/B04.md" }
+  - { label: "Collection heirlooms need a level", value: "60", source: "docs/systems/B04.md" }
+screenshots: []
+art: ls-uldaman
+related: [item-and-quest-scaling, experience-rates]
+sources: ["refs/bronzebeard-live/B04.md", "docs/systems/B04.md", "docs/evidence/P10-B04-verify-run.txt", "docs/evidence/P10-B04-verify-sql.txt", "docs/evidence/P10-B04-heirlooms.txt"]
+order: 40
+draft: false
+updated: "2026-11-12"
+---
+
+## What it is
+
+Heirlooms are gear that grows with you. On Bronzebeard they were the way to speed up an alt or a prestige run once
+you had already taken a character to the level cap.
+
+## How it works on our realm
+
+- **Heirloom Weapon Token.** Use the token to open the heirloom weapon store and pick one of 22 weapons. One token
+  buys one weapon. Tokens come in some of the set caches sold at the Ethereal Bazaar.
+- **They scale with you.** An heirloom's stats follow your level as you play.
+- **No bonus experience.** Heirlooms make you stronger, not faster: they add no experience bonus.
+- **Collection heirlooms need a level 60.** Heirlooms from your collection can be used only when your account has a
+  level-60 or prestiged character on this realm. Until then the game tells you: *"This item requires a level 60 or a
+  previously prestiged character on your account on this realm to use."*
+
+## Changes from live
+
+A live guide said heirlooms could be equipped only after reaching the level cap. We apply that rule to collection
+heirlooms. Weapons from the token store have no level-60 requirement; that is our restoration choice.

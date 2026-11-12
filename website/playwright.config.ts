@@ -14,7 +14,9 @@ import { MOCK_URL, resolveApiTarget } from './dev/api-target.mjs';
 const api = await resolveApiTarget({ needDevEndpoints: true, quiet: !!process.env.TEST_WORKER_INDEX });
 const real = api.target === 'real';
 
-export const PORTS = { mock: 8787, default: 4321, public: 4322, staging: 4323 } as const;
+// E2E_PORT_DEFAULT / _PUBLIC / _STAGING move the three site servers, e.g. when an astro dev server already holds :4321.
+const port = (name: string, fallback: number) => Number(process.env[`E2E_PORT_${name}`] ?? fallback);
+export const PORTS = { mock: 8787, default: port('DEFAULT', 4321), public: port('PUBLIC', 4322), staging: port('STAGING', 4323) } as const;
 // Never reuse a site server: an old one may proxy to the other API target.
 const serve = (dir: string, port: number) => ({ command: `node dev/serve.mjs --dir ${dir} --port ${port} --api ${api.url}`, url: `http://127.0.0.1:${port}/`, reuseExistingServer: false, timeout: 30_000 });
 

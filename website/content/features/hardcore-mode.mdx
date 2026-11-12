@@ -1,0 +1,49 @@
+---
+title: "Hardcore Mode"
+slug: hardcore-mode
+category: challenge
+summary: "One life from level 1. No Auction House, mail or queues, and you play only alongside other Hardcore players. Die, and the trial ends."
+inventory: [D02]
+numbers:
+  - { label: "Lives", value: "1", source: "docs/systems/D02.md" }
+  - { label: "Locked services", value: "7", source: "docs/systems/D02.md" }
+  - { label: "Start at level", value: "1", source: "refs/bronzebeard-live/D02.md" }
+screenshots: []
+art: ls-scholomance
+related: [hardcore-trials, adjustable-difficulty]
+sources: ["refs/bronzebeard-live/D02.md", "docs/systems/D02.md", "docs/evidence/P10-D02-verify-run.txt", "docs/evidence/P10-D02-verify-sql.txt", "docs/DECISIONS.md"]
+order: 20
+draft: false
+updated: "2026-11-12"
+---
+
+## What it is
+
+Hardcore Mode is a one-life trial. You take it at level 1 and play the whole way on your own merits: no market, no
+mail, no queues, and the only players you deal with are other Hardcore players. One death ends the trial.
+
+## How it works on our realm
+
+- **Start at level 1.** Hardcore is one of the <FeatureLink id="hardcore-trials">Hardcore Trials</FeatureLink> and is
+  accepted at level 1.
+- **Locked while you are Hardcore:**
+  - Auction House
+  - Guild Bank
+  - Realm Bank
+  - Mail
+  - Dungeon Finder
+  - Arena queues
+  - Battleground queues
+- **Hardcore players only.** You trade and group only with players who carry the same trials as you.
+- **One life.** When you die the trial fails. Your character is not deleted: it is resurrected as normal, keeps its
+  level, and the locks lift. A character that failed cannot start another trial: *"You have already failed a
+  challenge and cannot start another."*
+- **At level 60** the trial is complete.
+
+## Changes from live
+
+An early Warcraft Reborn page said a failed Hardcore character was dead forever. The final live rules from 2026 kept
+the character, and so do we. Live described grouping as "with other Hardcore players"; on our realm both players must
+carry the same set of trials.
+
+<Callout tone="info">Tested on our realm: every lock refuses a Hardcore character, a death ends the trial while the character lives on, and the Dungeon Finder opens again afterwards.</Callout>

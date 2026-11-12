@@ -1,0 +1,40 @@
+---
+title: "Adjustable difficulty"
+slug: adjustable-difficulty
+category: power
+summary: "Open-world creatures scale to your level, a few levels behind you. Turn it off or back on at any time at a Destiny Weaver."
+inventory: [B06]
+numbers:
+  - { label: "Creatures below your level", value: "4", source: "docs/systems/B06.md" }
+  - { label: "Continents that scale", value: "2", source: "docs/evidence/P10-B06-weavers.txt" }
+  - { label: "Dungeons that scale", value: "22", source: "docs/evidence/P10-B06-weavers.txt" }
+screenshots: []
+art: ls-warsong-gulch
+related: [item-and-quest-scaling, experience-rates, hardcore-mode]
+sources: ["refs/bronzebeard-live/B06.md", "docs/systems/B06.md", "docs/evidence/P10-B06-verify-run.txt", "docs/evidence/P10-B06-verify-sql.txt", "docs/evidence/P10-B06-weavers.txt"]
+order: 60
+draft: false
+updated: "2026-11-12"
+---
+
+## What it is
+
+Open-world scaling keeps the world a challenge while you level. Creatures scale to your level but stay a little
+behind you, so a zone you have outgrown still fights back. If you prefer the classic world, where low zones turn
+grey, a Destiny Weaver switches it off, and you can switch it back with no penalty.
+
+## How it works on our realm
+
+- **On by default.** In Eastern Kingdoms and Kalimdor, creatures appear four levels below you: at level 30, a
+  level-1 creature fights you as level 26.
+- **Dungeons** scale to you within each dungeon's level range. Raids, battlegrounds and arenas never scale.
+- **Destiny Weavers.** Galrin Olemar in the Stormwind Trade District, Tav'ral in Orgrimmar's Valley of Strength and
+  Thrain Galewin in Ironforge, with more in the other capitals and starting zones. Talk to one and choose:
+  - **Open world scaling!** turns creature scaling off or on for you.
+  - **Experience bonuses!** turns off or on extra experience such as the Aura of Experience.
+- **Saved per character.** Each choice belongs to that character and stays after you log out.
+
+## Changes from live
+
+Live players reported creatures two to three levels below them; one guide put the gap at up to four. We use four
+levels, our restoration choice.

@@ -143,14 +143,14 @@ test('T-RATE at the API: 6 fast logins → 429 with Retry-After', async ({ reque
 
 test('T-CSRF: cookie POST without token, with a wrong token, or from a foreign Origin → 403', async ({ playwright }) => {
   const ctx = await playwright.request.newContext({ baseURL: API });
-  const r = await ctx.post('/v1/auth/web/login', { data: { account: FX.player, password: 'Forge-Lit-42' }, headers: { Origin: 'http://127.0.0.1:4321' } });
+  const r = await ctx.post('/v1/auth/web/login', { data: { account: FX.player, password: 'Forge-Lit-42' }, headers: { Origin: DEFAULT } });
   const { csrfToken } = await r.json();
   const call = (headers: Record<string, string>) => ctx.post('/v1/account/sessions/revoke-others', { data: {}, headers });
-  expect((await call({ Origin: 'http://127.0.0.1:4321' })).status()).toBe(403);
-  expect((await call({ Origin: 'http://127.0.0.1:4321', 'X-CSRF-Token': 'nope' })).status()).toBe(403);
+  expect((await call({ Origin: DEFAULT })).status()).toBe(403);
+  expect((await call({ Origin: DEFAULT, 'X-CSRF-Token': 'nope' })).status()).toBe(403);
   expect((await call({ Origin: 'https://evil.example', 'X-CSRF-Token': csrfToken })).status()).toBe(403);
-  expect((await ctx.post('/v1/account/sessions/revoke-others', { form: { a: '1' }, headers: { Origin: 'http://127.0.0.1:4321', 'X-CSRF-Token': csrfToken } })).status()).toBe(403);
-  expect((await call({ Origin: 'http://127.0.0.1:4321', 'X-CSRF-Token': csrfToken })).status()).toBe(204);
+  expect((await ctx.post('/v1/account/sessions/revoke-others', { form: { a: '1' }, headers: { Origin: DEFAULT, 'X-CSRF-Token': csrfToken } })).status()).toBe(403);
+  expect((await call({ Origin: DEFAULT, 'X-CSRF-Token': csrfToken })).status()).toBe(204);
   await ctx.dispose();
 });
 

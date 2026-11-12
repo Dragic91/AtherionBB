@@ -5,7 +5,9 @@ import { DEFAULT, PUBLIC, expectedBeacon, resetMock, watchConsole } from './help
 const DISCLAIMER = 'Bronzebeard is a non-commercial fan project. Not affiliated with or endorsed by Blizzard Entertainment or Project Ascension. All trademarks belong to their owners.';
 
 export const HTML_ROUTES = [
-  '/', '/features/', '/features/original-nine-classes/', '/news/', '/news/2026/the-restoration-begins/', '/news/2026/how-to-connect/', '/news/2026/the-nine-classes-are-back/', '/news/2026/blood-bowl-and-raid-trials/', '/news/2026/warcraft-reborn-boots/', '/timeline/',
+  '/', '/features/', '/features/original-nine-classes/',
+  '/features/talents-from-level-10/', '/features/leveling-unlocks/', '/features/experience-rates/', '/features/enchanting-altars/', '/features/heirlooms/', '/features/item-and-quest-scaling/', '/features/adjustable-difficulty/', '/features/hardcore-mode/', '/features/woodcutting-and-woodworking/',
+  '/news/', '/news/2026/the-restoration-begins/', '/news/2026/how-to-connect/', '/news/2026/the-nine-classes-are-back/', '/news/2026/blood-bowl-and-raid-trials/', '/news/2026/warcraft-reborn-boots/', '/timeline/',
   '/classes/', '/classes/warrior/', '/classes/paladin/', '/classes/hunter/', '/classes/rogue/', '/classes/priest/', '/classes/shaman/', '/classes/mage/', '/classes/warlock/', '/classes/druid/', '/database/',
   '/connect/', '/status/', '/armory/', '/armory/character/Thorgrim/', '/armory/guild/Ironhold%20Vanguard/',
   '/account/verify/', '/account/login/', '/account/forgot/', '/account/reset/', '/rules/', '/faq/', '/discord/', '/bugs/', '/legal/', '/privacy/',
@@ -119,8 +121,8 @@ test('security headers and a hash-only CSP are served; pages run without CSP vio
 test('home shows the honest proof counter and the live beacon', async ({ page, request }) => {
   const want = await expectedBeacon(request); // mock: online, 2 players; real: whatever the realm says
   await page.goto(DEFAULT + '/');
-  await expect(page.getByTestId('proven-count')).toHaveText('1');
-  await expect(page.locator('.proof-count')).toContainText('1 of 42 feature pages proven');
+  await expect(page.getByTestId('proven-count')).toHaveText('10');
+  await expect(page.locator('.proof-count')).toContainText('10 of 42 feature pages proven');
   await expect(page.locator('.hero [data-beacon]')).toHaveAttribute('data-state', want.state);
   await expect(page.locator('.hero [data-beacon-label]')).toHaveText(want.players === null ? want.label : `${want.label} · ${want.players} players`);
 });

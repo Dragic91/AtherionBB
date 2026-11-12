@@ -4,24 +4,28 @@ import { DEFAULT, PUBLIC, STAGING, resetMock, solveCaptcha } from './helpers.ts'
 
 test.beforeEach(async ({ request }) => resetMock(request));
 
+// Feature pages whose inventory rows clear the proof gate today (2026-11-12) and have a content file.
+const PROVEN = ['original-nine-classes', 'talents-from-level-10', 'leveling-unlocks', 'experience-rates', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'hardcore-mode', 'woodcutting-and-woodworking'];
+
 test.describe('proof gate', () => {
-  test('production: only the proven page (original nine classes: A01/A02/A08 verified) is built; unproven pages do not exist', async ({ page, request }) => {
+  test('production: only the 10 proven pages are built (original nine classes VERIFIED, 9 more AUTO-VERIFIED); unproven pages do not exist', async ({ page, request }) => {
     await page.goto(DEFAULT + '/features/');
     await expect(page.getByTestId('features-empty')).toHaveCount(0);
-    await expect(page.locator('.feature-card')).toHaveCount(1);
-    await expect(page.locator('.feature-card')).toContainText('Proven');
+    await expect(page.locator('.feature-card')).toHaveCount(PROVEN.length);
+    for (const card of await page.locator('.feature-card').all()) await expect(card).toContainText('Proven');
+    for (const slug of PROVEN) expect((await request.get(`${DEFAULT}/features/${slug}/`)).status()).toBe(200);
     expect((await request.get(`${DEFAULT}/features/original-nine-classes/`)).status()).toBe(200);
     for (const slug of ['mystic-enchantments', 'hardcore-trials', 'mythic-plus']) {
       expect((await request.get(`${DEFAULT}/features/${slug}/`)).status()).toBe(404);
     }
     const index = await (await request.get(`${DEFAULT}/search-index.json`)).json();
-    expect(index.filter((i: { url: string }) => i.url.startsWith('/features/')).map((i: { url: string }) => i.url)).toEqual(['/features/original-nine-classes/']);
+    expect(index.filter((i: { url: string }) => i.url.startsWith('/features/')).map((i: { url: string }) => i.url).sort()).toEqual(PROVEN.map((s) => `/features/${s}/`).sort());
   });
 
   test('staging: unproven pages render with the banner and noindex', async ({ page }) => {
     await page.goto(STAGING + '/features/');
-    await expect(page.locator('.feature-card')).toHaveCount(4);
-    await expect(page.locator('.feature-card').filter({ hasText: 'Mystic Enchantments' })).toContainText('Not yet proven');
+    await expect(page.locator('.feature-card')).toHaveCount(PROVEN.length + 3); // + mystic-enchantments, hardcore-trials, mythic-plus
+    await expect(page.locator('.feature-card[href="/features/mystic-enchantments/"]')).toContainText('Not yet proven');
     await page.goto(STAGING + '/features/mystic-enchantments/');
     await expect(page.locator('.unproven-banner')).toContainText('Not yet proven — not public');
     expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex');

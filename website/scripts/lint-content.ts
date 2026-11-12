@@ -15,6 +15,9 @@ const repo = process.env.BB_REPO_ROOT ?? join(site, '..');
 const content = join(site, 'content');
 const errors: string[] = [];
 const slugs = new Set(CANDIDATES.map((c) => c.slug));
+// `art` in a feature file is a client-art key (src/lib/art.ts featureArtKey): only the literal image keys of the private
+// pack list count. Read as text: importing copy-client-art.ts would run the copy.
+const artKeys = new Set([...readFileSync(join(site, 'scripts/copy-client-art.ts'), 'utf8').matchAll(/^\s*'([a-z0-9-]+)': \['/gm)].map((m) => m[1]));
 const plan = existsSync(join(repo, 'docs/PLAN.md')) ? readFileSync(join(repo, 'docs/PLAN.md'), 'utf8') : '';
 
 function walk(dir: string): string[] {
@@ -37,7 +40,7 @@ for (const file of walk(join(content, 'features'))) {
   for (const r of (data.related as string[]) ?? []) if (!slugs.has(r)) errors.push(`${rel(file)}: related "${r}" is not a planned slug`);
   for (const s of (data.sources as string[]) ?? []) if (!repoPathExists(s)) errors.push(`${rel(file)}: source ${s} does not exist`);
   for (const n of (data.numbers as Array<{ source: string }>) ?? []) if (!repoPathExists(n.source)) errors.push(`${rel(file)}: number source ${n.source} does not exist`);
-  if (typeof data.art === 'string' && !existsSync(join(dirname(file), data.art))) errors.push(`${rel(file)}: art ${data.art} not found`);
+  if (typeof data.art === 'string' && !artKeys.has(data.art) && !existsSync(join(dirname(file), data.art))) errors.push(`${rel(file)}: art ${data.art} is neither a client-art key (scripts/copy-client-art.ts) nor a file`);
   errors.push(...lintMdx(body).map((e) => `${rel(file)}: ${e}`));
 }
 

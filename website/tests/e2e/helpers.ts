@@ -5,9 +5,10 @@ export const TARGET: 'real' | 'mock' = process.env.API_TARGET === 'real' ? 'real
 export const IS_REAL = TARGET === 'real';
 /** Base URL of the API itself (direct calls, dev endpoints). */
 export const API = process.env.API_URL ?? 'http://127.0.0.1:8787';
-export const DEFAULT = 'http://127.0.0.1:4321';
-export const PUBLIC = 'http://127.0.0.1:4322';
-export const STAGING = 'http://127.0.0.1:4323';
+// Same overrides as playwright.config.ts PORTS (E2E_PORT_*).
+export const DEFAULT = `http://127.0.0.1:${process.env.E2E_PORT_DEFAULT ?? 4321}`;
+export const PUBLIC = `http://127.0.0.1:${process.env.E2E_PORT_PUBLIC ?? 4322}`;
+export const STAGING = `http://127.0.0.1:${process.env.E2E_PORT_STAGING ?? 4323}`;
 
 /**
  * Account fixtures per target. Mock: dev/mock-api/fixtures.mjs. Real: disposable BBWTEST* accounts that
