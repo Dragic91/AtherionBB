@@ -31,3 +31,8 @@ ticks the box and fills the "Answer" line. The agent checks this file at the sta
 5. Create one character (any), enter the world, wait 30 s, log out. Tell the agent: what you saw at each step, and any
    error popup / Lua error text.
 Answer: `__________`
+- [ ] **H9 — Durable remotes for the code (important).** Both repos exist only on this PC (project repo `E:\Bronzebeard\repo` and
+      the core with all `bb/*` fixes in `repo\core\azerothcore-wotlk-coa`). Interim safety: verified git bundles in
+      `C:\Users\Dragic91\Bronzebeard-backups\<timestamp>\` (2026-11-12 01:30). Owner: create two PRIVATE GitHub repos (e.g.
+      `bronzebeard` and `bronzebeard-core`, GPL-2.0 for the core) and tell the agent their URLs + allow pushing; production
+      (P17) and P14.4 reproduce-from-scratch clone from them. Answer: `__________`

@@ -92,3 +92,36 @@ Gap 4: keep the CoA Deathknell/Shadowglen starts (consistent with Outland gated,
 
 ## Status proposal
 **PARTIAL** (combo data proven identical to Ascension client + server rows; creation, Warhorse and Undead Paladin quests unproven).
+
+## Fix applied (2026-11-11)
+Branch `bb/fix5-a-rows` (worktree `~/bb-runtime/wt/fix5`, base `bronzebeard/main` = `d5c5057e9`, then merged with `9dd0fc6cc`
+= batches 3+4), verification build `~/bb-runtime/build-fix5`. Evidence `docs/evidence/P10-A04-fix-verify.txt`.
+- **Gap 1 (creation proof):** scenarios `bb-A04-race-class-combos-part-1` / `-part-2`: each of the 12 Ascension pairs is a fixture
+  created through the native creation handler on an **expansion-0** session (Bronzebeard accounts, A10), logs in and is on its start map;
+  the 52 stock pairs are created with CMSG_CHAR_CREATE (result 47, one female) on those accounts (≤ 9 per account, CharactersPerRealm 10);
+  Gnome Paladin, Tauren Mage, Night Elf Paladin and Blood Elf Shaman are refused (48). All 64 combinations proven.
+- **Gap 2 (Warhorse) — the audit was wrong about "no source", but there was a real defect:** stock lessons exist (trainer 3 row 13820
+  "Summon Warhorse" at 20 → 13819; trainer 4 row 34768 at 20 → 34769; Chargers 23214/34767 at 40). On a Reborn character the trainer still
+  sold the **stock** lesson 13820, whose spell 13819 is a **Hero-class** spell in the Ascension data (SkillLineAbility 3563 ClassMask 512),
+  while the Charger row was already mapped to Reborn Charger 1123214 and required Reborn Warhorse **1113819**, which no route taught: a
+  Reborn paladin could never get the level-40 Charger. The live client data has the Reborn mounts on the Reborn paladin lines
+  (SkillLineAbility 81138/84906: 1113819 RaceMask 1029 ClassMask 2; 83144/84907: 1134769 RaceMask 512; 82248/84904: 1123214;
+  83143: 1134767) and no Reborn lesson spells (1113820/1134768 do not exist). Fix (`AscensionWarcraftRebornRules.cpp`
+  TRAINER_RANK_REPLACEMENTS): the Reborn trainer sells 1113819 for row 13820 and 1134769 for row 34768.
+- **Gap 3 (Undead Paladin mount):** data found — Spell.dbc 364435 *Summon Undead Warhorse* (SpellLevel 20, creature 378831 "Undead
+  Warhorse", 60 %), 364436 *Summon Undead Charger* (40, creature 378832, 100 %), lessons 364440/364439, SkillLineAbility 50000/50003
+  (skill 184, **RaceMask 16 = Undead, ClassMask 2 = Paladin**); items 559202/559203 (Undead only, req. 20/40) are in the **warcraft-reborn**
+  item cache (captured 2026-07-20) and creatures 378831/378832 in its creature cache; news 504 has the headings "Undead Paladin / Undead
+  Paladin Charger / Justicar Malric Dawnshroud", and creature 4913 *Justicar Malric Dawnshroud <Paladin Trainer>* (type Undead) is in
+  the WCR creature cache but not in bb_world and **no cache holds its spawn** (so it was not placed). No quest in the WCR quest cache
+  rewards the mounts or the items. Implemented what the data supports: `pending_db_world/rev_20261111_bb_a04_01_undead_paladin_mounts.sql`
+  — the Horde paladin trainers (trainer 4, e.g. Champion Cyssa Dawnrose in Undercity) teach 364435 at 20 and 364436 at 40 (ReqAbility
+  364435 + Journeyman Riding 33391, stock mount price 3500). **INFERRED delivery** (trainer vs the unplaced Justicar / a quest): owner may
+  override. 364435 also has a mask-less "Mounts" row (50001), so the stock race check let every race buy it: new rule in
+  `AscensionTrainerProficiency.h` — a Reborn character is never offered a class mount whose class SkillLineAbility rows exclude its race.
+- **Not restored (no data):** the Undead Paladin class *quests* (no quest rows in any cache) and a Tauren paladin class mount (no Tauren
+  row in the data; Tauren paladins now see neither the Blood Elf nor the Undead mount, ordinary riding mounts only).
+- Scenario `bb-A04-paladin-class-mounts`: Undead at 19 sees 364435 unavailable; at 20 Human buys 1113819 (13820 not listed), Blood Elf
+  buys 1134769 (no Undead mount listed), Undead buys 364435 (no Thalassian listed), Tauren sees neither; at 40 Human buys Charger
+  1123214 and Undead 364436. Harness `warcraft_reborn` asserts the trainer mapping.
+- Gap 4 (BE/Draenei start zones) unchanged (kept, as recommended).

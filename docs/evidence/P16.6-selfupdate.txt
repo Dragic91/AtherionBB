@@ -1,0 +1,56 @@
+P16.6 E2E-3 (first half): launcher self-update 0.3.0 -> 0.3.1 through the private feed (2026-11-12, owner PC)
+
+Setup
+- Installers built by tools/publish/build-launcher.ps1 (pinned Tauri CLI 2.12.4, NSIS per-user, Authenticode-signed with
+  CN=Bronzebeard Code Signing 2026a + DigiCert RFC 3161 timestamp; check-installer.ps1 PASSED for both):
+    Bronzebeard-Launcher_0.3.0_x64-setup.exe  3141600 bytes  sha256 4d2ecc383c60bec505bd84c9bdc104b83faf78355db68cae3fa3a651833c30ab
+    Bronzebeard-Launcher_0.3.1_x64-setup.exe  3141288 bytes  sha256 9de41397a4fb8da5007c573c93577e733a8cbad7137e6eecc2d36f6dd6305b06
+- Published with the updater key bb-updater-2026a (minisign form of the same ed25519 key, IMPLEMENTATION-NOTES 86):
+    bb-publish launcher-publish --feed E:\Bronzebeard\feed --channel test --installer <exe> --version 0.3.0 --base-url http://127.0.0.1:8380/ --key ...\bb-updater-2026a.key.json
+    -> launcher/files/Bronzebeard-Launcher_0.3.0_x64-setup.exe + .sig, then launcher/test/update.json (version 0.3.0)
+    same for 0.3.1 (update.json now version 0.3.1; trusted comment "timestamp:...<TAB>file:...<TAB>version:0.3.1")
+  Served by the local Caddy feed (public prefix, no token); /downloads/launcher/test/update.json (D-011 path) answers the same file.
+  Note: a first 0.3.0 publish (00:24 local) was withdrawn before anything installed it (its build lacked the ACL entries for the
+  three new commands, so the UI could not call them); the folder launcher/ was deleted and 0.3.0 rebuilt + republished.
+- Installed 0.3.0: "Bronzebeard-Launcher_0.3.0_x64-setup.exe /S /NS /D=E:\Bronzebeard\scratch\su\app" (exit 0, 1 s), then
+  portable.json {"dataDir": "E:\Bronzebeard\scratch\su\data", "remoteDebuggingPort": 9334} so this instance has its own fresh
+  data folders, runs next to the owner's preview launcher and can be driven over CDP (tests/p166-drive.mjs). settings.json:
+  feedUrl http://127.0.0.1:8380/, channel test, autoUpdateLauncher + backgroundDownloads on. No game profile.
+
+Run (UTC; app log = E:\Bronzebeard\scratch\su\data\Local\Bronzebeard\Launcher\logs\)
+- 23:32 0.3.0 with only 0.3.0 published: launcher_update_check -> {"available":false,"current":"0.3.0"}; menu shows
+  "Launcher v0.3.0", no update entry                                         [private/P16.6-selfupdate-01-v030-up-to-date.png]
+- 0.3.1 built and published to test.
+- 00:03:59 0.3.0 started; 5 s scheduler check:
+    {"fields":{"rollback":false,"url":"http://127.0.0.1:8380/launcher/files/Bronzebeard-Launcher_0.3.1_x64-setup.exe","version":"0.3.1"},"level":"INFO","msg":"launcher update available","target":"bronzebeard_launcher_lib::selfupdate","ts":"2026-11-12T00:04:10.
+    {"fields":{"rollback":false,"url":"http://127.0.0.1:8380/launcher/files/Bronzebeard-Launcher_0.3.1_x64-setup.exe","version":"0.3.1"},"level":"INFO","msg":"launcher update available","target":"bronzebeard_launcher_lib::selfupdate","ts":"2026-11-12T00:04:15.
+    {"fields":{"bytes":3141288,"version":"0.3.1"},"level":"INFO","msg":"launcher update downloaded and verified","target":"bronzebeard_launcher_lib::selfupdate","ts":"2026-11-12T00:04:15.017Z"}
+    {"fields":{"from":"0.3.0","to":"0.3.1"},"level":"INFO","msg":"installing launcher update; the app quits and the installer relaunches it","target":"bronzebeard_launcher_lib::selfupdate","ts":"2026-11-12T00:04:31.881Z"}
+    {"fields":{"settings_issues":0,"version":"0.3.1"},"level":"INFO","msg":"launcher starting","target":"bronzebeard_launcher_lib","ts":"2026-11-12T00:04:56.908Z"}
+- Menu: "Launcher 0.3.1 is ready  New"                                      [private/P16.6-selfupdate-02-v030-update-found.png]
+- Dialog "Launcher 0.3.1 is ready / Signed update" with the release notes   [private/P16.6-selfupdate-03-v030-install-dialog.png]
+- 00:04:31.881 "Install & relaunch" (launcher_update_install): app quit, NSIS ran in passive /UPDATE mode, new process started
+  00:04:56.908 as version 0.3.1 = 25 s from click to the new version running (the installer itself ~3 s; the rest is the
+  updater's exit + NSIS start + WebView2 start).
+- After relaunch: exe ProductVersion 0.3.1, Add/Remove Programs DisplayVersion 0.3.1, launcher_update_check ->
+  {"available":false,"current":"0.3.1"}, menu "Launcher v0.3.1"           [private/P16.6-selfupdate-04-v031-after-relaunch.png]
+  Data folder, settings and portable.json kept (installer replaces only its own files).
+- Authenticode of the updated exe: Get-AuthenticodeSignature -> UnknownError "A certificate chain processed, but terminated in a
+  root certificate which is not trusted by the trust provider", signer CN=Bronzebeard Code Signing 2026a, timestamp DigiCert
+  = signed and intact, root not trusted yet on this PC (owner task: tools\publish\trust-codesign-cert.ps1 as admin).
+
+What protects the update: the updater refuses anything whose minisign signature does not verify against the pubkey compiled into
+the app (unit tests: flipped byte, other key, forged trusted comment); requireSignedVersion binds update.json's version to the
+signed comment; an older version is offered only as a signed rollback (update.json rollback:true AND rollback:true in the signed
+comment; unit test selfupdate::rollback_needs_flag_and_signed_comment); install is refused while an engine op or the game runs.
+Not run here: the minimumLauncherVersion half of E2E-3 (a client release requiring 0.3.1 blocking Play on 0.3.0).
+
+Incidents during the run (both fixed in code, see IMPLEMENTATION-NOTES 93-94)
+- The 0.3.1 build's check-installer.ps1 (silent install + uninstall in %TEMP%) removed the per-user Add/Remove + install-location
+  keys that the scratch 0.3.0 install shares. 0.3.0 was re-installed over itself (/S /NS /D=...) to restore them before the run.
+  Fixes: check-installer.ps1 now exports and re-imports both keys; the app passes /D=<its own folder> to the NSIS updater, so an
+  update always lands in the running install's folder whatever the registry says.
+- 23:35:23 the idle 0.3.0 window logged "settings saved: release channel changed from=test to=stable changed=[channel]" with no
+  driver step running (the scratch window sits on the owner's desktop; the favourites "Bronzebeard Live" icon switches channels).
+  The 00:00 start therefore checked launcher/stable/update.json (404). Channel reset to test in settings.json, app restarted.
+  Every settings save now logs the changed keys and the control that asked (reason), see P16.6 channel bug notes.

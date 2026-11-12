@@ -1,0 +1,31 @@
+# branch bb/fix5-a-rows at 8fa522518; base bronzebeard/main 9dd0fc6cc (merged as 674474b1f); build ~/bb-runtime/build-fix5
+# P10.A09 batch-5 fix (Dungeon Finder XP on bosses)
+## Combined verification (all stages, focused selection)
+$ python3 -B tools/verify_all.py --settings conf/verify-all.json --stages source,build,unit,harness,gameplay --base bb/bronzebeard/main --gameplay-jobs 1 --gameplay-db-workers 4 --harness prestige_realm_cap extension_packets warcraft_reborn --scenario <19 ids>
+source   PASSED           79.4 s  10 passed, 0 failed
+build    PASSED            0.6 s  build
+unit     PASSED            1.3 s  1 tests, 0 failed
+harness  PASSED           28.7 s  3 passed, 0 failed, 0 unavailable
+gameplay PASSED          141.4 s  19 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix5/focus4-011318/report.json
+
+## Gameplay cases (report /home/bronzebeard/bb-runtime/run/verify-fix5/focus4-011318/report.json)
+PASS bb-A06-reborn-trainer-levels 10.2
+PASS lfg-final-boss-reward 10.4
+PASS lfg-level-60-reward 10.5
+PASS bb-A09-lfg-completion-xp-on-bosses 10.5
+PASS bb-A04-paladin-class-mounts 10.6
+PASS bb-A07-reborn-level-1-spells 10.6
+PASS lfg-other-wing-boss-no-reward 12.3
+PASS bb-A05-reborn-talent-budget-gates 12.4
+PASS lfg-non-final-boss-no-reward 14.3
+PASS lfg-sibling-wing-boss-7378 14.4
+PASS bb-A07-reborn-automatic-and-trainer-unlocks 14.6
+PASS bb-A09-xp-rates-x1 14.7
+PASS bb-A05-reborn-stock-talent-opcode-refused 15.2
+PASS bb-A05-reborn-guarded-by-the-light 15.7
+PASS bb-A03-reborn-pet-party-buffs 15.7
+PASS bb-A06-shaman-calls-trainer-levels 16.0
+PASS bb-A02-creation-class-gate 18.3
+PASS bb-A04-race-class-combos-part-2 19.1
+PASS bb-A04-race-class-combos-part-1 19.2

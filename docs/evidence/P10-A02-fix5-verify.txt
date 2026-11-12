@@ -1,0 +1,48 @@
+# branch bb/fix5-a-rows at 8fa522518; base bronzebeard/main 9dd0fc6cc (merged as 674474b1f); build ~/bb-runtime/build-fix5
+# P10.A02 batch-5 (realm info / ruleset assertion) and P10.X2 (prestige_realm_cap harness)
+## Harness stage
+$ python3 -B tools/verify_all.py --stages harness --harness prestige_realm_cap extension_packets warcraft_reborn
+source   SKIPPED           0.0 s
+build    SKIPPED           0.0 s
+unit     SKIPPED           0.0 s
+harness  PASSED           19.4 s  3 passed, 0 failed, 0 unavailable
+gameplay SKIPPED           0.0 s
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix5/harness3-230841/report.json
+
+## extension_packets realm-info checks
+== apps/coa-tests/prestige_realm_cap/run.py: passed (1.234 s)
+$ /usr/bin/python3 -B apps/coa-tests/prestige_realm_cap/run.py
+PASS: realm info ends one byte after its two strings
+PASS: realm info names no realm data path, so the client keeps its own archives
+PASS: realm info names the realm the auth database lists in the realm-name string
+PASS: realm info tells the stock client that add-ons are allowed
+PASS: live CoA realm flags are unchanged
+PASS: a level-80 realm keeps the Wrath ruleset
+PASS: a level-70 realm sends the Burning Crusade ruleset, whose level cap the client shows
+PASS: a level-60 realm sends the Classic ruleset, whose level cap the client shows
+PASS: a live Warcraft Reborn realm sets the Reborn creation flag and not the CoA class picker
+PASS: a level-60 Warcraft Reborn realm sends the Classic ruleset
+PASS: every realm type and class model allows add-ons and names the realm
+PASS: a realm without custom game modes still tells the client its mode is none
+PASS: a wildcard realm sends the wildcard game-mode bit
+PASS: character enumeration sends realm info followed by the secure HelpUI addon list
+PASS: Mystic altars are withheld when the realm does not offer them
+PASS: Mystic altars are delivered when the realm offers them
+PASS: a level 1 Reborn Priest starts with Smite, Power Word: Fortitude and Lesser Heal
+PASS: a level 1 Reborn Warlock starts with Shadow Bolt, Demon Skin and Summon Imp
+
+## prestige_realm_cap
+== apps/coa-tests/prestige_realm_cap/run.py: passed (1.234 s)
+$ /usr/bin/python3 -B apps/coa-tests/prestige_realm_cap/run.py
+Prestige native cap/activation and active-slot reset checks passed; engine side effects mocked
+
+## Worldserver log line on the Bronzebeard config (gameplay server)
+2026-11-12 01:16:44 INFO Realm info sent to Hababababa: type live, class model wcr, ruleset 0, realm 1 (Bronzebeard - Warcraft Reborn).
+
+## Same stages in the combined run
+source   PASSED           79.4 s  10 passed, 0 failed
+build    PASSED            0.6 s  build
+unit     PASSED            1.3 s  1 tests, 0 failed
+harness  PASSED           28.7 s  3 passed, 0 failed, 0 unavailable
+gameplay PASSED          141.4 s  19 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix5/focus4-011318/report.json
