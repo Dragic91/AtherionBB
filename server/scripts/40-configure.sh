@@ -100,8 +100,21 @@ done
 mkdir -p "$VERIFY_ETC_DIR/modules"
 rm -f "$VERIFY_ETC_DIR"/modules/*.conf
 cp "$ws" "$VERIFY_ETC_DIR/worldserver.conf"; chmod 600 "$VERIFY_ETC_DIR/worldserver.conf"
+# verify_all harness stage: isolated-MySQL tests need a mysqld + mysql pair (mysql_server_bin). Ubuntu 24.04 ships the
+# 8.0 client, which rejects the --no-login-paths flag the tests pass (8.2+), so the wrapper drops it (P10 batch 10).
+VERIFY_MYSQL_BIN="$RUN_DIR/mysql-server-bin"
+mkdir -p "$VERIFY_MYSQL_BIN"
+ln -sfn "$(command -v mysqld || echo /usr/sbin/mysqld)" "$VERIFY_MYSQL_BIN/mysqld"
+cat > "$VERIFY_MYSQL_BIN/mysql" <<'WRAP'
+#!/bin/bash
+# Drops --no-login-paths (MySQL 8.2+ client flag) for the 8.0 client; everything else goes to /usr/bin/mysql.
+args=()
+for value in "$@"; do [[ $value == --no-login-paths ]] || args+=("$value"); done
+exec /usr/bin/mysql "${args[@]}"
+WRAP
+chmod 755 "$VERIFY_MYSQL_BIN/mysql"
 if [[ -d "$SRC_DIR/conf" ]]; then
-  sed -e "s#@ETC_DIR@#$ETC_DIR#g" -e "s#@DATA_DIR@#$DATA_DIR#g" -e "s#@VERIFY_BUILD_DIR@#$VERIFY_BUILD_DIR#g" -e "s#@VERIFY_ETC_DIR@#$VERIFY_ETC_DIR#g" -e "s#@VERIFY_MODULES_DIR@#$VERIFY_MODULES_DIR#g" \
+  sed -e "s#@ETC_DIR@#$ETC_DIR#g" -e "s#@VERIFY_MYSQL_BIN@#$VERIFY_MYSQL_BIN#g" -e "s#@DATA_DIR@#$DATA_DIR#g" -e "s#@VERIFY_BUILD_DIR@#$VERIFY_BUILD_DIR#g" -e "s#@VERIFY_ETC_DIR@#$VERIFY_ETC_DIR#g" -e "s#@VERIFY_MODULES_DIR@#$VERIFY_MODULES_DIR#g" \
     "$CONF_DIR/verify-all.json.template" > "$SRC_DIR/conf/verify-all.json"
 fi
 

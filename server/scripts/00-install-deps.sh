@@ -13,7 +13,10 @@ sudo apt-get install -y \
   libmysqlclient-dev libssl-dev libbz2-dev libreadline-dev libncurses-dev \
   libboost-all-dev zlib1g-dev \
   mysql-server mysql-client \
-  python3 python3-venv tmux curl unzip p7zip-full ripgrep
+  python3 python3-venv python3-pip tmux curl unzip p7zip-full ripgrep
+
+# verify_all harness: the client Lua tests import lupa.lua51. Ubuntu's python3-lupa (1.14) lacks it, so use pip (P10 batch 10).
+python3 -m pip install --user --break-system-packages 'lupa>=2.8'
 
 # CoA needs C++20 + Boost.PropertyTree (part of libboost-all-dev).
 cmake --version | head -1
