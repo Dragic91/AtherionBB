@@ -1,26 +1,41 @@
 # P10 gameplay scenario scope: the Bronzebeard-applicable set (P10.X1)
 
-## Result (batch 5, 2026-11-12)
+## Result (batch 8, 2026-11-12)
 
-Branch `bb/fix5-a-rows` (`b4df4aa59`, bronzebeard/main `9dd0fc6cc` merged), Bronzebeard config (live module configs, cap 60, x1 XP).
-Evidence `docs/evidence/P10-X1-fix-bb-set.txt`.
-- **Run 1** (base `d5c5057e9`, rules only): 952 cases, 737 passed, 215 failed. Every failure was classified into a group below.
-- **Run 2** (fixes + main merged, classification applied): 758 cases, **751 passed**, 7 failed. Four failed only in the 15-lane batch
-  and **pass alone** (batch-sensitive: `bazaar-tokens-grey-while-leveling`, `molten-core-magmadar-ancient-cycle`,
-  `bb-A09-lfg-completion-xp-on-bosses`, `lfg-leave-dead-resurrects`, LFG teleport/fixture timing under load); three need settings the
-  live config does not use and moved to `config-prerequisite` (Felwood-pinned Call Board rotation x2, 100 % High-Risk loss chances).
-- **Final scope: 755 included, all passed** (751 in run 2 + the 4 batch-sensitive ones in a focused rerun, `rerun7`). No single
-  full run has printed `VERIFY ALL: PASSED` for exactly this set yet; the next full run should (minus the batch-sensitive timing).
-- **Not a pass for Bronzebeard as a whole:** 66 `open-triage` cases fail on the Bronzebeard config with causes not isolated (some are
-  likely real defects, e.g. the free-bag-slot off-by-one after `fill_bags`, the duplicate SMSG_COA_CONFIG at login, vanity delivery,
-  dungeon-loot lists) and 109 `unclassified-system` cases wait for the owner to classify mod-skinpeelerquest. They are listed below as
-  open work.
-- P10.X2: harness `prestige_realm_cap` PASSED (stub `HasFreepickBuild`). P10.X3: `bb-A03-reborn-pet-party-buffs`,
-  `bb-A05-reborn-guarded-by-the-light`, `bb-A06-shaman-calls-trainer-levels` PASSED (`docs/evidence/P10-A03-fix5-verify.txt`).
+Core branch `bb/fix8-triage` (bronzebeard/main `750669df9` + `bb/fix7-content`, then bronzebeard/main `f4d16f911` merged). Evidence
+`docs/evidence/P10-batch8-triage.txt`, `docs/evidence/P10-batch8-skinpeeler.txt`, `docs/evidence/P10-batch8-verify-run.txt`.
+- **open-triage closed (66 -> 0):** 4 real Bronzebeard bugs fixed in code/SQL (a), 43 test-only problems fixed (b),
+  11 pass on the batch-8 base without a change; all 58 are back in scope. 8 moved to exclusion groups (c):
+  `superseded-by-bb-variant` 1, `na-bb` 4, `config-prerequisite` 3. The group `open-triage` is removed.
+- **Skinpeeler/Apex (109):** mod-skinpeelerquest is a CoA addition first committed 2026-10-28, after the shutdown, and
+  none of its ids or names appear in the live Bronzebeard caches or refs: proposed **N/A-BB** (group `na-bb`, owner to
+  confirm). The group `unclassified-system` is removed.
+- Real bugs fixed: the duplicate SMSG_COA_CONFIG at login (Manastorm bridge resent the config while Manastorm is off),
+  the Goldshire quest POIs overwritten by the later-sorting POI restore, and (batch 7) the duplicate
+  SMSG_GAME_EVENT_INFO at login. Harness: fill_bags no longer uses items AscensionCompat auto-equips into empty slots.
+- Batch 5 history: 755 included then, all passed (`docs/evidence/P10-X1-fix-bb-set.txt`).
 
 Generated 2026-11-12 from the core files `apps/coa-gameplay-test/bronzebeard-scope.json` (rules, groups and
-per-scenario exclusions) and `apps/coa-gameplay-test/bronzebeard_scope.py` (the selector), branch `bb/fix5-a-rows`.
+per-scenario exclusions) and `apps/coa-gameplay-test/bronzebeard_scope.py` (the selector), branch `bb/fix8-triage`.
 Do not edit the lists below by hand: change the JSON and regenerate (`--excluded` prints id, group, decision, reason).
+
+## Verification/Fix (batch 8, 2026-11-12)
+
+Final run on `bb/fix8-triage` `63a9c38ff` (scope then 843; one case moved afterwards, see below), build-fix8, live module values:
+`python3 -B tools/verify_all.py --stages source,unit,harness,gameplay --gameplay-jobs 1 --gameplay-db-workers 4 --scenario $(bronzebeard_scope.py)`
+-> `run/verify-fix8/final2-063426`: source PASSED (25), unit PASSED, **harness FAILED (130 passed, 32 failed, 65 unavailable)**,
+gameplay 835 passed, 8 failed -> **VERIFY ALL: FAILED**.
+- Gameplay: the 8 failures all use shared phase-1 world spawns, LFG teleports or a 50 % High-Risk roll. Focused rerun
+  `rerun8-081041`: 7 passed; `challenge-no-high-risk-loot` failed again (loot_gold 0) and moved to `config-prerequisite`
+  (needs 100 % loss chances, Bronzebeard 50; commit `ccedd082d`). Final scope **842 included: 835 passed in the full run +
+  7 passed alone** (batch-sensitive under 15 lanes: bazaar-tokens-scaled-while-leveling, eating-rest-buff,
+  lfg-leave-dead-resurrects, lfg-shared-final-boss-arugals-rise, mythic-life-steal-6342, quest-6533-realm-first-pair,
+  trials-611-614-kill-targets-spawned).
+- Harness: the same 32 suites fail identically on the concurrent bronzebeard/main gate (`f4d16f911`, build-verify): stub
+  headers out of date for standalone harness compiles, python module `lupa` missing for 7 client tests, and a few CoA
+  level-80 expectations. Not caused by batch 8; open (see `docs/evidence/P10-batch8-verify-run.txt`).
+- Coordinator cases `dungeon-final-boss-normal-spoils` and `quest-932-lord-melenas-pool-8874`: test fixes, 6 of 6 runs
+  each passed (`two-061332`).
 
 ## How to run the Bronzebeard set
 
@@ -39,24 +54,23 @@ entry excludes them.
 
 ## Counts
 
-Catalog: **4537** scenarios. Included (Bronzebeard set): **755**. Excluded: **3782**.
+Catalog: **4565** scenarios. Included (Bronzebeard set): **842**. Excluded: **3723**.
 
 | Group | Decision | Excluded | Reason |
 |---|---|---|---|
-| `class-gate` | D-009, D-015, A02 | 3469 | A fixture uses a class Bronzebeard cannot create: Death Knight (6), Hero (10) or a CoA class (12-32). The wcr creation gate refuses them, so the case cannot set up. |
+| `class-gate` | D-009, D-015, A02 | 3468 | A fixture uses a class Bronzebeard cannot create: Death Knight (6), Hero (10) or a CoA class (12-32). The wcr creation gate refuses them, so the case cannot set up. |
 | `level-cap` | D-022, D-024 | 95 | A fixture is above level 60 (an omitted level means 80). Bronzebeard runs MaxPlayerLevel = 60, so the fixture level is invalid. |
 | `coa-xp-rates` | A09 owner default (amends D-021) | 13 | Pins the CoA PR #4128 XP rates (Rate.XP.Global 0.9295, Kill 1.0909, Elite 1.44, DungeonElite 2.175), the Vanilla 1.12 XP table (23200 XP at level 20) or player-chosen .xp rates. Bronzebeard runs the stock 3.3.5 table with every XP rate 1 (elite 2) and no player rate choice; proven by bb-A09-xp-rates-x1. |
-| `config-prerequisite` | verification.md documented prerequisite; Bronzebeard config D-024 | 19 | The contract requires module settings the Bronzebeard configuration does not use (test-only drop rates, 100 % loss chances, an hourly token cap, a feature Bronzebeard turns off). Verify it in a focused run with a configuration that has the documented values. |
+| `config-prerequisite` | verification.md documented prerequisite; Bronzebeard config D-024 | 22 | The contract requires module settings the Bronzebeard configuration does not use (test-only drop rates, 100 % loss chances, an hourly token cap, a feature Bronzebeard turns off). Verify it in a focused run with a configuration that has the documented values. |
 | `not-bronzebeard-realm` | D-009, D-020, A02 | 4 | Asserts the behaviour of another realm type (a Conquest of Azeroth class realm, a non-Reborn realm, the Season 10 Wildcard realm). On the wcr realm the opposite is correct. |
-| `superseded-by-bb-variant` | P10.X1 | 1 | Superseded by a bb-* scenario that tests the same mechanic on the wcr configuration. |
+| `superseded-by-bb-variant` | P10.X1 | 2 | Superseded by a bb-* scenario that tests the same mechanic on the wcr configuration. |
 | `creature-scaling-expectation` | C03 owner default, B06 (CoA.CreatureScaling.Enable = 1) | 6 | Expects an unscaled creature value while the realm runs CoA creature scaling; the observed values are exactly the scaled ones (World health 1.17 + 0.013 x level, Dungeon health 2.5, Dungeon damage 1.5). |
-| `unclassified-system` | A00-core-classification (UNKNOWN), no feature-inventory row | 109 | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `open-triage` | P10.X1 (batch 5 result, open) | 66 | Fails on the Bronzebeard configuration in batch 5; the cause is not isolated yet. Each row names the first failing assertion. Excluded from the gate so the gate stays meaningful, but listed as open work, not as not-applicable. |
+| `na-bb` | P10 batch 8 proposal (N/A-BB), owner to confirm | 113 | Tests content or data that live Bronzebeard did not have: a Conquest of Azeroth addition or CoA-only data, with no trace in the live Bronzebeard client caches, refs/bronzebeard-live or the archived news. Each row names the evidence. |
 
 Rules are evaluated in order: a scenario is counted in the first rule that matches (a class-gate case with a
 level-80 fixture is listed under `class-gate` only). Explicit entries apply only to scenarios no rule excluded.
 
-## Rule `class-gate` (3469)
+## Rule `class-gate` (3468)
 
 A fixture uses a class Bronzebeard cannot create: Death Knight (6), Hero (10) or a CoA class (12-32). The wcr creation gate refuses them, so the case cannot set up. Decision: D-009, D-015, A02.
 
@@ -120,23 +134,23 @@ bloodmage-acquired-taste bloodmage-adrenaline-boost-instant-cast bloodmage-adren
 bloodmage-adrenaline bloodmage-alacrity bloodmage-aneurysm-interrupt-heal bloodmage-animated-blood-defensive-3998
 bloodmage-animated-blood-melee-scaling-7428 bloodmage-aortic-aegis-party-blood-veil
 bloodmage-apotheosis-damage-to-healing-7430 bloodmage-appetite-for-blood-creature-types bloodmage-arterial-bind
-bloodmage-atheranns-anguish-504 bloodmage-atheranns-wickedness bloodmage-barely-human
-bloodmage-bite-wound-native-4251 bloodmage-blood-banquet-damage bloodmage-blood-bond-ally-damage
-bloodmage-blood-bond-out-of-combat-speed bloodmage-blood-clot bloodmage-blood-constructor-animated-blood
-bloodmage-blood-covenant-rune-3996 bloodmage-blood-covenant-summons-party-11165 bloodmage-blood-craving-missing-rage
-bloodmage-blood-curse-4106 bloodmage-blood-curse-worgen-model bloodmage-blood-cursed-armor
-bloodmage-blood-cursed-weapons bloodmage-blood-howl bloodmage-blood-moon bloodmage-blood-pact-defend-during-cast
-bloodmage-blood-pact bloodmage-blood-parasites bloodmage-blood-plague-diseased-crit
-bloodmage-blood-princes-command-bloodbolt-only-11444 bloodmage-blood-princes-command-guaranteed-crit
-bloodmage-blood-redistribution bloodmage-blood-rituals-bloodmoon-blast-heal bloodmage-blood-runs-cold-blood-pact
-bloodmage-blood-scent-execute-506 bloodmage-blood-shards-inhumane bloodmage-blood-shards-rules bloodmage-blood-shards
-bloodmage-blood-shield-combat-regeneration bloodmage-blood-trails-proc bloodmage-blood-veil-4679
-bloodmage-bloodbender bloodmage-bloodbound-etchings bloodmage-bloodcraft bloodmage-bloodleaper
-bloodmage-bloodsores-periodic-proc bloodmage-bloodsurge-bloodchaser bloodmage-bloodthorns-damage-4151
-bloodmage-bloodwell-eruption-radius-crit bloodmage-bloody-dagger-amalgam-9370 bloodmage-bloody-sacrifice
-bloodmage-cardiac-arrest-3658 bloodmage-clotting-bleeding-bonus bloodmage-coagulation-single-bleed
-bloodmage-coated-in-blood bloodmage-coated-in-darkness bloodmage-coefficients bloodmage-consolidation
-bloodmage-corrupted-blood bloodmage-council-assembled bloodmage-crimson-curse bloodmage-crimson-etchings
+bloodmage-atheranns-anguish-504 bloodmage-atheranns-wickedness bloodmage-barely-human bloodmage-bite-wound-native-4251
+bloodmage-blood-banquet-damage bloodmage-blood-bond-ally-damage bloodmage-blood-bond-out-of-combat-speed
+bloodmage-blood-clot bloodmage-blood-constructor-animated-blood bloodmage-blood-covenant-rune-3996
+bloodmage-blood-covenant-summons-party-11165 bloodmage-blood-craving-missing-rage bloodmage-blood-curse-4106
+bloodmage-blood-curse-worgen-model bloodmage-blood-cursed-armor bloodmage-blood-cursed-weapons bloodmage-blood-howl
+bloodmage-blood-moon bloodmage-blood-pact-defend-during-cast bloodmage-blood-pact bloodmage-blood-parasites
+bloodmage-blood-plague-diseased-crit bloodmage-blood-princes-command-bloodbolt-only-11444
+bloodmage-blood-princes-command-guaranteed-crit bloodmage-blood-redistribution
+bloodmage-blood-rituals-bloodmoon-blast-heal bloodmage-blood-runs-cold-blood-pact bloodmage-blood-scent-execute-506
+bloodmage-blood-shards-inhumane bloodmage-blood-shards-rules bloodmage-blood-shards
+bloodmage-blood-shield-combat-regeneration bloodmage-blood-trails-proc bloodmage-blood-veil-4679 bloodmage-bloodbender
+bloodmage-bloodbound-etchings bloodmage-bloodcraft bloodmage-bloodleaper bloodmage-bloodsores-periodic-proc
+bloodmage-bloodsurge-bloodchaser bloodmage-bloodthorns-damage-4151 bloodmage-bloodwell-eruption-radius-crit
+bloodmage-bloody-dagger-amalgam-9370 bloodmage-bloody-sacrifice bloodmage-cardiac-arrest-3658
+bloodmage-clotting-bleeding-bonus bloodmage-coagulation-single-bleed bloodmage-coated-in-blood
+bloodmage-coated-in-darkness bloodmage-coefficients bloodmage-consolidation bloodmage-corrupted-blood
+bloodmage-council-assembled bloodmage-crimson-curse bloodmage-crimson-etchings
 bloodmage-crimson-expedition-bloodbolt-crit bloodmage-crimson-feast-cursed-form bloodmage-crimson-scion-consumes-mend
 bloodmage-crimson-scion-instant-mend bloodmage-crimson-terror-transgression
 bloodmage-crimson-tide-empowered-forms-level60-5894 bloodmage-cruel-intent-lunge
@@ -144,14 +158,14 @@ bloodmage-cunning-of-atherann-stat-damage bloodmage-cup-runneth-over-3680 bloodm
 bloodmage-cursed-blood bloodmage-cursed-form-armor bloodmage-cursed-ground-cast-time-and-bleed
 bloodmage-cursed-ground-four-targets bloodmage-cursed-strikes bloodmage-dark-blood bloodmage-dark-curse
 bloodmage-dark-essence-blood-rituals bloodmage-dark-frenzy-gcd bloodmage-dark-hunt bloodmage-dark-intent-lunge-heal
-bloodmage-dark-mark-hit-chance bloodmage-dark-mending-cast-time bloodmage-dark-pact
-bloodmage-dark-presence-self-haste bloodmage-dark-sigil-crit-leech bloodmage-darkcasting-3042
-bloodmage-darkfallens-embrace-haste-range bloodmage-dissipation bloodmage-dominion-of-blood-vampiric-fang
-bloodmage-easy-prey bloodmage-endure-the-curse bloodmage-enraging-howls bloodmage-enraging-wounds-leech
-bloodmage-enthraller-crit-chance bloodmage-essence-harvester-fang-reset bloodmage-eternal-coefficients-7176
-bloodmage-eternal-curse-death bloodmage-eternal-curse-item-armor-9509 bloodmage-eternal-curse-tank-stance
-bloodmage-eternal-curse-teaches bloodmage-eternal-hunt bloodmage-eternal-presence bloodmage-eternal-resolve
-bloodmage-eternal-spec-rotclaw-paid bloodmage-everhungry bloodmage-eyes-in-the-night-ally-bats-3247
+bloodmage-dark-mark-hit-chance bloodmage-dark-mending-cast-time bloodmage-dark-pact bloodmage-dark-presence-self-haste
+bloodmage-dark-sigil-crit-leech bloodmage-darkcasting-3042 bloodmage-darkfallens-embrace-haste-range
+bloodmage-dissipation bloodmage-dominion-of-blood-vampiric-fang bloodmage-easy-prey bloodmage-endure-the-curse
+bloodmage-enraging-howls bloodmage-enraging-wounds-leech bloodmage-enthraller-crit-chance
+bloodmage-essence-harvester-fang-reset bloodmage-eternal-coefficients-7176 bloodmage-eternal-curse-death
+bloodmage-eternal-curse-item-armor-9509 bloodmage-eternal-curse-tank-stance bloodmage-eternal-curse-teaches
+bloodmage-eternal-hunt bloodmage-eternal-presence bloodmage-eternal-resolve bloodmage-eternal-spec-rotclaw-paid
+bloodmage-everhungry bloodmage-eyes-in-the-night-ally-bats-3247
 bloodmage-eyes-in-the-night-threat-redirect-high-health-3247
 bloodmage-eyes-in-the-night-threat-redirect-low-health-3247 bloodmage-fang-over-fang-proc-chance
 bloodmage-fang-over-fang-reave-reset bloodmage-fearmonger-tick-and-cost bloodmage-female-running-wild
@@ -175,12 +189,11 @@ bloodmage-pooled-vitality-empowered-glow-8454 bloodmage-pooled-vitality-grant bl
 bloodmage-puncturing-fangs bloodmage-purify-blood-shadow-damage bloodmage-rabid-howl-cooldowns
 bloodmage-rage-spell-power bloodmage-raging-hunger bloodmage-red-thirst bloodmage-rejuvenating-shadows
 bloodmage-relentless-aortic-assault bloodmage-repicked-talent-keeps-ranks-8991 bloodmage-running-wild-4468
-bloodmage-running-wild-journeyman-4468 bloodmage-sacrificial-rite-cursed-blood
-bloodmage-sanguinary-offering-exclusive bloodmage-sanguine-essence-blast-echo-6653
-bloodmage-sanguine-essence-keeps-weapons-7008 bloodmage-sanguine-essence-low-level-blast-6376
-bloodmage-sanguine-essence-mend-replication bloodmage-sanguine-essence-mortal-5813
-bloodmage-sanguine-essence-spellbook-duplicate-6721 bloodmage-sanguine-essence-wand-9437
-bloodmage-sanguine-mend-cursed-form bloodmage-sanguine-scion-bloodbolt-crit
+bloodmage-running-wild-journeyman-4468 bloodmage-sacrificial-rite-cursed-blood bloodmage-sanguinary-offering-exclusive
+bloodmage-sanguine-essence-blast-echo-6653 bloodmage-sanguine-essence-keeps-weapons-7008
+bloodmage-sanguine-essence-low-level-blast-6376 bloodmage-sanguine-essence-mend-replication
+bloodmage-sanguine-essence-mortal-5813 bloodmage-sanguine-essence-spellbook-duplicate-6721
+bloodmage-sanguine-essence-wand-9437 bloodmage-sanguine-mend-cursed-form bloodmage-sanguine-scion-bloodbolt-crit
 bloodmage-saturating-sutures-consumed-by-mend-11227 bloodmage-saturating-sutures-cost
 bloodmage-screech-of-the-darkwing bloodmage-shadow-bat-cap-10614 bloodmage-shadow-bat-level-damage-9158
 bloodmage-shadow-bat-no-random-aggro-10213 bloodmage-shadow-bat-single-bite-and-heal-10614 bloodmage-shadow-howl
@@ -199,11 +212,10 @@ bloodmage-vitality-for-later-spirit-heal bloodmage-waves-of-blood bloodmage-wick
 books-announcements-first-ranks books-announcements-rank-above books-live-repro books-rank-refresh
 boss-stun-immunity-7287 brill-beginner-book-and-simmer brill-coa-class-trainers-6552
 brother-neals-bell-tower-turn-in-7798 callboard-cache-open-releases-loot-11208 callboard-cache-spec-loot
-caught-tracker-searing-gorge-11259 celedorns-bread-four-distinct-npcs-10294
-challenges-inn-sane-mana-regeneration-6084 challenges-inn-sane-rest-buff-mana-outdoors-11278
-challenges-plains-stalker-minion-kill-credit-10341 challenges-slow-and-steady-half-experience-10588
-change-potions-service-flags character-advancement-atomic-upload character-advancement-masters-tome-4827
-character-advancement-native-inspect character-advancement-native-requests
+caught-tracker-searing-gorge-11259 celedorns-bread-four-distinct-npcs-10294 challenges-inn-sane-mana-regeneration-6084
+challenges-inn-sane-rest-buff-mana-outdoors-11278 challenges-plains-stalker-minion-kill-credit-10341
+challenges-slow-and-steady-half-experience-10588 change-potions-service-flags character-advancement-atomic-upload
+character-advancement-masters-tome-4827 character-advancement-native-inspect character-advancement-native-requests
 character-advancement-native-signature-switch character-advancement-specialization-slot-class-change
 character-advancement-specialization-slot-large-build character-advancement-specialization-slot-refusals
 character-advancement-specialization-slots character-advancement-specialization-tomes
@@ -223,10 +235,10 @@ chronomancer-chaos-omen-gravity-bomb chronomancer-chaotic-time-cooldown chronoma
 chronomancer-cheating-time-flux-extension chronomancer-chromatic-shard-level-sixty-6249
 chronomancer-chronological-instant-discordance chronomancer-clocked-in-buff chronomancer-clocked-in-consumption
 chronomancer-concentrated-fate-echo-fragments chronomancer-conduction-burst-continuum
-chronomancer-constant-recovery-recovering chronomancer-continuum-exclusivity
-chronomancer-continuum-restoration-dispel chronomancer-converge-the-infinite chronomancer-crown-of-power
-chronomancer-crystal-cannon-from-discordance chronomancer-deconstruction chronomancer-destabilize-time-cast-slow
-chronomancer-discovery-stacks chronomancer-distorted-time chronomancer-echo-fragment-continuum-distortion-consumption
+chronomancer-constant-recovery-recovering chronomancer-continuum-exclusivity chronomancer-continuum-restoration-dispel
+chronomancer-converge-the-infinite chronomancer-crown-of-power chronomancer-crystal-cannon-from-discordance
+chronomancer-deconstruction chronomancer-destabilize-time-cast-slow chronomancer-discovery-stacks
+chronomancer-distorted-time chronomancer-echo-fragment-continuum-distortion-consumption
 chronomancer-echo-fragments-artificers-wand chronomancer-echo-fragments-wand-of-time chronomancer-elder-wand-proc
 chronomancer-end-of-time chronomancer-endless-sands-reverse-wound-consumption
 chronomancer-entropy-overload-snare-resist chronomancer-entropy-reversal-disease-duration
@@ -262,8 +274,8 @@ chronomancer-singularity-core-trigger-range-7563 chronomancer-slipstream-banish
 chronomancer-splitting-time-crystal-cannon chronomancer-sporadic-incantations-flux-emitter
 chronomancer-tamed-incantations-echo-fragment-duration chronomancer-teleport-caverns-of-time-9755
 chronomancer-temporal-anomaly-bank-3627 chronomancer-temporal-convergence-proc chronomancer-temporal-dissonance-slow
-chronomancer-temporal-focus-immunity chronomancer-temporal-resilience-strike-6968
-chronomancer-the-vast-infinite-share chronomancer-threads-of-eternity-mark chronomancer-time-beacon-durations
+chronomancer-temporal-focus-immunity chronomancer-temporal-resilience-strike-6968 chronomancer-the-vast-infinite-share
+chronomancer-threads-of-eternity-mark chronomancer-time-beacon-durations
 chronomancer-time-is-a-circle-continuum-extension chronomancer-time-is-a-circle-singularity-core-extension-11228
 chronomancer-time-means-nothing-erosion chronomancer-time-out-cancel-expediting chronomancer-time-out-cancel-ranks
 chronomancer-time-out-natural-expiry chronomancer-time-wizard-crit-chance chronomancer-timeguard-absorb
@@ -321,12 +333,12 @@ cultist-strength-of-the-sha cultist-summon-mindbender-missing-template
 cultist-summoning-obelisk-two-participants-10961 cultist-tales-of-woe-dark-veil
 cultist-teachings-of-mythrax-nzoth-tentacle-duration cultist-teachings-of-mythrax-permanent-presence
 cultist-teachings-of-mythrax-yshaarj-curse-duration cultist-tentacle-of-cthun-target-selection
-cultist-tentacle-of-cthun-totem-bar-9893 cultist-terror cultist-total-madness cultist-ungodly-blessing
-cultist-visions cultist-void-augmentation-tooltip-6713 cultist-void-augmentation cultist-void-blessing
-cultist-void-enchanted-armor cultist-void-rage cultist-void-touched-blade-of-yogg-saron-11428
-cultist-void-touched-marks-and-gaze-heals-11428 cultist-void-touched-shadow-pennant-11428 cultist-voidwarding
-cultist-warrior-of-old-gods cultist-wicked-thoughts cultist-worrysome-idol-missing-mana cultist-yogg-saron-embrace
-cultist-yshaarj-enforcer cultist-yshaarj-tentacle-scale-5319 cultist-yshaarj-tentacle-slam-hits-target-11661
+cultist-tentacle-of-cthun-totem-bar-9893 cultist-terror cultist-total-madness cultist-ungodly-blessing cultist-visions
+cultist-void-augmentation-tooltip-6713 cultist-void-augmentation cultist-void-blessing cultist-void-enchanted-armor
+cultist-void-rage cultist-void-touched-blade-of-yogg-saron-11428 cultist-void-touched-marks-and-gaze-heals-11428
+cultist-void-touched-shadow-pennant-11428 cultist-voidwarding cultist-warrior-of-old-gods cultist-wicked-thoughts
+cultist-worrysome-idol-missing-mana cultist-yogg-saron-embrace cultist-yshaarj-enforcer
+cultist-yshaarj-tentacle-scale-5319 cultist-yshaarj-tentacle-slam-hits-target-11661
 custom-class-combat-rating-conversion custom-class-parry-legacy-caster-6775 custom-class-parry-melee-fallback-6775
 custom-class-racial-actives custom-class-racial-restored-without-auto-progression custom-class-starting-action-bar
 damage-from-caster-school-mask dark-ranger-generals-kit-full-set-11976 darkfallen-lament-bonus-healing-6482
@@ -344,23 +356,23 @@ echo-ridge-mine-copper-floor-10703 echo-ridge-mine-ghost-northshire-spirit-heale
 eliza-narsingway-stable-master-11393 elwynn-gnoll-camp-ghost-spirit-healer-7175 escort-return-chained-pulls-11474
 fairbanks-area-sleep-spares-tank-healer-duo fairbanks-area-sleep-spares-tank-healer
 fargodeep-mine-ghost-goldshire-spirit-healer-7648 feather-of-ancients
-feed-duskhound-description-names-duskbat-meat-10875 felsworn-annihilan-strike-felfury
-felsworn-armaments-of-the-legion felsworn-azzinoths-assault-inner-demon felsworn-azzinoths-assault-rank2-inner-demon
-felsworn-azzinoths-rage felsworn-betray-inner-demon-damage-6859 felsworn-black-magic
-felsworn-burning-commander-native-equipment-4655 felsworn-burning-legionnaire felsworn-burning-rage
-felsworn-chaos-rush-airborne-forward-9874 felsworn-chaos-rush-movement-direction-9397
-felsworn-chaos-rush-speed-distance-9404 felsworn-chaos-soldier felsworn-chaotic-proc-chance felsworn-consumed-by-fel
-felsworn-dark-teachings felsworn-demonborn felsworn-demonic-evasion felsworn-dual-wield-single-spellbook-entry-8789
-felsworn-embracing-evil felsworn-eye-of-the-tyrant felsworn-fel-haze felsworn-fel-infusion felsworn-fel-monstrosity
-felsworn-fel-rift-teleport felsworn-fel-torpedo-breaks-root-11705 felsworn-fel-torpedo-native-replacement-6156
-felsworn-felfire-adept felsworn-felgorged felsworn-felrend-felfury-no-target-7299 felsworn-felwrath-cast-while-moving
-felsworn-glaiving felsworn-guldans-gift felsworn-guldans-prodigy felsworn-hateforged-barrier-cast-4666
-felsworn-hulking-demon felsworn-idle-doomstride-item-procs felsworn-illidans-favor
-felsworn-illidans-guile-early-exit-9993 felsworn-illidari-intuition-exclusivity felsworn-infernal-armor
-felsworn-infernal-constitution felsworn-inner-demon-off-gcd-9450 felsworn-inner-demon-recast-extends-9578
-felsworn-legion-march felsworn-legionfall-proc-chance felsworn-magic-fiend felsworn-mannoroths-rage
-felsworn-nether-disciple felsworn-nether-spirit felsworn-noxxion-charm-immunity-4835 felsworn-oppressive-ruin
-felsworn-outland-slaver felsworn-pact-hunter felsworn-pit-lords-strength felsworn-quick-carving
+feed-duskhound-description-names-duskbat-meat-10875 felsworn-annihilan-strike-felfury felsworn-armaments-of-the-legion
+felsworn-azzinoths-assault-inner-demon felsworn-azzinoths-assault-rank2-inner-demon felsworn-azzinoths-rage
+felsworn-betray-inner-demon-damage-6859 felsworn-black-magic felsworn-burning-commander-native-equipment-4655
+felsworn-burning-legionnaire felsworn-burning-rage felsworn-chaos-rush-airborne-forward-9874
+felsworn-chaos-rush-movement-direction-9397 felsworn-chaos-rush-speed-distance-9404 felsworn-chaos-soldier
+felsworn-chaotic-proc-chance felsworn-consumed-by-fel felsworn-dark-teachings felsworn-demonborn
+felsworn-demonic-evasion felsworn-dual-wield-single-spellbook-entry-8789 felsworn-embracing-evil
+felsworn-eye-of-the-tyrant felsworn-fel-haze felsworn-fel-infusion felsworn-fel-monstrosity felsworn-fel-rift-teleport
+felsworn-fel-torpedo-breaks-root-11705 felsworn-fel-torpedo-native-replacement-6156 felsworn-felfire-adept
+felsworn-felgorged felsworn-felrend-felfury-no-target-7299 felsworn-felwrath-cast-while-moving felsworn-glaiving
+felsworn-guldans-gift felsworn-guldans-prodigy felsworn-hateforged-barrier-cast-4666 felsworn-hulking-demon
+felsworn-idle-doomstride-item-procs felsworn-illidans-favor felsworn-illidans-guile-early-exit-9993
+felsworn-illidari-intuition-exclusivity felsworn-infernal-armor felsworn-infernal-constitution
+felsworn-inner-demon-off-gcd-9450 felsworn-inner-demon-recast-extends-9578 felsworn-legion-march
+felsworn-legionfall-proc-chance felsworn-magic-fiend felsworn-mannoroths-rage felsworn-nether-disciple
+felsworn-nether-spirit felsworn-noxxion-charm-immunity-4835 felsworn-oppressive-ruin felsworn-outland-slaver
+felsworn-pact-hunter felsworn-pit-lords-strength felsworn-quick-carving
 felsworn-sargeras-embrace-refunds-felfury-11080 felsworn-sargeron-smite-energy
 felsworn-sargeron-smite-inner-demon-critical-5973 felsworn-sargeron-smite-inner-demon-normal-5973
 felsworn-sargeron-smite-rank9-inner-demon felsworn-sculptor-of-doom felsworn-shadow-magi felsworn-skull-of-guldan
@@ -407,74 +419,74 @@ hero-shaman-conduit-lightning-shield-9700 hero-slam-variants-deal-damage hero-sp
 hero-starburst-barrage-stacks-from-arcane-barrage-10722 hero-starburst-barrage-stacks-from-starfire-10722
 hero-starcall-coefficients-6990 hero-templars-slash-charges-6568 hero-valkyrs-calling-holy-damage-7442
 high-risk-selection-needs-level-15-9174 high-risk-selection-xp-tooltip-9333
-hoax-unclaimed-belongings-decoy-chest-10644 hookfang-corrosive-poison-tooltip-7988
-horsemans-seal-required-level-10228 icehide-skinnable-7138 ironman-high-risk-trial-activates-at-level-1-11784
-item-chance-on-hit-ppm-from-tooltip item-chance-on-hit-proc-grants-no-runic-power-10796
-item-deadmans-hand-freeze-target-9606 item-emberscale-greatsword-procs-11217 item-explorers-last-wish-procs-11218
-item-flamefist-claw-ppm-10351 item-icon-of-khan-maraudos-proc-10583 item-mokrash-circlet-struck-proc-11662
-item-party-portals-6240 item-personal-bank-vault-ground-9647 item-ruby-giant-eye-proc-11733
-item-scaling-armor-damage-modifier-9342 item-scaling-mapless-loot item-scaling-reborn-armor
-item-shadowhide-claw-infusion-10585 item-shadowhide-claw-infusion-11221 item-spark-of-infernus-proc-11660
-item-stormwitch-staff-thunderstrike-proc-11308 item-time-stream-slasher-blister-chain-procs-10732
-jammalan-hex-mythic-targets-damage-dealer jammalan-hex-skips-lone-player jammalan-hex-targets-damage-dealer
-jammalan-hex-targets-non-coa-damage-dealer jasperlode-mine-ghost-tower-of-azora-spirit-healer-7648
-jasperlode-spirit-healer-revive-stays-7648 karazhan-malchezaar-enfeeble-stale-health-8319
-kleptomanic-demon-loots-kills-8553 knight-brimstone-bludgeon-native-purchase-5589
-knight-burning-blade-visible-uses-5602 knight-decimation-pvp-visible-uses-5602 knight-decimation-visible-uses-5602
-knight-demonic-blade-visible-uses-5602 knight-gorged-brimstone-cooldown-11157
-knight-gorged-native-heal-cooldowns-6348-6349 knight-of-xoroth-absolutism-meatsaw-armor-ignore
-knight-of-xoroth-black-skull-shield-shieldgore knight-of-xoroth-boundless-fury-pestilence-of-death-unleash
-knight-of-xoroth-brimstone-bludgeon-bar-relog knight-of-xoroth-brimstone-bludgeon-replaces-sever-11004
-knight-of-xoroth-brimstone-bludgeon-unleash-pestilence-9988 knight-of-xoroth-brimstones-blood-demons-blood-chance
-knight-of-xoroth-brute-strength-crit-and-range knight-of-xoroth-burning-swings-charges
-knight-of-xoroth-chainwhip-interrupt-refund knight-of-xoroth-chop-shop-blood-crit
-knight-of-xoroth-cinderblade-crit-rating-and-hit knight-of-xoroth-combusting-blade-int-and-cost
-knight-of-xoroth-consuming-blade-crit-and-expertise knight-of-xoroth-curse-black-shield-rank-10698
-knight-of-xoroth-darkrider-mark-duration knight-of-xoroth-decimation-warbringer-aoe-guaranteed-crit
-knight-of-xoroth-demonfire-command-implosion-cooldown knight-of-xoroth-demonfire-plating-damage-and-stamina
-knight-of-xoroth-demonfire-plating-rank1-damage-and-stamina knight-of-xoroth-demonfire-spender-scaling
-knight-of-xoroth-demonic-power-threat-modifiers knight-of-xoroth-demonic-rage-extra-rage
-knight-of-xoroth-dread-annihilation-6534 knight-of-xoroth-dreadriders-stomp-feared-target
-knight-of-xoroth-dreadsteed-portal-display-5503 knight-of-xoroth-dreadsteed-portal-riding-speed-11970
-knight-of-xoroth-fiend-of-forges-bulwark-crit knight-of-xoroth-fiend-tooltip-5293
-knight-of-xoroth-flames-level32-5865 knight-of-xoroth-flames-of-xoroth-breath-visual
-knight-of-xoroth-flames-of-xoroth-damage knight-of-xoroth-flames-reported-rank-4111
-knight-of-xoroth-gift-from-hell-rage-cost knight-of-xoroth-greater-imp-pet-with-companion
-knight-of-xoroth-greater-imp-solo-kill-xp knight-of-xoroth-grotesque-seeking-flame-gcd-4284
-knight-of-xoroth-heart-of-xoroth-demons-blood-cap knight-of-xoroth-hellbound-charge-bfd-speed
-knight-of-xoroth-hellbreaker-unleash-pestilence-cleanse knight-of-xoroth-hellbringer-raid-damage
-knight-of-xoroth-hellfire-advance-distance-4257 knight-of-xoroth-hellfire-forgemaster-block-value
-knight-of-xoroth-hellfire-imp-creator-5490 knight-of-xoroth-hellfire-imp-creator-bot-5490
-knight-of-xoroth-hellfire-imp-melee knight-of-xoroth-hellfire-reprimand-firebolt-9057
-knight-of-xoroth-hellfire-stirrups-speed-9850 knight-of-xoroth-hellfire-striker-crit-and-hit
-knight-of-xoroth-hellknight-movement-5599 knight-of-xoroth-hellsmelted-armor-imp-block
-knight-of-xoroth-hellsmelted-burning-blade-crit-damage knight-of-xoroth-hellwrath-demons-blood-black-shield
-knight-of-xoroth-hook-line-and-sinker-cooldown knight-of-xoroth-imp-gang-boss-extra-imps
-knight-of-xoroth-imp-pestilence-after-relog knight-of-xoroth-imp-rush-autocast-toggle-9211
-knight-of-xoroth-imp-rush-survives-remount-11553 knight-of-xoroth-impcaller-shieldgore
-knight-of-xoroth-impish-pestilence-greater-imp knight-of-xoroth-infernal-pummeling-melt-damage-taken
-knight-of-xoroth-infernal-pursuit-haste-and-root knight-of-xoroth-infernal-pursuit-rank2-haste-and-root
-knight-of-xoroth-jagged-edge-rage-from-damage knight-of-xoroth-knight-of-pestilence-crit-damage
-knight-of-xoroth-legion-strength-armor-ignore knight-of-xoroth-mounted-reaver-cooldown
-knight-of-xoroth-murderous-might-demonfire-spenders knight-of-xoroth-mutilation-gore-infernal-sever-damage
-knight-of-xoroth-prestige-defiance-signature-6630 knight-of-xoroth-prestige-signature-completion-2-6916
-knight-of-xoroth-prestige-signature-completion-9-6916 knight-of-xoroth-ragefist-rage-and-disarm
-knight-of-xoroth-render-haste-rating knight-of-xoroth-sacrificial-circle-client-row-7607
-knight-of-xoroth-screamin-demon-pestilence-cooldown knight-of-xoroth-shadowflame-forge-hellmaw-duration
-knight-of-xoroth-shieldgore-higher-rank-scaling-8862 knight-of-xoroth-shieldgore-replaces-infernal-strike
-knight-of-xoroth-soul-furnace-imp-absorb-shield knight-of-xoroth-speed-demon-suffuse-movement-speed
-knight-of-xoroth-suffuse-single-buff-11578 knight-of-xoroth-suffusion-of-essence-suffuse-duration
-knight-of-xoroth-to-ashes-demonfire-spender-crit knight-of-xoroth-unbound-inferno-flames-debuff
-knight-of-xoroth-war-pig-physical-damage knight-of-xoroth-warbringer-rank6-demonfire-scaling
-knight-of-xoroth-warden-of-hellfire-damage knight-of-xoroth-xorothian-empowerment-raid-attack-power
-knight-of-xoroth-xorothian-finesse-parry knight-of-xoroth-xorothian-strength-stat knight-shieldgore-bar-relogin-7363
-knight-shieldgore-book-parent-gate-5276 knight-skulltaker-known-book-rank-5278 knight-spec-tree-free-nodes
-knight-warbringer-book-parent-gate-5279 knight-warbringer-demonic-blade-main-trigger-5601
-knight-warbringer-native-rank-replacement-4191 knight-warbringer-relogin-7760
-krastinov-ghoulish-potion-targets-damage-dealer-splashes-tank lbrs-one-razmorg-on-bridge-11701
-legacy-bear-voidwalker-class-quest-spells-6132 legacy-class-quest-spells lfg-need-max-armor-8847
-lfg-need-shield-witch-doctor-10516 lfg-need-spell-power-armor-felsworn-10711 login-stock-class-advancement-state
-loot-jewelcrafting-recipe-expansion-7929 lost-riggers-cove-captains-compass-ground-10647 lunar-eclipse-consumption
+hoax-unclaimed-belongings-decoy-chest-10644 hookfang-corrosive-poison-tooltip-7988 horsemans-seal-required-level-10228
+icehide-skinnable-7138 ironman-high-risk-trial-activates-at-level-1-11784 item-chance-on-hit-ppm-from-tooltip
+item-chance-on-hit-proc-grants-no-runic-power-10796 item-deadmans-hand-freeze-target-9606
+item-emberscale-greatsword-procs-11217 item-explorers-last-wish-procs-11218 item-flamefist-claw-ppm-10351
+item-icon-of-khan-maraudos-proc-10583 item-mokrash-circlet-struck-proc-11662 item-party-portals-6240
+item-personal-bank-vault-ground-9647 item-ruby-giant-eye-proc-11733 item-scaling-armor-damage-modifier-9342
+item-scaling-mapless-loot item-scaling-reborn-armor item-shadowhide-claw-infusion-10585
+item-shadowhide-claw-infusion-11221 item-spark-of-infernus-proc-11660 item-stormwitch-staff-thunderstrike-proc-11308
+item-time-stream-slasher-blister-chain-procs-10732 jammalan-hex-mythic-targets-damage-dealer
+jammalan-hex-skips-lone-player jammalan-hex-targets-damage-dealer jammalan-hex-targets-non-coa-damage-dealer
+jasperlode-mine-ghost-tower-of-azora-spirit-healer-7648 jasperlode-spirit-healer-revive-stays-7648
+karazhan-malchezaar-enfeeble-stale-health-8319 kleptomanic-demon-loots-kills-8553
+knight-brimstone-bludgeon-native-purchase-5589 knight-burning-blade-visible-uses-5602
+knight-decimation-pvp-visible-uses-5602 knight-decimation-visible-uses-5602 knight-demonic-blade-visible-uses-5602
+knight-gorged-brimstone-cooldown-11157 knight-gorged-native-heal-cooldowns-6348-6349
+knight-of-xoroth-absolutism-meatsaw-armor-ignore knight-of-xoroth-black-skull-shield-shieldgore
+knight-of-xoroth-boundless-fury-pestilence-of-death-unleash knight-of-xoroth-brimstone-bludgeon-bar-relog
+knight-of-xoroth-brimstone-bludgeon-replaces-sever-11004 knight-of-xoroth-brimstone-bludgeon-unleash-pestilence-9988
+knight-of-xoroth-brimstones-blood-demons-blood-chance knight-of-xoroth-brute-strength-crit-and-range
+knight-of-xoroth-burning-swings-charges knight-of-xoroth-chainwhip-interrupt-refund
+knight-of-xoroth-chop-shop-blood-crit knight-of-xoroth-cinderblade-crit-rating-and-hit
+knight-of-xoroth-combusting-blade-int-and-cost knight-of-xoroth-consuming-blade-crit-and-expertise
+knight-of-xoroth-curse-black-shield-rank-10698 knight-of-xoroth-darkrider-mark-duration
+knight-of-xoroth-decimation-warbringer-aoe-guaranteed-crit knight-of-xoroth-demonfire-command-implosion-cooldown
+knight-of-xoroth-demonfire-plating-damage-and-stamina knight-of-xoroth-demonfire-plating-rank1-damage-and-stamina
+knight-of-xoroth-demonfire-spender-scaling knight-of-xoroth-demonic-power-threat-modifiers
+knight-of-xoroth-demonic-rage-extra-rage knight-of-xoroth-dread-annihilation-6534
+knight-of-xoroth-dreadriders-stomp-feared-target knight-of-xoroth-dreadsteed-portal-display-5503
+knight-of-xoroth-dreadsteed-portal-riding-speed-11970 knight-of-xoroth-fiend-of-forges-bulwark-crit
+knight-of-xoroth-fiend-tooltip-5293 knight-of-xoroth-flames-level32-5865
+knight-of-xoroth-flames-of-xoroth-breath-visual knight-of-xoroth-flames-of-xoroth-damage
+knight-of-xoroth-flames-reported-rank-4111 knight-of-xoroth-gift-from-hell-rage-cost
+knight-of-xoroth-greater-imp-pet-with-companion knight-of-xoroth-greater-imp-solo-kill-xp
+knight-of-xoroth-grotesque-seeking-flame-gcd-4284 knight-of-xoroth-heart-of-xoroth-demons-blood-cap
+knight-of-xoroth-hellbound-charge-bfd-speed knight-of-xoroth-hellbreaker-unleash-pestilence-cleanse
+knight-of-xoroth-hellbringer-raid-damage knight-of-xoroth-hellfire-advance-distance-4257
+knight-of-xoroth-hellfire-forgemaster-block-value knight-of-xoroth-hellfire-imp-creator-5490
+knight-of-xoroth-hellfire-imp-creator-bot-5490 knight-of-xoroth-hellfire-imp-melee
+knight-of-xoroth-hellfire-reprimand-firebolt-9057 knight-of-xoroth-hellfire-stirrups-speed-9850
+knight-of-xoroth-hellfire-striker-crit-and-hit knight-of-xoroth-hellknight-movement-5599
+knight-of-xoroth-hellsmelted-armor-imp-block knight-of-xoroth-hellsmelted-burning-blade-crit-damage
+knight-of-xoroth-hellwrath-demons-blood-black-shield knight-of-xoroth-hook-line-and-sinker-cooldown
+knight-of-xoroth-imp-gang-boss-extra-imps knight-of-xoroth-imp-pestilence-after-relog
+knight-of-xoroth-imp-rush-autocast-toggle-9211 knight-of-xoroth-imp-rush-survives-remount-11553
+knight-of-xoroth-impcaller-shieldgore knight-of-xoroth-impish-pestilence-greater-imp
+knight-of-xoroth-infernal-pummeling-melt-damage-taken knight-of-xoroth-infernal-pursuit-haste-and-root
+knight-of-xoroth-infernal-pursuit-rank2-haste-and-root knight-of-xoroth-jagged-edge-rage-from-damage
+knight-of-xoroth-knight-of-pestilence-crit-damage knight-of-xoroth-legion-strength-armor-ignore
+knight-of-xoroth-mounted-reaver-cooldown knight-of-xoroth-murderous-might-demonfire-spenders
+knight-of-xoroth-mutilation-gore-infernal-sever-damage knight-of-xoroth-prestige-defiance-signature-6630
+knight-of-xoroth-prestige-signature-completion-2-6916 knight-of-xoroth-prestige-signature-completion-9-6916
+knight-of-xoroth-ragefist-rage-and-disarm knight-of-xoroth-render-haste-rating
+knight-of-xoroth-sacrificial-circle-client-row-7607 knight-of-xoroth-screamin-demon-pestilence-cooldown
+knight-of-xoroth-shadowflame-forge-hellmaw-duration knight-of-xoroth-shieldgore-higher-rank-scaling-8862
+knight-of-xoroth-shieldgore-replaces-infernal-strike knight-of-xoroth-soul-furnace-imp-absorb-shield
+knight-of-xoroth-speed-demon-suffuse-movement-speed knight-of-xoroth-suffuse-single-buff-11578
+knight-of-xoroth-suffusion-of-essence-suffuse-duration knight-of-xoroth-to-ashes-demonfire-spender-crit
+knight-of-xoroth-unbound-inferno-flames-debuff knight-of-xoroth-war-pig-physical-damage
+knight-of-xoroth-warbringer-rank6-demonfire-scaling knight-of-xoroth-warden-of-hellfire-damage
+knight-of-xoroth-xorothian-empowerment-raid-attack-power knight-of-xoroth-xorothian-finesse-parry
+knight-of-xoroth-xorothian-strength-stat knight-shieldgore-bar-relogin-7363 knight-shieldgore-book-parent-gate-5276
+knight-skulltaker-known-book-rank-5278 knight-spec-tree-free-nodes knight-warbringer-book-parent-gate-5279
+knight-warbringer-demonic-blade-main-trigger-5601 knight-warbringer-native-rank-replacement-4191
+knight-warbringer-relogin-7760 krastinov-ghoulish-potion-targets-damage-dealer-splashes-tank
+lbrs-one-razmorg-on-bridge-11701 legacy-bear-voidwalker-class-quest-spells-6132 legacy-class-quest-spells
+lfg-need-max-armor-8847 lfg-need-shield-witch-doctor-10516 lfg-need-spell-power-armor-felsworn-10711
+login-stock-class-advancement-state loot-jewelcrafting-recipe-expansion-7929
+lost-riggers-cove-captains-compass-ground-10647 lunar-eclipse-consumption
 magtheridon-release-after-channeler-pull-8933 manastorm-arugal-duo-curse-no-evade-10356
 manastorm-arugal-solo-curse-no-evade-8345 manastorm-arugal-solo-kit-curse-no-evade manastorm-cogsworth-next-rank
 manastorm-companions-between-floors manastorm-jammalan-solo-charm-no-evade-8129 manastorm-leave-starter-items-4471
@@ -528,9 +540,9 @@ necromancer-march-of-the-dead-keeps-formation-11464 necromancer-march-of-the-dea
 necromancer-minion-attack-spells-5692 necromancer-minion-health-level-10 necromancer-minion-health-level-35
 necromancer-minion-health-level-60 necromancer-minions-mounted-7457
 necromancer-minions-pacified-while-owner-charmed-8284 necromancer-minions-take-less-creature-damage
-necromancer-mutation-disease-tick-rate necromancer-naxxramas-prodigy-resistances
-necromancer-necrosis-disease-duration necromancer-nerzhuls-blessing-runic-power necromancer-overwhelming-force-9788
-necromancer-pandemic-virulency necromancer-permafrost-class-spells-only-10844 necromancer-permafrost-glacial-impact
+necromancer-mutation-disease-tick-rate necromancer-naxxramas-prodigy-resistances necromancer-necrosis-disease-duration
+necromancer-nerzhuls-blessing-runic-power necromancer-overwhelming-force-9788 necromancer-pandemic-virulency
+necromancer-permafrost-class-spells-only-10844 necromancer-permafrost-glacial-impact
 necromancer-permafrost-stacks-non-rime-cast-10270 necromancer-petless-command-crypt-explosion-4063
 necromancer-raise-replaces-oldest-5889 necromancer-reclaimed-life-raise-cast-time
 necromancer-ritual-return-circle-aura-6483 necromancer-rogue-stealth necromancer-rotting-flesh-level-passive
@@ -561,10 +573,10 @@ path-to-ascension-mystic-enchant-tutorials path-to-ascension-outfit-tutorial-902
 path-to-ascension-prestige-wildcard-store-tutorials path-to-ascension-westfall-taxi-10103
 path-to-ascension-wildcard-tutorials personal-bank-cooldown-packet-9582 personal-bank-scaling-level-round-trip-7468
 personal-bank-split-deposit-7018 personal-bank-split-withdraw-7018 pestilence-apocalypse-polarity
-placement-audit-moonglade placement-metrics-reported-spawns portable-call-board-objects-4186
-portable-call-board-quests-9948 potion-of-experience-alt-only prestige-challenge-aura-is-buff-9877
-prestigious-cache-witch-hunter-agility-11709 primalist-4357-aftershock-consumed primalist-5037-rock-barrier-geode
-primalist-5042-shattering-buff primalist-5043-seismic-smash-scaling-and-buffs primalist-5044-mountain-fury-duration
+placement-metrics-reported-spawns portable-call-board-objects-4186 portable-call-board-quests-9948
+potion-of-experience-alt-only prestige-challenge-aura-is-buff-9877 prestigious-cache-witch-hunter-agility-11709
+primalist-4357-aftershock-consumed primalist-5037-rock-barrier-geode primalist-5042-shattering-buff
+primalist-5043-seismic-smash-scaling-and-buffs primalist-5044-mountain-fury-duration
 primalist-5046-grovekeeper-life-choice primalist-5130-pendant-periodic-damage
 primalist-7555-seismic-smash-mountain-king-talent primalist-7555-seismic-smash-rank1-trainable
 primalist-7692-spirit-of-life-cross-faction primalist-ancient-power primalist-ancient-war
@@ -573,43 +585,41 @@ primalist-barnabus-whistle-native-tame-5381 primalist-bash primalist-battleweave
 primalist-blessed-earth primalist-blessing-neptulon primalist-bloody-claws
 primalist-boon-of-the-lion-dispels-dragon-sleep-11620 primalist-boulder-control
 primalist-boulder-dash-immune-to-dragon-sleep-11623 primalist-bramblepatch primalist-bring-their-bones
-primalist-call-of-the-mountain-cleanup primalist-call-of-the-mountain-level-gate-7209
-primalist-cataclysm-earthshaping primalist-cataclysm-stoneshard primalist-cave-dweller
-primalist-convergence-talented-boons-4559 primalist-cragforming primalist-crushing-earth primalist-douse
-primalist-dream primalist-dreamslip primalist-dreamway-portal-teleports-party-11514 primalist-druid-training
-primalist-earth-pummeling primalist-earthbreaker-stonebound primalist-earthmaker primalist-earthmother-empowerment
-primalist-earthmother-pendant primalist-earthmother-precision primalist-earthmother-protection-cost
-primalist-earthmother-roar primalist-earthmother-warden primalist-earthmothers-binding
-primalist-earthmothers-protection primalist-earths-guidance primalist-earthshaker primalist-elemental-berserker
-primalist-elemental-cascade primalist-emerald-will primalist-empowered-boons primalist-environmentalist
-primalist-eruption primalist-eternally-chosen-once-per-cast-11938 primalist-eternally-chosen
-primalist-everlasting-rage primalist-fae-presence primalist-frenzied-roar primalist-fury-dismount-6495
-primalist-fury-elements primalist-fury-of-earthmother primalist-fury-of-the-wild primalist-gaze-therazane
-primalist-geode-barrage primalist-geode-helper primalist-geomolding primalist-golem-form-captured-model-5922
-primalist-golem-form primalist-grove-guardian primalist-grove-tender
-primalist-grovekeeper-final-specialization-point-9970 primalist-grovekeeper-presence primalist-hammer-life
-primalist-hammer-time primalist-hand-of-god primalist-heavy-earth primalist-heavy-handed primalist-infused-power
-primalist-infusion-neptulon primalist-instinct-same-caster-exclusive-3955 primalist-journey-core
-primalist-judgement-three-hammers primalist-keeper-grove primalist-killers-path primalist-king-mountain
-primalist-lacerations primalist-legacy-of-rexxar primalist-lithic-lance-rank-spam
-primalist-lithic-lance-swap-entries-after-map-change-9965 primalist-lithic-lance primalist-magmatism
-primalist-mend-animal-spirit-acquisition-5438 primalist-mineralization primalist-molten-fervor
+primalist-call-of-the-mountain-cleanup primalist-call-of-the-mountain-level-gate-7209 primalist-cataclysm-earthshaping
+primalist-cataclysm-stoneshard primalist-cave-dweller primalist-convergence-talented-boons-4559 primalist-cragforming
+primalist-crushing-earth primalist-douse primalist-dream primalist-dreamslip
+primalist-dreamway-portal-teleports-party-11514 primalist-druid-training primalist-earth-pummeling
+primalist-earthbreaker-stonebound primalist-earthmaker primalist-earthmother-empowerment primalist-earthmother-pendant
+primalist-earthmother-precision primalist-earthmother-protection-cost primalist-earthmother-roar
+primalist-earthmother-warden primalist-earthmothers-binding primalist-earthmothers-protection
+primalist-earths-guidance primalist-earthshaker primalist-elemental-berserker primalist-elemental-cascade
+primalist-emerald-will primalist-empowered-boons primalist-environmentalist primalist-eruption
+primalist-eternally-chosen-once-per-cast-11938 primalist-eternally-chosen primalist-everlasting-rage
+primalist-fae-presence primalist-frenzied-roar primalist-fury-dismount-6495 primalist-fury-elements
+primalist-fury-of-earthmother primalist-fury-of-the-wild primalist-gaze-therazane primalist-geode-barrage
+primalist-geode-helper primalist-geomolding primalist-golem-form-captured-model-5922 primalist-golem-form
+primalist-grove-guardian primalist-grove-tender primalist-grovekeeper-final-specialization-point-9970
+primalist-grovekeeper-presence primalist-hammer-life primalist-hammer-time primalist-hand-of-god primalist-heavy-earth
+primalist-heavy-handed primalist-infused-power primalist-infusion-neptulon
+primalist-instinct-same-caster-exclusive-3955 primalist-journey-core primalist-judgement-three-hammers
+primalist-keeper-grove primalist-killers-path primalist-king-mountain primalist-lacerations primalist-legacy-of-rexxar
+primalist-lithic-lance-rank-spam primalist-lithic-lance-swap-entries-after-map-change-9965 primalist-lithic-lance
+primalist-magmatism primalist-mend-animal-spirit-acquisition-5438 primalist-mineralization primalist-molten-fervor
 primalist-mountain-avatar-earthen-avatar-clear-cooldown-9674 primalist-mountain-avatar
 primalist-mountain-fury-target-cap primalist-mountain-fury primalist-mountain-giant
-primalist-mountain-mover-tooltip-5040 primalist-mountain-mover primalist-natural-efficiency
-primalist-natures-blessing primalist-natures-call primalist-natures-fury primalist-natures-will
-primalist-neptulon-wrath primalist-one-with-earth primalist-physical-coefficients primalist-physical-crit
-primalist-power-hammer primalist-primal-awakening primalist-primal-convergence primalist-primal-focus
-primalist-primal-fury primalist-primal-power primalist-primal-rage primalist-primal-resurgence
-primalist-primal-shaman-mask primalist-primal-shred primalist-primal-strikes primalist-primal-totem
-primalist-primal-weapons-disarm-10973 primalist-primal-weapons-survive-disarm-10805 primalist-primordial-earth
-primalist-protector-grove primalist-protectors-hand primalist-pulverize primalist-quakeformer primalist-quaking-thane
-primalist-rage-rolling primalist-raging-earth primalist-resources-of-the-earth primalist-rexxar-might
-primalist-ride-wave primalist-ring-life primalist-rips-and-tears primalist-rips-earthquake-5126
-primalist-rock-barrier-stamina primalist-rock-solid primalist-rockslide-first primalist-rockslide-highest
-primalist-rolling-momentum primalist-running-instinct primalist-rupturer primalist-rush-hunt
-primalist-rush-passing-targets-5032 primalist-rylaks-blessing primalist-sacred-grove-cap
-primalist-sacred-grove-companion-9540 primalist-sacred-grove primalist-savage-frenzy
+primalist-mountain-mover-tooltip-5040 primalist-mountain-mover primalist-natural-efficiency primalist-natures-blessing
+primalist-natures-call primalist-natures-fury primalist-natures-will primalist-neptulon-wrath primalist-one-with-earth
+primalist-physical-coefficients primalist-physical-crit primalist-power-hammer primalist-primal-awakening
+primalist-primal-convergence primalist-primal-focus primalist-primal-fury primalist-primal-power primalist-primal-rage
+primalist-primal-resurgence primalist-primal-shaman-mask primalist-primal-shred primalist-primal-strikes
+primalist-primal-totem primalist-primal-weapons-disarm-10973 primalist-primal-weapons-survive-disarm-10805
+primalist-primordial-earth primalist-protector-grove primalist-protectors-hand primalist-pulverize
+primalist-quakeformer primalist-quaking-thane primalist-rage-rolling primalist-raging-earth
+primalist-resources-of-the-earth primalist-rexxar-might primalist-ride-wave primalist-ring-life
+primalist-rips-and-tears primalist-rips-earthquake-5126 primalist-rock-barrier-stamina primalist-rock-solid
+primalist-rockslide-first primalist-rockslide-highest primalist-rolling-momentum primalist-running-instinct
+primalist-rupturer primalist-rush-hunt primalist-rush-passing-targets-5032 primalist-rylaks-blessing
+primalist-sacred-grove-cap primalist-sacred-grove-companion-9540 primalist-sacred-grove primalist-savage-frenzy
 primalist-seismic-wave-higher-level-ally-3991 primalist-seismically-efficient primalist-sharpened-claws
 primalist-shattering primalist-son-of-ursoc primalist-specialization-unsummons-spirit-beast-6226
 primalist-spinebreaker primalist-spirit-of-life-sent-faction-cross-faction-11266 primalist-spiritbound
@@ -754,9 +764,9 @@ runemaster-alteration-rank-one runemaster-alteration runemaster-ancient-warrior
 runemaster-arcane-engraving-native-activation-6088 runemaster-arcane-engraving-stored-healing
 runemaster-arcane-palm-primordial-blast-6087 runemaster-arcane-palm-sigil-805380-5786
 runemaster-arcane-palm-sigil-807322-5786 runemaster-arcane-palm-sigil-807323-5786 runemaster-arcane-student
-runemaster-audit-2250-harnessing-leylines runemaster-audit-2722-forbidden-engraving
-runemaster-audit-2725-magic-feeder runemaster-audit-2727-runeslinger runemaster-audit-2728-terraglyphs
-runemaster-audit-2730-speedy-attuner runemaster-audit-2731-primordial-power runemaster-audit-2732-ancient-teachings
+runemaster-audit-2250-harnessing-leylines runemaster-audit-2722-forbidden-engraving runemaster-audit-2725-magic-feeder
+runemaster-audit-2727-runeslinger runemaster-audit-2728-terraglyphs runemaster-audit-2730-speedy-attuner
+runemaster-audit-2731-primordial-power runemaster-audit-2732-ancient-teachings
 runemaster-audit-2734-runic-obliteration runemaster-audit-2736-ley-constitution
 runemaster-audit-2738-focusing-crystals runemaster-audit-2742-primordial-echoes runemaster-audit-2743-freezing-codex
 runemaster-audit-2745-surging-slash runemaster-audit-2746-runic-omen runemaster-audit-2755-volcanic-etching
@@ -771,9 +781,9 @@ runemaster-audit-3654-unbound runemaster-audit-3655-elemental-inscription runema
 runemaster-audit-3664-runic-invocation runemaster-audit-3679-expert-elementalist
 runemaster-audit-3741-leyline-disturbance runemaster-audit-3907-runic-power runemaster-blade-rift-7780
 runemaster-branded-runic-level50-7728 runemaster-burned-etching runemaster-bursting-pulses-dual-wield-10467
-runemaster-bursting-pulses runemaster-cinderstorm-runes runemaster-convergence-3193
-runemaster-decoder-elemental-burst runemaster-decoder runemaster-earth-engraving-scaling-6005
-runemaster-earth-engraving runemaster-earth-palm-elements-of-fury-5786 runemaster-earth-palm-ignores-periodic-5786
+runemaster-bursting-pulses runemaster-cinderstorm-runes runemaster-convergence-3193 runemaster-decoder-elemental-burst
+runemaster-decoder runemaster-earth-engraving-scaling-6005 runemaster-earth-engraving
+runemaster-earth-palm-elements-of-fury-5786 runemaster-earth-palm-ignores-periodic-5786
 runemaster-earth-palm-ignores-physical-5786 runemaster-earth-palm-primordial-blast-6087
 runemaster-earth-palm-sigil-5786 runemaster-earth-wind-and-fire runemaster-earthen-codex runemaster-elemental-acuity
 runemaster-elemental-assassin runemaster-elemental-carvings runemaster-elemental-mastery
@@ -850,20 +860,20 @@ starcaller-enchanted-water starcaller-enchanted-well-cast-time starcaller-explos
 starcaller-eye-of-elune-crit starcaller-final-prayer starcaller-flow-of-mana-stats starcaller-full-cycle-moon-phases
 starcaller-galaxy-scattered-stars-stacks starcaller-glaive-tossing-range starcaller-goddess-watch-over
 starcaller-ground-molten-core starcaller-ground-shadowfang starcaller-guided-blades-cooldown
-starcaller-healing-prayers-coefficient-2214 starcaller-highest-order-mandate-chance
-starcaller-huntress-of-elune-rank2 starcaller-huntress-saber-client-dismount-210
-starcaller-huntress-shot-eclipse-tooltip-7527 starcaller-improved-eclipse-of-fury starcaller-ishnu-alah-mana
-starcaller-losho-amplification-starfire-eclipse starcaller-lunar-amplification starcaller-lunar-anomaly-lance-damage
-starcaller-lunar-blessing-rank-two starcaller-lunar-cascade-eclipsing-arrows-7520 starcaller-lunar-combatant-stats
-starcaller-lunar-eclipse-threshold starcaller-lunar-eclipse-two-uses-from-eight-stacks
-starcaller-lunar-phase-regen-timer-after-eclipse starcaller-maievs-discipline-ratings starcaller-mending-surge
-starcaller-moon-priest-huntress-shot-stars starcaller-moon-runner-aspect-slow starcaller-moonblessed-aspects
-starcaller-moonlight-ripple-aegis-cost starcaller-moonlit-impaler-arcane-hit starcaller-moonmancer-starcall-cooldown
-starcaller-moonstone-hilt-rank-1 starcaller-moonstone-hilt-rank-2 starcaller-moonstone-lunar-lance-damage
-starcaller-moonwell-acuity-jump-targets starcaller-moonwell-healing-regen starcaller-musha-resilience-arcane-taken
-starcaller-night-hunter-huntress-saber-cooldown starcaller-nightborne-armaments-7600
-starcaller-protected-by-the-stars starcaller-ranged-abilities-45-yards starcaller-ranged-shot-cast-time
-starcaller-rapid-cycle-ranged-haste starcaller-scattered-stars-corpse starcaller-shattered-stars-line-range-2391
+starcaller-healing-prayers-coefficient-2214 starcaller-highest-order-mandate-chance starcaller-huntress-of-elune-rank2
+starcaller-huntress-saber-client-dismount-210 starcaller-huntress-shot-eclipse-tooltip-7527
+starcaller-improved-eclipse-of-fury starcaller-ishnu-alah-mana starcaller-losho-amplification-starfire-eclipse
+starcaller-lunar-amplification starcaller-lunar-anomaly-lance-damage starcaller-lunar-blessing-rank-two
+starcaller-lunar-cascade-eclipsing-arrows-7520 starcaller-lunar-combatant-stats starcaller-lunar-eclipse-threshold
+starcaller-lunar-eclipse-two-uses-from-eight-stacks starcaller-lunar-phase-regen-timer-after-eclipse
+starcaller-maievs-discipline-ratings starcaller-mending-surge starcaller-moon-priest-huntress-shot-stars
+starcaller-moon-runner-aspect-slow starcaller-moonblessed-aspects starcaller-moonlight-ripple-aegis-cost
+starcaller-moonlit-impaler-arcane-hit starcaller-moonmancer-starcall-cooldown starcaller-moonstone-hilt-rank-1
+starcaller-moonstone-hilt-rank-2 starcaller-moonstone-lunar-lance-damage starcaller-moonwell-acuity-jump-targets
+starcaller-moonwell-healing-regen starcaller-musha-resilience-arcane-taken
+starcaller-night-hunter-huntress-saber-cooldown starcaller-nightborne-armaments-7600 starcaller-protected-by-the-stars
+starcaller-ranged-abilities-45-yards starcaller-ranged-shot-cast-time starcaller-rapid-cycle-ranged-haste
+starcaller-scattered-stars-corpse starcaller-shattered-stars-line-range-2391
 starcaller-shrouded-stars-stagger-ticks-10652 starcaller-shrouded-stars-sustained-damage-ticks
 starcaller-star-charged-aspect-cooldown starcaller-star-citizen-celestial-mind starcaller-starbarian-haste
 starcaller-starburst-attack-slow starcaller-starburst-invigoration starcaller-starcovered-night
@@ -888,14 +898,13 @@ stormbringer-aegis-exclusivity stormbringer-aeroblast-book-rank-10-static-cost-5
 stormbringer-aeroblast-static-cost-level-11-5837 stormbringer-aeroblast-static-cost-level-60-5837
 stormbringer-aether-current-no-hover-5335 stormbringer-air-elemental-family-lexicon-of-servitude
 stormbringer-air-elemental-utility-mods-aviana-blessing stormbringer-air-elemental-utility-mods-power-the-elements
-stormbringer-altered-course stormbringer-atmospheric-pressure-10243
-stormbringer-barometric-pressure-sent-amount-10787 stormbringer-brine-during-stormflow-4238
-stormbringer-call-storm-native-refresh-6303 stormbringer-conductive-brine-stacks-9741
-stormbringer-conjure-storm-spell-power-5825 stormbringer-damage-mitigation-family-1
-stormbringer-damage-mitigation-family-2 stormbringer-drown-family-1 stormbringer-drown-family-2
-stormbringer-electrocute-modifiers stormbringer-electrocutioner-consumed stormbringer-electrocutioner-reset-keeps-gcd
-stormbringer-electrocutioner stormbringer-escalating-stack-procs stormbringer-fast-as-lightning
-stormbringer-fix-aethermancy stormbringer-fix-air-elemental-family-comforting-winds
+stormbringer-altered-course stormbringer-atmospheric-pressure-10243 stormbringer-barometric-pressure-sent-amount-10787
+stormbringer-brine-during-stormflow-4238 stormbringer-call-storm-native-refresh-6303
+stormbringer-conductive-brine-stacks-9741 stormbringer-conjure-storm-spell-power-5825
+stormbringer-damage-mitigation-family-1 stormbringer-damage-mitigation-family-2 stormbringer-drown-family-1
+stormbringer-drown-family-2 stormbringer-electrocute-modifiers stormbringer-electrocutioner-consumed
+stormbringer-electrocutioner-reset-keeps-gcd stormbringer-electrocutioner stormbringer-escalating-stack-procs
+stormbringer-fast-as-lightning stormbringer-fix-aethermancy stormbringer-fix-air-elemental-family-comforting-winds
 stormbringer-fix-air-elemental-family-enveloping-winds stormbringer-fix-air-elemental-family-gift-of-air
 stormbringer-fix-air-elemental-family-procs stormbringer-fix-amped-flow stormbringer-fix-blessing-of-lei-shen
 stormbringer-fix-conductive-stacking-family-conduit stormbringer-fix-conductive-stacking-family-modifiers
@@ -912,12 +921,12 @@ stormbringer-fix-random-chance-procs-lightning-rod stormbringer-fix-random-chanc
 stormbringer-fix-random-chance-procs-waterfall stormbringer-fix-shock-modifiers-invoking-storms
 stormbringer-fix-shock-modifiers-voltaic-bursts stormbringer-fix-spell-power-scaling-passives
 stormbringer-fix-static-electricity stormbringer-fix-storm-ascendance-family-companion
-stormbringer-fix-storm-ascendance-family-lord-of-lightning
-stormbringer-fix-storm-summon-modifiers-conjuration-mastery stormbringer-fix-storm-summon-modifiers-storm-clouds
-stormbringer-fix-storm-synergy stormbringer-fix-stormbreaker-dispel-family stormbringer-fix-stormcloak-family
-stormbringer-fix-stormcloud stormbringer-fix-surge-of-might stormbringer-fix-thunder-king
-stormbringer-fix-thunder-orb-summons-binder stormbringer-fix-thunder-orb-summons-summon
-stormbringer-fix-torrential-wrath-family-kinetic-energy stormbringer-fix-torrential-wrath-family-predictable-weather
+stormbringer-fix-storm-ascendance-family-lord-of-lightning stormbringer-fix-storm-summon-modifiers-conjuration-mastery
+stormbringer-fix-storm-summon-modifiers-storm-clouds stormbringer-fix-storm-synergy
+stormbringer-fix-stormbreaker-dispel-family stormbringer-fix-stormcloak-family stormbringer-fix-stormcloud
+stormbringer-fix-surge-of-might stormbringer-fix-thunder-king stormbringer-fix-thunder-orb-summons-binder
+stormbringer-fix-thunder-orb-summons-summon stormbringer-fix-torrential-wrath-family-kinetic-energy
+stormbringer-fix-torrential-wrath-family-predictable-weather
 stormbringer-fix-torrential-wrath-family-shockingly-powerful stormbringer-fix-unshackle-family-hurricanes
 stormbringer-fix-unshackle-family-unbound-elementalist stormbringer-fix-unshackle-family-wrath-of-alakir
 stormbringer-fix-unstable stormbringer-fix-utility-passive-mods stormbringer-invigoration-stack-family
@@ -932,45 +941,45 @@ stormbringer-spell-power-scaling-passives-modifiers stormbringer-spell-power-sca
 stormbringer-spell-power-scaling-passives-tome-of-lightning stormbringer-stabilizing-pressure-native-exclusivity-6398
 stormbringer-storm-ability-cross-mods-1 stormbringer-storm-ability-cross-mods-2
 stormbringer-storm-ascendance-captured-model-5568 stormbringer-storm-ascendance-family
-stormbringer-storm-summon-modifiers stormbringer-stormbreaker-dispel-family
-stormbringer-stormbringer-signature-spells stormbringer-stormcloak-family stormbringer-stormflow-channel-mechanics
-stormbringer-stormflow-tooltip-10287 stormbringer-thunderale-percent-drink-10807 stormbringer-thunderkeg-gameobject
-stormbringer-thunderkeg-use-10281 stormbringer-tome-of-lightning-interrupt-duration-1678
-stormbringer-torrential-wrath-family stormbringer-unbridled-flow-channel-1195 stormbringer-unshackle-family
-stormbringer-updraft-modifiers stormbringer-updraft-static-cost-level-11-5837
-stormbringer-updraft-static-cost-level-60-5837 stormbringer-utility-passive-mods-cast-speed-pushback
-stormbringer-utility-passive-mods-cast-time stormbringer-utility-passive-mods-cc-duration
-stormbringer-utility-passive-mods-crit-chance stormbringer-utility-passive-mods-effect-mods
-stormbringer-utility-passive-mods-max-stacks stormbringer-wind-shock-pet-scaling-8386
-stormbringer-wind-tempest-calling-automatic-5337 stormbringer-wind-utility-mods-cooldowns
-stormbringer-wind-utility-mods-windrunner stormbringer-windsurf stranglethorn-palm-ground-10735
-stromgarde-forge-smelting-11771 summon-level-damage-6085-6058 sun-cleric-8865-heavens-appraisal-gavel-avoidance
-sun-cleric-a-pious-life sun-cleric-ancient-rites sun-cleric-angelic-light sun-cleric-angelic
-sun-cleric-anshes-guidance sun-cleric-arbiter-of-grace sun-cleric-arbiter-of-light sun-cleric-atone-or-else
-sun-cleric-base-parry-8038 sun-cleric-blazing-chariot sun-cleric-bless-periodic-mana-4554
-sun-cleric-bless-single-ally-7719 sun-cleric-blessed-one sun-cleric-blightbreaker-mercy
-sun-cleric-burn-the-heretics-scorch-marks sun-cleric-burn-the-heretics sun-cleric-burning-cascade
-sun-cleric-by-the-light sun-cleric-calm sun-cleric-champions-arrival sun-cleric-chosen-king-anointed-3110
-sun-cleric-dawn-cancelable sun-cleric-dawn-client-recast-restrictions sun-cleric-dawn-keeps-solar-orb-11148
-sun-cleric-dawn-refund-cancel sun-cleric-dawn-refund-expire sun-cleric-dawn-refund-recast
-sun-cleric-dawn-refund-spent sun-cleric-dawn-shows-as-buff sun-cleric-dawn-solar-power-error-7899
-sun-cleric-dawnbreak-cone-wide-8452 sun-cleric-dawnfall-tooltip-9781 sun-cleric-daybreak-rank-6-chain-9159
-sun-cleric-devoted-to-the-sun sun-cleric-divine-right sun-cleric-divine-vision sun-cleric-enveloped-in-light
-sun-cleric-everglow sun-cleric-exorcism sun-cleric-faith-overheal-refresh sun-cleric-fanaticism
-sun-cleric-fortuitous-above80-stable-6078 sun-cleric-fortuitous-no-flicker sun-cleric-gavel-not-ready-is-the-gcd
-sun-cleric-gavel-of-light-self-heal-50pct-9036 sun-cleric-gavel-of-wrath-cleave-9108 sun-cleric-glaring-rays
-sun-cleric-gleaming-light sun-cleric-gleaming-vigil-stable-7829 sun-cleric-glorious-defender
-sun-cleric-glorious-execution-mana-log-9590 sun-cleric-grace sun-cleric-guiding-glow
-sun-cleric-hammer-of-kings-blocked-by-floor-11376 sun-cleric-harmonious-bells sun-cleric-heat-death
-sun-cleric-heavens-appraisal-holy-knight-ally-shield-9095 sun-cleric-hegemony-radiance-client-cooldown-11484
-sun-cleric-hegemony-radiance-cooldown-5674 sun-cleric-help-tavara-quest-credit
-sun-cleric-herald-of-purity-justice-reset-9129 sun-cleric-holy-conquest sun-cleric-holy-fervor sun-cleric-holy-giant
-sun-cleric-holy-knight-native-ally-healing-6029 sun-cleric-horusath-blast-frontal-debuff-4052 sun-cleric-impartial
-sun-cleric-improved-radiant-cascade sun-cleric-injunction-combat-switch-5538-5766
-sun-cleric-injunction-idle-chase-5784 sun-cleric-injunction-idle-combat-5235
-sun-cleric-injunction-valkyrie-level34-5766 sun-cleric-judgement-of-the-valkyrie sun-cleric-justice-offhand-damage
-sun-cleric-last-call sun-cleric-leap-of-the-valkyrie sun-cleric-lightward sun-cleric-march-of-the-valkyr
-sun-cleric-mercy sun-cleric-new-day sun-cleric-nysonis-blessing-seraphim-11431 sun-cleric-paragon-dawn-tooltip-6557
+stormbringer-storm-summon-modifiers stormbringer-stormbreaker-dispel-family stormbringer-stormbringer-signature-spells
+stormbringer-stormcloak-family stormbringer-stormflow-channel-mechanics stormbringer-stormflow-tooltip-10287
+stormbringer-thunderale-percent-drink-10807 stormbringer-thunderkeg-gameobject stormbringer-thunderkeg-use-10281
+stormbringer-tome-of-lightning-interrupt-duration-1678 stormbringer-torrential-wrath-family
+stormbringer-unbridled-flow-channel-1195 stormbringer-unshackle-family stormbringer-updraft-modifiers
+stormbringer-updraft-static-cost-level-11-5837 stormbringer-updraft-static-cost-level-60-5837
+stormbringer-utility-passive-mods-cast-speed-pushback stormbringer-utility-passive-mods-cast-time
+stormbringer-utility-passive-mods-cc-duration stormbringer-utility-passive-mods-crit-chance
+stormbringer-utility-passive-mods-effect-mods stormbringer-utility-passive-mods-max-stacks
+stormbringer-wind-shock-pet-scaling-8386 stormbringer-wind-tempest-calling-automatic-5337
+stormbringer-wind-utility-mods-cooldowns stormbringer-wind-utility-mods-windrunner stormbringer-windsurf
+stranglethorn-palm-ground-10735 stromgarde-forge-smelting-11771 summon-level-damage-6085-6058
+sun-cleric-8865-heavens-appraisal-gavel-avoidance sun-cleric-a-pious-life sun-cleric-ancient-rites
+sun-cleric-angelic-light sun-cleric-angelic sun-cleric-anshes-guidance sun-cleric-arbiter-of-grace
+sun-cleric-arbiter-of-light sun-cleric-atone-or-else sun-cleric-base-parry-8038 sun-cleric-blazing-chariot
+sun-cleric-bless-periodic-mana-4554 sun-cleric-bless-single-ally-7719 sun-cleric-blessed-one
+sun-cleric-blightbreaker-mercy sun-cleric-burn-the-heretics-scorch-marks sun-cleric-burn-the-heretics
+sun-cleric-burning-cascade sun-cleric-by-the-light sun-cleric-calm sun-cleric-champions-arrival
+sun-cleric-chosen-king-anointed-3110 sun-cleric-dawn-cancelable sun-cleric-dawn-client-recast-restrictions
+sun-cleric-dawn-keeps-solar-orb-11148 sun-cleric-dawn-refund-cancel sun-cleric-dawn-refund-expire
+sun-cleric-dawn-refund-recast sun-cleric-dawn-refund-spent sun-cleric-dawn-shows-as-buff
+sun-cleric-dawn-solar-power-error-7899 sun-cleric-dawnbreak-cone-wide-8452 sun-cleric-dawnfall-tooltip-9781
+sun-cleric-daybreak-rank-6-chain-9159 sun-cleric-devoted-to-the-sun sun-cleric-divine-right sun-cleric-divine-vision
+sun-cleric-enveloped-in-light sun-cleric-everglow sun-cleric-exorcism sun-cleric-faith-overheal-refresh
+sun-cleric-fanaticism sun-cleric-fortuitous-above80-stable-6078 sun-cleric-fortuitous-no-flicker
+sun-cleric-gavel-not-ready-is-the-gcd sun-cleric-gavel-of-light-self-heal-50pct-9036
+sun-cleric-gavel-of-wrath-cleave-9108 sun-cleric-glaring-rays sun-cleric-gleaming-light
+sun-cleric-gleaming-vigil-stable-7829 sun-cleric-glorious-defender sun-cleric-glorious-execution-mana-log-9590
+sun-cleric-grace sun-cleric-guiding-glow sun-cleric-hammer-of-kings-blocked-by-floor-11376 sun-cleric-harmonious-bells
+sun-cleric-heat-death sun-cleric-heavens-appraisal-holy-knight-ally-shield-9095
+sun-cleric-hegemony-radiance-client-cooldown-11484 sun-cleric-hegemony-radiance-cooldown-5674
+sun-cleric-help-tavara-quest-credit sun-cleric-herald-of-purity-justice-reset-9129 sun-cleric-holy-conquest
+sun-cleric-holy-fervor sun-cleric-holy-giant sun-cleric-holy-knight-native-ally-healing-6029
+sun-cleric-horusath-blast-frontal-debuff-4052 sun-cleric-impartial sun-cleric-improved-radiant-cascade
+sun-cleric-injunction-combat-switch-5538-5766 sun-cleric-injunction-idle-chase-5784
+sun-cleric-injunction-idle-combat-5235 sun-cleric-injunction-valkyrie-level34-5766
+sun-cleric-judgement-of-the-valkyrie sun-cleric-justice-offhand-damage sun-cleric-last-call
+sun-cleric-leap-of-the-valkyrie sun-cleric-lightward sun-cleric-march-of-the-valkyr sun-cleric-mercy
+sun-cleric-new-day sun-cleric-nysonis-blessing-seraphim-11431 sun-cleric-paragon-dawn-tooltip-6557
 sun-cleric-parry-class-spell-7194 sun-cleric-paying-the-tithe sun-cleric-piety-unpriced-upload-refused-4657
 sun-cleric-radiant-flame-talented-range sun-cleric-radiant-marks sun-cleric-radiant-power
 sun-cleric-revivify-accept-5744 sun-cleric-solar-champion sun-cleric-solar-concord-stance-checker-8639
@@ -1008,28 +1017,27 @@ templar-8927-disciplined-blows-tooltip templar-8927-uthers-legacy-disciplined-bl
 templar-aggramars-rage templar-argent-blade-flat-bonus-additive templar-argent-blade-killing-blow
 templar-argent-blade-scourgebane templar-argent-knight templar-battle-hardened templar-bells-of-light
 templar-blessed-padding templar-blessed-strikes templar-blessing-of-aggramar-blade-refresh-7806
-templar-bursting-impact templar-call-of-the-monastery templar-calm-combatant templar-chivalric
-templar-combat-training templar-condemnation templar-courage templar-crusader-passive-switch-4463
-templar-deep-meditation templar-deep-secrets templar-devotion-of-khazgoroth
-templar-divine-charge-keeps-mount-on-client-dismount-11239 templar-final-prayer templar-finesse templar-focused
-templar-fury-of-aggramar templar-glory templar-grace-of-amanthul templar-graceful-fighter
-templar-greater-gift-of-fervor-party-11162 templar-harmonic-disposition-flying-4779
+templar-bursting-impact templar-call-of-the-monastery templar-calm-combatant templar-chivalric templar-combat-training
+templar-condemnation templar-courage templar-crusader-passive-switch-4463 templar-deep-meditation templar-deep-secrets
+templar-devotion-of-khazgoroth templar-divine-charge-keeps-mount-on-client-dismount-11239 templar-final-prayer
+templar-finesse templar-focused templar-fury-of-aggramar templar-glory templar-grace-of-amanthul
+templar-graceful-fighter templar-greater-gift-of-fervor-party-11162 templar-harmonic-disposition-flying-4779
 templar-harmonic-disposition-single-aura-7331 templar-holy-constitution templar-holy-crusader templar-holy-edge
-templar-holy-light templar-holy-upheaval templar-holy-warstaff templar-judgement-of-the-gods
-templar-judicator-passive templar-justicar-of-the-light templar-keeping-the-oath-reckoning-keeps-oaths
-templar-liberty templar-lightkeeper templar-lights-chosen templar-lights-ward templar-mark-of-aggramar
-templar-martial-paladin templar-martial-training templar-martyr templar-might-native-level35-purchase-5513
-templar-might-of-aggramar templar-norgannons-wrath templar-oath-chain-refresh-9506 templar-oath-flow
-templar-oaths-coexist-rank-one templar-oaths-coexist templar-oaths-share-chain-duration-9922 templar-one-punch-man
-templar-paladin-training templar-paragon templar-pious-sweep templar-pious templar-profound-enlightenment
-templar-pure-focus templar-radiance templar-radiant-blade templar-rituals-pulls-enemies-10352 templar-sacred-candle
-templar-sacred-style templar-sacred-swing-rank2-6069 templar-scarlet-hammer-replaces-argent-blade
-templar-scarlet-judicator templar-scourge-defense-training templar-scourgebane-level-10-damage templar-serendipity
-templar-solemn-soldier templar-spiritual templar-sturdy templar-teachings-of-the-cathedral templar-templars-might
-templar-tenacious-defender templar-testament-of-strength-charges-9291 templar-titanfall
-templar-titanstrike-oath-chain-sync templar-tithe-alliance templar-tithe-horde templar-tithe-no-money
-templar-tithe-single-aura-7857 templar-transcending-strikes templar-tyrs-blessing templar-tyrs-guard
-templar-untainted-tooltip-9895 templar-upheaval-zealotry-absorbed-5999 templar-upheaval-zealotry-landed-5999
+templar-holy-light templar-holy-upheaval templar-holy-warstaff templar-judgement-of-the-gods templar-judicator-passive
+templar-justicar-of-the-light templar-keeping-the-oath-reckoning-keeps-oaths templar-liberty templar-lightkeeper
+templar-lights-chosen templar-lights-ward templar-mark-of-aggramar templar-martial-paladin templar-martial-training
+templar-martyr templar-might-native-level35-purchase-5513 templar-might-of-aggramar templar-norgannons-wrath
+templar-oath-chain-refresh-9506 templar-oath-flow templar-oaths-coexist-rank-one templar-oaths-coexist
+templar-oaths-share-chain-duration-9922 templar-one-punch-man templar-paladin-training templar-paragon
+templar-pious-sweep templar-pious templar-profound-enlightenment templar-pure-focus templar-radiance
+templar-radiant-blade templar-rituals-pulls-enemies-10352 templar-sacred-candle templar-sacred-style
+templar-sacred-swing-rank2-6069 templar-scarlet-hammer-replaces-argent-blade templar-scarlet-judicator
+templar-scourge-defense-training templar-scourgebane-level-10-damage templar-serendipity templar-solemn-soldier
+templar-spiritual templar-sturdy templar-teachings-of-the-cathedral templar-templars-might templar-tenacious-defender
+templar-testament-of-strength-charges-9291 templar-titanfall templar-titanstrike-oath-chain-sync
+templar-tithe-alliance templar-tithe-horde templar-tithe-no-money templar-tithe-single-aura-7857
+templar-transcending-strikes templar-tyrs-blessing templar-tyrs-guard templar-untainted-tooltip-9895
+templar-upheaval-zealotry-absorbed-5999 templar-upheaval-zealotry-landed-5999
 templar-uthers-legacy-procs-untainted-10273 temporary-replacement-action-button-saved-as-original-5469
 temporary-replacement-barbarian-gurubashi-rapid-throw temporary-replacement-bloodmage-hemal-excision
 temporary-replacement-bloodmage-hemostasis-blood-burst temporary-replacement-bloodmage-hemostasis-window-ended
@@ -1038,31 +1046,30 @@ temporary-replacement-cultist-horrorbolt-volley temporary-replacement-guardian-b
 temporary-replacement-knight-of-xoroth-impcaller temporary-replacement-necromancer-virulency-infest
 temporary-replacement-primalist-lithic-lance temporary-replacement-pyromancer-echo-of-nozdormu
 temporary-replacement-ranger-dirty-fighter temporary-replacement-ranger-falconstrike
-temporary-replacement-ranger-hookshot temporary-replacement-ranger-outmaneuver
-temporary-replacement-reaper-decimation temporary-replacement-reaper-shudder-scythe
-temporary-replacement-runemaster-primordial-alteration temporary-replacement-runemaster-warpdagger
-temporary-replacement-specialization-slot-active-swap temporary-replacement-specialization-slot-round-trip
-temporary-replacement-sun-cleric-sun-ray temporary-replacement-templar-divine-fury
-temporary-replacement-templar-scarlet-crusader temporary-replacement-tinker-gear-grind
-temporary-replacement-venomancer-tunneler temporary-replacement-venomancer-widows-kiss
-temporary-replacement-witch-hunter-purified-bola temporary-replacement-xoroth-warbringer thermaplugg-can-be-taunted
-thrown-weapon-appearances-4001 tides-hollow-ghost-azuremyst-spirit-healer-7648 timeline-player-casts
-tinker-10403-nanobot-swarm-low-level-ally tinker-7344-scrap-shot-bar-after-mechsuit tinker-aftermath-two-scrap-shots
-tinker-battle-turret-blowin-off-steam-11302 tinker-beacon-heals-cross-faction-party-9801
-tinker-beacons-friendly-targets-4102 tinker-beacons-shared-charge-pool tinker-blast-mine-detonation-neutral-target
-tinker-blast-mine-detonation-pushes-party-10513 tinker-blast-mine-explodes-when-destroyed
-tinker-blast-mine-level-12-damage-knockback-5868 tinker-blast-mine-low-level-damage-knockback-5759
-tinker-blast-mine-no-contact-detonation-9155 tinker-blast-mine-remote-detonation-silent-3965
-tinker-blast-mine-remote-detonation tinker-blast-mine-remote-expiry-4029 tinker-bombastic-no-global-cooldown
-tinker-build-pets-die-at-zero-health tinker-builds-damage-wailing-caverns-10275
-tinker-class-rocket-bombardment-next-attack tinker-clockwork-assistant-gnome-height
-tinker-clockwork-assistant-level-eight-4036 tinker-control-mechanical-defensive-4110 tinker-creator-now-summon-proc
-tinker-creator-now-two-devices-8001 tinker-duobombers-spread-10457 tinker-eureka-crit-proc
-tinker-explosive-devices-level-21-dungeon-9792 tinker-factory-spider-bomb-5787
-tinker-factory-spider-bombs-spread-7079 tinker-firepot-drone-drops-along-path tinker-firepot-oil-persists-5788
-tinker-fix-flak-guns tinker-fix-nano-repair-tech tinker-fix-pick-lock-lockpicking-skill tinker-fix-war-crimes
-tinker-gatling-gun-explosive-augmentation-proc-9417 tinker-gatling-gun-mechform-requirement-8109
-tinker-gatling-weapon-5874 tinker-gazlowes-wisdom-remote-detonation
+temporary-replacement-ranger-hookshot temporary-replacement-ranger-outmaneuver temporary-replacement-reaper-decimation
+temporary-replacement-reaper-shudder-scythe temporary-replacement-runemaster-primordial-alteration
+temporary-replacement-runemaster-warpdagger temporary-replacement-specialization-slot-active-swap
+temporary-replacement-specialization-slot-round-trip temporary-replacement-sun-cleric-sun-ray
+temporary-replacement-templar-divine-fury temporary-replacement-templar-scarlet-crusader
+temporary-replacement-tinker-gear-grind temporary-replacement-venomancer-tunneler
+temporary-replacement-venomancer-widows-kiss temporary-replacement-witch-hunter-purified-bola
+temporary-replacement-xoroth-warbringer thermaplugg-can-be-taunted thrown-weapon-appearances-4001
+tides-hollow-ghost-azuremyst-spirit-healer-7648 timeline-player-casts tinker-10403-nanobot-swarm-low-level-ally
+tinker-7344-scrap-shot-bar-after-mechsuit tinker-aftermath-two-scrap-shots tinker-battle-turret-blowin-off-steam-11302
+tinker-beacon-heals-cross-faction-party-9801 tinker-beacons-friendly-targets-4102 tinker-beacons-shared-charge-pool
+tinker-blast-mine-detonation-neutral-target tinker-blast-mine-detonation-pushes-party-10513
+tinker-blast-mine-explodes-when-destroyed tinker-blast-mine-level-12-damage-knockback-5868
+tinker-blast-mine-low-level-damage-knockback-5759 tinker-blast-mine-no-contact-detonation-9155
+tinker-blast-mine-remote-detonation-silent-3965 tinker-blast-mine-remote-detonation
+tinker-blast-mine-remote-expiry-4029 tinker-bombastic-no-global-cooldown tinker-build-pets-die-at-zero-health
+tinker-builds-damage-wailing-caverns-10275 tinker-class-rocket-bombardment-next-attack
+tinker-clockwork-assistant-gnome-height tinker-clockwork-assistant-level-eight-4036
+tinker-control-mechanical-defensive-4110 tinker-creator-now-summon-proc tinker-creator-now-two-devices-8001
+tinker-duobombers-spread-10457 tinker-eureka-crit-proc tinker-explosive-devices-level-21-dungeon-9792
+tinker-factory-spider-bomb-5787 tinker-factory-spider-bombs-spread-7079 tinker-firepot-drone-drops-along-path
+tinker-firepot-oil-persists-5788 tinker-fix-flak-guns tinker-fix-nano-repair-tech
+tinker-fix-pick-lock-lockpicking-skill tinker-fix-war-crimes tinker-gatling-gun-explosive-augmentation-proc-9417
+tinker-gatling-gun-mechform-requirement-8109 tinker-gatling-weapon-5874 tinker-gazlowes-wisdom-remote-detonation
 tinker-healing-radiator-single-heal-per-ally-11613 tinker-heals-repair-mechanical-pets tinker-heavy-spider-bomb-5787
 tinker-incendiary-bullets-native-3121 tinker-mechanics-level10-gatling-gun-9060 tinker-mechano-bear-fights
 tinker-mechsuit-4797 tinker-mechsuit-bar-4797 tinker-mechsuit-dungeon-5880 tinker-mechsuit-gatling-4797
@@ -1095,13 +1102,12 @@ tinker-zap-full-health-target-11299 tinker-ziggi-revitalise-level-and-spell-powe
 tiraxis-undercity-open-floor-8351 torch-of-retribution-kalaran-dialogue-9913 training-books
 twilights-run-ghost-silithus-spirit-healer-7648 ubrs-emberseer-altar-witch-hunter-5836
 ungoro-slithering-scar-ghost-ungoro-graveyard-11977 ungoro-small-thorium-vein-ground-10631
-vanity-aura-survives-transform-refresh-9463 venomancer-4022-burrow-uproot-button
-venomancer-4247-venom-recast-no-stack venomancer-5321-venom-bolt-repeat-damage
-venomancer-5350-widows-kiss-trigger-brood-mark venomancer-5355-fury-of-anub-rekhan-survives-shapeshift
-venomancer-5374-carapace-crash-scarab-summon venomancer-5378-carapace-crash-slimy-stingers-multi-target
-venomancer-5427-sea-serpent-form-exclusivity venomancer-5546-charm-of-warding-heals
-venomancer-5548-slimy-stingers-puddle-per-target venomancer-5902-blight-venom-ticks
-venomancer-6199-widows-kiss-adds-brood-mark venomancer-6980-rotpriest-crit-damage
+vanity-aura-survives-transform-refresh-9463 venomancer-4022-burrow-uproot-button venomancer-4247-venom-recast-no-stack
+venomancer-5321-venom-bolt-repeat-damage venomancer-5350-widows-kiss-trigger-brood-mark
+venomancer-5355-fury-of-anub-rekhan-survives-shapeshift venomancer-5374-carapace-crash-scarab-summon
+venomancer-5378-carapace-crash-slimy-stingers-multi-target venomancer-5427-sea-serpent-form-exclusivity
+venomancer-5546-charm-of-warding-heals venomancer-5548-slimy-stingers-puddle-per-target
+venomancer-5902-blight-venom-ticks venomancer-6199-widows-kiss-adds-brood-mark venomancer-6980-rotpriest-crit-damage
 venomancer-7280-spindlebind-cone-behind venomancer-7525-fury-of-anub-rekhan-spider-max-energy
 venomancer-7591-protraction-weaver-form venomancer-7767-tome-of-ahnkahet-costless-spells
 venomancer-9651-hivebreak-slimy-stingers venomancer-acid-bolt-natural-weapons
@@ -1142,20 +1148,20 @@ wildcard-corrupted-bear-form-6815 wildcard-corrupted-blade-avoided-attacks-6469
 wildcard-corrupted-blade-lethal-gloomblade-6469 wildcard-corrupted-blade-lethal-sinister-strike-6469
 wildcard-corrupted-blade-native-spread-6469 wildcard-cremation-all-dots-6791 wildcard-cremation-consumption-6791
 wildcard-cursed-effigy-summon-7232 wildcard-dark-intent-6280 wildcard-deconstruct-spellpower-7444
-wildcard-draconic-aspect-display-11081 wildcard-dreadnaught-slam-variants-9372
-wildcard-elemental-blast-secondary-6782 wildcard-energy-bolt-silas-cards-6272
-wildcard-enslaved-darkhound-energy-ability-8291 wildcard-explosive-charges-lava-lash-6818
-wildcard-feral-charge-mangle-form-abilities-6675-6676 wildcard-firefall-damage-6785 wildcard-firestorm-tornado-11061
-wildcard-first-login-state wildcard-flame-throwing-range-6955 wildcard-form-eligibility-6451
-wildcard-frost-spree-damage-7325 wildcard-frostchaser-after-dodge-6327 wildcard-frostfall-stars-11054
-wildcard-frozen-slam-damage-8774 wildcard-guardian-of-ancient-kings-cooldowns-10606
-wildcard-guardian-of-ancient-kings-model-10606 wildcard-hero-abandon-loaded-6581 wildcard-hero-abandon-loading-6581
-wildcard-hero-rank-trainer-dbc-level-6922 wildcard-hero-tames-a-beast wildcard-hero-trains-companion-ranks-6923
-wildcard-hero-trains-ranks wildcard-hero-victorious-needs-victory-rush wildcard-hot-hands-crit-streak-6794
+wildcard-draconic-aspect-display-11081 wildcard-dreadnaught-slam-variants-9372 wildcard-elemental-blast-secondary-6782
+wildcard-energy-bolt-silas-cards-6272 wildcard-enslaved-darkhound-energy-ability-8291
+wildcard-explosive-charges-lava-lash-6818 wildcard-feral-charge-mangle-form-abilities-6675-6676
+wildcard-firefall-damage-6785 wildcard-firestorm-tornado-11061 wildcard-first-login-state
+wildcard-flame-throwing-range-6955 wildcard-form-eligibility-6451 wildcard-frost-spree-damage-7325
+wildcard-frostchaser-after-dodge-6327 wildcard-frostfall-stars-11054 wildcard-frozen-slam-damage-8774
+wildcard-guardian-of-ancient-kings-cooldowns-10606 wildcard-guardian-of-ancient-kings-model-10606
+wildcard-hero-abandon-loaded-6581 wildcard-hero-abandon-loading-6581 wildcard-hero-rank-trainer-dbc-level-6922
+wildcard-hero-tames-a-beast wildcard-hero-trains-companion-ranks-6923 wildcard-hero-trains-ranks
+wildcard-hero-victorious-needs-victory-rush wildcard-hot-hands-crit-streak-6794
 wildcard-imposing-combo-divine-storm-10361 wildcard-improved-consecration-slow-burst-10366
 wildcard-judgement-three-hammers-proc-9381 wildcard-level-rolls wildcard-lich-form-model-10609
-wildcard-march-of-the-dead-explodes-10616 wildcard-mass-entanglement-no-reroot-7224
-wildcard-nether-portal-demons-9806 wildcard-obliterating-aether-spends-runes wildcard-path-of-duality-stats-7029
+wildcard-march-of-the-dead-explodes-10616 wildcard-mass-entanglement-no-reroot-7224 wildcard-nether-portal-demons-9806
+wildcard-obliterating-aether-spends-runes wildcard-path-of-duality-stats-7029
 wildcard-path-of-intelligence-spell-power-6690 wildcard-plaguebringer-diseases-11071 wildcard-power-overwhelming-6881
 wildcard-prestige wildcard-rapid-rolling wildcard-relentless-reflexes-finisher-stacks-6956
 wildcard-righteous-vengeance-proc-scope wildcard-roll-the-bones-random-enhancement-9145
@@ -1232,52 +1238,51 @@ witchdoctor-dark-incantation-three-dummies-4169 witchdoctor-dark-incantation-thr
 witchdoctor-dark-incantation-two-targets-4169 witchdoctor-dark-incantation-untalented-4169
 witchdoctor-death-draught-feign-death witchdoctor-doctor-of-the-jungle-and-jungle-secrets
 witchdoctor-eye-kimbul-one-percent-stacks-4093 witchdoctor-eye-kimbul-proc-crit-7388
-witchdoctor-eye-kimbul-ranged-auto-crit-6979 witchdoctor-fix-934-amphibimorph-pvp-clauses
-witchdoctor-fix-jungle-booms witchdoctor-fix-overflowing-juju-shadowflare witchdoctor-fix-puppeteers-grasp-transform
+witchdoctor-eye-kimbul-ranged-auto-crit-6979 witchdoctor-fix-934-amphibimorph-pvp-clauses witchdoctor-fix-jungle-booms
+witchdoctor-fix-overflowing-juju-shadowflare witchdoctor-fix-puppeteers-grasp-transform
 witchdoctor-fix-spirit-striker-voodoo-fire-proc witchdoctor-flat-percent-self-passives
 witchdoctor-fools-play-and-marionette witchdoctor-healing-ward-spirit-idol-ticks
 witchdoctor-hex-castable-during-umbral-glaive-7389 witchdoctor-hex-of-malice-periodic-crit
 witchdoctor-hexing-effigy-scale-7793 witchdoctor-jinx-family-modifiers witchdoctor-lethargy-jinx-companion-effects
 witchdoctor-loas-blessing-full-health-10665 witchdoctor-malice-modifiers
-witchdoctor-mass-allcure-forgotten-on-prestige-9931 witchdoctor-mimic-ward-neutral-targets
-witchdoctor-mirage-likeness witchdoctor-mirage-pvp-1719 witchdoctor-mojo-cauldron-display-4939
-witchdoctor-nuke-damage-cast-speed-spellmods witchdoctor-percent-effectiveness-passives
-witchdoctor-potent-mixes-native-known-entries-6371 witchdoctor-raid-buff-secondary-clauses
-witchdoctor-ranged-slot-cast-time-6973 witchdoctor-reclamation-castable-during-volley-6972
-witchdoctor-reclamation-client-cast-time-6973 witchdoctor-seeker-hastened-cost-cooldown
-witchdoctor-self-stat-percentage witchdoctor-senjin-presence-two-brews-5718 witchdoctor-serpent-ward-totem-bar-10802
-witchdoctor-shadowhunting-first-spec-chained-upload-8704 witchdoctor-shadowhunting-first-spec-single-grant
-witchdoctor-soul-marionette-clone-appearance witchdoctor-spirit-eclipse-keeps-spirits
-witchdoctor-spirit-glaive-cone-8914 witchdoctor-spirit-glaive-shadow-resistance
-witchdoctor-spirit-link-idol-link-visual-7564 witchdoctor-spirit-stack-orbs
-witchdoctor-spirit-volley-reclamation-rank-spam witchdoctor-spirit-volley-revert-no-toast witchdoctor-spirit-volley
-witchdoctor-splash-ingredient-native-routes-6294 witchdoctor-stat-percent-conversions
-witchdoctor-true-spirit-spirit-gain-6981 witchdoctor-umbral-glaive-rank-guard-5761 witchdoctor-umbral-glaive
-witchdoctor-voljin-voodoo-amounts witchdoctor-voodoo-cauldron-display-4457
-witchdoctor-voodoo-hunger-and-malefic-arrow-cooldown witchdoctor-ward-cross-faction-party-1719
-witchdoctor-ward-duration-modifiers witchdoctor-wuju-reclamation-spellmods witchhunter-nights-watch-stagger-10064
-witchhunter-raven-hill-replacement-expiry-4391 witchhunter-shadowhound-mount-dismount-hp-9038
-woodcutting-no-dun-morogh-tree-in-searing-gorge-10496 world-antonio-perelli-stops-for-vendor-10525
-world-creature-fierce-blow-generic worldforged-abandoned-boots-ground-7650
-worldforged-accurate-endeavors-ground-10155 worldforged-anchorfoot-greaves-hinterlands-ground-9596
-worldforged-ancient-wagon-wheel-once-9228 worldforged-azure-focusing-staff-box-7699
-worldforged-biggs-spare-equipment-ground-11725 worldforged-blaze-runners-ungoro-ground-10545
-worldforged-bleakfang-handwraps-browman-mill-floor-10394 worldforged-blight-bomber-marris-stead-floor-10389
-worldforged-bloodied-axe-mystic-scroll-9764 worldforged-bloodscorn-kris-floor-1457
-worldforged-bloody-wedding-ring-silithus-9496 worldforged-boulder-greaves-ground-11310
-worldforged-bramble-shield-ground-9686 worldforged-brambleblade-cave-floor-11395
-worldforged-breastplate-current-waterwheel-11333 worldforged-burning-blade-ritual-knife-altar-top-11242
-worldforged-butchery-blade-authored-spot-9373 worldforged-catacombs-torch-crypt-floor-8806
-worldforged-ceremonial-mace-authored-spot-9989 worldforged-champion-band-durotar-tower-9075
-worldforged-charred-signet-burning-steppes-floor-10118 worldforged-chipped-sentinel-blade-cave-8501
-worldforged-claw-scarred-mail-cave-9275 worldforged-contraband-magician-rod-ground-7706
-worldforged-cord-of-living-vines-ground-10694 worldforged-cracked-bow-floor-10940
-worldforged-crater-silk-drape-once-10834 worldforged-crimson-dragonscale-grim-batol-8822
-worldforged-cryptfiend-fang-tunnel-8112 worldforged-dalaran-mage-garb-chest-floor-11261
-worldforged-damp-ring-pond-10738 worldforged-dark-soul-campfire-10782 worldforged-deadtooth-ground-11276
-worldforged-decayed-sharpshot-behind-manor-9200 worldforged-defias-cowl-crystal-lake-8871
-worldforged-defias-night-blade-house-10814 worldforged-defias-shanker-once-8545
-worldforged-demon-kickers-ground-11652 worldforged-drape-of-the-lost-ground-11358
+witchdoctor-mass-allcure-forgotten-on-prestige-9931 witchdoctor-mimic-ward-neutral-targets witchdoctor-mirage-likeness
+witchdoctor-mirage-pvp-1719 witchdoctor-mojo-cauldron-display-4939 witchdoctor-nuke-damage-cast-speed-spellmods
+witchdoctor-percent-effectiveness-passives witchdoctor-potent-mixes-native-known-entries-6371
+witchdoctor-raid-buff-secondary-clauses witchdoctor-ranged-slot-cast-time-6973
+witchdoctor-reclamation-castable-during-volley-6972 witchdoctor-reclamation-client-cast-time-6973
+witchdoctor-seeker-hastened-cost-cooldown witchdoctor-self-stat-percentage witchdoctor-senjin-presence-two-brews-5718
+witchdoctor-serpent-ward-totem-bar-10802 witchdoctor-shadowhunting-first-spec-chained-upload-8704
+witchdoctor-shadowhunting-first-spec-single-grant witchdoctor-soul-marionette-clone-appearance
+witchdoctor-spirit-eclipse-keeps-spirits witchdoctor-spirit-glaive-cone-8914
+witchdoctor-spirit-glaive-shadow-resistance witchdoctor-spirit-link-idol-link-visual-7564
+witchdoctor-spirit-stack-orbs witchdoctor-spirit-volley-reclamation-rank-spam
+witchdoctor-spirit-volley-revert-no-toast witchdoctor-spirit-volley witchdoctor-splash-ingredient-native-routes-6294
+witchdoctor-stat-percent-conversions witchdoctor-true-spirit-spirit-gain-6981
+witchdoctor-umbral-glaive-rank-guard-5761 witchdoctor-umbral-glaive witchdoctor-voljin-voodoo-amounts
+witchdoctor-voodoo-cauldron-display-4457 witchdoctor-voodoo-hunger-and-malefic-arrow-cooldown
+witchdoctor-ward-cross-faction-party-1719 witchdoctor-ward-duration-modifiers witchdoctor-wuju-reclamation-spellmods
+witchhunter-nights-watch-stagger-10064 witchhunter-raven-hill-replacement-expiry-4391
+witchhunter-shadowhound-mount-dismount-hp-9038 woodcutting-no-dun-morogh-tree-in-searing-gorge-10496
+world-antonio-perelli-stops-for-vendor-10525 world-creature-fierce-blow-generic
+worldforged-abandoned-boots-ground-7650 worldforged-accurate-endeavors-ground-10155
+worldforged-anchorfoot-greaves-hinterlands-ground-9596 worldforged-ancient-wagon-wheel-once-9228
+worldforged-azure-focusing-staff-box-7699 worldforged-biggs-spare-equipment-ground-11725
+worldforged-blaze-runners-ungoro-ground-10545 worldforged-bleakfang-handwraps-browman-mill-floor-10394
+worldforged-blight-bomber-marris-stead-floor-10389 worldforged-bloodied-axe-mystic-scroll-9764
+worldforged-bloodscorn-kris-floor-1457 worldforged-bloody-wedding-ring-silithus-9496
+worldforged-boulder-greaves-ground-11310 worldforged-bramble-shield-ground-9686
+worldforged-brambleblade-cave-floor-11395 worldforged-breastplate-current-waterwheel-11333
+worldforged-burning-blade-ritual-knife-altar-top-11242 worldforged-butchery-blade-authored-spot-9373
+worldforged-catacombs-torch-crypt-floor-8806 worldforged-ceremonial-mace-authored-spot-9989
+worldforged-champion-band-durotar-tower-9075 worldforged-charred-signet-burning-steppes-floor-10118
+worldforged-chipped-sentinel-blade-cave-8501 worldforged-claw-scarred-mail-cave-9275
+worldforged-contraband-magician-rod-ground-7706 worldforged-cord-of-living-vines-ground-10694
+worldforged-cracked-bow-floor-10940 worldforged-crater-silk-drape-once-10834
+worldforged-crimson-dragonscale-grim-batol-8822 worldforged-cryptfiend-fang-tunnel-8112
+worldforged-dalaran-mage-garb-chest-floor-11261 worldforged-damp-ring-pond-10738 worldforged-dark-soul-campfire-10782
+worldforged-deadtooth-ground-11276 worldforged-decayed-sharpshot-behind-manor-9200
+worldforged-defias-cowl-crystal-lake-8871 worldforged-defias-night-blade-house-10814
+worldforged-defias-shanker-once-8545 worldforged-demon-kickers-ground-11652 worldforged-drape-of-the-lost-ground-11358
 worldforged-dunemaul-crate-ground-11612 worldforged-dusty-hat-barn-floor-10835
 worldforged-dwarven-demolition-kit-stair-tread-10523 worldforged-dwarven-sandals-ground-7875
 worldforged-emerald-shard-ground-8761 worldforged-eroded-pit-fighter-knuckles-ground-9671
@@ -1328,11 +1333,11 @@ worldforged-thunder-hide-tailspike-ground-4810 worldforged-thunderwalk-breastpla
 worldforged-tickler-cave-floor-10816 worldforged-tiki-shield-island-11516 worldforged-travel-sack-items-10029
 worldforged-two-handed-axe-ground-11739 worldforged-undying-eye-skull-top-11058 worldforged-venture-boots-tower-9299
 worldforged-vintners-wristguards-cellar-floor-10936 worldforged-volkmar-rod-house-floor-10625
-worldforged-voodoo-kilt-shore-9322 worldforged-wailing-sash-chapel-9296
-worldforged-wailing-talisman-winterspring-6508 worldforged-witchdoctor-mixing-gloves-kurzen-cave-11425
-worldforged-withered-trollkin-cache-7708 worldforged-woodpaw-greatblade-ground-11603
-xoroth-annihilation-skill-line-tab-7465 xoroth-drag-through-hell-range-9597 xoroth-flay-npc-loot-6537
-xoroth-flay-player-body-6536-6537 xoroth-flay-released-corpse-6536-6537 xoroth-shieldgore-client-ranks-6719
+worldforged-voodoo-kilt-shore-9322 worldforged-wailing-sash-chapel-9296 worldforged-wailing-talisman-winterspring-6508
+worldforged-witchdoctor-mixing-gloves-kurzen-cave-11425 worldforged-withered-trollkin-cache-7708
+worldforged-woodpaw-greatblade-ground-11603 xoroth-annihilation-skill-line-tab-7465
+xoroth-drag-through-hell-range-9597 xoroth-flay-npc-loot-6537 xoroth-flay-player-body-6536-6537
+xoroth-flay-released-corpse-6536-6537 xoroth-shieldgore-client-ranks-6719
 zandalar-paragon-quests-coa-gear-families-8082 zevrim-ascension-sacrifice-altar-11764
 zevrim-sacrifice-spares-tank-healer-duo
 ```
@@ -1350,17 +1355,16 @@ clock-periodic-ticks-30s clock-proc-cooldown-long-wait coa-tree-of-life-form-amo
 construct-globule-health-modifier-8392 convenience-flight-masters-whistle
 creature-corpse-falls-after-parabolic-knockback-7345 cross-faction-battleground-1452
 elwynn-trees-stand-in-the-treeline ember-blast-radius-6777 ethereal-tool-dispenser-6627 fleeing-low-health-speed
-flight-masters-whistle-cooldown-7253 frostbolt gameplay-fixture-npc-spell-hit-bonus
-groot-coin-exchange-off-by-default hero-call-board-high-risk hero-call-board-outlaw
-high-risk-restored-at-login-after-battleground ignis-scorch-slag-pot item-elizas-pendant-gravechill-proc
-item-enchanted-straw-appendage-proc-9602 item-frostsaber-halberd-proc-9909 kaelthas-phoenix-burn-6781
-landslide-gigantic-boulder-split-damage-7577 learned-mount-riding-speed lfg-return-mount-stays-grounded
-liquid-pyrite-expiry lumber-axe-on-taking-the-trade maraudon-noxxion-spawns mercenary-arena-team-faction
-mercenary-battleground-team-faction mercenary-war-mode-battleground mercenary-wintergrasp-team-faction
-molten-core-pull-knockback-immunity moonstalker-database-matriarch-two-runts-4348 moonstalker-runt-owner-death-4347
-moonstalker-two-prespawned-runts-4348 mount-flight-only-where-flying-is-allowed mulgore-caravan-pack-kodo
-muru-entropius-summon-8683 paladin-seal-of-vengeance-proc-6166 pale-reach-crow-appearance pale-reach-keep-corridor
-path-to-ascension-arena-solo-queue-tutorial portable-gadgets proc-chance-script-rolled-auras
+flight-masters-whistle-cooldown-7253 frostbolt gameplay-fixture-npc-spell-hit-bonus groot-coin-exchange-off-by-default
+hero-call-board-high-risk hero-call-board-outlaw high-risk-restored-at-login-after-battleground ignis-scorch-slag-pot
+item-elizas-pendant-gravechill-proc item-enchanted-straw-appendage-proc-9602 item-frostsaber-halberd-proc-9909
+kaelthas-phoenix-burn-6781 landslide-gigantic-boulder-split-damage-7577 learned-mount-riding-speed
+lfg-return-mount-stays-grounded liquid-pyrite-expiry lumber-axe-on-taking-the-trade maraudon-noxxion-spawns
+mercenary-arena-team-faction mercenary-battleground-team-faction mercenary-war-mode-battleground
+mercenary-wintergrasp-team-faction molten-core-pull-knockback-immunity moonstalker-database-matriarch-two-runts-4348
+moonstalker-runt-owner-death-4347 moonstalker-two-prespawned-runts-4348 mount-flight-only-where-flying-is-allowed
+mulgore-caravan-pack-kodo muru-entropius-summon-8683 paladin-seal-of-vengeance-proc-6166 pale-reach-crow-appearance
+pale-reach-keep-corridor path-to-ascension-arena-solo-queue-tutorial portable-gadgets proc-chance-script-rolled-auras
 profession-upgrade-kit-recipes quest-everything-will-be-alright-chain-8183 raid-final-boss-lfg-completion-8402
 reborn-dark-apotheosis-passives-6246 reborn-mystic-cauterize reborn-mystic-glyph-of-life-tap-dark-pact
 reborn-mystic-heavy-thunder reborn-mystic-seed-of-life reborn-mystic-shadow-mastery-crit
@@ -1381,21 +1385,21 @@ Pins the CoA PR #4128 XP rates (Rate.XP.Global 0.9295, Kill 1.0909, Elite 1.44, 
 
 | Scenario | Why |
 |---|---|
-| `artisan-guild-xp-control-5264` | index=5 | action=assert | label=assert | metric=next_level_xp | actual=20800 | expected_equals=23200 |
-| `dynamic-xp-allowed-rates` | index=8 | action=assert | label=.xp 3 triples the award | metric=xp | actual=1 | expected_equals=3 |
-| `lonely-artisan-craft-xp-5264` | index=6 | action=assert | label=assert | metric=next_level_xp | actual=20800 | expected_equals=23200 |
-| `profession-xp-global` | index=1 | action=assert | label=assert | metric=next_level_xp | actual=20800 | expected_equals=23200 |
-| `profession-xp-woodworking-woodcutting-11316` | index=1 | action=assert | label=assert | metric=next_level_xp | actual=20800 | expected_equals=23200 |
-| `profession-xp` | index=1 | action=assert | label=assert | metric=next_level_xp | actual=20800 | expected_equals=23200 |
-| `redridge-rare-elite-xp` | index=16 | action=assert | label=Boulderheart is a rare elite and awards elite kill experience | metric=xp | actual=2 | expected_min=1.4099999999999999 | expected_max=1.46 |
-| `test-zone-bonus-command` | index=5 | action=assert | label=Elwynn Forest before .testzone add | metric=xp | actual=145 | expected_equals=146 |
-| `test-zone-bonus-profession-xp` | index=6 | action=assert | label=Mining XP outside a test zone | metric=xp | actual=184 | expected_equals=190 |
-| `test-zone-bonus-westfall` | index=5 | action=assert | label=Westfall is not a test zone by default | metric=xp | actual=145 | expected_equals=146 |
-| `westfall-rare-elite-xp` | index=14 | action=assert | label=Foe Reaper 4000 is a rare elite and awards elite kill experience | metric=xp | actual=2 | expected_min=1.4099999999999999 | expected_max=1.46 |
-| `xp-ascension-dungeon-elite-rate` | index=13 | action=assert | label=Dungeon elite kill uses Rate.XP.DungeonElite | metric=xp | actual=290 | expected_equals=319 |
-| `xp-ascension-rates` | index=7 | action=assert | label=Normal kill awards the Ascension kill rate | metric=xp | actual=145 | expected_equals=146 |
+| `artisan-guild-xp-control-5264` | index=5 \| action=assert \| label=assert \| metric=next_level_xp \| actual=20800 \| expected_equals=23200 |
+| `dynamic-xp-allowed-rates` | index=8 \| action=assert \| label=.xp 3 triples the award \| metric=xp \| actual=1 \| expected_equals=3 |
+| `lonely-artisan-craft-xp-5264` | index=6 \| action=assert \| label=assert \| metric=next_level_xp \| actual=20800 \| expected_equals=23200 |
+| `profession-xp-global` | index=1 \| action=assert \| label=assert \| metric=next_level_xp \| actual=20800 \| expected_equals=23200 |
+| `profession-xp-woodworking-woodcutting-11316` | index=1 \| action=assert \| label=assert \| metric=next_level_xp \| actual=20800 \| expected_equals=23200 |
+| `profession-xp` | index=1 \| action=assert \| label=assert \| metric=next_level_xp \| actual=20800 \| expected_equals=23200 |
+| `redridge-rare-elite-xp` | index=16 \| action=assert \| label=Boulderheart is a rare elite and awards elite kill experience \| metric=xp \| actual=2 \| expected_min=1.4099999999999999 \| expected_max=1.46 |
+| `test-zone-bonus-command` | index=5 \| action=assert \| label=Elwynn Forest before .testzone add \| metric=xp \| actual=145 \| expected_equals=146 |
+| `test-zone-bonus-profession-xp` | index=6 \| action=assert \| label=Mining XP outside a test zone \| metric=xp \| actual=184 \| expected_equals=190 |
+| `test-zone-bonus-westfall` | index=5 \| action=assert \| label=Westfall is not a test zone by default \| metric=xp \| actual=145 \| expected_equals=146 |
+| `westfall-rare-elite-xp` | index=14 \| action=assert \| label=Foe Reaper 4000 is a rare elite and awards elite kill experience \| metric=xp \| actual=2 \| expected_min=1.4099999999999999 \| expected_max=1.46 |
+| `xp-ascension-dungeon-elite-rate` | index=13 \| action=assert \| label=Dungeon elite kill uses Rate.XP.DungeonElite \| metric=xp \| actual=290 \| expected_equals=319 |
+| `xp-ascension-rates` | index=7 \| action=assert \| label=Normal kill awards the Ascension kill rate \| metric=xp \| actual=145 \| expected_equals=146 |
 
-## Group `config-prerequisite` (19)
+## Group `config-prerequisite` (22)
 
 The contract requires module settings the Bronzebeard configuration does not use (test-only drop rates, 100 % loss chances, an hourly token cap, a feature Bronzebeard turns off). Verify it in a focused run with a configuration that has the documented values. Decision: verification.md documented prerequisite; Bronzebeard config D-024.
 
@@ -1403,22 +1407,25 @@ The contract requires module settings the Bronzebeard configuration does not use
 |---|---|
 | `bazaar-tokens-hourly-cap` | needs CoA.BazaarTokens.HourlyCap.Amount = 1250 (Bronzebeard: 0) |
 | `bb-c01-callboard-rotation-quests` | needs HeroCallBoard.Rotation.Zone = 361 (Felwood pinned, as the fix3 test config did); the live value 0 rotates the zone daily |
-| `bloodforged-elite-mob-no-heroic` | index=9 | action=assert | label=assert | metric=loot_bloodforged | actual=0 | expected_equals=2 |
-| `bloodforged-high-risk-drop` | index=9 | action=assert | label=assert | metric=loot_bloodforged | actual=0 | expected_equals=1 |
-| `bloodforged-high-risk-elite-two-keys` | index=9 | action=assert | label=Two Ephemeral Keys | metric=loot_offered_item_count | actual=0 | expected_equals=2 |
+| `bloodforged-elite-mob-no-heroic` | index=9 \| action=assert \| label=assert \| metric=loot_bloodforged \| actual=0 \| expected_equals=2 |
+| `bloodforged-high-risk-drop` | index=9 \| action=assert \| label=assert \| metric=loot_bloodforged \| actual=0 \| expected_equals=1 |
+| `bloodforged-high-risk-elite-two-keys` | index=9 \| action=assert \| label=Two Ephemeral Keys \| metric=loot_offered_item_count \| actual=0 \| expected_equals=2 |
 | `bloodforged-rare-mob-bazaar-tokens-cap` | needs Bloodforged.BazaarTokens.RareMob = 300 and HourlyCap.Amount = 100 |
-| `bloodforged-rare-mob-extra-blue` | index=4 | action=assert | label=assert | metric=nearby_creature_count | actual=0 | expected_min=1 |
-| `bloodforged-rare-mob-normal-and-heroic` | index=4 | action=assert | label=assert | metric=nearby_creature_count | actual=0 | expected_min=1 |
-| `bloodforged-roll-follows-player-level` | index=9 | action=assert | label=assert | metric=loot_bloodforged | actual=0 | expected_equals=1 |
+| `bloodforged-rare-mob-extra-blue` | index=4 \| action=assert \| label=assert \| metric=nearby_creature_count \| actual=0 \| expected_min=1 |
+| `bloodforged-rare-mob-normal-and-heroic` | index=4 \| action=assert \| label=assert \| metric=nearby_creature_count \| actual=0 \| expected_min=1 |
+| `bloodforged-roll-follows-player-level` | index=9 \| action=assert \| label=assert \| metric=loot_bloodforged \| actual=0 \| expected_equals=1 |
 | `callboard-cache-progress` | expects nine released cache tiers; Bronzebeard Ascension.CallboardCache.ReleaseStage = 5 (D-024) |
+| `challenge-no-high-risk-loot` | Its contract requires HighRisk.GearChance, ResourceChance and GoldChance = 100; Bronzebeard runs 50 each (live), so whether the dead player's chest holds gear and gold is a coin flip: passed in triage1-035452 and rerun8's predecessor, failed in final2-063426 (loot_count 0) and rerun8-081041 (loot_gold 0). Same prerequisite as high-risk-death-chest. |
 | `coa-display-patch-skips-bots` | needs CoALegendaryItems.Enable = 1 and the leveling legendary catalog |
 | `hero-call-board-categories` | expects Felwood quest 18017 on the board: needs HeroCallBoard.Rotation.Zone = 361 (live 0 rotates daily) |
 | `high-risk-bloodforged-conversion` | needs 100 % High-Risk gear/resource loss chances |
 | `high-risk-chest-recovery` | needs HighRisk.GearChance/ResourceChance/GoldChance = 100 |
 | `high-risk-death-chest` | needs 100 % High-Risk loss chances; Bronzebeard GearChance/ResourceChance/GoldChance = 50, so the case is a coin flip (failed in the batch-5 full run, passed alone) |
 | `high-risk-fel-commutation-fallback-gear` | needs HighRisk.GearChance = 0.00 with the fallback loss |
+| `local-crows-cache` | Needs CrowsCache.RandomLocation = 0 (the isolated test configuration, see local-crows-cache-silithus); Bronzebeard runs the default 1, so 'crows schedule 3' picks one of four locations at random (AscensionCrowsCache.cpp) and the Tanaris pin it asserts arrives one time in four. |
 | `path-to-ascension-vanilla-tutorials` | contract assumes the test config MaxPlayerLevel 80 (Wrath tutorials); Bronzebeard 60 |
 | `profession-xp-disabled` | needs Rate.XP.Profession = 0 |
+| `ptr-character-copy` | Needs CoA.DailyLogin.Enable = 1: the source's two login mails are the Elite Warchest and the CoA daily-login mail. Bronzebeard runs 0 (G07, live Bronzebeard had no daily login reward), so the source holds 2 mails, not 3. |
 | `rotation-assist` | needs CoA.RotationAssist.Enable = 1; Bronzebeard 0 (D-024, G05 N/A-BB) |
 
 ## Group `not-bronzebeard-realm` (4)
@@ -1432,12 +1439,13 @@ Asserts the behaviour of another realm type (a Conquest of Azeroth class realm, 
 | `trainer-mystic-scroll-shop-not-outside-reborn` | asserts a non-Reborn realm; wcr shows the shop (P7.5) |
 | `wildcard-season-event` | Season 10 Wildcard content (N/A-BB) |
 
-## Group `superseded-by-bb-variant` (1)
+## Group `superseded-by-bb-variant` (2)
 
 Superseded by a bb-* scenario that tests the same mechanic on the wcr configuration. Decision: P10.X1.
 
 | Scenario | Why |
 |---|---|
+| `vanity-heirlooms-realm-level-60` | Superseded by bb-B04-vanity-heirlooms-need-level-60, which tests the same level-60 heirloom rule with the refusal text AscensionCompat sends now and CoA.UnlockAllVanity turned on for the case (Bronzebeard runs 0, D-024); this original expects an older refusal text. |
 | `warlock-reborn-drain-soul-shard-per-tick-8858` | replaced by bb-warlock-reborn-drain-soul-shard-per-tick-wcr |
 
 ## Group `creature-scaling-expectation` (6)
@@ -1453,191 +1461,122 @@ Expects an unscaled creature value while the realm runs CoA creature scaling; th
 | `vanilla-dungeons-health` | observed 153973 = 61589 x 2.5 (Dungeon.Health) |
 | `vaults-normal-melee-level-25` | observed 96 vs 32.7 expected (scaled damage) |
 
-## Group `unclassified-system` (109)
+## Group `na-bb` (113)
 
-Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. Decision: A00-core-classification (UNKNOWN), no feature-inventory row.
-
-| Scenario | Why |
-|---|---|
-| `apex-stormfang-band-50` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-band-55` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-band-60` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-band-65` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-band-70` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-band-75` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-cooldown-pull` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-duo` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-healer` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-kill-time` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-leave-return` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-pct-large` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-pct-small` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-size-1` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-size-2` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-size-3` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-size-4` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-size-5` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-solo` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-tank-death` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-stormfang-wipe-restore` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-band-50` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-band-55` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-band-60` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-band-65` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-band-70` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-band-75` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-cooldown-pull` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-duo` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-healer` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-kill-time` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-leave-return` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-pct-large` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-size-1` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-size-2` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-size-3` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-size-4` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-size-5` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-solo` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `apex-vaelthara-tank-death` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-bulwark-cycle` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-burst-pull` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-class-07` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-class-11` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-crush-five` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-duo-bedrock` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-evade-restore` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-gear-full` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-gear-none` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-healed-cycle` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-healer-group` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-kill-time-duo` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-kill-time-five` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-kill-time-solo` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-kill-time` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-knockback-cycle` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-long-five` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-long-phases` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-loop-order` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-median-1p-1` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-median-1p-2` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-median-1p-3` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-median-2p-1` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-median-2p-2` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-median-2p-3` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-median-3p-1` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-median-3p-2` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-median-3p-3` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-median-5p-1` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-median-5p-2` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-median-5p-3` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-mixed-group` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-parity-six` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-parity-three` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-party-5` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-pool-share` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-shield-after-probe` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-shield-break` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-shield-maths` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-shield-watch-3` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-shield-watch-5` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-size-2` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-size-3` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-size-4` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-size-5` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-size-five` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-soaked` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-spec-arms` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-spec-fury` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-spec-protection` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-spout-contact` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-strongest-solo` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-nytharos-tank-death` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-shadra-desperate` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-shadra-hunger-build` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-shadra-rend` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-shadra-stalk-probe` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-shadra-stalk` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-shadra-whirl` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-stormfang-complete-group` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-stormfang-complete-one-nontank` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-stormfang-complete-target-death` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-stormfang-full-timeline` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-stormfang-one-nontank-long` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-stormfang-one-nontank` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-stormfang-precombat` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-stormfang-solo-tank` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-stormfang-stormcall-root-cycle` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-| `skinpeeler-stormfang-two-nontanks` | Tests mod-skinpeelerquest (Apex hunts Nytharos / Vaelthara, Skinpeeler Stormfang / Shadra), which A00 lists as UNKNOWN for Bronzebeard and the inventory does not track. On the Bronzebeard configuration the encounter pool never resizes (max health stays at the spawn value) and the phase summons do not appear. Excluded until the owner classifies the system; then fix or drop it. |
-
-## Group `open-triage` (66)
-
-Fails on the Bronzebeard configuration in batch 5; the cause is not isolated yet. Each row names the first failing assertion. Excluded from the gate so the gate stays meaningful, but listed as open work, not as not-applicable. Decision: P10.X1 (batch 5 result, open).
+Tests content or data that live Bronzebeard did not have: a Conquest of Azeroth addition or CoA-only data, with no trace in the live Bronzebeard client caches, refs/bronzebeard-live or the archived news. Each row names the evidence. Decision: P10 batch 8 proposal (N/A-BB), owner to confirm.
 
 | Scenario | Why |
 |---|---|
-| `aetherial-reliquary-mail-4755` | first failure: index=5 | action=assert | label=SETUP: the bags are full | metric=free_inventory_slots | actual=1 | expected_equals=0 |
-| `appearance-collect-ctrl-alt-click-11001` | first failure: index=7 | action=assert | label=SETUP: the Bind-on-Equip Old Amani Waraxe is unbound | metric=item_soulbound | actual=1 | expected_equals=0 |
-| `appearance-disable-transmog-viewer-9030` | first failure: index=6 | action=assert | label=SETUP: the chest transmog is accepted | metric=server_packet_contains | actual=0 | expected_equals=1 |
-| `auction-deposit-rate-7446` | login sends SMSG_COA_CONFIG (0x58D) twice: AscensionCompat before map add and again ManastormClientBridge::Login (Manastorm.ClientMode = 2 publishes its false flags even with Manastorm.Enable = 0); same snapshot, the test expects exactly one |
-| `bazaar-group-boss-rewards` | first failure: index=14 | action=assert | label=killer token entitlement | metric=item_count | actual=0 | expected_min=6 | expected_max=12 |
-| `bazaar-tokens-scaled-while-leveling` | first failure: ERR failed |
-| `bloody-jar-conversion` | first failure: ERR failed |
-| `callboard-dailies-bazaar-tokens` | first failure: ERR failed |
-| `capital-training-dummies` | first failure: index=3 | action=assert | label=Stormwind: Training Dummies | metric=nearby_creature_count | actual=0 | expected_equals=12 |
-| `challenge-no-high-risk-loot` | first failure: index=18 | action=assert | label=assert | metric=nearby_gameobject_count | actual=3 | expected_equals=1 |
-| `challenges-adventure-mode` | first failure: index=52 | action=assert | label=a quest without objectives awards no experience in Adventure Mode | metric=xp | actual=40 | expected_equals=0 |
-| `coa-display-patch-keeps-client-display-textures` | first failure: index=2 | action=assert | label=A database-only display the client lacks is still sent | metric=server_packets | actual=0 | expected_equals=1 |
-| `counterattack-regthar-event-4021` | first failure: index=23 | action=assert | label=DISCRIMINATING: q's acceptance starts a new assault (COA-9399) | metric=nearby_creature_count | actual=-1 | expected_min=1 |
-| `crossroads-najiri-7365` | first failure: index=5 | action=assert | label=DISCRIMINATING: without any quest action Raj'iri asks and Naj'iri declines | metric=server_packet_contains | actual=0 | expected_equals=1 |
-| `destiny-weaver-scaling` | first failure: index=17 | action=assert | label=assert | metric=aura | actual=0 | expected_equals=1 |
-| `dire-maul-east-door-needs-ironbark-11379` | first failure: index=24 | action=assert | label=CONTROL: Zevrim Thornhoof dies | metric=alive | actual=1 | expected_equals=0 |
-| `dungeon-normal-boss-signature-gear` | first failure: index=12 | action=assert | label=Targorr drops Dreadful Blade | metric=loot_count | actual=0 | expected_equals=1 |
-| `dungeon-spoils-two-level-window-6909` | first failure: index=4 | action=assert | label=assert | metric=item_count | actual=6 | expected_equals=5 |
-| `gear-unequip-command` | first failure: index=15 | action=assert | label=stuffed has no free bag slot | metric=free_inventory_slots | actual=1 | expected_equals=0 |
-| `gilded-vale-anger-not-easily-appeased-pacify-only-9749` | first failure: ERR failed |
-| `gorn-axefist-riding-trainer-7549` | first failure: index=6 | action=assert | label=Apprentice Riding is offered and available at level 20 | metric=trainer_window_state | actual=2 | expected_equals=0 |
-| `hero-call-board-dungeon-diving-caches` | first failure: index=4 | action=assert | label=Heroic Dungeon Diving is offered | metric=quest_menu_has | actual=0 | expected_equals=1 |
-| `legion-pocket-portal-takes-group-to-blasted-lands-6240` | first failure: index=13 | action=assert | label=The member arrives in the Eastern Kingdoms | metric=map_id | actual=1 | expected_equals=0 |
-| `lfg-heroic-mythic-events-released` | first failure: index=1 | action=assert | label=The client learns that the Heroic Blackrock Spire event (394) is active | metric=server_packets | actual=2 | expected_equals=1 |
-| `lfg-shared-final-boss-arugals-rise` | first failure: index=19 | action=assert | label=p5 enters Shadowfang Keep | metric=map_id | actual=0 | expected_equals=33 |
-| `local-crows-cache` | first failure: index=14 | action=assert | label=The warning sends a native Tanaris map pin | metric=server_packet_contains | actual=0 | expected_equals=1 |
-| `login-native-account-state` | login sends SMSG_COA_CONFIG (0x58D) twice (AscensionCompat + ManastormClientBridge::Login with Manastorm.ClientMode = 2); the test expects exactly one |
-| `mythic-plus-client-data-at-login` | first failure: index=1 | action=assert | label=The Mythic difficulty string (SMSG_PATCH_GLOBAL_STRINGS) | metric=server_packets | actual=9 | expected_equals=1 |
-| `mythic-plus-edrim` | first failure: index=14 | action=assert | label=the robes are recycled | metric=item_count | actual=1 | expected_equals=0 |
-| `no-mail-challenge-takes-store-items-8966` | first failure: ERR failed |
-| `pale-reach-dunshire-spirit-healer-6495` | first failure: index=4 | action=assert | label=DISCRIMINATING: the ghost appears by the Spirit Healer (x) | metric=position_x | actual=-7739.6298828125 | expected_min=-7735 | expected_max=-7720 |
-| `pale-reach-ealdir-runic-pebble-loot-9571` | first failure: index=11 | action=assert | label=a opens the pebble | metric=cast_failure | actual=97 | expected_equals=0 |
-| `path-to-ascension-novice-rider-quest` | first failure: index=4 | action=assert | label=Its objective starts unmet | metric=quest_objective_count | actual=1 | expected_equals=0 |
-| `potion-of-experience-135060` | first failure: index=9 | action=assert | label=item 818046 grants the same buff | metric=aura | actual=0 | expected_equals=1 |
-| `profession-upgrade-kit-affixes` | first failure: ERR failed |
-| `profession-upgrade-kits` | first failure: index=48 | action=assert | label=assert | metric=free_inventory_slots | actual=6 | expected_equals=0 |
-| `ptr-character-copy` | first failure: index=12 | action=assert | label=The source holds its two login mails and the other player's letter | metric=mail_count | actual=2 | expected_equals=3 |
-| `pvp-vendors-release-stage` | first failure: index=21 | action=assert | label=Stage 1: phase 1 Korgash 49050 stands in the Hall of Legends | metric=nearest_creature_distance | actual=37.523757934570312 | expected_min=0 | expected_max=20 |
-| `quest-45-capped-curve-xp-8689` | first failure: index=24 | action=assert | label=The award matches the offered reward | metric=xp | actual=0 | expected_equals=1 |
-| `quest-4971-temporal-displacer-reuse` | first failure: index=5 | action=assert | label=The displacing rift lands | metric=spell_go_count | actual=0 | expected_equals=1 |
-| `quest-6140-stay-a-while-aliscar` | first failure: index=1 | action=assert | label=Aliscar uses the display his preset is keyed to | metric=display_id | actual=33555 | expected_equals=49 |
-| `quest-6533-realm-first-pair` | first failure: index=3 | action=assert | label=The first explorer earns Realm First! Explore Ranazjar Isle | metric=has_achievement | actual=0 | expected_equals=1 |
-| `quest-6977-goldshire-objective-markers` | first failure: index=14 | action=assert | label=17001: POI id 0 carries ObjectiveIndex -1 | metric=server_packet_u32 | actual=4 | expected_equals=4294967295 |
-| `redridge-ilgalar-stair-credit` | first failure: index=5 | action=assert | label=Credit on the stairs | metric=quest_objective_count | actual=0 | expected_equals=1 |
-| `scholomance-miniboss-loot` | first failure: index=7 | action=assert | label=assert | metric=creature_loot_quality_rate | actual=42.420000000000002 | expected_min=8 | expected_max=22 |
-| `set-cache-mails-what-bags-cannot-hold` | first failure: index=5 | action=assert | label=Four slots are free | metric=free_inventory_slots | actual=7 | expected_equals=4 |
-| `setis-world-boss-death-helpers` | first failure: ERR failed |
-| `setis-world-boss-new-abilities` | first failure: ERR failed |
-| `stockade-mythic-boss-loot` | first failure: index=13 | action=assert | label=No Normal loot (common items) | metric=loot_count | actual=1 | expected_equals=0 |
-| `stratholme-malor-heroic-mythic-loot-7756` | first failure: index=15 | action=assert | label=No Normal loot (common items) | metric=loot_count | actual=1 | expected_equals=0 |
-| `termites-in-teldrassil-objective-markers-6914` | first failure: index=40 | action=assert | label=The login patch stream carries the termite objective's SuperTrack row 8786 | metric=server_packets | actual=0 | expected_equals=1 |
-| `tiraxis-menu-and-lists` | first failure: index=4 | action=assert | label=Convenience Items: 52 items | metric=vendor_items | actual=54 | expected_equals=52 |
-| `tiraxis-stones-no-outland-cenarion-refuge-9547` | first failure: index=4 | action=assert | label=Cenarion Refuge (Outland) is not on the list | metric=vendor_price | actual=0 | expected_equals=-1 |
-| `treasure-keeper` | first failure: index=31 | action=assert | label=High-Risk is selected where it may be, in a rested area | metric=cast_failure | actual=60 | expected_equals=0 |
-| `trials-611-614-kill-targets-spawned` | first failure: index=29 | action=assert | label=The Construct Surgeon is in Plaguewood at level 55 | metric=nearby_creature_count | actual=0 | expected_equals=1 |
-| `ubrs-gyth-wipe-after-rend-died-resets-7582` | first failure: index=12 | action=assert | label=Wave 1 enters the arena | metric=nearby_creature_count | actual=0 | expected_min=1 |
-| `vanity-deliver-binds-item` | first failure: index=3 | action=assert | label=The reins were delivered | metric=item_count | actual=0 | expected_equals=1 |
-| `vanity-deliver-templated-items` | first failure: index=3 | action=assert | label=Twilight Antlers were delivered | metric=item_count | actual=0 | expected_equals=1 |
-| `vanity-heirlooms-realm-level-60` | first failure: index=2 | action=assert | label=A level 59 character is told the heirloom needs a level 60 on the realm | metric=system_message_contains | actual=0 | expected_equals=1 |
-| `warcraft-reborn-prestige-8326` | first failure: index=34 | action=assert | label=DISCRIMINATING: the switch is refused with the lock's reason | metric=system_message_contains | actual=0 | expected_equals=1 |
-| `warlock-demon-claws-single-weapon-8389` | first failure: index=8 | action=assert | label=DISCRIMINATING: two main-hand strikes land without an off-hand weapon | metric=spell_damage_count | actual=1 | expected_equals=2 |
-| `westfall-restored-quests` | first failure: index=11 | action=assert | label=the recruit sits at its floor | metric=health_pct | actual=100 | expected_max=1 |
-| `wondrous-wisdomball-owned-companion` | first failure: index=0 | action=assert | label=assert | metric=knows_spell | actual=0 | expected_equals=1 |
-| `worldforged-affray-cuirras-building-floor-10829` | first failure: index=1 | action=assert | label=the Affray Cuirras rests on the building floor | metric=spawn_ground_gap | actual=-0.56447505950927734 | expected_min=-0.29999999999999999 | expected_max=0.29999999999999999 |
-| `worldforged-drowned-diver-splithoof-cave-11234` | first failure: index=7 | action=assert | label=Scuba Slayer's Blade (6970042) rests on the cave floor | metric=spawn_ground_gap | actual=0.875579833984375 | expected_min=-0.5 | expected_max=0.5 |
-| `worldforged-grimtotem-bow-ground-6809` | first failure: index=5 | action=assert | label=DISCRIMINATING: the bow is within reach and opens | metric=cast_failure | actual=97 | expected_equals=0 |
+| `apex-stormfang-band-50` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-band-55` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-band-60` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-band-65` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-band-70` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-band-75` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-cooldown-pull` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-duo` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-healer` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-kill-time` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-leave-return` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-pct-large` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-pct-small` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-size-1` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-size-2` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-size-3` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-size-4` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-size-5` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-solo` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-tank-death` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-stormfang-wipe-restore` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-band-50` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-band-55` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-band-60` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-band-65` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-band-70` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-band-75` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-cooldown-pull` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-duo` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-healer` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-kill-time` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-leave-return` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-pct-large` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-size-1` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-size-2` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-size-3` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-size-4` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-size-5` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-solo` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `apex-vaelthara-tank-death` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `no-mail-challenge-takes-store-items-8966` | The store-item exemption of the NO_MAIL rule reads CoA's Vanity Store price list (coa_client_vanity_collection), which the CoA world package does not ship (1 unpriced row on Bronzebeard), and the case needs CoA trial challenge 15 Bloodbath; no Bronzebeard source exempts store items from Hardcore's mail lock (news 527/531). docs/evidence/P10-batch7-triage.txt section 4. |
+| `skinpeeler-nytharos-bulwark-cycle` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-burst-pull` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-class-07` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-class-11` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-crush-five` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-duo-bedrock` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-evade-restore` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-gear-full` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-gear-none` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-healed-cycle` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-healer-group` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-kill-time-duo` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-kill-time-five` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-kill-time-solo` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-kill-time` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-knockback-cycle` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-long-five` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-long-phases` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-loop-order` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-median-1p-1` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-median-1p-2` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-median-1p-3` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-median-2p-1` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-median-2p-2` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-median-2p-3` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-median-3p-1` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-median-3p-2` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-median-3p-3` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-median-5p-1` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-median-5p-2` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-median-5p-3` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-mixed-group` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-parity-six` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-parity-three` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-party-5` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-pool-share` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-shield-after-probe` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-shield-break` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-shield-maths` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-shield-watch-3` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-shield-watch-5` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-size-2` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-size-3` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-size-4` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-size-5` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-size-five` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-soaked` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-spec-arms` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-spec-fury` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-spec-protection` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-spout-contact` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-strongest-solo` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-nytharos-tank-death` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-shadra-desperate` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-shadra-hunger-build` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-shadra-rend` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-shadra-stalk-probe` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-shadra-stalk` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-shadra-whirl` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-stormfang-complete-group` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-stormfang-complete-one-nontank` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-stormfang-complete-target-death` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-stormfang-full-timeline` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-stormfang-one-nontank-long` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-stormfang-one-nontank` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-stormfang-precombat` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-stormfang-solo-tank` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-stormfang-stormcall-root-cycle` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `skinpeeler-stormfang-two-nontanks` | Tests mod-skinpeelerquest (the Skin Peeler quest and the Apex hunts Nytharos, Stormfang, Vaelthara), a Conquest of Azeroth addition first committed on 2026-10-28 (e9a2ad7b1, CoA #9758), after Ascension shut down on 2026-09-04. None of its creatures (9916211-9916224), quests (17839, 17844) or hide items (1009302-1009304) and none of the names Skinpeeler, Nytharos, Vaelthara appear in the live Bronzebeard (warcraft-reborn) client caches or in refs/bronzebeard-live, which summarises the archived Bronzebeard news posts 480-531 (docs/evidence/P10-batch8-skinpeeler.txt). |
+| `tiraxis-menu-and-lists` | Pins the Conquest of Azeroth Tiraxis lists (52 Convenience Items), which depend on CoA's priced Vanity Store table: rev_20261023_00 and later files prune or price the lists only where coa_client_vanity_collection has priced rows, and Bronzebeard's table has 1 unpriced row, so its list holds 54. What live Bronzebeard's Tiraxis sold is not known: 14 of the 46 items on list 900011 are absent from the Bronzebeard item cache. |
+| `tiraxis-stones-no-outland-cenarion-refuge-9547` | Its contract applies 'on a realm with a priced Vanity Store': rev_20261030_97 removes Stone of Retreat: Cenarion Refuge 1175643 only where coa_client_vanity_collection has priced rows, and Bronzebeard's has none. Live Bronzebeard's Stones of Retreat list is not known (61 of the 167 items on list 900010, 1175643 among them, are absent from the Bronzebeard item cache); owner follow-up: prune the list for Bronzebeard. |
+| `warlock-demon-claws-single-weapon-8389` | Demon Claws 217364 is not a Warcraft Reborn warlock spell (Reborn ids are stock + 1,100,000): it belongs to the Wildcard/CoA kit (AscensionWildcard.cpp maps talent 275585 to 217364 and 275588), and the case teaches it directly. On Bronzebeard the result is unstable (passed in triage1, 0-1 strikes in back60 and in 4 of 6 copies of dcb-050138), which is not Bronzebeard content to fix. |

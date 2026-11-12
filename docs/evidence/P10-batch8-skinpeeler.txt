@@ -1,0 +1,38 @@
+# P10 batch 8: did the Skinpeeler / Apex hunt content exist on live Bronzebeard? (2026-11-12)
+
+Verdict: NO -> proposed N/A-BB (scope group `na-bb`, owner to confirm). 109 scenarios moved from
+`unclassified-system` (A00 UNKNOWN) to `na-bb`; the `unclassified-system` group is removed.
+
+## 1. Origin of the module (core checkout, branch bb/fix8-triage)
+$ git log --reverse --format='%h %ad %an %s' -- modules/mod-skinpeelerquest | head -3
+e9a2ad7b1 Wed Oct 28 17:36:43 2026 +0200 bozo feat(CoA/Quests): ship the apex boss scripts and shared scaling module (#9758)
+2f3d5ea9b Thu Oct 29 15:00:29 2026 +0100 Mrpirolito fix(CoA/Rulesets): War Mode can be selected again and keeps level scaling (#9962)
+143158d4b Thu Oct 29 15:43:33 2026 +0100 Mrpirolito fix(CoA/Apex): restore the Stormfang Frenzy spell under the free id 1004120 (#9967)
+- First commit 2026-10-28, tagged CoA/Quests, eight weeks after Ascension shut down (2026-09-04). No README; nothing in
+  the module claims Ascension origin.
+- Ids it uses (data/sql/updates/pending_db_world/rev_20261031_00_skinpeeler_full_parity.sql): creatures 9916211,
+  9916216, 9916222, 9916223, 9916224 (Nytharos.cpp: NYTHAROS_ENTRY = 9916224); quests 17839, 17844 ("The Three Apex
+  Hunts", Torvald Greyfeather / Zul'khar); hide items 1009302-1009304; reward item 190191 (stock WotLK "The Skin-Peeler 9000").
+
+## 2. Live Bronzebeard client caches (E:\Bronzebeard\refs-data\hertigservices__ascension-data\cachedata\by-mode\warcraft-reborn)
+$ for f in *.tsv.gz; do zcat $f | grep -c -i -E "skinpeeler|skin peeler|nytharos|vaelthara|apex hunt|torvald greyfeather|zul'khar|three apex"; done
+creaturecache 0, gameobjectcache 0, itemcache 0, itemnamecache 0, npccache 0, pagetextcache 0, questcache 0
+$ zcat *.tsv.gz | grep -E "(^|\s)(9916211|9916216|9916222|9916223|9916224|17839|17844|1009302|1009303|1009304)\s"
+7 hits, all coincidental values in other columns (displayid/SellPrice of 23668 "Leggings of the Grand Crusader",
+29250 "Cord of Sanctification" and their Bloodforged/scaled copies); no row has one of these ids as its entry.
+Look-alikes, unrelated: creature 427501 "Shadra, The Venom Queen" (Venomancer loa NPC), item 330251 "Stormfang Coil",
+quest 18070 "Apex Predators" (Un'Goro call-board kill quest).
+
+## 3. refs/ and docs/
+$ grep -rn -i "apex|skin peeler|skin-peeler|stormfang|nytharos|vaelthara" refs  -> no hit in refs/bronzebeard-live
+  (which summarises the archived Bronzebeard news posts 480-531), refs/sources.md or refs/external-data-sources.md;
+  only refs/coa-repo-facts.md lists the module directory. docs/systems/A00-core-classification.md:87 lists it as
+  UNKNOWN ("UNVERIFIED: whether BB had it"); feature-inventory.md has no row.
+- The other refs-data folders (Questie-X AscensionDB, pfQuest Bronzebeard translations, Ascension_preservation,
+  mystic-enchants tracker): recursive name grep, no hit.
+
+## 4. Strength and limits
+Negative evidence: the caches hold only what players met, so a rare quest could be missing. But the module was first
+written after the shutdown, under a CoA tag, and none of its custom ids appear in any Bronzebeard cache file, so the
+content cannot have run on live Bronzebeard. If the owner wants it anyway, it is a new feature (not a restoration);
+batch 5 recorded that on the Bronzebeard config the encounter pool never resizes and the phase summons do not appear.

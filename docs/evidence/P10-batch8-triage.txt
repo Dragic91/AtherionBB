@@ -1,0 +1,114 @@
+# P10 batch 8: the 66 open-triage scenarios (2026-11-12, core branch bb/fix8-triage)
+
+Base: bb/bronzebeard/main 750669df9 (batches 5, 6, P11) + merge of bb/fix7-content (33d5d02f4).
+Build ~/bb-runtime/build-fix8, config run/verify-etc-fix8 + run/modules-fix8 (= the gate's verify-modules, live values).
+All runs: python3 -B tools/verify_all.py --stages gameplay --gameplay-jobs 1 --gameplay-db-workers 4 --scenario ...
+Runs under /home/bronzebeard/bb-runtime/run/verify-fix8/:
+  triage1-035452  all 66 (with the Manastorm + fill_bags fixes): 22 passed, 44 failed
+  onfix5-041825   17 of the passing ones on the batch-5 build (build-fix5, wt/fix5 config): 11 passed, 6 failed
+  f1/f2, ab1-042946 (15/15), c1-043124 (10/13), d1-043838 (6/8), tk1, adv1  focused reruns of the fixes
+  back60-044758   the 60 cases moved back, combined: 59 passed, 1 failed (warlock-demon-claws, then moved to na-bb)
+  dc-050039, dcb-050138  Demon Claws stability checks
+  ex1..ex4        exploratory diagnostics (Zevrim, fixture equipment, 4971/Westfall, Treasure Keeper)
+
+## Counts per end state (before: 66 open-triage, cause not isolated)
+| State | Count |
+|---|---|
+| (a) real Bronzebeard bug fixed in code/SQL, back in scope | 4 (3 in batch 8, 1 in batch 7) |
+| (b) test-only problem fixed, back in scope | 43 (40 in batch 8, 3 in batches 6/7) |
+| passes on the base without a batch-8 change, back in scope | 11 |
+| (c) CoA-only / prerequisite, moved to an exclusion group | 8 |
+
+## Root causes found once, several cases each
+1. Duplicate SMSG_COA_CONFIG (a, code): Manastorm.ClientMode = 2 + Manastorm.Enable = 0 -> ManastormClientBridge::Login
+   resent the full config after AscensionCompat had sent it before the map add. Fix 4e85c394e: the bridge resends only
+   while native Manastorm is enabled; the login snapshot still carries CONFIG_MANASTORM_* = false, so mode 2 hides the
+   same UI. -> auction-deposit-rate-7446, login-native-account-state.
+2. AscensionCompat EquipNewItems (b, harness + fixtures): every newly stored item that fits an EMPTY equipment slot is
+   equipped on the next player update. Fixture characters wear only the start outfit (exploratory ex2: Warrior slots
+   3/6/7/15 only), so fill_bags' filler armor left 1-6 bag slots free again (the batch-7 "5-6 free" lead), and item
+   fixtures were equipped/bound. Fix 8725ed2eb: fill_bags skips items CanEquipNewItem would put in an empty slot
+   (aetherial-reliquary-mail-4755, gear-unequip-command, set-cache-mails-what-bags-cannot-hold); 1da775ad3 occupies the
+   slot first (mythic-plus-edrim, appearance-collect-ctrl-alt-click-11001, bloody-jar-conversion).
+3. Stale scenarios after later upstream data/script changes (b): the scenario was not updated when a later CoA commit
+   moved spawns or changed a rule. 60a29b752 (capital dummies -> Dynamic Training Dummy 967254 #11944, also in the BB
+   creature cache; Grimtotem Bow moved by editor batch 6 #11842), 6c346279e (8 power-tooltip strings #9208, display
+   990101, Aliscar 33555 #7040, Vectus rare relic #8126, boss Unidentified Mystic Scroll 97866 on Mystic Enchant realms,
+   walk-in dungeons unscaled #11365, contract-type limit #11076, 5 s patch fallback), de67d5156 (Spirit Healer #8376,
+   pebble chests, Ilgalar bunny #9024, editor batches 2/4, Legion portal #7195, treant 1 % floor, silo spell focus,
+   999914 auto-added #8308, Raj'iri interval, Korgash distance), 0adb4271b (CoA.Challenges #9302/#9812 for Adventure
+   Mode), 363a7c39e (Treasure Keeper: the Bronzebeard inn trigger 562).
+4. Bronzebeard settings the original test realm did not have (b, fixtures): CoA.UnlockAllVanity = 0 (vanity-deliver-*,
+   wondrous-wisdomball), UnlockLocalAppearanceCatalog = 0 (appearance-disable-transmog-viewer-9030),
+   MaxRidingFromStart = 0 (gorn-axefist), level cap 60 (quest-45: money not XP at the cap; potion 818046 needs a level 60
+   on the account), raid-only world boss maps (setis x2: ignore_access), the BB inn trigger 562 at -9483.25,-17.99
+   (treasure-keeper).
+5. Real data bug (a, SQL): rev_20261009_00 (#7054 Goldshire POIs) sorts before rev_20261009_30 (#7024 POI restore) and
+   is overwritten on any DB that applies files in order. a1398a929 re-applies the #7054 rows after the restore.
+   -> quest-6977-goldshire-objective-markers. Same ordering bug exists upstream.
+6. Zevrim Thornhoof (b, timing): summoned at the start he joined the Hydrospawn fight, Sacrifice (22651) stunned the hero
+   on the altar 175 yd away (ex1: start_dist 175.2, h_stun 1), he evaded to full health. 3792c659a.
+
+## Per scenario
+(a) code/SQL: auction-deposit-rate-7446, login-native-account-state (4e85c394e); quest-6977-goldshire-objective-markers
+  (a1398a929); lfg-heroic-mythic-events-released (batch 7 df9e5686a, double SMSG_GAME_EVENT_INFO at login).
+(b) batch 8: aetherial-reliquary-mail-4755, gear-unequip-command, set-cache-mails-what-bags-cannot-hold,
+  capital-training-dummies, worldforged-grimtotem-bow-ground-6809, dire-maul-east-door-needs-ironbark-11379,
+  vanity-deliver-binds-item, vanity-deliver-templated-items, mythic-plus-edrim, appearance-collect-ctrl-alt-click-11001,
+  bloody-jar-conversion, mythic-plus-client-data-at-login, coa-display-patch-keeps-client-display-textures,
+  quest-6140-stay-a-while-aliscar, scholomance-miniboss-loot, stockade-mythic-boss-loot,
+  stratholme-malor-heroic-mythic-loot-7756, bazaar-group-boss-rewards, callboard-dailies-bazaar-tokens,
+  termites-in-teldrassil-objective-markers-6914, appearance-disable-transmog-viewer-9030,
+  wondrous-wisdomball-owned-companion, crossroads-najiri-7365, pvp-vendors-release-stage,
+  pale-reach-dunshire-spirit-healer-6495, pale-reach-ealdir-runic-pebble-loot-9571, redridge-ilgalar-stair-credit,
+  worldforged-affray-cuirras-building-floor-10829, worldforged-drowned-diver-splithoof-cave-11234,
+  legion-pocket-portal-takes-group-to-blasted-lands-6240, gilded-vale-anger-not-easily-appeased-pacify-only-9749,
+  quest-4971-temporal-displacer-reuse, westfall-restored-quests, setis-world-boss-death-helpers,
+  setis-world-boss-new-abilities, gorn-axefist-riding-trainer-7549, potion-of-experience-135060,
+  quest-45-capped-curve-xp-8689, treasure-keeper, challenges-adventure-mode  (40)
+(b) earlier batches: destiny-weaver-scaling, profession-upgrade-kits (batch 7 9b2a3a741/6bda46c38),
+  profession-upgrade-kit-affixes (batch 6 c4dd2690c, Mage fixtures)  (3)
+Passing on the base, no batch-8 change (11): bazaar-tokens-scaled-while-leveling,
+  counterattack-regthar-event-4021, dungeon-normal-boss-signature-gear, dungeon-spoils-two-level-window-6909,
+  hero-call-board-dungeon-diving-caches, lfg-shared-final-boss-arugals-rise, quest-6533-realm-first-pair,
+  trials-611-614-kill-targets-spawned, ubrs-gyth-wipe-after-rend-died-resets-7582, warcraft-reborn-prestige-8326
+  (these 10 also passed on the batch-5 build: their batch-5 failure came from run 1 on base d5c5057e9, 952 cases in 15
+  lanes, and was never rerun); path-to-ascension-novice-rider-quest (fails with the fix5 config
+  CoA.MaxRidingFromStart = 1, passes with the live 0).
+(c) moved (8):
+  challenge-no-high-risk-loot -> config-prerequisite (needs HighRisk Gear/Resource/GoldChance = 100, Bronzebeard 50: a coin
+    flip; passed in triage1 and onfix5, failed in final2-063426 and rerun8-081041)
+  warlock-demon-claws-single-weapon-8389 -> na-bb (Demon Claws 217364 is a Wildcard/CoA warlock spell, not Reborn:
+    AscensionWildcard.cpp talent 275585; unstable here: passed in triage1, 0-1 strikes in back60 and in 4 of 6 runs of dcb-050138)
+  vanity-heirlooms-realm-level-60 -> superseded-by-bb-variant (bb-B04-vanity-heirlooms-need-level-60)
+  no-mail-challenge-takes-store-items-8966 -> na-bb (CoA Vanity Store price data + CoA trial 15; batch 7 section 4)
+  tiraxis-menu-and-lists, tiraxis-stones-no-outland-cenarion-refuge-9547 -> na-bb (lists depend on CoA's priced Vanity
+    Store table; Bronzebeard's has 1 unpriced row; live Bronzebeard lists unknown: 14/46 items of 900011 and 61/167 of
+    900010, 1175643 among them, absent from the BB item cache)
+  local-crows-cache -> config-prerequisite (CrowsCache.RandomLocation = 0 needed, Bronzebeard runs default 1)
+  ptr-character-copy -> config-prerequisite (CoA.DailyLogin.Enable = 1 needed, Bronzebeard 0, G07)
+
+## Open, for the owner
+- Tiraxis list 900010 still sells Outland Stones of Retreat (Cenarion Refuge 102180/1175643) although Outland is gated
+  (D-022); 61 of its 167 items are not in the BB item cache. A Bronzebeard prune needs the owner's call.
+- Characters reaching level 10 are mailed "Conquest of Azeroth - Elite Warchest" (AscensionWelcomeWarchest.cpp, no realm
+  gate): CoA branding on Bronzebeard.
+- The BB quest cache shows 3000 Runes of Ascension for Call Board dailies 17926/18018/18034; the DB pays 2000.
+- AscensionCompat auto-equip into empty slots stays as is (Ascension behaviour); new item fixtures must fill the slot.
+
+## Two intermittent scenarios from the coordinator (intermittent on bronzebeard/main f4d16f911)
+dungeon-final-boss-normal-spoils -> (b) test, 63a9c38ff. Not a loot-scaling bug: CoADungeonSpoils keeps items within
+  three levels of the best one the opener can use (SpoilsLevelWindow = 3; same rule #6909 tests: level 44 -> 41-44), so
+  a level-30 opener gets 27-30. The case asserted 28-30. Exploratory ex6-060512, 8 opens, required level of the item:
+  27,27,28,29,28,30,28,27 (ex5-060235: 2 of 6 in 25-27). Range is now 27-30.
+quest-932-lord-melenas-pool-8874 -> (b) test + harness, 04d1b81fb. Pool 387 places Melenas on 49818 (39.9 yd from the
+  hero), 49819 (35.8 yd but on a ledge 25 yd higher; ex5-060235: 57 yd away 6 s after the pull) or 49850 (49.6 yd), and
+  attack_nearby reaches 40 yd, so the kill found nobody in about half the runs ("No matching nearby creature among 0").
+  New harness action teleport_to_creature (nearest living creature of an entry within 100 yd) replaces the fixed 6 s wait.
+Repeat runs alone (two-061332): each scenario 6 times (the scenario + 5 exploratory copies, run in one batch):
+  gameplay PASSED 1176.9 s  12 passed, 0 failed  -> VERIFY ALL: PASSED .../verify-fix8/two-061332/report.json
+
+## Build note
+The build-fix8 tree (copied from build-fix7) still had CONF_DIR = run/verify-etc-fix7, so the runs before 06:00 staged the
+module configs (identical files, run/modules-fix8 = run/modules-fix7) into run/verify-etc-fix7/modules. CONF_DIR now points
+to run/verify-etc-fix8; every run from ex5-060235 on uses it. bb/bronzebeard/main f4d16f911 was merged (ab4436ccf).

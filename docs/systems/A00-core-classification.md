@@ -315,3 +315,14 @@ These areas differ from stock but are not removal units. They are SHARED framewo
 `src/server/game` + `src/server/scripts` (twin helpers, Reborn special cases, CoA class IDs in `SharedDefines.h`), `src/test/`, `tools/` (`verify_all.py`,
 `check_*.py`), `docs/coa/` (44 docs: 17 `*-completion.md` are custom-class only), `.agents/`, `changelog.d/`, `env/`, `data/sql/updates/pending_db_*` (2,643 world files).
 UNVERIFIED: the size of the diff against upstream AzerothCore. The local clone has no `upstream` refs fetched, so that diff was not measured.
+
+## Verification/Fix (batch 8, 2026-11-12)
+- `mod-skinpeelerquest` (row above, UNKNOWN): evidence says it did not exist on live Bronzebeard. First commit
+  e9a2ad7b1 on 2026-10-28 ("feat(CoA/Quests): ship the apex boss scripts", CoA #9758), after the 2026-09-04 shutdown;
+  none of its creatures 9916211-9916224, quests 17839/17844, hide items 1009302-1009304 or the names Skinpeeler,
+  Nytharos, Vaelthara is in the warcraft-reborn client caches or refs/bronzebeard-live. Proposed **N/A-BB** (owner to
+  confirm); its 109 scenarios moved to the scope group `na-bb` (`docs/evidence/P10-batch8-skinpeeler.txt`).
+- `mod-manastorm-endless` (OFF on Bronzebeard): with `Manastorm.ClientMode = 2` the bridge resent SMSG_COA_CONFIG at
+  every login although Manastorm is disabled. Fixed in core 4e85c394e (resend only while native Manastorm is enabled;
+  the login snapshot still carries the false CONFIG_MANASTORM_* flags, so mode 2 hides the same UI). Proven by
+  `login-native-account-state` and `auction-deposit-rate-7446` (`docs/evidence/P10-batch8-triage.txt`).

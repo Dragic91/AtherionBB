@@ -22,6 +22,7 @@ The owner can override any line: change the "Owner" column and the agent re-appl
 | C03 | Creature RPG overhaul | **implement the creature-class stat profiles in Stage 1** (our numbers, documented) **and adopt the Bronzebeard cache's type/HealthModifier** | owner wants every system; cache = real realm data | |
 | C04 | Gear drops | **live wording: humanoids only, bosses included**, keep 5 % | live wording | |
 | D02 | Failed Hardcore character | **character kept, trial failed** (`BlockAllAfterFailure` stays 1) | news 527/531 = final live | |
+| D-037 | Skinpeeler / Apex bosses | **N/A-BB** (module kept, not enabled) | post-shutdown CoA module, absent from every Bronzebeard cache | |
 | D04 | Trial Architect | **N/A-BB for Stage 1** (code kept, flag 0) | no live evidence | |
 | D05 | Raid Trial values | **the client's own per-level aura spells (470xxx creatures, 475xxx bosses, 480xxx players); 3 levels per raid** — replaces the INFERRED +10 %/−5 % (fix batch 9) | Spell.dbc (refs/client-evidence-P9.2.md) | |
 | E02 | Release stage | **5 = ZG + MC + Onyxia** (D-024); BWL after its templates exist | live timeline | |

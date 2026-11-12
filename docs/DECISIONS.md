@@ -320,3 +320,12 @@ ffmpeg step on the player's PC: excluded for P16.7 (no ffmpeg on player PCs); (c
 · Consequences: hero loops reach every PC that has the feed + a token, never the installer; art versions are independent
 of game releases. `bb-publish sync` copies the game feed only: sync the sub-feed separately
 (`sync --feed <feed>\launcher-art --to <target>\launcher-art`). · Revisit: before any public release (P17.6), with D-010/D-011.
+
+## D-037 Skinpeeler / Apex bosses are not Bronzebeard content (N/A-BB) (P10 batch 8, 2026-11-12)
+- **Context:** the CoA module behind 109 gameplay scenarios (Skinpeeler, Apex bosses) was never classified for Bronzebeard.
+- **Evidence:** its first commit is 2026-10-28 (CoA #9758), eight weeks after Ascension's shutdown (2026-09-04); none of its
+  creature, quest or item ids or names appear in the live Bronzebeard client caches; no archived news post (480–531) or
+  `refs/bronzebeard-live` note mentions it (docs/evidence/P10-batch8-skinpeeler.txt). Negative evidence, moderately strong.
+- **Decision (D-025 default rule):** N/A-BB. The module stays in the core but is not enabled for Bronzebeard; its scenarios
+  sit in the scope's `na-bb` group. The owner can reverse this in OWNER-DECISIONS.md.
+- **Consequences:** the Bronzebeard scope is 842 scenarios; any future Bronzebeard-only source that names it reopens this.

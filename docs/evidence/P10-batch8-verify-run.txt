@@ -1,0 +1,49 @@
+# P10 batch 8: final verification of the Bronzebeard scope (2026-11-12)
+
+Core worktree ~/bb-runtime/wt/fix8, branch bb/fix8-triage at 63a9c38ff (bronzebeard/main f4d16f911 merged as ab4436ccf),
+build ~/bb-runtime/build-fix8 (CONF_DIR run/verify-etc-fix8), config run/verify-etc-fix8 + run/modules-fix8 (live values).
+$ python3 -B tools/verify_all.py --stages source,unit,harness,gameplay --gameplay-jobs 1 --gameplay-db-workers 4 \
+    --output ~/bb-runtime/run/verify-fix8/final2-063426 --scenario $(python3 -B apps/coa-gameplay-test/bronzebeard_scope.py)
+source   PASSED           75.0 s  25 passed, 0 failed
+unit     PASSED            0.9 s  1 tests, 0 failed
+harness  FAILED           48.0 s  130 passed, 32 failed, 65 unavailable
+gameplay FAILED         5875.7 s  835 passed, 8 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/run/verify-fix8/final2-063426/report.json
+  FAIL bazaar-tokens-scaled-while-leveling   No matching nearby creature among 15 (shared Northshire kobolds)
+  FAIL challenge-no-high-risk-loot           step 24 loot_count 0 (50 % High-Risk loss chances)
+  FAIL eating-rest-buff                      step 4 Food applies: aura 0
+  FAIL lfg-leave-dead-resurrects             step 5 seeker map_id 0, expected 36 (LFG teleport under load)
+  FAIL lfg-shared-final-boss-arugals-rise    step 11 p1 map_id 0, expected 33 (LFG teleport under load)
+  FAIL mythic-life-steal-6342                Could not apply fixture aura
+  FAIL quest-6533-realm-first-pair           step 3 has_achievement 0 (realm-first lock is per server)
+  FAIL trials-611-614-kill-targets-spawned   step 29 Construct Surgeon count 0 (shared world spawn)
+
+## Focused rerun of the 8 (same build, alone)
+gameplay FAILED 93.0 s  7 passed, 1 failed -> /home/bronzebeard/bb-runtime/run/verify-fix8/rerun8-081041/report.json
+  FAIL challenge-no-high-risk-loot  step 33 loot_gold 0 -> moved to config-prerequisite (ccedd082d): its contract needs
+       HighRisk Gear/Resource/GoldChance = 100, Bronzebeard runs 50 (same as high-risk-death-chest).
+  The other 7 passed alone: batch-sensitive under 15 lanes (shared phase-1 spawns, LFG teleports, server-lifetime
+  realm-first lock), as batch 5 recorded for bazaar-tokens and the LFG cases.
+
+## Result for the final scope (842 included after ccedd082d)
+835 passed in the full run + 7 batch-sensitive cases passed alone = 842 of 842. No single full run printed
+VERIFY ALL: PASSED: the gameplay stage had the 7 load-only failures, and the harness stage fails (below).
+
+## Harness stage: 32 failing suites, pre-existing
+The concurrent gate on bronzebeard/main f4d16f911 (build-verify, logs/verify-merged.log, .cache/verify-all/20261112-032857)
+prints the same line "harness FAILED 130 passed, 32 failed, 65 unavailable", and the set of failed suites is identical
+(diff of the two harness.log failure lists: no difference). Causes seen in harness.log:
+- 7 client/test_*.py: ModuleNotFoundError: No module named 'lupa' (WSL python environment; needs `pip install lupa` or a
+  venv - an environment change for the owner, not made here).
+- ~20 apps/coa-tests/*/run.py: standalone harness compiles against out-of-date stubs (e.g. classic_combat:
+  SPELL_AURA_ASCENSION_SUPPRESS_AVOIDANCE undeclared; flay_corpse: Corpse::SetUInt32Value; talent_state/taught_abilities/
+  inspect_all_specs: ItemTemplate.h not found; lottery, outfit_persistence, travel_permit, trained_rank_memory, ...).
+- CoA expectations: reborn_priest_tooltips "Mind Sear rank 7 is taught at level 80"; reborn_paladin/druid tooltips;
+  modules/mod-manastorm-endless/tests (dual realm, integration).
+Not touched by batch 8 (batch 8 changes: Manastorm bridge login, CoAGameplayTest fill_bags/teleport_to_creature, run.py,
+scenarios, one pending SQL, scope JSON). Open for a harness-hygiene batch.
+
+## Other runs this batch (all under /home/bronzebeard/bb-runtime/run/verify-fix8/)
+triage1-035452 (66 open-triage), onfix5-041825 (17 on the batch-5 build), f1/f2, ab1-042946 15/15, c1-043124, d1-043838,
+tk1-044344, adv1-044619, back60-044758 59/60, dc-050039 + dcb-050138 (Demon Claws), two-061332 12/12 (coordinator cases x6),
+final1-050306 (stopped after 56 passed / 0 failed to merge bronzebeard/main), ex1..ex7 exploratory.
