@@ -549,6 +549,12 @@ the shop's payment UI **without** the mock route (build-time flag) and show "Pay
 `provider.is_test()`; every `shop_payment` row stores `test=1`, and test DP is tagged in the ledger (`note='test'`) so the owner
 can wipe it before going live (`.shop wipe-test` / admin action, audited).
 
+**CHANGED (launcher):** "launcher release builds" above is read as **public** launcher builds (O3 says "public build"; every
+launcher release today is a private-feed build the owner tests with). The launcher has a build-time switch: Cargo feature
+`public-build` (shell) + Vite env `VITE_PUBLIC_BUILD=1` (ui-v3). With it, the shell refuses to open a mock checkout URL and the
+UI shows "Payments are not available" when `provider = mock`; without it (all private builds) the mock checkout opens in the
+system browser, always labelled TEST PAYMENT. The shell opens a checkout URL only when it is https, or the API's own origin.
+
 ---
 
 ## 10. In-game protocol (core + client agent)
@@ -649,6 +655,43 @@ Rate limits (README style): orders 20/h per account, checkout 10/h, refund reque
 reads 120/min. All writes audited (`audit_log` event `shop.*` + `shop_audit`). Characters for `target` are validated as the
 caller's own and on `REALM_ID`.
 
+**CHANGED (launcher): response shapes.** The table names the routes but not the JSON. The launcher (`launcher/crates/bb-api-client/src/shop.rs`,
+tests against a mock API) codes against the shapes below — camelCase, the §7 columns, errors in the existing
+`{error:{code,message,field?,retryAfter?}}` form. Unknown extra fields are ignored and every field marked `?` may be absent,
+so bb-api may add fields freely; a rename needs a matching launcher change.
+
+- `config` → `{enabled, testMode, provider, currencies:["DP","VP"], catalogVersion, urls?:{shop?, points?, orders?}}`
+- `catalog` → `{catalogVersion, page, pageSize, total, hasMore, categories:[Category], offers:[Offer]}`;
+  `Category = {id, slug, name, parentId?, icon?, sort, count?}`;
+  `Offer = {sku, kind, name, categoryId, categorySlug?, itemId?, itemCount, quality?, icon?, art?, priceDp?, priceVp?, listPriceDp?,
+  sale?:{label, pct?, endsAt}, flags:[shop_offer.flags], origin, powerClass, availableFrom?, availableTo?, maxPerAccount?,
+  createdAt?, owned?, wishlisted?, purchasable, lockedReason?}`. `icon` = the `Interface\Icons` file name without extension
+  (from `ItemDisplayInfo`, bb-api's DBC reader); `art` = an optional client texture path (`…\Collections\*-IngameCollection`).
+  The launcher extracts both at run time from the player's own client (D-032); it never receives image bytes from the API.
+  `listPriceDp` = price before the sale rule (strikethrough); `lockedReason` ∈ `owned | bundle_owned | class | window | limit |
+  wallet_locked | power | signed_out` (why `purchasable` is false). Query: `cat` (slug), `q`, `owned` (`1|0`), `sort`
+  (`featured|newest|price_asc|price_desc|name`), `page`, `new=1`, `sale=1`, `origin`, plus **`min`/`max`** (DP price range,
+  §13.5 #10 — not in the table above).
+- `offers/{sku}` → `Offer` + `{lines?:[{sku, name, itemId?, icon?, quality?, priceDp?, owned}], tooltip?:[string], preview?:{kind:
+  "model"|"art"|"none", displayId?, art?}}`; for a bundle `priceDp` is already the owned-reduced price (§6.5).
+- `search/suggest` → `{suggestions:[{kind:"offer"|"category", sku?, slug?, name, categoryName?}]}`
+- `wallet` → `{dp, vp, promoDp, locked, pending, spentThisMonth?, monthlyLimit?}` (as in the table; the last two: §13.5 #20)
+- `ledger` / `orders` / `payments` lists → `{page, hasMore, items:[…]}`; `LedgerRow = {id, currency, delta, balanceAfter, reason,
+  orderId?, paymentId?, note?, createdAt}`
+- `Order = {id, state, surface, createdAt, paidAt?, deliveredAt?, totalDp, totalVp, target?:{guid, name}, gift?:{toCharacter,
+  message?}, cancellableUntil?, test?, lines:[{lineNo, sku, name, kind, itemId?, count, priceDp, priceVp?, state, detail?,
+  deliveredAt?}]}`; `POST orders` answers 201 with the order (200 with the existing order on an idempotent repeat);
+  `cancel` and `refund-request {lines?:[lineNo], reason}` answer the updated order.
+- `wishlist` → `{items:[{sku, addedAt, notifySale}]}`; `PUT wishlist/{sku} {notifySale}` → that item; `DELETE` → 204.
+- `notices` → `{unseen, items:[{id, kind, orderId?, sku?, title?, body?, createdAt, seenAt?}]}` (newest first, last 50; `title`/`body`
+  optional, the launcher composes text from `kind` + the order when absent); `POST notices/seen {ids?:[id]}` (no ids = all) →
+  `{unseen}`.
+- `packs` → `{test, provider, packs:[{sku, dp, bonusDp, priceMinor, currency}]}`; `POST checkout {packSku, idemKey}` →
+  `{paymentId, checkoutUrl, test}`; `Payment = {id, packSku, amountMinor, currency, dp, bonusDp, state, test, createdAt}`.
+- New error codes the launcher maps to text: `insufficient_funds`, `already_owned`, `not_purchasable`, `gift_not_allowed`,
+  `unknown_character`, `own_account`, `wallet_locked`, `limit_reached`, `cancel_window_closed`, `refund_window_closed`,
+  `shop_disabled`, `payments_unavailable`.
+
 ---
 
 ## 12. GM commands and admin (core agent; SEC_ADMINISTRATOR unless noted)
@@ -713,6 +756,16 @@ New page **Shop** (nav between Armory and Database), same components as the webs
 every 60 s while open, 15 min in tray) and for wishlist items on sale. Toast when a web/launcher purchase is delivered.
 "Buy points" opens the checkout in the system browser (never an embedded webview for payment pages). Offline: catalog cached,
 buying disabled with a clear reason.
+
+**CHANGED (launcher):** (1) Windows tray icons have no badge API: the tray "badge" is the launcher icon with an orange dot drawn
+over it plus the tooltip "Bronzebeard: N new in the Shop"; the toast is a Windows notification (`tauri-plugin-notification`)
+for new `delivered`/`gift`/`refund`/`sale` notices, shown once per notice id. (2) The notices poll runs in the shell (Rust),
+so it keeps running while the window is hidden in the tray; 60 s while the window is visible, 15 min otherwise. (3) §11 has no
+"preview in game" endpoint, so the launcher's preview is the product art (client collection art, else the item icon) with the
+tooltip lines; the "Preview in game" button appears only when the offer detail carries `preview.kind = "model"` **and** bb-api
+adds such an endpoint (not part of this contract yet). (4) Product art comes from the player's client at run time (offer `icon`
+/ `art`, see §11 note), web-captured store art (DP coin, category art, mount promos) only through the D-036 launcher-art
+sub-feed.
 
 ### 13.5 QoL beyond Ascension (all surfaces unless marked)
 
