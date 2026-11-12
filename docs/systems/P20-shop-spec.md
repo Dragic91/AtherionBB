@@ -439,8 +439,13 @@ the core migrations follow the (api) notes above: signed `shop_wallet.dp`, `lock
 `shop_wishlist.notify_sale` default 1. Order/line/notice times are `TIMESTAMP` (stored UTC whatever the session time zone);
 catalog windows are `DATETIME` read as UTC. Wallet semantics: `dp` is the whole spendable balance, `promo_dp` the part of it
 that is promotional; a purchase spends paid DP first (`promo_dp = LEAST(promo_dp, dp − total)`, P20-Q4). Also added
-`shop_vp_task` (§5.3, it had no table). The world migration seeds the categories, the seven §5.2 packs and the two promos
-(disabled); the catalog comes from `tools/shop/build_catalog.py` (`rev_20261120_02_bb_p20_catalog.sql`).
+`shop_vp_task` (§5.3, it had no table). The schema migration seeds the 18 categories; `tools/shop/build_catalog.py` writes
+the catalog **and** the 7 packs / 4 promos (all promos disabled) from `server/conf/shop-packs.tsv` / `shop-promos.tsv` into
+`rev_20261120_02_bb_p20_catalog.sql`. `ON UPDATE CURRENT_TIMESTAMP` is dropped from `updated_at` (the core SQL lint refuses
+it): writers set `updated_at` themselves if they need it. Pricing = `src/server/coa/BronzebeardShopPricing.h`, unit-tested
+against a copy of `tests/shop/vectors.json` (sale + bundle cases; core `src/test/server/coa/data/bronzebeard-shop-vectors.json`,
+sha256 355c37f8…; refresh the copy when the vectors change). The core does not credit payments, so the `tierBonus`/`credit`
+cases are bb-api's only.
 
 **The core's §8.1 transaction** (one auth-DB transaction, statements that guard themselves, so no round trip between them —
 bb-api may implement it its own way but must lock the wallet row **first** too, so the two writers serialize and cannot
@@ -509,6 +514,12 @@ wide, no mail needed), items to bags when the target is online, mail otherwise; 
 banned/locked accounts, `gift_ok=0`, owned-collection items of the recipient (checked at creation and again at delivery →
 then auto-refund to the sender). Recipient notice + in-game mail "A gift from <character>" with the 140-char message (chat
 filter applied). Gift lines are not refundable once delivered.
+
+**CHANGED (core):** as delivered by the worldserver: `shop_order.target_guid` of a gift = the sender's character (api note);
+the worker delivers to the recipient account's most recently played character: collection lines unlock account-wide plus a
+letter "A gift from <sender>" carrying the message; item lines always travel by mail with that subject (never straight into
+bags). A collection line the recipient already owns is refunded to the sender. Not yet in the core: the chat filter on the
+message and the banned/locked-recipient refusal (bb-api checks these at creation for web/launcher gifts).
 
 ### 8.4 Notifications
 
@@ -739,42 +750,32 @@ Rate limits (README style): orders 20/h per account, checkout 10/h, refund reque
 reads 120/min. All writes audited (`audit_log` event `shop.*` + `shop_audit`). Characters for `target` are validated as the
 caller's own and on `REALM_ID`.
 
-**CHANGED (launcher): response shapes.** The table names the routes but not the JSON. The launcher (`launcher/crates/bb-api-client/src/shop.rs`,
-tests against a mock API) codes against the shapes below — camelCase, the §7 columns, errors in the existing
-`{error:{code,message,field?,retryAfter?}}` form. Unknown extra fields are ignored and every field marked `?` may be absent,
-so bb-api may add fields freely; a rename needs a matching launcher change.
 
-- `config` → `{enabled, testMode, provider, currencies:["DP","VP"], catalogVersion, urls?:{shop?, points?, orders?}}`
-- `catalog` → `{catalogVersion, page, pageSize, total, hasMore, categories:[Category], offers:[Offer]}`;
-  `Category = {id, slug, name, parentId?, icon?, sort, count?}`;
-  `Offer = {sku, kind, name, categoryId, categorySlug?, itemId?, itemCount, quality?, icon?, art?, priceDp?, priceVp?, listPriceDp?,
-  sale?:{label, pct?, endsAt}, flags:[shop_offer.flags], origin, powerClass, availableFrom?, availableTo?, maxPerAccount?,
-  createdAt?, owned?, wishlisted?, purchasable, lockedReason?}`. `icon` = the `Interface\Icons` file name without extension
-  (from `ItemDisplayInfo`, bb-api's DBC reader); `art` = an optional client texture path (`…\Collections\*-IngameCollection`).
-  The launcher extracts both at run time from the player's own client (D-032); it never receives image bytes from the API.
-  `listPriceDp` = price before the sale rule (strikethrough); `lockedReason` ∈ `owned | bundle_owned | class | window | limit |
-  wallet_locked | power | signed_out` (why `purchasable` is false). Query: `cat` (slug), `q`, `owned` (`1|0`), `sort`
-  (`featured|newest|price_asc|price_desc|name`), `page`, `new=1`, `sale=1`, `origin`, plus **`min`/`max`** (DP price range,
-  §13.5 #10 — not in the table above).
-- `offers/{sku}` → `Offer` + `{lines?:[{sku, name, itemId?, icon?, quality?, priceDp?, owned}], tooltip?:[string], preview?:{kind:
-  "model"|"art"|"none", displayId?, art?}}`; for a bundle `priceDp` is already the owned-reduced price (§6.5).
-- `search/suggest` → `{suggestions:[{kind:"offer"|"category", sku?, slug?, name, categoryName?}]}`
-- `wallet` → `{dp, vp, promoDp, locked, pending, spentThisMonth?, monthlyLimit?}` (as in the table; the last two: §13.5 #20)
-- `ledger` / `orders` / `payments` lists → `{page, hasMore, items:[…]}`; `LedgerRow = {id, currency, delta, balanceAfter, reason,
-  orderId?, paymentId?, note?, createdAt}`
-- `Order = {id, state, surface, createdAt, paidAt?, deliveredAt?, totalDp, totalVp, target?:{guid, name}, gift?:{toCharacter,
-  message?}, cancellableUntil?, test?, lines:[{lineNo, sku, name, kind, itemId?, count, priceDp, priceVp?, state, detail?,
-  deliveredAt?}]}`; `POST orders` answers 201 with the order (200 with the existing order on an idempotent repeat);
-  `cancel` and `refund-request {lines?:[lineNo], reason}` answer the updated order.
-- `wishlist` → `{items:[{sku, addedAt, notifySale}]}`; `PUT wishlist/{sku} {notifySale}` → that item; `DELETE` → 204.
-- `notices` → `{unseen, items:[{id, kind, orderId?, sku?, title?, body?, createdAt, seenAt?}]}` (newest first, last 50; `title`/`body`
-  optional, the launcher composes text from `kind` + the order when absent); `POST notices/seen {ids?:[id]}` (no ids = all) →
-  `{unseen}`.
-- `packs` → `{test, provider, packs:[{sku, dp, bonusDp, priceMinor, currency}]}`; `POST checkout {packSku, idemKey}` →
-  `{paymentId, checkoutUrl, test}`; `Payment = {id, packSku, amountMinor, currency, dp, bonusDp, state, test, createdAt}`.
-- New error codes the launcher maps to text: `insufficient_funds`, `already_owned`, `not_purchasable`, `gift_not_allowed`,
-  `unknown_character`, `own_account`, `wallet_locked`, `limit_reached`, `cancel_window_closed`, `refund_window_closed`,
-  `shop_disabled`, `payments_unavailable`.
+**CHANGED (launcher): response shapes.** The table names the routes but not the JSON. The launcher first proposed shapes here
+(commit `c89daba`); bb-api was built at the same time (`f9e6aac`) with partly different ones and then added the launcher's
+names next to its own (note below). The launcher reads **either** form and maps it in one place,
+`launcher/engine-ts/src/facade/shop-normalize.ts` (tested with bb-api's f9e6aac shapes in `engine-ts/test/shop-normalize.test.ts`)
+plus `launcher/crates/bb-api-client/src/shop.rs` (query names, notices). What the launcher relies on:
+
+- Offer: `priceDp` = what is paid (or, f9e6aac, `finalPriceDp`), `listPriceDp` = struck list price (or the higher `priceDp`),
+  `sale:{label,pct,endsAt}` (or `saleLabel`/`discountPct`/`saleEndsAt`), `flags` array (or the boolean object), `categorySlug`
+  / `category` (slug), `icon` = the `Interface\Icons` file name (any case; the launcher extracts it from the player's own client
+  at run time, D-032; no image bytes from the API), `owned` / `wishlisted` (null signed out), `purchasable`, `lockedReason`.
+  No creation date is needed: the "new items" badge counts `new` offers not seen at the last Shop visit.
+- Catalog query sent: `cat` (slug), `q`, `owned=owned|unowned`, `sort=featured|newest|price_asc|price_desc|name|discount`,
+  `page`, `new=1`, `sale=1`, `origin`, `minDp`/`maxDp`. Category icon `category-icon-<x>` → the client's
+  `Interface\AddOns\AwAddons\Textures\Collections\category-icon-<x>.blp`.
+- Detail: `lines` (owned null → not owned), `item` (`bonding`, `requiredLevel`, `description` → tooltip lines), `preview`
+  (`kind:"model"` or `inGame:true` → a "Preview in game" button → `POST /v1/shop/offers/{sku}/preview`).
+- Notices: `createdAt` or `at`, `seenAt` or `seen`, `name` (the toast text); `notices/seen` is sent as `{ids}` or `{all:true}`
+  and a 204 is accepted. Orders: `cancellableUntil` or `canCancel`+`cancelUntil`, `canRequestRefund`, `canResend`
+  (→ `POST /orders/{id}/resend`), `gift.from` for received gifts.
+- Checkout: bb-api puts the mock page on the **website** origin (`<shop web url>/api/v1/shop/mock/checkout/<token>`), so the
+  shell opens a checkout URL that is https, the API's own origin, or plain http on loopback / LAN / tailnet only (the
+  `base_url_ok` rule), and never a mock URL in a `public-build` binary.
+- Error codes shown as sentences: the §10.3 set (`owned`, `not_sold`, `not_eligible`, `limit_reached`, `gift_not_allowed`,
+  `insufficient_funds`, `wallet_locked`, `shop_disabled`, `payments_unavailable`, `rate_limited`), `not_cancellable`,
+  `invalid_input` with field `toCharacter` (unknown recipient), plus `login_required`, `api_unreachable`.
 
 **CHANGED (api): what bb-api actually serves** (2026-11-12, after reading the launcher note above; bb-api adds fields freely, so
 both clients work). Offer: `priceDp` = what this buyer pays now (sale + bundle reduction applied), `listPriceDp` = struck-through

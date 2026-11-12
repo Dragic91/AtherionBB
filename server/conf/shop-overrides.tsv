@@ -1,0 +1,2 @@
+# P20 shop per-offer owner overrides (docs/systems/P20-shop-spec.md 6.2 step 4), read by tools/shop/build_catalog.py.
+# sku	action (include|exclude|price)	value (price in DP for "price")

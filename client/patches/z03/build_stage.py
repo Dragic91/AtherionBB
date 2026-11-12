@@ -100,6 +100,25 @@ want = [m for m in members if re.search(r'LOADINGSCREENS\\|Glues-WoW-WotLKLogo_A
 for m in want:
     put(m, read(ci_find(f'{Z}/fromA', m)), 'original: Data\\patch-A.MPQ (Ascension, pre-shutdown)', 'client')
 
+# 6. P20 shop (docs/systems/P20-shop-spec.md 10.2, 13.2): Ascension's VanityStore.lua plus the Bronzebeard hunks of
+#    client/patches/p20/vanitystore.py, and our own Bronzebeard_Shop addon (client/addons/Bronzebeard_Shop, in git).
+import importlib.util
+REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+_spec = importlib.util.spec_from_file_location('p20_vanitystore', os.path.join(REPO, 'client', 'patches', 'p20', 'vanitystore.py'))
+_vs = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_vs)
+put('Interface\\AddOns\\Ascension_VanityCollection\\VanityStore.lua',
+    _vs.patch(read(ci_find(COA, 'Interface/AddOns/Ascension_VanityCollection/VanityStore.lua'))),
+    'reconstructed: Ascension member (patch-B 2026-06-24) plus the P20 hunks of client/patches/p20/vanitystore.py', 'client')
+ADDON = os.path.join(REPO, 'client', 'addons', 'Bronzebeard_Shop')
+toc = read(os.path.join(ADDON, 'Bronzebeard_Shop.toc'))
+put('Interface\\AddOns\\Bronzebeard_Shop\\Bronzebeard_Shop.toc', toc, 'own: client/addons/Bronzebeard_Shop (git)', 'bronzebeard')
+for entry in toc.decode('utf-8').splitlines():
+    entry = entry.strip()
+    if entry and not entry.startswith('#'):
+        put('Interface\\AddOns\\Bronzebeard_Shop\\' + entry, read(os.path.join(ADDON, entry)),
+            'own: client/addons/Bronzebeard_Shop (git)', 'bronzebeard')
+
 with open(f'{Z}/stage-manifest.tsv', 'w', encoding='utf-8', newline='\n') as f:
     for r in rows:
         f.write('\t'.join(map(str, r)) + '\n')

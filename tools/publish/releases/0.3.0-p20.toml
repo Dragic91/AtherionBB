@@ -1,0 +1,35 @@
+# Client patch 0.3.0 (plan row P20.10): 0.2.1 + the P20 shop client parts in Data/patch-ZYBB.MPQ.
+# Change vs 0.2.1: 5 members added, none changed: Ascension's Interface\AddOns\Ascension_VanityCollection\VanityStore.lua
+# (patch-B 2026-06-24 original + the hunks of client/patches/p20/vanitystore.py: balance and price fallbacks, C_Hook purchase
+# replies, our /shop/points address, our DP tooltip, TEST label) and our own Interface\AddOns\Bronzebeard_Shop addon
+# (client/addons/Bronzebeard_Shop, in git: Shop window from the client's own store atlases, toasts, /shop).
+# Built with client/patches/z03/build_mpq.sh 0.3.0 (mpqcli 0.12.0, D-017a): 298 members, read-back 0 mismatches,
+# 0 DBFilesClient entries, luac5.1 15/15, xmllint 5/5 (docs/evidence/P20-core-report.txt).
+# Origin "client": the archive holds Ascension-derived members -> private feed only, --public refuses (D-011).
+# Publish only together with (or after) the core that serves BBSHOP (serverCore below): the window is inert without it.
+schema = 1
+version = "0.3.0"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "P20: Bronzebeard Shop window (/shop, micro button), DP balance and prices in the Vanity Store tab, purchase replies, delivery toasts; Data/patch-ZYBB.MPQ; no DBC changes."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "6e971b2"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.3.0"   # Data/patch-ZYBB.MPQ (sha256 c6def379…ece930e)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"

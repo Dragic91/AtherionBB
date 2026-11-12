@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: |cffff8c00Bronzebeard|r Shop
+## Notes: Bronzebeard shop window, Donation Point balance, purchase and delivery notices (P20)
+## Author: Bronzebeard
+## Version: 0.3.0
+## SavedVariablesPerCharacter: BronzebeardShopDB
+Json.lua
+Bronzebeard_Shop.lua
+ShopFrame.lua

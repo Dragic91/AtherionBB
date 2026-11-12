@@ -1,0 +1,112 @@
+== P20 core + client report (rows P20.2-P20.10), 2026-11-12, core agent
+Core branch bb/p20-core (worktree ~/bb-runtime/wt/p20-core, from bronzebeard/main d74d21e5e), commit 6e971b2f6.
+Contract: docs/systems/P20-shop-spec.md (CHANGED (core) notes in 6.2, 7.1-7.3, 8.3, 10.2, 10.3, 12).
+
+-- P20.2 DP balance opcode (refs/re-notes/P20-dp-balance.md)
+FOUND in our Extensions.dll: GetAscensionDonationPoints (0x10363610) reads the point map 0x10696B00 that only the handler
+0x10364CE0 writes; that handler is registered for opcode 0x0905 (same call as SMSG 0x06F7/0x06F8). Payload {u8 initial,
+u8 currency, u32 value}; initial=0 also raises ASCENSION_CUSTOM_POINTS_DONATION_POINTS_VALUE_CHANGED(old,new).
+GetDPPrice (0x103EECD0) returns VanityCollection field 4 of the client's row. The core sends {0,2,dp} with every balance
+push; scenario bb-P20-addon-channel asserts opcode 2309, byte 1 = 2, u32@2 = 50. Lua fallback ships too.
+
+-- P20.3 schema (core pending_db_*; shape = server/api/sql/test-shop-schema.sql + CHANGED (api)/(core) notes)
+auth  rev_20261120_01_bb_p20_shop.sql: shop_wallet (signed dp, locked), shop_ledger, shop_order, shop_order_line,
+      shop_payment, shop_payment_event, shop_wishlist, shop_notice (+preview), shop_vote, shop_vp_task, shop_audit
+world rev_20261120_01_bb_p20_shop_schema.sql: shop_category (18 rows), shop_offer (+name), shop_bundle_line,
+      shop_price_rule, shop_pack, shop_promo (+label, evidence), shop_vote_site
+chars rev_20261120_01_bb_p20_shop_delivery.sql: shop_delivery_receipt (CHANGED (core): cross-DB per-line idempotency)
+world rev_20261120_03_bb_p20_guild_rename_scroll.sql: item 98485 ScriptName (guarded UPDATE)
+Applied by the updater in every gameplay run below ("Applying update rev_20261120_01_bb_p20_shop_delivery.sql" etc.);
+re-apply = CREATE TABLE IF NOT EXISTS / DELETE+INSERT (no-op). SQL lint (apps/codestyle/codestyle-sql.py): passed.
+bb-api grants: server/api/sql/grants-shop.sql.in (bb-api's file, unchanged by me) - apply with 85-api.sh grant after deploy.
+
+-- P20.4 catalog generator tools/shop/build_catalog.py (python3 -I, WSL; DBC = ~/bb-runtime/run/data/dbc, bb_world read-only)
+Output core rev_20261120_02_bb_p20_catalog.sql (deterministic; DELETE+INSERT per 200-row chunk) + review
+server/build/shop/catalog-review.tsv (gitignored). Prices: server/conf/shop-prices.tsv (PLACEHOLDERS, no live per-item price
+survived); packs/promos: server/conf/shop-packs.tsv (7) / shop-promos.tsv (4, all written disabled).
+python3 -I tools/shop/build_catalog.py --dry-run:
+  offers 943 (power 0), bundles 18, review rows 1383
+    bundle   category  17 18
+    item     category   3 2
+    item     category  13 3
+    item     category  14 2
+    item     category  16 9
+    service  category  13 4
+    vanity   category   3 25
+    vanity   category   4 146
+    vanity   category   5 66
+    vanity   category   6 18
+    vanity   category   8 269
+    vanity   category   9 130
+    vanity   category  10 140
+    vanity   category  11 67
+    vanity   category  12 44
+    dropped        4 bank entitlement
+    dropped      123 item carries stats, scaling, an equip spell or is an heirloom
+    dropped        1 live realm flag 0
+    dropped        1 power class power is not sold for DP
+    dropped      266 power class progression is not sold for DP
+    dropped        1 realm-bound live service, not offered on a single realm
+    dropped       11 tied to a system that is N/A on Bronzebeard
+    dropped       14 withheld
+    note          10 
+    unresolved     9
+
+-- P20.5 purchase path + Vanity Store compatibility
+0x0523 {2,item}: owned -> DeliverVanityItem (unchanged), unowned -> DP purchase (idem ig:<guid>:<item>:<minute>);
+{1,item} -> "Seasonal Points are not used on Bronzebeard."; Shop.Enable=0 (default) = old behaviour.
+DP price streamed in SMSG_PATCH_VANITY_COLLECTION field 4 (Shop.Enable=1 at row preparation). CONFIG_WEB_SHOP_ENABLED via
+RegisterAscensionClientConfig. Pricing = BronzebeardShopPricing.h; unit test reads a copy of tests/shop/vectors.json
+(sha256 355c37f8...): 13/13 gtest cases.
+
+-- P20.6 delivery worker: poll Shop.Delivery.PollSeconds; vanity unlock (+bags if deliver_to_bags), items to bags or mail
+(offline / full bags / gifts), services via at_login (waits while the character is online), retries with backoff,
+MaxRetries -> automatic line refund + notice; receipt + line state + audit per line; order delivered/partial/failed.
+-- P20.7 BBSHOP channel (hello/catalog/buy/gift/wishlist/history/notices.seen; 10/s, 100/min; chunks; 2 KiB; malformed
+dropped + logged) and pushes (BB_SHOP_CONFIG/BALANCE/CATALOG/ORDER/WISHLIST/HISTORY/NOTICE, WEB_SHOP_PURCHASE_*, 0x0905).
+-- P20.8 .shop status|balance|grant|take|order|orders|redeliver|refund (keep|revoke)|give|lock|unlock|reload|audit|wipe-test
+-- P20.9 Race/Faction/Customization potions = existing item_coa_change_potion (now proven on a Bronzebeard class);
+Guild Rename Scroll 98485 = new item_bb_guild_rename_scroll (guild master, prompt, Guild::SetName, scroll spent).
+
+-- Scenarios (apps/coa-gameplay-test/scenarios/bb-P20-*.json, 12)
+buy-vanity-dp-once (idempotent retry, native + BBSHOP), owned-item-delivers-not-charges, insufficient-balance-refused,
+gm-give-delivers-online (worker + toast), mail-to-offline-character (web order -> mail; launcher svc-race -> at_login 128),
+gm-grant-refund-revoke (grant, refund revoke, take, audit 0 mismatches), web-order-arrives-with-toast (double submit = one
+order), addon-channel, concurrency-one-wallet, gift, service-potions, guild-rename-scroll.
+Touched upstream (vanity/collection path): vanity-deliver-binds-item, vanity-deliver-templated-items,
+feather-of-ancients-vanity-alt, feather-of-ancients-mailed-warchest-vanity-alt, starter-vanity-items,
+bb-G01-bazaar-prices-match-client, heirloom-vendor-hides-owned-vanity-9440, bb-B04-vanity-heirlooms-need-level-60.
+(change-potions-service-flags / coa-item-stream-scaled-store use class 12: outside the Bronzebeard scope, not run.)
+
+FINAL (commit 6e971b2f6): python3 -B tools/verify_all.py --settings conf/verify-all.json --stages
+source,build,unit,harness,gameplay --base bb/bronzebeard/main --jobs 6 --gameplay-jobs 1 --gameplay-db-workers 4
+--harness extension_packets --scenario <12 bb-P20 + 8 upstream above>
+  source   PASSED  15 passed, 0 failed
+  build    PASSED
+  unit     PASSED  (unit_tests incl. BronzebeardShopVectors 13/13)
+  harness  PASSED  extension_packets (73/73 checks)
+  gameplay PASSED  20 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock
+  VERIFY ALL: PASSED  ~/bb-runtime/run/verify-p20-core/final2/report.json
+
+NEGATIVE: same binary, rev_20261120_02_bb_p20_catalog.sql held back (no offers): bb-P20-buy-vanity-dp-once,
+-web-order-arrives-with-toast, -gm-give-delivers-online, -mail-to-offline-character -> gameplay FAILED 0 passed, 4 failed,
+VERIFY ALL: FAILED (~/bb-runtime/run/verify-p20-core/neg/report.json); file restored, worktree clean.
+
+-- P20.10 client patch (Z03 pipeline; client files never in git)
+Hunks client/patches/p20/vanitystore.py on Ascension's VanityStore.lua (patch-B 2026-06-24): balance + price fallback,
+HookEvent WEB_SHOP_PURCHASE_*/DP change, BBShop balance listener, our /shop/points address, our DP tooltip, TEST label.
+Own addon client/addons/Bronzebeard_Shop (git): Shop window (store-main/shop atlases from AtlasInfo, by client path),
+category list, 4x2 cards with ribbons/owned/sale strike, DressUpModel try-on, gold Buy/Deliver, gift, wishlist, history,
+receipt, keyboard (arrows/Enter via override bindings), micro button (128-store-main), /shop + /bbshop, store-toast toasts.
+lua5.1 client/addons/Bronzebeard_Shop/tests/test_json.lua: JSON TESTS: PASSED.
+build_stage.py section 6 + build_mpq.sh 0.3.0: validate lua 15/15, xml 5/5, dbc 0, fail=0; read-back 298 members,
+0 mismatches, 0 extra, DBFilesClient 0; vs 0.2.1: +5 members, 0 changed.
+patch-ZYBB.MPQ 0.3.0 sha256 c6def379aecb1caa20dcff56b43d64fb578146bb8abfa66cfc7030560ece930e
+(E:\Bronzebeard\build\client-overlay\0.3.0\Data). Release definition tools/publish/releases/0.3.0-p20.toml - NOT published
+(publish to channel test together with the core deploy). client/scripts/03-verify-client.ps1 -Mpqcli v0.12.0 on
+E:\Bronzebeard\game\client: CLIENT VERIFY: PASSED.
+
+-- Needs the owner in game (H5)
+Vanity Store tab: DP counter = wallet, DP price on an offer button, Buy -> "Successfully Purchased" blocker, Deliver;
+Shop window look (atlases, cards, try-on), micro button position, toasts, /shop; that 0x0905 updates the counter live;
+that the streamed VanityCollection row's DP price shows (else the addon catalog price is used); guild rename prompt.

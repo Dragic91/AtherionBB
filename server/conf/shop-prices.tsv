@@ -1,0 +1,26 @@
+# P20 shop default DP prices (docs/systems/P20-shop-spec.md 6.6), read by tools/shop/build_catalog.py.
+# OWNER-EDITABLE. Live per-item DP prices were not archived (spec 1.7): every value below is a PLACEHOLDER default, not
+# evidence; offers priced from here carry evidence "default:<key>". Change a value, re-run the generator, ship the SQL.
+# key	price_dp
+vanity-mounts	25
+vanity-pets	10
+vanity-toys	10
+vanity-armor	10
+vanity-weapons	10
+vanity-spells	15
+vanity-misc	5
+vanity-tamedpets	10
+vanity-convenience	15
+vanity-consumable	5
+potion-race	15
+potion-faction	15
+potion-customize	5
+potion-guild_rename	15
+service-rename	10
+service-customize	5
+service-race	15
+service-faction	15
+item-convenience	15
+item-cosmetic	15
+bazaar-tokens-per-100	10
+bundle-percent-of-lines	80
