@@ -1,0 +1,46 @@
+# Bronzebeard private asset pack (D-032). Read by extract_asset_pack.py. Outputs are client-origin art:
+# never commit, never publish; they live in E:\Bronzebeard\assets-private (outside the repo) and private builds/feeds.
+#
+# Format: category | regex on the MPQ path (case-insensitive, Python re.search) | options | suggested use
+# Options:
+#   kind=image (default) | worldmap (stitch Zone1..12, 4x3 x 256 px -> 1002x668) | credits (stitch tiles per
+#        GlueXML CreditsFrame.lua w/h) | loadscreen (prefer Blizzard stock copy, else pre-CoA Ascension copy with the
+#        gold frame + banner plate cropped; aspect-corrected by downscaling only)
+#   keepcoa   also export the CoA (post-shutdown, "Project Descension") copy, suffixed -coa, for reference
+#   minsize=N listing size in bytes (filters tiny UI pieces)
+#   icon      64 px icon: PNG only
+#   prefix=P  prepend P to the output name (avoids clashes, e.g. RealmList\X vs RealmList\RealmTitles\X)
+# Version rule (all kinds): a patch-B member dated >= 2026-09-05 is a Conquest-of-AzerothCore rewrite (docs/systems/
+# Z03-coa-client-changes.md); the pack uses the newest pre-CoA copy of that path, and skips paths that only CoA has.
+
+# --- 2. logos / brand / realm -----------------------------------------------------------------------------------
+realm   | ^Interface\\GLUES\\RealmList\\[^\\]+\.blp$                                  |              | realm-card art (Bronzebeard = Magni key art); website hero, launcher home, realm page (A01)
+realm   | ^Interface\\GLUES\\RealmList\\RealmTitles\\[^\\]+\.blp$                     | prefix=title- | realm title lettering; site/launcher title graphic (A01)
+logos   | ^Interface\\GLUES\\COMMON\\(Glues-WoW-(Logo|WotLKLogo|WotLKLogo_AS)|GLUES-WOW-BCLOGO|Glues-WOW-WoltkLogo|Glues-Logo(-Left|-Right)?)\.blp$ | keepcoa | WoW / TBC / WotLK logos; header logo, footer, launcher splash
+logos   | ^Interface\\GLUES\\MainMenu\\(AscensionLogo|Glues-BlizzardLogo)\.blp$       | keepcoa      | Ascension emblem / Blizzard logo; about page, credits, footer
+logos   | ^Interface\\GLUES\\CHARACTERCREATE\\(AllianceLogo|HordeLogo)\.blp$          |              | faction crests; faction pickers, PvP (E04/E05)
+logos   | ^Interface\\FlavorImages\\.*\.blp$                                          |              | faction flavour logos; news, lore cards
+logos   | ^Interface\\AddOns\\AwAddons\\Textures\\Collections\\(Allegiance_Banner_.*|bookofascension)\.blp$ | | Ascension allegiance banners / Book of Ascension; G01, G03 cards
+logos   | ^Interface\\AddOns\\AwAddons\\Textures\\CardFrame\\ClassIcons\\[^\\]+\.blp$ | prefix=class-crest- | Ascension class crests (character-card art); class cards, armory (A02)
+logos   | ^Interface\\icons\\crest_[a-z]+\.blp$                                       | icon         | class crest icons; class filters (A02)
+
+# --- 3. zone paintings (world-map art) ---------------------------------------------------------------------------
+maps    | ^Interface\\WorldMap\\([^\\]+)\\\1(1)\.blp$                                 | kind=worldmap | zone painting; zone pages, news, feature cards (M01-M05)
+dungeonmaps | ^Interface\\WorldMap\\[^\\]+\\[^\\]+?\d+_1\.blp$                        | kind=worldmap | dungeon/raid floor map (incl. Ahn'Qiraj, Blackrock); dungeon & raid pages (M02, E01-E03)
+
+# --- 4. glue & screens -------------------------------------------------------------------------------------------
+loading | ^Interface\\GLUES\\LOADINGSCREENS\\[^\\]+\.blp$                            | kind=loadscreen | loading screen; heroes, news headers, dungeon/raid pages (M02, E02, E03)
+glue    | ^Interface\\GLUES\\(CHARACTERCREATE|CharacterSelect|LoginScene|TutorialExperience)\\[^\\]+\.blp$ | minsize=170000 | character-select/creation & login-scene art; launcher backgrounds, account pages
+credits | ^Interface\\GLUES\\Credits\\.+?1\.blp$                                      | kind=credits | credits concept art (Blizzard); about page, lore panels, news
+lfg     | ^Interface\\LFGFrame\\(LFGIcon-|UI-LFG-BACKGROUND-|UI-LFG-HOLIDAY-BACKGROUND-)[^\\]+\.blp$ |  | dungeon/raid art + icons; dungeon finder, raid cards (E01-E03, M02)
+lfg     | ^Interface\\lfgframe\\(groupfinder|uilfgprompts|UI-LFG-BlueBG)\.blp$        |              | Ascension group-finder art (E01-E03)
+achieve | ^Interface\\AchievementFrame\\[^\\]+\.blp$                                  | minsize=40000 | achievement frame art; achievements page (F05)
+ascui   | ^Interface\\AddOns\\(AwAddons|AscensionUI|AscensionResources)\\.*\.(blp|tga)$ | minsize=170000 | Ascension UI art (Character Advancement, Collections, Store, Mythic+); feature cards
+ascui   | ^Interface\\(CoAResource|Draft|Wildcard|Transmogrify|CallBoard|CharacterAdvancement|Garrison|Collections|HUD|Prestige|Challenges|BuildCreator|SkillCards|MythicPlus|Store|Scenarios|Lottery|SuggestedTalents|LegionFall|Manastorm|PTA|LevelUp|Pictures|Darkmoon)\\.*\.(blp|tga)$ | minsize=40000 | Ascension system art; feature cards
+tutorial | ^Interface\\Tutorials\\.*\.blp$                                            | minsize=170000 | Path to Ascension tutorial book images (feature screenshots); feature cards, guides (G03)
+
+# --- icons (selected sets, 64 px) --------------------------------------------------------------------------------
+icons   | ^Interface\\icons\\achievement_(boss|dungeon|raid|zone|leader|character|arena|pvp|bg|mc|bwl|aq|zg|level|featsofstrength|reputation|general|quests|worldevent|faction)_[^\\]+\.blp$ | icon | achievement / raid / zone / leader emblems; raid cards, achievement lists (E02, F05, M01-M02)
+icons   | ^Interface\\icons\\classicon(128)?_(warrior|paladin|hunter|rogue|priest|shaman|mage|warlock|druid)\.blp$ | icon | class icons (A02)
+icons   | ^Interface\\icons\\inv_misc_tournaments_banner_[a-z]+\.blp$                  | icon         | race banners; race pickers (A04)
+icons   | ^Interface\\icons\\(INV_Hammer_17|INV_Weapon_Bow_13|INV_Hammer_Unique_Sulfuras|INV_Helmet_36|INV_Shield_09|INV_Shoulder_29|INV_Chest_Plate09|INV_Gauntlets_20|INV_Pants_04|INV_Misc_Rune_06|INV_Helmet_05|INV_Chest_Chain_05|INV_Crown_0[12]|INV_Staff_30|INV_Misc_Note_01|inv_helm_armor_bronzebeard_b_01|Achievement_Leader_King_Magni_Bronzebeard)\.blp$ | icon | item icons used by the website database / armory
