@@ -59,7 +59,7 @@ installing it and letting it download the client is gate **H1**: one human sitti
 
 ### P9 Research: what live Bronzebeard actually did
 - [x] P9.1 For every inventory row, research the live behaviour: ascension.gg news via search snippets and translate.goog mirrors, features.ascension.gg, the Project Ascension fandom wiki, gamer-guides, mmoprovider, YouTube descriptions, Reddit/Discord summaries quoted in articles, the archive of the Ultra-HD post. Write `refs/bronzebeard-live/<ID>.md`: expected behaviour, numbers, sources (URL + date), confidence. Exit: every row has a note or "no source found". → refs/bronzebeard-live/*.md (53 notes, A01–Z02, each with sources + confidence); refs/external-data-sources.md
-- [ ] P9.2 Use the shipped client as evidence: DBC rows (spells, talents, Mystic Enchants, items, maps), GlueXML/FrameXML Lua that names Bronzebeard/Reborn features, `C_*` API usage. Write the findings into the same notes. Exit: notes updated.
+- [x] P9.2 Use the shipped client as evidence: DBC rows (spells, talents, Mystic Enchants, items, maps), GlueXML/FrameXML Lua that names Bronzebeard/Reborn features, `C_*` API usage. Write the findings into the same notes. Exit: notes updated. — done 2026-11-12: 35 INFERRED values checked, 3 CONFIRMED / 6 CONTRADICTED / 26 NO-EVIDENCE (refs/client-evidence-P9.2.md)
 - [ ] P9.3 (optional, H7) IDA MCP / Ghidra MCP on copies of `Extensions.dll`/`Ascension.exe` for the protocol/UI questions the notes still leave open. Exit: `refs/re-notes/*.md`.
 
 ### P10 System restoration loop (repeat for every inventory row, in order A → B → C → D → E → F → G)
