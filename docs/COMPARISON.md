@@ -46,6 +46,6 @@ the work list. Last updated 2026-11-12.
 | Account security | — | SRP6 computed server-side, proven byte-equal with the core + live authserver; CSRF, rate limits, ALTCHA | **WIN** | P16.5-api-tests.txt |
 | Honest features | — | feature pages publish only for VERIFIED/AUTO-VERIFIED rows | **WIN** | website gate tests |
 | Quality / tests | — | 52 unit + 151 e2e, Lighthouse 98–100 | **WIN** | P18.3-tests.txt |
-| Visual quality | — | grimfallwow.com layout; premium pass (official-WoW quality, real assets) queued | OPEN | owner review |
+| Visual quality | — | grimfallwow.com layout at official-WoW quality: real client art + realm-title logo, video hero, 9 class pages, database search, official WoW fonts; Lighthouse 94–100 | OPEN (owner review) | website/screenshots/SHOTS.txt |
 
 Final scoring in P15: every OPEN row must become WIN or EQUAL with evidence.
