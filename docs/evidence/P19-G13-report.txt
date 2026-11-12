@@ -1,0 +1,136 @@
+P19 batch G1 + G3 (worktree p19-g13, branch bb/p19-g13, base bb/bronzebeard/main 14b10be78) - 2026-11-12
+==========================================================================================================
+
+Scope: docs/PLAN.md P19.G1 (missing functional gameobject templates + Questie objects) and P19.G3 (gameobject field drift),
+rows of refs/parity/P19-gameobjects.tsv kinds missing (type != 5, scope ok), missing(questie), no_spawn_50yd, differs
+(scope ok). Status of every row: refs/parity/P19-G13-done.tsv (4,558 rows: fixed / kept / explained / open, with reason).
+
+Sources (one per value; each SQL row comment names its cache row)
+- Templates and field values: the warcraft-reborn gameobject cache (ascension-data/cachedata/by-mode/warcraft-reborn/
+  gameobjectcache.tsv.gz). AIName/ScriptName empty (no source), VerifiedBuild 12340.
+- Quest items: the cache questItem1-6 only where a row lists any. Only 2 of 10,867 cache rows carry quest items (the
+  captures did not keep the field), so an empty list is "no value" and our gameobject_questitem rows stay.
+- Chest loot (the cache has none), in this order: a loot id our DB already has (2 new chests); the CoA exiles-db export
+  (refs/external-data-sources.md #9, SECONDARY, refs-data/hertigservices__exiles-db-export, already downloaded by P19.N45):
+  21 loot ids. Calibration: the export writes an ungrouped 100 % row as chance 0.0000 - all 1,339 such rows it shares with
+  our DB are 100 % on our side - so those rows are written as 100. Every other new chest (400) has no loot in any source:
+  its Data1 is written 0 (an empty chest either way, and no "loot entry does not exist" load error); the cache loot id is
+  listed in P19-G13-done.tsv for a future source.
+- Spawn positions: Questie-X Bronzebeard objects only (no new template is a QuestSuperTrack objective target; the exiles
+  gameobject_spawn table is empty). Z from an exploratory point_ground_gap probe; orientation 0 (no source).
+
+Core commit (worktree, not pushed): see "Commits" below.
+  data/sql/updates/pending_db_world/rev_20261117_13_bb_p19_g13_01_g1_functional_templates.sql   732 templates (+ quest items)
+  data/sql/updates/pending_db_world/rev_20261117_13_bb_p19_g13_02_g1_chest_loot_exiles.sql      21 loot ids (21 rows)
+  data/sql/updates/pending_db_world/rev_20261117_13_bb_p19_g13_03_g3_caption_name_size_display.sql  1,507 templates
+  data/sql/updates/pending_db_world/rev_20261117_13_bb_p19_g13_04_g3_type_and_data_fields.sql   1,634 templates
+  data/sql/updates/pending_db_world/rev_20261117_13_bb_p19_g13_05_g1_questie_spawns.sql         9 spawns, guids 12250001-009
+  src/server/coa/CoAGameplayTest.cpp + apps/coa-gameplay-test/run.py + README.md: new metric gameobject_query_mismatches
+    (captures SMSG_GAMEOBJECT_QUERY_RESPONSE: type, display, name, icon, cast-bar caption, size, Data0-23, quest items)
+  apps/coa-gameplay-test/scenarios/bb-P19-G13-gameobject-query-matches-cache-1..10.json  (data check, 3,858 entries)
+  apps/coa-gameplay-test/scenarios/bb-P19-G13-objects-work-in-game.json
+Generators (repo refs/parity/tools, read-only on inputs): p19_g13_export.sh (SELECT-only export of a verify world schema),
+p19_g13_common.py, p19_g13_gen.py (decisions + SQL 01-04), p19_g13_spawns.py (SQL 05 from the probe), p19_g13_scenarios.py
+(data | probe | game | cand), p19_g13_done.py. GUID range 12250001-12259999 taken from the G1/G2 block (GUID-RANGES.md).
+
+Before / after (refs/parity/tools/parity.py, gameobject part; before = verify world coa_test_13977a3199d4_world =
+bb/bronzebeard/main with all its pending SQL; after = coa_test_240e18949b44_world, the same plus this batch)
+------------------------------------------------------------------------------------------------------------
+                                              before    after
+ cache gameobjects missing (scope ok)          2,269    1,537   (doodads type 5 = P19.G2: 1,504 both)
+   of them functional (type != 5)                765       33
+ matched                                       5,176    8,612
+ differs (entries)                             3,243      539   (400 of them: new chests with Data1 0, see above)
+ Questie points without a spawn within 50 yd      32       21   (17 = Questie id 192380, all 0-2 yd from Gravestone
+                                                                 254677 spawns; 3 = within 50 yd of the twin 2300580;
+                                                                 1 = Elven Relic, 15 yd from sibling 2300557)
+This batch per row (P19-G13-done.tsv):
+ G1 missing (type != 5)   765: fixed 732, explained 13 (template added meanwhile by another merged batch),
+                               open 33 (Sister Mercy 70 MO_TRANSPORT without route; 32 rejected by the server's template
+                               load check: caster spell 0 / missing (13), page text missing (11, e.g. Memorial Plaques
+                               255026/255077/255079 - pages 20028/20029/20031 are not in the page cache), lock missing (2),
+                               linked trap missing (2), and 102060 "Sparkle GO small Billboarded", a chest the live data
+                               used as linked object, which AzerothCore accepts only as a trap)
+ G1 Questie missing        46: explained 8 (Questie-local ids 900001-900004, 999007, 999013-999015 = the present, spawned
+                               Lost Pages I-IV 2300500-505, Heretical Idol Purified 2300522, Melon/Pumpkin/Apple
+                               2300547-549, points 0-4 yd from their spawns); open 38 (Questie objective markers with no
+                               gameobject in the cache: Concoction Tested ..., Elemental Fire/Earth/Air/Water, Listen to
+                               ..., Abbess' Journal/Staff/Jeweled Relic Purified, Hidden Path, ... - no type/display source)
+ G1 Questie no_spawn_50yd  32: fixed 9 (Dun Morogh Tree 244620 spawns 12250001-009), explained 23 (above)
+ G3 differs              3,701 rows: fixed 3,489, kept 212 (reasons below)
+ P19.N6 Memorial Plaque 255078 (page 20030): template added (type 9, display 66377, page 20030); no position source,
+   so no spawn.
+
+G3: what changed (rows by field): castBarCaption 1,428 ("Looting" etc.), Data2 1,407 (1,305 spell-focus linked traps
+2061/2066 - the campfire fire traps - and chest/door timers), displayId 217, Data3 103, size 77, Data10 50, Data1 37,
+Data0 33, Data5 33, name 25, Data12 20, type 12 (Transpolyporter 143230/143231, Sword of the Barbarian King, Miblon's Door,
+Cage 176306, Hot Coal, Dredan's Forge, Wind Stone 180502, Scarab Gong, Recalibrator Pylon, Incense Braziers 2300717/718).
+Every data field was checked against its meaning for the object type (GameObjectData.h union): locks in Lock.dbc, loot
+ids with loot rows, quests/spells/pages/gossip menus/linked traps (type 6)/foci existing; type changes only for unscripted
+objects, taking the whole cache data block.
+Kept (ours stays; listed per row with the reason):
+ - 0 in the cache for a server-side id (goober/trap/caster spell, event, linked trap, gossip, quest, loot) where ours is
+   set (23 rows):
+   the live server did not send these for custom objects; clearing them broke the CoA quest objects (mirror shard 2300546,
+   corrupting totems 2300527/2300534, kobold warrens 2300579: upstream scenarios mirror-shard-curse-shard-always,
+   mulgore-corrupting-totem-channel, bb-P19-Q01-alliance-start-zone-quests failed in final-1).
+ - door/button locks the cache has and CoA cleared (66 rows: SFK/BRD/Scholomance/ZF/Stratholme/Dire Maul doors, locks
+   85/86/639/699/879/1634/...; 7 of them lock 1, which is not even in Lock.dbc): CoA made these doors keyless on purpose (scarlet-monastery-chapel-door-6753 failed).
+   OWNER DECISION: restore the live locks (then CoA's keyless-door scenarios must change) or keep keyless.
+ - consumable 0 -> 1 on 10 chests: CoA made shared quest chests non-consumable (redridge-chalice-of-tyrenel-shared-9483).
+   OWNER DECISION as above.
+ - chest questId on 16 chests whose loot is quest-gated (Lost Pages 1660001, Goldshire produce 1660059, 1660028): CoA
+   cleared it for #6969 (with chest.questId a chest stays active after its own quest items are complete).
+ - type changes (93 rows) of scripted objects (wind stones go_wind_stone, BB world-boss altars go_taerar/soggoth_altar_bb and
+   go_setis_altar_coa, Gong of Bethekk, Tonk console and Fathom Stone SAI, tinker battery), Consecrated Earth (focus 1364
+   needed), the Midsummer pair 181288/181290 (181290 is the linked trap of 31 bonfires on our side), Troll Bridge 2300563
+   (door collision), and the id collision 2300588 (ours "Muzah Arena Gate (Exit)", live "Kobold Treasure").
+ - loot (4 rows): live loot ids without loot rows (111004, 164690) and switches that would orphan our own loot table
+   (woodcutting trees 244638/1244638 -> 244625); Resonating Crystal Formation 180810 (type change needs loot 180811).
+Load errors: the worldserver Errors.log of the final run against the before run has no new gameobject/loot error (the
+first draft added 459; every class was removed by the rules above). The only new lines are runtime
+"creature template 300046 does not exist" lines from scenarios that before-2 did not run (not gameobject data).
+
+Scenarios
+- bb-P19-G13-gameobject-query-matches-cache-1..10 (data check): CMSG_GAMEOBJECT_QUERY for all 3,858 templates this batch
+  adds or changes; the response must equal the cache row (type, display, name, icon, caption, size, Data0-23), except the
+  fields listed as kept. Negative control (neg-1: this batch's SQL removed): the check fails at its first entry
+  ("55 A half-eaten body"), the in-game scenario fails at the first summon ("Unknown gameobject entry").
+- bb-P19-G13-objects-work-in-game (all values read in t2/final runs):
+    new chests 680001 Giant Shell, 99009 Book of Healing, 90647 Ali'tha's Cherry Pie (exiles loot) and 395743 Ravenous
+      Scourgethorn (reused loot id) open and give 650025 / 705589 / 694545 / 1303714 into the bags;
+    new door 176903 Conservatory Door opens on use (state 1 -> 0);
+    changed door 174626 Scholomance Door (live: no lock) opens on use;
+    changed lever 18900 (live auto-close 10 s) is pulled and resets by itself;
+    changed campfire 1798 spawns its live linked fire trap 2061;
+    Cache of Explosives 2704 (live questId 633): not quest-active without The Thandol Span, active with it, and using it
+      credits objective 1 of quest 633;
+    the 9 Dun Morogh Tree spawns stand on the ground (spawn_ground_gap -0.004 .. +0.008 yd);
+    type-changed Transpolyporter 143230 (spell focus) spawns its linked trap 143231.
+  Chest lock/key/skill checks are not exercised (loot_gameobject), as in the existing chest scenarios.
+
+Verify runs (~/bb-runtime/run/verify-p19-g13/)
+ Final set = all 115 bb-* scenarios + the 11 new ones (included in bb-*) + 24 touched upstream scenarios in the
+ Bronzebeard scope (148 upstream scenarios name a changed/new object; 116 of them are excluded by bronzebeard-scope.json:
+ CoA classes 12-32 or level > 60). Command:
+ $ python3 -B tools/verify_all.py --settings conf/verify-all.json --gameplay-jobs 1 --gameplay-db-workers 4 \
+     --stages source,build,unit,harness,gameplay --base bb/bronzebeard/main --jobs 6 \
+     --harness prestige_realm_cap extension_packets warcraft_reborn --scenario <139 ids, ~/p19g13/final-scenarios.txt>
+ final-2: source PASSED 15/15, build, unit, harness 3/3 PASSED; gameplay 138 passed, 1 failed:
+   bb-P19-N45-new-creatures-in-game (Azuregos health 18,136,628, expected 21,201,148 = the pre-C03-w world scaling 1.989).
+   NOT caused by this batch: it fails identically with this batch's SQL removed (neg-1); bb/bronzebeard/main's C03-w
+   merge (14b10be78) changed the open-world health curve to max(1.207, 0.977 + 0.0115 x level) = 1.701 at 63, and the N45
+   scenario still expects 1.17 + 0.013 x level. Needs a one-line expectation update by its owner (N45/C03-w).
+ final-3 (same SQL, without that scenario): source/build/unit/harness PASSED, gameplay 136 passed, 2 failed:
+   bb-A04-race-class-combos-part-1 (character creation result 98) and counterattack-regthar-event-4021 - both passed in
+   final-2 and again alone in rerun-1 (VERIFY ALL: PASSED, 2/2): flaky in the shared run, not touched by this data.
+ No single run of the whole set reached VERIFY ALL: PASSED because of the pre-existing N45 expectation.
+
+Open items
+- Owner decisions: live dungeon door locks (66 rows) and consumable shared chests (10) - CoA's keyless/shared fixes kept.
+- 400 new chests without any loot source (cache loot ids listed); 25 new quest chests name quests our DB lacks.
+- No spawns for the 732 new templates: no Questie point, no QuestSuperTrack node, no other position source (the exiles
+  spawn table is empty). They serve summons, scripts, linked traps and future spawn sources.
+- 33 functional templates not added (load-check failures / MO_TRANSPORT), 38 Questie markers without a cache identity.
+- P19.G2 (1,504 doodads) untouched.
+Config changes needed: none (SQL + test-harness metric). Live install untouched.
