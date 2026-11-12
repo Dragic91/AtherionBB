@@ -1,0 +1,61 @@
+P11.2 pathing (mmaps) - Bronzebeard (2026-11-12)
+Core branch bb/p11-maps, tested commit 262db6378; scenario bb-m06-mmap-pathing (part of the run in P11-maps.txt).
+Config: MoveMaps.Enable = 1; DataDir/mmaps 8,472 files (P5.3). Metric path_type/path_length = native PathGenerator of a
+summoned Rabbit (721) to a nearby creature spawn; PathType 1 = navmesh path, 17 = NORMAL|NOT_USING_PATH (no mmap/tile).
+ratio = path_length / straight 2D distance; >= 1.3 means the path bends around buildings/walls.
+
+Exploration (all 100 sampled pairs, 10 per zone; run explore2):
+  stormwind     zone  1519: path types {1: 10}; max ratio 1.15 (to Pat spawn 87092, 44.8 yd path / 38.9 yd straight)
+  ironforge     zone  1537: path types {1: 10}; max ratio 2.24 (to Dolman Steelfury spawn 110, 126.0 yd path / 56.3 yd straight)
+  orgrimmar     zone  1637: path types {1: 10}; max ratio 3.62 (to Frostwolf Ambassador Rokhstrom spawn 703, 83.6 yd path / 23.1 yd straight)
+  thunderbluff  zone  1638: path types {1: 10}; max ratio 1.02 (to Argent Outfitter spawn 153344, 52.8 yd path / 51.9 yd straight)
+  undercity     zone  1497: path types {1: 10}; max ratio 2.08 (to Cockroach spawn 38054, 42.8 yd path / 20.6 yd straight)
+  darnassus     zone  1657: path types {1: 10}; max ratio 2.40 (to Keras Wolfheart spawn 207918, 95.2 yd path / 39.7 yd straight)
+  goldshire     zone    12: path types {1: 10}; max ratio 1.39 (to Rowena spawn 9002011, 70.6 yd path / 50.7 yd straight)
+  bootybay      zone    33: path types {1: 10}; max ratio 1.00 (to Booty Bay Bruiser spawn 657, 27.7 yd path / 27.7 yd straight)
+  kharanos      zone     1: path types {1: 9, 4: 1}; max ratio 1.39 (to Maxan Anvol spawn 206, 65.0 yd path / 46.6 yd straight)
+  razorhill     zone    14: path types {1: 10}; max ratio 1.13 (to Harruk spawn 7673, 58.6 yd path / 51.8 yd straight)
+
+Regression scenario bb-m06-mmap-pathing: passed
+  [passed] stormwind: in zone 1519 actual=1519
+  [passed] stormwind: the Rabbit's path to [DND] TAR Pedestal - Trainer, Shaman (spawn 96033) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] stormwind: ... and runs about straight in the open actual=1.0000234928392897
+  [passed] ironforge: in zone 1537 actual=1537
+  [passed] ironforge: the Rabbit's path to [DND] TAR Pedestal - Weapons (spawn 95934) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] ironforge: ... and runs about straight in the open actual=1.0000014457108872
+  [passed] ironforge: the Rabbit's path to Dolman Steelfury (spawn 110) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] ironforge: ... and walks around walls: at least 1.3 times the straight distance actual=2.2397786350089817
+  [passed] orgrimmar: in zone 1637 actual=1637
+  [passed] orgrimmar: the Rabbit's path to Isle of Conquest Envoy (spawn 208209) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] orgrimmar: ... and runs about straight in the open actual=1.0501591164724624
+  [passed] orgrimmar: the Rabbit's path to Frostwolf Ambassador Rokhstrom (spawn 703) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] orgrimmar: ... and walks around walls: at least 1.3 times the straight distance actual=3.6174150003955026
+  [passed] thunderbluff: in zone 1638 actual=1638
+  [passed] thunderbluff: the Rabbit's path to [DND] TAR Pedestal - Trainer, Hunter (spawn 95474) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] thunderbluff: ... and runs about straight in the open actual=1.0001779368675863
+  [passed] undercity: in zone 1497 actual=1497
+  [passed] undercity: the Rabbit's path to Winter Reveler (spawn 89388) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] undercity: ... and runs about straight in the open actual=1.0457388396870606
+  [passed] undercity: the Rabbit's path to Cockroach (spawn 38054) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] undercity: ... and walks around walls: at least 1.3 times the straight distance actual=2.0805589902231785
+  [passed] darnassus: in zone 1657 actual=1657
+  [passed] darnassus: the Rabbit's path to Paladin Trainer (spawn 96441) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] darnassus: ... and runs about straight in the open actual=1
+  [passed] darnassus: the Rabbit's path to Keras Wolfheart (spawn 207918) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] darnassus: ... and walks around walls: at least 1.3 times the straight distance actual=2.4015340675903731
+  [passed] goldshire: in zone 12 actual=12
+  [passed] goldshire: the Rabbit's path to [DND] TAR Pedestal - Gems (spawn 96113) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] goldshire: ... and runs about straight in the open actual=1.0000534491612607
+  [passed] goldshire: the Rabbit's path to Rowena (spawn 9002011) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] goldshire: ... and walks around walls: at least 1.3 times the straight distance actual=1.3935530028781749
+  [passed] bootybay: in zone 33 actual=33
+  [passed] bootybay: the Rabbit's path to Booty Bay Bruiser (spawn 655) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] bootybay: ... and runs about straight in the open actual=1.0000023220462078
+  [passed] kharanos: in zone 1 actual=1
+  [passed] kharanos: the Rabbit's path to [DND] TAR Pedestal - General Goods (spawn 95841) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] kharanos: ... and runs about straight in the open actual=1.0000439130525143
+  [passed] kharanos: the Rabbit's path to Maxan Anvol (spawn 206) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] kharanos: ... and walks around walls: at least 1.3 times the straight distance actual=1.3941020751591224
+  [passed] razorhill: in zone 14 actual=14
+  [passed] razorhill: the Rabbit's path to Yelnagi Blackarm (spawn 4786) is a navmesh path (PathType 1, no shortcut) actual=1
+  [passed] razorhill: ... and runs about straight in the open actual=1.0062280506744876

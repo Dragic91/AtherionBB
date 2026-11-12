@@ -1,0 +1,309 @@
+P11.1 / P11.3 maps sweep - Bronzebeard (2026-11-12)
+Core branch bb/p11-maps, tested commit 262db6378 (base bb/bronzebeard/main 9dd0fc6cc)
+Command: python -B tools/verify_all.py --settings conf/verify-all.json --stages source,build,gameplay --base bb/bronzebeard/main --jobs 6 --gameplay-jobs 1 --gameplay-db-workers 4 --scenario <14 ids: the 8 bb-m0* scenarios + bb-C05-world-boss-shrines, snowgrave-world-boss-instance, bb-A10-classic-session-gates-outland, bb-E06-vanilla-battlegrounds-only, vanilla-instance-spawns, port-graveyard-native-request>
+Result: VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-p11/confirm/report.json
+  source   PASSED           70.1 s  15 passed, 0 failed
+  build    PASSED            0.3 s  build
+  gameplay PASSED           73.1 s  14 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+Data: DataDir ~/bb-runtime/run/data (dbc/maps/vmaps/mmaps extracted from the pristine client, docs/evidence/P5.3-*.tsv); world DB = bb_world copy + pending SQL.
+Character: level 60, race 1 class 1, account expansion 0 (Bronzebeard Classic session) unless stated.
+Ground: point_ground_gap = Map::GetHeight (vmap floor, 50 yd search down from z+2, else .map terrain) at the arrival point; asserted -2..+10 yd.
+
+== bb-A10-classic-session-gates-outland: passed (9 steps, 3 assertions)
+  [reached] An expansion-0 player walks into the Dark Portal | map_id=0
+  [reached] CONTROL: an expansion-2 player walks into the Dark Portal | map_id=530
+
+== bb-C05-world-boss-shrines: passed (131 steps, 48 assertions)
+
+== bb-E06-vanilla-battlegrounds-only: passed (12 steps, 5 assertions)
+  [reached] ioc asks a battlemaster for battleground 30 | 
+
+== bb-m01-zone-tour-eastern-kingdoms: passed (236 steps, 188 assertions)
+  [reached] Teleport to Dun Morogh (1, tele:306 DunMorogh) | map_id=0 point_distance_2d=0 zone_id=1 point_ground_gap=0.01
+  [reached] Teleport to Badlands (3, tele:72 Badlands) | map_id=0 point_distance_2d=0 zone_id=3 point_ground_gap=0
+  [reached] Teleport to Blasted Lands (4, tele:124 BlastedLands) | map_id=0 point_distance_2d=0 zone_id=4 point_ground_gap=-0
+  [reached] Teleport to Swamp of Sorrows (8, tele:973 SwampOfSorrows) | map_id=0 point_distance_2d=0 zone_id=8 point_ground_gap=-0
+  [reached] Teleport to Duskwood (10, tele:312 Duskwood) | map_id=0 point_distance_2d=0 zone_id=10 point_ground_gap=0
+  [reached] Teleport to Wetlands (11, tele:1327 Wetlands) | map_id=0 point_distance_2d=0 zone_id=11 point_ground_gap=-0
+  [reached] Teleport to Elwynn Forest (12, tele:338 ElwynnForest) | map_id=0 point_distance_2d=0 zone_id=12 point_ground_gap=0.01
+  [reached] Teleport to Blackrock Mountain (25, tele:101 BlackrockMountain) | map_id=0 point_distance_2d=0 zone_id=25 point_ground_gap=0
+  [reached] Teleport to Western Plaguelands (28, tele:1322 WesternPlaguelands) | map_id=0 point_distance_2d=0 zone_id=28 point_ground_gap=0
+  [reached] Teleport to Stranglethorn Vale (33, tele:956 StranglethornVale) | map_id=0 point_distance_2d=0 zone_id=33 point_ground_gap=-0
+  [reached] Teleport to Alterac Mountains (36, tele:22 AlteracMountains) | map_id=0 point_distance_2d=0 zone_id=36 point_ground_gap=0
+  [reached] Teleport to Loch Modan (38, tele:568 LochModan) | map_id=0 point_distance_2d=0 zone_id=38 point_ground_gap=0.87
+  [reached] Teleport to Westfall (40, tele:1324 Westfall) | map_id=0 point_distance_2d=0 zone_id=40 point_ground_gap=0
+  [reached] Teleport to Deadwind Pass (41, tele:261 DeadwindPass) | map_id=0 point_distance_2d=0 zone_id=41 point_ground_gap=0
+  [reached] Teleport to Redridge Mountains (44, tele:756 RedridgeMountains) | map_id=0 point_distance_2d=0 zone_id=44 point_ground_gap=-0
+  [reached] Teleport to Arathi Highlands (45, tele:51 ArathiHighlands) | map_id=0 point_distance_2d=0 zone_id=45 point_ground_gap=0
+  [reached] Teleport to Burning Steppes (46, tele:179 BurningSteppes) | map_id=0 point_distance_2d=0 zone_id=46 point_ground_gap=0
+  [reached] Teleport to The Hinterlands (47, tele:1079 TheHinterlands) | map_id=0 point_distance_2d=0 zone_id=47 point_ground_gap=0
+  [reached] Teleport to Searing Gorge (51, tele:821 SearingGorge) | map_id=0 point_distance_2d=0 zone_id=51 point_ground_gap=0
+  [reached] Teleport to Tirisfal Glades (85, tele:1223 TirisfalGlades) | map_id=0 point_distance_2d=0 zone_id=85 point_ground_gap=0
+  [reached] Teleport to Silverpine Forest (130, tele:871 SilverpineForest) | map_id=0 point_distance_2d=0 zone_id=130 point_ground_gap=-0.01
+  [reached] Teleport to Eastern Plaguelands (139, tele:319 EasternPlaguelands) | map_id=0 point_distance_2d=0 zone_id=139 point_ground_gap=-0
+  [reached] Teleport to Hillsbrad Foothills (267, tele:485 HillsbradFoothills) | map_id=0 point_distance_2d=0 zone_id=267 point_ground_gap=-0
+  [reached] Teleport to Scarlet Monastery (796, tele:814 ScarletMonastery) | map_id=0 point_distance_2d=0 zone_id=796 point_ground_gap=-0
+  [reached] Teleport to Uldaman (1337, tele:1258 Uldaman) | map_id=0 point_distance_2d=0 zone_id=1337 point_ground_gap=-0
+  [reached] Teleport to Undercity (1497, tele:1263 Undercity) | map_id=0 point_distance_2d=0 zone_id=1497 point_ground_gap=0
+  [reached] Teleport to Stormwind City (1519, tele:195 CathedralSquare) | map_id=0 point_distance_2d=0 zone_id=1519 point_ground_gap=-0.10
+  [reached] Teleport to Ironforge (1537, tele:507 Ironforge) | map_id=0 point_distance_2d=0 zone_id=1537 point_ground_gap=-0
+  [reached] Teleport to Blackrock Mountain (10115, tele:1072 TheGrindingQuarry) | map_id=0 point_distance_2d=0 zone_id=10115 point_ground_gap=0
+  [reached] Teleport to Night Web's Hollow (10118, tele:675 NightWebsHollow) | map_id=0 point_distance_2d=0 zone_id=10118 point_ground_gap=-0.01
+  [reached] Teleport to Gol'Bolar Quarry (10119, creature:4536 Rockjaw Bonesnapper) | map_id=0 point_distance_2d=0 zone_id=10119 point_ground_gap=0.52
+  [reached] Teleport to Coldridge Pass (10120, creature:322 Rockjaw Raider) | map_id=0 point_distance_2d=0 zone_id=10120 point_ground_gap=0.61
+  [reached] Teleport to The Grizzled Den (10121, creature:3236 Wendigo) | map_id=0 point_distance_2d=0 zone_id=10121 point_ground_gap=0.50
+  [reached] Teleport to Fargodeep Mine (10124, creature:240905 Wild Turkey) | map_id=0 point_distance_2d=0 zone_id=10124 point_ground_gap=0.53
+  [reached] Teleport to Jasperlode Mine (10126, creature:80979 Kobold Miner) | map_id=0 point_distance_2d=0 zone_id=10126 point_ground_gap=0.60
+  [reached] Teleport to Echo Ridge Mine (10130, creature:7500364 Kobold Laborer) | map_id=0 point_distance_2d=0 zone_id=10130 point_ground_gap=0.51
+  [reached] Teleport to The Deadmines (10135, tele:1041 TheDeadmines) | map_id=0 point_distance_2d=0 zone_id=10135 point_ground_gap=0.01
+  [reached] Teleport to Jangolode Mine (10137, creature:90042 Kobold Digger) | map_id=0 point_distance_2d=0 zone_id=10137 point_ground_gap=0.50
+  [reached] Teleport to Northshire Valley (10138, tele:686 NorthshireValley) | map_id=0 point_distance_2d=0 zone_id=10138 point_ground_gap=-0
+  [reached] Teleport to Coldridge Valley (10139, tele:220 ColdridgeValley) | map_id=0 point_distance_2d=0 zone_id=10139 point_ground_gap=-0
+  [reached] Teleport to Deathknell (10140, tele:265 Deathknell) | map_id=0 point_distance_2d=0 zone_id=10140 point_ground_gap=0
+  [reached] Teleport to Secret Inquisitorial Dungeon (10197, creature:7500345 [KC] Purify Jewel) | map_id=0 point_distance_2d=0 zone_id=10197 point_ground_gap=0.51
+  [reached] Teleport to Druk'Thar (10292, tele:10260 DrukThar) | map_id=0 point_distance_2d=0 zone_id=10292 point_ground_gap=0.53
+  [reached] Teleport to Pale Reach (10302, tele:10268 PaleReach) | map_id=0 point_distance_2d=0 zone_id=10302 point_ground_gap=0.49
+  [reached] Teleport to Shadewell (10305, creature:9996001 [TG] They Grabbed Ankle) | map_id=0 point_distance_2d=0 zone_id=10305 point_ground_gap=0.48
+  [reached] Teleport to Dun Kazad (10306, creature:9963017 Dun Kazad Guard) | map_id=0 point_distance_2d=0 zone_id=10306 point_ground_gap=0.50
+  [reached] Teleport to Secret Inquisitorial Dungeon (10197, AreaTrigger.dbc 8002, entrance of map 936) | map_id=0 point_distance_2d=0 zone_id=10197 point_ground_gap=4.66
+
+== bb-m01-zone-tour-kalimdor: passed (211 steps, 168 assertions)
+  [reached] Teleport to Durotar (14, tele:308 Durotar) | map_id=1 point_distance_2d=0 zone_id=14 point_ground_gap=-0
+  [reached] Teleport to Dustwallow Marsh (15, tele:316 DustwallowMarsh) | map_id=1 point_distance_2d=0 zone_id=15 point_ground_gap=0
+  [reached] Teleport to Azshara (16, tele:66 Azshara) | map_id=1 point_distance_2d=0 zone_id=16 point_ground_gap=-0
+  [reached] Teleport to The Barrens (17, tele:1013 TheBarrens) | map_id=1 point_distance_2d=0 zone_id=17 point_ground_gap=-0
+  [reached] Teleport to Teldrassil (141, tele:987 Teldrassil) | map_id=1 point_distance_2d=0 zone_id=141 point_ground_gap=0
+  [reached] Teleport to Darkshore (148, tele:249 Darkshore) | map_id=1 point_distance_2d=0 zone_id=148 point_ground_gap=-0
+  [reached] Teleport to Mulgore (215, tele:648 Mulgore) | map_id=1 point_distance_2d=0 zone_id=215 point_ground_gap=-0
+  [reached] Teleport to Shadowthread Cave (257, tele:844 ShadowthreadCave) | map_id=1 point_distance_2d=0 zone_id=257 point_ground_gap=0.01
+  [reached] Teleport to Fel Rock (258, tele:375 FelRock) | map_id=1 point_distance_2d=0 zone_id=258 point_ground_gap=-0
+  [reached] Teleport to Ban'ethil Barrow Den (262, tele:79 BanEthilBarrowDen) | map_id=1 point_distance_2d=0 zone_id=262 point_ground_gap=0
+  [reached] Teleport to Ashenvale (331, tele:57 Ashenvale) | map_id=1 point_distance_2d=0 zone_id=331 point_ground_gap=-0
+  [reached] Teleport to Feralas (357, tele:379 Feralas) | map_id=1 point_distance_2d=0 zone_id=357 point_ground_gap=-0
+  [reached] Teleport to Felwood (361, tele:377 Felwood) | map_id=1 point_distance_2d=0 zone_id=361 point_ground_gap=0
+  [reached] Teleport to Burning Blade Coven (365, creature:4703 Felstalker) | map_id=1 point_distance_2d=0 zone_id=365 point_ground_gap=0.60
+  [reached] Teleport to Dustwind Cave (371, creature:12190 Burning Blade Cultist) | map_id=1 point_distance_2d=0 zone_id=371 point_ground_gap=0.60
+  [reached] Teleport to Thousand Needles (400, tele:1206 ThousandNeedles) | map_id=1 point_distance_2d=0 zone_id=400 point_ground_gap=-0
+  [reached] Teleport to Desolace (405, tele:276 Desolace) | map_id=1 point_distance_2d=0 zone_id=405 point_ground_gap=-0
+  [reached] Teleport to Stonetalon Mountains (406, tele:945 StonetalonMountains) | map_id=1 point_distance_2d=0 zone_id=406 point_ground_gap=0
+  [reached] Teleport to Tanaris (440, tele:981 Tanaris) | map_id=1 point_distance_2d=0 zone_id=440 point_ground_gap=0
+  [reached] Teleport to Un'Goro Crater (490, tele:1265 UnGoroCrater) | map_id=1 point_distance_2d=0 zone_id=490 point_ground_gap=0
+  [reached] Teleport to Moonglade (493, tele:636 Moonglade) | map_id=1 point_distance_2d=0 zone_id=493 point_ground_gap=0
+  [reached] Teleport to Winterspring (618, tele:1344 Winterspring) | map_id=1 point_distance_2d=0 zone_id=618 point_ground_gap=-0
+  [reached] Teleport to Wailing Caverns (718, tele:1303 WailingCaverns) | map_id=1 point_distance_2d=0 zone_id=718 point_ground_gap=0
+  [reached] Teleport to Silithus (1377, tele:867 Silithus) | map_id=1 point_distance_2d=0 zone_id=1377 point_ground_gap=-0
+  [reached] Teleport to Orgrimmar (1637, tele:703 Orgrimmar) | map_id=1 point_distance_2d=0 zone_id=1637 point_ground_gap=0
+  [reached] Teleport to Thunder Bluff (1638, tele:1212 ThunderBluff) | map_id=1 point_distance_2d=0 zone_id=1638 point_ground_gap=0
+  [reached] Teleport to Darnassus (1657, tele:252 Darnassus) | map_id=1 point_distance_2d=0 zone_id=1657 point_ground_gap=0.01
+  [reached] Teleport to Maraudon (2100, tele:604 MaraudonOrange) | map_id=1 point_distance_2d=0 zone_id=2100 point_ground_gap=0
+  [reached] Teleport to Twilight's Run (3446, tele:1251 TwilightsRun) | map_id=1 point_distance_2d=0 zone_id=3446 point_ground_gap=0.01
+  [reached] Teleport to Maraudon (10116, tele:605 MaraudonPurple) | map_id=1 point_distance_2d=0 zone_id=10116 point_ground_gap=0
+  [reached] Teleport to Skull Rock (10123, creature:6423 Burning Blade Apprentice) | map_id=1 point_distance_2d=0 zone_id=10123 point_ground_gap=0.60
+  [reached] Teleport to Palemane Rock (10128, creature:24849 Palemane Poacher) | map_id=1 point_distance_2d=0 zone_id=10128 point_ground_gap=0.50
+  [reached] Teleport to The Venture Co. Mine (10129, creature:26468 Venture Co. Worker) | map_id=1 point_distance_2d=0 zone_id=10129 point_ground_gap=0.58
+  [reached] Teleport to The Gaping Chasm (10132, creature:22899 Hazzali Worker) | map_id=1 point_distance_2d=0 zone_id=10132 point_ground_gap=0.59
+  [reached] Teleport to Ban'ethil Barrow Den (10133, creature:48429 Gnarlpine Shaman) | map_id=1 point_distance_2d=0 zone_id=10133 point_ground_gap=0.59
+  [reached] Teleport to The Slithering Scar (10134, creature:24324 Gorishi Stinger) | map_id=1 point_distance_2d=0 zone_id=10134 point_ground_gap=0.51
+  [reached] Teleport to Shadowglen (10143, tele:837 Shadowglen) | map_id=1 point_distance_2d=0 zone_id=10143 point_ground_gap=0
+  [reached] Teleport to Valley of Trials (10144, tele:1278 ValleyOfTrials) | map_id=1 point_distance_2d=0 zone_id=10144 point_ground_gap=0
+  [reached] Teleport to Caverns of Time (10145, tele:1437 TheCullingOfStratholme) | map_id=1 point_distance_2d=0 zone_id=10145 point_ground_gap=0
+  [reached] Teleport to Red Cloud Mesa (10146, tele:754 RedCloudMesa) | map_id=1 point_distance_2d=0 zone_id=10146 point_ground_gap=0
+  [reached] Teleport to Moonlit Ossuary (10207, creature:9007085 Rotting Flesh Spawn) | map_id=1 point_distance_2d=0 zone_id=10207 point_ground_gap=0.49
+  [reached] Teleport to Sinister Lair (10205, AreaTrigger.dbc 8004, entrance of map 937) | map_id=1 point_distance_2d=0 zone_id=10205 point_ground_gap=3.87
+
+== bb-m02-dungeon-entrances: passed (193 steps, 128 assertions)
+  [reached] Shadowfang Keep (33): walk up to AreaTrigger 145 (Shadowfang Keep Entrance) | map_id=0
+  [reached] Shadowfang Keep (33): walk into AreaTrigger 145 | map_id=33 point_distance_2d=0 point_ground_gap=-0
+  [reached] Stormwind Stockade (34): walk up to AreaTrigger 101 (Stormwind Stockades Entrance) | map_id=0
+  [reached] Stormwind Stockade (34): walk into AreaTrigger 101 | map_id=34 point_distance_2d=0 point_ground_gap=0
+  [reached] Deadmines (36): walk up to AreaTrigger 78 (DeadMines Entrance) | map_id=0
+  [reached] Deadmines (36): walk into AreaTrigger 78 | map_id=36 point_distance_2d=0 point_ground_gap=-0
+  [reached] Wailing Caverns (43): walk up to AreaTrigger 228 (The Barrens - Wailing Caverns) | map_id=1
+  [reached] Wailing Caverns (43): walk into AreaTrigger 228 | map_id=43 point_distance_2d=0 point_ground_gap=0
+  [reached] Razorfen Kraul (47): walk up to AreaTrigger 244 (Razorfen Kraul Entrance) | map_id=1
+  [reached] Razorfen Kraul (47): walk into AreaTrigger 244 | map_id=47 point_distance_2d=0 point_ground_gap=0
+  [reached] Blackfathom Deeps (48): walk up to AreaTrigger 257 (Blackphantom Deeps Entrance) | map_id=1
+  [reached] Blackfathom Deeps (48): walk into AreaTrigger 257 | map_id=48 point_distance_2d=0 point_ground_gap=-0
+  [reached] Uldaman (70): walk up to AreaTrigger 286 (Uldaman Entrance) | map_id=0
+  [reached] Uldaman (70): walk into AreaTrigger 286 | map_id=70 point_distance_2d=0 point_ground_gap=0
+  [reached] Uldaman (70): walk up to AreaTrigger 902 (Uldaman Exit) | map_id=0
+  [reached] Uldaman (70): walk into AreaTrigger 902 | map_id=70 point_distance_2d=0 point_ground_gap=-0.05
+  [reached] Gnomeregan (90): walk up to AreaTrigger 324 (Gnomeregan Entrance) | map_id=0
+  [reached] Gnomeregan (90): walk into AreaTrigger 324 | map_id=90 point_distance_2d=0 point_ground_gap=1.99
+  [reached] Gnomeregan (90): walk up to AreaTrigger 523 (Gnomeregan Train Depot Entrance) | map_id=0
+  [reached] Gnomeregan (90): walk into AreaTrigger 523 | map_id=90 point_distance_2d=0 point_ground_gap=-0
+  [reached] Sunken Temple (109): walk up to AreaTrigger 446 (Altar of Atal'Hakkar Entrance) | map_id=0
+  [reached] Sunken Temple (109): walk into AreaTrigger 446 | map_id=109 point_distance_2d=0 point_ground_gap=-0
+  [reached] Razorfen Downs (129): walk up to AreaTrigger 442 (Razorfen Downs Entrance) | map_id=1
+  [reached] Razorfen Downs (129): walk into AreaTrigger 442 | map_id=129 point_distance_2d=0 point_ground_gap=-0
+  [reached] Scarlet Monastery (189): walk up to AreaTrigger 45 (Scarlet Monastery - Graveyard (Entrance)) | map_id=0
+  [reached] Scarlet Monastery (189): walk into AreaTrigger 45 | map_id=189 point_distance_2d=0 point_ground_gap=0
+  [reached] Scarlet Monastery (189): walk up to AreaTrigger 610 (Scarlet Monastery - Cathedral (Entrance)) | map_id=0
+  [reached] Scarlet Monastery (189): walk into AreaTrigger 610 | map_id=189 point_distance_2d=0 point_ground_gap=-0
+  [reached] Scarlet Monastery (189): walk up to AreaTrigger 612 (Scarlet Monastery - Armory (Entrance)) | map_id=0
+  [reached] Scarlet Monastery (189): walk into AreaTrigger 612 | map_id=189 point_distance_2d=0 point_ground_gap=-0
+  [reached] Scarlet Monastery (189): walk up to AreaTrigger 614 (Scarlet Monastery - Library (Entrance)) | map_id=0
+  [reached] Scarlet Monastery (189): walk into AreaTrigger 614 | map_id=189 point_distance_2d=0 point_ground_gap=0
+  [reached] Zul'Farrak (209): walk up to AreaTrigger 924 (Zul'Farrak Entrance) | map_id=1
+  [reached] Zul'Farrak (209): walk into AreaTrigger 924 | map_id=209 point_distance_2d=0 point_ground_gap=0
+  [reached] Blackrock Spire (229): walk up to AreaTrigger 1468 (Blackrock Spire - Searing Gorge Instance (Inside)) | map_id=0
+  [reached] Blackrock Spire (229): walk into AreaTrigger 1468 | map_id=229 point_distance_2d=0 point_ground_gap=-0.01
+  [reached] Blackrock Depths (230): walk up to AreaTrigger 1466 (Blackrock Depths Entrance) | map_id=0
+  [reached] Blackrock Depths (230): walk into AreaTrigger 1466 | map_id=230 point_distance_2d=0 point_ground_gap=1.47
+  [reached] Scholomance (289): walk up to AreaTrigger 2567 (Scholomance Entrance) | map_id=0
+  [reached] Scholomance (289): walk into AreaTrigger 2567 | map_id=289 point_distance_2d=0 point_ground_gap=-0
+  [reached] Stratholme (329): walk up to AreaTrigger 2214 (Stratholme - Eastern Plaguelands Instance) | map_id=0
+  [reached] Stratholme (329): walk into AreaTrigger 2214 | map_id=329 point_distance_2d=0 point_ground_gap=-0
+  [reached] Stratholme (329): walk up to AreaTrigger 2216 (Stratholme - Eastern Plaguelands Instance) | map_id=0
+  [reached] Stratholme (329): walk into AreaTrigger 2216 | map_id=329 point_distance_2d=0 point_ground_gap=-0
+  [reached] Stratholme (329): walk up to AreaTrigger 2217 (Stratholme - Eastern Plaguelands Instance) | map_id=0
+  [reached] Stratholme (329): walk into AreaTrigger 2217 | map_id=329 point_distance_2d=0 point_ground_gap=-0
+  [reached] Maraudon (349): walk up to AreaTrigger 3133 (Maraudon, Foulspore Cavern [Orange Wing] (Entrance)) | map_id=1
+  [reached] Maraudon (349): walk into AreaTrigger 3133 | map_id=349 point_distance_2d=0 point_ground_gap=-0.01
+  [reached] Maraudon (349): walk up to AreaTrigger 3134 (Maraudon, The Wicked Grotto [Purple Wing] (Entrance)) | map_id=1
+  [reached] Maraudon (349): walk into AreaTrigger 3134 | map_id=349 point_distance_2d=0 point_ground_gap=-0
+  [reached] Ragefire Chasm (389): walk up to AreaTrigger 2230 (Ragefire Chasm - Ogrimmar Instance) | map_id=1
+  [reached] Ragefire Chasm (389): walk into AreaTrigger 2230 | map_id=389 point_distance_2d=0 point_ground_gap=-0
+  [reached] Dire Maul (429): walk up to AreaTrigger 3183 (Dire Maul, East Wing [West] (Entrance)) | map_id=1
+  [reached] Dire Maul (429): walk into AreaTrigger 3183 | map_id=429 point_distance_2d=0 point_ground_gap=0
+  [reached] Dire Maul (429): walk up to AreaTrigger 3184 (Dire Maul, East Wing [South] (Entrance)) | map_id=1
+  [reached] Dire Maul (429): walk into AreaTrigger 3184 | map_id=429 point_distance_2d=0 point_ground_gap=0
+  [reached] Dire Maul (429): walk up to AreaTrigger 3185 (Dire Maul, East Wing [East] (Entrance)) | map_id=1
+  [reached] Dire Maul (429): walk into AreaTrigger 3185 | map_id=429 point_distance_2d=0.01 point_ground_gap=0.12
+  [reached] Dire Maul (429): walk up to AreaTrigger 3186 (Dire Maul, West Wing [South] (Entrance)) | map_id=1
+  [reached] Dire Maul (429): walk into AreaTrigger 3186 | map_id=429 point_distance_2d=0.01 point_ground_gap=0
+  [reached] Dire Maul (429): walk up to AreaTrigger 3187 (Dire Maul, West Wing [North] (Entrance)) | map_id=1
+  [reached] Dire Maul (429): walk into AreaTrigger 3187 | map_id=429 point_distance_2d=0 point_ground_gap=-0.01
+  [reached] Dire Maul (429): walk up to AreaTrigger 3189 (Dire Maul, North Wing (Entrance)) | map_id=1
+  [reached] Dire Maul (429): walk into AreaTrigger 3189 | map_id=429 point_distance_2d=0 point_ground_gap=-0.03
+
+== bb-m02-raid-entrances: passed (65 steps, 37 assertions)
+  [reached] Zul'Gurub (309): walk up to AreaTrigger 3928 (Zul'Gurub Entrance) | map_id=0
+  [reached] Zul'Gurub (309): walk into AreaTrigger 3928 | map_id=309 point_distance_2d=0 point_ground_gap=-0
+  [reached] Molten Core (409): walk up to AreaTrigger 2886 (The Molten Bridge) | map_id=230
+  [reached] Molten Core (409): walk into AreaTrigger 2886 | map_id=409 point_distance_2d=0.01 point_ground_gap=0.01
+  [reached] Molten Core (409): walk up to AreaTrigger 3528 (The Molten Core Window Entrance) | map_id=0
+  [reached] Molten Core (409): walk into AreaTrigger 3528 | map_id=409 point_distance_2d=0.01 point_ground_gap=0.01
+  [reached] Molten Core (409): walk up to AreaTrigger 3529 (The Molten Core Window(Lava) Entrance) | map_id=0
+  [reached] Molten Core (409): walk into AreaTrigger 3529 | map_id=409 point_distance_2d=0.01 point_ground_gap=0.01
+  [reached] Blackwing Lair (469): walk up to AreaTrigger 3726 (Blackwing Lair - Blackrock Mountain - Eastern Kingdoms) | map_id=229
+  [reached] Blackwing Lair (469): walk into AreaTrigger 3726 | map_id=229
+  [reached] Ruins of Ahn'Qiraj (509): walk up to AreaTrigger 4008 (Ruins Of Ahn'Qiraj (Outside)) | map_id=1
+  [reached] Ruins of Ahn'Qiraj (509): walk into AreaTrigger 4008 | map_id=1
+  [reached] Ahn'Qiraj Temple (531): walk up to AreaTrigger 4010 (Ahn'Qiraj Temple (Outside)) | map_id=1
+  [reached] Ahn'Qiraj Temple (531): walk into AreaTrigger 4010 | map_id=1
+  [reached] Onyxia's Lair (249) map data: GM-mode teleport to its areatrigger_teleport landing point | map_id=249 point_distance_2d=0 point_ground_gap=-0.02
+  [reached] Blackwing Lair (469) map data: GM-mode teleport to its areatrigger_teleport landing point | map_id=469 point_distance_2d=0 point_ground_gap=-0
+  [reached] Ruins of Ahn'Qiraj (509) map data: GM-mode teleport to its areatrigger_teleport landing point | map_id=509 point_distance_2d=0 point_ground_gap=0
+  [reached] Ahn'Qiraj Temple (531) map data: GM-mode teleport to its areatrigger_teleport landing point | map_id=531 point_distance_2d=0 point_ground_gap=-0
+  [reached] Naxxramas (533) map data: GM-mode teleport to its areatrigger_teleport landing point | map_id=533 point_distance_2d=0 point_ground_gap=-0.01
+
+== bb-m03-battleground-maps: passed (68 steps, 24 assertions)
+  [reached] avh enters Alterac Valley | map_id=489 battleground_team=0 map_id=489 battleground_team=1 map_id=529 battleground_team=0 map_id=529 battleground_team=1 map_id=30 battleground_team=0 map_id=30 battleground_team=1 point_ground_gap=0.02 point_ground_gap=0 point_ground_gap=0 point_ground_gap=-0 point_ground_gap=-0 point_ground_gap=0
+  [reached] wsga leaves Warsong Gulch | battleground_team=-1
+  [reached] wsgh leaves Warsong Gulch | battleground_team=-1
+  [reached] aba leaves Arathi Basin | battleground_team=-1
+  [reached] abh leaves Arathi Basin | battleground_team=-1
+  [reached] ava leaves Alterac Valley | battleground_team=-1
+  [reached] avh leaves Alterac Valley | battleground_team=-1
+
+== bb-m04-outland-northrend-gated: passed (19 steps, 10 assertions)
+  [reached] A Classic (expansion 0) session is sent to Hellfire Peninsula (game_tele 475 HellfirePeninsula) | map_id=0
+  [reached] CONTROL: an expansion-2 session is sent to Hellfire Peninsula | map_id=530 zone_id=3483 point_ground_gap=0 map_id=0
+  [reached] A Classic (expansion 0) session is sent to Borean Tundra (game_tele 1400 BoreanTundra) | map_id=0
+  [reached] CONTROL: an expansion-2 session is sent to Borean Tundra | map_id=571 zone_id=3537 point_ground_gap=0 map_id=0
+
+== bb-m05-ascension-maps: passed (167 steps, 112 assertions)
+  [reached] Setis (PvE) (880): GM-mode teleport to game_tele SetisPVE | map_id=880 point_distance_2d=0 zone_id=10235 point_ground_gap=1.50 map_creature_count=1
+  [reached] Setis (PvE) (880): the player dies and releases | map_id=880 point_distance_2d=0.04
+  [reached] Azuregos (PvE) (881): GM-mode teleport to game_tele AzuregosPvE | map_id=881 point_distance_2d=0 zone_id=10236 point_ground_gap=5 map_creature_count=1
+  [reached] Azuregos (PvE) (881): the player dies and releases | map_id=881 point_distance_2d=0
+  [reached] Lord Kazzak (PvE) (882): GM-mode teleport to game_tele KazzakPVE | map_id=882 point_distance_2d=0 zone_id=10237 point_ground_gap=0.52 map_creature_count=1
+  [reached] Lord Kazzak (PvE) (882): the player dies and releases | map_id=882 point_distance_2d=0
+  [reached] Soggoth (PvE) (883): GM-mode teleport to game_tele SoggothBossMap | map_id=883 point_distance_2d=0 zone_id=10238 point_ground_gap=-0.02 map_creature_count=1
+  [reached] Soggoth (PvE) (883): the player dies and releases | map_id=883 point_distance_2d=0
+  [reached] Depthbreaker's Hollow (884): GM-mode teleport to game_tele FeralasPVE | map_id=884 point_distance_2d=0 zone_id=10240 point_ground_gap=0.53
+  [reached] Emeriss (PvE) (885): GM-mode teleport to game_tele EmerissPVE | map_id=885 point_distance_2d=0 zone_id=10271 point_ground_gap=0.50 map_creature_count=1
+  [reached] Emeriss (PvE) (885): the player dies and releases | map_id=885 point_distance_2d=0
+  [reached] Taerar (PvE) (886): GM-mode teleport to game_tele TaerarPVE | map_id=886 point_distance_2d=0 zone_id=10272 point_ground_gap=0.50 map_creature_count=1
+  [reached] Taerar (PvE) (886): the player dies and releases | map_id=886 point_distance_2d=0
+  [reached] Ysondre (PvE) (887): GM-mode teleport to game_tele YsondrePVE | map_id=887 point_distance_2d=0 zone_id=10273 point_ground_gap=0.50 map_creature_count=1
+  [reached] Ysondre (PvE) (887): the player dies and releases | map_id=887 point_distance_2d=0
+  [reached] Lethon (PvE) (888): GM-mode teleport to game_tele LethonPVE | map_id=888 point_distance_2d=0 zone_id=10274 point_ground_gap=0.49 map_creature_count=1
+  [reached] Lethon (PvE) (888): the player dies and releases | map_id=888 point_distance_2d=0
+  [reached] Snowgrave (PvE) (889): GM-mode teleport to game_tele FrostgiantnPVE | map_id=889 point_distance_2d=0 zone_id=10280 point_ground_gap=0.46 map_creature_count=1
+  [reached] Snowgrave (PvE) (889): the player dies and releases | map_id=889 point_distance_2d=9.53
+  [reached] Atal'zull (PvE) (890): GM-mode teleport to game_tele AtalzulPVE | map_id=890 point_distance_2d=0 zone_id=10281 point_ground_gap=0.50 map_creature_count=6
+  [reached] Atal'zull (PvE) (890): the player dies and releases | map_id=890 point_distance_2d=0
+  [reached] Kaldros Depthbreaker (PvE) (891): GM-mode teleport to game_tele KaldrosPVE | map_id=891 point_distance_2d=0 zone_id=10239 point_ground_gap=0.51
+  [reached] Vaults of the Inquisition (936): GM-mode teleport to game_tele VaultsOfInquisition | map_id=936 point_distance_2d=0 zone_id=10218 point_ground_gap=0.02 map_creature_count=186
+  [reached] Road to De Other Side (937): GM-mode teleport to game_tele RoadToDeOtherSide | map_id=937 point_distance_2d=0 zone_id=10219 point_ground_gap=-0 map_creature_count=398
+  [reached] Vaults of the Inquisition (936): walk up to its entrance AreaTrigger 8002 | map_id=0
+  [reached] Vaults of the Inquisition (936): walk into AreaTrigger 8002 | map_id=936 point_distance_2d=0 zone_id=10218 point_ground_gap=0
+  [reached] Vaults of the Inquisition (936): walk into AreaTrigger 8003 | map_id=0 point_distance_2d=0
+  [reached] Road to De Other Side (937): walk up to its entrance AreaTrigger 8004 | map_id=1
+  [reached] Road to De Other Side (937): walk into AreaTrigger 8004 | map_id=937 point_distance_2d=0 zone_id=10219 point_ground_gap=-0
+  [reached] Road to De Other Side (937): walk into AreaTrigger 8005 | map_id=1 point_distance_2d=0
+
+== bb-m06-mmap-pathing: passed (79 steps, 42 assertions)
+  [reached] stormwind: teleport to game_tele stormwind | zone_id=1519
+  [reached] stormwind: a Rabbit (721, a ground walker) appears beside the player | path_type=1 path_length=1
+  [reached] ironforge: teleport to game_tele ironforge | zone_id=1537
+  [reached] ironforge: a Rabbit (721, a ground walker) appears beside the player | path_type=1 path_length=1 path_type=1 path_length=2.24
+  [reached] orgrimmar: teleport to game_tele orgrimmar | zone_id=1637
+  [reached] orgrimmar: a Rabbit (721, a ground walker) appears beside the player | path_type=1 path_length=1.05 path_type=1 path_length=3.62
+  [reached] thunderbluff: teleport to game_tele thunderbluff | zone_id=1638
+  [reached] thunderbluff: a Rabbit (721, a ground walker) appears beside the player | path_type=1 path_length=1
+  [reached] undercity: teleport to game_tele undercity | zone_id=1497
+  [reached] undercity: a Rabbit (721, a ground walker) appears beside the player | path_type=1 path_length=1.05 path_type=1 path_length=2.08
+  [reached] darnassus: teleport to game_tele darnassus | zone_id=1657
+  [reached] darnassus: a Rabbit (721, a ground walker) appears beside the player | path_type=1 path_length=1 path_type=1 path_length=2.40
+  [reached] goldshire: teleport to game_tele goldshire | zone_id=12
+  [reached] goldshire: a Rabbit (721, a ground walker) appears beside the player | path_type=1 path_length=1 path_type=1 path_length=1.39
+  [reached] bootybay: teleport to game_tele bootybay | zone_id=33
+  [reached] bootybay: a Rabbit (721, a ground walker) appears beside the player | path_type=1 path_length=1
+  [reached] kharanos: teleport to game_tele kharanos | zone_id=1
+  [reached] kharanos: a Rabbit (721, a ground walker) appears beside the player | path_type=1 path_length=1 path_type=1 path_length=1.39
+  [reached] razorhill: teleport to game_tele razorhill | zone_id=14
+  [reached] razorhill: a Rabbit (721, a ground walker) appears beside the player | path_type=1 path_length=1.01
+
+== port-graveyard-native-request: passed (12 steps, 6 assertions)
+  [reached] Ask to return to the graveyard while alive | 
+  [reached] Release the spirit | 
+  [reached] The ghost walks back to its corpse | 
+  [reached] Ask to return to the graveyard | 
+
+== snowgrave-world-boss-instance: passed (38 steps, 13 assertions)
+
+== vanilla-instance-spawns: passed (8 steps, 2 assertions)
+
+== Map/vmap/mmap load errors in the test worldserver logs (servers/*/Server.log, Errors.log)
+  none: no line mentions mmap/vmap/map file/GridMap/navmesh/loadMap/terrain errors (VMap support line only: 'WORLD: VMap support included. LineOfSight:true, getHeight:true, indoorCheck:true PetLOS:true').
+  Unrelated startup data warnings present before this change: LFGMgr 'cant find areatrigger for map N' for LFG rows of
+  maps without an entrance trigger (world boss maps, 535, 645, 908, 1781, 1912, 975-997); AreaTrigger 6164 has a
+  SmartAI row but no `areatrigger` row (Pale Reach, map 0).
+
+== Legend
+  [reached] = every assertion after that step passed. For BWL (469), AQ20 (509), AQ40 (531) the asserted outcome of
+  "walk into AreaTrigger" is that the leader STAYS OUTSIDE (not released at D-024 release stage 5); the maps themselves
+  are reached by the GM-mode "map data" stops.
+
+== Per-map summary (reached = map loads, player arrives, ground under the arrival point)
+  Map 0 Eastern Kingdoms: reached, 47 zone stops (bb-m01-zone-tour-eastern-kingdoms).
+  Map 1 Kalimdor: reached, 42 zone stops (bb-m01-zone-tour-kalimdor).
+  Dungeons 33 34 36 43 47 48 70 90 109 129 189 209 229 230 289 329 349 389 429: reached through all 32 entrances.
+  Raids: 309 ZG yes (entrance); 409 MC yes (3 entrances); 469 BWL, 509 AQ20, 531 AQ40: map yes (GM), entrance closed by
+    release stage 5 (intended); 249 Onyxia: map yes (GM), ordinary entrance REFUSED - dungeon_access_template min_level 80
+    and Onyxia 10184 is level 83 (not fixed, see docs/systems/M02.md); 533 Naxxramas: map yes (GM), min_level 80 and
+    entrance triggers on map 571 (gated) - not released at stage 5.
+  Battlegrounds: 489 WSG yes, 529 AB yes, 30 AV yes (queue + port, both teams).
+  Outland 530 / Northrend 571: refused for expansion-0 sessions (intended), reached by an expansion-2 control.
+  Ascension maps used by Bronzebeard: 880-891 yes; 936 yes (entrance + exit); 937 yes after fix 2f8ceb5bb (entrance +
+    exit); 1807 Karazhan Crypts NO - no instance_template row, AT 6000/6001 without areatrigger_teleport rows, 0 spawns;
+    726 Twin Peaks / 998 Temple of Kotmogu NO - no battleground_template (E06).
+  Spawns (bb_world creature/gameobject rows): 880-889 1/1 each, 890 6/1, 936 186/54, 937 398/9; ZERO for 884, 891, 1807,
+    726, 998 (884/891 = Kaldros content missing, C05).
+  Graveyards: 881-888, 890 had none (release sent the ghost to Westfall, map 0 zone 40) - fixed 5d6dc59e8.
+  Excluded (no Bronzebeard source; dev/test or CoA/classless content): see docs/systems/M05.md.
+  Exploration runs (snapshots of all 396 zone candidates, 40 instance entrances, 100 path pairs):
+    ~/bb-runtime/run/verify-p11/explore1, explore2 (WSL).
