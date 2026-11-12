@@ -1,0 +1,58 @@
+P20.17 vote points report — bb-api + website. Agent: bb-api/website (P20.17). Date: 2026-11-12/13.
+Contract: docs/systems/P20-shop-spec.md §5.3 (CHANGED (api) note added there). Nothing here touched the live bb-api
+(127.0.0.1:8095), the preview (:8799/:4350), the realm or the launcher: a private bb-api (debug build, target
+~/bb-api-target-vote) ran on 127.0.0.1:8810 (tmux bb-vote-api, stopped afterwards) against the disposable schema
+bb_vote_test (85-api.sh test-db with BB_API_TEST_DB=bb_vote_test BB_API_TEST_USER=bb_vote_test), site servers 4341-4343.
+
+== bb-api ==
+Code: crates/bb-api/src/shop/vote.rs (new), shop/mod.rs (routes), shop/fixtures.rs (test reset clears the vote tables),
+security.rs (Keys.vote = HMAC(master, "bb-api/shop-vote/v1")); migrations/0003_vote.sql (bb_web):
+  shop_vote_site(id, name, url_template with {token}, cooldown_h, vp_reward, verify hmac|ip|hmac_ip, secret, ip_allow,
+                 enabled DEFAULT 0, sort, created_at, updated_at) — NO site seeded; created disabled; enabling = owner (P17.6)
+  shop_vote(token_hash PK, account_id, site_id, started_at, expires_at, credited_at NULL, vp)
+Endpoints (also under /api):
+  B/W    GET  /v1/shop/vote                     enabled sites + per-site cooldown (ready, nextAt, secondsLeft) + VP balance
+  B/W    POST /v1/shop/vote/{site}/start        site URL with a signed one-time token v1.{acct}.{site}.{exp}.{nonce}.{mac}
+                                                (1 h TTL, stored hashed); 409 vote_cooldown inside the cooldown; 20/h/account
+  site   GET|POST /v1/shop/vote/callback/{site}?token&ts&sig   no session/CSRF; credits only if: site enabled, the site's
+                                                credential holds (sig = hex HMAC-SHA256(secret, "{site}\n{token}\n{ts}"),
+                                                |ts-now| <= 300 s, and/or source IP in ip_allow), token MAC ours + same site,
+                                                one-time row exists for that account, not expired, account exists, cooldown
+                                                re-checked under the wallet row lock; then one tx: shop_vote.credited_at,
+                                                wallet vp, shop_ledger (VP, reason 'vote', actor vote:{site}), notice, shop_audit.
+                                                Replay = 200 {credited:false, duplicate:true}. Errors: 404 vote_site_unavailable,
+                                                400 invalid_signature, 403 ip_not_allowed, 404 unknown_vote, 410 vote_expired,
+                                                409 vote_cooldown.
+  staff  GET /v1/shop/admin/vote/sites · POST /v1/shop/admin/vote/sites (always created disabled) ·
+         PATCH /v1/shop/admin/vote/sites/{id} (edit/enable/disable; enable refused without the secret / IP list its
+         verify mode needs = no honour-system credit; secret never returned, only hasSecret; audited vote.site.*)
+
+Tests (cargo test --workspace --locked -- --test-threads=1, BB_API_TEST_DB=bb_vote_test): all binaries ok —
+  24 + 14 + 1 + 19 + 1 (tests/vote.rs) + 7 + 1 passed, 0 failed (66 earlier + the new vote test = 67).
+  tests/vote.rs vote_postback_end_to_end (fake top-list site): no sites → empty; players refused on admin (403);
+  disabled site → start + postback 404; enable without secret refused; start credits nothing; forged sig, wrong
+  secret, stale ts (−1 h), tampered token → 400; MAC-valid token for unknown account 999999 → 404 unknown_vote;
+  ledger 'vote' rows still 0 ("no credit without a verified callback"); valid postback → +5 VP, 1 ledger row;
+  replay GET and POST → duplicate, no second credit; cooldown: status ready=false, secondsLeft > 11 h, start 409;
+  a second pre-minted token refused at credit (vote_cooldown); disabling stops a started token; token of site A at
+  site B → 400; IP mode: non-allowed peer 403, allowed 127.0.0.1 → credited; admin list 3 sites.
+clippy --workspace --all-targets -D warnings: clean. cargo fmt --check: clean.
+
+== website ==
+src/islands/shop/ShopVote.svelte (new island on /shop/points/ under the packs, existing .srow/.packs/.pack styles):
+heading "Vote", Loyalty Points balance, per site card (+N VP · every N h, live "Vote again in …" countdown, Vote button
+disabled while cooling down) that opens the site in a new tab with the token; "No vote sites yet." while every site is
+disabled (the default); nothing for visitors.
+Build: npm run build / build:public / build:private → postbuild OK (CSS 28.6 KB gz, max JS/page 38.2 KB gz, client art none);
+vitest 52/52. svelte-check: 0 errors in ShopVote (30 pre-existing errors elsewhere, unchanged).
+Playwright (playwright.shop.config.ts, SHOP_API=http://127.0.0.1:8810, ports 4341-4343, SHOP_TEST_DB=bb_vote_test):
+  24 passed, 0 failed (whole shop suite incl. tests/shop/vote.spec.ts; one earlier run had a 60 s click timeout in
+  shop.spec.ts "double submit…", not vote related, passed on re-run). vote.spec.ts:
+  · no sites yet + hidden for visitors (desktop + 390 px), axe 0 violations
+  · staff creates + enables a fake site; player Vote → popup to the site URL with v1.* token; forged postback 400 and
+    VP unchanged; HMAC postback credited (+5 VP), replay credited:false; reload: VP +5, "Vote again in 11 h …",
+    button disabled; axe 0 violations (WCAG 2.0/2.1/2.2 A+AA).
+Logs: session scratchpad p20-vote/e2e-all2.log, full.log.
+
+Not done / owner: no real vote site is configured or enabled (public operation P17.6); production needs bb-api migrate
+(0003) at the P20.18 deploy.

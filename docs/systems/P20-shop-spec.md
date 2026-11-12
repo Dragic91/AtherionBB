@@ -275,6 +275,16 @@ provider-specific and not seeded (no crypto provider).
   top-list voting implies public operation (P17.6).
 - In-game earning: none by default (live evidence of in-game DP earning: none found). Hook available: GM/event grants.
 
+**CHANGED (api):** (2026-11-12, P20.17) the vote tables live in **bb_web** (bb-api `migrations/0003_vote.sql`), not auth:
+`shop_vote_site` adds `verify ENUM(hmac,ip,hmac_ip)`, `secret`, `ip_allow`, `sort`; no site is seeded (staff add them,
+always created disabled; enabling needs the credential the verify mode names). The "one-time nonce" is a signed token
+`v1.{account}.{site}.{expires}.{nonce}.{mac}` (stored hashed in `shop_vote`, 1 h). Postback = `GET|POST
+/v1/shop/vote/callback/{site}?token&ts&sig`, `sig` = hex HMAC-SHA256(secret, "{site}
+{token}
+{ts}"), ±5 min; replay =
+200 `{credited:false,duplicate:true}`. Status for the UI: `GET /v1/shop/vote`. Staff: `GET|POST /v1/shop/admin/vote/sites`,
+`PATCH /v1/shop/admin/vote/sites/{id}`. Evidence `docs/evidence/P20-vote-report.txt`.
+
 ### 5.4 Balance display
 
 Everywhere the same widget: DP (and VP if >0) with the DP coin, a "+" to buy more, and the pending-delivery count.
