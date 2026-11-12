@@ -1,0 +1,9 @@
+Combined verify-then-deploy gate — bronzebeard/main c308b7c71 (fix batch 8 f11710888, fix batch 9 c308b7c71), 2026-11-12
+Scope 845 scenarios; report .cache/verify-all/20261112-071523/report.json
+  source PASSED · unit PASSED · harness 130/32 = known baseline (0 new) · gameplay 836 passed, 9 failed under load (8050 s)
+  isolated rerun of the 9 (20261112-092306): VERIFY ALL: PASSED 9/9 → GATE: PASSED (automatic)
+Deploy ~/bb-runtime/logs/deploy-20261112-102504.log: World Initialized 20 s; 70-verify VERIFY: PASSED (18162 ERROR lines);
+  applied: rev_20261115_80_bb_g01_bazaar_stock_client_prices (chars), rev_20261115_80_bb_f01_thorium_setting_upgrade_kit,
+  rev_20261115_81_bb_g01_bazaar_client_prices, rev_20261115_8B_quest_6977_goldshire_poi_reapply. Backup 20261112-102446-*.
+Live now: Raid Trials on the client's per-level auras (D05), Thorium Setting kit (F01), 12 Bazaar prices (G01), Manastorm
+double config packet fixed, Goldshire quest markers, D-037 Skinpeeler N/A-BB.
