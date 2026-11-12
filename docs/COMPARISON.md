@@ -1,0 +1,51 @@
+# Bronzebeard vs. CoA — scorecard (GOAL.md §3)
+
+Every row: what CoA does (source: `refs/coa-launcher-analysis.md` for the launcher v0.7.6, the CoA core at `4c45493`,
+coa-development.org), what we do, and the evidence. A row counts as **WIN** only with evidence; **EQUAL** / **OPEN** rows are
+the work list. Last updated 2026-11-12.
+
+## Update pipeline & launcher
+
+| Aspect | CoA | Bronzebeard | Result | Evidence |
+|---|---|---|---|---|
+| Manifest integrity | unsigned `latest.json` | ed25519-signed manifest, pinned keys, anti-rollback `sequence` | **WIN** | docs/evidence/P16.3-tests.txt (T-SIG, T-ROLL) |
+| Download speed | one file at a time | parallel (default 4), bandwidth limit + schedule | **WIN** | P16.3-live.txt: 0.57 s vs 1.74 s sequential (LAN) |
+| Resume / verify | `.part` resume, SHA-256 per file | same + verify while downloading | EQUAL+ | P16.3-tests.txt (T-DL) |
+| Apply safety | stage → backup → swap, rollback on crash | journaled apply, failpoint test at every step → exact old or new tree | **WIN** (tested) | T-APPLY |
+| Rollback to older version | no | yes (any listed release, channel or per PC) | **WIN** | T-ROLL, ui-v3 rollback dialog |
+| Channels | one feed | stable (Live) / test (PTR) per account | **WIN** | bb-api /v1/feed/channels |
+| Feed access control | public CDN | token / account-gated private feed (Caddy forward_auth) | **WIN** | server/feed/Caddyfile, P16.5 |
+| Publisher | not public | `bb-publish` CLI: build/dry-run/diff/promote/rollback/verify/gc/sync, layered releases (no 43 GB copies) | **WIN** | P16.3-live.txt (46.4 GB release in 2 min 27 s) |
+| Client adoption | choose folder | adopt existing client with 0 bytes downloaded, profiles Standard/Ultra-HD, baseline protection (D-030) | **WIN** | P16.4-tests.txt, P16.6-d030-reseed.txt |
+| Repair | full re-hash | full re-hash + restores only managed files, keeps player WTF/addons | EQUAL+ | T-REPAIR |
+| Foreign DBC overrides | not checked | detects any MPQ overriding `DBFilesClient\` | **WIN** | T-FOREIGN |
+| Account in launcher | login, account page | login + saved accounts, characters with services (rename/faction/race), stats, armory, world DB, friends, news | **WIN** | P16.5-launcher-api-tests.txt |
+| Footprint | Electron, ~250 MB exe | Tauri, small exe | **WIN** | ui-v2 perf report; release exe size (P16.6) |
+| Tests | none visible | 173 workspace tests + CI script (fmt, clippy -D warnings, cargo deny) | **WIN** | P16.6-ci.txt |
+| Installer / signing / self-update | NSIS + electron-updater | NSIS + code signing + signed self-update | OPEN (P16.6 running) | — |
+| Visual quality | cinematic painted art | Battle.net layout + real client art; premium pass with cinematics + real logo queued | OPEN | owner review |
+
+## Server & content
+
+| Aspect | CoA | Bronzebeard | Result | Evidence |
+|---|---|---|---|---|
+| Realm identity | CoA realm (21 classes) | Bronzebeard: only the 9 original classes, enforced at creation **and** login incl. GMs | **WIN** (for Bronzebeard) | A02/A08 VERIFIED in game |
+| Release safety | — | verify-then-deploy gate: build → all Bronzebeard scenarios → backup → deploy → 70-verify; blocked a bad deploy on 2026-11-11 | **WIN** | PROGRESS 2026-11-11 (batch 3 gate) |
+| Boot health | 22,187 ERROR lines at our first boot | 18,165 after fixes (−18 %), every pattern triaged | IMPROVING | P7-boot-errors.md, deploy logs |
+| Live-parity research | CoA reconstruction | every system researched against live Bronzebeard (53 notes) + real Bronzebeard caches | **WIN** | refs/bronzebeard-live/, refs/external-data-sources.md |
+| Missing live systems | Blood Bowl, Raid Trials absent | implemented (modules, scenarios) | **WIN** | P10-E07/D05-fix-verify.txt |
+| Player protection | High Risk loses gear on disconnect | disconnect protection | **WIN** | bb-E04-high-risk-disconnect-protection |
+| Client UI | CoA "Descension" branding + edits | original Ascension UI restored, Bronzebeard login | **WIN** | Z03-restore-plan.md, in-game shots |
+| Ops | — | backups + restore drill, runbook, reproducible from scratch | OPEN (P14 running) | — |
+| Full feature parity | — | 45 rows: see feature-inventory.md | OPEN | inventory |
+
+## Website
+
+| Aspect | CoA (coa-development.org) | Bronzebeard | Result | Evidence |
+|---|---|---|---|---|
+| Account security | — | SRP6 computed server-side, proven byte-equal with the core + live authserver; CSRF, rate limits, ALTCHA | **WIN** | P16.5-api-tests.txt |
+| Honest features | — | feature pages publish only for VERIFIED/AUTO-VERIFIED rows | **WIN** | website gate tests |
+| Quality / tests | — | 52 unit + 151 e2e, Lighthouse 98–100 | **WIN** | P18.3-tests.txt |
+| Visual quality | — | grimfallwow.com layout; premium pass (official-WoW quality, real assets) queued | OPEN | owner review |
+
+Final scoring in P15: every OPEN row must become WIN or EQUAL with evidence.
