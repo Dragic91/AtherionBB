@@ -1,0 +1,154 @@
+# P9.2 items, mounts and Vanity prices (A04, F01, G01/B04, D01) - client evidence. Generated 2026-11-12.
+# DBC source: /home/bronzebeard/bb-runtime/run/data/dbc (manifest 2026-11-11T17:54:50Z): VanityCollection.dbc patch-M.MPQ
+#   sha256 aae91e8c4966790b..., ItemSpells.dbc patch-S.MPQ sha256 3aa714952955037e..., Item.dbc / ItemExtendedCost.dbc /
+#   Creature.dbc patch-M.MPQ, Spell.dbc patch-T.MPQ. Server values: bb_world (read-only SELECTs). Caches: WCR by-mode tsv.gz.
+# VanityCollection field map (core AscensionCompat.cpp:5189-5196, 6224-6229): 1 item, 3 artwork, 4 DonationPoints,
+#   5 SeasonalPoints, 6 BazaarTokens, 12 flags, 13/14 class mask, 15 race mask, 42 description.
+# ItemSpells.dbc fields used: 0 id, 1 item, 2 spell, 3 trigger (0 = on use), 9 spell 2.
+
+## A04 Undead Paladin mounts
+VanityCollection.dbc (row id, item, description field 42):
+  11125531 559202 race mask 0 creature 378831 desc: Can be obtained this mount by completing the custom epic quest chain for Undead Paladin!
+  11125532 559203 race mask 0 creature 378832 desc: Can be obtained this mount by completing the custom epic quest chain for Undead Paladin!
+ItemSpells.dbc:
+  row 37323 item 559202 spell 55884 trigger 0 spell2 364437 trigger2 6
+  row 37324 item 559203 spell 55884 trigger 0 spell2 364438 trigger2 6
+364435 "Summon Undead Warhorse" rank="Summon" lvl=0 dur=21
+364436 "Summon Undead Charger" rank="Summon" lvl=0 dur=21
+364437 "Undead Warhorse" rank="" lvl=0 dur=21
+364438 "Undead Charger" rank="" lvl=0 dur=21
+entry=559202 | name=Undead Warhorse | RequiredLevel=20 | AllowableRace=16 | AllowableClass=-1 | BuyPrice=0 | _captured=2026-07-20
+entry=559203 | name=Undead Charger | RequiredLevel=40 | AllowableRace=16 | AllowableClass=-1 | BuyPrice=0 | _captured=2026-07-20
+# matches 2
+# matches 0
+Server (bb_world): trainer_spell TrainerId 4 teaches 364435 (ReqLevel 20) and 364436 (ReqLevel 40) per
+  pending_db_world/rev_20261111_bb_a04_01_undead_paladin_mounts.sql; item_template 559202/559203 exist (spellid_1 55884).
+
+## F01 kit items 41509 / 135078
+Item.dbc (id, class, subclass, ?, ?, display):
+41509	0	8	-1	8	190	0	0
+135078	0	6	-1	8	4826	0	0
+135293	0	6	-1	8	4826	0	0
+ItemSpells.dbc:
+  row 6910 item 41509 spell 55536 trigger 0
+  row 19695 item 135078 spell 94268 trigger 0
+  row 19729 item 135293 spell 94803 trigger 0
+Spell.dbc presence: 55536, 94268 ->
+0
+94219 "Bronze Setting Upgrade Kit" rank="" lvl=0 dur=0
+   eff0 effect=24 aura=0 bp+1=1 die=1 tgtA=1 tgtB=0 misc=0 miscB=0 trig=0 amp=0
+94220 "Bronze Setting Upgrade Kit" rank="" lvl=0 dur=0
+   eff0 effect=53 aura=0 bp+1=1 die=1 tgtA=0 tgtB=0 misc=20912 miscB=0 trig=0 amp=0
+   desc: Use this upgrade kit to upgrade your item to the next level.
+94802 "Bolt of Frostweave Upgrade Kit" rank="" lvl=0 dur=0
+   eff0 effect=24 aura=0 bp+1=1 die=1 tgtA=1 tgtB=0 misc=0 miscB=0 trig=0 amp=0
+94803 "Bolt of Frostweave Upgrade Kit" rank="" lvl=0 dur=0
+   eff0 effect=53 aura=0 bp+1=1 die=1 tgtA=0 tgtB=0 misc=20912 miscB=0 trig=0 amp=0
+   desc: Use this upgrade kit to upgrade your crafted item to the next level.
+117614 "Bolt of Frostweave Upgrade Kit" rank="" lvl=0 dur=0
+   eff0 effect=24 aura=0 bp+1=5 die=1 tgtA=1 tgtB=0 misc=0 miscB=0 trig=0 amp=0
+  Spell.dbc 94802 (effect 24 create item) -> 135293
+  Spell.dbc 117614 (effect 24 create item) -> 41509
+WCR itemcache rows for 41509/135078/135293:
+# matches 0
+entry	name	class	subclass	spellid_1	spelltrigger_1
+41509	Bolt of Frostweave Upgrade Kit	0	8	0	0
+135078	Thorium Setting Upgrade Kit	0	6	0	0
+135293	Bolt of Frostweave Upgrade Kit	0	6	94803	0
+spell_dbc_rows_55536_94268
+0
+spell_id	ScriptName
+94220	spell_ascension_upgrade_kit
+94803	spell_ascension_upgrade_kit
+
+## G01/B04 Vanity Store / Ethereal Bazaar prices
+VanityCollection rows 10764 | DonationPoints>0: 0 | SeasonalPoints>0: 194 | BazaarTokens>0: 49
+npc_vendor Tiraxis lists (entry, item, ExtendedCost, server tokens, client field 6, outcome):
+  900008 98457 3015 [350] 350 match
+  900008 106955 2990 [250] 250 match
+  900008 106956 3014 [300] 300 match
+  900008 106957 10221 [400] 400 match
+  900008 106958 3016 [500] 500 match
+  900008 750750 3015 [350] 350 match
+  900008 777998 3016 [500] 500 match
+  900008 818046 2983 [100] 35 DIFF
+  900008 818059 3015 [350] 250 DIFF
+  900008 818061 3016 [500] 500 match
+  900008 898070 10336 [700] 700 match
+  900008 1777028 3016 [500] 500 match
+  900008 1777064 3016 [500] 500 match
+  900008 3001005 3016 [500] 500 match
+  900008 3001006 2983 [100] 100 match
+  900012 696661 3017 [60] 60 match
+  900012 696662 3017 [60] 60 match
+  900012 696663 3017 [60] 60 match
+  900012 696664 3017 [60] 60 match
+  900012 696665 3017 [60] 60 match
+  900012 1179126 2984 [150] 150 match
+  900012 1179240 2983 [100] 100 match
+  900012 1179261 3017 [60] 60 match
+  900012 1179266 460 [75] 75 match
+  900012 1179269 3017 [60] 100 DIFF
+summary: [((900008, 'DIFF'), 2), ((900008, 'client-0'), 17), ((900008, 'match'), 13), ((900008, 'no-vanity-row'), 22), ((900009, 'no-vanity-row'), 9), ((900010, 'client-0'), 106), ((900010, 'no-vanity-row'), 61), ((900011, 'client-0'), 32), ((900011, 'no-vanity-row'), 14), ((900012, 'DIFF'), 1), ((900012, 'match'), 9), ((900012, 'no-vanity-row'), 4)]
+ethereal_bazaar_pool (item, extended_cost, price, server tokens, client field 6, outcome) where client field 6 > 0:
+  98457 3014 300 [300] 350 DIFF
+  113671 3014 300 [300] 3000 DIFF
+  113672 3014 300 [300] 3000 DIFF
+  134987 3014 300 [300] 350 DIFF
+  750750 3014 300 [300] 350 DIFF
+  898070 3015 350 [350] 700 DIFF
+  1777008 3015 350 [350] 500 DIFF
+  1777028 3015 350 [350] 500 DIFF
+  1777064 3015 350 [350] 500 DIFF
+summary: [('DIFF', 9), ('client-0', 4156), ('no-vanity-row', 1)]
+ItemExtendedCost rows that charge only N Bazaar Tokens 975001: {35: [41021], 60: [3017], 100: [2983, 3019, 10224, 10330], 250: [2990], 300: [3014, 10332], 350: [3015], 500: [3016, 10334], 700: [10336], 3000: [10359]}
+coa_client_vanity_collection:
+ItemID	DonationPointCost	SeasonalPointCost	BazaarTokenCost
+57000	0	0	0
+entry=98457 | name=Book of Ascension
+entry=113671 | name=Beastmaster's Whistle: Solar Tracker
+entry=113672 | name=Beastmaster's Whistle: Lunar Tracker
+entry=134987 | name=Book of Artisans
+entry=750750 | name=Book of Artisans
+entry=818046 | name=Potion of Experience
+entry=818059 | name=Aura of Experience
+entry=898070 | name=Battle Horn
+entry=1179269 | name=Keeper's Scroll: Crafting Speed
+entry=1777028 | name=Thermal Anvil
+entry=1777064 | name=Portable Sawmill
+# matches 11
+
+## D01 Challengers (client Creature.dbc rows: row, entry, name, display)
+55427	180888	"Darith Trophyvane"	8757
+126937	10157256	"Challenger Ildrailya"	213967
+126938	10157257	"Stony Tark"	517
+126939	10157258	"Stony Tark"	14672
+126941	10157263	"Challenger Flizza"	213469
+126942	10157356	"Challenger Darien"	213969
+126943	10157357	"Challenger Bynar"	215968
+126944	10157358	"Challenger Vilria"	213970
+126945	10157359	"Challenger Grogmar"	213971
+126946	10157360	"Challenger Nahote"	213972
+126947	10157361	"Challenger Fahrii"	213973
+126948	10157362	"Challenger Sarnisa"	213975
+56432	200198	"Ildrailya's Warsaber"
+56435	200202	"Bynar's Charger"
+56436	200203	"Vilria's Dreadsteed"
+56437	200204	"Grogmar's Snarler"
+56438	200205	"Nahote's Kodo"
+56441	200209	"Flizza's Shredder"
+# matches 0
+entry=97751 | name=Trial Master's Trophy | description=A trophy earned by completing trials that can be turned in for rewards.     These can be traded to a Challenge Master for exclusive cosmetics in any capital or starting zone.
+# matches 1
+entry=8210138 | name=Trial Master's Plate Helm
+entry=8210139 | name=Trial Master's Plate Chestguard
+entry=8210140 | name=Trial Master's Plate Warboots
+entry=8210141 | name=Trial Master's Gauntlets
+entry=8210142 | name=Trial Master's Plate Legguards
+entry=8210143 | name=Trial Master's Plate Shoulders
+entry=8210144 | name=Trial Master's Plate Girdle
+entry=8210145 | name=Trial Master's Plate Wristguards
+entry=8210172 | name=Trial Master's Plate Cloak
+# matches 9
+ItemExtendedCost rows charging Trial Master Trophy 97751 (id->count):
+20057->1 20058->2 20059->3 20060->4 20061->5 20062->6 20063->7 20064->8 20065->9 20066->10 20067->15 20068->20 20069->25 20070->30 20071->35 20072->40 20073->45 20074->50 20075->55 20076->60 20077->65 20078->70 20079->75 20080->80 20081->85 20082->90 20083->95 20084->100 

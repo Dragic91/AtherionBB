@@ -1,0 +1,88 @@
+# P9.2 searches behind the NO-EVIDENCE outcomes (refs/client-evidence-P9.2.md). 2026-11-12. Read-only.
+#
+# Sources searched (none modified; pristine client E:\Bronzebeard\game\client never opened for writing, old launcher never run):
+#  S1 DBC strings: every string block of the 369 DBCs in /home/bronzebeard/bb-runtime/run/data/dbc
+#     (client_dbc.py --original set, manifest 2026-11-11T17:54:50Z), dumped to scratch p92/out/dbc-strings.tsv (1,426,039 strings).
+#  S2 Tutorial.dbc (262 rows), TutorialKeywords.dbc (483 rows): full dumps in scratch p92/out/.
+#  S3 Addon/FrameXML/GlueXML/SharedXML Lua+XML: Data\patch-B.MPQ, the only archive with addon Lua (1,597 files; extracted
+#     read-only earlier to E:\Bronzebeard\work\z03\coa\patch-B\, member list E:\Bronzebeard\work\z03\all-members.tsv).
+#     patch-B is CoA's patch of Ascension's interface code (refs/client-facts.md).
+#  S4 Data\Content\*.json (19 files) and Data\Content\Localization\*.loc (non-English only).
+#  S5 WCR caches E:\Bronzebeard\refs-data\hertigservices__ascension-data\cachedata\by-mode\warcraft-reborn\
+#     {creature,gameobject,item,itemname,npc,pagetext,quest}cache.tsv.gz (scratch tool p92/tools/cg.py).
+# Patterns are case-insensitive regexes. "0 hits" means no relevant hit after reading every match.
+
+A09 per-boss LFG XP split (equal share)
+  S1 "(experience|xp).{0,80}boss|boss.{0,80}(experience| xp)"  -> only model paths, 0 relevant
+  S3 same pattern over Interface\                               -> 0 hits
+  S4 LFGData.json keys: DungeonId, MaxLevel, First/OtherQuestId, -Item, -Amount, -Money (95 dungeons) -> no per-boss XP field
+  Result: NO-EVIDENCE.
+
+B01 Mystic slot unlock levels (Reborn)
+  S3 FrameXML\Util\EnchantCollectionUtil.lua:105 reads CONFIG_<QUALITY>_RANDOM_ENCHANT_UNLOCK_LEVEL_<n> through
+     C_Config.GetIntConfig (default 1): the levels are server-sent config, not client data. No *_REBORN key in any Lua.
+  S1 "UNLOCK_LEVEL|RANDOM_ENCHANT" -> no level values;  S2 "Fully Loaded" / "Active Enchant Slots": counts only
+     (11 = 6 Rare, 3 Epic, 1 Legendary, 1 Artifact; "unlocked through level progression"), no levels.
+  Result: NO-EVIDENCE (counts already HIGH in docs/systems/B01.md).
+
+B06 destiny-weaver resist diagnosis: a test-triage reading, not a data value. No client source can settle a server roll.
+  Result: NO-EVIDENCE (not applicable).
+
+C02 Worldforged upgrade rune costs
+  S3 "worldforged.{0,80}(cost|price|rune|mark)" -> 0 hits (Worldforged appears only in ME collection / item recovery UI)
+  S1 "worldforged.{0,200}(cost|price|marks?|runes?) " -> ItemAddon flavour texts only; "guardian of time" -> no prices
+  S5 npccache 420431 Guardian of Time gossip: "in exchange for Runes of Ascension", no amounts
+  ItemExtendedCost.dbc rows charging 375250 exist (10122-10124, 13000, 20011-20030) but nothing maps them to items.
+  Result: NO-EVIDENCE.
+
+C05 world-boss shrine positions, boss-map spawn spots, exit-portal names
+  S3 Ascension_POI\StaticPOIs\*.lua "kazzak|azuregos|emeriss|taerar|ysondre|lethon|soggoth|atal.?zul|shrine|world.?boss" -> 0 hits
+  S5 gameobjectcache "shrine|exit portal|portal out|leave": shrines 280142 Taerar, 280144 Soggoth, 280148 Korrim Snowgrave,
+     280150 Kaldros Depthbreaker, 380138 Setis (type 18, display 4076) - names only, already used; no exit-portal object.
+  Caches hold no positions (refs/external-data-sources.md caveat). Result: NO-EVIDENCE for all four C05 values.
+
+D01 Challenger zones, Sunstrider/Ammen Vale Challenger, missing trials, Darith stock
+  S3 GameObjectPOIs.lua:2266-2405 "challenger-<zone>" markers (Orgrimmar, Valley of Trials, Camp Narache, Sunstrider Isle,
+     Tirisfal Glades, Stormwind, Northshire Valley, Coldridge Valley, Ammen Vale, Shadowglen) all use the Stony Tark
+     tooltip; no NPC name per marker.
+  Client Creature.dbc 126937-126948 names the Challengers incl. two not in the WCR creature cache: 10157361 "Challenger
+     Fahrii" (display 213973) and 10157362 "Challenger Sarnisa" (213975); mounts 200198-200209 (Ildrailya's Warsaber,
+     Bynar's Charger, Vilria's Dreadsteed, Grogmar's Snarler, Nahote's Kodo, Flizza's Shredder) fit the race reading.
+     No client row ties a Challenger to a zone. Displays 2139xx are in neither CreatureDisplayInfo.dbc nor HD* DBCs.
+  Missing trials: Challenge.dbc has no realm/game-mode column that marks Bronzebeard rows. Result: NO-EVIDENCE.
+  Darith Trophyvane: WCR itemcache 97751 "Trial Master's Trophy" ("traded to a Challenge Master for exclusive cosmetics
+     in any capital or starting zone"), Trial Master's plate set 8210138-8210145 + 8210172 in the WCR cache, ItemExtendedCost
+     20057-20084 = 1..100 trophies. Item-to-price mapping absent. Result: NO-EVIDENCE (lead only).
+  Details: docs/evidence/P9.2-items-mounts-vanity.txt section D01.
+
+D03 Harrison Jones positions
+  S3 "harrison|adventurer mode" -> 0 hits;  S5 creaturecache 179541 has no position.  Result: NO-EVIDENCE.
+
+D05 Rune amounts / token count per level / set price / Mazoga display: see docs/evidence/P9.2-raid-trials.txt
+  (ChallengeRewards 440-443 hold achievements only; ItemExtendedCost 4222-4229, 5300-5324 = 1..200 tokens unmapped;
+  Mazoga display 179542/179543 has no CreatureDisplayInfo row). Result: NO-EVIDENCE for those four.
+
+E02 Onyxia / Warder / Whelp levels, loot counts
+  Creature levels are not in the client or the WDB cache (creaturecache fields: no level). LFGDungeons.dbc rows
+  257/434/449/464 "Onyxia's Lair" carry min/max/target level 80 (WotLK rows, not the Bronzebeard level-60 raid).
+  Loot tables are server-only. Result: NO-EVIDENCE for all four E02 values.
+
+E04 HighRisk.DisconnectGraceSeconds = 30
+  S3 "TIME_SYNC|timeSync|TimeSync" -> 0 hits. Result: NO-EVIDENCE.
+
+E07 Blood Bowl schedule and chest
+  S1 "blood ?bowl|gurubashi|battle ring|Spoils of Blood|gladiator": achievements (Gurubashi Blood Bowl kill counts),
+     AreaTable "Gurubashi Arena"/"Battle Ring", Creature "Bloodbowl Direhorn"; no schedule; HolidayNames/-Descriptions:
+     no Blood Bowl holiday.
+  S3 SharedXML\Enum.lua:835-836 Enum.GameEvent BloodBowl = 127, BloodBowl2 = 921 (unused by any Lua); FrameXML\Util\
+     C_Quest.lua:450 / Enum.lua:921 Path to Ascension quest 580180 "Path to Ascension: Blood Bowl" (not in the WCR questcache).
+  S4 Content\*.json "blood ?bowl" -> 0 hits.
+  S5 itemcache 978035 "Spoils of Blood" (class 15, Quality 6, ItemLevel 61, "The Spoils of an immense battle!"); no
+     contents (loot is server-only); CollectorCacheItems/-Types.dbc hold one unrelated cache (277626).
+  Result: NO-EVIDENCE for both values. Note: live used two game_event ids (127, 921); ours is 199 (server-side id, no client
+  dependency found).
+
+F03 Beginner's Book of Artisans refusal text
+  S1 "Book of Artisans" -> GlobalStrings/Achievement/ItemAddon texts, none about a level cap or refusal.
+  S3 "Book of Artisans" -> 0 hits.  S5 npccache 19107/19108 (Book of Ascension "up to level 15"), 19138 -> no Artisans cap text.
+  Result: NO-EVIDENCE.

@@ -1,0 +1,153 @@
+# P9.2 Raid Trials (D05) - client evidence. Generated 2026-11-12 from the server DataDir DBC set (read-only copies in scratch).
+# Source: /home/bronzebeard/bb-runtime/run/data/dbc (client-dbc.manifest.json created 2026-11-11T17:54:50Z)
+#   Spell.dbc           archive patch-T.MPQ sha256 d3dd607291d2d679... (matches manifest)
+#   ChallengeSpells.dbc archive patch-S.MPQ sha256 4e01af63c8dd4e05...
+#   Challenge.dbc, ChallengeLevels.dbc, ChallengeRewards.dbc, Achievement.dbc, ItemExtendedCost.dbc: patch-M.MPQ
+# Tools: scratch p92/tools/dbcdump.py, spell.py, raidtrial.py (python3 -I). Spell.dbc 3.3.5 layout: Effect 71-73,
+#   EffectDieSides 74-76, EffectBasePoints 80-82, ApplyAuraName 95-97, MiscValue 110-112, Name 136, Rank 153, Description 170.
+# Effective value = BasePoints + 1 because every effect has DieSides = 1 (AzerothCore SpellInfo.cpp CalcValue, case 1).
+# Aura 79 = SPELL_AURA_MOD_DAMAGE_PERCENT_DONE (misc 1 physical, misc 126 magic schools); aura 282 = SPELL_AURA_MOD_BASE_HEALTH_PCT;
+# aura 136 = SPELL_AURA_MOD_HEALING_DONE_PERCENT (misc 127 all schools); enum values from core SpellAuraDefines.h:142,199,345.
+
+## Challenge.dbc rows 440-443 (fields 48-50; field 50 = 3 on all 23 Raid Trial rows 440-462, 0 on the 274 other rows)
+440 "Raid Trial - Onyxia's Lair" map=249 f50=3
+441 "Raid Trial - Zul'Gurub" map=309 f50=3
+442 "Raid Trial - Molten Core" map=409 f50=3
+443 "Raid Trial - Blackwing Lair" map=469 f50=3
+
+## ChallengeLevels.dbc: levels per raid trial (col 3) -> col 4
+440 level 1 -> 431
+440 level 2 -> 431
+440 level 3 -> 431
+440 level 4 -> 1602
+440 level 5 -> 1602
+440 level 6 -> 1602
+440 level 7 -> 1603
+440 level 8 -> 1603
+440 level 9 -> 1603
+440 level 10 -> 1604
+441 level 1 -> 431
+441 level 2 -> 431
+441 level 3 -> 431
+441 level 4 -> 1602
+441 level 5 -> 1602
+441 level 6 -> 1602
+441 level 7 -> 1603
+441 level 8 -> 1603
+441 level 9 -> 1603
+441 level 10 -> 1604
+442 level 1 -> 431
+442 level 2 -> 431
+442 level 3 -> 431
+442 level 4 -> 1602
+442 level 5 -> 1602
+442 level 6 -> 1602
+442 level 7 -> 1603
+442 level 8 -> 1603
+442 level 9 -> 1603
+442 level 10 -> 1604
+443 level 1 -> 431
+443 level 2 -> 431
+443 level 3 -> 431
+443 level 4 -> 1602
+443 level 5 -> 1602
+443 level 6 -> 1602
+443 level 7 -> 1603
+443 level 8 -> 1603
+443 level 9 -> 1603
+443 level 10 -> 1604
+
+## ChallengeSpells.dbc for 442 levels 1-3 (id, challenge, ?, level, spell, pvpSpell, pve, player, boss, creature)
+20033	442	0	3	470325	0	1	0	0	1
+20034	442	0	2	470324	0	1	0	0	1
+20035	442	0	1	470323	0	1	0	0	1
+24128	442	0	3	475325	0	1	0	1	0
+24129	442	0	2	475324	0	1	0	1	0
+24130	442	0	1	475323	0	1	0	1	0
+28223	442	0	3	480325	0	1	1	0	0
+28224	442	0	2	480324	0	1	1	0	0
+28225	442	0	1	480323	0	1	1	0	0
+## ChallengeSpells flag counts (col7 player / col8 boss / col9 creature): 2300 rows each = 23 raid trials x 100 levels
+   2300 1 1 0 0
+   2300 1 0 1 0
+   2300 1 0 0 1
+    802 1 0 0 0
+
+## Per-level aura values (Spell.dbc), effective %
+raid	challenge	level	minion_spell	minion_phys%	minion_magic%	minion_hp%	boss_spell	boss_phys%	boss_magic%	boss_hp%	player_spell	player_healing_done%
+Onyxia	440	1	470123	8	8	13	475123	3	3	0	480123	-30
+Onyxia	440	2	470124	19	18	16	475124	4	4	0	480124	-35
+Onyxia	440	3	470125	32	29	25	475125	7	7	0	480125	-40
+Onyxia	440	4	470126	166	92	184	475126	30	30	11	480126	-49
+Onyxia	440	5	470127	183	97	203	475127	30	30	11	480127	-51
+Onyxia	440	6	470128	200	102	222	475128	30	30	11	480128	-54
+Onyxia	440	7	470129	237	163	258	475129	30	30	11	480129	-57
+Onyxia	440	8	470130	269	189	291	475130	30	30	11	480130	-59
+Onyxia	440	9	470131	303	217	325	475131	30	30	11	480131	-62
+Onyxia	440	10	470132	424	309	451	475132	30	30	11	480132	-65
+ZulGurub	441	1	470223	28	19	15	475223	7	7	0	480223	-30
+ZulGurub	441	2	470224	36	32	20	475224	7	7	0	480224	-35
+ZulGurub	441	3	470225	58	53	25	475225	14	14	0	480225	-40
+ZulGurub	441	4	470226	166	92	184	475226	30	30	11	480226	-49
+ZulGurub	441	5	470227	183	97	203	475227	30	30	11	480227	-51
+ZulGurub	441	6	470228	200	102	222	475228	30	30	11	480228	-54
+ZulGurub	441	7	470229	237	163	258	475229	30	30	11	480229	-57
+ZulGurub	441	8	470230	269	189	291	475230	30	30	11	480230	-59
+ZulGurub	441	9	470231	303	217	325	475231	30	30	11	480231	-62
+ZulGurub	441	10	470232	424	309	451	475232	30	30	11	480232	-65
+MoltenCore	442	1	470323	20	20	10	475323	4	4	0	480323	-30
+MoltenCore	442	2	470324	28	28	20	475324	4	4	0	480324	-35
+MoltenCore	442	3	470325	48	48	25	475325	14	14	0	480325	-40
+MoltenCore	442	4	470326	165	109	185	475326	30	30	11	480326	-49
+MoltenCore	442	5	470327	182	120	204	475327	30	30	11	480327	-51
+MoltenCore	442	6	470328	199	131	222	475328	30	30	11	480328	-54
+MoltenCore	442	7	470329	236	162	259	475329	30	30	11	480329	-57
+MoltenCore	442	8	470330	268	188	292	475330	30	30	11	480330	-59
+MoltenCore	442	9	470331	302	216	326	475331	30	30	11	480331	-62
+MoltenCore	442	10	470332	422	307	452	475332	30	30	11	480332	-65
+BlackwingLair	443	1	470423	107	78	99	475423	30	30	11	480423	-40
+BlackwingLair	443	2	470424	124	83	114	475424	30	30	11	480424	-43
+BlackwingLair	443	3	470425	141	88	130	475425	30	30	11	480425	-46
+BlackwingLair	443	4	470426	158	93	145	475426	30	30	11	480426	-49
+BlackwingLair	443	5	470427	175	98	160	475427	30	30	11	480427	-51
+BlackwingLair	443	6	470428	192	103	176	475428	30	30	11	480428	-54
+BlackwingLair	443	7	470429	209	108	209	475429	30	30	11	480429	-57
+BlackwingLair	443	8	470430	226	113	228	475430	30	30	11	480430	-59
+BlackwingLair	443	9	470431	243	118	246	475431	30	30	11	480431	-62
+BlackwingLair	443	10	470432	325	154	296	475432	30	30	11	480432	-65
+
+## Spell.dbc names/ranks/descriptions (short)
+470323 "Raid Trial - Molten Core (Level 1)" rank="Minion" lvl=0 dur=21
+475323 "Raid Trial - Molten Core (Level 1)" rank="Boss" lvl=0 dur=21
+480323 "Raid Trial - Molten Core (Level 1)" rank="Player" lvl=0 dur=21
+   desc: Pariticipate in this Raid Trial to earn exclusive rewards!  Healing effects reduced by $s1%.  Creature and Boss Physical Damage increased by $470323s1%. Creature and Boss Magic Damage increased by $470323s2%. Creature and Boss Health increased by $470323s3%.
+480423 "Raid Trial - Blackwing Lair (Level 1)" rank="Player" lvl=0 dur=21
+   desc: Pariticipate in this Raid Trial to earn exclusive rewards!  Healing effects reduced by $s1%.  Creature and Boss Physical Damage increased by $470423s1%. Creature and Boss Magic Damage increased by $470423s2%. Creature and Boss Health increased by $470423s3%.  Boss Physical Damage increased by $475423s1%. Boss Magic Damage increased by $475423s2%. Boss Health increased by $475423s3%.
+2105991 "Ahead of the Curve - Zul'Gurub" rank="ASC D0 T1" lvl=0 dur=37
+   desc: You are among the first to challenge the foes ahead.  Buffs from World Events take no effect.
+
+## ChallengeRewards.dbc 440-443: only achievement rows (itemId=0, amount=0), 200 rows each (2 per level 1-100)
+level 1 item 0 amount 0 achievement 61021
+level 2 item 0 amount 0 achievement 61044
+level 3 item 0 amount 0 achievement 61067
+level 15 item 0 amount 0 achievement 61343
+level 26 item 0 amount 0 achievement 61596
+level 1 item 0 amount 0 achievement 64021
+level 2 item 0 amount 0 achievement 64044
+level 3 item 0 amount 0 achievement 64067
+level 15 item 0 amount 0 achievement 64343
+level 26 item 0 amount 0 achievement 64596
+61021 "Raid Trial - Molten Core level: 1"
+64021 "Realm First! Raid Trial - Molten Core level: 1"
+
+## ItemExtendedCost.dbc rows charging Triumphant Raider Token 98464 (id -> count)
+4222->1 4223->2 4224->3 4225->4 4226->5 4227->6 4228->7 4229->8 5300->9 5301->10 5302->20 5303->40 5305->50 5306->75 5307->15 5308->12 5320->100 5321->125 5323->150 5324->200 
+
+## WCR caches (E:\Bronzebeard\refs-data\hertigservices__ascension-data\cachedata\by-mode\warcraft-reborn\)
+entry=98464 | name=Triumphant Raider Token | description=Obtained from Vanilla Raid Trials.    Spent at Mazoga Museda, you can find Museda within the Alliance Throne Room or the Horde Throne Room.
+# matches 1
+entry=179542 | name=Mazoga Museda | subname=Raid Trial Reward Vendor | modelid1=179542 | _captured=2026-09-04
+entry=179543 | name=Mazoga Museda | subname=Raid Trial Reward Vendor | modelid1=179543 | _captured=2026-07-20
+# matches 2
+## Client Creature.dbc rows 55311/55312: entry 179542/179543 Mazoga Museda -> display 179542/179543;
+   CreatureDisplayInfo.dbc rows for 179542,179543: 0

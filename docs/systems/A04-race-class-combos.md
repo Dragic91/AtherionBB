@@ -125,3 +125,20 @@ Branch `bb/fix5-a-rows` (worktree `~/bb-runtime/wt/fix5`, base `bronzebeard/main
   buys 1134769 (no Undead mount listed), Undead buys 364435 (no Thalassian listed), Tauren sees neither; at 40 Human buys Charger
   1123214 and Undead 364436. Harness `warcraft_reborn` asserts the trainer mapping.
 - Gap 4 (BE/Draenei start zones) unchanged (kept, as recommended).
+
+## Client evidence (P9.2)
+Checked 2026-11-12 against the client data (`refs/client-evidence-P9.2.md`, `docs/evidence/P9.2-items-mounts-vanity.txt`).
+- **A04-1 CONTRADICTED.** The INFERRED trainer delivery of the Undead Paladin mounts is not what the client says.
+  `VanityCollection.dbc` rows 11125531/11125532 (items 559202 "Undead Warhorse", 559203 "Undead Charger") read *"Can be
+  obtained this mount by completing the custom epic quest chain for Undead Paladin!"*. `ItemSpells.dbc` rows 37323/37324
+  make them vanity mount items (learn spell 55884, mount spells 364437/364438). WCR itemcache: RequiredLevel 20/40,
+  AllowableRace 16. No quest of the chain is in any cache.
+
+Fix list (next fix batch):
+
+| Table | Row | Column | Value |
+|---|---|---|---|
+| `trainer_spell` (`rev_20261111_bb_a04_01_undead_paladin_mounts.sql`) | TrainerId 4, SpellId 364435 and 364436 | (row) | delete; the trainer route is not live behaviour |
+| `quest_template` + `quest_template_addon` (new, `pending_db_world`) | an Undead Paladin quest chain (no data: owner decision) | `RewardItem1` | 559202 at level 20 and 559203 at level 40 |
+
+Until the owner decides on the quest content, the trainer rows can stay as a recorded stand-in (keep the INFERRED note).
