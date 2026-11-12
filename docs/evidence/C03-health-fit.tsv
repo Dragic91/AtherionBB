@@ -1,0 +1,192 @@
+entry	name	status	in_primary	reaction	section	q_lvl_min	q_lvl_max	q_hp_min	q_hp_max	q_rank	db_lvl_min	level_mismatch	unit_class	exp	db_rank	cache_rank	db_hm	cache_hm	basehp_row	base_cache	factor	ours_factor	fit_factor	resid_ours	resid_fit	ours_cachehm	maps	note
+75118	Beginner's Book of Ascension	clean	1	friendly	Beginner's Book of Ascension	1	1	89	89	1	1	0	1	0	0	1	1.3950	1.5000	42	63	1.4127	1.1830	1.2070	-0.1626	-0.1456	75	0	
+254004	Damaged Security Bot	clean	0	hostile	Dun Morogh / Creatures	1	1	161	161	0	1	0	1	0	0	0	2.2320	2.4000	42	101	1.5941	1.1830	1.2070	-0.2579	-0.2428	119	0	
+254005	Security Bot AN-32	clean	0	hostile	Dun Morogh / Creatures	1	1	161	161	0	1	0	1	0	0	0	2.2320	2.4000	42	101	1.5941	1.1830	1.2070	-0.2579	-0.2428	119	0	
+161754	Brainless Maid	clean	0	hostile	Tirisfal Glades / Creatures	3	3	97	97	0	3	0	1	0	0	0	2.0000	0.9300	71	67	1.4478	1.2090	1.2070	-0.1649	-0.1663	81	0	
+161755	Brainless Stablemaster	clean	0	hostile	Tirisfal Glades / Creatures	3	3	87	87	0	3	0	1	0	0	0	2.0000	0.9300	71	67	1.2985	1.2090	1.2070	-0.0689	-0.0705	81	0	
+161762	Mother	clean	0	hostile	Tirisfal Glades / Creatures	3	3	122	122	0	3	0	1	0	0	0	1.0000	1.0000	71	71	1.7183	1.2090	1.2070	-0.2964	-0.2976	86		
+161763	Father	clean	0	hostile	Tirisfal Glades / Creatures	3	3	91	91	0	3	0	1	0	0	0	1.0000	1.0000	71	71	1.2817	1.2090	1.2070	-0.0567	-0.0583	86		
+161764	Cousin Salem	clean	0	hostile	Tirisfal Glades / Creatures	3	3	122	122	0	3	0	1	0	0	0	1.0000	1.0000	71	71	1.7183	1.2090	1.2070	-0.2964	-0.2976	86		
+161765	Uncle Abel	clean	0	hostile	Tirisfal Glades / Creatures	3	3	103	103	0	3	0	1	0	0	0	1.0000	1.0000	71	71	1.4507	1.2090	1.2070	-0.1666	-0.1680	86		
+161772	Radiant Fanatic	clean	0	hostile	Dun Morogh / Creatures	3	3	78	78	0	3	0	1	0	0	0	0.9300	1.0000	71	71	1.0986	1.2090	1.2070	0.1005	0.0987	86	0	
+161783	Aberrant Flesh Remnant	clean	0	hostile	Teldrassil / Creatures	3	3	100	100	0	3	0	1	0	0	0	1.0000	1.0000	71	71	1.4085	1.2090	1.2070	-0.1416	-0.1430	86		
+161839	Lahud	clean	1	friendly	Dun Morogh / NPCs	3	3	91	91	0	3	0	1	0	0	0	0.9300	1.0000	71	71	1.2817	1.2090	1.2070	-0.0567	-0.0583	86	0	
+161850	Aquiline Totem	clean	0	hostile	Mulgore / Creatures	3	3	122	122	0	3	0	1	0	0	0	1.0000	1.0000	71	71	1.7183	1.2090	1.2070	-0.2964	-0.2976	86		
+161851	Owlish Totem	clean	0	hostile	Mulgore / Creatures	3	3	103	103	0	3	0	1	0	0	0	1.0000	1.0000	71	71	1.4507	1.2090	1.2070	-0.1666	-0.1680	86		
+161852	Taurine Totem	clean	0	hostile	Mulgore / Creatures	3	3	103	103	0	3	0	1	0	0	0	1.0000	1.0000	71	71	1.4507	1.2090	1.2070	-0.1666	-0.1680	86		
+161854	Enchanted Tiki Mask	clean	0	hostile	Durotar / Creatures	3	3	134	134	0	3	0	1	0	0	0	1.8873	1.0000	71	71	1.8873	1.2090	1.2070	-0.3594	-0.3605	86		
+161855	Chattering Tiki Mask	clean	0	hostile	Durotar / Creatures	3	3	100	100	0	3	0	1	0	0	0	1.4084	1.0000	71	71	1.4085	1.2090	1.2070	-0.1416	-0.1430	86		
+161856	Possessed Tiki Mask	clean	0	hostile	Durotar / Creatures	3	3	134	134	0	3	0	1	0	0	0	1.8873	1.0000	71	71	1.8873	1.2090	1.2070	-0.3594	-0.3605	86		
+254015	Xaitoth	clean	0	hostile	Durotar / Creatures	3	3	225	225	0	3	0	1	0	0	0	2.0925	2.0925	71	149	1.5101	1.2090	1.2070	-0.1994	-0.2007	180	1	
+161712	Accursed Censor	clean	0	hostile	Elwynn Forest	4	4	341	341	0	4	0	1	0	1	1	2.7900	3.0000	86	258	1.3217	1.2220	1.2070	-0.0754	-0.0868	315	0	
+161832	Rotting Flesh Spawn	clean	0	hostile	Teldrassil / Creatures	4	4	403	403	1	4	0	1	0	1	1	2.7900	2.7900	86	240	1.6792	1.2220	1.2070	-0.2723	-0.2812	293	1	
+161833	Techla'Tu, The Gatekeeper	clean	0	hostile	Durotar / Creatures	4	4	403	403	1	4	0	1	0	1	1	2.7900	2.7900	86	240	1.6792	1.2220	1.2070	-0.2723	-0.2812	293	1	
+161834	Cruel Carrion Spirit	clean	0	hostile	Mulgore / Creatures	4	4	311	311	1	4	0	1	0	1	1	6.1163	2.7900	86	240	1.2958	1.2220	1.2070	-0.0570	-0.0686	293	1	
+161835	Right Hand of His Majesty	clean	0	hostile	Dun Morogh / Creatures	4	4	311	311	1	4	0	1	0	1	1	2.7900	3.0000	86	258	1.2054	1.2220	1.2070	0.0137	0.0013	315	0	
+161836	Hound of House Cain	clean	0	hostile	Tirisfal Glades / Creatures	4	4	311	311	1	4	0	1	0	1	1	2.7900	2.7900	86	240	1.2958	1.2220	1.2070	-0.0570	-0.0686	293	0	
+162917	Target	clean	1	friendly	Dun Morogh / NPCs	5	5	122	122	0	5	0	1	0	0	0	0.9600	1.0000	102	102	1.1961	1.2350	1.2070	0.0325	0.0091	126	0	
+162876	Barkshredder Termite	clean	0	hostile	Teldrassil / Creatures	6	6	158	158	0	6	0	1	0	0	0	0.9600	1.0000	120	120	1.3167	1.2480	1.2070	-0.0522	-0.0833	150	1	
+162888	Out-of-Control Automaton v1.1	clean	1	friendly	Dun Morogh / Creatures	6	6	122	122	0	6	0	1	0	0	0	0.9600	1.0000	120	120	1.0167	1.2480	1.2070	0.2275	0.1872	150	0	
+162889	Out-of-Control Automaton v1.2	clean	1	friendly	Dun Morogh / Creatures	6	6	144	144	0	6	0	1	0	0	0	0.9600	1.0000	120	120	1.2000	1.2480	1.2070	0.0400	0.0058	150	0	
+162907	Devouring Fire	clean	0	hostile	Mulgore / Creatures	6	6	144	144	0	6	0	1	0	0	0	0.9600	0.9600	120	116	1.2414	1.2480	1.2070	0.0053	-0.0277	145	1	
+162909	Thick Kodo	clean	0	hostile	Mulgore / Creatures	6	6	144	144	0	6	0	1	0	0	0	0.9600	0.9600	120	116	1.2414	1.2480	1.2070	0.0053	-0.0277	145	1	
+161713	Wayward Theologian	clean	0	hostile	Elwynn Forest	7	7	341	341	0	7	0	1	0	1	1	5.7600	6.0000	137	822	0.4148	1.2610	1.2070	2.0397	1.9095	1037	0	
+161739	Anthon	clean	1	friendly	Tirisfal Glades / NPCs	7	7	165	165	0	7	0	1	0	0	0	0.9600	0.9600	137	132	1.2500	1.2610	1.2070	0.0088	-0.0344	166	0	
+161757	Aberrant Progeny	clean	0	hostile	Tirisfal Glades / Creatures	7	7	913	913	1	7	0	1	0	1	1	5.7600	5.7600	137	790	1.1557	1.2610	1.2070	0.0911	0.0444	996	0	
+161775	His Radiant Majesty	clean	0	hostile	Dun Morogh / Creatures	7	7	414	414	1	7	0	1	0	1	1	2.4000	2.5000	137	343	1.2070	1.2610	1.2070	0.0447	0.0000	433	0	
+161784	Elydna Wingstroke	clean	0	hostile	Teldrassil / Creatures	7	7	945	945	1	7	0	1	0	1	1	5.2000	5.2000	137	713	1.3254	1.2610	1.2070	-0.0486	-0.0893	899	1	
+161790	Hirsutta the Witch	clean	0	hostile	Durotar / Creatures	7	7	1000	1000	1	7	0	8	0	1	1	5.7600	5.7600	126	726	1.3774	1.2610	1.2070	-0.0845	-0.1237	915	1	
+161816	Malgorm Hollowhoof	clean	0	hostile	Mulgore / Creatures	7	7	663	663	1	7	0	1	0	1	1	6.3800	4.0320	137	553	1.1989	1.2610	1.2070	0.0518	0.0067	697	1	
+161848	Eldya	clean	1	friendly	Teldrassil / NPCs	7	7	181	181	0	7	0	8	0	0	0	0.9600	0.9600	126	121	1.4959	1.2610	1.2070	-0.1570	-0.1931	153	1	
+161916	Sheelem	clean	1	friendly	Teldrassil / NPCs	7	7	181	181	0	7	0	1	0	0	0	0.9600	0.9600	137	132	1.3712	1.2610	1.2070	-0.0804	-0.1198	166	1	
+162874	Frenzied Vulture	clean	0	hostile	Teldrassil / Creatures	7	7	158	158	0	7	0	1	0	0	0	0.9600	0.9600	137	132	1.1970	1.2610	1.2070	0.0535	0.0084	166	1	
+162890	Out-of-Control Automaton v1.3	clean	1	friendly	Dun Morogh / Creatures	7	7	165	165	0	7	0	1	0	0	0	0.9600	1.0000	137	137	1.2044	1.2610	1.2070	0.0470	0.0022	173	0	
+162925	Vulture Egg	clean	1	friendly	Teldrassil / Creatures	7	7	27	27	0	7	0	1	0	0	0	0.2000	0.2000	137	28	0.9643	1.2610	1.2070	0.3077	0.2517	35	1	
+161700	Bianca Spada	clean	0	friendly	Elwynn Forest	8	8	158	158	0	6	1	1	0	0	0	0.9600	0.9600	156	150	1.0533	1.2740	1.2070	0.2095	0.1459	191	0	
+161718	Groldha	clean	1	friendly	Dun Morogh / NPCs	8	8	187	187	0	8	0	1	0	0	0	0.9600	1.0000	156	156	1.1987	1.2740	1.2070	0.0628	0.0069	199	0	
+161820	Redna	clean	1	friendly	Dun Morogh / NPCs	8	8	187	187	0	8	0	1	0	0	0	0.9600	1.0000	156	156	1.1987	1.2740	1.2070	0.0628	0.0069	199	0	
+161844	Father Harnos	clean	1	friendly	Elwynn Forest	8	8	205	205	0	8	0	1	0	0	0	0.9600	0.9600	156	150	1.3667	1.2740	1.2070	-0.0678	-0.1168	191	0	
+162836	Thirsty Peon	clean	1	friendly	Durotar / NPCs	8	8	144	144	0	8	0	1	0	0	0	0.9300	1.0000	156	156	0.9231	1.2740	1.2070	0.3802	0.3076	199	1	
+162842	Sporephase Guardian	clean	0	hostile	Tirisfal Glades / Creatures	8	8	144	144	0	8	0	1	0	0	0	0.9600	0.9600	156	150	0.9600	1.2740	1.2070	0.3271	0.2573	191	0	
+162853	Brightwater Rebel	clean	0	hostile	Tirisfal Glades / Creatures	8	8	144	144	0	8	0	1	0	0	0	0.9600	0.9600	156	150	0.9600	1.2740	1.2070	0.3271	0.2573	191	0	
+162854	Brightwater Rebel	clean	0	hostile	Tirisfal Glades / Creatures	8	8	144	144	0	8	0	1	0	0	0	0.9600	0.9600	156	150	0.9600	1.2740	1.2070	0.3271	0.2573	191	0	
+162857	Alric Sading	clean	0	hostile	Tirisfal Glades / Creatures	8	8	144	144	0	8	0	1	0	0	0	0.9600	0.9600	156	150	0.9600	1.2740	1.2070	0.3271	0.2573	191	0	
+162859	Scarlet Soldier	clean	0	hostile	Tirisfal Glades / Creatures	8	8	144	144	0	8	0	1	0	0	0	0.9600	0.9600	156	150	0.9600	1.2740	1.2070	0.3271	0.2573	191	0	
+162860	Scarlet Mage	clean	0	hostile	Tirisfal Glades / Creatures	8	8	134	134	0	8	0	8	0	0	0	0.9600	0.9600	143	138	0.9710	1.2740	1.2070	0.3120	0.2430	176	0	
+162877	Barkshredder Queen	clean	0	hostile	Teldrassil / Creatures	8	8	205	205	0	8	0	1	0	0	0	0.9600	0.9600	156	150	1.3667	1.2740	1.2070	-0.0678	-0.1168	191	1	
+162902	Handros	clean	1	friendly	Mulgore / NPCs	8	8	187	187	0	8	0	1	0	0	0	0.9600	0.9600	156	150	1.2467	1.2740	1.2070	0.0219	-0.0318	191	1	
+162916	Rivenruin Brute	clean	0	hostile	Durotar / Creatures	8	8	165	165	0	8	0	1	0	0	0	0.9600	1.0000	156	156	1.0577	1.2740	1.2070	0.2045	0.1412	199	1	
+254006	Jun'Kon	clean	0	hostile	Dun Morogh / Creatures	8	8	161	161	0	8	0	1	0	0	0	2.0000	2.4000	156	375	0.4293	1.2740	1.2070	1.9674	1.8113	478	0	
+991516	Suspicious Guard	clean	1	friendly	Elwynn Forest	8	8	309	309	0	8	0	1	0	0	0	1.4400	1.5000	156	234	1.3205	1.2740	1.2070	-0.0352	-0.0860	298	0	
+161719	Dead Crewman	clean	1	friendly	Dun Morogh / NPCs	9	9	212	212	0	9	0	1	0	0	0	0.9800	1.0000	176	176	1.2045	1.2870	1.2070	0.0685	0.0020	227	0	
+161734	Anjali	clean	1	friendly	Durotar / NPCs	9	9	232	232	0	9	0	8	0	0	0	0.9800	0.9800	160	157	1.4777	1.2870	1.2070	-0.1291	-0.1832	202	1	
+162879	Kaladir	clean	1	friendly	Teldrassil / NPCs	9	9	232	232	0	9	0	1	0	0	0	0.9800	1.0000	176	176	1.3182	1.2870	1.2070	-0.0237	-0.0843	227	1	
+162884	Ikoras	clean	1	friendly	Dun Morogh / NPCs	9	9	212	212	0	9	0	1	0	0	0	0.9800	1.0000	176	176	1.2045	1.2870	1.2070	0.0685	0.0020	227	0	
+162904	Arkan Fairwind	clean	1	friendly	Mulgore / NPCs	9	9	212	212	0	9	0	1	0	0	0	0.9800	0.9800	176	173	1.2254	1.2870	1.2070	0.0502	-0.0150	223	1	
+254584	Mallek the Tormented	clean	0	hostile	Tirisfal Glades / Creatures	9	9	289	289	0	9	0	8	0	0	0	1.4700	1.4700	160	236	1.2246	1.2870	1.2070	0.0510	-0.0144	304	0	
+97921	Garion Hunter	clean	1	friendly	Elwynn Forest	10	10	327	327	0	10	0	1	0	0	0	1.2250	1.2500	198	248	1.3185	1.3000	1.2070	-0.0141	-0.0846	322	0	
+161817	Redhorn	clean	1	friendly	Mulgore / NPCs	10	10	239	239	0	10	0	1	0	0	0	1.0290	1.0290	198	204	1.1716	1.3000	1.2070	0.1096	0.0302	265	1	
+161840	Hyena Spirit	clean	1	friendly	Mulgore / NPCs	10	10	239	239	0	10	0	1	0	0	0	0.9800	0.9800	198	195	1.2256	1.3000	1.2070	0.0607	-0.0152	253	1	
+162838	Foreman Dirgran	clean	1	friendly	Durotar / NPCs	10	10	239	239	0	10	0	1	0	0	0	0.9800	1.0000	198	198	1.2071	1.3000	1.2070	0.0770	-0.0001	257	1	
+162891	Gornarn	clean	1	friendly	Dun Morogh / NPCs	10	10	239	239	0	10	0	1	0	0	0	0.9800	1.0000	198	198	1.2071	1.3000	1.2070	0.0770	-0.0001	257	0	
+254000	Efry Cogspark	clean	1	friendly	Dun Morogh / NPCs	10	10	299	299	0	10	0	8	0	0	0	1.2250	1.2500	178	223	1.3408	1.3000	1.2070	-0.0304	-0.0998	290	0	
+254003	Mirsinth the Exile	clean	1	friendly	Dun Morogh / NPCs	10	10	478	478	0	10	0	1	0	0	0	1.9600	2.0000	198	396	1.2071	1.3000	1.2070	0.0770	-0.0001	515	0	
+749136	Rod Toxicstrike	clean	1	friendly	Tirisfal Glades / NPCs	10	10	366	366	0	10	0	1	0	0	0	1.6268	1.6268	198	323	1.1331	1.3000	1.2070	0.1473	0.0652	420	0	
+764536	Old Kargan Stouthew	clean	1	friendly	Dun Morogh / NPCs	10	10	239	239	0	10	0	1	0	0	0	0.9800	1.0000	198	198	1.2071	1.3000	1.2070	0.0770	-0.0001	257	0	
+161701	Moroi Spada	clean	1	friendly	Elwynn Forest	11	11	293	293	0	11	0	1	0	0	0	0.9800	0.9800	222	218	1.3440	1.3130	1.2070	-0.0231	-0.1020	286	0	
+161725	Thariel Wingstroke	clean	1	friendly	Teldrassil / NPCs	11	11	293	293	0	11	0	1	0	0	0	0.9800	0.9800	222	218	1.3440	1.3130	1.2070	-0.0231	-0.1020	286	1	
+162843	Apothecary Flemer	clean	1	friendly	Tirisfal Glades / NPCs	11	11	267	267	0	11	0	1	0	0	0	0.9800	0.9800	222	218	1.2248	1.3130	1.2070	0.0720	-0.0145	286	0	
+765556	Brunna Ironhew	clean	1	friendly	Dun Morogh / NPCs	11	11	267	267	0	11	0	1	0	0	0	0.9800	1.0000	222	222	1.2027	1.3130	1.2070	0.0917	0.0036	291	0	
+161732	Esgramor	clean	1	friendly	Durotar / NPCs	12	12	326	326	0	12	0	2	0	0	0	1.0000	1.0000	230	230	1.4174	1.3260	1.2070	-0.0645	-0.1484	305	1	
+161746	3	clean	1	friendly	Tirisfal Glades / NPCs	12	12	298	298	0	12	0	1	0	0	0	1.0000	1.0000	247	247	1.2065	1.3260	1.2070	0.0991	0.0004	328	0	
+254936	Jorum Balnir	clean	0	hostile	Tirisfal Glades / Creatures	12	12	656	656	1	12	0	1	0	1	1	2.2000	2.2000	247	544	1.2059	1.3260	1.2070	0.0996	0.0009	721	0	
+254937	Vara Balnir	clean	0	hostile	Tirisfal Glades / Creatures	12	12	656	656	1	12	0	1	0	1	1	2.2000	2.2000	247	544	1.2059	1.3260	1.2070	0.0996	0.0009	721	0	
+254938	Jarim Balnir	clean	0	hostile	Tirisfal Glades / Creatures	12	12	656	656	1	12	0	1	0	1	1	2.2000	2.2000	247	544	1.2059	1.3260	1.2070	0.0996	0.0009	721	0	
+161726	Aryandel	clean	1	friendly	Teldrassil / NPCs	13	13	361	361	0	13	0	1	0	0	0	1.0000	1.0000	273	273	1.3223	1.3390	1.2070	0.0126	-0.0872	366	1	
+161733	Swa’li	clean	1	friendly	Durotar / NPCs	13	13	361	361	0	13	0	1	0	0	0	1.0000	1.0000	273	273	1.3223	1.3390	1.2070	0.0126	-0.0872	366	1	
+161740	Riscell Cain	clean	1	friendly	Tirisfal Glades / NPCs	13	13	329	329	0	13	0	1	0	0	0	1.0000	1.0000	273	273	1.2051	1.3390	1.2070	0.1111	0.0016	366	0	
+161819	Sage Nauchol	clean	1	friendly	Mulgore / NPCs	13	13	301	301	0	13	0	1	0	0	0	1.0500	1.0500	273	287	1.0488	1.3390	1.2070	0.2767	0.1509	384	1	
+162840	Rilly	clean	1	friendly	Durotar / NPCs	13	13	329	329	0	13	0	1	0	0	0	1.0000	1.0000	273	273	1.2051	1.3390	1.2070	0.1111	0.0016	366	1	
+162882	Norhi Thunderbrew	clean	1	friendly	Dun Morogh / NPCs	13	13	329	329	0	13	0	1	0	0	0	1.0000	1.0000	273	273	1.2051	1.3390	1.2070	0.1111	0.0016	366	0	
+76555	Icehide	clean	0	hostile	Dun Morogh / Creatures	14	14	563	563	1	14	0	1	0	1	1	2.8800	3.0000	300	900	0.6256	1.3520	1.2070	1.1613	0.9295	1217	0	
+161747	3	clean	1	friendly	Tirisfal Glades / NPCs	14	14	362	362	0	14	0	1	0	0	0	1.0000	1.0000	300	300	1.2067	1.3520	1.2070	0.1204	0.0003	406	0	
+161742	3	clean	1	friendly	Tirisfal Glades / NPCs	15	15	395	395	0	15	0	1	0	0	0	1.0000	1.0000	328	328	1.2043	1.3650	1.2070	0.1335	0.0023	448	0	
+161818	Morriga Hollowhoof	clean	1	friendly	Mulgore / NPCs	15	15	348	348	0	15	0	1	0	1	1	1.0500	1.0500	328	345	1.0087	1.3650	1.2070	0.3532	0.1966	471	1	
+162883	Eyma Thunderbrew	clean	1	friendly	Dun Morogh / NPCs	15	15	395	395	0	15	0	1	0	0	0	1.0000	1.0000	328	328	1.2043	1.3650	1.2070	0.1335	0.0023	448	0	
+764554	Apothecary Ralden	clean	1	friendly	Tirisfal Glades / NPCs	15	15	584	584	0	15	0	1	0	0	0	1.0000	1.0000	328	328	1.7805	1.3650	1.2070	-0.2334	-0.3221	448	0	
+764555	Warden Kaelthar Graveborn	clean	1	friendly	Tirisfal Glades / NPCs	15	15	584	584	0	15	0	1	0	0	0	1.0000	1.0000	328	328	1.7805	1.3650	1.2070	-0.2334	-0.3221	448	0	
+991483	Father Alastor	clean	1	friendly	Tirisfal Glades / NPCs	15	15	348	348	0	15	0	2	0	0	0	1.0000	1.0000	301	301	1.1561	1.3650	1.2070	0.1806	0.0440	411	0	
+162903	Ammus Grey-Eye	clean	1	friendly	Mulgore / NPCs	16	16	429	429	0	16	0	1	0	0	0	1.0000	1.0000	356	356	1.2051	1.3780	1.2070	0.1435	0.0016	491	1	
+161705	Injured Northshire Guard	clean	1	friendly	Elwynn Forest	17	17	510	510	0	17	0	1	0	0	0	1.0000	1.0000	386	386	1.3212	1.3910	1.2070	0.0528	-0.0865	537	0	
+162800	Dulcinea	clean	0	friendly	Elwynn Forest	17	17	510	510	0	8	1	1	0	0	0	1.0000	1.0000	386	386	1.3212	1.3910	1.2070	0.0528	-0.0865	537	0	
+162844	Delcard Sading	clean	1	friendly	Tirisfal Glades / NPCs	17	17	466	466	0	17	0	1	0	0	0	1.0000	1.0000	386	386	1.2073	1.3910	1.2070	0.1522	-0.0002	537	0	
+162901	Gravedigger Nonuid	clean	1	friendly	Dun Morogh / NPCs	18	18	503	503	0	18	0	1	0	0	0	1.0000	1.0000	417	417	1.2062	1.4040	1.2070	0.1640	0.0006	585	0	
+161720	Arathror	clean	1	friendly	Dun Morogh / NPCs	20	20	584	584	0	20	0	1	0	0	0	1.0000	1.0000	484	484	1.2066	1.4300	1.2070	0.1851	0.0003	692	0	
+161728	Gilgaen	clean	1	friendly	Teldrassil / NPCs	20	20	640	640	0	20	0	1	0	0	0	1.0000	1.0000	484	484	1.3223	1.4300	1.2070	0.0814	-0.0872	692	1	
+161741	Exsangue	clean	1	friendly	Tirisfal Glades / NPCs	20	20	584	584	0	20	0	1	0	0	0	1.0000	1.0000	484	484	1.2066	1.4300	1.2070	0.1851	0.0003	692	0	
+162906	Sage Muudren	clean	1	friendly	Mulgore / NPCs	20	20	584	584	0	20	0	1	0	0	0	1.0000	1.0000	484	484	1.2066	1.4300	1.2070	0.1851	0.0003	692	1	
+254011	Sakari	clean	1	friendly	Durotar / NPCs	20	20	801	801	0	20	0	1	0	0	0	1.2500	1.2500	484	605	1.3240	1.4300	1.2070	0.0801	-0.0883	865	1	
+254012	Queen Erethina	clean	1	friendly	Durotar / NPCs	20	20	731	731	0	20	0	1	0	0	0	1.2500	1.2500	484	605	1.2083	1.4300	1.2070	0.1835	-0.0010	865	1	
+254013	Sakari	clean	1	friendly	Durotar / NPCs	20	20	731	731	0	20	0	1	0	0	0	1.2500	1.2500	484	605	1.2083	1.4300	1.2070	0.1835	-0.0010	865	1	
+991485	Tharok Windhoof	clean	1	friendly	Mulgore / NPCs	20	20	499	499	0	20	0	1	0	0	0	1.0000	1.0000	484	484	1.0310	1.4300	1.2070	0.3870	0.1707	692	1	
+162801	Eldor Hammer	clean	0	friendly	Elwynn Forest	21	21	688	688	0	8	1	1	0	0	0	1.0000	1.0000	521	521	1.3205	1.4430	1.2185	0.0927	-0.0773	752	0	
+162839	Karagar	clean	1	friendly	Durotar / NPCs	22	22	678	678	0	22	0	1	0	0	0	1.0000	1.0000	562	562	1.2064	1.4560	1.2300	0.2069	0.0196	818	1	
+162881	Alenna Whisperbough	clean	1	friendly	Teldrassil / NPCs	25	25	940	940	0	25	0	1	0	0	0	1.0000	1.0000	699	699	1.3448	1.4950	1.2645	0.1117	-0.0597	1045	1	
+162880	Adrilia Soultemper	clean	1	friendly	Teldrassil / NPCs	27	27	1113	1113	0	27	0	1	0	0	0	1.0000	1.0000	800	800	1.3913	1.5210	1.2875	0.0933	-0.0746	1217	1	
+162847	Dark Priestess Ashara	clean	1	friendly	Tirisfal Glades / NPCs	29	29	1188	1188	0	29	0	2	0	0	0	1.0000	1.0000	773	773	1.5369	1.5470	1.3105	0.0066	-0.1473	1196	0	
+162802	Aldia Crayon	clean	0	friendly	Elwynn Forest	30	30	1394	1394	0	8	1	1	0	0	0	1.0000	1.0000	955	955	1.4597	1.5600	1.3220	0.0687	-0.0943	1490	0	
+162806	Aliscar Lend	clean	0	friendly	Elwynn Forest	32	32	1593	1593	0	12	1	8	0	0	0	1.0000	1.0000	802	802	1.9863	1.5860	1.3450	-0.2015	-0.3229	1272	0	
+162943	Arcane Projection of Aliscar	clean	0	friendly	Elwynn Forest	32	32	1593	1593	0	12	1	8	0	0	0	1.0000	1.0000	802	802	1.9863	1.5860	1.3450	-0.2015	-0.3229	1272	0	
+162807	Harvend Thorm	clean	0	friendly	Elwynn Forest	35	35	1923	1923	0	10	1	1	0	0	0	1.0000	1.0000	1220	1220	1.5762	1.6250	1.3795	0.0309	-0.1248	1983	0	
+162908	Ancestress Emnil	clean	1	friendly	Mulgore / NPCs	35	35	1756	1756	0	35	0	1	0	0	0	1.0000	1.0000	1220	1220	1.4393	1.6250	1.3795	0.1290	-0.0416	1983	1	
+162841	Bagamul Skyfang	clean	1	friendly	Durotar / Creatures	41	41	2484	2484	0	41	0	1	0	0	0	1.0000	1.0000	1585	1585	1.5672	1.7030	1.4485	0.0867	-0.0757	2699	1	
+161702	Sister Alma	clean	1	friendly	Elwynn Forest	55	55	4058	4058	0	55	0	1	0	0	0	1.0000	1.0000	2614	2614	1.5524	1.8850	1.6095	0.2142	0.0368	4927	0	
+254002	Mountaineer Tagnur	clean	1	friendly	Dun Morogh / NPCs	57	57	22690	22690	0	57	0	1	0	0	0	5.0000	5.0000	2784	13920	1.6300	1.9110	1.6325	0.1724	0.0015	26601	0	
+161727	Lady Aegya	no_reading	0	friendly	Teldrassil / NPCs	-1	-1	433	433	3	30	0	1	0	3	3	1.0000	1.0000									1	Questie has no health or no level
+15274	Mana Wyrm	not_paired	0	friendly	Eversong Woods / Sunstrider Isle	1	1	41	41	0	1	0	2	0	0		1.0000		41								530	not in bb_world or not in the WCR cache
+161735	Rotworm	range	0	hostile	Teldrassil / Creatures	1	2	29	35	0	1	0	1	0	0	0	0.4000	0.4000	42	17	1.7059	1.1830	1.2070	-0.3065	-0.2924	20	1	Questie gives a health or level range
+3287	Hana'zua	stock_copy	0	friendly	Durotar / NPCs	2	2	55	55	0	2	0	1	0	0	0	0.9300	0.9300	55	52	1.0577	1.1960	1.2070	0.1308	0.1412	62	1	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+161716	Shadewell Murloc	range	0	hostile	Elwynn Forest	3	3	100	134	0	3	0	1	0	0	0	0.9300	1.0000	71	71	1.4085	1.2090	1.2070	-0.1416	-0.1430	86	0	Questie gives a health or level range
+161717	Shadewell Murloc Oracle	range	0	friendly	Elwynn Forest	3	3	100	134	0	3	0	2	0	0	0	0.9300	1.0000	69	69	1.4493	1.2090	1.2070	-0.1658	-0.1672	83	0	Questie gives a health or level range
+161736	Defias Plunderer	range	0	hostile	Elwynn Forest	3	3	100	134	0	3	0	1	0	0	0	0.9300	1.0000	71	71	1.4085	1.2090	1.2070	-0.1416	-0.1430	86	0	Questie gives a health or level range
+161743	Necrotic Bear	range	0	hostile	Tirisfal Glades / Creatures	3	3	91	122	0	3	0	1	0	0	0	0.9300	1.0000	71	71	1.2817	1.2090	1.2070	-0.0567	-0.0583	86	0	Questie gives a health or level range
+161749	Zombie	range	0	hostile	Tirisfal Glades / Creatures	3	3	91	122	0	3	0	1	0	0	0	0.9300	0.9300	71	67	1.3582	1.2090	1.2070	-0.1099	-0.1113	81	0	Questie gives a health or level range
+161752	Ghoul	range	0	hostile	Tirisfal Glades / Creatures	3	3	91	122	0	3	0	1	0	0	0	0.9300	0.9300	71	67	1.3582	1.2090	1.2070	-0.1099	-0.1113	81	0	Questie gives a health or level range
+161753	Brainless Majordomo	range	0	hostile	Tirisfal Glades / Creatures	3	3	97	115	0	3	0	1	0	0	0	2.0000	0.9300	71	67	1.4478	1.2090	1.2070	-0.1649	-0.1663	81	0	Questie gives a health or level range
+161776	Radiant Slime	range	0	hostile	Dun Morogh / Creatures	3	3	91	122	0	3	0	1	0	0	0	0.9300	1.0000	71	71	1.2817	1.2090	1.2070	-0.0567	-0.0583	86	0	Questie gives a health or level range
+161782	Fallen Aspirant	range	0	hostile	Teldrassil / Creatures	3	3	79	112	0	5	1	1	0	0	0	1.0000	1.0000	71	71	1.1127	1.2090	1.2070	0.0866	0.0848	86		Questie gives a health or level range
+161786	Radiant Devotee	range	0	hostile	Dun Morogh / Creatures	3	3	91	122	0	3	0	1	0	0	0	0.9300	1.0000	71	71	1.2817	1.2090	1.2070	-0.0567	-0.0583	86	0	Questie gives a health or level range
+161787	Fretful Withered Treant	range	0	hostile	Teldrassil / Creatures	3	3	100	134	0	3	0	1	0	0	0	0.9300	0.9300	71	67	1.4925	1.2090	1.2070	-0.1900	-0.1913	81	1	Questie gives a health or level range
+161792	Elder Guardian Spirit	range	0	hostile	Durotar / Creatures	3	3	100	134	0	3	0	1	0	0	0	0.9300	0.9300	71	67	1.4925	1.2090	1.2070	-0.1900	-0.1913	81	1	Questie gives a health or level range
+161793	Sinister Bat	range	0	hostile	Durotar / Creatures	3	3	100	134	0	3	0	1	0	0	0	0.9300	0.9300	71	67	1.4925	1.2090	1.2070	-0.1900	-0.1913	81	1	Questie gives a health or level range
+161794	Sinister Snake	range	0	hostile	Durotar / Creatures	3	3	100	134	0	3	0	1	0	0	0	0.9300	0.9300	71	67	1.4925	1.2090	1.2070	-0.1900	-0.1913	81	1	Questie gives a health or level range
+161795	Sinister Spider	range	0	hostile	Durotar / Creatures	3	3	100	134	0	3	0	1	0	0	0	0.9300	0.9300	71	67	1.4925	1.2090	1.2070	-0.1900	-0.1913	81	1	Questie gives a health or level range
+161809	Grimtotem Marauder	range	0	hostile	Mulgore / Creatures	3	3	91	122	0	3	0	1	0	0	0	2.2254	0.9765	71	70	1.3000	1.2090	1.2070	-0.0700	-0.0715	85	1	Questie gives a health or level range
+161810	Grimtotem Patrol	range	0	hostile	Mulgore / Creatures	3	3	91	122	0	3	0	1	0	0	0	1.8592	0.9765	71	70	1.3000	1.2090	1.2070	-0.0700	-0.0715	85	1	Questie gives a health or level range
+161807	Voodoo Devotee	range	0	hostile	Durotar / Creatures	4	4	94	125	0	3	1	1	0	0	0	0.9300	0.9300	86	80	1.1750	1.2220	1.2070	0.0400	0.0272	98	1	Questie gives a health or level range
+658	Sten Stoutarm	stock_copy	0	friendly	Elwynn Forest	5	5	102	102	0	5	0	1	0	0	0	1.0560	1.1000	102	113	0.9027	1.2350	1.2070	0.3682	0.3372	140	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+713	Balir Frosthammer	stock_copy	0	friendly	Elwynn Forest	5	5	102	102	0	5	0	1	0	0	0	1.0560	1.1000	102	113	0.9027	1.2350	1.2070	0.3682	0.3372	140	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+250	Pa Maclure	stock_copy	0	friendly	Elwynn Forest	6	6	120	120	0	6	0	1	0	0	0	1.0560	1.1000	120	132	0.9091	1.2480	1.2070	0.3728	0.3277	165	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+253	William Pestle	stock_copy	0	friendly	Elwynn Forest	6	6	120	120	0	6	0	1	0	0	0	1.0560	1.1000	120	132	0.9091	1.2480	1.2070	0.3728	0.3277	165	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+162834	Rivenruin Myrmidon	range	0	hostile	Durotar / Creatures	6	7	144	144	0	6	0	1	0	0	0	0.9600	1.0000	120	120	1.2000	1.2480	1.2070	0.0400	0.0058	150	1	Questie gives a health or level range
+162835	Rivenruin Sorceress	range	0	hostile	Durotar / Creatures	6	7	134	134	0	6	0	8	0	0	0	0.9600	1.0000	111	111	1.2072	1.2480	1.2070	0.0338	-0.0002	139	1	Questie gives a health or level range
+162856	Theren-Dion Sentinel	range	0	hostile	Teldrassil / NPCs	6	7	144	158	0	6	0	1	0	0	0	0.9600	0.9600	120	116	1.2414	1.2480	1.2070	0.0053	-0.0277	145	1	Questie gives a health or level range
+162870	Theren-Dion Sentinel	range	0	hostile	Teldrassil / NPCs	6	7	144	158	0	6	0	1	0	0	0	0.9600	0.9600	120	116	1.2414	1.2480	1.2070	0.0053	-0.0277	145	1	Questie gives a health or level range
+162871	Theren-Dion Sentinel	range	0	hostile	Teldrassil / NPCs	6	7	144	158	0	6	0	1	0	0	0	0.9600	0.9600	120	116	1.2414	1.2480	1.2070	0.0053	-0.0277	145	1	Questie gives a health or level range
+162872	Theren-Dion Sentinel	range	0	hostile	Teldrassil / NPCs	6	7	144	158	0	6	0	1	0	0	0	0.9600	0.9600	120	116	1.2414	1.2480	1.2070	0.0053	-0.0277	145	1	Questie gives a health or level range
+162873	Theren-Dion Sentinel	range	0	hostile	Teldrassil / NPCs	6	7	144	158	0	6	0	1	0	0	0	0.9600	0.9600	120	116	1.2414	1.2480	1.2070	0.0053	-0.0277	145	1	Questie gives a health or level range
+6780	Porthannius	stock_copy	0	friendly	Teldrassil / NPCs	7	7	137	137	0	7	0	1	0	0	0	1.0560	1.0560	137	145	0.9448	1.2610	1.2070	0.3346	0.2775	183	1	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+162805	Clara the Mad	placeholder	0	friendly	Elwynn Forest	8	8	120	120	0	8	0	1	0	0	0	0.9600	1.0000	156	156	0.7692	1.2740	1.2070	0.6562	0.5691	199	0	value 120 = stock level-6 base health, repeated on unrelated NPCs: template copy
+162809	Rowena	placeholder	0	friendly	Elwynn Forest	8	8	120	120	0	10	0	1	0	0	0	0.9600	1.0000	156	156	0.7692	1.2740	1.2070	0.6562	0.5691	199	0	value 120 = stock level-6 base health, repeated on unrelated NPCs: template copy
+162811	Darron	placeholder	0	friendly	Elwynn Forest	8	8	120	120	0	10	0	1	0	0	0	0.9600	1.0000	156	156	0.7692	1.2740	1.2070	0.6562	0.5691	199	0	value 120 = stock level-6 base health, repeated on unrelated NPCs: template copy
+162814	Ainora	placeholder	0	friendly	Elwynn Forest	8	8	120	120	0	10	0	1	0	0	0	0.9600	1.0000	156	156	0.7692	1.2740	1.2070	0.6562	0.5691	199	0	value 120 = stock level-6 base health, repeated on unrelated NPCs: template copy
+162826	Joaquin	placeholder	0	friendly	Elwynn Forest	8	8	120	120	0	10	0	1	0	0	0	0.9600	1.0000	156	156	0.7692	1.2740	1.2070	0.6562	0.5691	199	0	value 120 = stock level-6 base health, repeated on unrelated NPCs: template copy
+162861	Scarlet Battler	range	0	hostile	Tirisfal Glades / Creatures	8	8	122	165	0	8	0	1	0	0	0	0.9600	0.9600	156	150	0.8133	1.2740	1.2070	0.5664	0.4840	191	0	Questie gives a health or level range
+9000017	Esyra	not_paired	0	friendly	Elwynn Forest	9	9	211	211	0		0																not in bb_world or not in the WCR cache
+955	Sergeant De Vries	stock_copy	0	friendly	Elwynn Forest	10	10	198	198	0	10	0	1	0	0	0	0.9800	1.0000	198	198	1.0000	1.3000	1.2070	0.3000	0.2070	257	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+449169	Sylindra Starweave	range	0	friendly	Teldrassil / NPCs	10	10	299	327	0	10	0	1	0	0	0	1.2250	1.2500	198	248	1.2056	1.3000	1.2070	0.0783	0.0011	322	1	Questie gives a health or level range
+917	Keryn Sylvius	stock_copy	0	friendly	Elwynn Forest	11	11	222	222	0	11	0	1	0	0	0	0.9800	1.0000	222	222	1.0000	1.3130	1.2070	0.3130	0.2070	291	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+2078	Athridas Bearmantle	stock_copy	0	friendly	Teldrassil / NPCs	11	11	222	222	0	11	0	1	0	0	0	0.9800	1.0000	222	222	1.0000	1.3130	1.2070	0.3130	0.2070	291	1	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+3567	Tallonkai Swiftroot	stock_copy	0	friendly	Teldrassil / NPCs	11	11	222	222	0	11	0	1	0	0	0	0.9800	1.0000	222	222	1.0000	1.3130	1.2070	0.3130	0.2070	291	1	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+6778	Melika Isenstrider	stock_copy	0	friendly	Elwynn Forest	11	11	222	222	0	11	0	1	0	0	0	0.9800	1.0000	222	222	1.0000	1.3130	1.2070	0.3130	0.2070	291	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+2083	Syral Bladeleaf	stock_copy	0	friendly	Teldrassil / NPCs	12	12	247	247	0	12	0	1	0	0	0	1.0000	1.0000	247	247	1.0000	1.3260	1.2070	0.3260	0.2070	328	1	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+13158	Lieutenant Sanders	stock_copy	0	hostile	Tirisfal Glades / Creatures	12	12	276	276	0	12	0	2	0	0	0	1.0000	1.0000	230	230	1.2000	1.3260	1.2070	0.1050	0.0058	305	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+254016	Queen Erethina	not_paired	0	hostile	Durotar / Creatures	12	12	1323	1323	0		0				0		6.0000										not in bb_world or not in the WCR cache
+823	Deputy Willem	stock_copy	0	friendly	Elwynn Forest	18	18	417	417	0	18	0	1	0	0	0	1.0000	1.0000	417	417	1.0000	1.4040	1.2070	0.4040	0.2070	585	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+197	Marshal McBride	stock_copy	0	friendly	Elwynn Forest	20	20	484	484	0	20	0	1	0	0	0	1.0000	1.0000	484	484	1.0000	1.4300	1.2070	0.4300	0.2070	692	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+1518	Apothecary Johaan	stock_copy	0	friendly	Tirisfal Glades / NPCs	20	20	484	484	0	20	0	1	0	0	0	1.0000	1.0000	484	484	1.0000	1.4300	1.2070	0.4300	0.2070	692	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+162815	Aldia	not_paired	0	friendly	Elwynn Forest	20	20	120	120	0		0				0		1.0000										not in bb_world or not in the WCR cache
+254014	Sakari	not_paired	0	friendly	Durotar / NPCs	20	20	731	731	0		0				0		1.2500										not in bb_world or not in the WCR cache
+1519	Deathguard Simmer	stock_copy	0	friendly	Tirisfal Glades / NPCs	23	23	1210	1210	0	23	0	1	0	0	0	2.0000	2.0000	605	1210	1.0000	1.4690	1.2415	0.4690	0.2415	1777	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+240	Marshal Dughan	stock_copy	0	friendly	Elwynn Forest	25	25	713	713	0	25	0	1	0	0	0	1.0240	1.0240	699	716	0.9958	1.4950	1.2645	0.5013	0.2698	1070	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+2151	Moon Priestess Amara	stock_copy	0	friendly	Teldrassil / NPCs	25	25	713	713	0	25	0	1	0	0	0	1.0240	1.0240	699	716	0.9958	1.4950	1.2645	0.5013	0.2698	1070	1	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+11916	Imelda	stock_copy	0	friendly	Elwynn Forest	25	25	713	713	0	25	0	1	0	0	0	1.0240	1.0240	699	716	0.9958	1.4950	1.2645	0.5013	0.2698	1070	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+261	Guard Thomas	stock_copy	0	friendly	Elwynn Forest	30	30	1003	1003	0	30	0	1	0	0	0	1.0720	1.0720	955	1024	0.9795	1.5600	1.3220	0.5927	0.3497	1597	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+295	Innkeeper Farley	stock_copy	0	friendly	Elwynn Forest	30	30	1003	1003	0	30	0	1	0	0	0	1.0720	1.0720	955	1024	0.9795	1.5600	1.3220	0.5927	0.3497	1597	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+4773	Velma Warnam	stock_copy	0	friendly	Tirisfal Glades / NPCs	30	30	1003	1003	0	30	0	1	0	0	0	1.0720	1.0720	955	1024	0.9795	1.5600	1.3220	0.5927	0.3497	1597	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+6736	Innkeeper Keldamyr	stock_copy	0	friendly	Teldrassil / NPCs	30	30	1003	1003	0	30	0	1	0	0	0	1.0720	1.0720	955	1024	0.9795	1.5600	1.3220	0.5927	0.3497	1597	1	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+3690	Kar Stormsinger	stock_copy	0	friendly	Mulgore / NPCs	44	44	2138	2138	0	44	0	1	0	0	0	1.3188	1.3188	1782	2351	0.9094	1.7420	1.4830	0.9155	0.6307	4095	1	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+7953	Xar'Ti	stock_copy	0	friendly	Durotar / NPCs	50	50	2769	2769	0	50	0	1	0	0	0	1.3280	1.3280	2215	2942	0.9412	1.8200	1.5520	0.9337	0.6490	5354	1	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+7954	Binjy Featherwhistle	stock_copy	0	friendly	Dun Morogh / NPCs	50	50	2769	2769	0	50	0	1	0	0	0	1.3280	1.3280	2215	2942	0.9412	1.8200	1.5520	0.9337	0.6490	5354	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+466	General Marcus Jonathan	stock_copy	0	friendly	Elwynn Forest	72	72	42780	42780	1	63	0	1	0	1	1	34.0000	34.0000	4278	145452	0.2941	2.1060	1.8050	6.1604	5.1370	306322	0	stock ID: value matches the Classic/WotLK Questie DB (vanilla health), not a live reading
+30719	Uneasy Citizen	no_reading	0	hostile	Durotar / Creatures						80	0	1	2	0		3.0000		12600									Questie has no health or no level

@@ -1,0 +1,226 @@
+C03 open-world creature health: fit of live readings (P19 C03-w study, 2026-11-12)
+====================================================================================================
+Sources searched for live Bronzebeard creature health numbers:
+  Questie-X-AscensionDB Bronzebeard/AscensionNpcDB.lua   191 NPC rows, health fields [2]/[3], level [4]/[5]  -> USED (only source with numbers)
+  ascension-data WCR creaturecache (13,137)              HealthModifier only; FILE-GUIDE: "no level, faction, health"  -> base multiplier
+  ascension-data lua/harvest/*                           no Bronzebeard realm, no creature health (CA nodes, wildcard, LFG)  -> none
+  ascension-data lua/MobSpells.lua                       not downloaded; damage/avoidance only, not realm-split      -> none
+  pfQuest-ascension units-ascension.lua                  coords + level only                                          -> none
+  refs/bronzebeard-live/*.md, archived news               no creature health number (C03: "no numbers were published")  -> none
+  forum (FoH Oct 2025)                                   level-30 mage, 1,800 HP, hit for ~800: player HP/damage, not mob HP -> context only
+  videos/screenshots in refs                             titles/descriptions only, no health number written down          -> none
+
+Pairing: base = ceil(f32(creature_classlevelstats.basehp[exp] at the Questie level, unit_class) * f32(cache HealthModifier))
+         (CreatureBaseStats::GenerateHealth); factor = Questie health / base. Ours = round(base * f32(1.17 + 0.013*L)).
+Core formula (pin f9f1f69fe): CoACreatureScaling.cpp:232-248 OnCreatureSelectLevel -> Multiplier(health, World, map, GetLevel());
+  default WorldDefault "1.17 + 0.013 * level" (CoACreatureScalingPolicy.h:293); coa.conf:108 sets the same text.
+
+Row classes: clean 123, no_reading 2, not_paired 5, placeholder 5, range 28, stock_copy 28
+  clean = custom ID, single level, single value, paired with the cache: 123 (76 friendly, 47 hostile; 7 with a Questie level that differs from bb_world)
+  stock_copy check: 28 stock IDs, factor median 0.996 (Classic Questie values = vanilla health, so ~1.0 by construction): 197 1.00, 240 1.00, 250 0.91, 253 0.91, 261 0.98, 295 0.98, 466 0.29, 658 0.90, 713 0.90, 823 1.00, 917 1.00, 955 1.00, 1518 1.00, 1519 1.00, 2078 1.00, 2083 1.00, 2151 1.00, 3287 1.06, 3567 1.00, 3690 0.91, 4773 0.98, 6736 0.98, 6778 1.00, 6780 0.94, 7953 0.94, 7954 0.94, 11916 1.00, 13158 1.20
+
+Histogram of the clean factor (reading / base x cache multiplier):
+  0.40-0.45   2 ##
+  0.60-0.65   1 #
+  0.90-0.95   1 #
+  0.95-1.00   7 #######
+  1.00-1.05   4 ####
+  1.05-1.10   3 ###
+  1.10-1.15   1 #
+  1.15-1.20   9 #########
+  1.20-1.25  36 ####################################
+  1.25-1.30   6 ######
+  1.30-1.35  17 #################
+  1.35-1.40   5 #####
+  1.40-1.45   6 ######
+  1.45-1.50   6 ######
+  1.50-1.55   2 ##
+  1.55-1.60   5 #####
+  1.60-1.65   1 #
+  1.65-1.70   2 ##
+  1.70-1.75   3 ###
+  1.75-1.80   2 ##
+  1.85-1.90   2 ##
+  1.95-2.00   2 ##
+  cluster 1.195-1.215: 35 rows, levels 4-22, median 1.2059, base>=300 median 1.2065
+  cluster 1.31-1.35:   17 rows, levels 4-25, median 1.3223 (= 1.2065 x 1.096)
+  exact-value test (round(base x k)): best k 1.2056 reproduces 24 of 35 cluster readings exactly
+  exact-value test (ceil(base x k)): best k 1.2047 reproduces 21 of 35 cluster readings exactly
+  flat 1.2 reproduces 5 of 35 (round) -> the live factor is ~1.206, not exactly 1.2; no single k fits all, so live base or multiplier rounding differs slightly from ours
+
+PRIMARY set (fit set): clean friendly NPCs, Questie level == bb_world level:
+  model                                          n    mean  median    rms  <=3%  <=10%
+  ours 1.17+0.013L                              69   +8.0%   +7.7%  14.7%   13%    52%
+  flat median 1.207                             69   -3.7%   +0.0%  12.1%   45%    67%
+  flat geo-mean 1.263                           69   +0.7%   +4.6%  12.0%    4%    74%
+  linear 1.172+0.0069L (OLS)                    69   +1.2%   +1.9%  11.1%   33%    77%
+  knee 1.207 to L20, +0.0115/L (L1)             69   -2.3%   -0.0%  10.6%   46%    75%
+  (residual = model health / live reading - 1; + means the model gives more health than live)
+
+All clean rows:
+  model                                          n    mean  median    rms  <=3%  <=10%
+  ours 1.17+0.013L                             123   +7.5%   +6.1%  32.2%   10%    49%
+  flat median 1.207                            123   -1.6%   -2.7%  29.5%   33%    54%
+  flat geo-mean 1.263                          123   +3.0%   +1.7%  31.0%    7%    59%
+  linear 1.172+0.0069L (OLS)                   123   +2.0%   -0.2%  29.9%   26%    61%
+  knee 1.207 to L20, +0.0115/L (L1)            123   -0.5%   -1.5%  29.0%   34%    60%
+  (residual = model health / live reading - 1; + means the model gives more health than live)
+
+Clean, friendly NPCs only:
+  model                                          n    mean  median    rms  <=3%  <=10%
+  ours 1.17+0.013L                              76   +7.3%   +7.7%  14.7%   12%    53%
+  flat median 1.207                             76   -5.0%   -0.8%  13.7%   41%    63%
+  flat geo-mean 1.263                           76   -0.6%   +3.8%  13.4%    4%    70%
+  linear 1.172+0.0069L (OLS)                    76   +0.3%   +1.2%  11.9%   33%    74%
+  knee 1.207 to L20, +0.0115/L (L1)             76   -3.3%   -0.1%  11.7%   42%    72%
+  (residual = model health / live reading - 1; + means the model gives more health than live)
+
+Clean, hostile creatures only:
+  model                                          n    mean  median    rms  <=3%  <=10%
+  ours 1.17+0.013L                              47   +7.8%   -5.2%  48.7%    6%    43%
+  flat median 1.207                             47   +3.9%   -6.8%  44.4%   21%    40%
+  flat geo-mean 1.263                           47   +8.7%   -2.5%  47.1%   13%    43%
+  linear 1.172+0.0069L (OLS)                    47   +4.6%   -7.4%  45.9%   15%    40%
+  knee 1.207 to L20, +0.0115/L (L1)             47   +3.9%   -6.9%  44.4%   21%    40%
+  (residual = model health / live reading - 1; + means the model gives more health than live)
+
+Clean, Questie level == bb_world level:
+  model                                          n    mean  median    rms  <=3%  <=10%
+  ours 1.17+0.013L                             116   +7.9%   +6.2%  33.0%   10%    48%
+  flat median 1.207                            116   -0.6%   -1.5%  29.8%   35%    56%
+  flat geo-mean 1.263                          116   +4.0%   +3.1%  31.4%    8%    61%
+  linear 1.172+0.0069L (OLS)                   116   +2.6%   +0.7%  30.5%   26%    62%
+  knee 1.207 to L20, +0.0115/L (L1)            116   +0.2%   -0.8%  29.4%   36%    61%
+  (residual = model health / live reading - 1; + means the model gives more health than live)
+
+Clean, levels 1-24:
+  model                                          n    mean  median    rms  <=3%  <=10%
+  ours 1.17+0.013L                             112   +7.8%   +5.3%  33.5%   10%    49%
+  flat median 1.207                            112   +0.5%   -0.1%  30.0%   37%    60%
+  flat geo-mean 1.263                          112   +5.2%   +4.5%  31.8%    8%    63%
+  linear 1.172+0.0069L (OLS)                   112   +3.1%   +1.1%  31.0%   25%    61%
+  knee 1.207 to L20, +0.0115/L (L1)            112   +0.5%   -0.1%  30.0%   37%    60%
+  (residual = model health / live reading - 1; + means the model gives more health than live)
+
+Clean, levels 25+:
+  model                                          n    mean  median    rms  <=3%  <=10%
+  ours 1.17+0.013L                              11   +4.6%   +8.7%  13.7%    9%    45%
+  flat median 1.207                             11  -22.8%  -22.2%  24.5%    0%     0%
+  flat geo-mean 1.263                           11  -19.3%  -18.6%  21.4%    0%    18%
+  linear 1.172+0.0069L (OLS)                    11   -9.3%   -5.6%  13.9%   36%    64%
+  knee 1.207 to L20, +0.0115/L (L1)             11  -11.1%   -7.6%  15.7%    9%    64%
+  (residual = model health / live reading - 1; + means the model gives more health than live)
+
+Range rows (secondary, min health at min level):
+  model                                          n    mean  median    rms  <=3%  <=10%
+  ours 1.17+0.013L                              28   -5.5%   -6.3%  16.4%   18%    54%
+  flat median 1.207                             28   -6.9%   -6.5%  15.3%   32%    54%
+  flat geo-mean 1.263                           28   -2.6%   -2.1%  14.5%   36%    57%
+  linear 1.172+0.0069L (OLS)                    28   -7.3%   -7.6%  16.2%   32%    54%
+  knee 1.207 to L20, +0.0115/L (L1)             28   -6.9%   -6.5%  15.3%   32%    54%
+  (residual = model health / live reading - 1; + means the model gives more health than live)
+
+By rank / elite (clean): rank 0: n=105, median factor 1.241; rank 1: n=18, median factor 1.206
+By unit_class (clean): class 1: n=112, median 1.225; class 2: n=3, median 1.417; class 8: n=8, median 1.428
+Elite rows (clean): 75118 Beginner's Book of Ascension L1 1.413, 76555 Icehide L14 0.626, 161712 Accursed Censor L4 1.322, 161713 Wayward Theologian L7 0.415, 161757 Aberrant Progeny L7 1.156, 161775 His Radiant Majesty L7 1.207, 161784 Elydna Wingstroke L7 1.325, 161790 Hirsutta the Witch L7 1.377, 161816 Malgorm Hollowhoof L7 1.199, 161818 Morriga Hollowhoof L15 1.009, 161832 Rotting Flesh Spawn L4 1.679, 161833 Techla'Tu, The Gatekeeper L4 1.679, 161834 Cruel Carrion Spirit L4 1.296, 161835 Right Hand of His Majesty L4 1.205, 161836 Hound of House Cain L4 1.296, 254936 Jorum Balnir L12 1.206, 254937 Vara Balnir L12 1.206, 254938 Jarim Balnir L12 1.206
+
+Levels 25+ (every clean reading):
+   162881 Alenna Whisperbough          L25 (db L25) cls 1 reading    940 base    699 factor 1.345  ours 1.495
+   162880 Adrilia Soultemper           L27 (db L27) cls 1 reading   1113 base    800 factor 1.391  ours 1.521
+   162847 Dark Priestess Ashara        L29 (db L29) cls 2 reading   1188 base    773 factor 1.537  ours 1.547
+   162802 Aldia Crayon                 L30 (db L8) cls 1 reading   1394 base    955 factor 1.460  ours 1.560
+   162806 Aliscar Lend                 L32 (db L12) cls 8 reading   1593 base    802 factor 1.986  ours 1.586
+   162943 Arcane Projection of Aliscar L32 (db L12) cls 8 reading   1593 base    802 factor 1.986  ours 1.586
+   162807 Harvend Thorm                L35 (db L10) cls 1 reading   1923 base   1220 factor 1.576  ours 1.625
+   162908 Ancestress Emnil             L35 (db L35) cls 1 reading   1756 base   1220 factor 1.439  ours 1.625
+   162841 Bagamul Skyfang              L41 (db L41) cls 1 reading   2484 base   1585 factor 1.567  ours 1.703
+   161702 Sister Alma                  L55 (db L55) cls 1 reading   4058 base   2614 factor 1.552  ours 1.885
+   254002 Mountaineer Tagnur           L57 (db L57) cls 1 reading  22690 base  13920 factor 1.630  ours 1.911
+
+Outliers (clean rows more than 10% from the flat 1.2065 factor):
+   161713 Wayward Theologian           L 7 hostile  reading    341 base    822 factor 0.415
+   254006 Jun'Kon                      L 8 hostile  reading    161 base    375 factor 0.429
+    76555 Icehide                      L14 hostile  reading    563 base    900 factor 0.626
+   162836 Thirsty Peon                 L 8 friendly reading    144 base    156 factor 0.923
+   162842 Sporephase Guardian          L 8 hostile  reading    144 base    150 factor 0.960
+   162853 Brightwater Rebel            L 8 hostile  reading    144 base    150 factor 0.960
+   162854 Brightwater Rebel            L 8 hostile  reading    144 base    150 factor 0.960
+   162857 Alric Sading                 L 8 hostile  reading    144 base    150 factor 0.960
+   162859 Scarlet Soldier              L 8 hostile  reading    144 base    150 factor 0.960
+   162925 Vulture Egg                  L 7 friendly reading     27 base     28 factor 0.964
+   162860 Scarlet Mage                 L 8 hostile  reading    134 base    138 factor 0.971
+   161818 Morriga Hollowhoof           L15 friendly reading    348 base    345 factor 1.009
+   162888 Out-of-Control Automaton v1. L 6 friendly reading    122 base    120 factor 1.017
+   991485 Tharok Windhoof              L20 friendly reading    499 base    484 factor 1.031
+   161819 Sage Nauchol                 L13 friendly reading    301 base    287 factor 1.049
+   161700 Bianca Spada                 L 8 friendly reading    158 base    150 factor 1.053  [Questie level != db]
+   162916 Rivenruin Brute              L 8 hostile  reading    165 base    156 factor 1.058
+   254000 Efry Cogspark                L10 friendly reading    299 base    223 factor 1.341
+   161701 Moroi Spada                  L11 friendly reading    293 base    218 factor 1.344
+   161725 Thariel Wingstroke           L11 friendly reading    293 base    218 factor 1.344
+   162881 Alenna Whisperbough          L25 friendly reading    940 base    699 factor 1.345
+   161844 Father Harnos                L 8 friendly reading    205 base    150 factor 1.367
+   162877 Barkshredder Queen           L 8 hostile  reading    205 base    150 factor 1.367
+   161916 Sheelem                      L 7 friendly reading    181 base    132 factor 1.371
+   161790 Hirsutta the Witch           L 7 hostile  reading   1000 base    726 factor 1.377
+   162880 Adrilia Soultemper           L27 friendly reading   1113 base    800 factor 1.391
+   161783 Aberrant Flesh Remnant       L 3 hostile  reading    100 base     71 factor 1.408
+   161855 Chattering Tiki Mask         L 3 hostile  reading    100 base     71 factor 1.408
+    75118 Beginner's Book of Ascension L 1 friendly reading     89 base     63 factor 1.413
+   161732 Esgramor                     L12 friendly reading    326 base    230 factor 1.417
+   162908 Ancestress Emnil             L35 friendly reading   1756 base   1220 factor 1.439
+   161754 Brainless Maid               L 3 hostile  reading     97 base     67 factor 1.448
+   161765 Uncle Abel                   L 3 hostile  reading    103 base     71 factor 1.451
+   161851 Owlish Totem                 L 3 hostile  reading    103 base     71 factor 1.451
+   161852 Taurine Totem                L 3 hostile  reading    103 base     71 factor 1.451
+   162802 Aldia Crayon                 L30 friendly reading   1394 base    955 factor 1.460  [Questie level != db]
+   161734 Anjali                       L 9 friendly reading    232 base    157 factor 1.478
+   161848 Eldya                        L 7 friendly reading    181 base    121 factor 1.496
+   254015 Xaitoth                      L 3 hostile  reading    225 base    149 factor 1.510
+   162847 Dark Priestess Ashara        L29 friendly reading   1188 base    773 factor 1.537
+   161702 Sister Alma                  L55 friendly reading   4058 base   2614 factor 1.552
+   162841 Bagamul Skyfang              L41 friendly reading   2484 base   1585 factor 1.567
+   162807 Harvend Thorm                L35 friendly reading   1923 base   1220 factor 1.576  [Questie level != db]
+   254004 Damaged Security Bot         L 1 hostile  reading    161 base    101 factor 1.594
+   254005 Security Bot AN-32           L 1 hostile  reading    161 base    101 factor 1.594
+   254002 Mountaineer Tagnur           L57 friendly reading  22690 base  13920 factor 1.630
+   161832 Rotting Flesh Spawn          L 4 hostile  reading    403 base    240 factor 1.679
+   161833 Techla'Tu, The Gatekeeper    L 4 hostile  reading    403 base    240 factor 1.679
+   161762 Mother                       L 3 hostile  reading    122 base     71 factor 1.718
+   161764 Cousin Salem                 L 3 hostile  reading    122 base     71 factor 1.718
+   161850 Aquiline Totem               L 3 hostile  reading    122 base     71 factor 1.718
+   764554 Apothecary Ralden            L15 friendly reading    584 base    328 factor 1.780
+   764555 Warden Kaelthar Graveborn    L15 friendly reading    584 base    328 factor 1.780
+   161854 Enchanted Tiki Mask          L 3 hostile  reading    134 base     71 factor 1.887
+   161856 Possessed Tiki Mask          L 3 hostile  reading    134 base     71 factor 1.887
+   162806 Aliscar Lend                 L32 friendly reading   1593 base    802 factor 1.986  [Questie level != db]
+   162943 Arcane Projection of Aliscar L32 friendly reading   1593 base    802 factor 1.986  [Questie level != db]
+
+What a player meets (normal warrior-class mob, HealthModifier 1.0, open world):
+  level   base   ours x1.2065    fit  ours vs x1.2065   ours vs fit
+     10    198    257     239    239       +8%             +8%
+     20    484    692     584    584      +18%            +18%
+     30    955   1490    1152   1263      +29%            +18%
+     40   1524   2576    1839   2190      +40%            +18%
+     50   2215   4031    2672   3438      +51%            +17%
+     60   3052   5951    3682   5088      +62%            +17%
+  fit in coa.conf syntax: max(1.207, 0.977 + 0.0115 * level)
+  The multiplier uses the creature's own (spawn) level: OnCreatureSelectLevel -> GetLevel(). Destiny Weaver then shows
+  realMaxHealth x base(view level)/base(own level) (destiny_weaver_scaling.cpp:473-478), so the zone's mob level, not the
+  player's, picks the multiplier. Example: a level-60 player in a level-10 zone (view 56, Offset 4):
+    base(56) 2699: ours x1.300 = 3509, fit x1.207 = 3258
+  Time to kill scales with health (same player damage), so "ours vs fit" is the extra time per kill.
+
+Caveats:
+  - One secondary source, hand-curated, no capture date or realm per reading. Questie-X-AscensionDB supports every
+    classless realm, and 67 of the 69 primary NPCs also exist in other modes of the cache (53 in CoA; free-pick, S9), so a
+    reading may come from another Ascension realm. Cluster membership does not follow the cache modes.
+  - Stock IDs carry Classic Questie values (factor ~1.0 = vanilla health): excluded, they say nothing about live.
+  - Hostile low-level rows repeat a few values (91/100/103/122/134/144) across unrelated mobs of different level,
+    class and multiplier: copied or read at a Destiny Weaver view level. They are scored, not fitted.
+  - 7 NPCs have a Questie level that differs from bb_world (e.g. Dulcinea 162800 Q17/db 8, Harvend Thorm 162807 Q35/db 10):
+    the base is taken at the Questie level; they are outside the primary set. Parity side-finding for C01/P19.
+  - Levels 25+: 7 primary readings only (factor 1.345-1.630). The upper half of the curve rests on them.
+
+Reproduce: collect.py (Questie parse + read-only SELECTs via server/scripts/common.sh bb_mysql) then analyse.py;
+  both kept in the session scratchpad, not committed (only this file, the TSV and the study are committed).
