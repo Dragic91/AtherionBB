@@ -1,0 +1,157 @@
+P19 batch N4 + N5 (worktree p19-n45, branch bb/p19-n45) - 2026-11-12
+=====================================================================
+
+Scope: docs/PLAN.md P19.N4 (313 Bronzebeard-only missing creatures) and P19.N5 (N5a 484 elites/rares/bosses, N5b 1,929
+normal) = refs/parity/P19-creatures.tsv kind=missing, scope ok (2,726 cache rows + 4 Questie-only NPCs). Priority 1 was
+the NPCs the quest batches could not restore (refs/parity/P19-Q23-done.tsv "has no creature template", P19-q01-done.tsv
+"cache identity only", P19-N16-done.tsv). Status of every row: refs/parity/P19-N45-done.tsv (2,727 creature rows + 37
+quest rows). Branch base bb/bronzebeard/main, then bb/p19-n23 and bb/p19-q23 merged with --no-ff (2 conflicts in
+apps/coa-gameplay-test/run.py + README.md: both sides added a metric; both kept).
+
+Sources (one per value; every SQL row comment names its own)
+- Identity, displays, type, family, rank, type_flags, KillCredit, Health/Mana multipliers, quest items: the warcraft-reborn
+  creature cache (ascension-data/cachedata/by-mode/warcraft-reborn/creaturecache.tsv.gz, row per entry).
+- Level + faction (the cache has neither), in this order:
+  1. Questie-X Bronzebeard AscensionNpcDB.lua (only 191 NPCs; none of the still-missing ones with a usable cache row);
+  2. the base entry of a difficulty variant ("<base> (N)" numbered base + N*100000, the same NPC);
+  3. a same-named stock 3.3.5 NPC (ACDB base dump creature_template) of the SAME type and rank; all same-named stock rows
+     must agree (this rejects e.g. Glutton 255496 vs the Razorfen Downs boss 8567, rank 1 vs 0);
+  4. a same-named NPC already in bb_world (the existing CoA reconstruction, owner rule D-025), same type and rank, all
+     agreeing, not the CoA placeholder level 1 / faction 35 and not above level 63;
+  5. the CoA exiles-db export (refs/external-data-sources.md #9, SECONDARY). Downloaded for this batch into
+     E:\Bronzebeard\refs-data\hertigservices__exiles-db-export\ (release asset coa-public-2026-09-13-tables.tar, sha256
+     0f69f4bd...8549 = SHA256SUMS.txt). Finding: for the missing ids it holds only the cache identity: 1,654 of 1,746
+     same-id same-name rows have level 1 and faction 0 (unknown), the rest faction 0. It gave no level+faction pair.
+  A level source above 63 (WotLK-era stock values: Teldrassil Sentinel 65, Deathguard Elite 75, Mirror Image 80, ...) is
+  not used. The catalogue/creatures.tsv observation list (pack ce3bb5f0..., one unattributed upload) was checked for
+  positions: no new template is in it at a usable spot.
+- Columns no source holds (movement speed, attack time, unit_class, flags): the donor row of sources 2-4; else the
+  creature_template defaults with the stock attack time 2000 ms and unit_class 1. npcflag: Questie, else only the gossip
+  bit of a stock/bb_world donor (vendor/trainer/flight lists have no source), the full value of a base-entry donor.
+- Displays: only cached display ids that the client CreatureDisplayInfo.dbc has (else the creature is invisible).
+- Positions: Questie points, the client's QuestSuperTrack turn-in node of a cached quest whose text names the NPC, the
+  objective node of a single-target objective. LootCollector pins are not positions (brief).
+
+Core commit (worktree, not pushed): 705a3285a "P19.N4/N5: creature templates for 164 live Bronzebeard creatures our DB lacked"
+  data/sql/updates/pending_db_world/rev_20261116_45_bb_p19_n45_01_n4_bronzebeard_only_templates.sql   13 templates
+  data/sql/updates/pending_db_world/rev_20261116_45_bb_p19_n45_02_n5a_elite_rare_boss_templates.sql   23 templates
+  data/sql/updates/pending_db_world/rev_20261116_45_bb_p19_n45_03_n5b_normal_templates.sql            128 templates
+  data/sql/updates/pending_db_world/rev_20261116_45_bb_p19_n45_04_difficulty_and_kill_credit.sql     5 pointers + 1 credit
+  apps/coa-gameplay-test/scenarios/bb-P19-N45-creature-query-matches-cache.json   (data check, 164 + 1 entries)
+  apps/coa-gameplay-test/scenarios/bb-P19-N45-new-creatures-in-game.json
+Generators (repo refs/parity/tools, read-only on their inputs): p19_n45_select.py (sources, scope, positions) ->
+p19_n45_gen.py (decisions + SQL) -> p19_n45_scenarios.py (+ --probe) -> p19_n45_done.py; helpers p19_n45_common.py.
+Spawn guids: range 12200001-12249999 (refs/parity/GUID-RANGES.md) - none used, no new template has a position source.
+
+Before / after (refs/parity/tools/parity.py; before = bb_world export 2026-11-12, after = verify world
+coa_test_8f1155bcfd1f_world with every pending SQL of this branch applied, incl. the merged N2/N3, Q0/Q1, Q2/Q3, N1/N6)
+---------------------------------------------------------------------------------------------------------------
+                                          before   after
+ creature cache rows missing (in scope)    2,726   2,560   (-164 this batch, -2 P19.Q0 Sakari/Queen Erethina)
+   of them seen only on WCR (N4)             313     300
+ present but unspawned                     2,752   2,913
+ Questie NPCs without a template               4       2
+ quest objective targets without spawn/credit 29      28   (P19.N2's credit, not this batch)
+This batch per row of P19-creatures.tsv (P19-N45-done.tsv):
+              rows  fixed  out of scope  explained  open
+ N4            313     13           174          0   126
+ N5a           484     23            40          1   420
+ N5b          1930    128            11          2  1789   (incl. the Questie-only Esyra 9000017)
+ Fixed by level/faction source: stock same-named NPC 129, same-named bb_world NPC 22, base entry 13.
+ Out of scope (phase-gated BWL/AQ/Naxxramas, D-024 stage 5; 2 classic-gated): 225 - the subname BWL/BWLS/AQR/Naxx60/80,
+ a BWL/AQ/Naxx name, a variant group whose sibling carries one, an id the BWL/AQ scripts name (temple_of_ahnqiraj.h,
+ boss_*_coa.cpp), or a stock NPC of that name spawned only there (Flamegor, Chromaggus, the Corrupted whelps ...).
+ Explained: 3 have a template now (another pending batch / bb_world).
+ Open, by reason: no level and faction source 2,211; no faction source 70; no level source 14; level source above 63
+ 21; every cached display missing from the client CreatureDisplayInfo.dbc 18; Questie-only without a cache identity 1.
+
+N4: how the core picks difficulty entries
+- Creature::InitEntry (Creature.cpp:514-548) keeps the normal entry and takes the map spawn mode's template only through
+  normalInfo->DifficultyEntry[diff-1] (raid heroic falls back two steps); AI and ScriptName always come from the normal
+  entry (GetAIName/GetScriptId use GetEntry()). ObjectMgr::CheckCreatureTemplate (ObjectMgr.cpp:1136-1235) drops a
+  pointer whose template differs in unit_class or npcflag or carries an AIName/ScriptName. The CoA raid module numbers
+  variants base + N*100000 (FlexHealth.cpp BaseEntry, FlexLoot.cpp; Onyxia 10184 -> 110184/210184/310184 in bb_world).
+  So a cached variant only takes effect with a pointer on its base. The batch adds the variant templates with the base's
+  non-cache columns (same unit_class/npcflag, no AIName) and sets difficulty_entry_N only where the cache names the entry
+  "<base> (N)" and the slot is 0: Atal'zul 67532 -> 167532/267532/367532 (C05 world-boss map 890: Heroic is raid
+  difficulty 2, WorldBossInstance.h) and Vaelan 10296 -> 110296/210296 (LBRS). In-game proof: the Atal'zul shrine takes
+  a raid into map 890 on Heroic and nearby_creature_template returns 267532 (before: 67532).
+- 174 of the 313 N4 rows are BWL/AQ/Naxxramas difficulty and trash variants (phase-gated). 126 stay open (no source).
+
+Priority 1: quest-blocking NPCs (the 37 quests of P19-Q23-done.tsv / P19-q01-done.tsv / P19-N16-done.tsv)
+- None could be restored. Every giver/ender the quest batches named is still blocked, per NPC (P19-N45-done.tsv, kind
+  waiting_for_npc):
+  - no level and faction source at all (cache: none; Questie-X: not listed; no same-named stock or bb_world NPC; exiles:
+    level 1 / faction 0): Kwexle Niftcoil 65315, Krazzle Sparkplug 764586, Elder Thunderhoof 764578, Rizz Geargrinder
+    611005, Sylran Azuresign 903519, Tibbi Fizzcrank 749263, Archmage Henricus 255285, Grumpus 499455, Lilly's Device
+    254962, and the objective targets Overseer Shockzip 449336, Stormscale Protector/Summoner 764566/764567, Theramore
+    Soldier/Mender 255230/255231, Captain Farran 255233, Baby Thunderhead 764666, Race Finish Dummy 840178, Zivarstria
+    254884, Fleetwind Hoofrunner 764717, Lifarion/Ilvission/Enocia/Rethysria 254894-254897 (exiles level 58, faction 0);
+  - and in addition their cached display is missing from our client CreatureDisplayInfo.dbc (would be invisible even
+    with a template): Sarisa Evermorne 312514 (174590), Cleric Abigail 312414 (319584), Cerius Stagheart 254979, Dorin
+    Embergrip 991508, Brammuk Earthhoof 991592, Sentinel Fadrieth Moonblade 254996, Soslenu/Hausisse Irontusks
+    255296/255297, Rak'til 312517, Farlang Woodmarg 312506, Surgeon Batharis 312505, Shadowmage Greenfield 312443,
+    Crusader Spengler 254802, Father Dayton 360117, Eldrin Tidecaller 749267, Alkuin/Marlis Denholm 255540/255541,
+    Cedric 162815 (652359);
+  - not in the creature cache at all: Dyani, Farmer Sal (no identity), 254984, 131175, 13513, 254961.
+- The turn-in nodes of these quests (QuestSuperTrack) are ready for when a level/faction source and the newer client
+  displays exist; nothing was spawned at them.
+- Two missing NPCs that are copies of NPCs we already have (Efry Cogspark 254001 of 254000, Mirsinth the Exile 254008 of
+  254003; also Dirge Quikcleave 41678, Nathanos Blightcaller 80653, Fallen Hero 92044) got templates, but no spawn: the
+  quest markers that name them stand on the existing NPC.
+- Decision needed (owner), proposed as P19-N5: may a quest NPC with no level/faction source take the level of its
+  quest's MinLevel band and the faction of the town NPCs at its turn-in node (INFERRED)? It would unblock the givers and
+  enders with a client display (Kwexle, Krazzle, Elder Thunderhoof, Rizz, Sylran, Tibbi, ...); the 19 NPCs above with a
+  missing display need the newer live client CreatureDisplayInfo.dbc either way.
+
+N5a: elites/rares/bosses
+- 23 templates (e.g. Azuregos copy 64601, Anvilrage Captain 80629, Shadra 427501, Finkle Einhorn 666998, Major
+  Mattingly 416001, Nathanos Blightcaller 80653, Corla 454000, Vaelan (1) 110296). All 23 stay unspawned: none has a
+  Questie point or a client marker. Their templates now let loot/summons/scripts that name them resolve.
+- Unspawned list (all 164 new templates): refs/parity/P19-N45-done.tsv status fixed, "template only, no spawn".
+
+Scenarios
+- bb-P19-N45-creature-query-matches-cache (data check): CMSG_CREATURE_QUERY for the 164 new entries; the response must
+  equal the cache row (name, subname, IconName, type, family, rank, KillCredit, displays, Health/Mana multiplier),
+  plus 67532's KillCredit1 7529. Without the templates no response comes and every case fails.
+- bb-P19-N45-new-creatures-in-game (creature_scaling on): summoned as world creatures (unowned) on map 0, each exists,
+  has ceil(level base x cache HealthModifier) x world scaling (1.17 + 0.013 x level) health, the client is told the
+  cache rank, and faction gives the expected attackability:
+    entry   name                        kind                     rank  health    attackable
+    64601   Azuregos                    world boss copy           3   21201148   yes
+    80629   Anvilrage Captain           elite humanoid            1      39419   yes
+    427501  Shadra                      elite beast               1       6801   yes
+    666998  Finkle Einhorn              elite friendly NPC        1      79749   no
+    148047  Black Drake                 normal                    0       5472   yes
+    312705  Tarren Mill Deathguard      normal Horde guard        0       6695   yes
+    110296  Vaelan (1)                  difficulty template       3     252258   no
+  and the Atal'zul Heroic template (above). All values were first read by the exploratory copy (--probe) and matched
+  the formula exactly.
+- Vendor/trainer/gossip windows: no new template carries vendor or trainer data (no source for item or spell lists);
+  gossip-flagged NPCs (Finkle Einhorn, Silas Darkmoon, Professor Thaddeus Paleo, ...) have no gossip menu source.
+
+Config changes needed: none (SQL only). Data downloaded (refs-data, not committed): exiles-db tables export and the
+ascension-data catalogue creatures.tsv (both checksum-verified); refs/external-data-sources.md #9 still says
+"Downloaded: No" - update it when that file is next edited.
+
+Found while verifying (fixed, core commit 9f8c4b4c1)
+- Two Efry Cogspark 254000 in Thelsamar: P19.N1 guid 9619042 (on the client QuestSuperTrack turn-in node 395 of 254005)
+  and P19.Q0 guid 12191001 (the Questie point), both on bb/bronzebeard/main, 8.1 yd apart. bb-P19-N1-questie-spawns-interact
+  failed (count 2). rev_20261116_45_bb_p19_n45_05_efry_single_spawn.sql deletes the Q0 copy;
+  bb-P19-Q01-restored-sakari-mirsinth-quests now turns 254005 in at 9619042 (touched upstream bb scenario).
+- bb-P19-Q01-alliance-start-zone-quests failed once in the shared batch (its level-5 Goldshire player was killed by
+  kobolds at warren 6, health 0); it passed twice alone (rerun-q01-1/2) and in the final run. Not caused by this batch
+  (no spawns added); flaky in the shared world phase.
+
+Verify runs
+-----------
+probe-131105 (exploratory + data check): GAMEPLAY PASSED 2/2.
+final-131435: 101 passed, 2 failed (the two above).
+Final run (worktree HEAD 9f8c4b4c1):
+$ python3 -B tools/verify_all.py --settings conf/verify-all.json --gameplay-jobs 1 --gameplay-db-workers 4 \
+    --stages source,build,unit,harness,gameplay --base bb/bronzebeard/main --jobs 6 \
+    --harness prestige_realm_cap extension_packets warcraft_reborn --scenario <all 97 bb-* scenarios incl. the 2 new> \
+    vanilla-dungeons-heroic vanilla-dungeons-mythic (Vaelan LBRS pointers) duskwood-quest-markers
+    quest-11183-witchbane-torch-7360 quest-1195-moonwell-map-area-7722 wisdomball-7229-faction-copies (merged Q2/Q3 set)
+source PASSED 15/15 · build PASSED · unit PASSED · harness PASSED 3/3 · gameplay PASSED 103 passed, 0 failed
+VERIFY ALL: PASSED  (~/bb-runtime/run/verify-p19-n45/final-133402/report.json)
