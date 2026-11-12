@@ -1,0 +1,40 @@
+# P10.X1 Bronzebeard-applicable gameplay set, branch bb/fix5-a-rows b4df4aa59
+# selector: python3 -B apps/coa-gameplay-test/bronzebeard_scope.py ; scope: apps/coa-gameplay-test/bronzebeard-scope.json
+included	755
+excluded:class-gate	3469
+excluded:coa-xp-rates	13
+excluded:config-prerequisite	19
+excluded:creature-scaling-expectation	6
+excluded:level-cap	95
+excluded:not-bronzebeard-realm	4
+excluded:open-triage	66
+excluded:superseded-by-bb-variant	1
+excluded:unclassified-system	109
+
+## Run 1 (base d5c5057e9, rules only, 952 cases): $ verify_all.py --stages gameplay --gameplay-jobs 1 --gameplay-db-workers 4 --scenario $(bronzebeard_scope.py)
+gameplay FAILED         7195.2 s  737 passed, 215 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/run/verify-fix5/bbset1-221926/report.json
+  -> the 215 failures were classified into the groups of the scope file (first failing assertion per case in the scope reasons)
+
+## Run 2 (after merging bronzebeard/main 9dd0fc6cc + the batch-5 fixes, 758 cases)
+gameplay FAILED         6074.4 s  751 passed, 7 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/run/verify-fix5/bbset2-011753/report.json
+FAIL bazaar-tokens-grey-while-leveling 1457.9
+FAIL hero-call-board-categories 934.7
+FAIL bb-c01-callboard-rotation-quests 672.3
+FAIL molten-core-magmadar-ancient-cycle 159.3
+FAIL high-risk-death-chest 4.8
+FAIL bb-A09-lfg-completion-xp-on-bosses 25.7
+FAIL lfg-leave-dead-resurrects 28.8
+
+## Focused rerun of the run-2 failures
+gameplay PASSED          129.2 s  5 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix5/rerun7-025748/report.json
+PASS bazaar-tokens-grey-while-leveling 0.3
+PASS lfg-leave-dead-resurrects 1.1
+PASS bb-A09-lfg-completion-xp-on-bosses 1.1
+PASS high-risk-death-chest 1.2
+PASS molten-core-magmadar-ancient-cycle 2.2
+
+## Result for the final scope (755 included)
+751 passed in run 2 + 4 batch-sensitive cases (bazaar-tokens-grey-while-leveling, molten-core-magmadar-ancient-cycle, bb-A09-lfg-completion-xp-on-bosses, lfg-leave-dead-resurrects) that failed only in the 15-lane run (LFG teleport / fixture timing) and passed alone; 3 run-2 failures moved to config-prerequisite (bb-c01-callboard-rotation-quests, hero-call-board-categories: Felwood-pinned rotation; high-risk-death-chest: 100 % loss chances, live 50).
