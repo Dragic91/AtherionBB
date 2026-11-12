@@ -37,6 +37,23 @@ export function art(key: string, small = false): string {
   return `${BASE}${k}${small && HAS_SM.test(k) ? "-sm" : ""}${EXT}`;
 }
 
+// Card art the feed may repeat (every release gets the same key from the facade): rotate through these instead.
+const CARD_POOL = ["map-ironforge", "ls-deeprun-tram", "map-dunmorogh", "ls-snowgrave", "ls-uldaman", "map-dunkazad", "ls-gnomeregan", "ls-blackrock-depths", "ls-blackwing-lair"];
+
+/** Give every item in a list its own card art (first use of a key wins; repeats take the next unused pool key). */
+export function distinctArt<T extends { image: string }>(items: T[]): T[] {
+  const used = new Set<string>();
+  return items.map((it) => {
+    let k = LEGACY[it.image] ?? it.image;
+    if (used.has(k)) {
+      const free = CARD_POOL.filter((x) => !used.has(x));
+      k = free[0] ?? k;
+    }
+    used.add(k);
+    return k === it.image ? it : { ...it, image: k };
+  });
+}
+
 /** 64x64 item/spell/zone icon (Interface\Icons). */
 export function icon(key: string | undefined): string {
   return `${BASE}icon-${key ?? "unknown"}${EXT}`;
@@ -59,11 +76,12 @@ export function specArt(cls: string): string {
 
 /** Cinematic hero loops (silent, seamless; tools/assets/hero-loops.list), with the still to show while there is none. */
 export const HERO_LOOPS = [
-  { id: "dwarf-hunter", still: "realm-bronzebeard", pos: "62% 35%" },
-  { id: "dunmorogh-ironforge", still: "ls-snowgrave", pos: "60% 45%" },
-  { id: "frostwyrm-icecrown", still: "ls-eastern-kingdoms", pos: "55% 40%" },
-  { id: "lichking-throne", still: "realm-bronzebeard", pos: "50% 40%" },
-  { id: "horde-fire", still: "ls-molten-core", pos: "50% 40%" },
+  // zoom: scale from the left edge so a centred subject moves right, clear of the headline column
+  { id: "dwarf-hunter", still: "realm-bronzebeard", pos: "62% 35%", zoom: 1.22 },
+  { id: "dunmorogh-ironforge", still: "ls-snowgrave", pos: "60% 45%", zoom: 1 },
+  { id: "frostwyrm-icecrown", still: "ls-eastern-kingdoms", pos: "55% 40%", zoom: 1.12 },
+  { id: "lichking-throne", still: "realm-bronzebeard", pos: "50% 40%", zoom: 1.12 },
+  { id: "horde-fire", still: "ls-molten-core", pos: "50% 40%", zoom: 1.12 },
 ] as const;
 export type HeroLoop = (typeof HERO_LOOPS)[number];
 /** The loop for one place (game-page hero, welcome): the ride to the gates of Ironforge. */

@@ -19,7 +19,9 @@ npm run check      # svelte-check, fails on warnings
 npm run build      # REAL engine → build/ (embedded by src-tauri); strips static/client-art and fails if any client art is left
 npm run build:mock # mock engine → build/ (for shots / axe / perf)
 npm run shots      # Playwright screenshots → screenshots/ (needs build:mock; preview on :4322)
-npm run axe        # axe-core WCAG 2.x A/AA check (needs build:mock)
+npm run axe        # axe-core WCAG 2.x A/AA check (needs build:mock, or BASE=http://127.0.0.1:1422)
+node scripts/pack-art.mjs     # copy the launcher's share of the private asset pack into static/client-art (gitignored)
+node scripts/video-check.mjs  # hero loops: play / pause when hidden / resume / reduced motion (mock dev server)
 node scripts/app-drive.mjs <step>  # drive the REAL app over WebView2 DevTools (start it with
                    # WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333); used for P16.6 evidence
 ```
@@ -36,18 +38,18 @@ Dependencies are exact pins, and every one was released at least two weeks befor
 
 - **Window.** Frameless, with flat `#15171e` surfaces and the window glyphs top-right.
 - **Top bar.**
-  - Left: the Bronzebeard mark + a chevron that opens the app menu (Settings, Tools & diagnostics, Check for updates, launcher update, Language, Support, Log out, Exit).
+  - Left: the Bronzebeard mark (the "B" of the realm's own title lettering; vector fallback) + a chevron that opens the app menu (Settings, Tools & diagnostics, Check for updates, launcher update, Language, Support, Log out, Exit).
   - Back/forward buttons with history (Alt+←/→).
   - Uppercase tabs **HOME · NEWS · ARMORY · DATABASE · BRONZEBEARD** (the current-game tab; it shows ": PTR" on the test channel).
   - Right: a download mini-progress and the notifications bell.
-- **Favorites strip.** Round icons for Bronzebeard Live and PTR. "+" opens the first-run wizard.
+- **Favorites strip.** Round badges (the title "B" on charcoal) for Bronzebeard Live and PTR. "+" opens the first-run wizard.
 - **Home.**
-  - A key-art carousel with the wordmark, headline, body and a blue **Play Now** button.
+  - A cinematic carousel: silent seamless hero loops cut from the client's own intro cinematics (poster first; paused when the window is hidden; reduced motion = poster only), the real realm title lettering, headline, body and the orange **Play Now** button.
   - Square arrows and a pause button.
   - Story cards that overlap the carousel and show its 9 s progress bar.
   - Below: Latest news, a development feed and the realm status.
 - **Game page (BRONZEBEARD).**
-  - A bronze-tinted panel with the key art, the logo, realm and last-played chips, and View less/more.
+  - A bronze-tinted panel with the Dun Morogh → Ironforge hero loop, the realm title lettering, realm and last-played chips, and View less/more.
   - The **Game version & account** card covers channel (Live/PTR), profile (Standard/Ultra-HD) and account.
   - A big blue **Play** button with a gear segment. The gear menu has verify, repair, launch options, clear WDB cache, show in Explorer, change location, version history/rollback and HD patches.
   - Progress, version and error lines appear under the button.
@@ -65,7 +67,7 @@ Dependencies are exact pins, and every one was released at least two weeks befor
 - serif and italic type;
 - the gold ingot button, sparks and glows;
 - the medallion logo and ornaments;
-- the parallax/video backdrop and glass panels;
+- the parallax backdrop and glass panels (the premium pass brought motion back only as the real cinematic hero loops);
 - the status footer. Its items moved to the app menu, bell, Play line and Diagnostics.
 
 ## Engine interface: real engine, mock only in `--mode mock`
@@ -84,14 +86,14 @@ Stubbed server features show honest "not connected yet" states (`engine.connecte
 ## Structure
 
 ```
-src/app.css, src/fonts.css   design tokens (Battle.net-sampled palette), type roles, buttons, inputs
+src/app.css, src/fonts.css   design tokens (orange on Battle.net charcoal), type roles (Montserrat/Roboto/Open Sans), buttons, inputs
 src/lib/app.svelte.ts        app state: engine subscriptions, navigation + history, dialogs, toasts
 src/lib/components/          TitleBar, FavBar, SocialPanel, WindowControls, PlayButton, Logo, Icon (Lucide),
                              NewsCard, Modal, Popover, Dialogs, Drawers, Wizard, Welcome, Segmented, Switch, …
 src/lib/pages/               Home, Game, News, PatchNotes, Armory, Database, Screenshots, Stats, Account,
                              Addons, Settings, Diagnostics
 static/                      fonts (OFL), sfx (CC0); client-art/ (gitignored, client-origin, D-032; dev/mock only, stripped from `npm run build`)
-scripts/                     shots.mjs, axe.mjs, perf.mjs, strip-client-art.mjs, app-drive.mjs
+scripts/                     shots.mjs, axe.mjs, perf.mjs, strip-client-art.mjs, app-drive.mjs, pack-art.mjs, video-check.mjs
 ```
 
 ## Security / CSP
@@ -119,3 +121,43 @@ See the end of this file: the build, check, axe and screenshot results are appen
   - `compare-game-vs-battlenet-2021-public.png`
   - `compare-v3-vs-v2.png`
 - Static assets: img 2.2 MB, fonts 116 KB, sfx 61 KB.
+
+## Premium pass (2026-11-12)
+
+Owner brief: real assets and logos, no AI slop, no random fonts, beat the CoA launcher while keeping the Battle.net layout.
+
+- **Typography (D-034):** Montserrat 600/700 (headings, nav caps, tracked caps labels), Roboto (body), Open Sans (buttons,
+  chips, inputs, menus): the official WoW website faces, bundled (`src/fonts.css`, tokens `--f-head` / `--f-ui` / `--f-ctl`).
+  Plus Jakarta Sans and Noto Sans are gone; every 800 weight is 700.
+- **Logo:** the realm's own title lettering from the client (`realm-title-bronzebeard`) on Home, the game hero, welcome and
+  wizard; its "B" (`realm-title-mark`) as the app mark top-left and on round favourites/presence badges. Fallback (public
+  build / empty cache): an orange vector tile with a geometric "B" (`static/favicon.svg`) and a Montserrat wordmark.
+- **Cinematic heroes:** `HeroVideo.svelte` plays the silent hero loops (asset pack, `video/bb-*-1280.webm`) poster-first,
+  fades the video in once it really plays, pauses when the window is hidden, shows only the poster under reduced motion or
+  `freeze=1`, and falls back loop → poster → still key art → ember surface. Home: 5 loops, one per slide; game page and
+  welcome: Dun Morogh → Ironforge. `scripts/video-check.mjs` proves play / pause-on-hidden / resume / reduced-motion.
+- **Real art everywhere:** zone paintings (Ironforge, Dun Morogh, Dun Kazad) and loading screens on news cards (repeated
+  feed keys are rotated so no two cards share art, `distinctArt`), class-spec paintings as character-card banners and the
+  armory sheet, class crest icons in list rows. Dev copies: `node scripts/pack-art.mjs` (list
+  `launcher/tools/client-art-pack.list`); runtime additions for the shell: `launcher/IMPLEMENTATION-NOTES.md`
+  "ui-v3 premium pass: runtime art set".
+- **No slop:** no invented content in production code (the chat drawer's hard-coded friend, the armory placeholder and the
+  "Ready to forge" pun are gone). Mock-only content (`--mode mock`) now mirrors the project's real news
+  (`website/dist-feed/news.json`) and real work instead of invented lore ("Deepforge", "Runestones", "frost-forged" removed;
+  real item/quest/NPC ids; player-style friend names instead of lore NPCs). Empty states for news and the development feed.
+- **Fixes found by the passes:** Welcome version line overlapped "Can't log in?" at 1040×680; wizard lockup overlapped the
+  step heading; WebView2 drew a box behind the title (backdrop-filter on the welcome card, removed); axe issues on friends
+  (name mismatch), screenshots tiles, armory/news selected rows (contrast), Markdown heading order, modal header landmark,
+  boot spinner ARIA.
+
+### Verification (2026-11-12)
+
+- `npm run check`: 0 errors, 0 warnings. `npm run build`: clean; `strip-client-art: build/ contains no client art`
+  (25 files, 0.7 MB; `.webm/.mp4` now also refused).
+- `npm run axe` against the mock dev server (`BASE=http://127.0.0.1:1422`), now **19 states** (added news article, patch
+  notes, armory, database, screenshots, stats, view-less, error dialog, notifications, chat, wizard): **0 violations**.
+- `node scripts/video-check.mjs`: 7/7 PASS.
+- Screenshots: 45 states × 1280×800 + 1040×680 = 90 PNGs; `NOART=1` adds `*-noart-*` (public-build look);
+  `realapp-*.png` = the REAL shell (debug build, real engine on `dev:tauri`, portable home, real news + realm status from
+  the API); side-by-sides `compare-home-vs-coa.png`, `compare-realapp-vs-coa.png`, `compare-home-vs-battlenet.png`,
+  `compare-game-vs-battlenet.png` (owner's Battle.net names blurred). All gitignored.

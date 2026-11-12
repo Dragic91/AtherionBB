@@ -16,7 +16,7 @@ import type {
   Session,
 } from "./engine";
 import { setSoundEnabled, sfx } from "./sound";
-import { retryArt } from "./art";
+import { distinctArt, retryArt } from "./art";
 
 export type Page =
   | "home"
@@ -195,7 +195,7 @@ class App {
       engine.mockControl.setScenario(opts.scenario, opts.freeze);
       if (opts.scenario === "signed-out") this.session = null;
     }
-    void engine.newsGet().then((n) => (this.news = n));
+    void engine.newsGet().then((n) => (this.news = distinctArt(n)));
     if (!opts.freeze) {
       setInterval(() => (this.now = Date.now()), 1000);
     }

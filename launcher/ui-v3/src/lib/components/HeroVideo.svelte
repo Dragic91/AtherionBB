@@ -6,7 +6,7 @@
   import { app } from "$lib/app.svelte";
   import { onMount } from "svelte";
 
-  let { loop, active = true, position }: { loop: HeroLoop; active?: boolean; position?: string } = $props();
+  let { loop, active = true, position, zoom }: { loop: HeroLoop; active?: boolean; position?: string; zoom?: number } = $props();
 
   let video = $state<HTMLVideoElement>();
   let playing = $state(false);
@@ -39,7 +39,7 @@
   });
 </script>
 
-<div class="hv" style:--pos={position ?? loop.pos}>
+<div class="hv" style:--pos={position ?? loop.pos} style:--zoom={zoom ?? 1}>
   <img class="poster" src={heroPoster(loop.id)} use:artFallback={art(loop.still)} alt="" decoding="async" />
   {#if motion && !broken}
     <video
@@ -61,8 +61,9 @@
 </div>
 
 <style>
-  .hv { position: absolute; inset: 0; overflow: hidden; background: var(--ink-0); }
-  .poster, video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); }
+  /* with no art at all (public build, cache not ready) a quiet ember glow stays instead of a black hole */
+  .hv { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse 70% 90% at 68% 30%, color-mix(in srgb, var(--panel-game) 90%, var(--ink-0)) 0%, var(--ink-0) 75%); }
+  .poster, video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); transform: scale(var(--zoom)); transform-origin: 0% 40%; }
   video { opacity: 0; transition: opacity 600ms var(--ease); }
   video.on { opacity: 1; }
 </style>

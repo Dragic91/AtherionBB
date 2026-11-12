@@ -130,7 +130,7 @@
   .bg { position: absolute; inset: 0; z-index: -1; }
   .drag { position: absolute; inset: 0 120px auto 0; height: 22px; z-index: 2; }
   .stage { flex: 1; display: grid; grid-template-columns: 420px 1fr; min-height: 0; }
-  .card { display: flex; flex-direction: column; gap: 16px; padding: 44px 40px 20px; overflow-y: auto; background: color-mix(in srgb, var(--bg) 94%, transparent); box-shadow: 1px 0 0 var(--line), 24px 0 48px rgba(0, 0, 0, 0.35); backdrop-filter: blur(12px); }
+  .card { display: flex; flex-direction: column; gap: 16px; padding: 44px 40px 20px; overflow-y: auto; background: color-mix(in srgb, var(--bg) 96%, transparent); box-shadow: 1px 0 0 var(--line), 24px 0 48px rgba(0, 0, 0, 0.35); }
   .brand { margin-bottom: 8px; }
   .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line-2); }
   .tabs button { position: relative; height: 38px; padding: 0; border: 0; background: none; color: var(--text-2); font-family: var(--f-head); font-weight: 600; font-size: 0.92rem; letter-spacing: 0.05em; text-transform: uppercase; }

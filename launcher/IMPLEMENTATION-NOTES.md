@@ -424,3 +424,35 @@ time. Each is a candidate for a spec or D-entry update by the lead.
 98. **ci.ps1 and a running UI dev server**: `npm ci` deletes `node_modules`; while another agent's `vite dev` holds ui-v3's rolldown
     binding the step fails with EPERM and leaves ui-v3's node_modules half-deleted (happened once in this run; restored with
     `npm install`, lockfile unchanged). Run `ci.ps1 -SkipUi` plus the UI checks without `npm ci` while a dev server runs.
+
+## ui-v3 premium pass: runtime art set (2026-11-12, for the packaging agent)
+
+The ui-v3 premium pass (D-032/D-034: real client art, cinematic heroes, official WoW web fonts) needs these from the shell.
+Nothing below is required for the app to work: every slot already degrades (hero loop → poster → still key art → ember
+surface; zone painting → loading screen; title → Montserrat wordmark; title "B" → vector tile), as the portable real-app
+run showed. Evidence: `launcher/ui-v3/screenshots/realapp-*.png` (gitignored), shell built from this tree with a separate
+`CARGO_TARGET_DIR` (debug, `bronzebeard-launcher` 0.3.4), `BB_LAUNCHER_HOME` portable home, real engine on `dev:tauri`.
+
+1. **`tools/client-art.list` grew (already active, no code change).** New single-BLP entries the Rust extractor
+   (`bb_client::clientart`, `include_str!`) and the Python tool now produce: `realm-title-mark` (crop of the title "B",
+   `crop=14,60,102,181` on `RealmTitles\Bronzebeard.blp`, listed a second time beside `realm-title-bronzebeard`),
+   `spec-<class>` ×9 (`CAOverhaul\2\BG\bg-<class>-<spec>.blp`, `crop=0,0,512,360`), `crest-<class>` ×9
+   (`Interface\Icons\crest_<class>.blp`). `cargo test -p bb-client --lib clientart` passes on the new list (4/4). Existing
+   caches need one re-extract (Tools & Diagnostics) to gain them; until then those slots show their fallbacks.
+2. **Hero loops (not in any MPQ).** `http://bbart.localhost/hero-<id>.webm` and `hero-<id>-poster.png`, ids
+   `dwarf-hunter`, `dunmorogh-ironforge`, `frostwyrm-icecrown`, `lichking-throne`, `horde-fire` (the 1280 encodes from
+   `tools/assets/make_hero_loops.py` / `hero-loops.list`, 2.1–3.4 MB each, ≈ 15 MB total). Shell work: (a) put them in the
+   runtime art set (private feed object or a post-extract ffmpeg step; the source AVIs are loose `Data\enUS\Interface\Cinematics`
+   files in the player's own client), (b) `src-tauri/src/art.rs` must also serve `[a-z0-9-]+\.webm` as `video/webm` **with
+   HTTP Range support** (WebView2 seeks/loops with range requests), (c) `tauri.conf.json` CSP: `media-src 'self'
+   http://bbart.localhost` (svelte.config.js already has it; the shell CSP still says `media-src 'self'`).
+3. **Zone paintings (stitched, 12 tiles).** `map-ironforge`, `map-dunmorogh`, `map-dunkazad` (`Interface\WorldMap\<Zone>\<Zone>1..12.blp`,
+   4×3 tiles of 256 → crop 1002×668) need a stitch option in the extractor (or ship them with the hero loops). Fallbacks:
+   `ls-deeprun-tram`, `ls-snowgrave`, `ls-uldaman`.
+4. **App icon / tray.** The vector fallback mark is `launcher/ui-v3/static/favicon.svg` (orange `#e8731c` tile, white geometric
+   "B", r=7/32). The tray/installer icons (`src-tauri/icons/*`, still the older bronze anvil hexagon) should be regenerated from it so app, tray and favicon match; the
+   in-app top-left mark is the client "B" (`realm-title-mark`) in private builds.
+5. **Public builds** keep zero client art: `npm run build` strips `static/client-art` and now also refuses `.webm/.mp4` in
+   `build/` (`scripts/strip-client-art.mjs`); the src-tauri `bundle_contains_no_client_art` test is unchanged.
+6. Dev copies: `node launcher/ui-v3/scripts/pack-art.mjs` (list: `launcher/tools/client-art-pack.list`, source: the private
+   asset pack) next to the existing `extract-client-art.py` step.

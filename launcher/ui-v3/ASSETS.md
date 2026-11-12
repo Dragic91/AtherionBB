@@ -2,7 +2,7 @@
 
 This file lists every bundled third-party file with its source, author and licence. Nothing is loaded from the network at runtime (strict CSP).
 
-**Bundled (committed) files** contain no Blizzard or Ascension material: no logos, fonts or Battle.net assets. The app logo slot shows our own wordmark.
+**Bundled (committed) files** contain no Blizzard or Ascension material: no logos, fonts or Battle.net assets. In a public build (no client art) the app logo slot shows our own vector fallback mark and a Montserrat wordmark; private builds show the realm's own title lettering from the player's client (below).
 
 **Images** are real World of Warcraft / Ascension art, extracted from the player's own client at build time (owner decision D-032). They are not committed and not part of a public build; see "Client-origin art" below. No stock photography is used.
 
@@ -12,7 +12,7 @@ The Battle.net look comes only from layout, colour values, type roles and propor
 
 | File | What | Licence |
 |---|---|---|
-| `src/lib/components/Logo.svelte`, `static/favicon.svg` | Bronzebeard mark (flat bronze disc `#b87440` with two white peaks) and the wordmark, set in Plus Jakarta Sans 800 with a "WARCRAFT REBORN" caps line. Plain shapes, no gradients. | project-owned |
+| `src/lib/components/Logo.svelte`, `static/favicon.svg` | Vector fallback mark: a flat orange tile (`--brand`) with a geometric "B" (favicon, tray, and every logo slot when no client art is present), plus the plain Montserrat wordmark fallback and the "WARCRAFT REBORN" caps line. The private-build logo itself is client art (`realm-title-*`, below). | project-owned |
 | Discord card glyph in `Icon.svelte` (`discord`) | A generic speech-bubble drawing, not Discord's logo | project-owned |
 
 ## Icons: Lucide (ISC)
@@ -21,15 +21,19 @@ The Battle.net look comes only from layout, colour values, type roles and propor
 |---|---|---|
 | 70 line icons (`src/lib/components/Icon.svelte`) | npm `lucide` **1.61.0** (released 2026-10-21), https://lucide.dev | ISC, © Lucide Contributors (and Feather, MIT, © Cole Bemis). The licence ships in `node_modules/lucide/LICENSE`. The icon path data is compiled into the bundle (tree-shaken); nothing is fetched at runtime. |
 
-## Fonts: SIL Open Font License 1.1
+## Fonts: SIL Open Font License 1.1 (D-034)
 
-The fonts come from the Fontsource npm packages, which repackage the Google Fonts releases. Only the WOFF2 Latin subset is bundled, unmodified. The licence texts are in `static/fonts/licenses/`.
+The official World of Warcraft website's own web fonts (computed styles read from worldofwarcraft.blizzard.com, 2026-11-12):
+Montserrat for headings and nav caps, Roboto for body text, Open Sans for controls. They are Google Fonts (OFL), not Blizzard
+property. Static WOFF2 Latin files from the Fontsource npm packages (the same 5.3.0 pins as `website/`), unmodified; licence
+texts in `static/fonts/licenses/`. Plus Jakarta Sans and Noto Sans (the v3 stand-ins) are removed.
 
 | File | Family | Package | Copyright | Role |
 |---|---|---|---|---|
-| `plus-jakarta-sans-latin-wght-normal.woff2` | Plus Jakarta Sans (variable 200–800) | @fontsource-variable/plus-jakarta-sans 5.2.8 (2025-09-17) | The Plus Jakarta Sans Project Authors (Tokotype) | Headings, nav tabs, buttons, caps labels: the free stand-in for Battle.net's **Object Sans** |
-| `noto-sans-latin-wght-normal.woff2` | Noto Sans (variable 100–900) | @fontsource-variable/noto-sans 5.2.10 (2025-09-17) | The Noto Project Authors | Body/UI text: the **same** face the Battle.net app uses for body text |
-| `jetbrains-mono-latin-400-normal.woff2` | JetBrains Mono | @fontsource/jetbrains-mono 5.2.8 (copied from ui-v2) | The JetBrains Mono Project Authors | File paths, logs, error codes |
+| `montserrat-latin-{500,600,700}-normal.woff2` | Montserrat | @fontsource/montserrat 5.3.0 | The Montserrat Project Authors | Headings (700), nav tabs and caps labels (600) |
+| `roboto-latin-{400,500,700}-normal.woff2` | Roboto | @fontsource/roboto 5.3.0 | The Roboto Project Authors | Body text |
+| `open-sans-latin-{400,600,700}-normal.woff2` | Open Sans | @fontsource/open-sans 5.3.0 | The Open Sans Project Authors | Buttons, chips, inputs, menus |
+| `jetbrains-mono-latin-400-normal.woff2` | JetBrains Mono | @fontsource/jetbrains-mono 5.2.8 | The JetBrains Mono Project Authors | File paths, logs, error codes |
 
 ## Client-origin art (not committed, private feed only, D-032)
 
@@ -54,18 +58,20 @@ WIDE loading screens are 2048×1024 in the client; we crop away the gold frame a
 
 | File (`static/client-art/`) | Size | Source (archive : MPQ path) | Use |
 |---|---|---|---|
-| `realm-bronzebeard.webp` (+`-sm`) | 2048×2048 | `Data/patch-A.MPQ` : `Interface\GLUES\RealmList\Bronzebeard.blp` | Bronzebeard realm-card art (Magni): home slide 1, game hero, welcome, character page |
-| `ls-blackrock-depths.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreenblackrockdepthsWIDE.blp` | news: 1.2.0 Deepforge; patch notes; screenshot sample |
-| `ls-molten-core.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreenmoltencoreWIDE.blp` | home slide 3 (Ultra-HD); wizard Ultra-HD tile; screenshot sample |
+| `realm-bronzebeard.webp` (+`-sm`) | 2048×2048 | `Data/patch-A.MPQ` : `Interface\GLUES\RealmList\Bronzebeard.blp` | Bronzebeard realm-card art (Magni): news/featured card art, hero still fallback |
+| `realm-title-bronzebeard.webp` | 992×113 (trim) | `Data/patch-A.MPQ` : `Interface\GLUES\RealmList\RealmTitles\Bronzebeard.blp` | the game logo: Home carousel, game-page hero, welcome, wizard |
+| `realm-title-mark.webp` | 88×121 (crop 14,60,102,181) | same BLP | the app mark: the "B" of the realm title (top-left, favourites badges, presence, version card) |
+| `ls-blackrock-depths.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreenblackrockdepthsWIDE.blp` | news/featured card art; patch notes; screenshot sample |
+| `ls-molten-core.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreenmoltencoreWIDE.blp` | Ultra-HD card art; wizard Ultra-HD tile; hero still fallback |
 | `ls-blackwing-lair.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreenblackwinglairWIDE.blp` | news: Ultra-HD profile |
 | `ls-zulgurub.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreenzulgurubWIDE.blp` | screenshot sample |
 | `ls-ahnqiraj.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreenahnqiraj40manWIDE.blp` | screenshot sample |
 | `ls-blackrock-spire.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreenblackrockspireWIDE.blp` | armory backdrop key |
-| `ls-uldaman.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreenuldamanWIDE.blp` | news: Runestones of the Old Clans (Khaz Modan); screenshot sample |
-| `ls-gnomeregan.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreengnomereganWIDE.blp` | news: feed moved (Dun Morogh tech) |
-| `ls-deeprun-tram.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreendeepruntramWIDE.blp` | news: Thursday maintenance (Ironforge tram) ; screenshot sample |
+| `ls-uldaman.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreenuldamanWIDE.blp` | news card art; fallback for the Dun Kazad painting; screenshot sample |
+| `ls-gnomeregan.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreengnomereganWIDE.blp` | news card art |
+| `ls-deeprun-tram.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreendeepruntramWIDE.blp` | news card art; fallback for the Ironforge painting; screenshot sample |
 | `ls-eastern-kingdoms.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreeneasternkingdom2WIDE.blp` | wizard Standard tile; news page key; screenshot sample |
-| `ls-snowgrave.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\LoadScreenSnowgraveWIDE.blp` | home slide 2 + news: Winter in Dun Morogh; screenshot sample |
+| `ls-snowgrave.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\LoadScreenSnowgraveWIDE.blp` | news card art; fallback for the Dun Morogh painting; screenshot sample |
 | `class-warrior.webp` | 224×289 | `Data/patch-A.MPQ` : `Interface\AddOns\AwAddons\Textures\CardFrame\ClassIcons\warrior.blp` | class crest on character cards and armory |
 | `class-paladin.webp` | 195×242 | `Data/patch-A.MPQ` : `Interface\AddOns\AwAddons\Textures\CardFrame\ClassIcons\paladin.blp` | class crest on character cards and armory |
 | `class-hunter.webp` | 230×247 | `Data/patch-A.MPQ` : `Interface\AddOns\AwAddons\Textures\CardFrame\ClassIcons\hunter.blp` | class crest on character cards and armory |
@@ -75,16 +81,16 @@ WIDE loading screens are 2048×1024 in the client; we crop away the gold frame a
 | `class-mage.webp` | 231×209 | `Data/patch-A.MPQ` : `Interface\AddOns\AwAddons\Textures\CardFrame\ClassIcons\mage.blp` | class crest on character cards and armory |
 | `class-warlock.webp` | 234×208 | `Data/patch-A.MPQ` : `Interface\AddOns\AwAddons\Textures\CardFrame\ClassIcons\warlock.blp` | class crest on character cards and armory |
 | `class-druid.webp` | 200×209 | `Data/patch-A.MPQ` : `Interface\AddOns\AwAddons\Textures\CardFrame\ClassIcons\druid.blp` | class crest on character cards and armory |
-| `icon-hammer-deepforge.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_hammer_17.blp` | item: Hammer of the Deepforge |
+| `icon-hammer-deepforge.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_hammer_17.blp` | item icon (unused since the premium pass) |
 | `icon-rhokdelar.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_weapon_bow_13.blp` | item: Rhok'delar |
 | `icon-sulfuras.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_hammer_unique_sulfuras.blp` | item: Sulfuras, Hand of Ragnaros |
 | `icon-lionheart-helm.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_helmet_36.blp` | item: Lionheart Helm |
-| `icon-bulwark.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_shield_09.blp` | item: Bronzebeard Bulwark |
+| `icon-bulwark.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_shield_09.blp` | item icon (unused since the premium pass) |
 | `icon-pauldrons-might.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_shoulder_29.blp` | item: Pauldrons of Might |
 | `icon-breastplate-wrath.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_chest_plate09.blp` | item: Breastplate of Wrath |
 | `icon-gauntlets-might.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_gauntlets_20.blp` | item: Gauntlets of Might |
 | `icon-legplates-wrath.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_pants_04.blp` | item: Legplates of Wrath |
-| `icon-rune-old-clans.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_misc_rune_06.blp` | item: Rune of the Old Clans |
+| `icon-rune-old-clans.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_misc_rune_06.blp` | item icon (unused since the premium pass) |
 | `icon-beaststalker-cap.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_helmet_05.blp` | item: Beaststalker's Cap |
 | `icon-beaststalker-tunic.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_chest_chain_05.blp` | item: Beaststalker's Tunic |
 | `icon-circlet-prophecy.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_crown_01.blp` | item: Circlet of Prophecy |
@@ -99,6 +105,22 @@ WIDE loading screens are 2048×1024 in the client; we crop away the gold frame a
 | `icon-zone-dun-morogh.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\achievement_zone_dunmorogh.blp` | zone: Dun Morogh |
 | `icon-zone-ironforge.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\Achievement_Zone_Ironforge.blp` | zone: Ironforge |
 | `icon-unknown.webp` | 64×64 | `Data/patch-I.MPQ` : `Interface\icons\inv_misc_questionmark.blp` | fallback icon |
+
+### Premium pass additions (2026-11-12): from the private asset pack
+
+Copied from `E:\Bronzebeard\assets-private` (CATALOG.md) by `scripts/pack-art.mjs` using `launcher/tools/client-art-pack.list`
+(crop/trim in headless Chromium, re-encoded to WebP; videos copied). Same rules: gitignored, client-origin, private builds only.
+
+| File (`static/client-art/`) | Size | Source | Use |
+|---|---|---|---|
+| `hero-dwarf-hunter.webm` + `-poster.webp` | 1280×580, 11.4 s, 2.7 MB | `WOW_Intro_1024.avi` 37.8–50.2 s (tools/assets/hero-loops.list) | Home slide 1 |
+| `hero-dunmorogh-ironforge.webm` + `-poster.webp` | 1280×580, 12.7 s, 3.4 MB | `WOW_Intro_1024.avi` 49.6–63.3 s | Home slide 2, game-page hero, welcome |
+| `hero-frostwyrm-icecrown.webm` + `-poster.webp` | 1280×580, 14.8 s, 3.1 MB | `WOW_Intro_LK_1024.avi` 144.6–160.4 s | Home slide 3 |
+| `hero-lichking-throne.webm` + `-poster.webp` | 1280×580, 16.9 s, 2.1 MB | `WOW_Intro_LK_1024.avi` 12.4–30.3 s | Home slide 4 |
+| `hero-horde-fire.webm` + `-poster.webp` | 1280×580, 11.5 s, 3.4 MB | `WOW_Intro_1024.avi` 124.6–139.2 s | Home slide 5 |
+| `map-ironforge.webp`, `map-dunmorogh.webp`, `map-dunkazad.webp` | 1002×668 | stitched `Interface\WorldMap\<zone>\<zone>1..12.blp` | news / featured card art |
+| `spec-<class>.webp` (9) | 512×360 (crop 0,0,512,360) | `Data/patch-A.MPQ` : `Interface\AddOns\AwAddons\Textures\CAOverhaul\2\BG\bg-<class>-<spec>.blp` | character card banners, armory sheet |
+| `crest-<class>.webp` (9) | 64×64 | `Data/patch-I.MPQ` : `Interface\Icons\crest_<class>.blp` | class badges in list rows (account list view, armory results) |
 
 ## Sound: CC0 (reused from ui-v2)
 

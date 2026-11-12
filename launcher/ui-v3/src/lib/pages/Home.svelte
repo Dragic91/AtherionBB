@@ -44,7 +44,7 @@
     <div class="stage">
       {#if slide}
         {#key slide.id}
-          <div class="art" in:fade={{ duration: app.reducedMotion ? 0 : 420 }}><HeroVideo loop={loopFor(app.slideIndex)} /></div>
+          <div class="art" in:fade={{ duration: app.reducedMotion ? 0 : 420 }}><HeroVideo loop={loopFor(app.slideIndex)} zoom={loopFor(app.slideIndex).zoom} /></div>
         {/key}
         <div class="shade" aria-hidden="true"></div>
         <div class="copy" aria-live="polite">
