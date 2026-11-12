@@ -286,7 +286,7 @@ pub async fn ledger(State(st): State<AppState>, AnyAuth(s): AnyAuth, Query(q): Q
         .take(25)
         .map(|r| {
             json!({"id": r.i("id"), "currency": r.s("currency"), "delta": r.i("delta"), "balanceAfter": r.i("balance_after"), "reason": r.s("reason"),
-                   "orderId": r.os("order_id"), "paymentId": r.os("payment_id"), "test": r.os("note").is_some_and(|n| n.starts_with("test")), "note": r.os("note"), "at": iso(r.i("t"))})
+                   "orderId": r.os("order_id"), "paymentId": r.os("payment_id"), "test": r.os("note").is_some_and(|n| n.starts_with("test")), "note": r.os("note"), "at": iso(r.i("t")), "createdAt": iso(r.i("t"))})
         })
         .collect();
     Ok(Json(json!({"page": page, "hasMore": rows.len() > 25, "items": items})).into_response())
@@ -436,7 +436,7 @@ pub async fn notices(State(st): State<AppState>, AnyAuth(s): AnyAuth) -> ApiResu
             let sku = r.os("sku");
             let o = sku.as_deref().and_then(|k| c.offer(k));
             json!({"id": r.i("id"), "kind": r.s("kind"), "orderId": r.os("order_id"), "sku": sku, "name": o.map(|o| o.name.clone()),
-                   "icon": o.and_then(|o| o.icon.clone()), "quality": o.map(|o| o.quality), "at": iso(r.i("t")), "seen": r.os("seen_at").is_some()})
+                   "icon": o.and_then(|o| o.icon.clone()), "quality": o.map(|o| o.quality), "at": iso(r.i("t")), "createdAt": iso(r.i("t")), "seen": r.os("seen_at").is_some(), "seenAt": r.os("seen_at")})
         })
         .collect();
     let unseen = items.iter().filter(|i| i["seen"] == json!(false)).count();
@@ -453,7 +453,8 @@ pub struct SeenBody {
 /// POST /v1/shop/notices/seen {ids:[…]} | {all:true}
 pub async fn notices_seen(State(st): State<AppState>, AnyAuth(s): AnyAuth, JsonBody(b): JsonBody<SeenBody>) -> ApiResult<Response> {
     require_enabled(&st)?;
-    if b.all {
+    // no ids = all (launcher client); {all: true} = all (website)
+    if b.all || b.ids.is_empty() {
         sqlx::query(
             &st.db
                 .sql("UPDATE {auth}.shop_notice SET seen_at = UTC_TIMESTAMP() WHERE account_id = ? AND seen_at IS NULL"),
@@ -473,7 +474,12 @@ pub async fn notices_seen(State(st): State<AppState>, AnyAuth(s): AnyAuth, JsonB
             .await?;
         }
     }
-    Ok(StatusCode::NO_CONTENT.into_response())
+    let unseen = sqlx::query(&st.db.sql("SELECT COUNT(*) AS n FROM {auth}.shop_notice WHERE account_id = ? AND seen_at IS NULL"))
+        .bind(s.account_id)
+        .fetch_one(&st.db.pool)
+        .await?
+        .i("n");
+    Ok(Json(json!({"unseen": unseen})).into_response())
 }
 
 /// POST /v1/shop/offers/{sku}/preview — "Preview in game" (spec §13.3): queues a `preview` notice; the worldserver

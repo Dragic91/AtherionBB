@@ -512,7 +512,7 @@ pub async fn order_json(st: &AppState, r: &sqlx::mysql::MySqlRow, viewer: u32) -
         "target": r.oi("target_guid").map(|g| json!({"guid": g, "name": target_name})),
         "gift": is_gift.then(|| json!({"toCharacter": if buyer { audit["giftTo"].clone() } else { Value::Null }, "message": r.os("gift_message"), "from": if buyer { Value::Null } else { json!(target_name) }})),
         "lines": line_json,
-        "canCancel": can_cancel, "cancelUntil": can_cancel.then(|| iso(created + st.cfg.shop.cancel_secs)),
+        "canCancel": can_cancel, "cancelUntil": can_cancel.then(|| iso(created + st.cfg.shop.cancel_secs)), "cancellableUntil": can_cancel.then(|| iso(created + st.cfg.shop.cancel_secs)),
         "canRequestRefund": can_refund, "refundUntil": can_refund.then(|| iso(paid + st.cfg.shop.refund_days * 86400)),
         "canResend": can_resend,
     }))

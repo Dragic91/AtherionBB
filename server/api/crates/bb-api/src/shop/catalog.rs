@@ -382,12 +382,17 @@ pub fn offer_json(c: &Catalog, o: &Offer, t: i64, v: &Viewer, cfg: &crate::confi
         "itemCount": o.item_count,
         "icon": o.icon,
         "category": cat.map(|c| c.slug.clone()),
+        "categoryId": o.category_id,
+        "categorySlug": cat.map(|c| c.slug.clone()),
         "categoryName": cat.map(|c| c.name.clone()),
         "service": o.service,
         "powerClass": o.power_class,
         "origin": o.origin,
-        "priceDp": p.list,
+        // priceDp = what this buyer pays now (sale and bundle reduction applied); listPriceDp = the struck-through list price
+        "priceDp": p.dp,
+        "listPriceDp": p.list,
         "priceVp": p.vp,
+        "sale": p.sale.map(|_| json!({"label": p.sale_label, "pct": discount, "endsAt": p.sale_ends.map(iso)})),
         "salePriceDp": p.sale,
         "saleEndsAt": p.sale_ends.map(iso),
         "saleLabel": p.sale_label,
@@ -399,7 +404,8 @@ pub fn offer_json(c: &Catalog, o: &Offer, t: i64, v: &Viewer, cfg: &crate::confi
         "availableTo": o.available_to.map(iso),
         "maxPerAccount": o.max_per_account,
         "allowableClass": o.allowable_class,
-        "flags": {
+        "flags": o.flags.iter().collect::<std::collections::BTreeSet<_>>(),
+        "traits": {
             "giftable": o.flag("gift_ok"),
             "refundable": o.flag("refund_ok"),
             "accountUnlock": o.flag("account_unlock") || o.is_collection(),
@@ -411,6 +417,8 @@ pub fn offer_json(c: &Catalog, o: &Offer, t: i64, v: &Viewer, cfg: &crate::confi
         "owned": v.signed_in.then_some(owned || all_owned),
         "wishlisted": v.signed_in.then(|| v.wishlist.contains_key(&o.sku)),
         "purchasable": !(owned || all_owned) && (p.dp.is_some() || p.vp.is_some()),
+        "lockedReason": if owned { Some("owned") } else if all_owned { Some("bundle_owned") } else if p.dp.is_none() && p.vp.is_none() { Some("power") } else { None },
+        "availableFrom": o.available_from.map(iso),
     })
 }
 
@@ -433,6 +441,9 @@ pub struct CatalogQuery {
     giftable: Option<String>,
     wishlist: Option<String>,
     skus: Option<String>,
+    /// aliases used by the launcher client (spec §11 CHANGED (launcher)): min/max DP, owned=1|0
+    min: Option<i64>,
+    max: Option<i64>,
 }
 
 fn yes(v: &Option<String>) -> bool {
@@ -483,6 +494,14 @@ pub async fn list(State(st): State<AppState>, ClientIp(ip): ClientIp, OptAuth(s)
         }
     }
     let v = viewer(&st, s.as_ref().map(|s| s.account_id)).await?;
+    let mut q = q;
+    q.min_dp = q.min_dp.or(q.min);
+    q.max_dp = q.max_dp.or(q.max);
+    q.owned = match q.owned.as_deref() {
+        Some("1") => Some("owned".into()),
+        Some("0") => Some("unowned".into()),
+        _ => q.owned,
+    };
     let cats = q.cat.as_deref().filter(|x| !x.is_empty() && *x != "all").map(|x| subtree(&c, x));
     let needle = q.q.as_deref().map(norm).filter(|x| x.trim().len() >= 2);
     let skus: Option<HashSet<&str>> = q.skus.as_deref().map(|x| x.split(',').take(60).collect());
@@ -547,7 +566,7 @@ pub async fn list(State(st): State<AppState>, ClientIp(ip): ClientIp, OptAuth(s)
         .iter()
         .filter(|x| c.category_visible(x.id))
         .map(|x| {
-            json!({"slug": x.slug, "name": x.name, "icon": x.icon, "parent": x.parent.and_then(|p| c.category(p)).map(|p| p.slug.clone()), "count": counts.get(&x.id).copied().unwrap_or(0)})
+            json!({"id": x.id, "slug": x.slug, "name": x.name, "icon": x.icon, "parent": x.parent.and_then(|p| c.category(p)).map(|p| p.slug.clone()), "parentId": x.parent, "sort": x.sort, "count": counts.get(&x.id).copied().unwrap_or(0)})
         })
         .collect();
     let body = json!({
@@ -615,7 +634,7 @@ pub async fn detail(State(st): State<AppState>, ClientIp(ip): ClientIp, OptAuth(
     j["lines"] = json!(lines);
     j["item"] = json!(item);
     j["related"] = json!(related);
-    j["preview"] = json!({"inGame": previewable, "displayId": o.display_id});
+    j["preview"] = json!({"inGame": previewable, "kind": if previewable { "model" } else { "none" }, "displayId": o.display_id});
     j["evidence"] = json!(o.evidence);
     j["catalogVersion"] = json!(c.version(t));
     let mut r = Json(j).into_response();
@@ -646,7 +665,7 @@ pub async fn suggest(State(st): State<AppState>, ClientIp(ip): ClientIp, Query(q
         .iter()
         .filter(|x| c.category_visible(x.id) && norm(&x.name).contains(&needle))
         .take(2)
-        .map(|x| json!({"type": "category", "slug": x.slug, "name": x.name}))
+        .map(|x| json!({"type": "category", "kind": "category", "slug": x.slug, "name": x.name}))
         .collect();
     let mut hits: Vec<(u8, &Offer)> = c
         .offers
@@ -667,7 +686,7 @@ pub async fn suggest(State(st): State<AppState>, ClientIp(ip): ClientIp, Query(q
         .collect();
     hits.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.name.len().cmp(&b.1.name.len())));
     for (_, o) in hits.into_iter().take(8 - out.len()) {
-        out.push(json!({"type": "offer", "sku": o.sku, "name": o.name, "quality": o.quality, "icon": o.icon, "category": c.category(o.category_id).map(|x| x.name.clone()), "kind": o.kind}));
+        out.push(json!({"type": "offer", "kind": "offer", "offerKind": o.kind, "sku": o.sku, "name": o.name, "quality": o.quality, "icon": o.icon, "category": c.category(o.category_id).map(|x| x.name.clone()), "categoryName": c.category(o.category_id).map(|x| x.name.clone())}));
     }
     Ok(Json(json!({"q": needle, "suggestions": out})).into_response())
 }
@@ -682,7 +701,10 @@ pub async fn config(State(st): State<AppState>) -> ApiResult<Response> {
         "test": provider.is_some_and(|p| p.is_test()),
         "provider": provider.map_or("none", |p| p.id()),
         "paymentsAvailable": provider.is_some(),
-        "currencies": [{"code": "DP", "name": "Donation Points"}, {"code": "VP", "name": "Loyalty Points"}],
+        "testMode": provider.is_some_and(|p| p.is_test()),
+        "currencies": ["DP", "VP"],
+        "currencyNames": {"DP": "Donation Points", "VP": "Loyalty Points"},
+        "urls": {"shop": format!("{}/shop/", st.cfg.shop_web_url()), "points": format!("{}/shop/points/", st.cfg.shop_web_url()), "orders": format!("{}/shop/orders/", st.cfg.shop_web_url())},
         "moneyCurrency": s.payments.currency,
         "catalogVersion": version,
         "webUrl": st.cfg.shop_web_url(),

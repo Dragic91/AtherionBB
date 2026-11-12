@@ -142,7 +142,9 @@ async fn signed_in_catalog_marks_owned_lines_and_reduces_bundles() {
     assert_eq!(offer(&r.body, "v-176142")["owned"], json!(true));
     assert_eq!(offer(&r.body, "v-176142")["purchasable"], json!(false));
     let b = offer(&r.body, "b-original-9");
-    assert_eq!(b["priceDp"], json!(2400));
+    assert_eq!(b["listPriceDp"], json!(2400));
+    assert_eq!(b["priceDp"], json!(1900), "priceDp = what this buyer pays");
+    assert_eq!(b["lockedReason"], Value::Null);
     assert_eq!(b["bundlePriceDp"], json!(1900), "list 2400 − owned line 500 (§6.5)");
     assert_eq!(b["ownedLines"], json!(["v-176142"]));
     let owned = w.get(&t, "/v1/shop/catalog?owned=owned").await.body;
@@ -589,7 +591,9 @@ async fn wishlist_sale_alerts_notices_and_monthly_limit() {
     assert_eq!(sales[0]["sku"], json!("v-106562"));
     assert_eq!(n.body["unseen"], json!(1));
     assert_eq!(w.get(&t, "/v1/shop/notices").await.body["unseen"], json!(1));
-    assert_eq!(w.post(&t, "/v1/shop/notices/seen", json!({"all": true})).await.status, StatusCode::NO_CONTENT);
+    let seen = w.post(&t, "/v1/shop/notices/seen", json!({"all": true})).await;
+    assert_eq!(seen.status, StatusCode::OK);
+    assert_eq!(seen.body["unseen"], json!(0));
     assert_eq!(w.get(&t, "/v1/shop/notices").await.body["unseen"], json!(0));
     assert_eq!(
         t.req(
@@ -951,7 +955,10 @@ async fn promotions_admin_grants_wipe_test_and_integrity_mismatch() {
     assert_eq!(po.status, StatusCode::OK);
     assert_ne!(t.get("/v1/shop/config").await.body["catalogVersion"], v1);
     let o = t.get("/v1/shop/offers/v-99484").await.body;
-    assert_eq!(o["priceDp"], json!(1000));
+    assert_eq!(o["listPriceDp"], json!(1000));
+    assert_eq!(o["priceDp"], json!(800));
+    assert_eq!(o["sale"]["pct"], json!(20));
+    assert!(o["flags"].as_array().unwrap().iter().any(|f| f == "gift_ok"));
     assert_eq!(o["salePriceDp"], json!(800));
     assert_eq!(
         gm.send(&t, Method::PATCH, "/v1/shop/admin/offers/v-99484", json!({"hidden": true, "reason": "pulled"}))
