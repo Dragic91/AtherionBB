@@ -1,0 +1,134 @@
+Bronzebeard - merge fix for fix batch 10 + P19.N1/N6 + P19.Q0/Q1 (bb/merge-fix-b10)
+Date: 2026-11-12
+Core worktree: ~/bb-runtime/wt/mfix, branch bb/merge-fix-b10 from bb/bronzebeard/main f9f1f69fe (not pushed)
+Build: ~/bb-runtime/build-mfix (RelWithDebInfo, clang 18, SCRIPTS/MODULES static, TOOLS_BUILD all,
+       CONF_DIR=~/bb-runtime/run/verify-etc-mfix). Note: the first build of build-mfix lacked -DCONF_DIR, so the
+       worldserver looked for module configs in a non-existent install prefix and ran with module defaults
+       (seen as "Failed open file .../install-mfix-unused/etc/modules/*.conf" and "Raid Trials disabled"). Every
+       run made with that build (run/verify-mfix/m1-*, alone-*, challenges-32, diag1, d05-*) is void; all proof
+       below is from the rebuilt binary (v2-*, final-*), checked for 0 "Failed open file" and "Raid Trials enabled".
+Verify setup: ~/bb-runtime/run/verify-etc-mfix (copy of verify-etc-fix9, SourceDirectory = wt/mfix), run/modules-mfix,
+              wt/mfix/conf/verify-all.json (gitignored). Results under ~/bb-runtime/run/verify-mfix/.
+Trigger: combined gate ~/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261112-124328/report.json
+         (10 passed, 3 failed; each failure also failed alone).
+
+----------------------------------------------------------------------------------------------------------------------
+1. bb-P19-N1-questie-spawns-interact - "DISCRIMINATING: Efry Cogspark stands in Loch Modan"
+----------------------------------------------------------------------------------------------------------------------
+Root cause: duplicate spawn, not a DELETE or lookup problem. Both batches spawned Efry Cogspark 254000 for the same
+Questie point (AscensionNpcDB.lua:57, Loch Modan 35.20,48.60):
+  - P19.Q0 rev_20261116_11_p19_q01_quest_npcs_objects.sql (runs first: _11 < _19): guid 12191001 at the Questie point
+    (-5381.24, -2964.17, 322.95);
+  - P19.N1 rev_20261116_19_bb_p19_n1_01_questie_npc_spawns.sql (runs last): guid 9619042 on the client
+    QuestSuperTrack turn-in node 395 of quest 254005 (-5386.09, -2970.66, 322.06), 8.1 yd away.
+Neither file deletes the other's guid range, so both rows survive; the assertion counts nearby 254000 and saw 2
+(case result: actual 2, expected 1).
+Fix (per coordinator): no own Efry fix. bb/p19-n45 (9f8c4b4c1, SQL rev_20261116_45_bb_p19_n45_05_efry_single_spawn)
+already deletes guid 12191001 and repoints bb-P19-Q01-restored-sakari-mirsinth-quests to 9619042. Merged with --no-ff
+(commit 9762312b5). Resulting set (world DB coa_test_5ff229375900_world, built from this branch): guid 9003321
+(-6111.0, 369.6, Coldridge/Anvilmar) and guid 9619042 (-5386.1, -2970.7, Thelsamar) - exactly what the sources justify
+(Questie lists her in both zones; 254005's client QuestSuperTrack marker is the Thelsamar point).
+Note: the merge also brings P19.N2/N3 (bb/p19-n23) and P19.Q2/Q3 (bb/p19-q23), which bb/p19-n45 had merged.
+
+----------------------------------------------------------------------------------------------------------------------
+2. warchiefs-command-tracker-text-7355-7374 - "the tracker no longer sends players to Splintertree Post"
+----------------------------------------------------------------------------------------------------------------------
+Root cause: P19.Q1 rev_20261116_09_p19_q01_quest_fields.sql sets QuestCompletionLog of 14231 / 14233 back to the live
+Bronzebeard quest cache (questcache.tsv.gz, warcraft-reborn mode, rows 1882 / 1884):
+  14231 CompletedText = 'Report to Mitsuwa at Splintertree Post in Ashenvale.'
+        Objectives    = 'Report to Mitsuwa at Zoram'gar Outpost in Ashenvale.'
+  14233 CompletedText = 'Report to Furien at Tethris Aran in Desolace.'
+        Objectives    = 'Report to Mebok Mizzyrix at Ratchet in the Barrens.'
+(_modes of both rows include warcraft-reborn; this is what live sent.) The CoA scenario pins the later CoA rewrite
+(#7355/#7374), so it contradicts final live.
+Decision (D-025, final live wins): keep the cache text. The scenario moves to the scope group
+superseded-by-bb-variant (apps/coa-gameplay-test/bronzebeard-scope.json); bb-P19-Q01-quest-cache-parity asserts all
+86 fields of both quests, QuestCompletionLog included, against the cache.
+Pointer check (world DB coa_test_5ff229375900_world built from this branch, AreaTable.dbc from the server DataDir):
+  - 14231 ender Mitsuwa 12721: one spawn, guid 33136, map 1 (3333.3, 1028.3) = Zoram'gar Outpost. AreaTable has
+    Splintertree Post (431) and Zoram'gar Outpost (2897) in Ashenvale (331). The tracker line names a place that exists,
+    but Mitsuwa does not stand there; the quest log text and the ender point to Zoram'gar.
+  - 14233 ender Mebok Mizzyrix 3446: guid 14408, map 1 (-929.0, -3697.2) = Ratchet. Tethris Aran exists as area 2404
+    (Desolace), but no creature named Furien exists in our creature_template, and none in the live creaturecache.
+    The tracker line therefore names an NPC that does not exist on our realm (nor in the live caches).
+OPEN (owner question, not silently fixed): live Bronzebeard showed these stale tracker lines; restoring them keeps a
+misleading pointer (Splintertree instead of Zoram'gar; a non-existent Furien instead of Mebok at Ratchet). Options:
+(a) keep live wording (current state, D-025), or (b) owner override in docs/OWNER-DECISIONS.md to use the CoA text
+"Report to Mitsuwa at Zoram'gar Outpost in Ashenvale." / "Report to Mebok Mizzyrix at Ratchet in the Barrens." -
+then drop the two rows from rev_20261116_09 via a new pending file and move the scenario back into scope.
+
+----------------------------------------------------------------------------------------------------------------------
+3. challenges-adventure-mode-random-aggro - "and starts the 2-minute recovery of Adventurer Mode Random Aggro"
+----------------------------------------------------------------------------------------------------------------------
+Not caused by any of the three merged branches. Alone, the case fails on every branch tip and on main:
+  fix10 tip 6c63de2f3 (build-fix10)   FAIL  run/verify-mfix/tip-fix10-aggro/report.json
+  p19-n16 tip 556f7b30a (build-p19-n16) FAIL  run/verify-mfix/tip-p19-n16-aggro/report.json
+  p19-q01 tip 2fb6707c3 (build-p19-q01) FAIL  run/verify-mfix/tip-p19-q01-aggro/report.json
+  main: the trigger gate itself (build-verify, rev f9f1f69fe) FAIL, and the full main gate 20261112-102705 FAIL
+  fix10 tip, --gameplay-clock real (realm day 2026-11-12) PASS  run/verify-mfix/real-fix10tip-aggro/report.json
+History: it passed in every gate whose simulated realm day was 2026-11-12 (20261112-020528, -032857, -071523, fix10
+final-090544) and failed in every run whose simulated realm day was 2026-11-13 (20261112-102705, -124328, all runs
+above). The simulated clock starts at the NEXT realm-local 10:00 (CoAGameplayTest StartHour), so a gate started after
+10:00 runs on a different day and with a different object update order. That only changed which of two racing pulses
+fires first; the race itself is the bug.
+Diagnosis (temporary LOG_INFO in spell_ascension_adventure_mode_random_aggro, reverted; made on the first, misconfigured
+build): the only 888071 cast in the failing window was by the fixture wolf ("DIAG888071 check caster=Young Wolf ...
+delay=0"), not by the pulser. Confirmed with the correct configuration on the fix10 tip by an exploratory copy of the
+scenario with the new assert (run/verify-mfix/probe-fix10tip: FAIL "the wolf does not carry 302883" = the wolf has it). The wolf is
+a fixture creature the pulser summoned (faction 7, not friendly). ApplyChallengeSpell (mod-coa-challenges
+CoA.Challenges.Spells.cpp) copies every challenge aura to GetPlayerSummons(player), which includes such non-friendly
+"wild" summons, so the wolf got Adventure Mode 100 SLS 302883 (periodic trigger of 888071 every 15 s) at the same time
+as the player. When the wolf's period ticked first, its own pulse put it in combat with the pulser before the pulser's
+pulse ran, and the pulser's 888071 cooldown was still 0. The OnCreatureAddWorld path (CoAChallengesAllCreature)
+already gives auras only to summons the owner IsFriendlyTo; the challenge-start path lacked that rule. In game the
+same gap lets a hostile creature a player summoned (quest foes etc.) carry the player's Adventure Mode difficulty
+auras (health/damage scaling and its own random-aggro pulse).
+Fix: ApplyChallengeSpell filters the summons with player->IsFriendlyTo(summon), the same rule as the add-to-world
+hook. The scenario gains a discriminating assert: the wolf does not carry 302883.
+
+----------------------------------------------------------------------------------------------------------------------
+4. Two flaky P19 world-phase fixtures that blocked the combined bb-* gate (found while proving 1-3)
+----------------------------------------------------------------------------------------------------------------------
+bb-P19-N1-beginners-book-trains-in-three-zones failed in both batch runs of this branch (final-143942, final-145036)
+and earlier in main gate 20261112-102705 and c03w disc-121933, always "the book in Durotar opens its trainer window"
+with actor o at health 0; alone it passes. Cause: the level-10 orc joined world phase 1 at the start and waited at the
+scenario location (-8914, -133, Northshire) next to Marshal McBride 197 (faction 12, 5 yd) while the human did three
+zones; a dead player gets no trainer window. Fix: the orc joins phase 1 right before its own teleport.
+bb-P19-Q01-alliance-start-zone-quests failed in final-145036 (and in p19-n45 final-131435): "6 of 6 warrens credited"
+actual 5, actor goldshire (level 60) at health 0 at warren 6. Fix: set_health 5,000,000 after it joins phase 1
+(fixture-only; the quest contract is unchanged). Not fixed here: refs/parity/tools/p19_n16_scenarios.py (repo) still
+generates the old step order for the book scenario; regenerate only after porting the change there (P19.N1 owner).
+
+----------------------------------------------------------------------------------------------------------------------
+Commits (core worktree ~/bb-runtime/wt/mfix, branch bb/merge-fix-b10, not pushed)
+----------------------------------------------------------------------------------------------------------------------
+9762312b5 merge: bb/p19-n45 into bb/merge-fix-b10 (Efry fix rev_20261116_45_05 + P19.N2-N5 + Q2/Q3)
+62b8824f2 fix(CoA/Challenges): challenge auras reach only the player's friendly summons at challenge start
+578c9a672 test(scope): warchiefs-command-tracker-text-7355-7374 is superseded by the Bronzebeard quest cache
+288a2a9e1 test(P19): keep two world-phase fixture players alive in the combined gate
+
+----------------------------------------------------------------------------------------------------------------------
+Proof (rebuilt build-mfix with CONF_DIR; all after the 2026-11-12 power loss, from scratch, first run --refresh-world)
+----------------------------------------------------------------------------------------------------------------------
+Each case alone, 3 times (simulated clock, realm day 2026-11-13 - the day on which failure 3 used to fail):
+  challenges-adventure-mode-random-aggro            PASS x3  run/verify-mfix/v3-alone-challenges-adventure-mode-random-aggro-{1,2,3}
+  bb-P19-N1-questie-spawns-interact                 PASS x3  run/verify-mfix/v3-alone-bb-P19-N1-questie-spawns-interact-{1,2,3}
+  bb-P19-Q01-quest-cache-parity (replaces the       PASS x3  run/verify-mfix/v3-alone-bb-P19-Q01-quest-cache-parity-{1,2,3}
+    superseded warchiefs-command-tracker-text-7355-7374; that case alone still FAILS as intended, it pins the CoA text:
+    run/verify-mfix/v2-alone-warchiefs-command-tracker-text-7355-7374-1)
+  bb-P19-N1-beginners-book-trains-in-three-zones    PASS x3  run/verify-mfix/v3-alone-bb-P19-N1-beginners-book-trains-in-three-zones-{1,2,3}
+  bb-P19-Q01-alliance-start-zone-quests             PASS x3  run/verify-mfix/v3-alone-bb-P19-Q01-alliance-start-zone-quests-{1,2,3}
+Pre-fix probe (fix10 tip, correct config): the fixture wolf carries 302883 -> run/verify-mfix/probe-fix10tip.
+Final run: stages source, build, unit, gameplay; every bb-* scenario (bb-P19-* included) plus every start_challenge
+scenario (touched module), filtered through apps/coa-gameplay-test/bronzebeard-scope.json: 126 candidates, 111 in scope.
+  source PASSED 25/25, build PASSED, unit PASSED, gameplay PASSED 111 passed, 0 failed, 0 not_run,
+  0 passed_on_isolated_rerun; 0 "Failed open file", "Raid Trials enabled".
+  VERIFY ALL: PASSED  ~/bb-runtime/run/verify-mfix/final-165805/report.json (scenario list: final-165805.scenarios)
+Earlier batch runs final-143942 / final-145036 (before commit 288a2a9e1) failed only on the two fixtures of section 4.
+Out of scope in that list (scope file, unchanged except warchiefs): artisan-guild-xp-control-5264, bb-c01-callboard-
+rotation-quests, challenge-no-high-risk-loot, challenges-inn-sane-*, challenges-plains-stalker-minion-kill-credit-10341,
+challenges-refusal-wording, challenges-slow-and-steady-half-experience-10588, ironman-high-risk-trial-activates-at-
+level-1-*, lonely-artisan-craft-xp-5264, no-mail-challenge-* (class-gate / level-cap / coa-xp-rates / config-prerequisite /
+na-bb, see final-165805.excluded).
+Interrupted: a power loss (14:33-16:29) killed earlier runs; everything above was rerun from scratch afterwards.
+No config changes needed for the live realm; nothing was installed or deployed.
