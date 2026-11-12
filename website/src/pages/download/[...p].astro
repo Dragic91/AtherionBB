@@ -3,6 +3,7 @@
 // until a signed release exists the page says so instead of inventing a version or checksum.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
+import { KEY_ART } from '../../lib/art.ts';
 
 import { PUBLIC_MODE } from '../../lib/config.ts';
 export function getStaticPaths() {
@@ -11,8 +12,8 @@ export function getStaticPaths() {
 const release = null as null | { version: string; date: string; size: string; sha256: string; signer: string; notes: string; href: string };
 ---
 <BaseLayout title="Download the launcher" description="Download the Bronzebeard launcher for Windows 10/11.">
-  <PageHead title="Download the launcher" lead="Our launcher keeps your client up to date and points it at Bronzebeard." />
-  <div class="container stack">
+  <PageHead eyebrow="Windows 10 / 11" art={KEY_ART.download} title="Download the launcher" lead="Our launcher keeps your client up to date and points it at Bronzebeard." />
+  <div class="container stack page-body">
     {release ? (
       <div class="card">
         <p><a class="btn btn--primary" href={release.href} download>Download {release.version}</a></p>
@@ -32,4 +33,4 @@ const release = null as null | { version: string; date: string; size: string; sh
     <p class="notice">You need a compatible 3.3.5a client (build 12340) that you already have. We do not provide one.</p>
   </div>
 </BaseLayout>
-<style>.steps { padding-left: 1.4em; display: grid; gap: var(--bb-space-2); }</style>
+

@@ -1,30 +1,31 @@
 ---
-// Top bar (P18.2b reference look): slim near-black bar, round mark left, icon + label links, account links right,
-// hamburger drawer below 1200 px. Labels stay plain text so the accessible names are exactly the labels.
+// Top bar (P18.2c): the official WoW site's floating, rounded, translucent bar over full-bleed heroes — logo left, plain
+// Open Sans links, realm status, account and a gold "Play now" CTA right; a full-screen drawer below 1200 px.
+// It overlays the page (no layout height); every page opens with a hero (PageHead / home hero) that clears it.
 import { t } from '../i18n/index.ts';
-import { DISCORD_URL, PUBLIC_MODE } from '../lib/config.ts';
+import { DATABASE_ENABLED, DISCORD_URL, PUBLIC_MODE } from '../lib/config.ts';
 import { builtFeatures } from '../lib/content.ts';
 import Wordmark from './Wordmark.astro';
 import Beacon from './Beacon.astro';
-import Icon, { type IconName } from './Icon.astro';
+import Icon from './Icon.astro';
 
 const path = Astro.url.pathname;
 const features = await builtFeatures();
-const play = '/connect/';
-const primary: Array<{ href: string; label: string; icon: IconName }> = [
-  { href: play, label: 'Play', icon: 'play' },
-  ...(PUBLIC_MODE ? [{ href: '/download/', label: t('nav.download'), icon: 'download' as IconName }] : []),
-  { href: '/news/', label: t('nav.news'), icon: 'news' },
-];
-const after: Array<{ href: string; label: string; icon: IconName }> = [
-  { href: '/timeline/', label: t('nav.timeline'), icon: 'calendar' },
-  { href: '/armory/', label: t('nav.armory'), icon: 'shield' },
+const play = PUBLIC_MODE ? '/download/' : '/connect/';
+const links = [
+  { href: '/classes/', label: 'Classes' },
+  { href: '/news/', label: t('nav.news') },
+  { href: '/timeline/', label: t('nav.timeline') },
+  { href: '/armory/', label: t('nav.armory') },
+  ...(DATABASE_ENABLED ? [{ href: '/database/', label: 'Database' }] : []),
 ];
 const howToPlay = [
+  ...(PUBLIC_MODE ? [{ href: '/download/', label: t('nav.download') }] : []),
   { href: '/connect/', label: t('nav.connect') },
   { href: '/rules/', label: t('nav.rules') },
   { href: '/faq/', label: t('nav.faq') },
   { href: '/bugs/', label: t('nav.bugs') },
+  ...(DISCORD_URL ? [{ href: '/discord/', label: t('nav.discord') }] : []),
 ];
 const accountLinks = [
   { href: '/account/', label: t('account.overview') },
@@ -35,16 +36,12 @@ const accountLinks = [
 const isActive = (href: string) => path === href || (href !== '/' && path.startsWith(href));
 ---
 <header class="nav" data-nav>
-  <div class="nav__inner">
+  <div class="nav__bar">
     <a class="nav__brand" href="/" aria-label="Bronzebeard Warcraft Reborn: home"><Wordmark size="nav" /></a>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-drawer" data-nav-toggle>
-      <span class="nav__toggle-bars" aria-hidden="true"></span><span class="visually-hidden">{t('nav.menu')}</span>
-    </button>
     <nav class="nav__drawer" id="nav-drawer" aria-label={t('nav.primary')} data-nav-drawer>
       <ul class="nav__links">
-        {primary.map((l) => <li><a href={l.href} class="nav__link" aria-current={isActive(l.href) && l.label !== 'Play' ? 'page' : undefined}><Icon name={l.icon} />{l.label}</a></li>)}
         <li class="nav__split">
-          <a href="/features/" class="nav__link" aria-current={isActive('/features/') ? 'page' : undefined}><Icon name="star" />{t('nav.features')}</a>
+          <a href="/features/" class="nav__link" aria-current={isActive('/features/') ? 'page' : undefined}>{t('nav.features')}</a>
           {features.length > 0 && (
             <details class="menu" data-menu>
               <summary class="nav__link nav__chev" aria-label="Feature pages"><Icon name="chevron-down" size={16} /></summary>
@@ -55,74 +52,102 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
             </details>
           )}
         </li>
-        {after.map((l) => <li><a href={l.href} class="nav__link" aria-current={isActive(l.href) ? 'page' : undefined}><Icon name={l.icon} />{l.label}</a></li>)}
-        <li><Beacon href="/status/" class="nav__link" label={t('nav.status')} current={isActive('/status/')} /></li>
+        {links.map((l) => <li><a href={l.href} class="nav__link" aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a></li>)}
         <li>
           <details class="menu" data-menu>
-            <summary class="nav__link"><Icon name="book" />{t('nav.howToPlay')}</summary>
+            <summary class="nav__link">{t('nav.howToPlay')}<Icon name="chevron-down" size={16} /></summary>
             <ul class="menu__list">
               {howToPlay.map((l) => <li><a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a></li>)}
             </ul>
           </details>
         </li>
-        {DISCORD_URL && <li><a href="/discord/" class="nav__link" aria-current={isActive('/discord/') ? 'page' : undefined}><Icon name="chat" />{t('nav.discord')}</a></li>}
       </ul>
       <ul class="nav__links nav__links--end">
+        <li><Beacon href="/status/" class="nav__link nav__status" label={t('nav.status')} current={isActive('/status/')} /></li>
         <li data-auth="anon" class="nav__anon">
-          <a href="/account/login/" class="nav__link" aria-current={isActive('/account/login/') ? 'page' : undefined}><Icon name="login" />{t('nav.login')}</a>
-          {PUBLIC_MODE && <a href="/account/register/" class="nav__link" aria-current={isActive('/account/register/') ? 'page' : undefined}><Icon name="user-plus" />Register</a>}
+          <a href="/account/login/" class="nav__link" aria-current={isActive('/account/login/') ? 'page' : undefined}><Icon name="user" size={18} />{t('nav.login')}</a>
+          {PUBLIC_MODE && <a href="/account/register/" class="nav__link" aria-current={isActive('/account/register/') ? 'page' : undefined}>Register</a>}
         </li>
         <li data-auth="user" hidden>
           <details class="menu" data-menu>
-            <summary class="nav__link"><Icon name="user" /><span data-account-name>{t('nav.account')}</span></summary>
+            <summary class="nav__link"><Icon name="user" size={18} /><span data-account-name>{t('nav.account')}</span><Icon name="chevron-down" size={16} /></summary>
             <ul class="menu__list menu__list--end">
               {accountLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
               <li><button type="button" class="menu__button" data-logout>{t('nav.logout')}</button></li>
             </ul>
           </details>
         </li>
+        <li class="nav__cta-item"><a class="btn btn--primary nav__cta" href={play}>Play now</a></li>
       </ul>
     </nav>
+    <a class="btn btn--primary nav__cta nav__cta--bar" href={play}>Play</a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-drawer" data-nav-toggle>
+      <span class="nav__toggle-bars" aria-hidden="true"></span><span class="visually-hidden">{t('nav.menu')}</span>
+    </button>
   </div>
 </header>
 
 <style is:global>
-  .nav { position: sticky; top: 0; z-index: 50; background: linear-gradient(180deg, #151518 0%, var(--bb-surface-nav-bg) 100%); color: var(--bb-surface-nav-text); border-bottom: 1px solid #26262a; box-shadow: 0 2px 10px rgb(0 0 0 / .5); }
-  .nav__inner { display: flex; align-items: center; gap: var(--bb-space-4); min-height: var(--bb-nav-h); padding-inline: var(--bb-gutter); max-width: 1600px; margin-inline: auto; }
-  .nav__brand { text-decoration: none; color: inherit; display: inline-flex; min-height: 44px; align-items: center; margin-right: auto; }
-  .nav__toggle { display: inline-grid; place-items: center; width: 44px; height: 44px; background: none; border: 0; color: var(--bb-surface-nav-text); cursor: pointer; }
-  .nav__toggle-bars, .nav__toggle-bars::before, .nav__toggle-bars::after { display: block; width: 24px; height: 3px; border-radius: 2px; background: currentColor; position: relative; }
+  .nav { position: sticky; top: 0; z-index: 50; height: var(--bb-nav-total); margin-bottom: calc(-1 * var(--bb-nav-total)); padding: var(--bb-nav-gap) 0 0; pointer-events: none; }
+  .nav__bar { pointer-events: auto; display: flex; align-items: center; gap: var(--bb-space-4); height: var(--bb-nav-h); padding: 0 var(--bb-gutter); background: rgb(14 14 18 / .78); border-bottom: 1px solid rgb(255 255 255 / .06); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); transition: background-color var(--bb-motion-base) var(--bb-motion-ease), box-shadow var(--bb-motion-base); }
+  .nav[data-scrolled] .nav__bar { background: rgb(14 14 18 / .94); box-shadow: 0 10px 30px rgb(0 0 0 / .45); }
+  .nav__brand { text-decoration: none; color: inherit; display: inline-flex; min-height: 44px; align-items: center; margin-right: auto; flex: none; }
+  .nav__toggle { display: inline-grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; background: none; border: 0; color: var(--bb-surface-nav-text); cursor: pointer; }
+  .nav__toggle-bars, .nav__toggle-bars::before, .nav__toggle-bars::after { display: block; width: 22px; height: 2px; border-radius: 2px; background: currentColor; position: relative; transition: transform var(--bb-motion-base) var(--bb-motion-ease), background-color var(--bb-motion-fast); }
   .nav__toggle-bars::before, .nav__toggle-bars::after { content: ''; position: absolute; left: 0; }
-  .nav__toggle-bars::before { top: -8px; } .nav__toggle-bars::after { top: 8px; }
+  .nav__toggle-bars::before { top: -7px; } .nav__toggle-bars::after { top: 7px; }
+  .nav__toggle[aria-expanded='true'] .nav__toggle-bars { background: transparent; }
+  .nav__toggle[aria-expanded='true'] .nav__toggle-bars::before { transform: translateY(7px) rotate(45deg); }
+  .nav__toggle[aria-expanded='true'] .nav__toggle-bars::after { transform: translateY(-7px) rotate(-45deg); }
+  .nav__cta { min-height: 40px; padding: 0 22px; font-size: 13.5px; }
+  .nav__cta--bar { min-height: 38px; padding: 0 16px; }
   .nav__drawer { display: none; }
-  .nav__drawer[data-open] { display: flex; flex-direction: column; position: fixed; inset: var(--bb-nav-h) 0 0 0; background: var(--bb-surface-nav-bg); padding: var(--bb-space-4) var(--bb-gutter) var(--bb-space-8); overflow-y: auto; gap: var(--bb-space-4); }
-  .nav__links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-  .nav__link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 6px; color: var(--bb-surface-nav-text); text-decoration: none; font-family: var(--bb-font-ui); font-weight: 700; font-size: 18px; letter-spacing: 0; text-shadow: var(--bb-shadow-outline); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
-  .nav__link .icon { flex: none; filter: drop-shadow(0 1px 0 #000); }
-  .nav__link:hover { color: var(--bb-surface-nav-accent); }
-  .nav__link[aria-current='page'] { color: var(--bb-surface-nav-accent); border-bottom-color: var(--bb-surface-nav-accent); }
+  .nav__drawer[data-open] { display: flex; flex-direction: column; position: fixed; inset: var(--bb-nav-total) 0 0 0; background: rgb(12 12 15 / .985); padding: var(--bb-space-4) var(--bb-gutter) var(--bb-space-12); overflow-y: auto; gap: var(--bb-space-6); border-top: 1px solid rgb(255 255 255 / .06); }
+  .nav__links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+  .nav__drawer[data-open] .nav__links > li { border-bottom: 1px solid rgb(255 255 255 / .06); }
+  .nav__link { display: inline-flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 4px; color: var(--bb-surface-nav-text); text-decoration: none; font: 600 18px var(--bb-font-ui); letter-spacing: .005em; cursor: pointer; white-space: nowrap; position: relative; transition: color var(--bb-motion-fast) var(--bb-motion-ease); }
+  .nav__link .icon { flex: none; opacity: .85; }
+  .nav__link:hover { color: #fff; }
+  .nav__link[aria-current='page'] { color: var(--bb-surface-nav-accent); }
   .nav__split { display: flex; align-items: center; }
-  .nav__anon { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; }
+  .nav__anon { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 16px; }
   .nav__chev { padding: 0 4px; min-width: 32px; justify-content: center; }
-  .nav .beacon { font-size: 18px; }
-  .nav .beacon__dot { width: 10px; height: 10px; }
+  .nav__status.beacon { font-size: 16px; }
+  .nav__cta-item { padding-top: var(--bb-space-4); border-bottom: 0 !important; }
+  .nav__cta-item .nav__cta { width: 100%; min-height: 52px; font-size: 15px; }
   .menu summary { list-style: none; }
   .menu summary::-webkit-details-marker { display: none; }
-  .menu__list { list-style: none; margin: 0; padding: var(--bb-space-2); display: grid; gap: 2px; }
-  .menu__list a, .menu__button { display: flex; align-items: center; min-height: 40px; padding: 0 var(--bb-space-3); color: var(--bb-surface-text); text-decoration: none; border-radius: var(--bb-radius-sm); background: none; border: 0; font: 600 15px var(--bb-font-body); cursor: pointer; width: 100%; text-align: left; }
-  .menu__list a:hover, .menu__button:hover { background: #222226; color: var(--bb-surface-nav-accent); }
+  .menu[open] > summary .icon { transform: rotate(180deg); }
+  .menu summary .icon { transition: transform var(--bb-motion-base) var(--bb-motion-ease); }
+  .menu__list { list-style: none; margin: 0; padding: 0 0 var(--bb-space-3) var(--bb-space-4); display: grid; gap: 0; }
+  .menu__list a, .menu__button { display: flex; align-items: center; min-height: 44px; padding: 0 var(--bb-space-3); color: var(--bb-surface-text); text-decoration: none; border-radius: var(--bb-radius-sm); background: none; border: 0; font: 600 15px var(--bb-font-ui); cursor: pointer; width: 100%; text-align: left; transition: background-color var(--bb-motion-fast), color var(--bb-motion-fast); }
+  .menu__list a:hover, .menu__button:hover { background: rgb(255 255 255 / .05); color: #fff; }
+  .menu__list a[aria-current='page'] { color: var(--bb-surface-nav-accent); }
   @media (min-width: 1200px) {
-    .nav__toggle { display: none; }
+    .nav { padding-inline: 16px; }
+    .nav__bar { max-width: 1600px; margin-inline: auto; border-radius: 8px; border: 1px solid rgb(255 255 255 / .07); padding: 0 12px 0 22px; gap: var(--bb-space-6); }
+    .nav__toggle, .nav__cta--bar { display: none; }
     .nav__brand { margin-right: var(--bb-space-2); }
-    .nav__drawer, .nav__drawer[data-open] { display: flex; position: static; flex-direction: row; align-items: center; flex: 1; padding: 0; background: none; overflow: visible; gap: var(--bb-space-4); }
-    .nav__links { flex-direction: row; align-items: center; gap: 4px; }
-    .nav__links--end { margin-left: auto; }
+    .nav__drawer, .nav__drawer[data-open] { display: flex; position: static; flex-direction: row; align-items: center; flex: 1; padding: 0; background: none; overflow: visible; gap: var(--bb-space-4); border: 0; }
+    .nav__links { flex-direction: row; align-items: center; gap: 2px; }
+    .nav__links--end { margin-left: auto; gap: 6px; }
+    .nav__link { font-size: 15.5px; min-height: var(--bb-nav-h); padding: 0 10px; }
+    .nav__links:not(.nav__links--end) > li > .nav__link::after, .nav__split > .nav__link::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; background: var(--bb-surface-nav-accent); transform: scaleX(0); transition: transform var(--bb-motion-base) var(--bb-motion-ease); }
+    .nav__links > li > .nav__link:hover::after, .nav__split > .nav__link:hover::after, .nav__link[aria-current='page']::after { transform: scaleX(1); }
+    .nav__chev { padding: 0 2px; min-width: 24px; margin-left: -8px; }
+    .nav__status.beacon { font-size: 14px; color: var(--bb-surface-muted); }
+    .nav__anon { flex-wrap: nowrap; gap: 0; }
+    .nav__cta-item { padding: 0 0 0 6px; }
+    .nav__cta-item .nav__cta { width: auto; min-height: 42px; font-size: 13.5px; padding: 0 24px; }
     .menu { position: relative; }
-    .menu__list { position: absolute; left: 0; top: calc(100% + 8px); min-width: 230px; background: #141416; border: 1px solid #2c2c31; border-radius: var(--bb-radius-sm); box-shadow: var(--bb-shadow-e2); }
+    .menu__list { position: absolute; left: 0; top: calc(100% + 2px); min-width: 230px; padding: var(--bb-space-2); background: rgb(18 18 22 / .98); border: 1px solid rgb(255 255 255 / .08); border-radius: 6px; box-shadow: 0 16px 40px rgb(0 0 0 / .6); }
     .menu__list--end { left: auto; right: 0; }
   }
-  @media (min-width: 1200px) and (max-width: 1420px) {
-    .nav__link { font-size: 16px; gap: 5px; padding: 0 4px; }
-    .nav .beacon { font-size: 16px; }
+  @media (min-width: 1200px) and (max-width: 1500px) {
+    .nav__bar { gap: var(--bb-space-4); }
+    .nav__drawer { gap: var(--bb-space-2) !important; }
+    .nav__links--end { gap: 0; }
+    .nav__link { font-size: 14.5px; padding: 0 7px; }
+    .nav__cta-item .nav__cta { padding: 0 18px; }
   }
 </style>

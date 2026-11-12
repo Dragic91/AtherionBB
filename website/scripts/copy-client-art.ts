@@ -1,19 +1,98 @@
-// Fill the gitignored public/client-art/ (D-032/D-033b) from the launcher's already extracted client art
-// (launcher/ui-v3/static/client-art, made by launcher/tools/extract-client-art.py from the owner's own client).
-// Usage: npm run art [-- <source dir>]. To extract straight from the client instead:
-//   python -I launcher/tools/extract-client-art.py --client <client> --mpqcli <mpqcli> --list launcher/tools/client-art.list --out website/public/client-art
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+// Fill the gitignored public/client-art/ (D-032/D-033b) from the owner's private asset pack
+// (E:\Bronzebeard\assets-private, catalogued in its CATALOG.md; made by repo/tools/assets/ from the owner's own client).
+// Every file is selected by name below, converted/resized to WebP with sharp (videos and posters are copied as they are),
+// and recorded in public/client-art/manifest.json (key → pack path). Only `astro dev` and PRIVATE_ART=1 builds use it.
+// Usage: npm run art [-- <pack dir>]   (default: $BB_ASSET_PACK or ../../assets-private)
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CLASSES } from '../src/lib/classes.ts';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..');
-const src = resolve(process.argv[2] ?? join(site, '../launcher/ui-v3/static/client-art'));
+const pack = resolve(process.argv[2] ?? process.env.BB_ASSET_PACK ?? join(site, '../../assets-private'));
 const out = join(site, 'public/client-art');
-if (!existsSync(join(src, 'manifest.json'))) {
-  console.error(`[art] no extracted client art in ${src} (run launcher/tools/extract-client-art.py first)`);
+if (!existsSync(join(pack, 'CATALOG.md'))) {
+  console.error(`[art] no asset pack at ${pack} (expected CATALOG.md); pass the folder as an argument or set BB_ASSET_PACK`);
   process.exit(1);
 }
+const sharp = (await import('sharp')).default;
+
+/** key → [pack path, max width, options]. trim = cut transparent borders; cutTop = drop the top fraction (the wide loading screens carry the WoW logo banner there); keepTop = keep only the top fraction (the class-spec paintings fade to transparent below ~70 %). */
+type Opt = { trim?: boolean; small?: number; quality?: number; keepTop?: number; cutTop?: number };
+const IMAGES: Record<string, [string, number, Opt?]> = {
+  // brand: the realm title lettering from the realm list (site logo in private builds) and the realm-card key art
+  'brand-title': ['realm/title-bronzebeard.png', 720, { trim: true, quality: 90 }],
+  'realm-art': ['realm/bronzebeard.webp', 1600, { small: 720 }],
+  'logo-wow': ['logos/glues-wow-logo.png', 256, { trim: true, quality: 90 }],
+  'logo-ascension': ['logos/ascensionlogo.png', 512, { trim: true, quality: 90, small: 300 }],
+  'logo-wotlk': ['logos/glues-wow-wotlklogo.png', 512, { trim: true, quality: 90 }],
+  'dwarf-crest': ['credits/dwarfcrest.webp', 512, { trim: true, quality: 90, small: 160 }],
+  'alliance-crest': ['logos/alliancelogo.png', 256, { trim: true, quality: 90 }],
+  'horde-crest': ['logos/hordelogo.png', 256, { trim: true, quality: 90 }],
+  // world-map paintings
+  'map-ironforge': ['maps/ironforge.webp', 1002, { small: 640 }],
+  'map-dunmorogh': ['maps/dunmorogh.webp', 1002, { small: 640 }],
+  'map-dunkazad': ['maps/dunkazad.webp', 1002, { small: 640 }],
+  // concept art from the credits
+  'art-iron-dwarf': ['credits/irondwarftga.webp', 512, { trim: true }],
+  'art-dwarf-hunter': ['credits/dwarfhunter.webp', 512, { trim: true }],
+  'art-shooting-dwarf': ['credits/shootingdwarf.webp', 512],
+  'art-valgarde-forge': ['credits/valgardeforge.webp', 512],
+  // wide loading screens (cards, bands, news covers)
+  'ls-molten-core': ['loading/loadscreenmoltencorewide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-blackwing-lair': ['loading/loadscreenblackwinglairwide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-zulgurub': ['loading/loadscreenzulgurubwide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-blackrock-depths': ['loading/loadscreenblackrockdepthswide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-blackrock-spire': ['loading/loadscreenblackrockspirewide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-ahnqiraj': ['loading/loadscreenahnqiraj40manwide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-eastern-kingdoms': ['loading/loadscreeneasternkingdomwide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-kalimdor': ['loading/loadscreenkalimdorwide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-snowgrave': ['loading/loadscreensnowgravewide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-deeprun-tram': ['loading/loadscreendeepruntramwide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-gnomeregan': ['loading/loadscreengnomereganwide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-uldaman': ['loading/loadscreenuldamanwide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-warsong-gulch': ['loading/loadscreenwarsonggulchwide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-alterac-valley': ['loading/loadscreenpvpbattlegroundwide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-scholomance': ['loading/loadscreenscholomancewide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-naxxramas': ['loading/loadscreennaxxramaswide.webp', 1600, { small: 720, cutTop: 0.16 }],
+  'ls-zulfarrak': ['loading/loadscreenzulfarrakwide.webp', 1600, { small: 720, cutTop: 0.16 }],
+};
+for (const c of CLASSES) {
+  IMAGES[`crest-${c.slug}`] = [`logos/class-crest-${c.slug}.webp`, 256, { trim: true, quality: 90 }];
+  IMAGES[`crest-icon-${c.slug}`] = [`logos/crest-${c.slug}.png`, 64, { quality: 90 }];
+  for (const s of c.specs) IMAGES[`spec-${c.slug}-${s.art}`] = [`ascui/2-bg-bg-${c.slug}-${s.art}.webp`, 512, { keepTop: 0.7, quality: 86 }];
+}
+
+/** Cinematic loops (CATALOG §1): poster WebP 1920/1280 + VP9 WebM 1920/1280 + H.264 MP4 1280, copied unchanged. */
+export const VIDEOS = ['bb-dwarf-hunter', 'bb-horde-fire', 'bb-lichking-throne', 'bb-dunmorogh-ironforge'];
+const VIDEO_FILES = (v: string) => [`${v}-poster-1920.webp`, `${v}-poster-1280.webp`, `${v}-1920.webm`, `${v}-1280.webm`, `${v}-1280.mp4`];
+
+rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-const files = readdirSync(src).filter((f) => /\.(webp|json)$/.test(f));
-for (const f of files) copyFileSync(join(src, f), join(out, f));
-console.log(`[art] copied ${files.length} client-art files to public/client-art/ (gitignored; only dev and PRIVATE_ART=1 builds use them)`);
+const manifest: Record<string, { source: string; width?: number; height?: number; bytes: number }> = {};
+for (const [key, [src, width, opt = {}]] of Object.entries(IMAGES)) {
+  const from = join(pack, src);
+  if (!existsSync(from)) throw new Error(`[art] missing in pack: ${src}`);
+  const make = async (w: number, file: string) => {
+    let img = sharp(from);
+    if (opt.trim) img = sharp(await img.trim({ threshold: 4 }).toBuffer());
+    if (opt.cutTop) { const m = await img.metadata(); const top = Math.round(m.height! * opt.cutTop); img = sharp(await img.extract({ left: 0, top, width: m.width!, height: m.height! - top }).toBuffer()); }
+    if (opt.keepTop) { const m = await img.metadata(); img = sharp(await img.extract({ left: 0, top: 0, width: m.width!, height: Math.round(m.height! * opt.keepTop) }).toBuffer()); }
+    const info = await img.resize({ width: w, withoutEnlargement: true }).webp({ quality: opt.quality ?? 80, effort: 5 }).toFile(join(out, file));
+    return info;
+  };
+  const info = await make(width, `${key}.webp`);
+  if (opt.small) await make(opt.small, `${key}-sm.webp`);
+  manifest[key] = { source: src, width: info.width, height: info.height, bytes: info.size };
+}
+for (const v of VIDEOS) {
+  for (const f of VIDEO_FILES(v)) {
+    const from = join(pack, 'video', f);
+    if (!existsSync(from)) throw new Error(`[art] missing in pack: video/${f}`);
+    copyFileSync(from, join(out, f));
+    manifest[f] = { source: `video/${f}`, bytes: statSync(from).size };
+  }
+}
+writeFileSync(join(out, 'manifest.json'), JSON.stringify({ origin: 'client', note: 'client-origin art (D-032): private builds only, never commit or publish', pack, files: manifest }, null, 1));
+const total = readdirSync(out).reduce((s, f) => s + statSync(join(out, f)).size, 0);
+console.log(`[art] ${Object.keys(manifest).length} client-art files (${(total / 1048576).toFixed(1)} MB) from ${pack} → public/client-art/ (gitignored; dev + PRIVATE_ART builds only)`);

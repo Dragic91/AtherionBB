@@ -44,3 +44,6 @@ export const SITE_URL = (process.env.BB_SITE_URL ?? SITE.siteUrl).replace(/\/$/,
 /** Discord invite (D-028a): env DISCORD_INVITE_URL overrides site.yaml; empty → no Discord page, nav item or footer link. */
 export const DISCORD_URL: string | null = (process.env.DISCORD_INVITE_URL ?? SITE.discordInviteUrl ?? '').trim() || null;
 if (DISCORD_URL && !/^https:\/\//.test(DISCORD_URL)) throw new Error('DISCORD_INVITE_URL must be an https URL');
+
+/** World database search (/database/, bb-api /v1/db/*): on unless DATABASE=0. */
+export const DATABASE_ENABLED = process.env.DATABASE === undefined || truthy(process.env.DATABASE);

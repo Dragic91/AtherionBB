@@ -1,0 +1,47 @@
+---
+// Restoration progress per feature category (inventory rows: verified / in testing / planned). Real data from
+// docs/feature-inventory.md via the generated inventory; used on the home page and the features hub.
+import Art from './Art.astro';
+import { CATEGORY_LABELS } from '../lib/feature-map.ts';
+import { featureArtKey } from '../lib/art.ts';
+import { categoryProgress } from '../lib/content.ts';
+interface Props { headingLevel?: 2 | 3 }
+const { headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3';
+const progress = categoryProgress();
+---
+<ul class="pgrid">
+  {progress.map((p) => (
+    <li class="pcard" id={`cat-${p.category}`}>
+      <Art k={featureArtKey(p.category)} small class="pcard__art" />
+      <div class="pcard__body">
+        <H class="pcard__title">{CATEGORY_LABELS[p.category]}</H>
+        <p class="pcard__count">{p.rows} {p.rows === 1 ? 'system' : 'systems'}</p>
+        <ul class="pcard__states">
+          <li class="is-verified"><span class="num">{p.verified}</span> verified</li>
+          <li class="is-testing"><span class="num">{p.testing}</span> in testing</li>
+          <li class="is-planned"><span class="num">{p.planned}</span> planned</li>
+        </ul>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .pgrid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .pcard { display: grid; background: var(--bb-surface-card); border: 1px solid var(--bb-surface-border); border-radius: var(--bb-radius-md); overflow: hidden; transition: border-color var(--bb-motion-base); }
+  .pcard:hover { border-color: #44444f; }
+  .pcard :global(.pcard__art) { aspect-ratio: 16 / 6.5; }
+  .pcard :global(.pcard__art img) { filter: saturate(.9); transition: transform 1.2s var(--bb-motion-ease); }
+  .pcard:hover :global(.pcard__art img) { transform: scale(1.04); }
+  .pcard__body { padding: 16px 18px 18px; display: grid; gap: 4px; }
+  .pcard__title { font-size: 18px; margin: 0; }
+  .pcard__count { margin: 0; font-size: 13px; color: var(--bb-surface-muted); }
+  .pcard__states { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 400 13px var(--bb-font-ui); }
+  .pcard__states li { display: inline-flex; align-items: center; gap: 6px; }
+  .pcard__states li::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pcard__states .num { font-weight: 700; color: #fff; }
+  .pcard__states .is-verified { color: var(--bb-surface-ok); }
+  .pcard__states .is-testing { color: var(--bb-surface-warn); }
+  .pcard__states .is-planned { color: var(--bb-surface-muted); }
+</style>

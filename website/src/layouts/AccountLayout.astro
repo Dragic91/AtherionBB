@@ -1,7 +1,9 @@
 ---
-// Shell for the signed-in account pages (render mode C): static frame, content from the API island.
+// Shell for the signed-in account pages (render mode C): art header, tab bar, content from the API island.
 import BaseLayout from './BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
 import { t } from '../i18n/index.ts';
+import { KEY_ART } from '../lib/art.ts';
 interface Props { title: string; description: string; tabs?: boolean }
 const { title, description, tabs = true } = Astro.props;
 const path = Astro.url.pathname;
@@ -13,8 +15,8 @@ const items = [
 ];
 ---
 <BaseLayout title={title} description={description} noindex>
+  <PageHead eyebrow="Account" title={title} art={KEY_ART.account} size="sm" />
   <div class="container account">
-    <h1>{title}</h1>
     {tabs && (
       <nav class="tabs__list" aria-label={t('account.tabs')}>
         {items.map((i) => <a class="tabs__tab" href={i.href} aria-current={path === i.href ? 'page' : undefined}>{i.label}</a>)}
@@ -25,5 +27,5 @@ const items = [
 </BaseLayout>
 
 <style>
-  .account { padding-top: var(--bb-space-12); }
+  .account { padding-bottom: var(--bb-section); }
 </style>

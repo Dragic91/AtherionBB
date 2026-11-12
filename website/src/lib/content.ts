@@ -2,7 +2,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import gateData from '../generated/gate.json' with { type: 'json' };
 import inventoryData from '../generated/inventory.json' with { type: 'json' };
-import { CANDIDATES } from './feature-map.ts';
+import { CANDIDATES, type Category } from './feature-map.ts';
 
 export type Disposition = 'publish' | 'banner' | 'omit';
 export interface GateContent { file: string; slug: string; inventory: string[]; draft: boolean; disposition: Disposition; reasons: string[]; proof: Array<{ id: string; status: string; evidence: string; refs: string[] }> }
@@ -64,4 +64,21 @@ export function timelineDateLabel(d: CollectionEntry<'timeline'>['data']): strin
   if (day) return new Intl.DateTimeFormat('en', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(Date.UTC(y, m - 1, day));
   if (m) return new Intl.DateTimeFormat('en', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(Date.UTC(y, m - 1, 1));
   return String(y);
+}
+
+/** Inventory rows (status per system), from the generated inventory (docs/feature-inventory.md). */
+export const inventoryRows = (inventoryData as unknown as { rows: Array<{ id: string; status: string }> }).rows;
+
+export type ProgressState = 'verified' | 'testing' | 'planned';
+export const progressState = (status: string): ProgressState | null =>
+  /VERIFIED/.test(status) ? 'verified' : status === 'PARTIAL' ? 'testing' : /UNTESTED|MISSING|NEEDS-HUMAN/.test(status) ? 'planned' : null;
+
+/** Restoration progress per feature category: how many inventory systems are verified / in testing / planned. */
+export function categoryProgress(): Array<{ category: Category; rows: number; verified: number; testing: number; planned: number }> {
+  const byCat = new Map<Category, Set<string>>();
+  for (const c of CANDIDATES) for (const id of c.inventory) (byCat.get(c.category) ?? byCat.set(c.category, new Set()).get(c.category)!).add(id);
+  return [...byCat].map(([category, ids]) => {
+    const states = [...ids].map((id) => progressState(inventoryRows.find((r) => r.id === id)?.status ?? '')).filter(Boolean);
+    return { category, rows: states.length, verified: states.filter((s) => s === 'verified').length, testing: states.filter((s) => s === 'testing').length, planned: states.filter((s) => s === 'planned').length };
+  });
 }

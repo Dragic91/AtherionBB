@@ -1,26 +1,24 @@
 ---
-// Rules, FAQ, Discord, Bug report, Legal, Privacy (WEBSITE §2.3.10): dark reading panel + version/effective date.
+// Rules, FAQ, Discord, Bug report, Legal, Privacy (WEBSITE §2.3.10): small art header + reading column, version/date.
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
 import { formatDate } from '../i18n/index.ts';
+import { KEY_ART } from '../lib/art.ts';
 interface Props { entry: CollectionEntry<'pages'>; jsonLd?: object[] }
 const { entry, jsonLd = [] } = Astro.props;
 const d = entry.data;
+const meta = [d.version && `Version ${d.version}`, d.effective && `Effective ${formatDate(d.effective)}`, `Updated ${formatDate(d.updated)}`].filter(Boolean).join(' · ');
 ---
 <BaseLayout title={d.title} description={d.description} jsonLd={jsonLd}>
+  <PageHead title={d.title} eyebrow={meta} art={KEY_ART.pages} size="sm" />
   <div class="container container--reading static-page">
     <article class="read prose">
-      <h1>{d.title}</h1>
-      <p class="meta">
-        {d.version && <>Version {d.version} · </>}
-        {d.effective && <>Effective {formatDate(d.effective)} · </>}
-        Updated <time datetime={d.updated}>{formatDate(d.updated)}</time>
-      </p>
       <slot />
     </article>
   </div>
 </BaseLayout>
 
 <style>
-  .static-page { padding-top: var(--bb-space-12); }
+  .static-page { padding-block: 8px var(--bb-section); }
 </style>

@@ -1,7 +1,8 @@
 ---
-// Feature card (reference "21 New Custom Classes" card): wide rounded art panel, caps eyebrow, big title, summary,
-// gold pill button. `flip` puts the text on the right; `compact` is the smaller related-features tile.
+// Feature card (P18.2c): wide art panel with a side fade, gold eyebrow, Montserrat title, summary, gold "open" link.
+// `flip` puts the text on the right; `compact` is the smaller related-features tile.
 import Art from './Art.astro';
+import Icon from './Icon.astro';
 import { CATEGORY_LABELS, type Category } from '../lib/feature-map.ts';
 import { featureArtKey } from '../lib/art.ts';
 interface Props { slug: string; title: string; summary: string; category: Category; proven: boolean; artKey?: string; flip?: boolean; compact?: boolean }
@@ -10,41 +11,40 @@ const { slug, title, summary, category, proven, artKey, flip = false, compact = 
 <a class={`feature-card${flip ? ' feature-card--flip' : ''}${compact ? ' feature-card--compact' : ''}`} href={`/features/${slug}/`} data-category={category} data-search={`${title} ${summary}`.toLowerCase()}>
   <Art k={featureArtKey(category, artKey)} small={compact} class="feature-card__art" />
   <span class="feature-card__text">
-    <span class="feature-card__eyebrow">{CATEGORY_LABELS[category]}</span>
+    <span class="eyebrow feature-card__eyebrow">{CATEGORY_LABELS[category]}</span>
     <span class="feature-card__title">{title}</span>
     <span class="feature-card__sum">{summary}</span>
     <span class="feature-card__foot">
-      <span class="btn btn--pill" aria-hidden="true">Open feature page</span>
+      <span class="more" aria-hidden="true">Open feature page <Icon name="arrow-right" size={16} /></span>
       {proven ? <span class="chip chip--ok"><span class="dot" aria-hidden="true"></span>Proven</span> : <span class="chip chip--warn">Not yet proven</span>}
     </span>
   </span>
 </a>
 
 <style>
-  .feature-card { position: relative; isolation: isolate; display: grid; align-items: center; min-height: 430px; overflow: hidden; border: 1px solid #2a2a2a; border-radius: 22px; background: #0c0b0a; color: inherit; text-decoration: none; box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
+  .feature-card { position: relative; isolation: isolate; display: grid; align-items: center; min-height: 400px; overflow: hidden; border: 1px solid var(--bb-surface-border); border-radius: var(--bb-radius-lg); background: var(--bb-surface-card); color: inherit; text-decoration: none; transition: border-color var(--bb-motion-base), box-shadow var(--bb-motion-base); }
   .feature-card :global(.feature-card__art) { position: absolute; inset: 0; z-index: -2; }
-  .feature-card :global(.feature-card__art img) { object-position: 70% 30%; transition: transform var(--bb-motion-slow) var(--bb-motion-ease); }
-  .feature-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(8 8 8 / .94) 0%, rgb(8 8 8 / .82) 38%, rgb(8 8 8 / .1) 75%); }
-  .feature-card--flip::after { background: linear-gradient(270deg, rgb(8 8 8 / .94) 0%, rgb(8 8 8 / .82) 38%, rgb(8 8 8 / .1) 75%); }
+  .feature-card :global(.feature-card__art img) { object-position: 70% 30%; transition: transform 1.4s var(--bb-motion-ease); }
+  .feature-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(10 10 13 / .96) 0%, rgb(10 10 13 / .82) 36%, rgb(10 10 13 / .08) 74%); }
+  .feature-card--flip::after { background: linear-gradient(270deg, rgb(10 10 13 / .96) 0%, rgb(10 10 13 / .82) 36%, rgb(10 10 13 / .08) 74%); }
   .feature-card--flip :global(.feature-card__art img) { object-position: 30% 30%; }
-  .feature-card:hover :global(.feature-card__art img) { transform: scale(1.03); }
-  .feature-card:hover { border-color: #5c4d2c; }
-  .feature-card__text { display: grid; justify-items: start; gap: 10px; max-width: 640px; padding: 40px 48px; }
-  .feature-card--flip .feature-card__text { margin-left: auto; max-width: 660px; }
-  .feature-card__eyebrow { font: 700 18px var(--bb-font-body); letter-spacing: .16em; text-transform: uppercase; color: #efe6d7; text-shadow: 0 2px 14px rgb(0 0 0 / .35); }
-  .feature-card__title { font: 700 clamp(30px, 3vw, 43px)/1.12 var(--bb-font-body); color: #fff3cd; text-shadow: 0 3px 18px rgb(0 0 0 / .38); }
-  .feature-card__sum { font-size: 18px; line-height: 1.7; color: #efe6d7; margin-bottom: 10px; }
-  .feature-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  .feature-card:hover :global(.feature-card__art img) { transform: scale(1.04); }
+  .feature-card:hover { border-color: #4a4a55; box-shadow: 0 24px 60px rgb(0 0 0 / .45); color: inherit; }
+  .feature-card__text { display: grid; justify-items: start; gap: 12px; max-width: 600px; padding: 44px 52px; }
+  .feature-card--flip .feature-card__text { margin-left: auto; }
+  .feature-card__eyebrow { margin: 0; }
+  .feature-card__title { font: 600 clamp(28px, 1.2rem + 1.4vw, 40px)/1.12 var(--bb-font-display); color: #fff; }
+  .feature-card__sum { font-size: 17px; line-height: 1.65; color: #E2E2E7; margin-bottom: 6px; }
+  .feature-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
   .feature-card:focus-visible { outline: 2px solid var(--bb-surface-focus); outline-offset: 3px; }
-  .feature-card--compact { min-height: 0; border-radius: 14px; align-items: end; }
+  .feature-card--compact { min-height: 0; border-radius: var(--bb-radius-md); align-items: end; }
   .feature-card--compact :global(.feature-card__art) { position: relative; inset: auto; z-index: 0; aspect-ratio: 16 / 7; }
   .feature-card--compact::after { display: none; }
   .feature-card--compact .feature-card__text { padding: 18px 20px 22px; gap: 6px; }
-  .feature-card--compact .feature-card__eyebrow { font-size: 13px; }
-  .feature-card--compact .feature-card__title { font-size: 22px; }
+  .feature-card--compact .feature-card__title { font-size: 20px; }
   .feature-card--compact .feature-card__sum { font-size: 15px; line-height: 1.5; }
   @media (max-width: 767px) {
-    .feature-card { min-height: 0; align-items: end; border-radius: 16px; }
+    .feature-card { min-height: 0; align-items: end; }
     .feature-card :global(.feature-card__art) { position: relative; inset: auto; z-index: 0; aspect-ratio: 16 / 9; }
     .feature-card::after { display: none; }
     .feature-card__text, .feature-card--flip .feature-card__text { padding: 20px 20px 24px; margin: 0; }

@@ -6,6 +6,8 @@ import { DEFAULT, FX, PUBLIC, STAGING, expectedBeacon, login, resetMock } from '
 test.beforeEach(async ({ request }) => resetMock(request));
 
 async function audit(page: Page, url: string, ready?: string) {
+  // reduced motion: below-the-fold blocks render in their final state (no scroll-reveal fade), so contrast is measured on it
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(url);
   if (ready) await page.locator(ready).first().waitFor();
   await page.waitForTimeout(150);
@@ -20,6 +22,7 @@ const PAGES: Array<[string, string?]> = [
   [DEFAULT + '/armory/character/Thorgrim/', '[data-testid="armory-character"]'], [DEFAULT + '/armory/guild/Ironhold%20Vanguard/', '[data-testid="guild-roster"]'],
   [DEFAULT + '/account/login/'], [DEFAULT + '/account/forgot/'], [DEFAULT + '/account/reset/'], [DEFAULT + '/account/verify/'],
   [DEFAULT + '/rules/'], [DEFAULT + '/faq/'], [DEFAULT + '/discord/'], [DEFAULT + '/bugs/'], [DEFAULT + '/legal/'], [DEFAULT + '/privacy/'],
+  [DEFAULT + '/classes/'], [DEFAULT + '/classes/paladin/'], [DEFAULT + '/classes/shaman/'], [DEFAULT + '/database/'], [DEFAULT + '/news/2026/blood-bowl-and-raid-trials/'],
   [DEFAULT + '/does-not-exist/'], [PUBLIC + '/account/register/'], [PUBLIC + '/download/'], [STAGING + '/features/mystic-enchantments/'],
 ];
 

@@ -5,7 +5,8 @@ import { DEFAULT, PUBLIC, expectedBeacon, resetMock, watchConsole } from './help
 const DISCLAIMER = 'Bronzebeard is a non-commercial fan project. Not affiliated with or endorsed by Blizzard Entertainment or Project Ascension. All trademarks belong to their owners.';
 
 export const HTML_ROUTES = [
-  '/', '/features/', '/news/', '/news/2026/the-restoration-begins/', '/news/2026/how-to-connect/', '/news/2026/website-preview/', '/timeline/',
+  '/', '/features/', '/features/original-nine-classes/', '/news/', '/news/2026/the-restoration-begins/', '/news/2026/how-to-connect/', '/news/2026/the-nine-classes-are-back/', '/news/2026/blood-bowl-and-raid-trials/', '/news/2026/warcraft-reborn-boots/', '/timeline/',
+  '/classes/', '/classes/warrior/', '/classes/paladin/', '/classes/hunter/', '/classes/rogue/', '/classes/priest/', '/classes/shaman/', '/classes/mage/', '/classes/warlock/', '/classes/druid/', '/database/',
   '/connect/', '/status/', '/armory/', '/armory/character/Thorgrim/', '/armory/guild/Ironhold%20Vanguard/',
   '/account/verify/', '/account/login/', '/account/forgot/', '/account/reset/', '/rules/', '/faq/', '/discord/', '/bugs/', '/legal/', '/privacy/',
 ];
@@ -74,6 +75,8 @@ test('sitemap.xml + sitemap-index.xml list only indexable routes', async ({ requ
   expect(xml).toContain('/news/2026/the-restoration-begins/');
   expect(xml).toContain('/account/login/');
   for (const bad of ['/account/register/', '/download/', '/account/security/', '/armory/character/', '/features/mystic-enchantments/']) expect(xml).not.toContain(bad);
+  expect(xml).toContain('/features/original-nine-classes/');
+  expect(xml).toContain('/classes/paladin/');
   expect(await (await request.get(`${DEFAULT}/sitemap-index.xml`)).text()).toContain('/sitemap.xml</loc>');
   const pub = await (await request.get(`${PUBLIC}/sitemap.xml`)).text();
   expect(pub).toContain('/download/');
@@ -98,7 +101,7 @@ test('RSS 2.0 and JSON Feed 1.1 carry the posts with full text', async ({ reques
   expect(rss).toContain('content:encoded');
   const feed = await (await request.get(`${DEFAULT}/news/feed.json`)).json();
   expect(feed.version).toBe('https://jsonfeed.org/version/1.1');
-  expect(feed.items.length).toBe(3);
+  expect(feed.items.length).toBe(5);
   expect(feed.items[0].content_html).toContain('<p>');
   expect(feed.items.every((i: { content_html: string }) => !/<(Callout|Stat)/.test(i.content_html))).toBe(true);
 });
@@ -116,8 +119,8 @@ test('security headers and a hash-only CSP are served; pages run without CSP vio
 test('home shows the honest proof counter and the live beacon', async ({ page, request }) => {
   const want = await expectedBeacon(request); // mock: online, 2 players; real: whatever the realm says
   await page.goto(DEFAULT + '/');
-  await expect(page.getByTestId('proven-count')).toHaveText('0');
-  await expect(page.locator('.proof-count')).toContainText('0 of 42 feature pages proven');
+  await expect(page.getByTestId('proven-count')).toHaveText('1');
+  await expect(page.locator('.proof-count')).toContainText('1 of 42 feature pages proven');
   await expect(page.locator('.hero [data-beacon]')).toHaveAttribute('data-state', want.state);
   await expect(page.locator('.hero [data-beacon-label]')).toHaveText(want.players === null ? want.label : `${want.label} · ${want.players} players`);
 });

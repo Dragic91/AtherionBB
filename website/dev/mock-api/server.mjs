@@ -359,6 +359,23 @@ on('GET', '/v1/armory/search', (req, res, { url }) => {
   json(res, 200, db.characters.filter((c) => visibleChar(c) && c.name.toLowerCase().includes(q)).slice(0, 25).map(charSummary));
 });
 
+// World database search (bb-api /v1/db/search). Mock rows only (invented, dev/test use).
+const DB_ROWS = {
+  item: [{ id: 99000001, name: 'Mock Anvilmar Hammer', quality: 3, itemLevel: 24, requiredLevel: 19, class: 2, subclass: 4, inventoryType: 13 }, { id: 99000002, name: 'Mock Ironforge Tabard', quality: 1, itemLevel: 1, requiredLevel: 0, class: 4, subclass: 0, inventoryType: 19 }],
+  npc: [{ id: 99000101, name: 'Mock Forge Keeper', subname: 'Blacksmithing Trainer', minLevel: 30, maxLevel: 30, rank: 0 }],
+  quest: [{ id: 99000201, name: 'Mock Forge Errand', level: 12, minLevel: 8 }],
+  spell: [{ id: 99000301, name: 'Mock Smelting', rank: 'Rank 1' }],
+  zone: [{ id: 1, name: 'Dun Morogh', map: 0, parentId: null, parent: null }],
+};
+on('GET', '/v1/db/search', (req, res, { url }) => {
+  const type = url.searchParams.get('type') ?? 'item';
+  const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
+  if (!DB_ROWS[type]) return err(res, 400, 'invalid_input', 'type must be item, quest, npc, spell or zone', { field: 'type' });
+  if (q.length < 2) return err(res, 400, 'invalid_input', 'q must be at least 2 characters', { field: 'q' });
+  const results = DB_ROWS[type].filter((r) => r.name.toLowerCase().includes(q) || String(r.id) === q);
+  json(res, 200, { type, q, page: 1, pageSize: 25, hasMore: false, results });
+});
+
 on('GET', '/v1/armory/characters/{name}', (req, res, { params }) => {
   const name = decodeURIComponent(params.name).toLowerCase();
   const c = db.characters.find((x) => x.name.toLowerCase() === name);

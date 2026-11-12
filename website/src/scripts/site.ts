@@ -4,6 +4,12 @@ import { beaconLabel, beaconState, type BeaconLabels, type RealmStatus } from '.
 
 const API = '/api/v1';
 
+// Scroll reveal: only blocks that start below the fold fade in (never hides what is already visible).
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('is-pending'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => { if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add('is-pending'); io.observe(el); } });
+}
+
 // Nav background after 8 px scroll.
 const nav = document.querySelector<HTMLElement>('[data-nav]');
 const onScroll = () => nav?.toggleAttribute('data-scrolled', window.scrollY > 8);
@@ -29,10 +35,10 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Tab' && drawer?.hasAttribute('data-open') && toggle) {
     const items = [toggle, ...drawer.querySelectorAll<HTMLElement>('a, button, summary')].filter((el) => el.offsetParent !== null);
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    // The toggle sits after the drawer in the DOM, so move focus explicitly and wrap around.
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    e.preventDefault();
+    items[(i + (e.shiftKey ? -1 : 1) + items.length) % items.length]?.focus();
   }
 });
 // Close menus on outside click.

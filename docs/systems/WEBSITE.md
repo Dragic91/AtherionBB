@@ -311,46 +311,62 @@ for both `website/` and `launcher/ui/` (P18.2 adds the build step; this spec doe
 Quality colours for armory item names are a functional convention, defined as tokens with contrast-checked values on
 `surface.card` in P18.3 (UNVERIFIED until computed; poor/grey must still reach 4.5:1).
 
-### 3.2 Contrast (WCAG 2.2, computed 2026-11-11 with the relative-luminance formula)
+### 3.2 Contrast (WCAG 2.2, relative-luminance formula; P18.2c premium palette, recomputed 2026-11-12)
+Generated from `website/design/contrast.json` (every pair is checked by the token build, T-CONTRAST; the `spec` values there
+equal the ratios below).
+
 | Foreground on background | Ratio | AA normal (4.5) | AA large/UI (3.0) |
 |---|---|---|---|
-| text `#F6F0E4` on bg `#121315` | 16.38 | pass | pass |
-| text on card `#23262A` | 13.39 | pass | pass |
-| text on section `#1A1C1F` | 15.05 | pass | pass |
-| text-2 `#E6D9BC` on bg / card | 13.29 / 10.86 | pass | pass |
-| muted `#A39E94` on bg / section / card | 6.97 / 6.40 / 5.70 | pass | pass |
-| gold-400 `#E9B949` on bg / section / card | 10.18 / 9.35 / 8.32 | pass | pass |
-| bg `#121315` on gold-400 (button label) | 10.18 | pass | pass |
-| bg on gold-300 (button hover) | 12.73 | pass | pass |
-| bronze-400 `#C08A4E` on bg / card | 6.18 / 5.05 | pass | pass |
-| rune-400 `#4FD1C5` on bg / section / card | 9.97 / 9.15 / 8.15 | pass | pass |
-| ok `#4CC26A` on bg / card | 8.17 / 6.68 | pass | pass |
-| warn `#E8B44C` on bg | 9.79 | pass | pass |
-| err `#E8695F` on bg / card | 5.86 / 4.79 | pass | pass |
-| border-strong `#767D86` on bg / card (input borders) | 4.47 / 3.65 | – | pass |
-| border `#3A3F45` on bg | 1.75 | decorative only | fail → never carries meaning |
-| ink-900 `#2A2118` on parchment `#EFE5CF` | 12.62 | pass | pass |
-| ink-600 `#5B4A38` on parchment | 6.76 | pass | pass |
-| seal-600 `#8E2F25` on parchment | 6.49 | pass | pass |
-| bronze-700 `#7A5426` on parchment | 5.37 | pass | pass |
-| rune-700 `#1F6F68` on parchment | 4.75 | pass | pass |
-| ok-700 `#1E6B34` on parchment | 5.23 | pass | pass |
-| text `#F6F0E4` on seal-600 (badge) | 7.16 | pass | pass |
+| text `#D2D2D8` on bg `#0C0C0F` | 12.98 | pass | pass |
+| text `#D2D2D8` on card `#18181E` | 11.74 | pass | pass |
+| text `#D2D2D8` on section `#131318` | 12.30 | pass | pass |
+| text-2 `#FFFFFF` on bg `#0C0C0F` | 19.53 | pass | pass |
+| text-2 `#FFFFFF` on card `#18181E` | 17.67 | pass | pass |
+| muted `#9E9EA8` on bg `#0C0C0F` | 7.36 | pass | pass |
+| muted `#9E9EA8` on section `#131318` | 6.98 | pass | pass |
+| muted `#9E9EA8` on card `#18181E` | 6.66 | pass | pass |
+| accent `#F8B700` on bg `#0C0C0F` | 10.94 | pass | pass |
+| link `#F8C23A` on bg `#0C0C0F` | 11.88 | pass | pass |
+| link `#F8C23A` on card `#18181E` | 10.75 | pass | pass |
+| chip `#C9A55A` on bg `#0C0C0F` | 8.38 | pass | pass |
+| action-fg `#1A1204` on action-bg `#F8B700` | 10.39 | pass | pass |
+| action-fg `#1A1204` on action-hover `#FFD043` | 12.68 | pass | pass |
+| nav-text `#F2F2F4` on nav-bg `#141418` | 16.43 | pass | pass |
+| nav-accent `#F8B700` on nav-bg `#141418` | 10.29 | pass | pass |
+| ok `#4CC26A` on bg `#0C0C0F` | 8.59 | pass | pass |
+| warn `#E8B44C` on bg `#0C0C0F` | 10.29 | pass | pass |
+| err `#EF6B60` on bg `#0C0C0F` | 6.46 | pass | pass |
+| err `#EF6B60` on card `#18181E` | 5.84 | pass | pass |
+| focus `#FFD043` on bg `#0C0C0F` | 13.35 | pass | pass |
+| border-strong `#5E4D24` on bg `#0C0C0F` | 2.38 | – | decorative only |
+| hero-text `#FFFFFF` on hero-bg `#08090C` | 19.91 | pass | pass |
+| button-fg `#1A1204` on button-gold-1 `#FFCC1A` | 12.28 | pass | pass |
+| button-fg `#1A1204` on button-gold-2 `#F2A900` | 9.23 | pass | pass |
+| parchment-text `#2B2112` on parchment-1 `#F1E6CB` | 12.73 | pass | pass |
+| parchment-text `#2B2112` on parchment-2 `#E3D3AE` | 10.68 | pass | pass |
+| parchment-head `#13284A` on parchment-2 `#E3D3AE` | 9.93 | pass | pass |
+| gold-400 `#F8B700` on footer-1 `#0B0B0E` | 11.01 | pass | pass |
+| text `#D2D2D8` on footer-1 `#0B0B0E` | 13.06 | pass | pass |
+| muted `#9E9EA8` on footer-2 `#060608` | 7.63 | pass | pass |
+| hero-text `#FFFFFF` on discord `#4752C4` | 6.42 | pass | pass |
+| hero-text `#FFFFFF` on rss `#B24A00` | 5.42 | pass | pass |
+| text-2 `#FFFFFF` on navy `#070D18` | 19.45 | pass | pass |
 
 Rule: every new colour pair gets a row here before use; the token build fails if a pair listed in `design/contrast.json`
-drops below its target (P18.2 test T-CONTRAST).
+drops below its target or no longer matches its recorded ratio (P18.2 test T-CONTRAST). Class colours (the client's
+RAID_CLASS_COLORS) are used only as accents and borders; the two that are too dark as text on near-black (shaman
+`#0070DE`, warlock `#9482C9`) use lifted text variants `#4DA3FF` / `#A898DA`.
 
-### 3.3 Typography (all SIL OFL 1.1, self-hosted WOFF2, Latin + Latin-Ext subsets, `font-display: swap`)
+### 3.3 Typography (D-034: the official World of Warcraft website's families; SIL OFL 1.1, self-hosted WOFF2, Latin + Latin-Ext, `font-display: swap`)
 | Role | Family | Weights | Notes |
 |---|---|---|---|
-| Wordmark | Cinzel Decorative | 700 | wordmark only (= launcher) |
-| Headings h1–h3, nav, buttons | Cinzel | 600, 700 | letter-spacing +0.02em, never below 18 px |
-| Body, UI, h4–h6 | Inter (variable) | 400–700 | the reference's "clean sans" mood; tabular numbers for stats |
-| Code, hashes, commands | JetBrains Mono | 400 | checksums on Download, realmlist line on Connect |
+| Headings h1–h6, eyebrows, wordmark (public builds) | Montserrat | 500, 600, 700 | 600 for headings (official site); hero 52 px, page titles up to 56 px, H3 20 px |
+| Body text | Roboto | 400, 500, 700 | 16 px body, 20 px hero/lead text |
+| UI: nav, buttons, labels, tabs | Open Sans | 400, 600, 700 | buttons 600 caps, +0.04em |
+| Code, realmlist line | system monospace | – | no font shipped |
 
-Scale (1.25, base 16 px, fluid with `clamp()` between 360 and 1440 px viewports): `xs 13 · sm 14 · base 16 · md 18 ·
-lg 20 · xl 25 · 2xl 31 · 3xl 39 · 4xl 49 · hero clamp(39px, 6vw, 76px)`. Line height 1.6 body, 1.2 headings; measure
-60–75 ch for reading views. Font budget ≤ 160 KB total transferred on first view (§6.2).
+Retired (D-034): Marcellus, Gelasio, Cinzel / Cinzel Decorative, Plus Jakarta Sans, Inter, JetBrains Mono. Preloaded:
+Montserrat 600 + Roboto 400 (Latin). Private builds show the real Bronzebeard realm-title lettering as the logo.
 
 ### 3.4 Spacing, radius, elevation, layout
 - Spacing (4 px base): `0.5=2 · 1=4 · 2=8 · 3=12 · 4=16 · 6=24 · 8=32 · 12=48 · 16=64 · 24=96 · 32=128`.

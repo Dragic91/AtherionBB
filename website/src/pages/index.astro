@@ -1,214 +1,368 @@
 ---
+// Home (P18.2c). Official WoW home rhythm: cinematic video hero with "game version" logo tabs, news grid, class strip,
+// restoration progress per system category (real inventory data, proof gate), realm band with live status, timeline
+// teaser, play CTA. Every fact on this page comes from content/, the inventory, the class data or the live API.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Wordmark from '../components/Wordmark.astro';
 import Beacon from '../components/Beacon.astro';
 import Art from '../components/Art.astro';
 import Icon from '../components/Icon.astro';
+import ProgressGrid from '../components/ProgressGrid.astro';
 import { formatDate } from '../i18n/index.ts';
-import { PUBLIC_MODE, SITE, SITE_URL } from '../lib/config.ts';
-import { PILLARS } from '../lib/feature-map.ts';
-import { KEY_ART, featureArtKey, newsArtKey } from '../lib/art.ts';
+import { DISCORD_URL, PUBLIC_MODE, SITE, SITE_URL } from '../lib/config.ts';
+import { CLASSES } from '../lib/classes.ts';
+import { CTA_VIDEO, HERO_VIDEOS, KEY_ART, art, newsArtKey, timelineArtKey, video } from '../lib/art.ts';
 import { candidateCount, inventory, newsPosts, newsUrl, publishedFeatures, timelineDateLabel, timelineItems } from '../lib/content.ts';
 
 const published = await publishedFeatures();
-const publishedSlugs = new Set(published.map((f) => f.data.slug));
-const pillars = PILLARS.map((p) => ({ ...p, href: p.slugs.find((s) => publishedSlugs.has(s)), cat: published.find((f) => (p.slugs as readonly string[]).includes(f.data.slug))?.data.category })).filter((p) => p.href);
 const news = (await newsPosts()).slice(0, 4);
 const [lead, ...rest] = news;
 const items = await timelineItems();
 const tl = items.filter((i) => i.data.era !== 'next').slice(-4).reverse();
-const latestRestoration = items.filter((i) => i.data.era === 'restoration').at(-1);
 const total = candidateCount();
 const count = published.length;
+const play = PUBLIC_MODE ? '/download/' : '/connect/';
+const playLabel = PUBLIC_MODE ? 'Download the launcher' : 'Play now';
+
+const slides = [
+  {
+    key: 'reborn', tab: 'Warcraft Reborn', tabSub: 'The realm', logo: art('logo-wow'), video: video(HERO_VIDEOS.reborn), pos: '50% 40%',
+    eyebrow: 'Bronzebeard — Warcraft Reborn',
+    title: 'The original nine classes, reborn',
+    text: 'Classic+ on a level-60 world: Wrath of the Lich King class kits, new talents from level 10 and 64 race and class combinations — restored on a realm we run ourselves.',
+    ctas: [{ href: play, label: playLabel, kind: 'primary' }, { href: '/classes/', label: 'Explore the classes', kind: 'secondary' }],
+  },
+  {
+    key: 'live', tab: 'The live realm', tabSub: '2025 – 2026', logo: art('logo-ascension', true), video: video(HERO_VIDEOS.live), pos: '50% 45%',
+    eyebrow: 'Project Ascension · 3 October 2025 – 4 September 2026',
+    title: 'Eleven months of Bronzebeard',
+    text: 'Zul\'Gurub and Molten Core, Onyxia\'s Lair expanded, Mythic+ up to 15, Alterac Valley remastered, Blood Bowl and Raid Trials — until every Ascension realm closed in September 2026.',
+    ctas: [{ href: '/timeline/', label: 'See the timeline', kind: 'primary' }, { href: '/features/', label: 'Bronzebeard features', kind: 'secondary' }],
+  },
+  {
+    key: 'restoration', tab: 'The restoration', tabSub: 'Since 2026', logo: art('dwarf-crest', true), video: video(HERO_VIDEOS.restoration), pos: '50% 50%',
+    eyebrow: 'The restoration',
+    title: 'Rebuilt, one proven system at a time',
+    text: `The realm runs Warcraft Reborn again and the nine classes are back in character creation. ${inventory.counts.proven} of ${inventory.counts.rows} Bronzebeard systems are verified in game so far; each one gets its page only when it passes.`,
+    ctas: [{ href: '/news/', label: 'Read the news', kind: 'primary' }, { href: '/timeline/#era-restoration', label: 'Restoration milestones', kind: 'secondary' }],
+  },
+];
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Bronzebeard', url: SITE_URL + '/' },
   { '@context': 'https://schema.org', '@type': 'Organization', name: 'Bronzebeard', url: SITE_URL + '/' },
 ];
+const crest = (slug: string) => art(`crest-${slug}`);
 ---
-<BaseLayout title="Bronzebeard" description="Bronzebeard — Warcraft Reborn: Classic+ for the original nine classes, restored as a self-hosted realm." jsonLd={jsonLd}>
-  <section class="hero home-hero" aria-label="Welcome">
-    <Art k={KEY_ART.home} class="home-hero__bg" eager />
-    <div class="home-hero__grid container">
-      <div class="home-hero__text">
-        <Wordmark size="hero" as="div" />
-        <h1 class="home-hero__title">Warcraft Reborn,<br /> restored.</h1>
-        <p class="home-hero__pitch">Classic+ for the original nine classes, with Warcraft Reborn spells and talents — restored on a realm we run ourselves.</p>
-        <div class="btn-row home-hero__ctas">
-          <a class="btn btn--play" href={PUBLIC_MODE ? '/download/' : '/connect/'}><Icon name="play" size={18} />Play now</a>
-          {PUBLIC_MODE ? (
-            <>
-              <a class="btn btn--green" href="/account/register/">Register</a>
-              <a class="btn btn--green" href="/download/">Download</a>
-            </>
-          ) : (
-            <a class="btn btn--green" href="/features/">Features</a>
-          )}
+<BaseLayout title="Bronzebeard" description="Bronzebeard — Warcraft Reborn: Classic+ for the original nine classes, restored as a self-hosted realm." jsonLd={jsonLd} bodyClass="home">
+  <section class="hero hh" aria-labelledby="hh-title" data-hero>
+    <h1 id="hh-title" class="visually-hidden">Bronzebeard — Warcraft Reborn</h1>
+    {slides.map((s, i) => (
+      <div class={`hh__media${i === 0 ? ' is-active' : ''}`} data-hero-media={s.key}>
+        {s.video ? (
+          <>
+            {i === 0
+              ? <img class="hh__poster" src={s.video.poster} srcset={`${s.video.posterSm} 1280w, ${s.video.poster} 1920w`} sizes="100vw" alt="" width="1920" height="870" loading="eager" fetchpriority="high" decoding="async" />
+              : <img class="hh__poster" data-src={s.video.poster} data-srcset={`${s.video.posterSm} 1280w, ${s.video.poster} 1920w`} sizes="100vw" alt="" width="1920" height="870" decoding="async" />}
+            <video class="hh__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-webm={s.video.webm} data-webm-sm={s.video.webmSm} data-mp4={s.video.mp4}></video>
+          </>
+        ) : <Art k={undefined} class="hh__empty" />}
+      </div>
+    ))}
+    <div class="hh__shade" aria-hidden="true"></div>
+    <div class="container hh__content">
+      <div class="hh__tabs" role="tablist" aria-label="Bronzebeard: realm, live history and restoration">
+        {slides.map((s, i) => (
+          <button type="button" role="tab" class="hh__tab" id={`hh-tab-${s.key}`} aria-controls={`hh-panel-${s.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-hero-tab={s.key}>
+            {s.logo ? <img class="hh__tab-logo" src={s.logo} alt="" loading="eager" decoding="async" /> : <span class="hh__tab-mark" aria-hidden="true"></span>}
+            <span class="hh__tab-label">{s.tab}<span class="hh__tab-sub">{s.tabSub}</span></span>
+          </button>
+        ))}
+      </div>
+      {slides.map((s, i) => (
+        <div class="hh__panel" role="tabpanel" id={`hh-panel-${s.key}`} aria-labelledby={`hh-tab-${s.key}`} hidden={i > 0} data-hero-panel={s.key}>
+          <p class="eyebrow hh__eyebrow">{s.eyebrow}</p>
+          <h2 class="hh__title">{s.title}</h2>
+          <p class="hh__text">{s.text}</p>
+          <div class="btn-row hh__ctas">
+            {s.ctas.map((c) => <a class={`btn btn--${c.kind}`} href={c.href}>{c.label}</a>)}
+          </div>
         </div>
-        <p class="home-hero__note">Realm {SITE.realmName} · client build {SITE.realmBuild} · <Beacon href="/status/" class="hero__beacon" /></p>
-        {latestRestoration && (
-          <a class="announce" href="/timeline/">
-            <span class="announce__caps">Restoration · {timelineDateLabel(latestRestoration.data)}</span>
-            <span class="announce__sub">{latestRestoration.data.title}</span>
+      ))}
+      <p class="hh__realm"><Beacon href="/status/" class="hh__beacon" /><span class="hh__sep" aria-hidden="true"></span><span>Realm {SITE.realmName}</span><span class="hh__sep" aria-hidden="true"></span><span>Client 3.3.5a · build {SITE.realmBuild}</span></p>
+    </div>
+    <a class="hh__scroll" href="#news-h" aria-label="Scroll to the news"><Icon name="chevron-down" size={22} /></a>
+  </section>
+
+  <section class="section home-news" aria-labelledby="news-h">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <div><p class="eyebrow">News</p><h2 id="news-h">Latest news</h2></div>
+        <a class="sec-head__more" href="/news/">All news <Icon name="arrow-right" size={18} /></a>
+      </div>
+      <div class="ngrid" data-reveal>
+        {lead && (
+          <a class="ncard ncard--lead" href={newsUrl(lead)}>
+            <Art k={newsArtKey(lead.data.slug, lead.data.category)} class="ncard__art" />
+            <span class="ncard__body">
+              <span class="ncard__meta"><span class="chip">{lead.data.category}</span><time datetime={lead.data.date}>{formatDate(lead.data.date)}</time></span>
+              <span class="ncard__title">{lead.data.title}</span>
+              <span class="ncard__sum">{lead.data.summary}</span>
+              <span class="more">Read more <Icon name="arrow-right" size={16} /></span>
+            </span>
           </a>
         )}
-      </div>
-      <div class="showcase" aria-hidden="true">
-        <div class="showcase__win framed">
-          <div class="showcase__bar"><span class="showcase__dot"></span><b>Bronzebeard</b><span>/ Warcraft Reborn</span></div>
-          <Art k={KEY_ART.showcase} class="showcase__img" />
+        <div class="ngrid__side">
+          {rest.map((n) => (
+            <a class="ncard ncard--row" href={newsUrl(n)}>
+              <Art k={newsArtKey(n.data.slug, n.data.category)} small class="ncard__art" />
+              <span class="ncard__body">
+                <span class="ncard__meta"><span class="chip">{n.data.category}</span><time datetime={n.data.date}>{formatDate(n.data.date)}</time></span>
+                <span class="ncard__title">{n.data.title}</span>
+              </span>
+            </a>
+          ))}
         </div>
-        <div class="showcase__small framed"><Art k={KEY_ART.showcaseSmall} small class="showcase__img" /></div>
-        <p class="showcase__cap"><Icon name="monitor" size={16} />Ultra-HD client profile</p>
       </div>
     </div>
   </section>
 
-  <section class="container home-news" aria-labelledby="news-h">
-    <div class="sec-head">
-      <h2 id="news-h">Latest News &amp; Updates</h2>
-      <a class="sec-head__more" href="/news/">All news <Icon name="arrow-right" size={20} /></a>
-    </div>
-    {lead && (
-      <article class="news-lead">
-        <Art k={newsArtKey(lead.data.slug, lead.data.category)} class="news-lead__art framed" />
-        <div class="news-lead__text">
-          <p class="news-date"><time datetime={lead.data.date}>{formatDate(lead.data.date)}</time></p>
-          <h3 class="news-lead__title"><a href={newsUrl(lead)}>{lead.data.title}</a></h3>
-          <p class="news-lead__sum">{lead.data.summary}</p>
-          <a class="readmore" href={newsUrl(lead)} aria-label={`Read the article: ${lead.data.title}`}>Read the article <Icon name="arrow-right" size={18} /></a>
-        </div>
-      </article>
-    )}
-    {rest.length > 0 && (
-      <div class="news-mini">
-        {rest.map((n) => (
-          <article class="news-mini__item">
-            <Art k={newsArtKey(n.data.slug, n.data.category)} small class="news-mini__art framed" />
-            <div>
-              <p class="news-date"><time datetime={n.data.date}>{formatDate(n.data.date)}</time></p>
-              <h3 class="news-mini__title"><a href={newsUrl(n)}>{n.data.title}</a></h3>
-              <p class="news-mini__sum">{n.data.summary}</p>
-            </div>
-          </article>
+  <section class="classes-band" aria-labelledby="classes-h">
+    <Art k="map-ironforge" class="classes-band__bg" />
+    <div class="container classes-band__inner">
+      <div class="sec-head sec-head--center" data-reveal>
+        <div><p class="eyebrow">Warcraft Reborn</p><h2 id="classes-h">Choose your class</h2><p class="classes-band__lead">The nine original classes, each with Wrath of the Lich King talent trees, new Reborn talents and new race pairings.</p></div>
+      </div>
+      <ul class="cstrip" data-reveal>
+        {CLASSES.map((c) => (
+          <li>
+            <a class={`ctile cls-${c.slug}`} href={`/classes/${c.slug}/`}>
+              <span class="ctile__crest">{crest(c.slug) ? <img src={crest(c.slug)!} alt="" loading="lazy" decoding="async" width="220" height="288" /> : <span class="ctile__glyph" aria-hidden="true">{c.name[0]}</span>}</span>
+              <span class="ctile__name">{c.name}</span>
+              <span class="ctile__roles">{c.roles.join(' · ')}</span>
+            </a>
+          </li>
         ))}
-      </div>
-    )}
-  </section>
-
-  <section class="band band--art" aria-labelledby="proof-h">
-    <Art k={KEY_ART.proof} class="band__bg" />
-    <div class="band__inner proof-count">
-      <p class="band__eyebrow">Proven, not promised</p>
-      <h2 class="band__title" id="proof-h"><span class="num" data-testid="proven-count">{count}</span> of <span class="num">{total}</span> feature pages proven</h2>
-      <p class="band__text">A feature page appears only when every inventory row behind it is verified on our realm with recorded evidence. Today {inventory.counts.proven} of {inventory.counts.rows} inventory rows are verified.</p>
-      <progress max={total} value={count} aria-label={`${count} of ${total} feature pages proven`}></progress>
-      <a class="btn btn--primary band__btn" href="/features/">See the feature catalogue</a>
-      <a class="btn btn--secondary band__btn band__btn--line" href="/timeline/">Full timeline</a>
+      </ul>
+      <p class="classes-band__all"><a class="btn btn--secondary" href="/classes/">All classes</a></p>
     </div>
   </section>
 
-  {pillars.length > 0 && (
-    <section class="container section" aria-labelledby="pillars-h">
-      <div class="sec-head"><h2 id="pillars-h">What makes Bronzebeard</h2></div>
-      <div class="grid grid--3">
-        {pillars.map((p) => (
-          <a class="pillar" href={`/features/${p.href}/`}>
-            <Art k={p.cat ? featureArtKey(p.cat) : undefined} small class="pillar__art" />
-            <span class="pillar__text"><span class="pillar__title">{p.title}</span><span class="pillar__blurb">{p.blurb}</span></span>
-          </a>
-        ))}
+  <section class="section progress" aria-labelledby="progress-h">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <div><p class="eyebrow">Proven, not promised</p><h2 id="progress-h">Every system, tested in game</h2></div>
+        <a class="sec-head__more" href="/features/">Feature catalogue <Icon name="arrow-right" size={18} /></a>
       </div>
-    </section>
-  )}
+      <div class="proof proof-count" data-reveal>
+        <p class="proof__big"><span class="num" data-testid="proven-count">{count}</span> of <span class="num">{total}</span> feature pages proven</p>
+        <p class="proof__text">A feature page appears only when every system behind it is verified on our realm with recorded evidence. Today {inventory.counts.proven} of {inventory.counts.rows} inventory systems are verified; the rest are in testing or planned.</p>
+        <progress class="proof__bar" max={inventory.counts.rows} value={inventory.counts.proven} aria-label={`${inventory.counts.proven} of ${inventory.counts.rows} inventory systems verified`}></progress>
+      </div>
+      <div data-reveal><ProgressGrid /></div>
+    </div>
+  </section>
 
-  <section class="band" aria-labelledby="tl-h">
-    <div class="band__inner">
-      <p class="band__eyebrow">From the timeline</p>
-      <h2 class="band__title" id="tl-h">Bronzebeard, then and now</h2>
-      <ol class="tl-teaser">
-        {tl.map((i) => <li><span class="tl-teaser__date">{timelineDateLabel(i.data)}</span><span class="tl-teaser__title">{i.data.title}</span></li>)}
+  <section class="realm" aria-labelledby="realm-h">
+    <Art k={KEY_ART.realm} class="realm__bg" />
+    <div class="container realm__inner" data-reveal>
+      <div class="realm__text">
+        <p class="eyebrow">The realm</p>
+        <h2 id="realm-h">{SITE.realmName.split(' - ')[0]}</h2>
+        <p class="realm__lead">Warcraft Reborn as it was on live: the nine original classes on a Vanilla+ world capped at level 60.</p>
+        <dl class="realm__facts">
+          <div><dt>Status</dt><dd><Beacon href="/status/" /></dd></div>
+          <div><dt>Level cap</dt><dd>60</dd></div>
+          <div><dt>Experience</dt><dd>×1, the final live rate</dd></div>
+          <div><dt>Factions</dt><dd>Cross-faction groups, guilds and auction house</dd></div>
+          <div><dt>Client</dt><dd>3.3.5a, build {SITE.realmBuild}</dd></div>
+        </dl>
+        <div class="btn-row"><a class="btn btn--primary" href={play}>{playLabel}</a><a class="btn btn--ghost" href="/status/">Realm status</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tl-teaser" aria-labelledby="tl-h">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <div><p class="eyebrow">Timeline</p><h2 id="tl-h">Bronzebeard, then and now</h2></div>
+        <a class="sec-head__more" href="/timeline/">Full timeline <Icon name="arrow-right" size={18} /></a>
+      </div>
+      <ol class="tlgrid" data-reveal>
+        {tl.map((i) => (
+          <li class="tlcard">
+            <Art k={timelineArtKey(i.data.title)} small class="tlcard__art" />
+            <span class="tlcard__date">{timelineDateLabel(i.data)}</span>
+            <span class="tlcard__title">{i.data.title}</span>
+            <span class="tlcard__era">{i.data.era === 'live' ? 'Live realm' : 'Restoration'}</span>
+          </li>
+        ))}
       </ol>
-      <a class="btn btn--secondary band__btn band__btn--line" href="/timeline/">Full timeline</a>
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="cta-h">
+    {video(CTA_VIDEO) ? (
+      <>
+        <img class="cta__poster" src={video(CTA_VIDEO)!.posterSm} alt="" width="1280" height="580" loading="lazy" decoding="async" />
+        <video class="cta__poster cta__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-lazy-video data-webm={video(CTA_VIDEO)!.webmSm} data-mp4={video(CTA_VIDEO)!.mp4}></video>
+      </>
+    ) : <Art k={undefined} class="cta__bg" />}
+    <div class="container cta__inner" data-reveal>
+      <h2 id="cta-h">Return to Ironforge</h2>
+      <p>You need the 3.3.5a client, build {SITE.realmBuild}, that you already have. {PUBLIC_MODE ? 'Our launcher adopts it and points it at the realm.' : 'Point it at our realm with a single line.'}</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href={play}>{PUBLIC_MODE ? 'Download the launcher' : 'How to connect'}</a>
+        {DISCORD_URL && <a class="btn btn--secondary" href="/discord/">Join the Discord</a>}
+      </div>
     </div>
   </section>
 </BaseLayout>
 
+<script>
+  import '../scripts/hero.ts';
+</script>
+
 <style>
-  /* hero */
-  .home-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--bb-surface-hero-bg); color: var(--bb-surface-hero-text); }
-  .home-hero :global(.home-hero__bg) { position: absolute; inset: 0; z-index: -2; }
-  .home-hero :global(.home-hero__bg img) { filter: blur(6px) saturate(.8); transform: scale(1.06); opacity: .55; }
-  .home-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(10 13 20 / .92) 0%, rgb(10 13 20 / .72) 55%, rgb(10 13 20 / .55) 100%), linear-gradient(180deg, transparent 70%, var(--bb-surface-bg) 100%); }
-  .home-hero__grid { display: grid; gap: var(--bb-space-8); padding-block: var(--bb-space-8) var(--bb-space-12); align-items: center; }
-  @media (min-width: 1024px) { .home-hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--bb-space-16); padding-block: 30px 72px; padding-inline: calc(var(--bb-gutter) + 60px) var(--bb-gutter); } }
-  .home-hero__text { display: grid; justify-items: start; gap: 0; }
-  .home-hero__title { font-family: var(--bb-font-headline); font-weight: 700; font-size: var(--bb-size-hero); line-height: 1.08; letter-spacing: -.035em; color: var(--bb-surface-hero-text); text-shadow: var(--bb-shadow-text); margin: 22px 0 18px; }
-  .home-hero__pitch { font-size: 17.3px; line-height: 1.5; color: #d9dce3; text-shadow: var(--bb-shadow-text); max-width: 34em; margin: 0 0 22px; }
-  .home-hero__note { font-size: 14px; color: #c4cad4; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-  .home-hero :global(.hero__beacon) { color: #c4cad4; font-size: 14px; min-height: 32px; text-decoration: none; }
-  .home-hero :global(.hero__beacon:hover) { text-decoration: underline; }
-  .home-hero :global(.hero__beacon .beacon__dot) { width: 9px; height: 9px; }
-  .announce { display: grid; justify-items: center; width: 100%; margin-top: 24px; padding-top: 22px; border-top: 1px solid rgb(255 255 255 / .22); text-decoration: none; text-align: center; }
-  .announce__caps { font: 700 19.5px/1.3 var(--bb-font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--bb-brand-gold-300); text-shadow: 0 4px 14px rgb(0 0 0 / .55); }
-  .announce__sub { font: 600 22px/1.35 var(--bb-font-body); color: rgb(255 241 199 / .92); text-shadow: 0 4px 14px rgb(0 0 0 / .55); }
-  .announce:hover .announce__sub { text-decoration: underline; }
-  /* showcase */
-  .showcase { position: relative; padding-bottom: 92px; max-width: 600px; justify-self: end; width: 100%; }
-  .showcase__win { border-radius: 10px; overflow: hidden; background: #0d1220; border-color: #2a3346; }
-  .showcase__bar { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; background: #121a2b; font-size: 12px; color: #c7cede; border-bottom: 1px solid #222c40; }
-  .showcase__bar b { color: #fff; }
-  .showcase__dot { width: 6px; height: 6px; border-radius: 50%; background: #c7cede; margin-right: 6px; }
-  .showcase :global(.showcase__img) { aspect-ratio: 16 / 7.5; }
-  .showcase__small { position: absolute; left: -8%; bottom: 26px; width: 54%; border-radius: 10px; overflow: hidden; border: 6px solid #1b1f29; background: #1b1f29; }
-  .showcase__small :global(.showcase__img) { aspect-ratio: 16 / 9; border-radius: 4px; }
-  .showcase__cap { position: absolute; left: -8%; bottom: -6px; display: flex; align-items: center; gap: 6px; font: 700 13px var(--bb-font-body); color: #e7e9ee; margin: 0; }
-  @media (max-width: 1023px) { .showcase { justify-self: center; padding-bottom: 70px; } .showcase__small { left: -2%; width: 50%; bottom: 24px; } .showcase__cap { left: 0; } }
-  /* news */
-  .home-news { padding-block: var(--bb-space-8) var(--bb-space-8); }
-  .news-date { font-size: 13px; letter-spacing: .02em; color: var(--bb-surface-muted); margin: 0 0 6px; }
-  .news-lead { display: grid; gap: var(--bb-space-6); padding-bottom: var(--bb-space-6); border-bottom: 1px solid var(--bb-surface-border); align-items: center; }
-  @media (min-width: 900px) { .news-lead { grid-template-columns: 432px 1fr; gap: 32px; } }
-  .news-lead :global(.news-lead__art) { aspect-ratio: 432 / 392; max-height: 392px; }
-  @media (max-width: 899px) { .news-lead :global(.news-lead__art) { aspect-ratio: 16 / 9; } }
-  .news-lead__title { font-size: clamp(24px, 2vw, 29px); line-height: 1.3; margin: 0 0 14px; max-width: 18em; }
-  .news-lead__title a, .news-mini__title a { color: var(--bb-surface-text-2); text-decoration: none; }
-  .news-lead__title a:hover, .news-mini__title a:hover { color: var(--bb-brand-gold-400); }
-  .news-lead__sum { font-size: 17px; color: #c9c8bf; max-width: 36em; margin: 0 0 14px; }
-  .readmore { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; min-height: 32px; }
-  .news-mini { display: grid; gap: var(--bb-space-6); padding-top: var(--bb-space-6); }
-  @media (min-width: 900px) { .news-mini { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
-  .news-mini__item { display: grid; grid-template-columns: 176px 1fr; gap: 16px; align-items: start; }
-  @media (max-width: 480px) { .news-mini__item { grid-template-columns: 120px 1fr; } }
-  .news-mini__item :global(.news-mini__art) { aspect-ratio: 176 / 110; }
-  .news-mini__title { font-size: 21px; line-height: 1.3; margin: 0 0 10px; }
-  .news-mini__sum { font-size: 14.5px; color: #c9c8bf; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  /* full-bleed bands ("21 New Custom Classes" style) */
-  .band { position: relative; isolation: isolate; overflow: hidden; background: #181818; border-top: 4px solid #000; padding-block: clamp(64px, 12vw, 180px) var(--bb-space-12); }
-  .band--art { background: #0d0d0d; border-top: 10px solid #2e2419; box-shadow: inset 0 3px 0 #4a3a28; }
-  .band :global(.band__bg) { position: absolute; inset: 0; z-index: -2; }
-  .band :global(.band__bg img) { filter: blur(3px); opacity: .5; }
-  .band--art::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(13 13 13 / .25), rgb(13 13 13 / .92) 75%); }
-  .band__inner { width: 100%; max-width: calc(836px + 2 * var(--bb-gutter)); margin-inline: auto; padding-inline: var(--bb-gutter); display: grid; gap: 14px; }
-  .band__eyebrow { font: 700 17.6px var(--bb-font-body); text-transform: uppercase; color: var(--bb-surface-text-2); margin: 0; }
-  .band__title { font: 700 clamp(30px, 3vw, 42px)/1.15 var(--bb-font-body); color: #fff; text-shadow: var(--bb-shadow-outline); margin: 0; }
-  .band__title .num { color: var(--bb-brand-gold-300); }
-  .band__text { font-size: 19px; line-height: 1.6; color: #fff; margin: 0; }
-  .band__btn { width: 100%; min-height: 50px; font-size: 17.6px; }
-  .band__btn--line { background: transparent; border: 2px solid var(--bb-brand-button-gold-line); color: var(--bb-brand-gold-300); text-transform: uppercase; letter-spacing: .06em; }
-  progress { width: 100%; height: 10px; appearance: none; border: 1px solid #5c4d2c; border-radius: 2px; background: #0b0b0b; overflow: hidden; margin: 4px 0 10px; }
-  progress::-webkit-progress-bar { background: #0b0b0b; }
-  progress::-webkit-progress-value { background: linear-gradient(90deg, var(--bb-brand-button-gold-1), var(--bb-brand-button-gold-2)); }
-  progress::-moz-progress-bar { background: var(--bb-brand-button-gold-1); }
-  .tl-teaser { list-style: none; padding: 0; margin: 6px 0 12px; display: grid; gap: 0; }
-  .tl-teaser li { display: grid; grid-template-columns: minmax(0, 11em) 1fr; gap: var(--bb-space-4); padding: 12px 0; border-bottom: 1px solid #2c2c2c; }
-  .tl-teaser__date { color: var(--bb-brand-gold-400); font-weight: 700; }
-  .tl-teaser__title { color: #fff; }
-  @media (max-width: 560px) { .tl-teaser li { grid-template-columns: 1fr; gap: 2px; } }
-  /* pillars */
-  .pillar { display: grid; border: 1px solid #2c2618; border-radius: var(--bb-radius-lg); overflow: hidden; text-decoration: none; background: #0f0f0e; }
-  .pillar :global(.pillar__art) { aspect-ratio: 16 / 8; }
-  .pillar__text { display: grid; gap: 6px; padding: 18px 20px 22px; }
-  .pillar__title { font: 700 22px var(--bb-font-body); color: #fff3cd; }
-  .pillar__blurb { color: var(--bb-surface-text); }
-  .pillar:hover { border-color: var(--bb-brand-gold-line); }
+  /* ---------- hero ---------- */
+  .hh { position: relative; isolation: isolate; overflow: hidden; min-height: clamp(620px, 100svh, 1000px); display: grid; align-items: end; background: var(--bb-surface-hero-bg); }
+  .hh__media { position: absolute; inset: 0; z-index: -3; opacity: 0; visibility: hidden; transition: opacity .9s var(--bb-motion-ease), visibility 0s .9s; }
+  .hh__media.is-active { opacity: 1; visibility: visible; transition: opacity .9s var(--bb-motion-ease); }
+  .hh__poster, .hh__video, .hh__media :global(.hh__empty) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hh__poster, .hh__video { filter: brightness(.8) contrast(1.08) saturate(1.12); }
+  .hh__video { opacity: 0; transition: opacity 1.2s var(--bb-motion-ease); }
+  .hh__video.is-playing { opacity: 1; }
+  .hh__media :global(.hh__empty) { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='none' stroke='%23F8B700' stroke-opacity='.14'><path d='M200 12 388 200 200 388 12 200Z' stroke-width='1.2'/><path d='M200 44 356 200 200 356 44 200Z' stroke-width='.6'/><path d='M96 262 168 144l40 64 26-40 74 94Z' stroke-width='1.2'/><path d='M112 296h176' stroke-width='1.2'/></svg>") no-repeat right 6% center / min(64vh, 640px), radial-gradient(ellipse 50% 60% at 78% 45%, rgb(248 183 0 / .09), transparent 70%), radial-gradient(ellipse 100% 100% at 20% 10%, #1c1c23, #0b0b0e 70%); }
+  .hh__shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
+    linear-gradient(180deg, rgb(6 7 10 / .55) 0%, rgb(6 7 10 / 0) 22%, rgb(6 7 10 / 0) 40%, rgb(8 8 11 / .72) 70%, var(--bb-surface-bg) 100%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgb(0 0 0 / .45) 100%); }
+  .hh__content { display: grid; justify-items: center; text-align: center; padding-top: calc(var(--bb-nav-total) + 48px); padding-bottom: clamp(56px, 8vh, 96px); }
+  @media (min-width: 1100px) {
+    .hh { align-items: center; }
+    .hh__content { justify-items: start; text-align: left; padding-top: calc(var(--bb-nav-total) + 40px); padding-bottom: 72px; }
+    .hh__content > * { max-width: 660px; }
+    .hh__tabs { justify-content: flex-start; gap: 36px; }
+    .hh .hh__panel { justify-items: start; }
+    .hh .hh__ctas, .hh .hh__realm { justify-content: flex-start; }
+    .hh .hh__tabs { justify-content: flex-start; }
+    .hh__shade { background: linear-gradient(90deg, rgb(6 7 10 / .9) 0%, rgb(6 7 10 / .72) 34%, rgb(6 7 10 / .15) 62%, rgb(6 7 10 / 0) 80%), linear-gradient(180deg, rgb(6 7 10 / .6) 0%, transparent 22%, transparent 70%, var(--bb-surface-bg) 100%); }
+    .hh__media img, .hh__media video { object-position: 62% 40%; }
+  }
+  .hh__tabs { display: flex; justify-content: center; gap: clamp(8px, 3vw, 48px); margin-bottom: clamp(20px, 4vh, 44px); }
+  .hh__tab { position: relative; display: grid; justify-items: center; align-content: end; gap: 8px; min-width: 88px; padding: 6px 6px 14px; background: none; border: 0; color: #fff; cursor: pointer; opacity: .6; filter: saturate(.55); transition: opacity var(--bb-motion-base) var(--bb-motion-ease), filter var(--bb-motion-base), transform var(--bb-motion-base) var(--bb-motion-ease); }
+  .hh__tab::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: 0; height: 3px; border-radius: 2px; background: var(--bb-brand-gold-400); transform: scaleX(0); transition: transform var(--bb-motion-slow) var(--bb-motion-ease); }
+  .hh__tab:hover { opacity: .9; filter: none; }
+  .hh__tab[aria-selected='true'] { opacity: 1; filter: none; }
+  .hh__tab[aria-selected='true']::after { transform: scaleX(1); }
+  .hh__tab-logo { height: clamp(44px, 6vw, 84px); width: auto; max-width: 200px; object-fit: contain; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .6)); }
+  .hh__tab-mark { width: 30px; height: 30px; transform: rotate(45deg); border: 1.5px solid var(--bb-brand-gold-400); background: rgb(248 183 0 / .08); }
+  .hh__tab-label { display: grid; gap: 2px; font: 600 clamp(12px, .6rem + .4vw, 15px)/1.2 var(--bb-font-display); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 1px 8px rgb(0 0 0 / .8); }
+  .hh__tab-sub { font: 400 12px var(--bb-font-ui); letter-spacing: .04em; text-transform: none; color: #c9c9d1; }
+  .hh__panel { display: grid; justify-items: center; max-width: 860px; animation: hh-in .7s var(--bb-motion-ease); }
+  @keyframes hh-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .hh__eyebrow { margin-bottom: 10px; text-shadow: 0 1px 10px rgb(0 0 0 / .7); }
+  .hh__title { font-size: var(--bb-size-hero); line-height: 1.1; margin: 0 0 18px; color: #fff; text-shadow: 0 2px 30px rgb(0 0 0 / .55); }
+  .hh__text { font-size: clamp(16px, .85rem + .45vw, 20px); line-height: 1.55; color: #E8E8EC; max-width: 46em; margin: 0 0 30px; text-shadow: 0 1px 14px rgb(0 0 0 / .7); }
+  .hh__ctas { justify-content: center; }
+  .hh__realm { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; margin: 32px 0 0; font: 400 14px var(--bb-font-ui); color: #C8C8D0; text-shadow: 0 1px 8px rgb(0 0 0 / .8); }
+  .hh__sep { width: 4px; height: 4px; border-radius: 50%; background: rgb(255 255 255 / .35); }
+  .hh :global(.hh__beacon) { color: #fff; font: 600 14px var(--bb-font-ui); text-decoration: none; min-height: 32px; }
+  .hh :global(.hh__beacon:hover) { color: var(--bb-brand-gold-300); }
+  .hh__scroll { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; display: grid; place-items: center; width: 44px; height: 44px; color: rgb(255 255 255 / .7); animation: hh-bob 2.4s var(--bb-motion-ease) infinite; }
+  .hh__scroll:hover { color: #fff; }
+  @keyframes hh-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+  @media (max-width: 767px) {
+    .hh { min-height: 0; }
+    .hh__content { padding-top: calc(var(--bb-nav-total) + 28px); padding-bottom: 64px; }
+    .hh__tab { min-width: 0; padding-inline: 2px; flex: 1; }
+    .hh__tab-sub { display: none; }
+    .hh__ctas { display: grid; width: 100%; max-width: 360px; }
+    .hh__ctas .btn { width: 100%; }
+    .hh__realm { flex-direction: column; gap: 2px; }
+    .hh__realm .hh__sep, .hh__realm > span:last-child { display: none; }
+  }
+
+  /* ---------- news ---------- */
+  .ngrid { display: grid; gap: 24px; }
+  @media (min-width: 1024px) { .ngrid { grid-template-columns: 1.35fr 1fr; gap: 28px; } }
+  .ngrid__side { display: grid; gap: 16px; align-content: start; }
+  .ncard { position: relative; display: grid; color: inherit; text-decoration: none; background: var(--bb-surface-card); border: 1px solid var(--bb-surface-border); border-radius: var(--bb-radius-md); overflow: hidden; transition: border-color var(--bb-motion-base), transform var(--bb-motion-base) var(--bb-motion-ease), box-shadow var(--bb-motion-base); }
+  .ncard:hover { border-color: #4a4a55; transform: translateY(-3px); box-shadow: 0 18px 40px rgb(0 0 0 / .45); color: inherit; }
+  .ncard :global(.ncard__art img) { transition: transform 1.2s var(--bb-motion-ease); }
+  .ncard:hover :global(.ncard__art img) { transform: scale(1.04); }
+  .ncard--lead :global(.ncard__art) { aspect-ratio: 16 / 8.2; }
+  .ncard__body { display: grid; gap: 10px; align-content: start; padding: 22px 24px 26px; }
+  .ncard__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 13px; color: var(--bb-surface-muted); }
+  .ncard__title { font: 600 clamp(20px, 1rem + .5vw, 26px)/1.25 var(--bb-font-display); color: #fff; }
+  .ncard__sum { color: var(--bb-surface-text); line-height: 1.6; }
+  .ncard--row { grid-template-columns: 168px 1fr; align-items: stretch; }
+  .ncard--row :global(.ncard__art) { height: 100%; min-height: 112px; }
+  .ncard--row .ncard__body { padding: 16px 18px; gap: 8px; align-content: center; }
+  .ncard--row .ncard__title { font-size: 17px; line-height: 1.3; }
+  @media (max-width: 520px) { .ncard--row { grid-template-columns: 112px 1fr; } }
+
+  /* ---------- class strip ---------- */
+  .classes-band { position: relative; isolation: isolate; overflow: hidden; padding-block: var(--bb-section); background: #0a0a0d; border-block: 1px solid rgb(255 255 255 / .05); }
+  .classes-band :global(.classes-band__bg) { position: absolute; inset: 0; z-index: -2; }
+  .classes-band :global(.classes-band__bg img) { opacity: .16; filter: sepia(.4) saturate(.6); }
+  .classes-band::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 70% 80% at 50% 50%, rgb(10 10 13 / .3), rgb(10 10 13 / .95)); }
+  .classes-band__lead { color: var(--bb-surface-text); max-width: 52ch; margin: 14px auto 0; font-size: 17px; }
+  .cstrip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 900px) { .cstrip { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 10px; } }
+  .ctile { position: relative; display: grid; justify-items: center; gap: 6px; padding: 18px 6px 16px; border-radius: var(--bb-radius-md); text-decoration: none; color: #fff; background: linear-gradient(180deg, rgb(255 255 255 / .03), transparent); border: 1px solid transparent; transition: background-color var(--bb-motion-base), border-color var(--bb-motion-base), transform var(--bb-motion-base) var(--bb-motion-ease); }
+  .ctile::before { content: ''; position: absolute; inset: auto 20% 0; height: 2px; background: var(--cls); transform: scaleX(0); transition: transform var(--bb-motion-slow) var(--bb-motion-ease); }
+  .ctile:hover { border-color: rgb(255 255 255 / .08); background: radial-gradient(ellipse 80% 70% at 50% 30%, color-mix(in srgb, var(--cls) 16%, transparent), transparent 75%); transform: translateY(-4px); color: #fff; }
+  .ctile:hover::before { transform: scaleX(1); }
+  .ctile__crest { display: grid; place-items: center; height: clamp(84px, 9vw, 120px); }
+  .ctile__crest img { height: clamp(84px, 9vw, 120px); width: 100%; object-fit: contain; filter: drop-shadow(0 8px 16px rgb(0 0 0 / .7)); transition: transform var(--bb-motion-slow) var(--bb-motion-ease), filter var(--bb-motion-slow); }
+  .ctile:hover .ctile__crest img { transform: scale(1.06); filter: drop-shadow(0 10px 22px color-mix(in srgb, var(--cls) 45%, transparent)); }
+  .ctile__glyph { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--cls); color: var(--cls); font: 600 26px var(--bb-font-display); background: color-mix(in srgb, var(--cls) 8%, #111); }
+  .ctile__name { font: 600 16px var(--bb-font-display); }
+  .ctile__roles { font-size: 12px; color: var(--bb-surface-muted); text-align: center; }
+  .ctile:hover .ctile__name { color: var(--cls-text); }
+  .classes-band__all { text-align: center; margin: 36px 0 0; }
+
+  /* ---------- progress ---------- */
+  .proof { display: grid; gap: 10px; padding: 26px 28px; margin-bottom: 28px; border: 1px solid var(--bb-surface-border); border-radius: var(--bb-radius-md); background: linear-gradient(110deg, rgb(248 183 0 / .07), transparent 55%), var(--bb-surface-card); }
+  .proof__big { font: 600 clamp(22px, 1rem + 1vw, 30px)/1.2 var(--bb-font-display); color: #fff; margin: 0; }
+  .proof__big .num { color: var(--bb-brand-gold-400); }
+  .proof__text { margin: 0; color: var(--bb-surface-text); max-width: 80ch; }
+  .proof__bar { width: 100%; height: 6px; appearance: none; border: 0; border-radius: 3px; background: #26262e; overflow: hidden; margin-top: 6px; }
+  .proof__bar::-webkit-progress-bar { background: #26262e; }
+  .proof__bar::-webkit-progress-value { background: linear-gradient(90deg, var(--bb-brand-button-gold-2), var(--bb-brand-button-gold-1)); border-radius: 3px; }
+  .proof__bar::-moz-progress-bar { background: var(--bb-brand-button-gold-1); }
+
+  /* ---------- realm band ---------- */
+  .realm { position: relative; isolation: isolate; overflow: hidden; background: #08080b; border-block: 1px solid rgb(255 255 255 / .05); }
+  .realm :global(.realm__bg) { position: absolute; inset: 0 0 0 auto; width: min(62%, 980px); z-index: -2; }
+  .realm :global(.realm__bg img) { object-position: 50% 22%; }
+  .realm::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #08080b 0%, #08080b 38%, rgb(8 8 11 / .55) 62%, rgb(8 8 11 / .1) 100%), linear-gradient(180deg, rgb(8 8 11 / .4), transparent 20%, transparent 80%, rgb(8 8 11 / .6)); }
+  .realm__inner { padding-block: clamp(64px, 9vw, 128px); }
+  .realm__text { max-width: 560px; }
+  .realm__lead { font-size: 18px; color: var(--bb-surface-text); }
+  .realm__facts { display: grid; gap: 0; margin: 24px 0 30px; border-top: 1px solid rgb(255 255 255 / .08); }
+  .realm__facts div { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgb(255 255 255 / .08); }
+  .realm__facts dt { font: 600 12px/1.9 var(--bb-font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--bb-surface-muted); }
+  .realm__facts dd { margin: 0; color: #fff; }
+  .realm__facts :global(.beacon) { font-size: 15px; color: #fff; text-decoration: none; }
+  @media (max-width: 767px) { .realm :global(.realm__bg) { width: 100%; opacity: .35; } .realm__facts div { grid-template-columns: 110px 1fr; } }
+
+  /* ---------- timeline teaser ---------- */
+  .tlgrid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .tlcard { position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: end; gap: 4px; min-height: 200px; padding: 20px; border-radius: var(--bb-radius-md); border: 1px solid var(--bb-surface-border); background: var(--bb-surface-card); }
+  .tlcard :global(.tlcard__art) { position: absolute; inset: 0; z-index: -2; }
+  .tlcard::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(12 12 15 / .1), rgb(12 12 15 / .92) 75%); }
+  .tlcard__date { font: 600 13px var(--bb-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--bb-brand-gold-400); }
+  .tlcard__title { font: 600 19px/1.25 var(--bb-font-display); color: #fff; }
+  .tlcard__era { font-size: 13px; color: var(--bb-surface-muted); }
+
+  /* ---------- final CTA ---------- */
+  .cta { position: relative; isolation: isolate; overflow: hidden; text-align: center; padding-block: clamp(72px, 10vw, 140px); background: #0a0a0d; }
+  .cta :global(.cta__bg), .cta__poster { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .cta__poster { object-position: 50% 30%; opacity: .5; filter: saturate(1.05) brightness(.85); }
+  .cta__video { opacity: 0; transition: opacity 1.2s var(--bb-motion-ease); }
+  .cta__video.is-playing { opacity: .5; }
+  .cta::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 55% 70% at 50% 55%, rgb(10 10 13 / .55), rgb(10 10 13 / .96)), linear-gradient(180deg, var(--bb-surface-bg), transparent 25%, transparent 75%, var(--bb-brand-footer-1)); }
+  .cta__inner { display: grid; justify-items: center; }
+  .cta h2 { font-size: var(--bb-size-hero); margin-bottom: 14px; }
+  .cta p { font-size: 18px; color: var(--bb-surface-text); max-width: 46ch; margin: 0 0 30px; }
+  .cta .btn-row { justify-content: center; }
 </style>

@@ -1,5 +1,6 @@
 // Indexable routes (WEBSITE §2.2 "Indexable" column) — the single list behind sitemap.xml and the e2e page sweep.
-import { DISCORD_URL, PUBLIC_MODE } from './config.ts';
+import { DATABASE_ENABLED, DISCORD_URL, PUBLIC_MODE } from './config.ts';
+import { CLASSES } from './classes.ts';
 import { newsPosts, newsUrl, publishedFeatures } from './content.ts';
 
 export const STATIC_INDEXABLE = ['/', '/features/', '/news/', '/timeline/', '/connect/', '/status/', '/armory/', '/account/login/', '/rules/', '/faq/', '/bugs/', '/legal/', '/privacy/'];
@@ -13,6 +14,8 @@ export async function indexableRoutes(): Promise<string[]> {
   return [
     ...STATIC_INDEXABLE,
     ...(PUBLIC_MODE ? PUBLIC_ONLY : []),
+    '/classes/', ...CLASSES.map((c) => `/classes/${c.slug}/`),
+    ...(DATABASE_ENABLED ? ['/database/'] : []),
     ...(DISCORD_URL ? ['/discord/'] : []),
     ...(await publishedFeatures()).map((f) => `/features/${f.data.slug}/`),
     ...posts.map(newsUrl),

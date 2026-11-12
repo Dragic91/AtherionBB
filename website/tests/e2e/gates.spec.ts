@@ -5,21 +5,23 @@ import { DEFAULT, PUBLIC, STAGING, resetMock, solveCaptcha } from './helpers.ts'
 test.beforeEach(async ({ request }) => resetMock(request));
 
 test.describe('proof gate', () => {
-  test('production: catalog empty, unproven feature pages do not exist', async ({ page, request }) => {
+  test('production: only the proven page (original nine classes: A01/A02/A08 verified) is built; unproven pages do not exist', async ({ page, request }) => {
     await page.goto(DEFAULT + '/features/');
-    await expect(page.getByTestId('features-empty')).toBeVisible();
-    await expect(page.locator('.feature-card')).toHaveCount(0);
+    await expect(page.getByTestId('features-empty')).toHaveCount(0);
+    await expect(page.locator('.feature-card')).toHaveCount(1);
+    await expect(page.locator('.feature-card')).toContainText('Proven');
+    expect((await request.get(`${DEFAULT}/features/original-nine-classes/`)).status()).toBe(200);
     for (const slug of ['mystic-enchantments', 'hardcore-trials', 'mythic-plus']) {
       expect((await request.get(`${DEFAULT}/features/${slug}/`)).status()).toBe(404);
     }
     const index = await (await request.get(`${DEFAULT}/search-index.json`)).json();
-    expect(index.some((i: { url: string }) => i.url.startsWith('/features/'))).toBe(false);
+    expect(index.filter((i: { url: string }) => i.url.startsWith('/features/')).map((i: { url: string }) => i.url)).toEqual(['/features/original-nine-classes/']);
   });
 
   test('staging: unproven pages render with the banner and noindex', async ({ page }) => {
     await page.goto(STAGING + '/features/');
-    await expect(page.locator('.feature-card')).toHaveCount(3);
-    await expect(page.locator('.feature-card').first()).toContainText('Not yet proven');
+    await expect(page.locator('.feature-card')).toHaveCount(4);
+    await expect(page.locator('.feature-card').filter({ hasText: 'Mystic Enchantments' })).toContainText('Not yet proven');
     await page.goto(STAGING + '/features/mystic-enchantments/');
     await expect(page.locator('.unproven-banner')).toContainText('Not yet proven — not public');
     expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex');
@@ -40,7 +42,7 @@ test.describe('PUBLIC_MODE gate', () => {
     await page.goto(DEFAULT + '/');
     await expect(page.locator('a[href="/download/"]')).toHaveCount(0);
     await expect(page.locator('a[href="/account/register/"]')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Play now' })).toHaveAttribute('href', '/connect/');
+    await expect(page.locator('.nav__cta-item a')).toHaveAttribute('href', '/connect/');
     await page.goto(DEFAULT + '/account/login/');
     await expect(page.locator('main')).not.toContainText('Create one');
   });
@@ -49,7 +51,7 @@ test.describe('PUBLIC_MODE gate', () => {
     expect((await request.get(`${PUBLIC}/download/`)).status()).toBe(200);
     expect((await request.get(`${PUBLIC}/account/register/`)).status()).toBe(200);
     await page.goto(PUBLIC + '/');
-    await expect(page.getByRole('link', { name: 'Play now' })).toHaveAttribute('href', '/download/');
+    await expect(page.locator('.nav__cta-item a')).toHaveAttribute('href', '/download/');
     await expect(page.locator('footer a[href="/account/register/"]')).toHaveCount(1);
     await page.goto(PUBLIC + '/download/');
     await expect(page.getByTestId('no-release')).toBeVisible();

@@ -1,34 +1,74 @@
-# website screenshots (P18.2b), 2026-11-11. PNGs are gitignored: they contain client-origin art (D-032).
-# private pages: PRIVATE_ART staging build (http://127.0.0.1:4330); download/register: dist-public (http://127.0.0.1:4322, no client art -> neutral surfaces). Mock API.
+# website screenshots (P18.2c premium pass), 2026-11-12. PNGs are gitignored: they contain client-origin art (D-032).
+# private pages: dist-private (PRIVATE_ART, http://127.0.0.1:4330); download/register/*-public: dist-public (http://127.0.0.1:4322, no client art -> neutral surfaces). Reduced motion: hero posters, no video.
 home-1440x900.png (+ -full)  http://127.0.0.1:4330/
 features-1440x900.png (+ -full)  http://127.0.0.1:4330/features/
-feature-detail-1440x900.png (+ -full)  http://127.0.0.1:4330/features/mystic-enchantments/
+feature-detail-1440x900.png (+ -full)  http://127.0.0.1:4330/features/original-nine-classes/
+classes-1440x900.png (+ -full)  http://127.0.0.1:4330/classes/
+class-paladin-1440x900.png (+ -full)  http://127.0.0.1:4330/classes/paladin/
+class-mage-1440x900.png (+ -full)  http://127.0.0.1:4330/classes/mage/
 news-1440x900.png (+ -full)  http://127.0.0.1:4330/news/
-news-post-1440x900.png (+ -full)  http://127.0.0.1:4330/news/2026/the-restoration-begins/
+news-post-1440x900.png (+ -full)  http://127.0.0.1:4330/news/2026/blood-bowl-and-raid-trials/
 timeline-1440x900.png (+ -full)  http://127.0.0.1:4330/timeline/
-download-1440x900.png (+ -full)  http://127.0.0.1:4322/download/
+connect-1440x900.png (+ -full)  http://127.0.0.1:4330/connect/
+status-1440x900.png (+ -full)  http://127.0.0.1:4330/status/
 armory-1440x900.png (+ -full)  http://127.0.0.1:4330/armory/?q=thor
+database-1440x900.png (+ -full)  http://127.0.0.1:4330/database/?q=anvil&type=item
 login-1440x900.png (+ -full)  http://127.0.0.1:4330/account/login/
+rules-1440x900.png (+ -full)  http://127.0.0.1:4330/rules/
+faq-1440x900.png (+ -full)  http://127.0.0.1:4330/faq/
+legal-1440x900.png (+ -full)  http://127.0.0.1:4330/legal/
+404-1440x900.png (+ -full)  http://127.0.0.1:4330/no/such/page/
+download-1440x900.png (+ -full)  http://127.0.0.1:4322/download/
 register-1440x900.png (+ -full)  http://127.0.0.1:4322/account/register/
+home-public-1440x900.png (+ -full)  http://127.0.0.1:4322/
+class-public-1440x900.png (+ -full)  http://127.0.0.1:4322/classes/paladin/
 home-390x844.png (+ -full)  http://127.0.0.1:4330/
 features-390x844.png (+ -full)  http://127.0.0.1:4330/features/
-feature-detail-390x844.png (+ -full)  http://127.0.0.1:4330/features/mystic-enchantments/
+feature-detail-390x844.png (+ -full)  http://127.0.0.1:4330/features/original-nine-classes/
+classes-390x844.png (+ -full)  http://127.0.0.1:4330/classes/
+class-paladin-390x844.png (+ -full)  http://127.0.0.1:4330/classes/paladin/
+class-mage-390x844.png (+ -full)  http://127.0.0.1:4330/classes/mage/
 news-390x844.png (+ -full)  http://127.0.0.1:4330/news/
-news-post-390x844.png (+ -full)  http://127.0.0.1:4330/news/2026/the-restoration-begins/
+news-post-390x844.png (+ -full)  http://127.0.0.1:4330/news/2026/blood-bowl-and-raid-trials/
 timeline-390x844.png (+ -full)  http://127.0.0.1:4330/timeline/
-download-390x844.png (+ -full)  http://127.0.0.1:4322/download/
+connect-390x844.png (+ -full)  http://127.0.0.1:4330/connect/
+status-390x844.png (+ -full)  http://127.0.0.1:4330/status/
 armory-390x844.png (+ -full)  http://127.0.0.1:4330/armory/?q=thor
+database-390x844.png (+ -full)  http://127.0.0.1:4330/database/?q=anvil&type=item
 login-390x844.png (+ -full)  http://127.0.0.1:4330/account/login/
+rules-390x844.png (+ -full)  http://127.0.0.1:4330/rules/
+faq-390x844.png (+ -full)  http://127.0.0.1:4330/faq/
+legal-390x844.png (+ -full)  http://127.0.0.1:4330/legal/
+404-390x844.png (+ -full)  http://127.0.0.1:4330/no/such/page/
+download-390x844.png (+ -full)  http://127.0.0.1:4322/download/
 register-390x844.png (+ -full)  http://127.0.0.1:4322/account/register/
-compare-home.png  reference home-desktop.png vs home-1440x900.png
-compare-home-mobile.png  reference home-mobile.png vs home-390x844.png
-compare-features.png  reference features-desktop.png vs features-1440x900.png
-compare-features-mobile.png  reference features-mobile.png vs features-390x844.png
-compare-feature-detail.png  reference feature-detail-desktop-full.png vs feature-detail-1440x900.png
-compare-news.png  reference news-desktop.png vs news-1440x900.png
-compare-news-mobile.png  reference news-mobile.png vs news-390x844.png
-compare-timeline.png  reference timeline-desktop.png vs timeline-1440x900.png
-compare-timeline-mobile.png  reference timeline-mobile.png vs timeline-390x844.png
-# iterations: *-r1.png = first pass, *-r2.png = after round-1 fixes (merged banners, smaller hub title, lazy-image loading in shots,
-# hero copy/beacon, timeline art opacity); final (untagged) = after round-2 fixes (nav Login/Register grouping, mobile news
-# feature image overflow). compare-*.png: left = owner reference (grimfallwow.com screenshots), right = Bronzebeard.
+home-public-390x844.png (+ -full)  http://127.0.0.1:4322/
+class-public-390x844.png (+ -full)  http://127.0.0.1:4322/classes/paladin/
+compare-home-grimfall.png  reference home-desktop.png vs home-1440x900.png
+compare-home-mobile-grimfall.png  reference home-mobile.png vs home-390x844.png
+compare-features-grimfall.png  reference features-desktop.png vs features-1440x900.png
+compare-features-mobile-grimfall.png  reference features-mobile.png vs features-390x844.png
+compare-feature-detail-grimfall.png  reference feature-detail-desktop-full.png vs feature-detail-1440x900.png
+compare-news-grimfall.png  reference news-desktop.png vs news-1440x900.png
+compare-news-mobile-grimfall.png  reference news-mobile.png vs news-390x844.png
+compare-timeline-grimfall.png  reference timeline-desktop.png vs timeline-1440x900.png
+compare-timeline-mobile-grimfall.png  reference timeline-mobile.png vs timeline-390x844.png
+compare-home-wow.png  reference home-desktop.png vs home-1440x900.png
+compare-home-mobile-wow.png  reference home-mobile.png vs home-390x844.png
+compare-news-wow.png  reference news-desktop.png vs news-1440x900.png
+compare-news-mobile-wow.png  reference news-mobile.png vs news-390x844.png
+compare-class-wow.png  reference class-desktop.png vs class-paladin-1440x900.png
+compare-class-mobile-wow.png  reference class-mobile.png vs class-paladin-390x844.png
+compare-class-full-wow.png  reference class-desktop-full.png vs class-paladin-1440x900-full.png
+compare-home-full-wow.png  reference home-desktop-full.png vs home-1440x900-full.png
+compare-classic-wow.png  reference classic-desktop.png vs classes-1440x900.png
+# Review rounds (senior-designer critique, applied):
+# r1 (dev snapshots): washed-out Dun Morogh poster -> graded media + darker shade; Warrior crest overlapping its name in the
+#   class strip; timeline teaser leaving an empty column; WoW logo banner inside loading-screen crops; class centre painting
+#   with a hard top edge (tighter radial mask) and muddy Protection art (Holy/Fury as hero specs); file paths in the class
+#   sources line (moved into a Sources disclosure); "Screenshots coming" filler removed from Connect.
+# r2: hero moved to the official layout (content column left, subject right) with the WoW-intro dwarf close-up; restoration
+#   loop = Frozen Throne, closing band = dwarf riding to Ironforge (lazy loop); feature body top gap; public hero gets the
+#   line-emblem watermark; public nav Login/Register wrap fixed; 4-column class grid orphan -> 3x3.
+# r3: nav spacing at 1200-1500 px (Play now overflow in public builds); class backdrop less blurred/brighter; mobile hero
+#   realm line without stray separators; Lighthouse: hidden-panel posters deferred, tab logos resized (private home perf 84 -> 94).

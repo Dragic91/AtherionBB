@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-
+import PageHead from '../../../components/PageHead.astro';
+import { KEY_ART } from '../../../lib/art.ts';
 import NewsList from '../../../components/NewsList.astro';
 import { newsPosts } from '../../../lib/content.ts';
 
@@ -15,6 +16,6 @@ const n = Number(Astro.params.n);
 const all = await newsPosts();
 ---
 <BaseLayout title={`News — page ${n}`} description="Older Bronzebeard news posts.">
-  <header class="container page-head"><h1>News &amp; Updates</h1><p class="lead">Page {n}</p></header>
+  <PageHead eyebrow={`Page ${n}`} title="News & Updates" art={KEY_ART.news} size="sm" />
   <NewsList posts={all.slice((n - 1) * PER_PAGE, n * PER_PAGE)} page={n} pages={Astro.props.pages} />
 </BaseLayout>

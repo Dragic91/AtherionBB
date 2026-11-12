@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
+import { KEY_ART } from '../../lib/art.ts';
 import { PUBLIC_MODE, SITE } from '../../lib/config.ts';
 const errorsTable = [
   ['Black screen at the realm list', 'The client is not build 12340. Only that build works.'],
@@ -11,8 +12,8 @@ const errorsTable = [
 ];
 ---
 <BaseLayout title="How to connect" description="How to point a 3.3.5a client (build 12340) at the Bronzebeard realm.">
-  <PageHead title="How to connect" lead="Bronzebeard runs on the 3.3.5a client, build 12340. You need a compatible client that you already have; we do not provide one." />
-  <div class="container" data-tabs>
+  <PageHead eyebrow="How to play" art={KEY_ART.connect} title="How to connect" lead="Bronzebeard runs on the 3.3.5a client, build 12340. You need a compatible client that you already have; we do not provide one." />
+  <div class="container page-body" data-tabs>
     <div class="tabs__list" role="tablist" aria-label="Ways to connect">
       <button class="tabs__tab" role="tab" id="tab-launcher" aria-controls="panel-launcher" aria-selected="true" tabindex="0">With our launcher</button>
       <button class="tabs__tab" role="tab" id="tab-manual" aria-controls="panel-manual" aria-selected="false" tabindex="-1">Manual</button>
@@ -25,7 +26,6 @@ const errorsTable = [
         <li>Point it at the client you already have; it adopts a copy into its own folder.</li>
         <li>Press Play.</li>
       </ol>
-      <div class="card shot"><p class="muted">Screenshots coming.</p></div>
     </section>
     <section id="panel-manual" role="tabpanel" aria-labelledby="tab-manual" tabindex="0" class="stack" data-tab-hidden>
       <h2>Manual setup</h2>
@@ -71,8 +71,4 @@ const errorsTable = [
   });
 </script>
 
-<style>
-  .steps { padding-left: 1.4em; display: grid; gap: var(--bb-space-2); }
-  .shot { text-align: center; padding: var(--bb-space-8); }
-  pre { margin-top: var(--bb-space-2); }
-</style>
+

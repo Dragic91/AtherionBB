@@ -1,24 +1,29 @@
 ---
-// 404 / 500 / 503 (WEBSITE §2.3.10): search over the static index, links home.
+// 404 / 500 / 503 (WEBSITE §2.3.10): full-height art panel with the code, search over the static index, links home.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Art from './Art.astro';
+import { KEY_ART } from '../lib/art.ts';
 
 interface Props { code: number; title: string; text: string; search?: boolean }
 const { code, title, text, search = true } = Astro.props;
 ---
 <BaseLayout title={title} description={text} noindex>
-  <div class="container error-page">
-    <p class="error-code" aria-hidden="true">{code}</p>
-    <p class="meta">Error {code}</p>
-    <h1>{title}</h1>
-    <p class="lead">{text}</p>
-    {search && (
-      <form class="err-search" role="search" data-site-search>
-        <label for="site-search">Search features and news</label>
-        <div class="input-wrap"><input id="site-search" class="input" type="search" autocomplete="off" /><button class="btn btn--secondary" type="submit">Search</button></div>
-        <ul class="err-results" data-site-results aria-live="polite"></ul>
-      </form>
-    )}
-    <p class="btn-row"><a class="btn btn--primary" href="/">Back to the home page</a> <a href="/news/">News</a> <a href="/status/">Realm status</a></p>
+  <div class="err-wrap">
+    <Art k={KEY_ART.error} class="err-wrap__bg" eager />
+    <div class="container error-page">
+      <p class="error-code" aria-hidden="true">{code}</p>
+      <p class="eyebrow">Error {code}</p>
+      <h1>{title}</h1>
+      <p class="lead">{text}</p>
+      {search && (
+        <form class="err-search" role="search" data-site-search>
+          <label for="site-search">Search features and news</label>
+          <div class="input-wrap"><input id="site-search" class="input" type="search" autocomplete="off" /><button class="btn btn--secondary btn--small err-search__btn" type="submit">Search</button></div>
+          <ul class="err-results" data-site-results aria-live="polite"></ul>
+        </form>
+      )}
+      <p class="btn-row err-links"><a class="btn btn--primary" href="/">Back to the home page</a> <a class="more" href="/news/">News</a> <a class="more" href="/status/">Realm status</a></p>
+    </div>
   </div>
 </BaseLayout>
 
@@ -37,8 +42,17 @@ const { code, title, text, search = true } = Astro.props;
 </script>
 
 <style>
-  .error-page { padding-top: var(--bb-space-12); max-width: 720px; text-align: center; display: grid; gap: var(--bb-space-2); justify-items: center; }
-  .error-code { font-family: var(--bb-font-display); font-size: clamp(96px, 16vw, 168px); line-height: 1; color: var(--bb-brand-gold-400); text-shadow: 0 4px 24px rgb(0 0 0 / .7); margin: 0; }
+  .err-wrap { position: relative; isolation: isolate; overflow: hidden; min-height: 100vh; display: grid; align-items: center; }
+  .err-wrap :global(.err-wrap__bg) { position: absolute; inset: 0; z-index: -2; }
+  .err-wrap :global(.err-wrap__bg img) { opacity: .5; }
+  .err-wrap::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 60% 70% at 50% 45%, rgb(12 12 15 / .5), rgb(12 12 15 / .96)), linear-gradient(180deg, transparent 70%, var(--bb-surface-bg)); }
+  .error-page { padding-block: calc(var(--bb-nav-total) + 48px) var(--bb-section); max-width: 760px; text-align: center; display: grid; gap: var(--bb-space-2); justify-items: center; }
+  .error-code { font: 700 clamp(110px, 18vw, 200px)/1 var(--bb-font-display); letter-spacing: -.04em; margin: 0 0 8px; color: transparent; background: linear-gradient(180deg, #fff 10%, var(--bb-brand-gold-400) 60%, #7a5a10); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 8px 30px rgb(0 0 0 / .6)); }
+  .error-page h1 { font-size: clamp(30px, 1.4rem + 2vw, 48px); margin: 0; }
   .err-search { width: 100%; max-width: 480px; text-align: left; display: grid; gap: var(--bb-space-2); margin: var(--bb-space-6) 0; }
+  .err-search label { font: 600 14px var(--bb-font-ui); color: #fff; }
+  .err-search__btn { min-height: 48px; }
   .err-results { list-style: none; padding: 0; margin: 0; }
+  .err-results a { display: inline-flex; min-height: 32px; align-items: center; }
+  .err-links { justify-content: center; gap: 24px; }
 </style>

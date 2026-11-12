@@ -1,0 +1,13 @@
+---
+// World database (/database/): search the realm's own world data (items, NPCs, quests from the world DB; spells and
+// zones from the server DBCs) through bb-api /v1/db/search. Built unless DATABASE=0.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import DatabaseSearch from '../../islands/DatabaseSearch.svelte';
+import { KEY_ART } from '../../lib/art.ts';
+---
+<BaseLayout title="Database" description="Search Bronzebeard's world data: items, NPCs, quests, spells and zones as they are on our realm.">
+  <PageHead eyebrow="World data" title="Database" art={KEY_ART.database} lead="Items, NPCs, quests, spells and zones exactly as our realm has them, read live from its world database and client data." />
+  <div class="container db-page"><DatabaseSearch client:load /><noscript><p class="notice">The database search needs JavaScript to load live data.</p></noscript></div>
+</BaseLayout>
+<style>.db-page { padding-bottom: var(--bb-section); }</style>

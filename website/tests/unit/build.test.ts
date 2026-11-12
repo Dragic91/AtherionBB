@@ -33,11 +33,12 @@ describe('T-CONTRAST', () => {
     expect(withSpec.length).toBeGreaterThanOrEqual(30);
     expect(withSpec.filter((r) => !r.specOk)).toEqual([]);
   });
-  it('emits CSS variables for the reference palette', () => {
+  it('emits CSS variables for the premium palette and the official WoW-site fonts (D-034)', () => {
     const css = toCss(tokens);
-    expect(css).toContain('--bb-brand-gold-400: #F1D593;');
-    expect(css).toContain('--bb-surface-bg: #0B0C0F;');
-    expect(css).toContain('--bb-font-display: Marcellus');
+    expect(css).toContain('--bb-brand-gold-400: #F8B700;');
+    expect(css).toContain('--bb-surface-bg: #0C0C0F;');
+    expect(css).toContain('--bb-font-display: Montserrat');
+    expect(css).not.toMatch(/Marcellus|Gelasio|Cinzel|Jakarta/);
   });
 });
 

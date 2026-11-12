@@ -1,6 +1,7 @@
 ---
-// Feature template (WEBSITE §2.3.2, reference feature-detail look). Pages exist only for entries the proof gate lets
-// through (§4.3).
+// Feature template (WEBSITE §2.3.2; P18.2c look): art hero with category, title and proof status; reading column with
+// the MDX text, screenshots and the generated "Proven by" block; "At a glance" panel at the side; strip of the other
+// feature pages. Pages exist only for entries the proof gate lets through (§4.3).
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProofBlock from '../../components/ProofBlock.astro';
@@ -9,7 +10,7 @@ import Icon from '../../components/Icon.astro';
 import { mdxComponents } from '../../components/mdx/index.ts';
 import { builtFeatures, inventory } from '../../lib/content.ts';
 import { CATEGORY_LABELS } from '../../lib/feature-map.ts';
-import { featureArtKey, featureIconKey } from '../../lib/art.ts';
+import { featureArtKey } from '../../lib/art.ts';
 import { SITE_URL } from '../../lib/config.ts';
 
 export async function getStaticPaths() {
@@ -29,41 +30,46 @@ const jsonLd = [{
   ],
 }];
 ---
-<BaseLayout title={d.title} description={d.summary} unproven={unproven} jsonLd={jsonLd} footerNote={`inventory ${inventory.sha256.slice(0, 12)} (${inventory.date})`} bodyClass="warm">
-  <div class="fbar">
-    <nav class="fbar__crumbs crumbs" aria-label="Breadcrumb"><a href="/features/"><Icon name="arrow-left" size={14} />All features</a> <span class="visually-hidden">›</span> <span aria-current="page" class="visually-hidden">{d.title}</span></nav>
-    <p class="fbar__cat">{CATEGORY_LABELS[d.category]}</p>
-    <span class={`fbar__status ${unproven ? 'is-warn' : 'is-ok'}`}>{statusWord}</span>
-  </div>
+<BaseLayout title={d.title} description={d.summary} unproven={unproven} jsonLd={jsonLd} footerNote={`inventory ${inventory.sha256.slice(0, 12)} (${inventory.date})`}>
+  <header class="fhero">
+    <Art k={featureArtKey(d.category, d.art)} class="fhero__bg" eager />
+    <div class="container fhero__inner">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/features/">Features</a> <span aria-hidden="true">/</span> <span aria-current="page">{d.title}</span></nav>
+      <p class="eyebrow fhero__eyebrow">{CATEGORY_LABELS[d.category]}</p>
+      <h1 class="fhero__title">{d.title}</h1>
+      <p class="fhero__lead">{d.summary}</p>
+      <p class={`fhero__status ${unproven ? 'is-warn' : 'is-ok'}`}><span class="dot" aria-hidden="true"></span>{statusWord}</p>
+    </div>
+  </header>
 
-  <div class="fdetail container">
-    <div class="fdetail__side">
-      <h1 class="fdetail__title">{d.title}</h1>
-      <section class="fpanel" aria-labelledby="facts-h">
-        <h2 class="fpanel__head" id="facts-h">At a glance</h2>
-        <p class="fpanel__lead">{d.summary}</p>
-        {d.numbers.length > 0 ? (
-          <table class="fpanel__nums"><tbody>{d.numbers.map((n) => <tr><th scope="row">{n.label}</th><td class="num">{n.value}</td></tr>)}</tbody></table>
-        ) : <p class="fpanel__note">Numbers appear here once they are measured on our realm.</p>}
-        <p class="fpanel__inv">Inventory {entry.gate.proof.map((p) => p.id).join(', ')}</p>
+  <div class="container fbody" id="details">
+    <div class="fbody__main">
+      <article class="read prose"><Content components={mdxComponents} /></article>
+      <section aria-labelledby="shots-h">
+        <h2 id="shots-h" class="fbody__h">Screenshots</h2>
+        {d.screenshots.length === 0 ? <div class="card shot-placeholder"><p class="muted">In-game screenshots wait for the owner's decision on public operation.</p></div> : (
+          <div class="grid grid--2">{d.screenshots.map((s) => <figure><img src={s.src} alt={s.alt} loading="lazy" />{s.caption && <figcaption class="meta">{s.caption}</figcaption>}</figure>)}</div>
+        )}
       </section>
+      <ProofBlock proof={entry.gate.proof} />
     </div>
-    <div class="fdetail__main">
-      <Art k={featureArtKey(d.category, d.art)} class="fshot" eager>
-        <p class="fshot__cap"><span>{CATEGORY_LABELS[d.category]}</span><strong>{d.title}</strong></p>
-      </Art>
-      <p class="fdetail__lead">{d.summary}</p>
-      <a class="btn btn--red fdetail__btn" href="#details">Read the details</a>
-    </div>
+    <aside class="fpanel" aria-labelledby="facts-h">
+      <h2 class="fpanel__head" id="facts-h">At a glance</h2>
+      {d.numbers.length > 0 ? (
+        <dl class="fpanel__nums">{d.numbers.map((n) => <div><dt>{n.label}</dt><dd class="num">{n.value}</dd></div>)}</dl>
+      ) : <p class="fpanel__note">Numbers appear here once they are measured on our realm.</p>}
+      <p class="fpanel__inv">Inventory {entry.gate.proof.map((p) => p.id).join(', ')}</p>
+      <a class="more" href="/features/"><Icon name="arrow-left" size={16} />All features</a>
+    </aside>
   </div>
 
   {strip.length > 1 && (
     <nav class="fstrip" aria-label="Other features">
-      <ul>
+      <ul class="container">
         {strip.map((f) => (
           <li>
             <a href={`/features/${f.data.slug}/`} aria-current={f.data.slug === d.slug ? 'page' : undefined}>
-              <Art k={featureIconKey(f.data.category)} class="fstrip__icon" />
+              <Art k={featureArtKey(f.data.category, f.data.art)} small class="fstrip__art" />
               <span>{f.data.title}</span>
             </a>
           </li>
@@ -71,50 +77,38 @@ const jsonLd = [{
       </ul>
     </nav>
   )}
-
-  <div class="container container--reading fbody" id="details">
-    <article class="read prose"><Content components={mdxComponents} /></article>
-    <section aria-labelledby="shots-h">
-      <h2 id="shots-h" class="fbody__h">Screenshots</h2>
-      {d.screenshots.length === 0 ? <div class="card shot-placeholder"><p class="muted">Screenshots coming. In-game screenshots wait for the owner's decision on public operation.</p></div> : (
-        <div class="grid grid--2">{d.screenshots.map((s) => <figure><img src={s.src} alt={s.alt} loading="lazy" />{s.caption && <figcaption class="meta">{s.caption}</figcaption>}</figure>)}</div>
-      )}
-    </section>
-    <ProofBlock proof={entry.gate.proof} />
-  </div>
 </BaseLayout>
 
 <style>
-  .fbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--bb-space-4); min-height: 44px; padding: 0 var(--bb-gutter); background: #0d0d0e; border-bottom: 1px solid #2a2a2c; }
-  .fbar__crumbs a { display: inline-flex; align-items: center; gap: 4px; color: #cfc6b4; font-family: var(--bb-font-display); min-height: 44px; }
-  .fbar__cat { margin: 0; font-family: var(--bb-font-display); letter-spacing: .2em; text-transform: uppercase; font-size: 13px; color: #cfc6b4; text-align: center; }
-  .fbar__status { justify-self: end; font: 600 13px var(--bb-font-display); padding: 5px 12px; border: 1px solid; }
-  .fbar__status.is-ok { color: var(--bb-surface-ok); border-color: rgb(76 194 106 / .5); }
-  .fbar__status.is-warn { color: var(--bb-brand-gold-300); border-color: #6e5d2c; }
-  @media (max-width: 640px) { .fbar { grid-template-columns: 1fr auto; } .fbar__cat { display: none; } }
-  .fdetail { display: grid; gap: 28px; padding-block: 16px 32px; }
-  @media (min-width: 1024px) { .fdetail { grid-template-columns: 420px 1fr; gap: 72px; padding-inline: calc(var(--bb-gutter) + 70px); } }
-  .fdetail__title { font-size: clamp(32px, 3vw, 38px); color: #ffd200; text-align: center; margin: 0 0 18px; text-shadow: 0 2px 6px #000; }
-  .fpanel { border: 2px solid #3d3d3f; outline: 1px solid #000; background: linear-gradient(180deg, #232323, #151515); padding: 0 18px 20px; box-shadow: inset 0 0 0 1px #4b4b4e, 0 8px 22px rgb(0 0 0 / .6); text-align: center; }
-  .fpanel__head { font: 400 14px var(--bb-font-display); color: #e9e2d0; margin: 0 -18px 16px; padding: 5px 0; background: linear-gradient(180deg, #2c2c2e, #1c1c1d); border-bottom: 1px solid #000; }
-  .fpanel__lead { font-family: var(--bb-font-display); font-size: 15px; color: #f0e9da; }
-  .fpanel__nums { text-align: left; font-size: 14px; }
-  .fpanel__nums th { font-family: var(--bb-font-display); font-weight: 400; color: #b9b2a2; }
-  .fpanel__note, .fpanel__inv { font-size: 13px; color: var(--bb-surface-muted); margin: 10px 0 0; }
-  .fdetail__main { display: grid; gap: 18px; justify-items: center; }
-  .fdetail :global(.fshot) { width: 100%; aspect-ratio: 730 / 430; border: 6px solid #2a2a2c; outline: 2px solid #4b4b4e; box-shadow: 0 0 0 4px #000, 0 10px 30px rgb(0 0 0 / .6); background: radial-gradient(ellipse at 50% 40%, #3a2a1a, #121110 75%); }
-  .fshot__cap { position: absolute; left: 14px; bottom: 14px; display: grid; gap: 0; margin: 0; padding: 8px 16px 10px; background: rgb(0 0 0 / .7); }
-  .fshot__cap span { font-size: 12px; color: #d6d0c2; }
-  .fshot__cap strong { font: 400 22px var(--bb-font-display); color: #ffd200; }
-  .fdetail__lead { font-family: var(--bb-font-display); font-size: 17px; line-height: 1.5; color: #efe6d4; margin: 0; justify-self: stretch; padding-inline: 14px; }
-  .fdetail__btn { min-width: min(352px, 100%); font-family: var(--bb-font-display); font-size: 21px; }
-  .fstrip { background: #0b0b0c; border-block: 1px solid #262628; padding: 12px var(--bb-gutter); }
-  .fstrip ul { list-style: none; margin: 0 auto; padding: 0; max-width: 1400px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 36px; }
-  .fstrip a { display: grid; justify-items: center; gap: 4px; min-width: 96px; text-decoration: none; font-family: var(--bb-font-display); font-size: 13px; color: #e6c789; text-align: center; padding: 4px; }
-  .fstrip :global(.fstrip__icon) { width: 50px; height: 50px; border-radius: 50%; border: 2px solid #6b6b6e; box-shadow: 0 0 0 1px #000; }
-  .fstrip a[aria-current='page'] :global(.fstrip__icon) { border-color: #ffe100; box-shadow: 0 0 0 1px #000, 0 0 10px rgb(255 225 0 / .7); }
-  .fstrip a:hover { color: #fff; }
-  .fbody { display: grid; gap: var(--bb-space-8); padding-block: var(--bb-space-12) var(--bb-space-16); }
-  .fbody__h { margin-bottom: var(--bb-space-4); }
+  .fhero { position: relative; isolation: isolate; overflow: hidden; padding-top: calc(var(--bb-nav-total) + 36px); padding-bottom: clamp(40px, 5vw, 72px); min-height: min(520px, 70vh); display: grid; align-content: end; }
+  .fhero :global(.fhero__bg) { position: absolute; inset: 0; z-index: -2; }
+  .fhero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(8 8 11 / .9), rgb(8 8 11 / .35) 65%, rgb(8 8 11 / .15)), linear-gradient(180deg, rgb(8 8 11 / .5), transparent 30%, transparent 60%, var(--bb-surface-bg)); }
+  .fhero__inner { display: grid; justify-items: start; }
+  .fhero .crumbs { margin-bottom: 18px; }
+  .fhero__eyebrow { margin-bottom: 8px; }
+  .fhero__title { font-size: var(--bb-size-page); margin: 0 0 14px; max-width: 18ch; }
+  .fhero__lead { font-size: clamp(16px, .9rem + .4vw, 20px); color: #E6E6EB; max-width: 52ch; margin: 0 0 18px; }
+  .fhero__status { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 14px; border-radius: 999px; font: 600 13px var(--bb-font-ui); letter-spacing: .06em; text-transform: uppercase; background: rgb(0 0 0 / .45); border: 1px solid; }
+  .fhero__status .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .fhero__status.is-ok { color: var(--bb-surface-ok); border-color: rgb(76 194 106 / .45); }
+  .fhero__status.is-warn { color: var(--bb-surface-warn); border-color: rgb(232 180 76 / .45); }
+  .fbody { display: grid; gap: 32px; padding-block: 24px var(--bb-section); align-items: start; }
+  @media (min-width: 1024px) { .fbody { grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; } }
+  .fbody__main { display: grid; gap: 32px; min-width: 0; }
+  .fbody__h { font-size: var(--bb-size-h3); }
   .shot-placeholder { text-align: center; padding: var(--bb-space-8); }
+  .fpanel { position: sticky; top: calc(var(--bb-nav-total) + 24px); display: grid; gap: 12px; padding: 24px; border: 1px solid var(--bb-surface-border); border-top: 3px solid var(--bb-brand-gold-400); border-radius: var(--bb-radius-md); background: var(--bb-surface-card); }
+  .fpanel__head { font-size: 18px; margin: 0; }
+  .fpanel__nums { margin: 0; display: grid; }
+  .fpanel__nums div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--bb-surface-border); }
+  .fpanel__nums dt { color: var(--bb-surface-muted); }
+  .fpanel__nums dd { margin: 0; color: #fff; font-weight: 500; }
+  .fpanel__note, .fpanel__inv { font-size: 14px; color: var(--bb-surface-muted); margin: 0; }
+  .fstrip { background: #0a0a0d; border-top: 1px solid var(--bb-surface-border); padding-block: 24px; }
+  .fstrip ul { list-style: none; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .fstrip a { display: grid; gap: 8px; text-decoration: none; color: var(--bb-surface-text); font: 600 14px var(--bb-font-display); }
+  .fstrip :global(.fstrip__art) { aspect-ratio: 16 / 7; border-radius: 6px; border: 1px solid var(--bb-surface-border); transition: border-color var(--bb-motion-base); }
+  .fstrip a:hover { color: #fff; }
+  .fstrip a[aria-current='page'] { color: var(--bb-brand-gold-400); }
+  .fstrip a[aria-current='page'] :global(.fstrip__art) { border-color: var(--bb-brand-gold-400); }
 </style>

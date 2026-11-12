@@ -1,10 +1,36 @@
 ---
-interface Props { title: string; lead?: string; eyebrow?: string }
-const { title, lead, eyebrow } = Astro.props;
+// Page hero (P18.2c): full-bleed key art under the floating nav with a bottom fade into the page, gold eyebrow, Montserrat
+// title and lead (official WoW site page headers). Without client art: a graphite surface with a warm glow.
+import Art from './Art.astro';
+import { KEY_ART } from '../lib/art.ts';
+interface Props { title: string; lead?: string; eyebrow?: string; art?: string; size?: 'sm' | 'md' | 'lg'; align?: 'left' | 'center'; class?: string }
+const { title, lead, eyebrow, art = KEY_ART.pages, size = 'md', align = 'left', class: cls = '' } = Astro.props;
 ---
-<header class="page-head container">
-  {eyebrow && <p class="meta">{eyebrow}</p>}
-  <h1>{title}</h1>
-  {lead && <p class="lead">{lead}</p>}
-  <slot />
+<header class={`phero phero--${size} phero--${align} ${cls}`}>
+  <Art k={art} class="phero__bg" eager />
+  <div class="container phero__inner">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1 class="phero__title">{title}</h1>
+    {lead && <p class="phero__lead">{lead}</p>}
+    <slot />
+  </div>
 </header>
+
+<style>
+  .phero { position: relative; isolation: isolate; overflow: hidden; background: var(--bb-surface-hero-bg); padding-top: calc(var(--bb-nav-total) + clamp(40px, 6vw, 88px)); padding-bottom: clamp(36px, 5vw, 64px); }
+  .phero--sm { padding-top: calc(var(--bb-nav-total) + clamp(28px, 4vw, 56px)); padding-bottom: clamp(24px, 3vw, 40px); }
+  .phero--lg { min-height: min(560px, 72vh); display: grid; align-content: end; padding-bottom: clamp(48px, 6vw, 88px); }
+  .phero :global(.phero__bg) { position: absolute; inset: 0; z-index: -2; }
+  .phero :global(.phero__bg img) { object-position: 50% 35%; transform: scale(1.02); }
+  .phero::before { content: ''; position: absolute; inset: 0; z-index: -1; background:
+    linear-gradient(180deg, rgb(8 9 12 / .55) 0%, rgb(8 9 12 / .25) 35%, rgb(12 12 15 / .82) 78%, var(--bb-surface-bg) 100%),
+    linear-gradient(90deg, rgb(8 9 12 / .75) 0%, rgb(8 9 12 / .2) 60%, rgb(8 9 12 / .1) 100%); }
+  .phero--center::before { background: linear-gradient(180deg, rgb(8 9 12 / .55) 0%, rgb(8 9 12 / .35) 40%, rgb(12 12 15 / .85) 80%, var(--bb-surface-bg) 100%), radial-gradient(ellipse 70% 80% at 50% 60%, transparent, rgb(8 9 12 / .5)); }
+  .phero :global(.art--empty) { background: radial-gradient(ellipse 60% 90% at 78% 0%, rgb(248 183 0 / .1), transparent 60%), radial-gradient(ellipse 90% 120% at 10% 0%, #1d1d24, #0c0c0f 70%); }
+  .phero__inner { display: grid; justify-items: start; gap: 0; }
+  .phero--center .phero__inner { justify-items: center; text-align: center; }
+  .phero__title { font-size: var(--bb-size-page); line-height: 1.08; margin: 0; text-shadow: 0 2px 24px rgb(0 0 0 / .5); max-width: 22ch; }
+  .phero--sm .phero__title { font-size: clamp(30px, 1.4rem + 2vw, 44px); }
+  .phero__lead { font-size: clamp(16px, .9rem + .35vw, 20px); line-height: 1.6; color: #E2E2E7; max-width: 60ch; margin: 16px 0 0; text-shadow: 0 1px 12px rgb(0 0 0 / .6); }
+  .phero :global(.btn-row) { margin-top: 28px; }
+</style>

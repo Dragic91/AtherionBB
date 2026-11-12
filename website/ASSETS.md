@@ -11,25 +11,24 @@ every file in `dist/` has an entry.
 Copied at build time by `scripts/copy-fonts.ts` from pinned npm packages into `public/fonts/` (Latin + Latin-Ext WOFF2
 subsets only). Licence files are copied next to them (`public/fonts/OFL-*.txt`) and served with the site.
 
-P18.2b follows the owner's website reference (grimfallwow.com). Its rendered pages use Friz Quadrata, Morpheus and Georgia
-(commercial / Blizzard-owned / system fonts, read from the computed styles on 2026-11-11); none of them is shipped. We use
-the closest SIL OFL fonts instead. Body and nav text use system font stacks, as the reference does (no file shipped).
+D-034 (owner, 2026-11-12): exactly the families the official World of Warcraft website uses (computed styles read from
+worldofwarcraft.blizzard.com): Montserrat for headings, Roboto for body text, Open Sans for UI and buttons. Their
+proprietary faces (Blizzard, Blizz Quadrata, Semplicita Pro, Futura Demi) are not used. Code and the realmlist line use the
+system monospace font (nothing shipped). Retired: Marcellus, Gelasio, Cinzel Decorative, JetBrains Mono.
 
-| Family | Weights | Stands in for | Source package (exact version) | Licence | Upstream |
+| Family | Weights | Role | Source package (exact version) | Licence | Upstream |
 |---|---|---|---|---|---|
-| Marcellus | 400 | Friz Quadrata (section and news headings) | `@fontsource/marcellus@5.3.0` | SIL OFL 1.1 | Astigmatic (Brian J. Bonislawsky) |
-| Gelasio | 700 | Georgia bold (home headline, timeline cards); metric-compatible | `@fontsource/gelasio@5.3.0` | SIL OFL 1.1 | Eben Sorkin |
-| Cinzel Decorative | 700 | Morpheus (features hub title only) | `@fontsource/cinzel-decorative@5.3.0` | SIL OFL 1.1 | Natanael Gama, Cinzel Project Authors |
-| JetBrains Mono | 400 | – (code, realmlist line) | `@fontsource/jetbrains-mono@5.3.0` | SIL OFL 1.1 | JetBrains |
+| Montserrat | 500, 600, 700 | headings, eyebrows, public wordmark | `@fontsource/montserrat@5.3.0` | SIL OFL 1.1 | The Montserrat Project Authors |
+| Roboto | 400, 500, 700 | body text | `@fontsource/roboto@5.3.0` | SIL OFL 1.1 | The Roboto Project Authors |
+| Open Sans | 400, 600, 700 | nav, buttons, labels | `@fontsource/open-sans@5.3.0` | SIL OFL 1.1 | The Open Sans Project Authors |
 
 ## Original art (made for this project)
 
 | Asset | File | Notes |
 |---|---|---|
-| Mark + wordmark | `src/components/Wordmark.astro`, `public/favicon.svg` | bronze disc with two white peaks (the project-owned launcher mark from `launcher/ui-v3`) in a thin gold ring; "Bronzebeard / Warcraft Reborn" set in Marcellus. No third-party logo. |
+| Wordmark + emblem (public builds) | `src/components/Wordmark.astro`, `public/favicon.svg` | "BRONZEBEARD" in Montserrat 700, letter-spaced, a gold hairline and "WARCRAFT REBORN" in small caps, beside a restrained line emblem (two peaks in a thin diamond: the project-owned launcher mark redrawn as line art). The same emblem, large and faint, is the home hero watermark of public builds (`src/pages/index.astro`, inline SVG data URI). No third-party logo. |
 
-The hand-drawn SVG hero, category emblems, rune knot and sealed-door illustrations and the W1/W2/W3 design mocks were
-removed in P18.2b. Neutral dark surfaces stand in wherever client art is not available (no stock photos).
+Neutral graphite surfaces (CSS gradients only) stand in wherever client art is not available (no stock photos).
 
 ## Icons
 
@@ -39,22 +38,37 @@ client art (below).
 
 ## Client art (D-032 / D-033b): never committed, never public
 
-Real WoW/Ascension images (loading screens, the Bronzebeard realm-card art, class crests, item and zone icons), converted
-from the owner's own client by `launcher/tools/extract-client-art.py` with `launcher/tools/client-art.list`. They live only
-in the **gitignored** `public/client-art/` (`npm run art` copies the launcher's extracted set; `manifest.json` records the
-MPQ source of each file). `src/lib/art.ts` uses them only in `astro dev` (BB_BUILD=dev) and in explicit `PRIVATE_ART=1`
-builds (output `dist-private/`, noindex, a "never publish" banner; refused together with `PUBLIC_MODE`). Every other build
-deletes `<outDir>/client-art` (integration in `astro.config.mjs`), renders neutral surfaces, and `scripts/postbuild.ts` plus
-`tests/unit/build.test.ts` assert that `dist/` has no client-art file or reference. Screenshots that show client art
-(`screenshots/*.png`) are gitignored as well.
+Real WoW/Ascension images and cinematic loops from the owner's own client, taken from the private asset pack
+`E:/Bronzebeard/assets-private/` (catalogued in its `CATALOG.md`, made by `repo/tools/assets/`). `npm run art`
+(`scripts/copy-client-art.ts`) selects files by name, converts/resizes them to WebP with sharp (videos and posters copied
+unchanged) and writes them with `manifest.json` (key → pack path) into the **gitignored** `public/client-art/`. Used:
+
+| Use | Pack files |
+|---|---|
+| Site logo (private builds) | `realm/title-bronzebeard` (the realm-list title lettering) |
+| Home hero "game version" loops + posters | `video/bb-dwarf-hunter`, `video/bb-horde-fire`, `video/bb-lichking-throne`; closing band `video/bb-dunmorogh-ironforge` |
+| Home hero tab logos | `logos/glues-wow-logo`, `logos/ascensionlogo` (pre-CoA), `credits/dwarfcrest` |
+| Realm band | `realm/bronzebeard` (Magni realm-card art) |
+| Class pages and class strip | `logos/class-crest-<class>`, `logos/crest-<class>`, `ascui/2-bg-bg-<class>-<spec>` (27 class-spec paintings) |
+| Page heroes, cards, news covers | 17 wide loading screens `loading/loadscreen*wide` (top 16 % with the WoW banner cropped), `maps/ironforge`, `maps/dunmorogh`, `maps/dunkazad`, `credits/*` concept art |
+
+`src/lib/art.ts` uses them only in `astro dev` (BB_BUILD=dev) and in explicit `PRIVATE_ART=1` builds (output
+`dist-private/`, noindex, a "never publish" banner; refused together with `PUBLIC_MODE`). Every other build deletes
+`<outDir>/client-art` (integration in `astro.config.mjs`), renders neutral surfaces and the vector wordmark, and
+`scripts/postbuild.ts` plus `tests/unit/build.test.ts` assert that `dist/` has no client-art file or reference.
+Screenshots that show client art (`screenshots/*.png`) are gitignored as well. Video policy: autoplay muted loop
+playsinline with a poster; poster only for reduced motion, Save-Data and screens below 768 px; loops below the fold load
+when they come near the viewport.
 
 ## Text
 
-Feature, timeline and news text is written by us from `refs/bronzebeard-live/` research (paraphrased; sources in each
-content file's front-matter). Rules, FAQ, Discord, Bug report and Privacy text are working drafts written for this
-project; Legal notice text is owner-supplied in P17.6.
+Feature, class, timeline and news text is written by us from `refs/bronzebeard-live/` research, `docs/systems/` audits
+and `docs/PROGRESS.md` milestones (paraphrased; sources in each content file's front-matter and in `src/lib/classes.ts`).
+No invented news, numbers or names (D-034). Rules, FAQ, Discord, Bug report and Privacy text are working drafts written for
+this project; Legal notice text is owner-supplied in P17.6.
 
 ## Mock API fixtures
 
-Character, guild, item and account names in `dev/mock-api/fixtures.mjs` are invented for this project. No real player
+Character, guild, item and account names in `dev/mock-api/fixtures.mjs` and the `Mock …` world-database rows in
+`dev/mock-api/server.mjs` are invented for this project (dev/test only, never shown by a real build). No real player
 data and no game data are used.

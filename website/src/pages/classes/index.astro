@@ -1,0 +1,61 @@
+---
+// Classes index (P18.2c): the nine original classes as large art cards, realm-wide Reborn facts (each sourced in
+// src/lib/classes.ts).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import { CLASSES, REBORN_FACTS } from '../../lib/classes.ts';
+import { KEY_ART, art } from '../../lib/art.ts';
+---
+<BaseLayout title="Classes" description="The nine original classes of Bronzebeard — Warcraft Reborn: roles, armor, specialisations and what Reborn changed.">
+  <PageHead eyebrow="Warcraft Reborn" title="Classes" art={KEY_ART.classes} size="lg" align="center" lead="Bronzebeard is built for the nine original classes. Each keeps its identity and gains the Wrath of the Lich King kit, new Reborn talents and new race pairings." />
+  <div class="container cindex">
+    <ul class="facts" aria-label="Warcraft Reborn in numbers">
+      {REBORN_FACTS.map((f) => <li><span class="facts__value">{f.value}</span><span class="facts__label">{f.label}</span></li>)}
+    </ul>
+    <ul class="cgrid">
+      {CLASSES.map((c) => {
+        const bg = art(`spec-${c.slug}-${c.heroSpec}`);
+        const crest = art(`crest-${c.slug}`);
+        return (
+          <li>
+            <a class={`ccard cls-${c.slug}${bg ? '' : ' ccard--plain'}`} href={`/classes/${c.slug}/`}>
+              {bg && <img class="ccard__bg" src={bg} alt="" loading="lazy" decoding="async" width="512" height="358" />}
+              <span class="ccard__crest">{crest ? <img src={crest} alt="" loading="lazy" decoding="async" width="220" height="288" /> : <span class="ccard__glyph" aria-hidden="true">{c.name[0]}</span>}</span>
+              <span class="ccard__text">
+                <span class="ccard__name">{c.name}</span>
+                <span class="ccard__roles">{c.roles.join(', ')}</span>
+                <span class="ccard__meta">{c.armor} · {c.resource}</span>
+                <span class="more">Class page <Icon name="arrow-right" size={16} /></span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .cindex { padding-bottom: var(--bb-section); }
+  .facts { list-style: none; margin: 0 0 clamp(32px, 4vw, 56px); padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--bb-surface-border); border: 1px solid var(--bb-surface-border); border-radius: var(--bb-radius-md); overflow: hidden; }
+  @media (min-width: 900px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .facts li { display: grid; gap: 2px; padding: 20px 24px; background: var(--bb-surface-card); }
+  .facts__value { font: 600 clamp(28px, 1.2rem + 1.4vw, 40px)/1 var(--bb-font-display); color: var(--bb-brand-gold-400); }
+  .facts__label { font-size: 14px; color: var(--bb-surface-text); }
+  .cgrid { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1080px) { .cgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; } }
+  .ccard { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 96px 1fr; align-items: end; gap: 16px; min-height: 300px; padding: 22px; border-radius: var(--bb-radius-lg); border: 1px solid var(--bb-surface-border); background: radial-gradient(ellipse 90% 80% at 80% 0%, color-mix(in srgb, var(--cls) 18%, transparent), transparent 70%), var(--bb-surface-card); color: #fff; text-decoration: none; transition: border-color var(--bb-motion-base), transform var(--bb-motion-base) var(--bb-motion-ease), box-shadow var(--bb-motion-base); }
+  .ccard::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(12 12 15 / .05) 0%, rgb(12 12 15 / .55) 45%, rgb(12 12 15 / .96) 100%); }
+  .ccard__bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; filter: brightness(1.25) saturate(1.15); transition: transform 1.2s var(--bb-motion-ease); }
+  .ccard:hover { color: #fff; border-color: color-mix(in srgb, var(--cls) 55%, transparent); transform: translateY(-4px); box-shadow: 0 20px 44px rgb(0 0 0 / .5), 0 0 0 1px color-mix(in srgb, var(--cls) 25%, transparent); }
+  .ccard:hover .ccard__bg { transform: scale(1.05); }
+  .ccard__crest { display: grid; place-items: end center; height: 120px; }
+  .ccard__crest img { height: 100%; width: auto; filter: drop-shadow(0 8px 16px rgb(0 0 0 / .8)); }
+  .ccard__glyph { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--cls); color: var(--cls-text); font: 600 30px var(--bb-font-display); background: rgb(12 12 15 / .8); }
+  .ccard__text { display: grid; gap: 4px; padding-bottom: 4px; }
+  .ccard__name { font: 600 28px/1.1 var(--bb-font-display); text-shadow: 0 2px 14px rgb(0 0 0 / .7); }
+  .ccard__roles { font: 600 14px var(--bb-font-ui); color: var(--cls-text); }
+  .ccard__meta { font-size: 14px; color: #d4d4da; margin-bottom: 8px; }
+</style>

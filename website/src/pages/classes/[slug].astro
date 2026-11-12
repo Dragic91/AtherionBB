@@ -1,0 +1,166 @@
+---
+// Class page (P18.2c, after the official WoW class page): full-bleed class painting, centred name + roles, class
+// information with diamond bullets on the left, the painting framed in the centre, parchment "Specialisations" panel with
+// the class crest medallion on the right; Warcraft Reborn changes and a class switcher below. Data: src/lib/classes.ts.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { CLASSES, type ClassInfo } from '../../lib/classes.ts';
+import { art } from '../../lib/art.ts';
+import { SITE_URL } from '../../lib/config.ts';
+
+export function getStaticPaths() {
+  return CLASSES.map((c, i) => ({ params: { slug: c.slug }, props: { c, prev: CLASSES[(i + CLASSES.length - 1) % CLASSES.length], next: CLASSES[(i + 1) % CLASSES.length] } }));
+}
+interface Props { c: ClassInfo; prev: ClassInfo; next: ClassInfo }
+const { c, prev, next } = Astro.props;
+const hero = art(`spec-${c.slug}-${c.heroSpec}`);
+const crest = art(`crest-${c.slug}`);
+const specArt = (s: string) => art(`spec-${c.slug}-${s}`);
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Classes', item: `${SITE_URL}/classes/` },
+    { '@type': 'ListItem', position: 2, name: c.name, item: `${SITE_URL}/classes/${c.slug}/` },
+  ],
+}];
+const info = [
+  { label: 'Combat roles', value: c.roles.join(', ') },
+  { label: 'Resource', value: c.resource },
+  { label: 'Armor type', value: c.armor },
+];
+---
+<BaseLayout title={c.name} description={`${c.name} on Bronzebeard — Warcraft Reborn: ${c.roles.join(', ')}. Specialisations, races and Reborn changes.`} jsonLd={jsonLd} bodyClass={`cls-${c.slug}`}>
+  <section class={`chero${hero ? '' : ' chero--plain'}`} aria-labelledby="class-h">
+    {hero && <img class="chero__bg" src={hero} alt="" width="512" height="358" decoding="async" fetchpriority="high" />}
+    <div class="chero__shade" aria-hidden="true"></div>
+    <div class="container chero__inner">
+      <nav class="crumbs chero__crumbs" aria-label="Breadcrumb"><a href="/classes/">Classes</a> <span aria-hidden="true">/</span> <span aria-current="page">{c.name}</span></nav>
+      <header class="chero__head">
+        <h1 id="class-h" class="chero__name">{c.name}</h1>
+        <p class="chero__roles">{c.roles.join(', ')}</p>
+      </header>
+      <div class="chero__grid">
+        <div class="chero__info">
+          <h2 class="chero__h">On Bronzebeard</h2>
+          <p class="chero__intro">{c.intro}</p>
+          <h2 class="chero__h">Class information</h2>
+          <ul class="diamonds">
+            {info.map((i) => <li><span class="diamonds__label">{i.label}</span><span class="diamonds__value">{i.value}</span></li>)}
+            <li><span class="diamonds__label">Races</span><span class="diamonds__value">{c.races.map((r, i) => <>{i > 0 && ', '}{r.name}{r.isNew && <span class="newtag">new</span>}</>)}</span></li>
+          </ul>
+        </div>
+        {hero && (
+          <figure class="chero__art">
+            <img src={hero} alt={`${c.name} painting from the Ascension client (${c.specs.find((s) => s.art === c.heroSpec)?.name})`} width="512" height="358" decoding="async" />
+          </figure>
+        )}
+        <aside class="parch" aria-labelledby="specs-h">
+          <div class="parch__crest">{crest ? <img src={crest} alt={`${c.name} crest`} width="220" height="288" decoding="async" /> : <span class="parch__glyph" aria-hidden="true">{c.name[0]}</span>}</div>
+          <h2 id="specs-h" class="parch__title">Specialisations</h2>
+          <ul class="parch__list">
+            {c.specs.map((s) => (
+              <li>
+                {specArt(s.art) ? <img class="parch__icon" src={specArt(s.art)!} alt="" width="512" height="358" loading="lazy" decoding="async" /> : <span class="parch__icon parch__icon--plain" aria-hidden="true">{s.name[0]}</span>}
+                <div><h3 class="parch__name">{s.name} <span class="parch__role">{s.role}</span></h3><p>{s.text}</p></div>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section creborn" aria-labelledby="reborn-h">
+    <div class="container creborn__grid">
+      <div data-reveal>
+        <p class="eyebrow">Warcraft Reborn</p>
+        <h2 id="reborn-h">The Reborn {c.name.toLowerCase()}</h2>
+        <ul class="creborn__list">{c.reborn.map((r) => <li>{r}</li>)}</ul>
+        <details class="creborn__src"><summary>Sources</summary><p>Our research notes and audits: {c.sources.join(' · ')}. Armor, resource and talent tree names are the unchanged 3.3.5a client values.</p></details>
+      </div>
+      {c.specs.some((s) => specArt(s.art)) && (
+        <ul class="sgallery" data-reveal>
+          {c.specs.map((s) => specArt(s.art) && (
+            <li class="sgallery__item"><img src={specArt(s.art)!} alt="" width="512" height="358" loading="lazy" decoding="async" /><span>{s.name}</span></li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+
+  <nav class="cswitch" aria-label="Other classes">
+    <div class="container cswitch__inner">
+      <a class="cswitch__step" href={`/classes/${prev.slug}/`} rel="prev"><Icon name="arrow-left" size={18} /><span><small>Previous</small>{prev.name}</span></a>
+      <ul class="cswitch__list">
+        {CLASSES.map((o) => {
+          const cr = art(`crest-icon-${o.slug}`);
+          return <li><a class={`cls-${o.slug}`} href={`/classes/${o.slug}/`} aria-current={o.slug === c.slug ? 'page' : undefined} title={o.name}>{cr ? <img src={cr} alt={o.name} width="64" height="64" loading="lazy" /> : <span>{o.name}</span>}</a></li>;
+        })}
+      </ul>
+      <a class="cswitch__step cswitch__step--next" href={`/classes/${next.slug}/`} rel="next"><span><small>Next</small>{next.name}</span><Icon name="arrow-right" size={18} /></a>
+    </div>
+  </nav>
+</BaseLayout>
+
+<style>
+  /* hero */
+  .chero { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 20%, color-mix(in srgb, var(--cls) 22%, #0c0c0f), var(--bb-surface-bg) 75%); padding-top: calc(var(--bb-nav-total) + 22px); padding-bottom: clamp(24px, 3vw, 40px); }
+  .chero__bg { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; filter: blur(9px) brightness(1.3) saturate(1.25); transform: scale(1.1); opacity: .9; }
+  .chero__shade { position: absolute; inset: 0; z-index: -2; background: radial-gradient(ellipse 60% 55% at 50% 40%, transparent, rgb(8 8 11 / .75) 85%), linear-gradient(180deg, rgb(8 8 11 / .55), rgb(8 8 11 / .2) 30%, rgb(8 8 11 / .55) 75%, var(--bb-surface-bg)); }
+  .chero__crumbs { margin-bottom: 8px; }
+  .chero__head { text-align: center; margin-bottom: clamp(24px, 4vw, 48px); }
+  .chero__name { font-size: var(--bb-size-page); line-height: 1.05; margin: 0 0 8px; text-shadow: 0 3px 30px rgb(0 0 0 / .6); }
+  .chero__roles { font: 400 clamp(17px, .9rem + .4vw, 22px) var(--bb-font-body); color: #ECECF0; margin: 0; }
+  .chero__grid { display: grid; gap: 32px; align-items: start; }
+  @media (min-width: 1100px) { .chero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; } .chero--plain .chero__grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 56px; } }
+  .chero__h { font-size: clamp(20px, 1rem + .5vw, 24px); margin: 0 0 12px; text-shadow: 0 2px 10px rgb(0 0 0 / .6); }
+  .chero__intro { font-size: 16px; line-height: 1.7; color: #E6E6EB; margin-bottom: 28px; }
+  .diamonds { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+  .diamonds li { position: relative; display: grid; gap: 2px; padding-left: 30px; }
+  .diamonds li::before { content: ''; position: absolute; left: 4px; top: 8px; width: 9px; height: 9px; transform: rotate(45deg); background: linear-gradient(135deg, #f3e2b4, #a88a4e); box-shadow: 0 0 0 1px rgb(0 0 0 / .6); }
+  .diamonds__label { font: 600 18px var(--bb-font-display); color: #D8C08A; }
+  .diamonds__value { color: #fff; }
+  .newtag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; font: 600 10.5px/1.7 var(--bb-font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--bb-brand-button-fg); background: var(--bb-brand-gold-400); vertical-align: 2px; }
+  .chero__art { margin: 0; align-self: center; position: relative; }
+  .chero__art img { width: 100%; height: auto; border-radius: 6px; filter: brightness(1.22) saturate(1.15) contrast(1.05); -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 52%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 52%, transparent 100%); transform: scale(1.32); }
+  @media (max-width: 1099px) { .chero__art { order: -1; max-width: 560px; justify-self: center; width: 100%; } .chero__art img { transform: none; } }
+  /* parchment panel */
+  .parch { position: relative; margin-top: 70px; padding: 92px 26px 26px; color: var(--bb-brand-parchment-text); background: linear-gradient(180deg, var(--bb-brand-parchment-1), var(--bb-brand-parchment-2)); border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5), inset 0 0 0 5px var(--bb-brand-parchment-1), inset 0 0 0 6px rgb(168 138 78 / .7), inset 0 0 50px rgb(140 105 50 / .25), 0 20px 50px rgb(0 0 0 / .55); }
+  .parch__crest { position: absolute; left: 50%; top: -74px; translate: -50% 0; display: grid; place-items: center; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #3b3221, #17130c 70%); box-shadow: 0 0 0 3px #b8955a, 0 0 0 5px #3d2f17, 0 0 0 6px #d9bd82, 0 14px 30px rgb(0 0 0 / .6); }
+  .parch__crest img { height: 118px; width: auto; filter: drop-shadow(0 4px 8px rgb(0 0 0 / .7)); }
+  .parch__glyph { font: 600 54px var(--bb-font-display); color: var(--cls-text); }
+  .parch__title { text-align: center; font-size: 24px; color: var(--bb-brand-parchment-head); margin: 0 0 18px; text-shadow: none; }
+  .parch__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+  .parch__list li { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start; }
+  .parch__icon { width: 52px; height: 52px; object-fit: cover; object-position: 50% 25%; border-radius: 4px; box-shadow: 0 0 0 1px #3d2f17, 0 0 0 2px #c9a861, 0 2px 6px rgb(0 0 0 / .4); filter: brightness(1.3) saturate(1.2); }
+  .parch__icon--plain { display: grid; place-items: center; background: #2b2112; color: #f1e6cb; font: 600 20px var(--bb-font-display); filter: none; }
+  .parch__name { font: 600 16px var(--bb-font-display); color: var(--bb-brand-parchment-head); margin: 0 0 2px; text-shadow: none; }
+  .parch__role { font: 600 11px var(--bb-font-ui); letter-spacing: .08em; text-transform: uppercase; color: #6b5323; margin-left: 6px; }
+  .parch__list p { margin: 0; font-size: 14.5px; line-height: 1.55; }
+  /* reborn */
+  .creborn__grid { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 1000px) { .creborn__grid { grid-template-columns: 1fr 1.1fr; gap: 64px; } }
+  .creborn__list { list-style: none; margin: 18px 0 20px; padding: 0; display: grid; gap: 12px; }
+  .creborn__list li { position: relative; padding: 14px 18px 14px 22px; background: var(--bb-surface-card); border: 1px solid var(--bb-surface-border); border-left: 3px solid var(--cls); border-radius: 4px; color: #fff; }
+  .creborn__src { font-size: 13px; color: var(--bb-surface-muted); }
+  .creborn__src summary { cursor: pointer; font: 600 12px var(--bb-font-ui); letter-spacing: .1em; text-transform: uppercase; min-height: 32px; display: inline-flex; align-items: center; }
+  .creborn__src p { margin: 6px 0 0; }
+  .sgallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .sgallery__item { position: relative; overflow: hidden; border-radius: 8px; border: 1px solid var(--bb-surface-border); aspect-ratio: 3 / 4; }
+  .sgallery__item img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: brightness(1.2) saturate(1.1); transition: transform 1s var(--bb-motion-ease); }
+  .sgallery__item:hover img { transform: scale(1.05); }
+  .sgallery__item span { position: absolute; inset: auto 0 0; padding: 30px 12px 12px; font: 600 15px var(--bb-font-display); color: #fff; background: linear-gradient(180deg, transparent, rgb(8 8 11 / .9)); }
+  /* switcher */
+  .cswitch { border-top: 1px solid var(--bb-surface-border); background: #0a0a0d; }
+  .cswitch__inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; }
+  .cswitch__step { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; min-height: 44px; }
+  .cswitch__step span { display: grid; font: 600 16px var(--bb-font-display); }
+  .cswitch__step small { font: 600 11px var(--bb-font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--bb-surface-muted); }
+  .cswitch__step--next { text-align: right; }
+  .cswitch__step:hover { color: var(--bb-brand-gold-300); }
+  .cswitch__list { list-style: none; margin: 0; padding: 0; display: none; gap: 8px; }
+  @media (min-width: 900px) { .cswitch__list { display: flex; } }
+  .cswitch__list a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 6px; border: 1px solid transparent; opacity: .55; transition: opacity var(--bb-motion-fast), border-color var(--bb-motion-fast), transform var(--bb-motion-base); color: #fff; text-decoration: none; font-size: 11px; }
+  .cswitch__list img { width: 36px; height: 36px; border-radius: 4px; }
+  .cswitch__list a:hover { opacity: 1; transform: translateY(-2px); }
+  .cswitch__list a[aria-current='page'] { opacity: 1; border-color: var(--cls); box-shadow: 0 0 12px color-mix(in srgb, var(--cls) 40%, transparent); }
+</style>

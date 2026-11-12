@@ -1,6 +1,7 @@
-// Copies the OFL fonts we self-host from the pinned @fontsource packages into public/fonts/ (WEBSITE §3.3).
-// Only Latin + Latin-Ext subsets, only the weights the design uses. Licences are copied next to the files.
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+// Copies the fonts we self-host from pinned @fontsource packages into public/fonts/ (WEBSITE §3.3, D-034): exactly the
+// families the official World of Warcraft website uses — Montserrat (headings), Roboto (body), Open Sans (UI/buttons).
+// All SIL OFL 1.1. Only Latin + Latin-Ext WOFF2 subsets and only the weights the design uses. Licences are copied next to them.
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,27 +9,23 @@ const site = join(dirname(fileURLToPath(import.meta.url)), '..');
 const nm = join(site, 'node_modules');
 const out = join(site, 'public/fonts');
 mkdirSync(out, { recursive: true });
+// drop retired families (D-034: Marcellus, Gelasio, Cinzel, Plus Jakarta Sans, JetBrains Mono)
+for (const f of readdirSync(out)) if (/\.(woff2|txt)$/.test(f)) rmSync(join(out, f));
 
-const files: Array<[string, string]> = [
-  ['@fontsource/marcellus', 'marcellus-latin-400-normal.woff2'],
-  ['@fontsource/marcellus', 'marcellus-latin-ext-400-normal.woff2'],
-  ['@fontsource/gelasio', 'gelasio-latin-700-normal.woff2'],
-  ['@fontsource/gelasio', 'gelasio-latin-ext-700-normal.woff2'],
-  ['@fontsource/cinzel-decorative', 'cinzel-decorative-latin-700-normal.woff2'],
-  ['@fontsource/cinzel-decorative', 'cinzel-decorative-latin-ext-700-normal.woff2'],
-  ['@fontsource/jetbrains-mono', 'jetbrains-mono-latin-400-normal.woff2'],
-  ['@fontsource/jetbrains-mono', 'jetbrains-mono-latin-ext-400-normal.woff2'],
+export const FONTS: Array<[pkg: string, family: string, weights: number[]]> = [
+  ['@fontsource/montserrat', 'montserrat', [500, 600, 700]],
+  ['@fontsource/roboto', 'roboto', [400, 500, 700]],
+  ['@fontsource/open-sans', 'open-sans', [400, 600, 700]],
 ];
-const licences: Array<[string, string]> = [
-  ['@fontsource/marcellus', 'OFL-marcellus.txt'],
-  ['@fontsource/gelasio', 'OFL-gelasio.txt'],
-  ['@fontsource/cinzel-decorative', 'OFL-cinzel-decorative.txt'],
-  ['@fontsource/jetbrains-mono', 'OFL-jetbrains-mono.txt'],
-];
-for (const [pkg, f] of files) {
-  const src = join(nm, pkg, 'files', f);
-  if (!existsSync(src)) throw new Error(`font missing: ${src} (run npm ci)`);
-  copyFileSync(src, join(out, f));
+let n = 0;
+for (const [pkg, fam, weights] of FONTS) {
+  for (const w of weights) for (const sub of ['latin', 'latin-ext']) {
+    const f = `${fam}-${sub}-${w}-normal.woff2`;
+    const src = join(nm, pkg, 'files', f);
+    if (!existsSync(src)) throw new Error(`font missing: ${src} (run npm ci)`);
+    copyFileSync(src, join(out, f));
+    n++;
+  }
+  copyFileSync(join(nm, pkg, 'LICENSE'), join(out, `OFL-${fam}.txt`));
 }
-for (const [pkg, f] of licences) copyFileSync(join(nm, pkg, 'LICENSE'), join(out, f));
-console.log(`[fonts] copied ${files.length} WOFF2 files + ${licences.length} licences to public/fonts/`);
+console.log(`[fonts] copied ${n} WOFF2 files + ${FONTS.length} licences to public/fonts/`);

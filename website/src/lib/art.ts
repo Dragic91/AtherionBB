@@ -1,8 +1,8 @@
-// Client-origin art (D-032/D-033b): real WoW/Ascension images converted from the owner's own client by
-// launcher/tools/extract-client-art.py into the gitignored public/client-art/. Used only when the build is local
-// (`astro dev`, BB_BUILD=dev) or explicitly private (PRIVATE_ART=1, output dist-private/). Every other build gets null
-// here and renders neutral surfaces instead (no stock photos); the astro.config integration also deletes
-// <outDir>/client-art and postbuild asserts that no client-art path or reference is left.
+// Client-origin art (D-032/D-033b): real WoW/Ascension images and cinematic loops from the owner's private asset pack
+// (E:\Bronzebeard\assets-private), copied by scripts/copy-client-art.ts into the gitignored public/client-art/. Used only
+// when the build is local (`astro dev`, BB_BUILD=dev) or explicitly private (PRIVATE_ART=1, output dist-private/). Every
+// other build gets null here and renders neutral surfaces instead (no stock photos); the astro.config integration also
+// deletes <outDir>/client-art and postbuild asserts that no client-art path or reference is left.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { privateArt } from '../../scripts/out-dir.mjs';
@@ -17,49 +17,66 @@ const manifest: Record<string, unknown> = wanted && existsSync(join(dir, 'manife
 /** True when this build shows client art. */
 export const ART_ON = Object.keys(manifest).length > 0;
 
-/** URL of a key-art file, or null (art off or file missing). `small` = the card-sized -sm variant when it exists. */
+/** URL of an image, or null (art off or file missing). `small` = the card-sized -sm variant when it exists. */
 export function art(key: string | undefined, small = false): string | null {
   if (!ART_ON || !key) return null;
   if (small && existsSync(join(dir, `${key}-sm.webp`))) return `/client-art/${key}-sm.webp`;
   return existsSync(join(dir, `${key}.webp`)) ? `/client-art/${key}.webp` : null;
 }
 
+export interface VideoArt { poster: string; posterSm: string; webm: string; webmSm: string; mp4: string }
+/** A cinematic loop (CATALOG §1) with its posters, or null. */
+export function video(key: string): VideoArt | null {
+  if (!ART_ON || !existsSync(join(dir, `${key}-1920.webm`))) return null;
+  const u = (f: string) => `/client-art/${key}${f}`;
+  return { poster: u('-poster-1920.webp'), posterSm: u('-poster-1280.webp'), webm: u('-1920.webm'), webmSm: u('-1280.webm'), mp4: u('-1280.mp4') };
+}
+
 export const KEY_ART = {
-  home: 'ls-blackrock-depths',
-  showcase: 'ls-snowgrave',
-  showcaseSmall: 'ls-molten-core',
-  features: 'realm-bronzebeard',
+  brand: 'brand-title',
+  realm: 'realm-art',
+  features: 'ls-blackrock-spire',
+  classes: 'ls-blackwing-lair',
   news: 'ls-eastern-kingdoms',
-  timeline: 'ls-eastern-kingdoms',
+  timeline: 'ls-kalimdor',
+  connect: 'ls-deeprun-tram',
+  download: 'ls-gnomeregan',
+  armory: 'ls-blackrock-depths',
+  database: 'ls-uldaman',
+  status: 'ls-snowgrave',
   auth: 'ls-blackrock-spire',
-  proof: 'ls-molten-core',
+  account: 'ls-blackrock-depths',
+  pages: 'map-dunmorogh',
+  error: 'ls-scholomance',
 } as const;
+
+/** Home hero "game versions" tabs: one cinematic loop each. */
+export const HERO_VIDEOS = { reborn: 'bb-dwarf-hunter', live: 'bb-horde-fire', restoration: 'bb-lichking-throne' } as const;
+/** Closing call-to-action band: the dwarf riding up to the gates of Ironforge (WoW intro). */
+export const CTA_VIDEO = 'bb-dunmorogh-ironforge';
 
 const NEWS_BY_SLUG: Record<string, string> = {
   'the-restoration-begins': 'ls-eastern-kingdoms',
   'how-to-connect': 'ls-deeprun-tram',
-  'website-preview': 'ls-gnomeregan',
+  'the-nine-classes-are-back': 'realm-art',
+  'blood-bowl-and-raid-trials': 'ls-molten-core',
+  'warcraft-reborn-boots': 'ls-blackrock-depths',
 };
 const NEWS_BY_CATEGORY: Record<string, string> = {
-  release: 'ls-blackrock-depths', maintenance: 'ls-deeprun-tram', event: 'ls-snowgrave', 'dev-diary': 'ls-uldaman', news: 'ls-eastern-kingdoms',
+  release: 'ls-blackrock-depths', maintenance: 'ls-deeprun-tram', event: 'ls-zulgurub', 'dev-diary': 'ls-uldaman', news: 'ls-eastern-kingdoms',
 };
 export const newsArtKey = (slug: string, category: string) => NEWS_BY_SLUG[slug] ?? NEWS_BY_CATEGORY[category];
 
 const FEATURE_BY_CATEGORY: Record<Category, string> = {
   classes: 'ls-blackrock-spire', power: 'ls-ahnqiraj', world: 'ls-eastern-kingdoms', challenge: 'ls-molten-core',
-  'dungeons-pvp': 'ls-blackrock-depths', professions: 'ls-gnomeregan', cosmetics: 'ls-zulgurub', 'world-map': 'ls-snowgrave',
+  'dungeons-pvp': 'ls-alterac-valley', professions: 'ls-gnomeregan', cosmetics: 'ls-zulgurub', 'world-map': 'ls-kalimdor',
 };
 export const featureArtKey = (category: Category, override?: string) => override ?? FEATURE_BY_CATEGORY[category];
 
 const TIMELINE_BY_WORD: Array<[RegExp, string]> = [
   [/molten core/i, 'ls-molten-core'], [/zul'?gurub/i, 'ls-zulgurub'], [/blackwing/i, 'ls-blackwing-lair'], [/snowgrave|winter/i, 'ls-snowgrave'],
-  [/dungeon|mythic/i, 'ls-blackrock-depths'], [/launch|shutdown/i, 'realm-bronzebeard'], [/alpha/i, 'ls-uldaman'], [/onyxia|atal/i, 'ls-blackrock-spire'],
-  [/boss|setis/i, 'ls-ahnqiraj'], [/first boot|client/i, 'ls-gnomeregan'],
+  [/alterac/i, 'ls-alterac-valley'], [/dungeon|mythic/i, 'ls-blackrock-depths'], [/launch|shut/i, 'realm-art'], [/alpha/i, 'ls-uldaman'],
+  [/onyxia|atal/i, 'ls-blackrock-spire'], [/boss|setis/i, 'ls-ahnqiraj'], [/first boot/i, 'ls-blackrock-depths'], [/client/i, 'ls-gnomeregan'], [/restoration/i, 'ls-uldaman'], [/hardcore/i, 'ls-scholomance'],
+  [/level|xp|experience/i, 'ls-eastern-kingdoms'],
 ];
 export const timelineArtKey = (title: string) => TIMELINE_BY_WORD.find(([re]) => re.test(title))?.[1];
-
-const ICON_BY_CATEGORY: Record<Category, string> = {
-  classes: 'class-paladin', power: 'icon-rune-old-clans', world: 'icon-zone-dun-morogh', challenge: 'icon-judgement',
-  'dungeons-pvp': 'icon-bulwark', professions: 'icon-hammer-deepforge', cosmetics: 'icon-circlet-prophecy', 'world-map': 'icon-zone-ironforge',
-};
-export const featureIconKey = (category: Category) => ICON_BY_CATEGORY[category];

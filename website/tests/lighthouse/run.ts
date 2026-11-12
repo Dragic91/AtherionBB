@@ -3,7 +3,7 @@
 // Accessibility, Best Practices and SEO on the §6.2 page types. Uses Playwright's Chromium (no system Chrome needed).
 // SEO note: robots meta is "index" in production builds; the local http origin costs nothing in the SEO category.
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
@@ -18,6 +18,9 @@ const start = (args: string[]) => { const p = spawn(process.execPath, args, { cw
 start(['dev/mock-api/server.mjs']);
 start(['dev/serve.mjs', '--dir', 'dist', '--port', '4331']);
 start(['dev/serve.mjs', '--dir', 'dist-public', '--port', '4332']);
+// dist-private (PRIVATE_ART, cinematic video hero): poster image must be the LCP. noindex by design → SEO not asserted.
+const withPrivate = existsSync(join(site, 'dist-private', 'index.html'));
+if (withPrivate) start(['dev/serve.mjs', '--dir', 'dist-private', '--port', '4333']);
 await new Promise((r) => setTimeout(r, 1500));
 
 const PAGES = [
@@ -27,9 +30,14 @@ const PAGES = [
   ['status', 'http://127.0.0.1:4331/status/'],
   ['timeline', 'http://127.0.0.1:4331/timeline/'],
   ['register', 'http://127.0.0.1:4332/account/register/'],
+  ['classes', 'http://127.0.0.1:4331/classes/'],
+  ['class', 'http://127.0.0.1:4331/classes/paladin/'],
+  ['database', 'http://127.0.0.1:4331/database/'],
+  ...(withPrivate ? [['private-home', 'http://127.0.0.1:4333/'], ['private-class', 'http://127.0.0.1:4333/classes/paladin/']] : []),
 ];
 const CATS = ['performance', 'accessibility', 'best-practices', 'seo'] as const;
 const lines: string[] = [];
+const PRIVATE_NOTE = 'private-* pages: dist-private (client art, video hero); SEO is not asserted there (noindex by design).';
 let failed = 0;
 let chrome: chromeLauncher.LaunchedChrome | undefined;
 try {
@@ -43,10 +51,11 @@ try {
     writeFileSync(join(out, `${name}.json`), r.report as string);
     const scores = CATS.map((c) => Math.round((r.lhr.categories[c]?.score ?? 0) * 100));
     const a = r.lhr.audits;
-    const metrics = `LCP ${(Number(a['largest-contentful-paint']?.numericValue ?? 0) / 1000).toFixed(2)} s, CLS ${Number(a['cumulative-layout-shift']?.numericValue ?? 0).toFixed(3)}, TBT ${Math.round(Number(a['total-blocking-time']?.numericValue ?? 0))} ms, weight ${Math.round(Number(a['total-byte-weight']?.numericValue ?? 0) / 1024)} KB`;
-    const ok = scores.every((s) => s >= 90);
+    const lcpEl = (a['largest-contentful-paint-element']?.details as { items?: Array<{ items?: Array<{ node?: { nodeLabel?: string } }> }> } | undefined)?.items?.[0]?.items?.[0]?.node?.nodeLabel ?? '';
+    const metrics = `LCP ${(Number(a['largest-contentful-paint']?.numericValue ?? 0) / 1000).toFixed(2)} s, CLS ${Number(a['cumulative-layout-shift']?.numericValue ?? 0).toFixed(3)}, TBT ${Math.round(Number(a['total-blocking-time']?.numericValue ?? 0))} ms, weight ${Math.round(Number(a['total-byte-weight']?.numericValue ?? 0) / 1024)} KB${lcpEl ? `, LCP element: ${lcpEl.slice(0, 40)}` : ''}`;
+    const ok = scores.every((s, i) => s >= 90 || (name.startsWith('private-') && CATS[i] === 'seo'));
     if (!ok) failed++;
-    const line = `${ok ? 'PASS' : 'FAIL'} ${name.padEnd(10)} perf ${scores[0]} · a11y ${scores[1]} · best ${scores[2]} · seo ${scores[3]} · ${metrics}`;
+    const line = `${ok ? 'PASS' : 'FAIL'} ${name.padEnd(13)} perf ${scores[0]} · a11y ${scores[1]} · best ${scores[2]} · seo ${scores[3]} · ${metrics}`;
     lines.push(line);
     console.log(line);
     if (!ok) for (const c of CATS) for (const ref of r.lhr.categories[c].auditRefs) { const au = a[ref.id]; if (ref.weight > 0 && au && au.score !== null && au.score < 0.9) console.log(`   ${c}: ${ref.id} ${au.score} ${au.displayValue ?? ''}`); }

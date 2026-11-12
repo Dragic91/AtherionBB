@@ -1,6 +1,6 @@
 # Bronzebeard website
 
-Static-first site for Bronzebeard (spec: `docs/systems/WEBSITE.md`; look: the owner reference grimfallwow.com, P18.2b — tokens in `design/tokens.json`, fonts and art provenance in `ASSETS.md`). Astro (static output) + Svelte 5 islands,
+Static-first site for Bronzebeard (spec: `docs/systems/WEBSITE.md`; layout after the owner reference grimfallwow.com (D-033c), quality bar and typography after the official World of Warcraft website (D-034, P18.2c premium pass): Montserrat / Roboto / Open Sans, tokens in `design/tokens.json`, fonts and art provenance in `ASSETS.md`). Astro (static output) + Svelte 5 islands,
 TypeScript, no Node server in production. Content is files in `content/`; feature pages come only from proven
 inventory rows (`../docs/feature-inventory.md`, proof gate §4.3).
 
@@ -24,12 +24,12 @@ and `before=2026-10-28` so only versions at least two weeks old resolve).
 | `npm run mock-api` | mock API on `http://127.0.0.1:8787` (fake data, **no real password handling**) |
 | `npm run serve -- --dir dist --port 4321` | serve a build like Caddy does: clean URLs, armory shell rewrites, `/api/*` → the API (`--api <url>|real|mock`, default `API_TARGET`), 404 status, CSP + security headers |
 | `npm run dev` | `astro dev` (staging gate, shows client art from `public/client-art/` when present) with `/api` proxied to the API of `API_TARGET` (real bb-api when it answers; for the mock start `npm run mock-api` first) |
-| `npm run art` | copy the extracted client art (D-032) from `launcher/ui-v3/static/client-art` into the gitignored `public/client-art/` |
+| `npm run art` | select, convert and copy client art + cinematic loops (D-032) from the private asset pack (`E:/Bronzebeard/assets-private`, or `$BB_ASSET_PACK`) into the gitignored `public/client-art/` |
 | `npm run build:private` | same as build with `PRIVATE_ART=1` (client art included, noindex) → `dist-private/`; never with `PUBLIC_MODE` |
-| `node scripts/shots.ts --ref <dir>` | screenshots of the key pages (1440×900, 390×844) + side-by-side with the reference into `screenshots/` (needs a PRIVATE_ART staging build on :4330 and `dist-public` on :4322) |
+| `node scripts/shots.ts --grimfall <dir> --wow <dir> [--tag r1]` | screenshots of every page (1440×900, 390×844) + side-by-sides with both references (grimfallwow.com, official WoW site) into `screenshots/` (needs `dist-private` served on :4330 and `dist-public` on :4322) |
 | `npm run test:unit` | vitest: parser, proof gate, tokens/contrast, T-DIST, CSP/link helpers, content lint, news export, validation |
 | `npm run test:e2e` | builds all three variants, then Playwright (Chromium; desktop + 390 px mobile) incl. axe-core checks, against `API_TARGET` (see below) |
-| `npm run test:lighthouse` | Lighthouse (mobile) on 6 pages against `dist/` (+ `dist-public/` for Register), asserts ≥ 90 in all 4 categories |
+| `npm run test:lighthouse` | Lighthouse (mobile) on 9 pages against `dist/` (+ `dist-public/` for Register, + `dist-private/` home/class when built: video hero, poster LCP; SEO not asserted there), asserts ≥ 90 |
 | `npm test` | unit + e2e |
 
 First run of the browser tests: `npx playwright install chromium`.
@@ -42,7 +42,7 @@ Build flags (environment): `PUBLIC_MODE=1`, `BB_BUILD=production|staging|dev` (d
 ```
 design/            tokens.json (W3C tokens, 3 themes) + contrast.json (pairs + targets)
 content/           features/ news/<yyyy>/ timeline/ pages/ data/site.yaml   (schemas: src/content.config.ts)
-src/pages          every route of WEBSITE §2.2
+src/pages          every route of WEBSITE §2.2 + /classes/ (9 class pages, data in src/lib/classes.ts) + /database/ (world DB search)
 src/components     Astro components (nav, footer, cards, beacon, proof block, MDX components, mark/wordmark, icons, art frame)
 src/islands        Svelte 5 islands (account flows, armory, status) + API client, captcha, validation
 src/lib            pure logic: inventory parser, proof gate, feature map, tokens, news export, build checks

@@ -121,14 +121,14 @@ describe('proof gate', () => {
   });
 });
 
-describe('today (2026-11-11): the real inventory publishes 0 of 42 planned pages', () => {
+describe('today (2026-11-12): the real inventory clears only the nine-classes page (A01/A02/A08 verified), which has no content file yet', () => {
   const md = readFileSync(join(repo, 'docs/feature-inventory.md'), 'utf8');
   const { rows } = parseInventory(md);
   const env: GateEnv = { rows: new Map(rows.map((r) => [r.id, r])), evidenceExists: (p) => existsSync(join(repo, 'docs/evidence', p)), decisionExists: () => true };
-  it('42 candidates, all blocked', () => {
+  it('42 candidates; only original-nine-classes passes the row gate', () => {
     expect(CANDIDATES.length).toBe(42);
-    const results = CANDIDATES.map((c) => classifyCandidate(c.inventory, env));
-    expect(results.filter((r) => r.publish).length).toBe(0);
+    const results = CANDIDATES.map((c) => ({ slug: c.slug, ...classifyCandidate(c.inventory, env) }));
+    expect(results.filter((r) => r.publish).map((r) => r.slug)).toEqual(['original-nine-classes']);
   });
 });
 
@@ -138,15 +138,17 @@ describe('scripts/inventory.ts end to end', () => {
     const r = spawnSync(process.execPath, ['scripts/inventory.ts'], { cwd: site, env: { ...process.env, BB_REPO_ROOT: repoRoot, BB_FEATURES_DIR: featuresDir, BB_GENERATED_DIR: out, BB_BUILD: mode }, encoding: 'utf8' });
     return { status: r.status, stderr: r.stderr, out, gate: r.status === 0 ? JSON.parse(readFileSync(join(out, 'gate.json'), 'utf8')) : null, report: r.status === 0 ? readFileSync(join(out, 'build-report.txt'), 'utf8') : '' };
   };
-  it('real repo: 0 published, build report lists 42 blocked pages', () => {
+  it('real repo: only original-nine-classes (A01/A02/A08 verified) publishes, 41 pages blocked', () => {
     const r = run(repo, join(site, 'content/features'));
     expect(r.status).toBe(0);
-    expect(r.report).toMatch(/candidate pages: 42; published: 0; blocked: 42/);
-    expect(r.gate.content.every((c: { disposition: string }) => c.disposition === 'omit')).toBe(true);
+    expect(r.report).toMatch(/candidate pages: 42; published: 1; blocked: 41/);
+    expect(r.report).toContain('PUBLISH original-nine-classes [A01,A02,A08]');
+    const disp = Object.fromEntries(r.gate.content.map((c: { slug: string; disposition: string }) => [c.slug, c.disposition]));
+    expect(disp).toEqual({ 'original-nine-classes': 'publish', 'mystic-enchantments': 'omit', 'hardcore-trials': 'omit', 'mythic-plus': 'omit' });
   });
-  it('staging shows the unproven content pages with a banner', () => {
+  it('staging shows the unproven content pages with a banner (proven ones publish)', () => {
     const r = run(repo, join(site, 'content/features'), 'staging');
-    expect(r.gate.content.every((c: { disposition: string }) => c.disposition === 'banner')).toBe(true);
+    for (const c of r.gate.content as Array<{ slug: string; disposition: string }>) expect(c.disposition).toBe(c.slug === 'original-nine-classes' ? 'publish' : 'banner');
   });
   it('a fixture repo with B01 VERIFIED + evidence publishes mystic-enchantments', () => {
     const fake = mkdtempSync(join(tmpdir(), 'bb-repo-'));

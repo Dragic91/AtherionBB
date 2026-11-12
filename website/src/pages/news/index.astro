@@ -1,22 +1,21 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
 import NewsList from '../../components/NewsList.astro';
 import Icon from '../../components/Icon.astro';
 import { newsPosts } from '../../lib/content.ts';
+import { KEY_ART } from '../../lib/art.ts';
 const PER_PAGE = 12;
 const all = await newsPosts();
 const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
 ---
-<BaseLayout title="News" description="Releases, maintenance, events and development diaries from the Bronzebeard restoration." bodyClass="warm">
-  <header class="container news-head">
-    <h1>News &amp; Updates</h1>
-    <p class="news-head__feeds"><a href="/news/rss.xml"><Icon name="rss" size={16} />RSS</a> <a href="/news/feed.json">JSON Feed</a></p>
-  </header>
+<BaseLayout title="News" description="Releases, maintenance, events and development diaries from the Bronzebeard restoration.">
+  <PageHead eyebrow="Bronzebeard" title="News & Updates" art={KEY_ART.news} lead="Releases, maintenance windows, events and development diaries from the restoration.">
+    <p class="feeds"><a href="/news/rss.xml"><Icon name="rss" size={16} />RSS</a><a href="/news/feed.json">JSON Feed</a></p>
+  </PageHead>
   <NewsList posts={all.slice(0, PER_PAGE)} page={1} pages={pages} featured={all[0]} />
 </BaseLayout>
 <style>
-  .news-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--bb-space-4); padding-block: 30px 22px; }
-  .news-head h1 { font-size: clamp(30px, 2.6vw, 36px); margin: 0; }
-  .news-head__feeds { display: flex; gap: 16px; margin: 0; font-size: 14px; }
-  .news-head__feeds a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+  .feeds { display: flex; gap: 20px; margin: 18px 0 0; font: 600 13px var(--bb-font-ui); letter-spacing: .06em; text-transform: uppercase; }
+  .feeds a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; text-decoration: none; }
 </style>
