@@ -17,3 +17,17 @@ hidden_account_patterns = ["BBTEST%", "BBLTEST%"]   # BBWTEST% (website e2e fixt
 [dev]
 # Loopback-only dev helpers (outbox reader) for the website's real-API e2e suite. Never enabled in production.
 endpoints = true
+
+[server]
+# This PC is a private dev install (P20.18): allows the mock payment provider below. Production keeps "production".
+environment = "dev"
+
+[shop]
+# P20 shop on for the local realm; the worldserver delivers (coa.overrides.conf Shop.Enable = 1).
+enabled = true
+web_url = "http://127.0.0.1:4321"
+
+[shop.payments]
+# TEST payments only, no real money (owner decision P20-O1). Real providers are added later.
+provider = "mock"
+mock_ack = "NO-REAL-MONEY"
