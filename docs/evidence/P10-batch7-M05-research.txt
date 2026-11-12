@@ -1,0 +1,48 @@
+# P10 batch 7, M05/C05: Karazhan Crypts, Kaldros, Pale Reach trigger 6164, Twin Peaks, Temple of Kotmogu (2026-11-12)
+
+Data read: client DBCs in ~/bb-runtime/run/data/dbc (AreaTrigger, WorldSafeLocs, Map; scratch reader dbc.py), bb_world
+(read-only SELECTs), the Bronzebeard client caches (hertigservices/ascension-data, mode warcraft-reborn: creature,
+gameobject, item and quest caches; lootcollector pins; mapdata/maps.tsv).
+
+## Karazhan Crypts (map 1807)
+- Map.dbc 1807 "Karazhan_Crypts": instance type 1 (dungeon), 5 players, expansion 0, corpse point on map 0 at
+  Karazhan (Deadwind Pass). AreaTrigger.dbc 6000 (map 0, -11068.3 -1817.62 56.09, box 5x5x5) and 6001 (map 1807,
+  -11068.0 -1820.26 57.66, box 5x5x5) are its entrance and exit. maps.tsv: 9 terrain tiles, no mmaps.
+- bb_world: no instance_template row, no areatrigger_teleport for 6000/6001, 0 creatures, 0 gameobjects.
+- Bronzebeard evidence: the wiki/privateserverhub lines in refs/bronzebeard-live/M02.md and M05.md ("Karazhan Crypts,
+  60 and 70", alpha phase 3). The WCR caches hold 16 Karazhan Crypts items: the "Attuned Crypt Keystone" 254076
+  ("infused with power by Tabetha") and 15 gear pieces tagged "@Karazhan Crypts Mythic@", all item level 125 and
+  **required level 70**. No level-60 Crypts item, no Crypts creature name, no Crypts quest is in any WCR cache; no
+  LootCollector pin is on map 1807.
+- Result: not restorable from evidence. The cached content is the level-70 Mythic version, which a cap-60 realm could
+  not use; the creature/GO set, the keystone's quest and the boss scripts have no source. Nothing was added.
+  Owner item: confirm whether Bronzebeard ever opened the Crypts at 60 (only the alpha announcement says so); if not,
+  the row is N/A-BB for the final live state.
+
+## Kaldros Depthbreaker (maps 884 and 891)
+- Map.dbc 884 "Feralasbossmap" Depthbreaker's Hollow, instance type 0 (an open map); 891 "Kaldrosbossmap" Kaldros
+  Depthbreaker (PvE), type 2 (raid). WorldSafeLocs.dbc 6084 is the only safe location (884, -4751.12 2466.51 -82.41,
+  "Depthbreaker's Hollow Boss map Graveyard"); none for 891. No AreaTrigger.dbc row on 884 or 891.
+- WCR caches: creature 81201 Kaldros Depthbreaker "Defender of the Deep" (rank 3, display 80722, HealthModifier 3200),
+  781513 his dummy, 81203 NPC_VISAGE_KALDROS; gameobject 280150 "Shrine of Kaldros Depthbreaker" (type 18). All
+  already in bb_world as templates (fix2, rev_20261112_54). LFG harvest: "Kaldros Depthbreaker (PvE)" 911-914.
+- Missing and unsourced: the boss's spawn point in 891, the shrine's position (on 884 or on Feralas), the entrance from
+  Feralas into 884, his adds and his fight. Nothing was spawned (an invented arena would not be Bronzebeard's).
+
+## Pale Reach, AreaTrigger 6164
+- rev_20261017_10_pale_reach_7948_port.sql adds areatrigger_scripts 6164 'SmartTrigger' and a smart_scripts row
+  (event 46 -> quest credit 164508 "Magical barrier crossed", quest 175027 Elven Magic), but no `areatrigger` row.
+- AreaTrigger.dbc 6164: map 0, -7706.94 480.736 153.469, box 6.98817 x 19.0189 x 16.7142, yaw 5.54184.
+- Pale Reach is Bronzebeard content: quest 175000 "Pale Reach's Calling" is in the WCR quest cache.
+- Fix: rev_20261114_71_bb_pale_reach_gilded_vale_barrier_trigger.sql adds the shape; scenario
+  bb-M05-pale-reach-gilded-vale-barrier proves the credit.
+
+## Twin Peaks (726) and Temple of Kotmogu (998)
+- Official alpha article 484 (refs/bronzebeard-live/E06.md) lists both as Bronzebeard battlegrounds; gamer-guides
+  2026-10-26 repeats it.
+- WCR gameobject cache: Orb of Kotmogu 80149-80152 (type 22) and Wildhammer Gate 206653-206655 (Twin Peaks), both with
+  mode warcraft-reborn, captured 2026-07-20. A Bronzebeard client queried them, i.e. it stood in those battlegrounds.
+- Client data: BattlemasterList 108 (Twin Peaks, map 726) and 790 (Temple of Kotmogu, 998); WorldSafeLocs 1760-1768
+  (Twin Peaks) and 5978/5979/6034-6037 (Kotmogu).
+- Result: they existed on live Bronzebeard, so **not N/A-BB**. They stay open: no battleground_template row and no BG
+  script (E06 gap 1, Stage-2-sized).

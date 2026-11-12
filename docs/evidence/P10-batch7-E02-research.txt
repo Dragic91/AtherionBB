@@ -1,0 +1,57 @@
+# P10 batch 7, E02: research for Onyxia's Lair at level 60 (2026-11-12)
+
+Question: what did Onyxia's Lair look like on live Bronzebeard (level, access, loot), and does "Onyxia reimagined" apply?
+
+## Sources and what each one supports
+
+1. refs/bronzebeard-live/E02.md (official news 519/524/525, YouTube 2026-02-11), HIGH:
+   - Onyxia's Lair opened on Bronzebeard on 2026-02-07 as the third raid (ZG -> MC -> Onyxia), on a realm whose final
+     cap was 60 (D-022). It was "expanded/reimagined": a bigger lair, new enemies and a brand-new custom boss.
+   - MC release text (news 519): "you can get your tier 2 set bonus once Onyxia drops" -> Onyxia drops tier 2 (helms).
+2. Bronzebeard client caches, E:\Bronzebeard\refs-data\hertigservices__ascension-data\cachedata\by-mode\warcraft-reborn\
+   (refs/external-data-sources.md #1), HIGH for identity, MEDIUM for stats:
+   creaturecache.tsv.gz
+     10184 Onyxia            rank 3, HealthModifier 520, ManaModifier 520, questItem1 18705 (Mature Black Dragon Sinew,
+                             the classic level-60 hunter quest item), captured 2026-09-04
+     10185 Basalthane        rank 3, type 4 (elemental), display 142102, HealthModifier 1250, modes incl. warcraft-reborn,
+                             captured 2026-09-04  -> the custom boss of the reimagined lair
+     10191 Onyxian Flamecaller (elite, display 27227) and 10192 Onyxian Overlord (elite, display 27226): the "new
+                             enemies" of the reimagined lair on Bronzebeard (warcraft-reborn mode, captured 2026-09-04)
+     12129 Onyxian Warder    elite, HealthModifier 40
+   itemcache.tsv.gz (entry, name, quality, item level, required level, captured):
+     16900..16963 the nine tier 2 helms                     4  72  60  2026-09-04
+     17064 Shard of the Scale, 17067 Ancient Cornerstone Grimoire, 17068 Deathbringer, 17075 Vis'kag the Bloodletter,
+     17078 Sapphiron Drape, 18205 Eskhandar's Collar, 18813 Ring of Binding        4  70  60  2026-09-04
+     17966 Onyxia Hide Backpack                              2  55   0
+     49296/49297/49306/49319 (WotLK 3.2.2 Onyxia remakes)    4 232  80  no capture date (template only)
+     Basalthane drops 18086/18087/18107/18126/18549/15717     4 70-72 60  2026-09-04
+3. CoA repository (the core we build), facts:
+   - Basalthane is already implemented (rev_20260924_01_basalthane_boss_encounter.sql, CoA #5750, spawn 9650000 in map
+     249, level 63, SmartAI, flex row 10189 from "real kill logs"). So "Onyxia reimagined" = Basalthane + the expanded
+     trek; the boss part is present in our core. The new trash 10191/10192 is NOT: CoA reused those entries as
+     Basalthane's difficulty templates (bb_world 10191/10192 = "Basalthane", level 63).
+   - boss_onyxia_coa.cpp: Onyxia's fight "as Ascension ran her, rebuilt from combat logs" (phases 85 %/35 %).
+   - bb_world before this fix: dungeon_access_template 15/16 (map 249, difficulty 0/1) min_level 80; Onyxia
+     10184/110184/210184/310184 level 83, exp 2, ExperienceModifier 2.5; Onyxian Warder 12129/36572 level 80;
+     loot = WotLK reference 34000 (item level 232, required level 80), Emblem of Triumph 47241, Heads of Onyxia
+     49643/49644 (required level 80).
+   - Every other boss of the release ladder is level 63 on the vanilla column (exp 0): Ragnaros 11502, Nefarian 11583,
+     Hakkar 14834, Lucifron 12118, Garr 12057; Basalthane 10189 is level 63.
+   - Nefarian check of the cache convention: cache HealthModifier 1352 x level-63 basehp0 3331 = 4,503,512 = his stock
+     health (comment in coa_boss_flex). The same rule gives Onyxia 520 x 3331 = 1,732,120.
+
+## Decision (applied in rev_20261114_70_bb_e02_classic_onyxia.sql)
+| Item | Value | Basis |
+|---|---|---|
+| Access, all four difficulties | level 60 (rows 15/16 updated, 187/188 added for Mythic/Ascended) | live cap 60 + MC/ZG pattern; SOURCED |
+| Onyxia level | 63 on every difficulty, exp 0, ExperienceModifier 1 | INFERRED (vanilla boss convention; caches carry no level) |
+| Onyxia HealthModifier | 520 kept (cache value) | SOURCED |
+| Onyxian Warder 12129/36572 | level 62, exp 0 | INFERRED (vanilla level) |
+| Onyxian Whelp 11262/36566 | level 56-58, exp 0 | INFERRED (vanilla level) |
+| Loot | 1 x tier 2 helm (ref 4090100), 2 x classic drops (ref 4090101), Onyxia Hide Backpack 17966, Head of Onyxia 18422 (Horde)/18423 (Alliance), Rune of Ascension 375250, Raider's Commendation 400750 | items SOURCED from the cache; counts and the 100 % backpack INFERRED |
+| Basalthane, Onyxia's fight script, flex pools | unchanged | already present |
+
+## Open (not invented)
+- The expanded trek's new trash (Onyxian Flamecaller 10191, Onyxian Overlord 10192): identity is cached, but their entries
+  are taken by Basalthane's difficulty templates in this core and no spawn positions are recorded anywhere.
+- Onyxia attunement (Drakefire Amulet) on Bronzebeard: no source either way; none is required (as before).

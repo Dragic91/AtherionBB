@@ -1,0 +1,66 @@
+# P10 batch 7: triage of five failing scenarios (2026-11-12, branch bb/fix7-content)
+
+Baseline on bb/fix7-content before any change (= bb/bronzebeard/main 9dd0fc6cc + bb/fix6-verify + bb/p11-maps):
+`verify_all.py --stages gameplay --scenario <the 5>` -> /home/bronzebeard/bb-runtime/run/verify-fix7/triage0-025725/report.json
+  destiny-weaver-scaling                     passed
+  lfg-heroic-mythic-events-released          FAILED "The client learns that the Heroic Blackrock Spire event (394) is active" (actual 2, expected 1)
+  no-mail-challenge-takes-store-items-8966   FAILED "The packet was consumed by the packet hook"
+  placement-audit-moonglade                  FAILED "Scenario timed out during setup or execution" (setup stuck at "creating")
+  profession-upgrade-kits                    FAILED step 47 free_inventory_slots actual 6, expected 0
+
+## 1. destiny-weaver-scaling -> FIXED (test)
+- Faerie Fire 770 from the Mage fixture put no aura on the target in 2 of 6 runs (fix6 run1; fix7 final2-032955); it
+  passed in triage0, diag1 and final-032300. In the failing run the cast was submitted (spell active, line of sight,
+  hostile target in front), both units were then in combat and the target still had its 40 health: the spell landed and
+  was resisted. Faerie Fire is a binary spell; the level-1 target is viewed at level 55, where monster linear resistance
+  (docs/coa/monster-linear-resistance.md, PerLevel per combat level in every magic school) gives it resistance that the
+  fixture's spell_hit_rating 10000 does not remove (INFERRED: the exact resist roll is not logged).
+- The case tests the armor mitigation of the scaled view, not the cast. Fix (9b2a3a741): the debuff
+  is applied with set_aura (actor caster, target target, 770, 1 stack); the aura and armor assertions are unchanged.
+  Passed in dw1-033535, dw2-033613 and the final run.
+
+## 2. lfg-heroic-mythic-events-released -> FIXED (code + test)
+- Cause: CoA #9367 (d1661456f) made AscensionDifficultyRelease also announce on OnPlayerMapChanged. A login adds the
+  player to its map (ScriptMgr::OnPlayerEnterMap -> OnPlayerMapChanged) before OnPlayerLogin, so every login sent each
+  SMSG_GAME_EVENT_INFO (0x09BD) twice: once from the map entry, once from the login hook.
+- Fix (df9e5686a, comment removed in 8950ced75): OnPlayerMapChanged skips the announcement while the session is still loading the
+  player (WorldSession::PlayerLoading()); later map changes still repeat it.
+- Test: the scenario keeps "one per login" and now also asserts the repeat after a Stormwind -> Darnassus teleport
+  (394 and 734: 2 packets each).
+
+## 3. profession-upgrade-kits -> FIXED (test), harness accounting handed on
+- The kit assertions all pass (Refined/Superior/Masterwork, bags refused with 12, kits kept). Only the fixture check
+  "bags full" fails.
+- Diagnostics (exploratory scenarios outside the repo, run diag1-030834, r2-031556, r3-031942):
+    tanner, Kodo Hide Bag 1154382 equipped: free 20 -> fill_bags -> free 6 at the next step (fill_bags' own
+      GetFreeInventorySpace() check had passed); a second fill_bags -> 0, stays 0
+    fill_bags slots=3 -> 9 free at the next step (6 too many)
+    plain, Brown Leather Satchel 4498: 22 -> fill -> 6; after a relog still 6, carried 29
+    nobag (no extra bag): fill -> 5 free, carried 20
+  So one fill_bags leaves 5-6 slots open on this realm with or without an extra bag; it is not the kit and not the
+  Refined bag. Root cause not found (fill_bags is harness code, owned by the harness-hygiene batch).
+- Fix (6bda46c38): a second fill_bags + wait before the bag-refusal step. Passed in final-032300.
+
+## 4. no-mail-challenge-takes-store-items-8966 -> genuine CoA-only expectation, no change
+- The take of Potion of Experience 818046 is refused by the NO_MAIL rule because the store-item exemption
+  (mod-coa-challenges CoA.Challenges.Scripts.cpp LoadStoreItems) reads `coa_client_vanity_collection`, which in
+  bb_world (and the test world) holds one row (57000). CoA's realm DB carries its Vanity Store price list there; the
+  CoA world package does not ship it (only CREATE TABLE in rev_1791836967959480876.sql and later UPDATEs).
+- Bronzebeard: Hardcore locks mail (news 527/531); no source says Bronzebeard exempted store items. The scenario also
+  depends on challenge 15 Bloodbath (a CoA trial). Classified CoA-only (CoA's Vanity price data + CoA report #5573/#8966).
+- Side note for G01/B04 owners: the Vanity Store price table is essentially empty on Bronzebeard
+  (`SELECT COUNT(*) FROM bb_world.coa_client_vanity_collection` = 1).
+
+## 5. placement-audit-moonglade -> FIXED (test); fails the same way on base
+- Its only fixture is class 15 (a CoA class). bb/bronzebeard/main refuses non-Bronzebeard classes at creation on wcr
+  (A02, fix1 d5c5057e9, covered by bb-A02-creation-class-gate), so setup never leaves "creating" and the case times
+  out at 60 s. Nothing in fix6/p11 touches character creation, so base fails identically (same code path; the base
+  binary itself was not run because build-verify was in use by another agent).
+- Fix (6bda46c38): fixture class 1 (Warrior); the audit does not depend on class. Passed in r2-031556 and final-032300.
+
+## Upstream scenarios tried in final-032300 and left out of the final selection (not Bronzebeard)
+- ascension-reward-items: "Invalid player level" (level-80 fixtures; cap 60, D-024).
+- callboard-cache-progress: expects nine released cache tiers; Bronzebeard runs release stage 5 (D-024).
+- raid-release-naxxramas-wrath-9579: class 18 fixture (CoA class) -> setup timeout.
+- hero-call-board-lead-raid: class 10 (Hero) fixtures -> setup timeout in the 66-case batch (it passed in the 7-case
+  run r2-031556, with Onyxia at level 63).

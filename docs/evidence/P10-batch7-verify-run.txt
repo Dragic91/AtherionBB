@@ -1,0 +1,111 @@
+# P10 batch 7: verify_all.py run (2026-11-12, branch bb/fix7-content)
+
+Worktree ~/bb-runtime/wt/fix7, build dir ~/bb-runtime/build-fix7 (CONF_DIR ~/bb-runtime/run/verify-etc-fix7, install
+prefix ~/bb-runtime/install-fix7-unused), module configs ~/bb-runtime/run/modules-fix7 (copy of modules-fix6),
+settings conf/verify-all.json (untracked, as in fix5/fix6). Live install, bb-* tmux sessions and live DBs untouched
+(read-only SELECTs on bb_world for research only).
+
+Command: python3 -B tools/verify_all.py --settings conf/verify-all.json --jobs 6 --gameplay-jobs 1 --gameplay-db-workers 4
+  --stages source,build,unit,gameplay --base bb/bronzebeard/main --output ~/bb-runtime/run/verify-fix7/final3-033700
+  --scenario <all 57 bb-*.json> lfg-heroic-mythic-events-released placement-audit-moonglade profession-upgrade-kits
+  destiny-weaver-scaling worldforged-epic-rank-hakkar
+
+source   PASSED           63.7 s  10 passed, 0 failed
+build    PASSED            6.6 s  build
+unit     PASSED            0.8 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED          176.8 s  62 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix7/final3-033700/report.json
+
+## Scenario results (62)
+passed  bb-A02-creation-class-gate
+passed  bb-A03-reborn-improved-spell-reflection-party
+passed  bb-A03-reborn-rank-chains
+passed  bb-A05-reborn-savage-roar-native-buff
+passed  bb-A05-reborn-stock-talent-opcode-refused
+passed  bb-A06-class-quest-rewards-item-only
+passed  bb-A06-reborn-trainer-levels
+passed  bb-A08-no-death-knight-login
+passed  bb-A09-xp-rates-x1
+passed  bb-A10-classic-session-gates-outland
+passed  bb-B03-mystic-altars-four-and-portable
+passed  bb-B04-vanity-heirlooms-need-level-60
+passed  bb-B05-loot-stats-at-two-levels
+passed  bb-B06-destiny-weaver-gossip-toggle
+passed  bb-C02-worldforged-pickup-once-per-character
+passed  bb-C05-setis-heroic-lockout
+passed  bb-C05-world-boss-shrines
+passed  bb-D01-challengers-every-starting-zone
+passed  bb-D02-hardcore-death-keeps-character
+passed  bb-D03-harrison-jones-vendor
+passed  bb-D05-raid-trial-zul-gurub
+passed  bb-E01-mythic-plus-max-level-15
+passed  bb-E02-onyxia-level-60-raid
+passed  bb-E04-high-risk-disconnect-protection
+passed  bb-E06-vanilla-battlegrounds-only
+passed  bb-E07-blood-bowl-run
+passed  bb-E07-blood-bowl-safety
+passed  bb-F01-profession-upgrade-kit-recipes-level-60
+passed  bb-F01-upgrade-kit-masterwork
+passed  bb-F02-elwynn-trees-stand-in-the-treeline-level-60
+passed  bb-F02-lumber-axe-on-taking-the-trade-level-60
+passed  bb-F02-profession-xp-woodworking-woodcutting
+passed  bb-F02-woodcutting-heartwood-reaches-300
+passed  bb-F02-woodworking-refine-sawmill-level-60
+passed  bb-F03-beginners-book-level-15
+passed  bb-F03-book-of-artisans-reached-ranks-level-60
+passed  bb-F03-craftsmans-codex-third-profession
+passed  bb-F05-realm-bank-granted-per-account
+passed  bb-G02-hide-transmog-survives-relog
+passed  bb-G07-new-character-no-riding-no-login-mail
+passed  bb-M05-pale-reach-gilded-vale-barrier
+passed  bb-P7-classic-boss-achievements-progress
+passed  bb-b01-mystic-slot-unlocks
+passed  bb-b02-ascension-item-names
+passed  bb-b02-realm-mystic-collection
+passed  bb-c01-callboard-rotation-quests
+passed  bb-c04-gear-loot-humanoid-bosses
+passed  bb-g03-pta-bronzebeard-profile
+passed  bb-m01-zone-tour-eastern-kingdoms
+passed  bb-m01-zone-tour-kalimdor
+passed  bb-m02-dungeon-entrances
+passed  bb-m02-raid-entrances
+passed  bb-m03-battleground-maps
+passed  bb-m04-outland-northrend-gated
+passed  bb-m05-ascension-maps
+passed  bb-m06-mmap-pathing
+passed  bb-warlock-reborn-drain-soul-shard-per-tick-wcr
+passed  destiny-weaver-scaling
+passed  lfg-heroic-mythic-events-released
+passed  placement-audit-moonglade
+passed  profession-upgrade-kits
+passed  worldforged-epic-rank-hakkar
+
+## Startup log
+- Before (triage0-025725 Errors.log): "Area trigger (ID:6164) does not exist in `AreaTrigger.dbc`." After (final3): gone.
+
+## Earlier runs on this branch (for the record)
+- triage0-025725: baseline of the 5 triage scenarios (1 passed, 4 failed) - see P10-batch7-triage.txt
+- r2-031556 / r3-031942: new scenarios + fixes; hero-call-board-lead-raid passed with Onyxia at 63 in r2
+- final-032300: source FAILED (check_comments: explanatory comment in AscensionDifficultyRelease.cpp -> removed in
+  8950ced75); 4 upstream extras failed for non-Bronzebeard reasons (see P10-batch7-triage.txt) and were dropped
+- final2-032955: destiny-weaver-scaling resisted Faerie Fire once more -> fixed in 9b2a3a741
+- dw1-033535, dw2-033613: destiny-weaver-scaling alone, PASSED twice after the fix
+
+## Not in the selection (reason)
+- no-mail-challenge-takes-store-items-8966: genuine CoA-only expectation (CoA Vanity price table, CoA trial 15)
+- ascension-reward-items: level-80 fixtures (cap 60, D-024)
+- callboard-cache-progress: expects nine released cache tiers (Bronzebeard stage 5, D-024)
+- raid-release-naxxramas-wrath-9579: class-18 fixture (not a Bronzebeard class)
+- hero-call-board-lead-raid: class-10 fixtures; passed in r2-031556 but timed out at character creation in the
+  66-case batch
+
+## Branch commits (bb/fix7-content on bb/bronzebeard/main 9dd0fc6cc)
+9b2a3a741 test(Destiny Weaver): fixture the Faerie Fire debuff instead of casting it
+8950ced75 style(CoA/LFG): no explanatory comment in the release announcer
+6bda46c38 test(Bronzebeard): Bronzebeard-valid fixtures for two upstream scenarios
+df9e5686a fix(CoA/LFG): a login announces each released dungeon event once
+186a91ffd fix(Bronzebeard): the Gilded Vale barrier in Pale Reach credits Elven Magic (M05)
+cc35f93f1 feat(Bronzebeard): Onyxia's Lair is the level-60 raid of release stage 5 (E02)
+458014979 merge: bb/p11-maps into fix batch 7 (map fixes + zone/area/mmap metrics)
+9b73eaffa merge: bb/fix6-verify into fix batch 7 (base for content fixes)
