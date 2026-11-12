@@ -1,0 +1,123 @@
+P19.Q4 + P19.Q5 + P19.Q6 — Hero's Call Board pool, dungeon-finder reward quests, Path to Ascension and class/profession/
+holiday quest sorts (fix batch p19-q456, 2026-11-12)
+=====================================================================================================================
+
+Worktree / branch: ~/bb-runtime/wt/p19-q456, bb/p19-q456 (from bb/bronzebeard/main f9f1f69fe). Not pushed.
+Commits: 7b2e88cf6 (SQL, LFG/BG/spoils code, scenarios), 292704675 (pinned rotation window, comment rule),
+0903b5411 (spoils scenario 3-level window).
+Build ~/bb-runtime/build-p19-q456 (CONF_DIR run/verify-etc-p19-q456), modules run/modules-p19-q456 (copy of the q01 test
+set: HeroCallBoard.Rotation.Zone = 361 pinned for date-independent cases). GUID range 12196001-12199999: none used.
+Ground truth: hertigservices/ascension-data cachedata/by-mode/warcraft-reborn/questcache.tsv.gz (+ creaturecache),
+Questie-X Bronzebeard/AscensionQuestDB.lua, and the client's own data: Data/Content/LFGData.json (dungeon-finder reward
+table), QuestSuperTrack.dbc + SuperTrack.dbc + WorldMapArea.dbc + LFGDungeons.dbc (server DataDir). Row-level list:
+refs/parity/P19-q456-done.tsv (645 rows: 389 fixed, 159 kept, 68 open, 22 explained, 7 not in any Bronzebeard cache).
+Generators: refs/parity/tools/p19_q456_*.py (SELECT-only inputs: export of the verify world DB of main).
+
+SQL (core data/sql/updates/pending_db_world/)
+- rev_20261117_40_p19_q456_quest_fields.sql        89 quests, 270 fields from the cache: Details 48, CompletedText 47,
+  Flags 42, MinLevel 36, Objectives 28, NextQuestInChain 14, QuestLevel 11, money 10, RewardSpell 7, Title 5, items 16,
+  RewardXPDifficulty 3 (LFG 90189/90209 -> 0), RewardHonor 1 (81260 12000 -> 2000), SrcItem 1. By batch: Path to
+  Ascension 186, class/profession/holiday 73, LFG 7, board 4. Kept: 18030 QuestSortID -542 (CoA fix of the live
+  "Felwood" label, scenario quest-callboard-plague-pests-sort-9994), 155 Path to Ascension objective credit fields
+  (credit markers 80098-80178 are in no cache; the module completes these quests by event), 2 texts the cache holds empty.
+- rev_20261117_41_p19_q456_lfg_reward_quests.sql   162 "Classic Random <band> (1st|Nth) [<dungeon>]" quests restored
+  (the 148 parity "missing" + 14 level-60 Nth/tank-healer/mythic ones parity counts as level-gated), SpecialFlags 9;
+  lfg_dungeon_rewards for 60 classic LFGDungeons ids (76 rows, incl. 258 Random Classic bands 18..60, the wings, Heroic
+  1258/602, Mythic 2258/2030-2044/2274/2276/603, holiday Mythic 2285-3288) = LFGData.json DungeonId/MaxLevel/First/Other;
+  new table lfg_dungeon_rewards_tank_healer (76 rows) = its *TankOrHealer quests. TBC/WotLK and stock holiday rows kept.
+- rev_20261117_42_p19_q456_callboard_offers.sql    19 cached board quests that only event 194 (Season 10 Wildcard, never
+  started on wcr) offered get permanent starters on the six boards (14 profession -382 incl. the 15 "no offer path" rows,
+  Lead a Raid!/Lead a Dungeon!, Taerar/Setis, Gorilla Warfare); City Siege 81250/81252 (Horde boards, races 690) and
+  81253/81254 (Alliance boards, races 1101) restored as the sibling 81255; 23 open-world level-60 quests join
+  hero_call_board_rotation (18065 by objective spawns, 22 by QuestSuperTrack objective nodes / title zone) so a level 60
+  PvE list (40 always-listed before, menu limit 32) holds the six-a-day rotation.
+- rev_20261117_43_p19_q456_commissions.sql         28426, 28427, 28536, 28543, 28625 restored; giver/ender = the NPCs the
+  cached Objectives name ("X wants you to ... take the order to Y").
+- rev_20261117_44_p19_q456_pta_mount_up_givers.sql Questie riding-trainer givers/enders of Mount Up! 1903556/1903557.
+- rev_20261117_45_p19_q456_battleground_reward_quests.sql  Classic Battleground Win/Loss 90001-90005/90008-90010/90012.
+
+Code (core)
+- LFGMgr: lfg_dungeon_rewards_tank_healer loaded onto LfgReward; GetRewardDungeon (random/seasonal selection, else the
+  completed dungeon's own row, else the Classic Random fallback) and GetRewardQuest (first/other, tank-or-healer variant
+  by the roles captured before the finished state clears them) used by FinishDungeon.
+- AscensionLfgBossExperience: same reward selection; a reward quest with XP difficulty 0 (live) pays the bosses the former
+  completion XP (difficulty 8 first run / 5 later runs, the old 24881-24894) at the quest's level: live's per-boss amount
+  has no source (A09-1 NO-EVIDENCE). Quest::XPValue / Player::CalculateQuestRewardXP take an optional XP difficulty.
+- CoADungeonSpoils: the normal final boss gives the Dungeon Spoils to a dungeon finder group when its reward quests carry
+  none (live's cached quests pay runes and money only); CoA's spoil-paying quests still suppress the second one.
+- AscensionBattlegroundRewardQuests (new): the bracket's Win/Loss quest at battleground end (INFERRED mechanism: the
+  cached quests are LFG-style, Flags 136, no giver). NOT run in game: the harness has no battleground-end step.
+- mod-hero-call-board: a pinned HeroCallBoard.Rotation.Zone (test setting) also pins the six-quest window to the zone's
+  first six quests by id, so zones with more than six quests stay date-independent in tests; live (0) unchanged.
+  bb-c01-callboard-rotation-quests updated: Felwood now holds eight quests, 17927 listed, 18022/18023 wait (six a day).
+- CoA-owned sources carry no explanatory comments (source stage rule); the reasons live in the SQL headers and here.
+
+Scenarios (core apps/coa-gameplay-test/scenarios)
+- bb-P19-Q456-quest-cache-parity: 287 quests, 24485 field checks (quest_template_mismatches) incl. board/NPC relations.
+- bb-P19-Q456-callboard-offer-take-reward: Profession 1005352 (level 1, 2 Copper Axes, 3000 runes), PvE 170015 Taerar
+  (3750), PvP 81253 City Siege Orgrimmar (Thrall + Vol'jin, 4500) offered on a board, taken, completed, rewarded; 1005345
+  (not cached) stays event-only; 18065 not listed on the pinned Felwood day; 81250 not on the Alliance board.
+- bb-P19-Q456-lfg-reward-quest: SM Graveyard (18) dungeon finder pair at level 20 -> 90055, 250 runes + 1 g, no 24882,
+  one Dungeon Spoils from the final boss.
+- bb-P19-Q456-pta-mount-up-riding-trainer: Novice Rider -> Mount Up! 1903556 from Garion Hunter 97921, mount outdoors,
+  turn-in claims the tutorial reward (CLAIM_TUTORIAL_OK).
+- Updated to the live reward table: bb-A09-lfg-completion-xp-on-bosses (90055), lfg-final-boss-reward,
+  lfg-non-final-boss-no-reward, lfg-ordinary-group-no-reward, lfg-other-wing-boss-no-reward, lfg-level-60-reward (90079),
+  lfg-sibling-wing-boss-7378 (90019), lfg-random-classic-heroic/mythic-reward (tank/healer 90190/90210),
+  lfg-random-classic-normal-spoils-level-scaled (90020), lfg-random-classic-queue-level-60 (90123/90124),
+  quest-5614 (90039), quest-5621 (90047). Adventurer's Cache 1397886 assertions -> the cached 250 runes.
+
+Verification
+- it4-130618: gameplay PASSED 52/52 (the 4 new + 48 in-scope scenarios that use a touched quest, the LFG code, the boards
+  or Path to Ascension).
+- final-131016 (all 88 bb-* + 48 touched upstream): source FAILED (comments in CoA sources, fixed in 292704675),
+  gameplay 130/132: bb-c01-callboard-rotation-quests (Felwood now eight quests, fixed in 292704675) and
+  bb-P19-N1-questie-spawns-interact. The latter is NOT caused by this batch and fails on main too: main spawns Efry
+  Cogspark (254000) twice in Thelsamar, guid 9619042 (P19.N1, rev_20261116_19_bb_p19_n1_01) and guid 12191001 (P19.Q01,
+  rev_20261116_11), 8 yd apart, so its "nearby_creature_count = 1" reads 2. Left to the N1/Q01 owners; excluded below.
+- final2-132043 / final3-132947 (15 lanes, after 292704675): source PASSED; gameplay 129/131 and 128/131. Failing:
+  lfg-random-classic-normal-spoils-level-scaled (the spoils pick keeps a 3-level window, 57-60, the case asserted 58-60;
+  fixed in 0903b5411 as batch 8 did in 63a9c38ff) and the q01 cases bb-P19-Q01-alliance-start-zone-quests /
+  -tirisfal-nature-of-freedom, which q01 documents as lane-sensitive (mobs interrupting the casts); both pass alone
+  (rerun2-132755: VERIFY ALL: PASSED).
+- FINAL (worktree 0903b5411): python -B tools/verify_all.py --settings conf/verify-all.json --stages
+  source,build,unit,gameplay --base bb/bronzebeard/main --gameplay-jobs 1 --gameplay-db-workers 4 --gameplay-lanes 8
+  --scenario <131: all 88 bb-* except bb-P19-N1-questie-spawns-interact (main bug above) + 44 touched upstream>
+    source PASSED 10/10, build PASSED, unit PASSED, gameplay PASSED 131 passed 0 failed (simulated clock, 8 lanes)
+    VERIFY ALL: PASSED /home/bronzebeard/p19q456/runs/final4-133859/report.json (docs/evidence/P19-q456-verify-all.txt)
+  8 lanes instead of the default 15 keep the lane-sensitive q01 cases stable; nothing else differs.
+
+Parity re-run (refs/parity/tools/parity.py against the verify world DB coa_test_1dccfee42b89_world; "before" = the
+verify DB of main f9f1f69fe, coa_test_a5ac39dc5d8d_world). Distinct quests per batch and kind (rep overrides excluded):
+                                          before  after
+  Q4 -380 differs                              2      1   (18030 kept)
+  Q4 -380 missing                             32     32   open: objective creatures absent (below)
+  Q4 -380 giver_none / _scripted?           1/4    0/0
+  Q4 -381 differs / missing                 1/7    0/3   (865000, 865003, 865006 open)
+  Q4 -382 differs / giver_none             1/14    0/0
+  Q5 LFG missing                             148      0
+  Q5 LFG differs                               2      0
+  Q5 LFG giver_none / ender_none             2/2  147/147 (by design: the dungeon finder grants them, no giver)
+  Q6 class/prof/holiday differs               42      2   (1513/1640: cache text empty, ours kept)
+  Q6 class/prof/holiday missing               31     26
+  Q6 Path to Ascension differs                52     51   (objective credit fields kept; other fields fixed)
+  Q6 Path to Ascension missing                 7      7
+  Q6 Path to Ascension giver_differs           7      5
+  all quests matched / missing        1059 / 292  1254 / 135
+
+Open (refs/parity/P19-q456-done.tsv status open), with reason
+- 27 -380 "Wanted"/collection quests (17929-18114): their objective creatures are not in our DB (20 named in the
+  creature cache: Collune, Icewhomp, Akaariel, ...; 7 kill-credit markers in no cache). No cache holds spawns: not restorable without inventing.
+- 81341 Mythic+ Dungeon Diving, 100079 Lead a Mythic+: N/A (no Mythic+ on this server). 100081 Brawl for Glory, 1005300
+  Atal'zul, 1006500 Will of Soggoth, 865000/865003 Proving Grounds: objective credit/creature records absent.
+- 865006 Proving Grounds: Wargame: needs a War Games completion credit hook (mod-war-games has none) and a board side.
+- 22 class "Mystic Scrolls" quests: the cache names no giver and no QuestSuperTrack node exists.
+- 28476/28608/28658 commissions: the NPC their text names is not spawned here; 499999 Noblegarden: credit 499999 absent.
+- 7 Path to Ascension quests (80999, 180133, 580178, 1903537/1903543/1903559/1903560): their cached rewards and credit
+  objectives do not fit mod-path-to-ascension's tracking design (rewards through TutorialRewards.dbc). 51 Path to
+  Ascension objective credit fields kept for the same reason.
+- 1903520/1903540/580168: Questie starter Beginner's Book of Ascension 75118 has no quest-giver npcflag here (creature batch).
+- Battleground reward quest grant not proven in game (no battleground-end harness step).
+
+Config changes needed: none (all SQL + code). The test modules dir pins HeroCallBoard.Rotation.Zone = 361 (as before);
+live keeps 0.
