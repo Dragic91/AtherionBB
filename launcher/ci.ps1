@@ -42,6 +42,8 @@ if (-not $SkipUi) {
     $eng = Join-Path $PSScriptRoot 'engine-ts'
     Run 'engine-ts: npm ci' 'npm ci --no-audit --no-fund' $eng
     Run 'engine-ts: tsc' 'npm run check' $eng
+    # settings save rules (P16.6 PTR -> Live channel bug)
+    Run 'engine-ts: tests' 'npm test' $eng
     $ui = Join-Path $PSScriptRoot 'ui'
     Run 'ui: npm ci' 'npm ci --no-audit --no-fund' $ui
     Run 'ui: svelte-check' 'npm run check' $ui

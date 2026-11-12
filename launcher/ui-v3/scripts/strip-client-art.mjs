@@ -11,7 +11,7 @@ const bad = [];
   for (const n of readdirSync(dir)) {
     const p = join(dir, n);
     if (statSync(p).isDirectory()) walk(p);
-    else if (/client-art|\.(webp|blp|png|jpe?g)$/i.test(p.slice(build.length))) bad.push(p);
+    else if (/client-art|\.(webp|blp|png|jpe?g|webm|mp4)$/i.test(p.slice(build.length))) bad.push(p);
   }
 })(build);
 if (!existsSync(join(build, "index.html"))) {

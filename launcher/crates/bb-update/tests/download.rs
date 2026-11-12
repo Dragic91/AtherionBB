@@ -96,6 +96,26 @@ async fn parallel_download_respects_limit_and_auth_header() {
     );
 }
 
+/// P16.6 E2E-1: a full install (no seed) failed with "IO error at …/e3b0c442….obj: file not found" because a
+/// zero-byte object never got a `.part` file to rename. The client release has empty files.
+#[tokio::test]
+async fn zero_byte_object_is_downloaded() {
+    let fx = fixture(&[0, 5_000]).await;
+    assert_eq!(
+        fx.objs[0].0.sha256,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    );
+    download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap();
+    fx.assert_all_present();
+    // and again (already complete objects are skipped, the empty one included)
+    download_objects(fx.dl.path(), &fx.reqs(), fx.opts())
+        .await
+        .unwrap();
+    fx.assert_all_present();
+}
+
 #[tokio::test]
 async fn sequential_is_largest_first() {
     let fx = fixture(&[1_000, 9_000, 5_000]).await;

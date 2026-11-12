@@ -18,7 +18,7 @@ const config = {
         "style-src-attr": ["unsafe-hashes", "sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo="],
         // http://bbart.localhost = the shell's local client-art cache (D-032, src-tauri/src/art.rs)
         "img-src": ["self", "data:", "http://bbart.localhost"],
-        "media-src": ["self"],
+        "media-src": ["self", "http://bbart.localhost"],
         "font-src": ["self"],
         "connect-src": ["self", "ipc:", "http://ipc.localhost"],
       },

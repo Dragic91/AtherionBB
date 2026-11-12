@@ -1,0 +1,57 @@
+# Bronzebeard launcher art taken from the private asset pack (E:\Bronzebeard\assets-private, D-032), ui-v3 premium pass.
+# Read by launcher/ui-v3/scripts/pack-art.mjs (dev/mock copy into launcher/ui-v3/static/client-art, gitignored).
+# Format: pack path | output file | use | options
+# Options: crop=x0,y0,x1,y1 · trim (crop to the opaque area).  Images are re-encoded to WebP; video/poster files are copied.
+# Every output is client-origin art: never commit, never publish, private builds/feeds only.
+#
+# Inside the app (P16.6 runtime cache, bb_client::clientart + src-tauri art.rs):
+#  - the single-BLP images below (title, spec backgrounds, crest icons) are ALSO listed in tools/client-art.list,
+#    so the runtime extractor produces them as <name>.png from the player's own client;
+#  - the zone paintings are stitched from 12 tiles (no stitch support in the extractor yet) and the hero loops come
+#    from tools/assets/make_hero_loops.py (loose Interface\Cinematics\*.avi + ffmpeg): see the "runtime art set"
+#    section in launcher/IMPLEMENTATION-NOTES.md for what the shell needs to serve. Until it does, the UI falls back
+#    hero video -> poster -> still key art, map -> loading screen, so nothing breaks.
+
+# --- cinematic hero loops (muted, seamless; tools/assets/hero-loops.list) ---
+video/bb-dunmorogh-ironforge-1280.webm        | hero-dunmorogh-ironforge.webm        | Home slide / game-page hero: dwarf rides to the gates of Ironforge |
+video/bb-dunmorogh-ironforge-poster-1280.webp | hero-dunmorogh-ironforge-poster.webp | poster frame (shown first; reduced motion; hidden window) |
+video/bb-dwarf-hunter-1280.webm               | hero-dwarf-hunter.webm               | Home slide: dwarf hunter in the Dun Morogh blizzard |
+video/bb-dwarf-hunter-poster-1280.webp        | hero-dwarf-hunter-poster.webp        | poster frame |
+video/bb-frostwyrm-icecrown-1280.webm         | hero-frostwyrm-icecrown.webm         | Home slide: frost wyrm over Icecrown |
+video/bb-frostwyrm-icecrown-poster-1280.webp  | hero-frostwyrm-icecrown-poster.webp  | poster frame |
+video/bb-lichking-throne-1280.webm            | hero-lichking-throne.webm            | Home slide: the Frozen Throne |
+video/bb-lichking-throne-poster-1280.webp     | hero-lichking-throne-poster.webp     | poster frame |
+video/bb-horde-fire-1280.webm                 | hero-horde-fire.webm                 | Home slide: orc warrior in the burning field |
+video/bb-horde-fire-poster-1280.webp          | hero-horde-fire-poster.webp          | poster frame |
+
+# --- brand: the real realm title lettering (Interface\GLUES\RealmList\RealmTitles\Bronzebeard.blp, patch-A) ---
+realm/title-bronzebeard.png | realm-title-bronzebeard.webp | game logo: Home carousel, game hero, welcome | trim
+realm/title-bronzebeard.png | realm-title-mark.webp | app mark (top-left, favourites, presence): the 'B' of the realm title | crop=14,60,102,181
+
+# --- zone paintings (stitched world-map art) for news / featured cards ---
+maps/ironforge.webp | map-ironforge.webp | news/featured card art (Ironforge) |
+maps/dunmorogh.webp | map-dunmorogh.webp | news/featured card art (Dun Morogh) |
+maps/dunkazad.webp  | map-dunkazad.webp  | news/featured card art (Dun Kazad, Ascension custom zone) |
+
+# --- class-spec backgrounds (Character Advancement art, CAOverhaul\2\BG\bg-<class>-<spec>.blp, patch-A) ---
+# the lower 152 px of each 512x512 texture are empty: crop to the painted area
+ascui/2-bg-bg-warrior-arms.png          | spec-warrior.webp | character card background (warrior: Arms)        | crop=0,0,512,360
+ascui/2-bg-bg-paladin-retribution.png   | spec-paladin.webp | character card background (paladin: Retribution) | crop=0,0,512,360
+ascui/2-bg-bg-hunter-beastmaster.png    | spec-hunter.webp  | character card background (hunter: Beast Mastery)| crop=0,0,512,360
+ascui/2-bg-bg-rogue-combat.png          | spec-rogue.webp   | character card background (rogue: Combat)        | crop=0,0,512,360
+ascui/2-bg-bg-priest-holy.png           | spec-priest.webp  | character card background (priest: Holy)         | crop=0,0,512,360
+ascui/2-bg-bg-shaman-elemental.png      | spec-shaman.webp  | character card background (shaman: Elemental)    | crop=0,0,512,360
+ascui/2-bg-bg-mage-frost.png            | spec-mage.webp    | character card background (mage: Frost)          | crop=0,0,512,360
+ascui/2-bg-bg-warlock-destruction.png   | spec-warlock.webp | character card background (warlock: Destruction) | crop=0,0,512,360
+ascui/2-bg-bg-druid-balance.png         | spec-druid.webp   | character card background (druid: Balance)       | crop=0,0,512,360
+
+# --- 64x64 class crest icons (Interface\icons\crest_<class>.blp, patch-I): class badges in lists ---
+logos/crest-warrior.png | crest-warrior.webp | class badge |
+logos/crest-paladin.png | crest-paladin.webp | class badge |
+logos/crest-hunter.png  | crest-hunter.webp  | class badge |
+logos/crest-rogue.png   | crest-rogue.webp   | class badge |
+logos/crest-priest.png  | crest-priest.webp  | class badge |
+logos/crest-shaman.png  | crest-shaman.webp  | class badge |
+logos/crest-mage.png    | crest-mage.webp    | class badge |
+logos/crest-warlock.png | crest-warlock.webp | class badge |
+logos/crest-druid.png   | crest-druid.webp   | class badge |

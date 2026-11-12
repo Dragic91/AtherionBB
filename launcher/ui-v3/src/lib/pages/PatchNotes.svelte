@@ -91,7 +91,7 @@
   .note { overflow: hidden; }
   .nh { display: flex; align-items: center; gap: 16px; width: 100%; padding: 14px 18px; border: 0; background: none; text-align: left; color: var(--text-2); }
   .nh:hover { background: rgba(255, 255, 255, 0.03); }
-  .ver { font-family: var(--f-head); font-weight: 800; font-size: 1.1rem; color: var(--text); min-width: 62px; }
+  .ver { font-family: var(--f-head); font-weight: 700; font-size: 1.1rem; color: var(--text); min-width: 62px; }
   .nt { flex: 1; display: grid; font-size: 0.84rem; }
   .nt b { font-family: var(--f-head); color: var(--text); font-size: 1rem; font-weight: 700; }
   .tags { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }

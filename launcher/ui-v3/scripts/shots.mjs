@@ -1,6 +1,7 @@
 // Playwright screenshots of every page and main state at 1280×800 and 1040×680.
 // Usage: npm run build:mock && npm run shots            (all)
 //        node scripts/shots.mjs home-ready settings (only names containing these words)
+//        NOART=1 node scripts/shots.mjs home-ready   (no client art: public build / cache not ready -> *-noart-*.png)
 // Serves build/ with `vite preview` on 127.0.0.1:4322 and writes PNGs to screenshots/.
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
@@ -38,7 +39,7 @@ export const SHOTS = {
   "game-view-less": "page=game&scenario=ready&hero=less&maintenance=0",
   "welcome-signin": "scenario=signed-out",
   "news-list": "page=news&scenario=ready&maintenance=0",
-  "news-article": "page=news&news=n-120&scenario=ready&maintenance=0",
+  "news-article": "page=news&news=n-restoration&scenario=ready&maintenance=0",
   "patchnotes": "page=patchnotes&scenario=ready&maintenance=0",
   "armory": "page=armory&scenario=ready&maintenance=0",
   "database": "page=database&scenario=ready&maintenance=0",
@@ -89,6 +90,8 @@ try {
   for (const [w, h] of SIZES) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
     const page = await ctx.newPage();
+    // NOART=1: what a public build / an empty runtime art cache looks like (every client-art request fails)
+    if (process.env.NOART) await page.route("**/client-art/**", (r) => r.abort());
     page.on("pageerror", (e) => console.error(`[pageerror] ${e.message}`));
     page.on("console", (m) => m.type() === "error" && console.error(`[console] ${m.text()}`));
     for (const [name, qs] of Object.entries(SHOTS)) {
@@ -96,7 +99,7 @@ try {
       await page.goto(`${BASE}/?${qs}&freeze=1`, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(1300);
-      const file = path.join(out, `${name}-${w}x${h}.png`);
+      const file = path.join(out, `${name}${process.env.NOART ? "-noart" : ""}-${w}x${h}.png`);
       await page.screenshot({ path: file });
       console.log(file);
     }

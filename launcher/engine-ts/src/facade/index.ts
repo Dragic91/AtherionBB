@@ -75,7 +75,9 @@ import type {
   WizardSuggestions,
   WtfBackup,
 } from "./types";
-import { EXTRA_ARGS_ALLOWED, NOT_CONNECTED } from "./types";
+import { NOT_CONNECTED } from "./types";
+import { changedKeys, hh, toFull } from "./settings-map";
+export { changedKeys, toFull } from "./settings-map";
 
 export * from "./types";
 
@@ -90,7 +92,7 @@ export const connected: Connected = {
   // friend lists + presence come from the API (in-game lists, UNVERIFIED with real friend data); chat / posting do not exist
   social: false,
   armory: true,
-  launcherUpdate: false,
+  launcherUpdate: true,
   wtfSync: false,
 };
 
@@ -137,77 +139,7 @@ function emit<K extends keyof EngineEvents>(event: K, payload: EngineEvents[K]) 
   handlers.get(event)?.forEach((h) => h(payload));
 }
 
-// ------------------------------------------------------------------ settings mapping
-const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
-const hour = (s: string, d: number) => {
-  const m = /^(\d{1,2})/.exec(s ?? "");
-  const n = m ? Number(m[1]) : d;
-  return n >= 0 && n <= 23 ? n : d;
-};
-const WINDOW_TO_UI: Record<R.Settings["launchWindowMode"], FullSettings["windowMode"]> = {
-  default: "default",
-  windowed: "windowed",
-  fullscreen: "fullscreen",
-  "windowed-fullscreen": "borderless",
-};
-const WINDOW_TO_RAW: Record<FullSettings["windowMode"], R.Settings["launchWindowMode"]> = {
-  default: "default",
-  windowed: "windowed",
-  fullscreen: "fullscreen",
-  borderless: "windowed-fullscreen",
-};
-
-/** Raw shell settings → the UI's FullSettings (§2.8 + QoL). */
-export function toFull(s: R.Settings): FullSettings {
-  return {
-    ...(s as unknown as FullSettings),
-    extraLaunchArgs: [...s.extraLaunchArgs],
-    startWithWindows: s.startWithWindows,
-    startMinimized: s.startMinimized,
-    closeBehavior: s.closeBehavior,
-    launchBehaviorAsked: s.launchBehaviorAsked,
-    limitWhilePlayingKbps: s.bandwidthLimitWhilePlayingKbps,
-    updateSchedule: { enabled: s.updateWindow.enabled, from: hh(s.updateWindow.startHour), to: hh(s.updateWindow.endHour) },
-    backgroundDownloads: s.backgroundDownloads,
-    windowMode: WINDOW_TO_UI[s.launchWindowMode] ?? "default",
-    resolution: s.launchResolution,
-    returnToLauncherOnExit: s.returnOnGameExit,
-    fontScale: s.fontScale,
-    // not available yet (stubs; dropped on save): see `connected`
-    syncWtfBetweenPcs: false,
-    autoUpdateAddons: false,
-    feedAutoDetect: false,
-  };
-}
-
-/** UI FullSettings → raw shell keys (only keys the shell knows). */
-function toRaw(f: FullSettings): Partial<R.Settings> {
-  const {
-    limitWhilePlayingKbps,
-    updateSchedule,
-    windowMode,
-    resolution,
-    returnToLauncherOnExit,
-    syncWtfBetweenPcs: _a,
-    autoUpdateAddons: _b,
-    feedAutoDetect: _c,
-    ...rest
-  } = f;
-  const out = { ...(rest as unknown as Partial<R.Settings>) };
-  out.bandwidthLimitWhilePlayingKbps = limitWhilePlayingKbps;
-  out.updateWindow = {
-    enabled: updateSchedule.enabled,
-    startHour: hour(updateSchedule.from, 2),
-    endHour: hour(updateSchedule.to, 6),
-  };
-  out.launchWindowMode = WINDOW_TO_RAW[windowMode] ?? "default";
-  out.launchResolution = resolution;
-  out.returnOnGameExit = returnToLauncherOnExit;
-  out.extraLaunchArgs = f.extraLaunchArgs.filter((a): a is (typeof EXTRA_ARGS_ALLOWED)[number] =>
-    (EXTRA_ARGS_ALLOWED as readonly string[]).includes(a),
-  );
-  return out;
-}
+// settings mapping (toFull / toRaw / changedKeys): ./settings-map.ts (pure, unit-tested in engine-ts/test/)
 
 function currentRaw(): R.Settings {
   const s = get(raw.settings);
@@ -234,6 +166,11 @@ async function start(): Promise<void> {
   for (const s of [raw.settings, raw.snapshot, raw.check, raw.progress, raw.lastError]) {
     (s as { subscribe: (f: () => void) => void }).subscribe(() => pushState());
   }
+  // every stored-settings change (UI save, tray profile switch, shell) reaches the UI's copy, so no screen keeps
+  // showing an old value and no later save can send one back (P16.6 channel bug)
+  raw.settings.subscribe((st) => {
+    if (st) emit("settings-changed", toFull(st));
+  });
   raw.progress.subscribe((p) => {
     if (p) emit("engine-progress", mapProgress(p));
   });
@@ -273,6 +210,7 @@ async function start(): Promise<void> {
   void pollRealm();
   setInterval(pollRealm, 60_000);
   void raw.app.trayMenu().then((m) => (trayMenu = m)).catch(() => {});
+  await listen<R.LauncherUpdateInfo>("launcher-update", (e) => emit("launcher-update", mapLauncherUpdate(e.payload)));
 }
 
 function mapProgress(p: R.Progress): Progress {
@@ -291,7 +229,10 @@ function blockedOf(code: string): BlockedReason | null {
 export function deriveState(): EngineState {
   const s = get(raw.settings);
   const snap = get(raw.snapshot);
-  const c = get(raw.check);
+  const channel = (s?.channel ?? "stable") as EngineState["channel"];
+  // a check result for the other channel (finished after a switch) says nothing about this one
+  const c0 = get(raw.check);
+  const c = c0 && c0.release.channel === channel ? c0 : null;
   const p = get(raw.progress);
   const ps = get(raw.playState);
   const profile = (s?.activeProfile ?? "pristine") as ProfileId;
@@ -304,6 +245,8 @@ export function deriveState(): EngineState {
     if (!blocked) play = "Error";
   }
   if (launching && play === "Ready") play = "Launching";
+  // Ready/UpdateAvailable computed from the other channel's check: wait for this channel's result
+  if (c0 && !c && (play === "Ready" || play === "UpdateAvailable")) play = "Checking";
   if (play === "GameRunning" && gameSeenAt === null) gameSeenAt = Date.now();
   if (play !== "GameRunning" && play !== "Launching") gameSeenAt = snap?.game ? gameSeenAt : null;
   if (play !== "Error" && play !== "Blocked") error = null;
@@ -320,7 +263,8 @@ export function deriveState(): EngineState {
     blocked,
     gameStartedAt: play === "GameRunning" ? gameSeenAt : null,
     lastVerifiedAt: prof?.updatedAt ? Date.parse(prof.updatedAt) : null,
-    channel: (s?.channel ?? "stable") as EngineState["channel"],
+    channel,
+    installedChannel: (prof?.channel ?? null) as EngineState["installedChannel"],
   };
 }
 
@@ -380,17 +324,20 @@ export async function settingsGet(): Promise<FullSettings> {
   return toFull(currentRaw());
 }
 
-/** Saves only the keys that changed; applies side effects (autostart, live bandwidth). */
-export async function settingsSave(next: FullSettings): Promise<FullSettings> {
+/** Change only the given keys (dialogs, menus, toggles). Everything else stays as stored. */
+export async function settingsPatch(p: Partial<FullSettings>, reason = "patch"): Promise<FullSettings> {
+  await ensureStarted();
+  const cur = toFull(currentRaw());
+  return settingsSave({ ...cur, ...p }, cur, reason);
+}
+
+/** Saves only the keys that changed (see `changedKeys`); applies side effects (autostart, live bandwidth). */
+export async function settingsSave(next: FullSettings, base?: FullSettings, reason = "settings-page"): Promise<FullSettings> {
   await ensureStarted();
   const prev = currentRaw();
-  const want = toRaw(next);
-  const patch: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(want)) {
-    if (JSON.stringify(v) !== JSON.stringify((prev as unknown as Record<string, unknown>)[k])) patch[k] = v;
-  }
+  const patch = changedKeys(prev, next, base);
   if (Object.keys(patch).length === 0) return toFull(prev);
-  let stored = await raw.saveSettings(patch as Partial<R.Settings>);
+  let stored = await raw.saveSettings(patch as Partial<R.Settings>, reason);
   if ("startWithWindows" in patch || "startMinimized" in patch) {
     await raw.app.autostartSet(stored.startWithWindows, stored.startMinimized);
     stored = await raw.app.settingsGet();
@@ -415,6 +362,8 @@ export async function engineState(): Promise<EngineState> {
 
 export async function engineCheck(): Promise<EngineState> {
   await ensureStarted();
+  // "Check for updates" covers the launcher too (§2.11); its result arrives as a launcher-update event
+  if (raw.inTauri) void launcherCheck().then((u) => emit("launcher-update", u));
   await raw.checkNow();
   return deriveState();
 }
@@ -472,14 +421,15 @@ export async function profileSwitch(p: ProfileId): Promise<EngineState> {
   const snap = get(raw.snapshot);
   if (snap?.op || snap?.game) throw { code: "busy", message: "Wait until the update or the game has finished." } as CommandError;
   if (!currentRaw().profiles[p]) throw { code: "no_profile", message: `The ${p === "hd" ? "Ultra-HD" : "Standard"} profile is not set up yet (Settings → Game, or the setup wizard).` } as CommandError;
-  await raw.saveSettings({ activeProfile: p });
+  await raw.saveSettings({ activeProfile: p }, "profile-switch");
   raw.check.set(null);
   return engineCheck();
 }
 
-export async function channelSwitch(c: "stable" | "test"): Promise<EngineState> {
+/** `reason` names the control (logged by the shell next to the channel change). */
+export async function channelSwitch(c: "stable" | "test", reason = "channel-switch"): Promise<EngineState> {
   await ensureStarted();
-  await raw.saveSettings({ channel: c });
+  await raw.saveSettings({ channel: c }, reason);
   raw.check.set(null);
   return engineCheck();
 }
@@ -884,14 +834,36 @@ export async function wtfRestore(id: string): Promise<void> {
   await raw.client.wtfRestore(id);
 }
 
-// ------------------------------------------------------------------ launcher self-update (P16.6 stub)
+// ------------------------------------------------------------------ launcher self-update (§2.11, P16.6)
+/** Release notes of the launcher update found last (shown in the update dialog). */
+export let launcherReleaseNotes = "";
+function mapLauncherUpdate(u: R.LauncherUpdateInfo): LauncherUpdate {
+  launcherReleaseNotes = u.notes ?? "";
+  return { available: u.available, version: u.version, downloaded: u.downloaded };
+}
+/** The shell checks at start and every checkIntervalMinutes; this returns its last result (checks once if none). */
 export async function launcherCheck(): Promise<LauncherUpdate> {
-  return { available: false, version: null, downloaded: false };
+  await ensureStarted();
+  if (!raw.inTauri) return { available: false, version: null, downloaded: false };
+  try {
+    return mapLauncherUpdate(await raw.app.launcherUpdateCheck());
+  } catch {
+    // feed unreachable etc.: the last known state; never block the UI start on the launcher check
+    return raw.app
+      .launcherUpdateStatus()
+      .then(mapLauncherUpdate)
+      .catch(() => ({ available: false, version: null, downloaded: false }));
+  }
 }
+/** Install now: the launcher quits, the signed installer runs in passive mode and starts the new version. */
 export async function launcherInstall(): Promise<void> {
-  throw notConnected("launcherUpdate");
+  await ensureStarted();
+  try {
+    await raw.app.launcherUpdateInstall();
+  } catch (e) {
+    throw err(e);
+  }
 }
-export const launcherReleaseNotes = "";
 
 // ------------------------------------------------------------------ notifications (local)
 export async function noticesGet(): Promise<Notice[]> {

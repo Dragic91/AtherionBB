@@ -159,6 +159,11 @@ class App {
       if (s.ready) retryArt();
     });
     void engine.clientArtStatus().then((s) => (this.clientArt = s.baseUrl ? s : null));
+    // any stored-settings change (other dialogs, tray, shell) keeps this copy current (P16.6 channel bug)
+    engine.on("settings-changed", (s) => {
+      if (this.settings) this.settings = s;
+    });
+    engine.on("launcher-update", (u) => (this.launcherUpdate = u));
     engine.on("game-state", (g) => {
       if (!g.running && g.exitCode && g.exitCode !== 0) this.dialog = { kind: "crash", exitCode: g.exitCode };
     });
@@ -231,15 +236,16 @@ class App {
     setTimeout(() => (this.toasts = this.toasts.filter((t) => t.id !== id)), 4200);
   }
 
-  async saveSettings(next: FullSettings) {
-    this.settings = await engine.settingsSave(next);
+  /** `base` = the settings the editor started from: only keys changed since then are written (P16.6). */
+  async saveSettings(next: FullSettings, base?: FullSettings) {
+    this.settings = await engine.settingsSave(next, base);
     setSoundEnabled(this.settings.sound);
     this.toast("success", "Settings saved");
   }
 
   async patchSettings(patch: Partial<FullSettings>) {
     if (!this.settings) return;
-    this.settings = await engine.settingsSave({ ...this.settings, ...patch });
+    this.settings = await engine.settingsPatch(patch);
   }
 
   /** The primary Play/Update button (LAUNCHER.md §2.6). */
@@ -305,8 +311,8 @@ class App {
     }
   }
 
-  async switchChannel(c: "stable" | "test") {
-    await engine.channelSwitch(c);
+  async switchChannel(c: "stable" | "test", reason?: string) {
+    await engine.channelSwitch(c, reason);
     if (this.settings) this.settings = { ...this.settings, channel: c };
   }
 

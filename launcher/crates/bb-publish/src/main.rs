@@ -164,6 +164,38 @@ enum Cmd {
         #[arg(long)]
         dry_run: bool,
     },
+    /// Print the updater key as Tauri's `plugins.updater.pubkey` (minisign format of the same ed25519 key).
+    UpdaterPubkey {
+        /// A pinned public key file (keys/updater-keys.pub.json) …
+        #[arg(long, conflicts_with = "key")]
+        pub_file: Option<PathBuf>,
+        /// … or the private key file.
+        #[arg(long)]
+        key: Option<PathBuf>,
+    },
+    /// Publish a launcher installer for self-update: launcher/files/<installer> + .sig, then
+    /// launcher/<channel>/update.json (Tauri updater format, signed with the updater key).
+    LauncherPublish {
+        #[arg(long)]
+        feed: PathBuf,
+        #[arg(long)]
+        channel: String,
+        /// The NSIS installer (<name>_<version>_x64-setup.exe).
+        #[arg(long)]
+        installer: PathBuf,
+        #[arg(long)]
+        version: String,
+        #[arg(long, default_value = "")]
+        notes: String,
+        /// Feed URL written into update.json (the app rewrites the host to its configured feed).
+        #[arg(long)]
+        base_url: String,
+        /// Signed downgrade (rollback of a bad launcher).
+        #[arg(long)]
+        rollback: bool,
+        #[command(flatten)]
+        key: KeyArgs,
+    },
     /// Write a passphrase-protected copy of a key file (offline backup of a DPAPI key).
     KeyExport {
         #[command(flatten)]
@@ -410,6 +442,69 @@ fn run(cli: Cli) -> Result<()> {
             ops::verify(&fd, &tk, false)?.result()?;
             let r = sync::sync(&fd, &sync::SyncTarget::parse(&to), dry_run)?;
             r.print();
+        }
+        Cmd::UpdaterPubkey { pub_file, key } => {
+            let vk = if let Some(p) = pub_file {
+                let b = std::fs::read(&p)
+                    .map_err(|e| PublishError::Io(format!("{}: {e}", p.display())))?;
+                let f: bb_sign::PublicKeyFile =
+                    serde_json::from_slice(&b).map_err(|e| PublishError::Signing(e.to_string()))?;
+                let e = f
+                    .keys
+                    .first()
+                    .ok_or_else(|| PublishError::Signing("no key in file".into()))?;
+                bb_sign::TrustedKeys::from_pub_json(&b)
+                    .map_err(|e| PublishError::Signing(e.to_string()))?;
+                use base64::Engine as _;
+                let raw = base64::engine::general_purpose::STANDARD
+                    .decode(&e.public_key)
+                    .map_err(|e| PublishError::Signing(e.to_string()))?;
+                let arr: [u8; 32] = raw
+                    .try_into()
+                    .map_err(|_| PublishError::Signing("public key is not 32 bytes".into()))?;
+                bb_sign::ed25519_dalek::VerifyingKey::from_bytes(&arr)
+                    .map_err(|e| PublishError::Signing(e.to_string()))?
+            } else if let Some(k) = key {
+                let pass = std::env::var("BB_KEY_PASSPHRASE").ok();
+                Signer::from_key_file(&k, pass.as_deref().map(str::as_bytes))?
+                    .key
+                    .verifying_key()
+            } else {
+                return Err(PublishError::Validation("pass --pub-file or --key".into()));
+            };
+            println!("{}", bb_sign::minisign::tauri_pubkey(&vk));
+        }
+        Cmd::LauncherPublish {
+            feed,
+            channel,
+            installer,
+            version,
+            notes,
+            base_url,
+            rollback,
+            key,
+        } => {
+            let s = key.signer()?;
+            let r = bb_publish::launcher::publish_launcher(
+                &feed,
+                &bb_publish::launcher::LauncherRelease {
+                    installer: &installer,
+                    version: &version,
+                    channel: &channel,
+                    notes: &notes,
+                    base_url: &base_url,
+                    rollback,
+                    now: None,
+                },
+                &s,
+            )?;
+            println!(
+                "launcher {version} on {channel}: {} ({} bytes, sha256 {}), pointer {}",
+                r.file.display(),
+                r.bytes,
+                r.sha256,
+                r.update_json.display()
+            );
         }
         Cmd::KeyExport {
             key,

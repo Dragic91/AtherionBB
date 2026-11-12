@@ -133,6 +133,7 @@ pub fn start(app: &AppHandle) -> Result<(), CmdError> {
         let entries = bb_client::clientart::parse_list(bb_client::clientart::ART_LIST)
             .expect("art list compiles in");
         let started = std::time::Instant::now();
+        let mpqcli = exe.exe.display().to_string();
         let src = bb_client::clientart::MpqCliSource { exe: exe.exe };
         let r = bb_client::clientart::extract(&client, &src, &entries, &st.dir, &|d, n| {
             *app2
@@ -147,6 +148,7 @@ pub fn start(app: &AppHandle) -> Result<(), CmdError> {
                 missing = rep.missing.len() as u64,
                 secs = started.elapsed().as_secs(),
                 client = %client.display(),
+                mpqcli = %mpqcli,
                 "client art extracted"
             ),
             Err(e) => {

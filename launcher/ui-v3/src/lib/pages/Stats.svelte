@@ -119,7 +119,7 @@
   .tile-skel { height: 84px; }
   .tile { padding: 14px 16px; display: grid; gap: 2px; }
   .tl { font-family: var(--f-head); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-3); }
-  .tv { font-family: var(--f-head); font-weight: 800; font-size: 1.55rem; color: var(--text); line-height: 1.2; }
+  .tv { font-family: var(--f-head); font-weight: 700; font-size: 1.55rem; color: var(--text); line-height: 1.2; }
   .th { font-size: 0.8rem; color: var(--text-2); }
   .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .bars :global(.h-section) { font-size: 0.95rem; }

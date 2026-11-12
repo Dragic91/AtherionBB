@@ -15,8 +15,8 @@
 <div class="md">
   {#each blocks as b}
     {#if b.t === "h1"}<h3 class="mh1">{@render inl(b.c)}</h3>
-    {:else if b.t === "h2"}<h4 class="mh2">{@render inl(b.c)}</h4>
-    {:else if b.t === "h3"}<h5 class="mh3">{@render inl(b.c)}</h5>
+    {:else if b.t === "h2"}<h3 class="mh2">{@render inl(b.c)}</h3>
+    {:else if b.t === "h3"}<h4 class="mh3">{@render inl(b.c)}</h4>
     {:else if b.t === "p"}<p>{@render inl(b.c)}</p>
     {:else if b.t === "ul"}<ul>{#each b.items as it}<li>{@render inl(it)}</li>{/each}</ul>
     {/if}
@@ -25,7 +25,7 @@
 
 <style>
   .md { color: var(--text-2); font-size: 0.98rem; line-height: 1.65; user-select: text; }
-  .mh1 { font-family: var(--f-head); font-weight: 800; font-size: 1.36rem; color: var(--text); margin: 20px 0 8px; }
+  .mh1 { font-family: var(--f-head); font-weight: 700; font-size: 1.36rem; color: var(--text); margin: 20px 0 8px; }
   .mh2 { font-family: var(--f-head); font-weight: 700; font-size: 1.08rem; color: var(--text); margin: 18px 0 6px; }
   .mh3 { font-family: var(--f-head); font-weight: 700; color: var(--text); margin: 12px 0 4px; font-size: 0.98rem; }
   p { margin: 8px 0; }

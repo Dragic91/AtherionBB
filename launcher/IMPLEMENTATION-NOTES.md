@@ -338,3 +338,89 @@ time. Each is a candidate for a spec or D-entry update by the lead.
     command creates one); armory hides it by design (gmlevel 1 account, `armory.rs` filter), so the armory search proves the
     live endpoint with an honest empty result. UNEXPLAINED: during the run the `channel` setting changed once from `test` to
     `stable` (one `settings saved` log line, 8 s after a restart); not reproduced by restart or navigation afterwards.
+
+## P16.6 (completion): installer, code signing, self-update, channel bugs, E2E-1 (2026-11-12)
+86. **Updater key in Tauri's format, same key.** `bb-updater-2026a` (raw ed25519, DPAPI key file) is not replaced: `bb_sign::minisign`
+    expresses it as a minisign key (key id = first 8 bytes of the public key, `untrusted comment: minisign public key FA37B931445D7ED8`)
+    and signs with minisign's legacy `Ed` algorithm (ed25519 over the raw bytes; `tauri-plugin-updater` verifies with
+    `allow_legacy = true`). The trusted comment is `timestamp:…\tfile:…\tversion:<v>[\trollback:true]`; the app sets
+    `requireSignedVersion` (an old signed installer cannot be replayed under a newer version number). `bb-publish updater-pubkey`
+    prints the Tauri pubkey (it is in `tauri.conf.json`; test `selfupdate::tauri_conf_pubkey_is_the_pinned_updater_key` ties it to
+    `keys/updater-keys.pub.json`); unit test verifies our signatures with `minisign-verify` 0.3.0, the plugin's verifier. No Tauri-format
+    *secret* key file is written (the private key never leaves the DPAPI file); `tauri signer` is not used.
+87. **Self-update feed**: `bb-publish launcher-publish --feed --channel --installer --version --base-url --key [--rollback] [--notes]` writes
+    `launcher/files/<installer>` (immutable; same name with other bytes is refused) + `.sig`, re-verifies the landed bytes, then
+    `launcher/<channel>/update.json` last (Tauri static format, `platforms.windows-x86_64`, extra field `rollback`). A version ≤ the
+    channel's current one is refused unless `--rollback`. The app rewrites the download host to its own `feedUrl` when the URL points
+    into `launcher/files/` (one feed for LAN and Tailscale). Caddy also answers `/downloads/launcher/*` (D-011's wording) as `/launcher/*`.
+88. **Shell self-update** (`src-tauri/src/selfupdate.rs`, Rust only, the UI has no updater permission): endpoint
+    `<feedUrl>launcher/<settings.channel>/update.json`; check 5 s after start and every `checkIntervalMinutes` when
+    `autoUpdateLauncher`; with `backgroundDownloads` the installer is downloaded + verified ahead; commands `launcher_update_check`
+    / `_status` / `_install`, events `launcher-update`, `launcher-update-progress`. Install is refused while an engine op or the game
+    runs (`busy` / `game_running`), then the plugin starts the NSIS installer in passive `/UPDATE` mode and exits; the installer
+    relaunches the app. Downgrades only when update.json says `rollback: true` **and** the signed comment says `rollback:true`.
+    404 on update.json = "nothing published" (not an error). `dangerousInsecureTransportProtocol` is on because the feed is plain http
+    on the LAN for now (note 38; the `feedUrl` sanitiser still limits http to loopback / RFC 1918 / tailnet; the signature is what
+    protects the installer).
+89. **Version**: `src-tauri/Cargo.toml` `version` is the app version (0.3.x; tauri.conf.json has none, so Tauri uses it). The other
+    crates stay on the workspace version.
+90. **Installer** (Tauri bundler NSIS, pinned CLI `@tauri-apps/cli 2.12.4` in `launcher/installer/package.json`, bundler 2.10.4):
+    per-user (`%LOCALAPPDATA%\Bronzebeard Launcher\`, productName "Bronzebeard Launcher", exe `BronzebeardLauncher.exe`), Start-menu
+    shortcut always, desktop shortcut on the finish page (and in silent/passive mode unless `/NS`), WebView2 bootstrapper when missing.
+    `tools/publish/build-launcher.ps1` checks mpqcli v0.12.0 against its checksums.txt, stages `tools\mpqcli.exe` + `feed.json` in
+    `target\bundle-res\` and passes them (and the sign command) as a `--config` overlay, so the committed config bundles nothing and
+    CI never needs mpqcli or the certificate. Hooks (`installer/nsis-hooks.nsh`): uninstall asks "Also delete the Bronzebeard game
+    files?" (default and silent answer **No**; Yes runs `BronzebeardLauncher.exe --uninstall-game-files` = `bb_client::service::uninstall`
+    per profile, user data kept, baseline refused); "Delete the application data" removes `%APPDATA%\Bronzebeard\Launcher` and
+    `%LOCALAPPDATA%\Bronzebeard\Launcher` (the bundler's own checkbox only knows `%APPDATA%\<identifier>`); nothing runs in `/UPDATE`.
+    Content proof: test `installer_contains_no_client_art` (config has no resources; the generated `installer.nsi` packs only the main
+    binary, `tools/mpqcli.exe`, `feed.json`) and `tools/publish/check-installer.ps1` (silent `/NS` install into %TEMP%, every installed file
+    against the allow-list + PNG/JPEG/WebP/BLP/MPQ/DBC magic, mpqcli hash = D-017a, signatures, silent uninstall leaves no folder and no
+    Add/Remove entry, forgets the install location).
+91. **Code signing (private)**: `tools/publish/new-codesign-cert.ps1` made `CN=Bronzebeard Code Signing 2026a` (RSA 3072, 5 years) without
+    admin; the private key exists only in `E:\Bronzebeard\secrets\signing\bb-codesign-2026a.pfx` (AES256 PFX, password = 32 random
+    characters kept DPAPI-protected in `.pfx.pass`; `-RevealPassword` prints it once for the offline backup); the public
+    `launcher/keys/bb-codesign-2026a.cer` is committed. `sign-authenticode.ps1` (signtool from the Windows 10 SDK 10.0.26100, SHA-256,
+    RFC 3161 timestamp from DigiCert, Sectigo as fallback) is the bundler's `signCommand`, so the app exe, `uninstall.exe` and the
+    installer are signed. `trust-codesign-cert.ps1` (admin) imports the .cer into LocalMachine Root + TrustedPublisher; until the owner
+    runs it, Windows reports the signature as valid but "not trusted" (`UnknownError` / chain to an untrusted root).
+92. **Portable / scratch mode**: `portable.json` next to the exe (`dataDir`, default `data`) or `BB_LAUNCHER_HOME` moves settings,
+    session, tokens, logs, WebView2 data and the client-art cache under one folder; such an instance skips the per-user single-instance
+    plugin and locks `<data>\Local\…\instance.lock` instead (so it runs next to the owner's installed/preview launcher). The marker survives
+    self-updates (the installer only replaces its own files) and is removed by the uninstaller. Test hook, portable only:
+    `"remoteDebuggingPort"` opens WebView2's DevTools on 127.0.0.1 (the updater's relaunch does not inherit environment variables).
+93. **Channel bug 1 (PTR → Live without asking).** Only two UI paths write `channel`: `channelSwitch` (favourites icons, game-version
+    menu) and a settings save that carries a whole settings object. Reproduced in a portable debug instance: one click on the favourites
+    icon whose accessible name was just "Bronzebeard" (the Live icon; the same name as the game tab, so it reads as "open the game")
+    switched PTR → Live with exactly one `settings saved` line and no feedback — the same signature as the P16.6 live run (note 85;
+    the drive script's/owner's click target cannot be recovered from that run). It happened again on its own in the self-update run
+    (P16.6-selfupdate.txt: idle scratch window on the owner's desktop). Latent second cause, fixed and unit-tested
+    (`engine-ts/test/settings-map.test.ts`, `npm test`, ci.ps1): `patchSettings` / the Settings page sent `{...uiCopy, ...patch}` diffed
+    against the store, so any stale key in the UI copy (channel, profiles created by the wizard, pin) was written back. Now
+    `settingsPatch(p)` merges into the *current* stored settings and `settingsSave(next, base)` sends only keys changed since the editor's
+    `base`; the facade emits `settings-changed` for every store change and the UI copy follows it. The favourites icon is labelled
+    "Bronzebeard Live" / "Bronzebeard PTR" and a switch shows a toast. The shell logs every save as
+    `settings saved changed=[keys] reason=<control>` (`release channel changed from/to` for the channel; reasons `favourites-icon`,
+    `version-menu`, `settings-page`, `patch`, `profile-switch`), so a repeat is attributable from the log alone.
+94. **Channel bug 2 (card "Live" over a PTR build).** The game-version card showed the *selected* channel only, and the Play state could
+    still come from the other channel's last check (a check that finished after a switch). `EngineState.installedChannel` (from the
+    profile's `state.json`) is new; the card adds "PTR build installed" / "Live build installed" when it differs from the selection, and a
+    check result for another channel is ignored (Play shows "Checking…" until the selected channel's check arrives). Evidence screenshot
+    P16.6-ui-v3-11 shows the old behaviour (Live card, Play ready, PTR 0.1.0 installed).
+95. **Version bump rule**: a launcher version on the feed is immutable; 0.3.0 and 0.3.1 were the self-update proof, 0.3.2 carries the
+    fixes made after that run (reason logging, `/D=` on update), 0.3.3 the zero-byte fix (note 96), 0.3.4 the fixes of note 97; 0.3.4 is the build placed in
+    `tools\launcher-preview\`.
+96. **Zero-byte objects (found by E2E-1).** A full install with no seed failed at staging: "IO error at …\downloads\e3b0c442….obj: The
+    system cannot find the file specified". `download::try_once` handed a zero-byte object straight to `finish`, which renames the
+    `.part` — never created, because no body bytes arrive. Every earlier install seeded the empty files from a local client, so this
+    path never ran. Fix: create the empty `.part` first. Test `bb-update/tests/download.rs::zero_byte_object_is_downloaded` fails with
+    the line disabled and passes with it.
+97. **Two more E2E-1 findings, fixed in 0.3.4**: (a) shell-side settings writes (`engine::save_patch`: profile create/remove, pins,
+    components, …) did not reach the UI's settings store, so after the wizard created a profile the game page still said "Install /
+    point the launcher at your game folder" until a restart; `save_patch` now emits `settings-changed`. (b) The client-art extraction
+    (D-032) ran only at app start when an installed profile existed; on a fresh PC the first install finishes later, so the art never
+    came until the next start. It now also starts after any engine op finishes (no-op when the cache is ready), and the log line names
+    the mpqcli it used (E2E-1 showed the installed `tools\mpqcli.exe` being used: 46 images in 293 s).
+98. **ci.ps1 and a running UI dev server**: `npm ci` deletes `node_modules`; while another agent's `vite dev` holds ui-v3's rolldown
+    binding the step fails with EPERM and leaves ui-v3's node_modules half-deleted (happened once in this run; restored with
+    `npm install`, lockfile unchanged). Run `ci.ps1 -SkipUi` plus the UI checks without `npm ci` while a dev server runs.

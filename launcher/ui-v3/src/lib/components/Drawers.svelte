@@ -2,23 +2,28 @@
   // Notifications drawer (bell) and the chat drawer (social panel → Chats).
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
-  import type { ChatMessage } from "$lib/engine";
+  import type { ChatMessage, Friend } from "$lib/engine";
   import { ago } from "$lib/format";
   import { fly, fade } from "svelte/transition";
   import Icon from "./Icon.svelte";
 
   const icon = { info: "info", success: "check", warn: "alert", error: "xCircle" } as const;
   let msgs = $state<ChatMessage[]>([]);
+  let peer = $state<Friend | null>(null);
   let draft = $state("");
   // Chat has no server part yet (engine.connected.social = false): the drawer says so instead of faking a conversation.
   const chatLive = engine.connected.social;
   $effect(() => {
-    if (app.chatOpen && chatLive) void engine.chatGet("f1").then((m) => (msgs = m));
+    if (!app.chatOpen || !chatLive) return;
+    void engine.friendsGet().then(async (fs) => {
+      peer = fs.find((x) => x.presence !== "offline") ?? fs[0] ?? null;
+      msgs = peer ? await engine.chatGet(peer.id) : [];
+    });
   });
   async function send(e: SubmitEvent) {
     e.preventDefault();
-    if (!draft.trim() || !chatLive) return;
-    msgs = await engine.chatSend("f1", draft.trim());
+    if (!draft.trim() || !chatLive || !peer) return;
+    msgs = await engine.chatSend(peer.id, draft.trim());
     draft = "";
   }
   function key(e: KeyboardEvent) {
@@ -69,11 +74,11 @@
 {/if}
 
 {#if app.chatOpen}
-  <section class="chat" class:narrow={app.socialCollapsed} aria-label={chatLive ? "Chat with Brannoc" : "Chat"} transition:fly={{ y: 8, duration: 160 }}>
+  <section class="chat" class:narrow={app.socialCollapsed} aria-label={peer ? `Chat with ${peer.name}` : "Chat"} transition:fly={{ y: 8, duration: 160 }}>
     <header>
-      {#if chatLive}
-        <span class="avatar">B</span>
-        <div class="who"><b>Brannoc</b><span><i class="pres playing"></i>Playing · Lvl 60 Dwarf Hunter</span></div>
+      {#if chatLive && peer}
+        <span class="avatar">{peer.avatar}</span>
+        <div class="who"><b>{peer.name}</b><span><i class="pres {peer.presence}"></i>{peer.status}</span></div>
       {:else}
         <div class="who"><b>Chats and Groups</b><span>Not connected yet</span></div>
       {/if}
@@ -87,7 +92,7 @@
     </div>
     <form class="compose" onsubmit={send}>
       <label class="sr-only" for="chatin">Message</label>
-      <input id="chatin" class="input" placeholder={chatLive ? "Message Brannoc…" : "Chat is not connected yet"} bind:value={draft} autocomplete="off" disabled={!chatLive} />
+      <input id="chatin" class="input" placeholder={chatLive ? (peer ? `Message ${peer.name}…` : "No friends online") : "Chat is not connected yet"} bind:value={draft} autocomplete="off" disabled={!chatLive} />
       <button class="btn gold sm" aria-label="Send" disabled={!chatLive}><Icon name="send" size={15} /></button>
     </form>
   </section>

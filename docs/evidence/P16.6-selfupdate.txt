@@ -54,3 +54,10 @@ Incidents during the run (both fixed in code, see IMPLEMENTATION-NOTES 93-94)
   driver step running (the scratch window sits on the owner's desktop; the favourites "Bronzebeard Live" icon switches channels).
   The 00:00 start therefore checked launcher/stable/update.json (404). Channel reset to test in settings.json, app restarted.
   Every settings save now logs the changed keys and the control that asked (reason), see P16.6 channel bug notes.
+- SIDE EFFECT ON THE OWNER'S REAL PROFILE (my mistake, reported to the lead): the first scratch 0.3.0 start (23:25:34) used a copy of
+  the owner's settings.json that still listed the real profiles (E:\Bronzebeard\game\profiles\standard / ultra-hd). Its scheduler,
+  with background downloads on, updated the real Standard profile from 0.1.0 to 0.2.0 (the PTR head another agent had published at
+  23:21:31): "engine op finished kind=update profile=pristine" 23:26:11, release.json written at that time. It was a normal signed,
+  transactional update; afterwards bb-launch verify --root ...\standard -> "verify 0.2.0: 200 files, missing [], modified [] -> OK".
+  Ultra-HD is still 0.1.0 (its hard-linked files were not written: updates replace by rename). The baseline game\client was not
+  touched. Later scratch runs used settings without profiles. To go back: pin 0.1.0 for Standard (Version history -> 0.1.0).

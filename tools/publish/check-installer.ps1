@@ -16,6 +16,14 @@ $Installer = (Resolve-Path $Installer).Path
 $dir = Join-Path ([IO.Path]::GetTempPath()) ("bb-installer-check-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
 $uninstKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Bronzebeard Launcher'
 $prevKey = Test-Path $uninstKey
+# a real installation on this PC shares these per-user keys (Add/Remove entry, install location): save and restore them
+$saved = @{}
+foreach ($k in 'HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Bronzebeard Launcher', 'HKCU\Software\Bronzebeard\Bronzebeard Launcher') {
+  if (-not (Test-Path ('Registry::HKEY_CURRENT_USER' + $k.Substring(4)))) { continue }
+  $f = Join-Path ([IO.Path]::GetTempPath()) ("bb-reg-" + [guid]::NewGuid().ToString('N') + '.reg')
+  cmd /c "reg.exe export `"$k`" `"$f`" /y >nul 2>&1"
+  if ($LASTEXITCODE -eq 0) { $saved[$k] = $f; Write-Output "saved $k (an existing installation)" }
+}
 $fail = @()
 Write-Output "== check-installer $Installer"
 $p = Start-Process -FilePath $Installer -ArgumentList '/S', '/NS', "/D=$dir" -Wait -PassThru
@@ -49,8 +57,13 @@ Start-Sleep 2   # the NSIS uninstaller copies itself to %TEMP% and returns early
 for ($i = 0; $i -lt 30 -and (Test-Path $dir); $i++) { Start-Sleep 1 }
 Write-Output "uninstall exit $($u.ExitCode); folder left: $(Test-Path $dir); Add/Remove entry before $hadKey after $(Test-Path $uninstKey)"
 if (Test-Path $dir) { $fail += 'install folder not removed'; Get-ChildItem $dir -Recurse | ForEach-Object { "    left: $($_.FullName)" } }
-if (-not $prevKey -and (Test-Path $uninstKey)) { $fail += 'uninstall entry left' }
+if (Test-Path $uninstKey) { $fail += 'uninstall entry left' }
 # forget the temp install location so a later interactive install suggests the default folder again
 Remove-Item 'HKCU:\Software\Bronzebeard\Bronzebeard Launcher' -Recurse -ErrorAction SilentlyContinue
+foreach ($k in $saved.Keys) {
+  cmd /c "reg.exe import `"$($saved[$k])`" >nul 2>&1"
+  Remove-Item $saved[$k] -ErrorAction SilentlyContinue
+  Write-Output "restored $k"
+}
 if ($fail) { Write-Output "CHECK INSTALLER: FAILED - $($fail -join '; ')"; exit 1 }
 Write-Output 'CHECK INSTALLER: PASSED'

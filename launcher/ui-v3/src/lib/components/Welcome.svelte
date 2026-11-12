@@ -1,7 +1,8 @@
 <script lang="ts">
   // Welcome / sign-in / register (Kalibros parity, LAUNCHER.md addendum). Password is sent once
   // and never stored; saved accounts are DPAPI sessions, one click to continue.
-  import { art, artFallback } from "$lib/art";
+  import { IRONFORGE_LOOP } from "$lib/art";
+  import HeroVideo from "./HeroVideo.svelte";
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { CommandError, SavedAccount } from "$lib/engine";
@@ -53,11 +54,12 @@
 </script>
 
 <div class="welcome">
+  <div class="bg" aria-hidden="true"><HeroVideo loop={IRONFORGE_LOOP} position="60% 50%" /><div class="art-shade"></div></div>
   <header class="drag" data-tauri-drag-region></header>
 
   <main class="stage" id="main" tabindex="-1">
     <section class="card" aria-labelledby="wh" in:fly={{ y: 8, duration: app.reducedMotion ? 0 : 200 }}>
-      <div class="brand"><Logo variant="lockup" size={46} /></div>
+      <div class="brand"><Logo variant="lockup" size={32} /></div>
       <div class="tabs" role="tablist" aria-label="Account">
         <button role="tab" aria-selected={mode === "signin"} onclick={() => { mode = "signin"; error = null; }}>Log in</button>
         <button role="tab" aria-selected={mode === "register"} onclick={() => { mode = "register"; error = null; }}>Create account</button>
@@ -112,27 +114,26 @@
         <button class="lnk" onclick={() => engine.openExternal("support")}>Can’t log in?</button>
         <button class="lnk" onclick={() => { app.session = { account: { id: 0, name: "OFFLINE" }, expiresAt: "", feedToken: { channels: ["stable"], expiresAt: "" }, deviceName: "", offline: true }; }}>Play offline</button>
       </div>
-      <p class="fine">Your password goes only to the Bronzebeard account server and is never stored. Sessions are protected with Windows DPAPI.</p>
+      <p class="fine">Your password goes only to the Bronzebeard account server and is never stored. Sessions are protected with Windows DPAPI.<span class="ver num">Launcher v{app.boot?.version}</span></p>
     </section>
 
     <aside class="art" aria-label="Realm status">
-      <img src={art("realm-bronzebeard")} use:artFallback alt="" />
       {#if app.realm}
         <div class="realm-chip"><span class="dot" class:ok={app.realm.online === "online"} class:err={app.realm.online === "offline"}></span>{app.realm.name} · {app.realm.online === "online" ? (app.realm.source === "tcp-probe" ? "online" : `${app.realm.playersOnline} playing now`) : "offline"}</div>
       {/if}
     </aside>
   </main>
-  <span class="ver num">v{app.boot?.version}</span>
 </div>
 
 <style>
-  .welcome { position: relative; height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+  .welcome { position: relative; height: 100vh; display: flex; flex-direction: column; background: var(--ink-0); isolation: isolate; }
+  .bg { position: absolute; inset: 0; z-index: -1; }
   .drag { position: absolute; inset: 0 120px auto 0; height: 22px; z-index: 2; }
   .stage { flex: 1; display: grid; grid-template-columns: 420px 1fr; min-height: 0; }
-  .card { display: flex; flex-direction: column; gap: 16px; padding: 44px 40px 24px; overflow-y: auto; }
+  .card { display: flex; flex-direction: column; gap: 16px; padding: 44px 40px 20px; overflow-y: auto; background: color-mix(in srgb, var(--bg) 94%, transparent); box-shadow: 1px 0 0 var(--line), 24px 0 48px rgba(0, 0, 0, 0.35); backdrop-filter: blur(12px); }
   .brand { margin-bottom: 8px; }
   .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line-2); }
-  .tabs button { position: relative; height: 38px; padding: 0; border: 0; background: none; color: var(--text-2); font-family: var(--f-head); font-weight: 700; font-size: 1rem; text-transform: uppercase; }
+  .tabs button { position: relative; height: 38px; padding: 0; border: 0; background: none; color: var(--text-2); font-family: var(--f-head); font-weight: 600; font-size: 0.92rem; letter-spacing: 0.05em; text-transform: uppercase; }
   .tabs button:hover { color: var(--text); }
   .tabs button[aria-selected="true"] { color: var(--text); }
   .tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
@@ -157,10 +158,11 @@
   .foot { display: flex; justify-content: space-between; }
   .lnk { border: 0; background: none; color: var(--link); font-size: 0.92rem; padding: 0; }
   .lnk:hover { color: #fff; text-decoration: underline; }
-  .fine { font-size: 0.78rem; margin: auto 0 0; color: var(--text-3); }
-  .art { position: relative; margin: 22px 12px 12px 0; border-radius: var(--r-s); overflow: hidden; background: var(--surface); }
-  .art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-  .realm-chip { position: absolute; left: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--scrim) 80%, transparent); font-size: 0.88rem; color: var(--text); }
-  .ver { position: absolute; left: 40px; bottom: 6px; font-size: 0.72rem; color: var(--text-4); }
+  .fine { display: grid; gap: 6px; font-size: 0.78rem; margin: auto 0 0; padding-top: 8px; color: var(--text-3); }
+  .art { position: relative; }
+  .art-shade { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--scrim) 45%, transparent) 0%, transparent 22%, transparent 70%, color-mix(in srgb, var(--scrim) 65%, transparent) 100%); }
+
+  .realm-chip { position: absolute; left: 24px; bottom: 24px; backdrop-filter: blur(6px); display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--scrim) 80%, transparent); font-size: 0.88rem; color: var(--text); }
+  .ver { font-size: 0.72rem; color: var(--text-4); }
   @media (max-width: 1100px) { .stage { grid-template-columns: 380px 1fr; } .card { padding: 36px 30px 20px; } }
 </style>

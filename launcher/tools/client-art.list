@@ -6,19 +6,47 @@
 # never commit, never publish, private feed only.
 
 # --- key art ---
-Interface\GLUES\RealmList\Bronzebeard.blp | realm-bronzebeard | Bronzebeard realm-card art (Magni): home slide 1, game hero, welcome, character page | sm=720
-Interface\GLUES\RealmList\RealmTitles\Bronzebeard.blp | realm-title-bronzebeard | realm title lettering in the game-page hero | trim
-Interface\GLUES\LOADINGSCREENS\loadscreenblackrockdepthsWIDE.blp | ls-blackrock-depths | news: 1.2.0 Deepforge; patch notes; screenshot sample | crop=0,256,2048,870 sm=720
-Interface\GLUES\LOADINGSCREENS\loadscreenmoltencoreWIDE.blp | ls-molten-core | home slide 3 (Ultra-HD); wizard Ultra-HD tile; screenshot sample | crop=0,256,2048,870 sm=720
-Interface\GLUES\LOADINGSCREENS\loadscreenblackwinglairWIDE.blp | ls-blackwing-lair | news: Ultra-HD profile | crop=0,256,2048,870 sm=720
-Interface\GLUES\LOADINGSCREENS\loadscreenzulgurubWIDE.blp | ls-zulgurub | screenshot sample | crop=0,256,2048,870 sm=720
-Interface\GLUES\LOADINGSCREENS\loadscreenahnqiraj40manWIDE.blp | ls-ahnqiraj | screenshot sample | crop=0,256,2048,870 sm=720
+Interface\GLUES\RealmList\Bronzebeard.blp | realm-bronzebeard | Bronzebeard realm-card art (Magni): news/featured card art, hero still fallback | sm=720
+Interface\GLUES\RealmList\RealmTitles\Bronzebeard.blp | realm-title-bronzebeard | realm title lettering: Home carousel, game-page hero, welcome | trim
+Interface\GLUES\RealmList\RealmTitles\Bronzebeard.blp | realm-title-mark | app mark: the B of the realm title (top-left, favourites, presence) | crop=14,60,102,181
+Interface\GLUES\LOADINGSCREENS\loadscreenblackrockdepthsWIDE.blp | ls-blackrock-depths | news/featured card art; patch notes | crop=0,256,2048,870 sm=720
+Interface\GLUES\LOADINGSCREENS\loadscreenmoltencoreWIDE.blp | ls-molten-core | Ultra-HD card art; wizard Ultra-HD tile; hero still fallback | crop=0,256,2048,870 sm=720
+Interface\GLUES\LOADINGSCREENS\loadscreenblackwinglairWIDE.blp | ls-blackwing-lair | news card art | crop=0,256,2048,870 sm=720
+Interface\GLUES\LOADINGSCREENS\loadscreenzulgurubWIDE.blp | ls-zulgurub | screenshot sample (mock) | crop=0,256,2048,870 sm=720
+Interface\GLUES\LOADINGSCREENS\loadscreenahnqiraj40manWIDE.blp | ls-ahnqiraj | screenshot sample (mock) | crop=0,256,2048,870 sm=720
 Interface\GLUES\LOADINGSCREENS\loadscreenblackrockspireWIDE.blp | ls-blackrock-spire | armory backdrop key | crop=0,256,2048,870 sm=720
-Interface\GLUES\LOADINGSCREENS\loadscreenuldamanWIDE.blp | ls-uldaman | news: Runestones of the Old Clans (Khaz Modan); screenshot sample | crop=0,256,2048,870 sm=720
-Interface\GLUES\LOADINGSCREENS\loadscreengnomereganWIDE.blp | ls-gnomeregan | news: feed moved (Dun Morogh tech) | crop=0,256,2048,870 sm=720
-Interface\GLUES\LOADINGSCREENS\loadscreendeepruntramWIDE.blp | ls-deeprun-tram | news: Thursday maintenance (Ironforge tram) ; screenshot sample | crop=0,256,2048,870 sm=720
-Interface\GLUES\LOADINGSCREENS\loadscreeneasternkingdom2WIDE.blp | ls-eastern-kingdoms | wizard Standard tile; news page key; screenshot sample | crop=0,256,2048,870 sm=720
-Interface\GLUES\LOADINGSCREENS\LoadScreenSnowgraveWIDE.blp | ls-snowgrave | home slide 2 + news: Winter in Dun Morogh; screenshot sample | crop=0,256,2048,870 sm=720
+Interface\GLUES\LOADINGSCREENS\loadscreenuldamanWIDE.blp | ls-uldaman | news card art; fallback for the Dun Kazad zone painting | crop=0,256,2048,870 sm=720
+Interface\GLUES\LOADINGSCREENS\loadscreengnomereganWIDE.blp | ls-gnomeregan | news card art | crop=0,256,2048,870 sm=720
+Interface\GLUES\LOADINGSCREENS\loadscreendeepruntramWIDE.blp | ls-deeprun-tram | news card art; fallback for the Ironforge zone painting | crop=0,256,2048,870 sm=720
+Interface\GLUES\LOADINGSCREENS\loadscreeneasternkingdom2WIDE.blp | ls-eastern-kingdoms | wizard Standard tile; news page key; hero still fallback | crop=0,256,2048,870 sm=720
+Interface\GLUES\LOADINGSCREENS\LoadScreenSnowgraveWIDE.blp | ls-snowgrave | news card art; fallback for the Dun Morogh painting and the Ironforge hero loop | crop=0,256,2048,870 sm=720
+
+# --- class-spec backgrounds (Character Advancement art; the lower 152 px of the 512x512 texture are empty) ---
+Interface\AddOns\AwAddons\Textures\CAOverhaul\2\BG\bg-warrior-arms.blp | spec-warrior | character card + armory background (Arms) | crop=0,0,512,360
+Interface\AddOns\AwAddons\Textures\CAOverhaul\2\BG\bg-paladin-retribution.blp | spec-paladin | character card + armory background (Retribution) | crop=0,0,512,360
+Interface\AddOns\AwAddons\Textures\CAOverhaul\2\BG\bg-hunter-beastmaster.blp | spec-hunter | character card + armory background (Beast Mastery) | crop=0,0,512,360
+Interface\AddOns\AwAddons\Textures\CAOverhaul\2\BG\bg-rogue-combat.blp | spec-rogue | character card + armory background (Combat) | crop=0,0,512,360
+Interface\AddOns\AwAddons\Textures\CAOverhaul\2\BG\bg-priest-holy.blp | spec-priest | character card + armory background (Holy) | crop=0,0,512,360
+Interface\AddOns\AwAddons\Textures\CAOverhaul\2\BG\bg-shaman-elemental.blp | spec-shaman | character card + armory background (Elemental) | crop=0,0,512,360
+Interface\AddOns\AwAddons\Textures\CAOverhaul\2\BG\bg-mage-frost.blp | spec-mage | character card + armory background (Frost) | crop=0,0,512,360
+Interface\AddOns\AwAddons\Textures\CAOverhaul\2\BG\bg-warlock-destruction.blp | spec-warlock | character card + armory background (Destruction) | crop=0,0,512,360
+Interface\AddOns\AwAddons\Textures\CAOverhaul\2\BG\bg-druid-balance.blp | spec-druid | character card + armory background (Balance) | crop=0,0,512,360
+
+# --- 64x64 class crest icons (Interface\Icons\crest_<class>) for list rows ---
+Interface\Icons\crest_warrior.blp | crest-warrior | class badge in lists |
+Interface\Icons\crest_paladin.blp | crest-paladin | class badge in lists |
+Interface\Icons\crest_hunter.blp | crest-hunter | class badge in lists |
+Interface\Icons\crest_rogue.blp | crest-rogue | class badge in lists |
+Interface\Icons\crest_priest.blp | crest-priest | class badge in lists |
+Interface\Icons\crest_shaman.blp | crest-shaman | class badge in lists |
+Interface\Icons\crest_mage.blp | crest-mage | class badge in lists |
+Interface\Icons\crest_warlock.blp | crest-warlock | class badge in lists |
+Interface\Icons\crest_druid.blp | crest-druid | class badge in lists |
+
+# Not extractable by this tool (see launcher/IMPLEMENTATION-NOTES.md "ui-v3 premium pass: runtime art set"):
+# hero-<loop>.webm / hero-<loop>-poster (cinematic loops, tools/assets/make_hero_loops.py) and
+# map-ironforge / map-dunmorogh / map-dunkazad (zone paintings stitched from 12 tiles); dev copies come from the
+# private asset pack via launcher/tools/client-art-pack.list + launcher/ui-v3/scripts/pack-art.mjs.
 
 # --- class crests (Ascension character-card art), the nine classes ---
 Interface\AddOns\AwAddons\Textures\CardFrame\ClassIcons\warrior.blp | class-warrior | class crest on character cards and armory | trim
@@ -32,16 +60,16 @@ Interface\AddOns\AwAddons\Textures\CardFrame\ClassIcons\warlock.blp | class-warl
 Interface\AddOns\AwAddons\Textures\CardFrame\ClassIcons\druid.blp | class-druid | class crest on character cards and armory | trim
 
 # --- item / spell / zone icons (database results, armory equipment), 64x64 ---
-Interface\Icons\INV_Hammer_17.blp | icon-hammer-deepforge | item: Hammer of the Deepforge |
+Interface\Icons\INV_Hammer_17.blp | icon-hammer-deepforge | item icon (unused since the premium pass; kept for older UI builds) |
 Interface\Icons\INV_Weapon_Bow_13.blp | icon-rhokdelar | item: Rhok'delar |
 Interface\Icons\INV_Hammer_Unique_Sulfuras.blp | icon-sulfuras | item: Sulfuras, Hand of Ragnaros |
 Interface\Icons\INV_Helmet_36.blp | icon-lionheart-helm | item: Lionheart Helm |
-Interface\Icons\INV_Shield_09.blp | icon-bulwark | item: Bronzebeard Bulwark |
+Interface\Icons\INV_Shield_09.blp | icon-bulwark | item icon (unused since the premium pass; kept for older UI builds) |
 Interface\Icons\INV_Shoulder_29.blp | icon-pauldrons-might | item: Pauldrons of Might |
 Interface\Icons\INV_Chest_Plate09.blp | icon-breastplate-wrath | item: Breastplate of Wrath |
 Interface\Icons\INV_Gauntlets_20.blp | icon-gauntlets-might | item: Gauntlets of Might |
 Interface\Icons\INV_Pants_04.blp | icon-legplates-wrath | item: Legplates of Wrath |
-Interface\Icons\INV_Misc_Rune_06.blp | icon-rune-old-clans | item: Rune of the Old Clans |
+Interface\Icons\INV_Misc_Rune_06.blp | icon-rune-old-clans | item icon (unused since the premium pass; kept for older UI builds) |
 Interface\Icons\INV_Helmet_05.blp | icon-beaststalker-cap | item: Beaststalker's Cap |
 Interface\Icons\INV_Chest_Chain_05.blp | icon-beaststalker-tunic | item: Beaststalker's Tunic |
 Interface\Icons\INV_Crown_01.blp | icon-circlet-prophecy | item: Circlet of Prophecy |

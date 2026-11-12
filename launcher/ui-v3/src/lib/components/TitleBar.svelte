@@ -29,7 +29,7 @@
 <header class="bar" data-tauri-drag-region>
   <Popover label="Bronzebeard menu" width={248} align="left" buttonClass="brand">
     {#snippet trigger()}
-      <Logo variant="mark" size={34} />
+      <Logo variant="glyph" size={30} />
       <Icon name="chevDown" size={14} stroke={2.2} />
     {/snippet}
     {#snippet children(close)}
@@ -96,18 +96,20 @@
   :global(.brand) {
     display: flex;
     align-items: center;
-    gap: 6px;
-    height: 44px;
-    padding: 0 4px 0 2px;
+    gap: 8px;
+    height: 40px;
+    padding: 0 6px 0 4px;
+    margin-left: -4px;
     border: 0;
     border-radius: var(--r-xs);
     background: none;
     color: var(--text-2);
   }
-  :global(.brand:hover) { color: var(--text); }
+  :global(.brand:hover) { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+  :global(.brand[aria-expanded="true"]) { color: var(--text); background: rgba(255, 255, 255, 0.06); }
   .new { font-size: 0.7rem; font-weight: 700; color: var(--on-primary); background: var(--primary); padding: 1px 6px; border-radius: var(--r-xs); }
   .ver { padding: 8px 12px 4px; font-size: 0.76rem; color: var(--text-3); }
-  .hist { display: flex; gap: 6px; margin-left: 4px; }
+  .hist { display: flex; gap: 4px; margin-left: 2px; }
   .sq { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--r-xs); background: var(--surface); color: var(--text-2); }
   .sq:hover:not(:disabled) { background: var(--control); color: var(--text); }
   .sq:disabled { color: var(--text-4); cursor: default; }
@@ -119,16 +121,17 @@
     background: none;
     color: var(--text-2);
     font-family: var(--f-head);
-    font-weight: 700;
-    font-size: 1.14rem;
-    letter-spacing: 0.01em;
+    font-weight: 600;
+    font-size: 1.07rem;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
     white-space: nowrap;
     transition: color var(--t-fast);
   }
   .tab:hover { color: var(--text); }
   .tab.active { color: var(--text); }
-  .tab.active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 11px; height: 2px; background: var(--accent); }
+  .tab.active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 10px; height: 2px; border-radius: 1px; background: var(--accent); }
+  .tab:focus-visible { outline-offset: -4px; }
   .spacer { flex: 1; align-self: stretch; }
   .dl { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; border: 0; border-radius: var(--r-xs); background: var(--surface); color: var(--text-2); font-size: 0.82rem; font-weight: 600; }
   .dl:hover { color: var(--text); }
@@ -137,7 +140,7 @@
   .bell { width: 36px; height: 36px; color: var(--text-2); }
   @media (max-width: 1180px) {
     .tabs { margin-left: 4px; gap: 0; }
-    .tab { padding: 0 9px; font-size: 1.02rem; }
+    .tab { padding: 0 9px; font-size: 0.98rem; }
     .tab.active::after { left: 9px; right: 9px; }
   }
 </style>

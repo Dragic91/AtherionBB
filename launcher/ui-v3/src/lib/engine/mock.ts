@@ -86,9 +86,9 @@ let backups: WtfBackup[] = clone(data.wtfBackups);
 let accounts: SavedAccount[] = clone(data.savedAccounts);
 let chatLog: ChatMessage[] = clone(data.chat);
 let notices: Notice[] = [
-  { id: "nt1", level: "info", title: "Release 1.2.0 is out", body: "The Deepforge Rekindled — 185 MB update.", at: Date.now() - 20 * 60_000, read: false },
+  { id: "nt1", level: "info", title: "Release 1.2.0 is out", body: "Reborn tooltips and faster verify. 185 MB update.", at: Date.now() - 20 * 60_000, read: false },
   { id: "nt2", level: "warn", title: "Maintenance Thursday 20:00", body: "Ten-minute database backup.", at: Date.now() - 3 * 3600_000, read: false },
-  { id: "nt3", level: "success", title: "Friend request accepted", body: "Magni is now on your friends list.", at: Date.now() - 26 * 3600_000, read: true },
+  { id: "nt3", level: "success", title: "Friend request accepted", body: "Hildegard is now on your friends list.", at: Date.now() - 26 * 3600_000, read: true },
 ];
 
 const UPDATE_BYTES = 193_986_560;
@@ -117,6 +117,7 @@ let engine: EngineState = {
   gameStartedAt: null,
   lastVerifiedAt: Date.now() - 2 * 60_000,
   channel: "stable",
+  installedChannel: "stable",
 };
 
 let realm: RealmStatus = {
@@ -299,10 +300,14 @@ export async function settingsGet(): Promise<FullSettings> {
   return clone(settings);
 }
 
-export async function settingsSave(s: FullSettings): Promise<FullSettings> {
+export async function settingsSave(s: FullSettings, _base?: FullSettings, _reason?: string): Promise<FullSettings> {
   await wait(250);
   settings = clone(s);
+  emit("settings-changed", clone(settings));
   return clone(settings);
+}
+export async function settingsPatch(p: Partial<FullSettings>): Promise<FullSettings> {
+  return settingsSave({ ...settings, ...p });
 }
 
 export async function engineState(): Promise<EngineState> {
@@ -372,7 +377,7 @@ export async function profileSwitch(p: ProfileId): Promise<EngineState> {
   return engineCheck();
 }
 
-export async function channelSwitch(c: "stable" | "test"): Promise<EngineState> {
+export async function channelSwitch(c: "stable" | "test", _reason?: string): Promise<EngineState> {
   settings.channel = c;
   setEngine({ channel: c, targetVersion: c === "test" ? "1.3.0-ptr.2" : "1.2.0" });
   return engineCheck();

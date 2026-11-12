@@ -18,6 +18,17 @@ const PAGES = {
   account: "page=account&scenario=ready&maintenance=0",
   addons: "page=addons&scenario=ready&maintenance=0",
   diagnostics: "page=diagnostics&scenario=ready&maintenance=0",
+  news: "page=news&news=n-restoration&scenario=ready&maintenance=0",
+  patchnotes: "page=patchnotes&scenario=ready&maintenance=0",
+  armory: "page=armory&scenario=ready&maintenance=0",
+  database: "page=database&scenario=ready&maintenance=0",
+  screenshots: "page=screenshots&scenario=ready&maintenance=0",
+  stats: "page=stats&scenario=ready&maintenance=0",
+  "game-view-less": "page=game&scenario=ready&hero=less&maintenance=0",
+  "dialog-error": "page=game&scenario=error&dialog=error&maintenance=0",
+  notifications: "page=home&scenario=update&panel=notifications&maintenance=0",
+  chat: "page=home&scenario=ready&panel=chat&maintenance=0",
+  wizard: "page=game&scenario=noprofile&wizard=3&maintenance=0",
 };
 let server;
 if (!process.env.BASE) server = spawn(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "preview"], { cwd: root, stdio: "ignore" });

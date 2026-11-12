@@ -1,4 +1,7 @@
-// Invented sample content for the mock engine. Nothing here is real player data.
+// Sample content for the mock engine (`vite --mode mock` only; the real bundle never imports this file).
+// Nothing here is real player data. News, release and patch-note texts are modelled on the project's real work
+// (website/dist-feed/news.json, docs/PROGRESS.md) instead of invented lore, so screenshots stay plausible; the
+// "Mock" pill (bottom-left) marks every mock screen.
 import type {
   AddonProfile,
   ArmoryResult,
@@ -84,131 +87,140 @@ export const defaultSettings: FullSettings = {
 
 export const news: NewsItem[] = [
   {
-    id: "n-120",
-    date: "2026-11-10",
-    category: "release",
-    title: "1.2.0 — The Deepforge Rekindled",
-    summary: "Forge-hall quests, smoother Reborn talents and a launcher that now repairs itself in seconds.",
-    body: "# The Deepforge Rekindled\n\nThe great forge beneath the mountain burns again. **Release 1.2.0** brings the forge-hall questline back to life and finishes the Reborn talent pass for all nine classes.\n\n## Highlights\n\n- New: *The Deepforge* questline, levels 24–32\n- Reborn talent tooltips now show exact values\n- Launcher: verify and repair are up to 4× faster\n- Ultra-HD profile shares every common file by hard link\n\nFull details are in the [patch notes](https://bronzebeard.lan/notes/1.2.0).",
-    image: "ls-blackrock-depths",
+    id: "n-restoration",
+    date: "2026-11-11",
+    category: "news",
+    title: "The restoration begins",
+    summary: "Bronzebeard closed with every other Ascension realm. This project rebuilds it as a self-hosted realm.",
+    body: "# The restoration begins\n\nBronzebeard closed on 4 September 2026, together with every other Ascension realm. This project rebuilds it as a self-hosted realm on an open-source AzerothCore fork that already contains Warcraft Reborn.\n\n## What \"restored\" means here\n\nA system is only called done once it has been **tested on our realm** and the evidence is recorded.\n\n> Live characters are not coming back: their data never left Ascension's servers.",
+    image: "realm-bronzebeard",
   },
   {
-    id: "n-maint",
-    date: "2026-11-09",
-    category: "maintenance",
-    title: "Thursday maintenance — database backup",
-    summary: "The realm restarts Thursday at 20:00 for a ten-minute backup window.",
-    body: "# Thursday maintenance\n\nThe realm restarts **Thursday 20:00** for a database backup. Expected downtime: *ten minutes*.\n\n- Characters are saved before the restart\n- The launcher shows a countdown in the banner\n- Logging in during the window shows *Login server only*",
-    image: "ls-deeprun-tram",
+    id: "n-connect",
+    date: "2026-11-11",
+    category: "news",
+    title: "How to connect during the test phase",
+    summary: "The realm uses the 3.3.5a client, build 12340. The launcher sets the realmlist for you.",
+    body: "# How to connect during the test phase\n\nThe realm uses the 3.3.5a client, build **12340**.\n\n1. Point the launcher at your client folder (first-run wizard).\n2. The launcher writes `Data\\enUS\\realmlist.wtf` and starts `Ascension.exe`.\n\n> A black screen at the realm list almost always means the client build is not 12340.",
+    image: "map-ironforge",
   },
   {
     id: "n-hd",
-    date: "2026-11-06",
+    date: "2026-11-08",
     category: "news",
-    title: "Ultra-HD profile now available",
-    summary: "Pick Ultra-HD in the game rail. It costs only the HD files — everything else is shared.",
-    body: "# Ultra-HD profile\n\nThe **Ultra-HD** profile adds upscaled textures, HD models and a tuned DXVK build.\n\n- Switch profiles in the game rail\n- Both profiles share common files by hard link\n- Your keybinds and macros stay per profile",
-    image: "ls-blackwing-lair",
+    title: "Ultra-HD client profile",
+    summary: "A second profile with HD textures, models and DXVK. Your Standard client stays untouched.",
+    body: "# Ultra-HD client profile\n\nThe **Ultra-HD** profile installs the Bronzebeard Ultra-HD Mod Pack (HD textures and models, DXVK) next to your Standard client.\n\n- Switch profiles in *Game version & account*\n- The baseline client is copied once and never written to\n- Keybinds and macros stay per profile",
+    image: "ls-molten-core",
   },
   {
-    id: "n-winter",
-    date: "2026-11-02",
-    category: "news",
-    title: "Winter comes to Dun Morogh",
-    summary: "Snowfall returns to the high passes, with a new frost-forged cosmetic set.",
-    body: "# Winter comes to Dun Morogh\n\nSnow returns to the high passes until the end of January.\n\n- Seasonal quests at the Gates of Ironforge\n- *Frost-forged* cosmetic set from the quartermaster",
-    image: "ls-snowgrave",
-  },
-  {
-    id: "n-runes",
-    date: "2026-10-28",
-    category: "news",
-    title: "Runestones of the Old Clans",
-    summary: "Explorers found carved runestones across Khaz Modan. What do they unlock?",
-    body: "# Runestones of the Old Clans\n\nSeven runestones lie hidden across Khaz Modan. Find all seven for the title *the Rune-Read*.",
-    image: "ls-uldaman",
-  },
-  {
-    id: "n-ice",
-    date: "2026-10-21",
+    id: "n-maint",
+    date: "2026-11-07",
     category: "maintenance",
-    title: "Feed moved to the new forge-server",
-    summary: "Downloads are faster: the private feed now runs on dedicated storage.",
-    body: "# Feed moved\n\nThe private update feed now runs on dedicated storage. Nothing to do on your side — the launcher finds it automatically on LAN and Tailscale.",
-    image: "ls-gnomeregan",
+    title: "Thursday maintenance: database backup",
+    summary: "The realm restarts Thursday at 20:00 for a ten-minute backup window.",
+    body: "# Thursday maintenance\n\nThe realm restarts **Thursday 20:00** for a database backup. Expected downtime: *ten minutes*.\n\n- Characters are saved before the restart (graceful shutdown)\n- Logging in during the window shows *Login server only*",
+    image: "ls-deeprun-tram",
+  },
+  {
+    id: "n-reborn",
+    date: "2026-11-04",
+    category: "news",
+    title: "Warcraft Reborn: the nine classes in testing",
+    summary: "Character creation offers the stock nine classes with their Reborn spells and tooltips.",
+    body: "# Warcraft Reborn in testing\n\nThe realm runs as **Warcraft Reborn**: the original nine classes with their Reborn spell set.\n\n- Each class is tested in game before it is marked verified\n- Progress is tracked on the website's restoration counter",
+    image: "map-dunmorogh",
+  },
+  {
+    id: "n-feed",
+    date: "2026-10-30",
+    category: "release",
+    title: "Signed updates and one-click repair",
+    summary: "Every release is signed; Verify and Repair fix a damaged client without a full download.",
+    body: "# Signed updates\n\nEvery release on the private feed is signed (ed25519). The launcher refuses anything else.\n\n- *Verify* hashes the whole client\n- *Repair* downloads only damaged files",
+    image: "ls-blackrock-depths",
   },
 ];
 
 export const slides: CarouselSlide[] = [
   {
     id: "s1",
-    kicker: "Release 1.2.0",
-    title: "The Deepforge Rekindled",
-    body: "The great forge beneath the mountain burns again. New questline, finished Reborn talents, faster repair.",
+    kicker: "Restoration",
+    title: "Bronzebeard returns",
+    body: "The Warcraft Reborn realm, rebuilt as a self-hosted server on an open-source core. Every system is tested in game before it counts.",
     image: "realm-bronzebeard",
     cta: "Read the story",
-    newsId: "n-120",
+    newsId: "n-restoration",
   },
   {
     id: "s2",
-    kicker: "Season",
-    title: "Winter in the High Passes",
-    body: "Snow returns to Dun Morogh. Seasonal quests and the frost-forged set wait at the gates.",
-    image: "ls-snowgrave",
-    cta: "Learn more",
-    newsId: "n-winter",
+    kicker: "Getting started",
+    title: "Connect in one click",
+    body: "Point the launcher at your 3.3.5a client once. It writes the realmlist, keeps your files verified and starts the game.",
+    image: "map-ironforge",
+    cta: "How to connect",
+    newsId: "n-connect",
   },
   {
     id: "s3",
     kicker: "Ultra-HD",
-    title: "See the Mountain Anew",
-    body: "Upscaled textures, HD models and a tuned renderer — at the cost of only the HD files.",
+    title: "Azeroth in Ultra-HD",
+    body: "HD textures, models and DXVK in a second profile. Your Standard client stays exactly as it is.",
     image: "ls-molten-core",
     cta: "Learn more",
     newsId: "n-hd",
   },
+  {
+    id: "s4",
+    kicker: "Warcraft Reborn",
+    title: "Nine classes, reborn",
+    body: "The original nine classes with their Reborn spells and tooltips, verified one by one on our realm.",
+    image: "map-dunmorogh",
+    cta: "Learn more",
+    newsId: "n-reborn",
+  },
 ];
 
 export const releases: Release[] = [
-  { version: "1.2.0", channel: "stable", sequence: 21, createdAt: "2026-11-10T18:00:00Z", sizeBytes: 193_986_560, notes: "The Deepforge questline, Reborn talent tooltips, faster verify.", rollbackOf: null, installed: false },
+  { version: "1.2.0", channel: "stable", sequence: 21, createdAt: "2026-11-10T18:00:00Z", sizeBytes: 193_986_560, notes: "Reborn tooltip fixes, Ultra-HD profile update, faster verify.", rollbackOf: null, installed: false },
   { version: "1.1.3", channel: "stable", sequence: 20, createdAt: "2026-10-30T18:00:00Z", sizeBytes: 22_020_096, notes: "Hotfix: realm card text, dwarf priest Fear Ward cooldown.", rollbackOf: null, installed: true },
   { version: "1.1.2", channel: "stable", sequence: 19, createdAt: "2026-10-22T18:00:00Z", sizeBytes: 8_388_608, notes: "Hotfix: Reborn rogue combo points.", rollbackOf: null, installed: false },
   { version: "1.1.0", channel: "stable", sequence: 17, createdAt: "2026-10-12T18:00:00Z", sizeBytes: 412_090_368, notes: "Ultra-HD profile, addon components, signed realm.json.", rollbackOf: null, installed: false },
-  { version: "1.0.0", channel: "stable", sequence: 12, createdAt: "2026-09-28T18:00:00Z", sizeBytes: 46_170_898_432, notes: "First full Bronzebeard release.", rollbackOf: null, installed: false },
+  { version: "1.0.0", channel: "stable", sequence: 12, createdAt: "2026-09-28T18:00:00Z", sizeBytes: 46_170_898_432, notes: "First full Bronzebeard client release.", rollbackOf: null, installed: false },
 ];
 
 export const patchNotes: PatchNote[] = [
   {
-    version: "1.2.0", date: "2026-11-10", title: "The Deepforge Rekindled", tags: ["Feature", "Client", "Launcher"],
+    version: "1.2.0", date: "2026-11-10", title: "Reborn tooltips and faster verify", tags: ["Fix", "Client", "Launcher"],
     items: [
-      "New questline: The Deepforge (levels 24–32), 14 quests, 2 new forge-hall bosses.",
-      "Reborn talent tooltips now show exact numbers at every rank.",
-      "Launcher: streaming verify — repairs a full client in under a minute on SSD.",
-      "Ultra-HD profile: DXVK 2.6 build with frame pacing fixes.",
+      "Reborn talent tooltips show exact values at every rank.",
+      "Launcher: verify hashes several files in parallel; a full client check takes about a minute on SSD.",
+      "Ultra-HD profile: updated DXVK build.",
+      "Realm card shows the full Warcraft Reborn description.",
     ],
   },
   {
     version: "1.1.3", date: "2026-10-30", title: "Hotfix", tags: ["Fix", "Server"],
-    items: ["Realm card shows the full Warcraft Reborn description.", "Fear Ward cooldown matches the tooltip (3 min)."],
+    items: ["Realm card description text fixed.", "Fear Ward cooldown matches the tooltip (3 min)."],
   },
   {
     version: "1.1.2", date: "2026-10-22", title: "Rogue hotfix", tags: ["Fix", "Balance"],
-    items: ["Reborn rogue: combo points no longer reset on target swap.", "Sinister Strike energy cost 45 → 40."],
+    items: ["Reborn rogue: combo points no longer reset on target swap."],
   },
   {
-    version: "1.1.0", date: "2026-10-12", title: "Profiles & Addons", tags: ["Feature", "Launcher", "Client"],
-    items: ["Standard and Ultra-HD profiles share data by hard links.", "Addons are now signed manifest components.", "Signed realm.json with LAN/Tailscale auto-selection."],
+    version: "1.1.0", date: "2026-10-12", title: "Profiles & Add-ons", tags: ["Feature", "Launcher", "Client"],
+    items: ["Standard and Ultra-HD client profiles.", "Add-ons are signed manifest components.", "Signed realm.json with LAN/Tailscale auto-selection."],
   },
   {
-    version: "1.0.0", date: "2026-09-28", title: "The hall is open", tags: ["Feature", "Server", "Client", "Launcher"],
-    items: ["First full Bronzebeard release with all nine Reborn classes.", "Our own launcher with ed25519-signed updates."],
+    version: "1.0.0", date: "2026-09-28", title: "First release", tags: ["Feature", "Server", "Client", "Launcher"],
+    items: ["First Bronzebeard client release for the restored realm.", "Our own launcher with ed25519-signed updates."],
   },
 ];
 
 export const devFeed: DevFeedEntry[] = [
-  { id: "d1", date: "2026-11-10", title: "Deepforge questline shipped to stable", version: "1.2.0" },
+  { id: "d1", date: "2026-11-10", title: "Release 1.2.0 shipped to the stable channel", version: "1.2.0" },
   { id: "d2", date: "2026-11-07", title: "Talent tooltip values generated from server data", version: "1.2.0" },
-  { id: "d3", date: "2026-11-03", title: "Verify now hashes in parallel (min(4, cores) readers)", version: "1.2.0" },
+  { id: "d3", date: "2026-11-03", title: "Verify hashes in parallel (min(4, cores) readers)", version: "1.2.0" },
   { id: "d4", date: "2026-10-30", title: "Realm card description fixed", version: "1.1.3" },
   { id: "d5", date: "2026-10-22", title: "Rogue combo-point hotfix", version: "1.1.2" },
 ];
@@ -262,17 +274,17 @@ export const savedAccounts: SavedAccount[] = [
 
 export const friends: Friend[] = [
   { id: "f1", name: "Brannoc", avatar: "B", presence: "playing", status: "Playing Bronzebeard · Lvl 60 Dwarf Hunter · Searing Gorge", favorite: true },
-  { id: "f2", name: "Magni", avatar: "M", presence: "online", status: "In the launcher", favorite: true },
-  { id: "f3", name: "Muradin", avatar: "U", presence: "away", status: "Away · 12 min", favorite: false },
-  { id: "f4", name: "Moira", avatar: "O", presence: "dnd", status: "Raiding — do not disturb", favorite: false },
-  { id: "f5", name: "Falstad", avatar: "F", presence: "offline", status: "Last seen 2 days ago", favorite: false },
-  { id: "f6", name: "Kurdran", avatar: "K", presence: "offline", status: "Last seen 1 week ago", favorite: false },
+  { id: "f2", name: "Hildegard", avatar: "H", presence: "online", status: "In the launcher", favorite: true },
+  { id: "f3", name: "Tarvo", avatar: "T", presence: "away", status: "Away · 12 min", favorite: false },
+  { id: "f4", name: "Ysolde", avatar: "Y", presence: "dnd", status: "In a dungeon: do not disturb", favorite: false },
+  { id: "f5", name: "Grimwald", avatar: "G", presence: "offline", status: "Last seen 2 days ago", favorite: false },
+  { id: "f6", name: "Kettleby", avatar: "K", presence: "offline", status: "Last seen 1 week ago", favorite: false },
 ];
 
 export const chat = [
-  { id: "c1", from: "Brannoc", text: "Deepforge run tonight? Need a healer for the second boss.", at: NOW - 18 * 60_000, mine: false },
-  { id: "c2", from: "me", text: "Patching to 1.2.0 now — ten minutes.", at: NOW - 16 * 60_000, mine: true },
-  { id: "c3", from: "Brannoc", text: "Bring Fear Ward. The smith-lord fears twice.", at: NOW - 15 * 60_000, mine: false },
+  { id: "c1", from: "Brannoc", text: "Blackrock Depths tonight? We still need a healer.", at: NOW - 18 * 60_000, mine: false },
+  { id: "c2", from: "me", text: "Updating to 1.2.0 now, ten minutes.", at: NOW - 16 * 60_000, mine: true },
+  { id: "c3", from: "Brannoc", text: "Bring Fear Ward for the Emperor.", at: NOW - 15 * 60_000, mine: false },
 ];
 
 const eq = (slot: string, item: string, quality: ArmoryResult["equipment"][number]["quality"], itemLevel: number, itemId: number, icon?: string) => ({ slot, item, quality, itemLevel, itemId, icon });
@@ -283,8 +295,7 @@ export const armory: ArmoryResult[] = [
     equipment: [
       eq("Head", "Lionheart Helm", "epic", 72, 12640, "lionheart-helm"), eq("Shoulder", "Pauldrons of Might", "epic", 66, 16868, "pauldrons-might"),
       eq("Chest", "Breastplate of Wrath", "epic", 76, 16966, "breastplate-wrath"), eq("Hands", "Gauntlets of Might", "epic", 66, 16863, "gauntlets-might"),
-      eq("Legs", "Legplates of Wrath", "epic", 76, 16962, "legplates-wrath"), eq("Main hand", "Hammer of the Deepforge", "legendary", 80, 900101, "hammer-deepforge"),
-      eq("Off hand", "Bronzebeard Bulwark", "rare", 63, 900102, "bulwark"), eq("Trinket", "Rune of the Old Clans", "epic", 70, 900103, "rune-old-clans"),
+      eq("Legs", "Legplates of Wrath", "epic", 76, 16962, "legplates-wrath"), eq("Two-hand", "Sulfuras, Hand of Ragnaros", "legendary", 80, 17182, "sulfuras"),
     ],
   },
   {
@@ -292,7 +303,7 @@ export const armory: ArmoryResult[] = [
     equipment: [eq("Head", "Beaststalker's Cap", "rare", 60, 16677, "beaststalker-cap"), eq("Ranged", "Rhok'delar", "legendary", 75, 18713, "rhokdelar"), eq("Chest", "Beaststalker's Tunic", "rare", 60, 16674, "beaststalker-tunic")],
   },
   {
-    name: "Moira", level: 60, race: "Dwarf", cls: "priest", guild: "Dark Iron Embassy", zone: "Blackrock Depths", itemLevel: 74, achievementPoints: 1420, lastSeen: NOW - 3 * H,
+    name: "Ysolde", level: 60, race: "Dwarf", cls: "priest", guild: "Anvilmar Wardens", zone: "Blackrock Depths", itemLevel: 74, achievementPoints: 1420, lastSeen: NOW - 3 * H,
     equipment: [eq("Head", "Circlet of Prophecy", "epic", 76, 16813, "circlet-prophecy"), eq("Main hand", "Benediction", "epic", 75, 18608, "benediction")],
   },
   {
@@ -302,15 +313,13 @@ export const armory: ArmoryResult[] = [
 ];
 
 export const dbResults: DbResult[] = [
-  { type: "item", id: 900101, name: "Hammer of the Deepforge", subtitle: "Two-hand Mace · Legendary", quality: "legendary", level: 80, icon: "hammer-deepforge" },
-  { type: "item", id: 18713, name: "Rhok'delar, Longbow of the Ancient Keepers", subtitle: "Bow · Legendary", quality: "legendary", level: 75, icon: "rhokdelar" },
   { type: "item", id: 17182, name: "Sulfuras, Hand of Ragnaros", subtitle: "Two-hand Mace · Legendary", quality: "legendary", level: 80, icon: "sulfuras" },
+  { type: "item", id: 18713, name: "Rhok'delar, Longbow of the Ancient Keepers", subtitle: "Bow · Legendary", quality: "legendary", level: 75, icon: "rhokdelar" },
   { type: "item", id: 12640, name: "Lionheart Helm", subtitle: "Plate Helm · Epic", quality: "epic", level: 72, icon: "lionheart-helm" },
-  { type: "item", id: 900102, name: "Bronzebeard Bulwark", subtitle: "Shield · Rare", quality: "rare", level: 63, icon: "bulwark" },
-  { type: "quest", id: 950001, name: "The Deepforge Rekindled", subtitle: "Quest · Dun Morogh · Level 28", level: 28, icon: "quest" },
-  { type: "quest", id: 950002, name: "Ashes of the Smith-Lord", subtitle: "Quest · Deepforge · Level 31", level: 31, icon: "quest-lore" },
+  { type: "item", id: 18608, name: "Benediction", subtitle: "Staff · Epic", quality: "epic", level: 75, icon: "benediction" },
+  { type: "item", id: 16966, name: "Breastplate of Wrath", subtitle: "Plate Chest · Epic", quality: "epic", level: 76, icon: "breastplate-wrath" },
+  { type: "quest", id: 313, name: "The Grizzled Den", subtitle: "Quest · Dun Morogh · Level 7", level: 7, icon: "quest" },
   { type: "npc", id: 2784, name: "King Magni Bronzebeard", subtitle: "NPC · Ironforge · Boss", level: 63, icon: "npc-magni" },
-  { type: "npc", id: 950100, name: "Forgemaster Durgrin", subtitle: "NPC · Deepforge · Quest giver", level: 35, icon: "npc-dwarf" },
   { type: "spell", id: 1_106_346, name: "Fear Ward (Reborn)", subtitle: "Spell · Priest · Dwarf racial", level: 20, icon: "fear-ward" },
   { type: "spell", id: 1_120_271, name: "Judgement (Reborn)", subtitle: "Spell · Paladin", level: 4, icon: "judgement" },
   { type: "zone", id: 1, name: "Dun Morogh", subtitle: "Zone · Eastern Kingdoms · 1–10", icon: "zone-dun-morogh" },
@@ -319,13 +328,13 @@ export const dbResults: DbResult[] = [
 
 export const screenshots: Screenshot[] = [
   { id: "ss1", file: "WoWScrnShot_111026_204512.jpg", image: "ls-eastern-kingdoms", takenAt: NOW - 1 * D, tags: ["landscape", "dun morogh"], note: "First snow on the pass.", sizeBytes: 2_100_000, posted: true },
-  { id: "ss2", file: "WoWScrnShot_110926_221044.jpg", image: "ls-blackrock-depths", takenAt: NOW - 2 * D, tags: ["deepforge", "raid"], note: "", sizeBytes: 1_800_000, posted: false },
+  { id: "ss2", file: "WoWScrnShot_110926_221044.jpg", image: "ls-blackrock-depths", takenAt: NOW - 2 * D, tags: ["blackrock depths", "dungeon"], note: "", sizeBytes: 1_800_000, posted: false },
   { id: "ss3", file: "WoWScrnShot_110526_190312.jpg", image: "ls-deeprun-tram", takenAt: NOW - 6 * D, tags: ["ironforge"], note: "The great hall at night.", sizeBytes: 2_400_000, posted: false },
   { id: "ss4", file: "WoWScrnShot_110226_081100.jpg", image: "ls-zulgurub", takenAt: NOW - 9 * D, tags: ["landscape", "night"], note: "", sizeBytes: 2_000_000, posted: false },
   { id: "ss5", file: "WoWScrnShot_102826_174455.jpg", image: "ls-snowgrave", takenAt: NOW - 14 * D, tags: ["kharanos"], note: "", sizeBytes: 1_700_000, posted: true },
   { id: "ss6", file: "WoWScrnShot_102126_120030.jpg", image: "ls-ahnqiraj", takenAt: NOW - 21 * D, tags: ["landscape"], note: "Frozen falls north of the lake.", sizeBytes: 2_300_000, posted: false },
-  { id: "ss7", file: "WoWScrnShot_101526_231500.jpg", image: "ls-uldaman", takenAt: NOW - 27 * D, tags: ["runestone", "lore"], note: "Runestone 4 of 7.", sizeBytes: 1_500_000, posted: false },
-  { id: "ss8", file: "WoWScrnShot_101026_101010.jpg", image: "ls-molten-core", takenAt: NOW - 32 * D, tags: ["deepforge"], note: "", sizeBytes: 1_900_000, posted: false },
+  { id: "ss7", file: "WoWScrnShot_101526_231500.jpg", image: "ls-uldaman", takenAt: NOW - 27 * D, tags: ["uldaman"], note: "", sizeBytes: 1_500_000, posted: false },
+  { id: "ss8", file: "WoWScrnShot_101026_101010.jpg", image: "ls-molten-core", takenAt: NOW - 32 * D, tags: ["molten core"], note: "", sizeBytes: 1_900_000, posted: false },
 ];
 
 export const wtfBackups: WtfBackup[] = [

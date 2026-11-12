@@ -81,6 +81,9 @@ fn main() {
             "realm_status_api",
             "client_art_status",
             "client_art_extract",
+            "launcher_update_check",
+            "launcher_update_status",
+            "launcher_update_install",
         ]),
     ))
     .expect("tauri build");

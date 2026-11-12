@@ -49,9 +49,9 @@
   </button>
   {#if open[id]}
     {#each list as f (f.id)}
-      <button class="friend" class:off={f.presence === "offline"} onclick={() => (app.chatOpen = true)} aria-label={`${f.name}, ${presenceLabel[f.presence]}. ${f.status}`}>
+      <button class="friend" class:off={f.presence === "offline"} onclick={() => (app.chatOpen = true)}>
         {@render avatar(f.avatar, f.presence)}
-        <span class="ft"><span class="fn">{f.name}</span><span class="fs">{f.status}</span></span>
+        <span class="ft"><span class="fn">{f.name}<span class="sr-only">, {presenceLabel[f.presence]}.</span></span><span class="fs">{f.status}</span></span>
         {#if f.presence === "playing"}<span class="game" title="Playing Bronzebeard"><Logo variant="mark" size={22} /></span>{/if}
       </button>
     {/each}

@@ -1,0 +1,13 @@
+{
+  "name": "bronzebeard-launcher-installer",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Pinned Tauri CLI that bundles the NSIS installer (tools/publish/build-launcher.ps1)",
+  "license": "UNLICENSED",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.4"
+  }
+}

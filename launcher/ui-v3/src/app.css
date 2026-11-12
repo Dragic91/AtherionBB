@@ -1,6 +1,7 @@
 /* Bronzebeard launcher v3: Battle.net-style desktop app language (see DESIGN-RESEARCH.md).
-   One sans family everywhere (bundled, OFL; see static/fonts/licenses). Flat dark surfaces, one blue for
-   primary actions, thin line icons, 2-4px radii, minimal motion. */
+   Type (D-034): the official WoW website faces, bundled (OFL; static/fonts/licenses): Montserrat headings + nav caps,
+   Roboto body, Open Sans controls. Palette (D-033a/b): orange primary on Battle.net charcoal. Flat surfaces,
+   thin line icons, 2-4px radii, a 4px spacing scale, minimal motion. */
 @import "./fonts.css";
 
 :root {
@@ -49,8 +50,9 @@
   --r: 6px;
   --r-l: 8px;
   /* type */
-  --f-ui: "Bronzebeard Sans", "Segoe UI", system-ui, sans-serif;            /* body: Noto Sans */
-  --f-head: "Bronzebeard Display", "Bronzebeard Sans", system-ui, sans-serif; /* headings, nav, buttons */
+  --f-ui: "Roboto", "Segoe UI", system-ui, sans-serif;               /* body text */
+  --f-head: "Montserrat", "Roboto", "Segoe UI", system-ui, sans-serif; /* headings, nav tabs, caps labels */
+  --f-ctl: "Open Sans", "Roboto", "Segoe UI", system-ui, sans-serif;  /* buttons, chips, inputs, menus */
   --f-mono: "JetBrains Mono", Consolas, monospace;
   --ease: cubic-bezier(0, 0, 0.2, 1);
   --t-fast: 100ms;
@@ -125,8 +127,9 @@ button { cursor: pointer; }
 a { color: var(--link); }
 ::selection { background: var(--selection); color: var(--text); }
 input, textarea { user-select: text; }
-h1, h2, h3, h4, .btn, .eyebrow, .caps, .h-section, .h-title, .h-display, .chip, .tag, table.data th, .mi-head { font-family: var(--f-head); }
-h1, h2, h3, h4 { font-weight: 700; letter-spacing: 0; }
+h1, h2, h3, h4, .eyebrow, .caps, .h-section, .h-title, .h-display, .tag, table.data th, .mi-head { font-family: var(--f-head); }
+.btn, .chip, .mi, .input { font-family: var(--f-ctl); }
+h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.005em; }
 
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -139,14 +142,14 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: 0; }
 /* ---------- typography ---------- */
 /* small caps label: "FAVORITES", "GAME VERSION & ACCOUNT", card categories */
 .eyebrow, .caps {
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-2);
 }
 .h-display { font-weight: 700; line-height: 1.15; color: var(--text); letter-spacing: -0.005em; }
-.h-section { font-weight: 600; font-size: 1.08rem; text-transform: uppercase; letter-spacing: 0.02em; color: var(--text); margin: 0; }
+.h-section { font-weight: 600; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text); margin: 0; }
 .h-title { font-weight: 700; font-size: 1.45rem; color: var(--text); margin: 0; letter-spacing: -0.005em; }
 .serif-tag { color: var(--text-2); }
 .muted { color: var(--text-2); }
@@ -177,9 +180,10 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: 0; }
   border: 1px solid var(--outline);
   background: transparent;
   color: var(--text);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.9rem;
-  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+  letter-spacing: 0.005em;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
   white-space: nowrap;
 }
 .btn:hover { border-color: var(--outline-hover); background: rgba(255, 255, 255, 0.04); }
@@ -253,9 +257,9 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: 0; }
 .chip[aria-pressed="true"], .chip.active { color: var(--on-primary); background: var(--primary); border-color: var(--primary); }
 .tag {
   display: inline-block;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-2);
 }
@@ -356,7 +360,7 @@ select.input option { background: var(--surface); color: var(--text); }
 .search-box > svg { position: absolute; left: 11px; top: 9px; color: var(--text-3); pointer-events: none; }
 .pad { padding: 16px 18px; }
 table.data { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-table.data th { text-align: left; font-size: 0.76rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-3); font-weight: 700; padding: 10px 10px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+table.data th { text-align: left; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); font-weight: 600; padding: 10px 10px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
 table.data td { padding: 9px 10px; border-bottom: 1px solid var(--line); color: var(--text); white-space: nowrap; }
 table.data tr:hover td { background: rgba(255, 255, 255, 0.03); }
 table.data th button { border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; padding: 0; display: inline-flex; align-items: center; gap: 4px; }
@@ -374,7 +378,7 @@ table.data th button:hover, table.data th[aria-sort] button { color: var(--text)
 .mi .grow { flex: 1; }
 .mi svg { color: var(--text-2); }
 .mi-sep { height: 1px; margin: 4px 0; background: var(--line-2); }
-.mi-head { padding: 8px 12px 4px; font-size: 0.74rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-3); font-weight: 700; }
+.mi-head { padding: 8px 12px 4px; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); font-weight: 600; }
 
 /* shared avatar + presence dot (account rows, chat header, saved accounts) */
 .avatar { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--avatar-bg); color: var(--text); font-family: var(--f-head); font-weight: 700; font-size: 0.9rem; flex: none; }

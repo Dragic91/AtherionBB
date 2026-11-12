@@ -65,7 +65,17 @@ pub fn settings_get(state: State<'_, AppState>) -> Value {
 
 /// Accepts a full or partial settings object; stores and returns the sanitised result.
 #[tauri::command]
-pub fn settings_save(state: State<'_, AppState>, settings: Value) -> Result<Value, CmdError> {
+pub fn settings_save(
+    state: State<'_, AppState>,
+    settings: Value,
+    reason: Option<String>,
+) -> Result<Value, CmdError> {
+    // who asked (UI control / flow), for the log only: [a-z-]{1,32}, anything else = "ui"
+    let reason = reason
+        .filter(|r| {
+            (1..=32).contains(&r.len()) && r.bytes().all(|b| b.is_ascii_lowercase() || b == b'-')
+        })
+        .unwrap_or_else(|| "ui".into());
     if !settings.is_object() {
         return Err(CmdError::new("invalid_input", "settings must be an object"));
     }
@@ -79,7 +89,22 @@ pub fn settings_save(state: State<'_, AppState>, settings: Value) -> Result<Valu
             "settings_save: invalid values replaced by defaults"
         );
     }
-    tracing::info!("settings saved");
+    // name what changed (P16.6: an unexplained channel switch left only "settings saved" in the log)
+    let (before, after) = (settings::to_value(&cur), settings::to_value(&stored));
+    let changed: Vec<String> = after
+        .as_object()
+        .map(|o| {
+            o.iter()
+                .filter(|(k, v)| before.get(k.as_str()) != Some(*v))
+                .map(|(k, _)| k.clone())
+                .collect()
+        })
+        .unwrap_or_default();
+    if cur.channel != stored.channel {
+        tracing::info!(from = %cur.channel, to = %stored.channel, ?changed, %reason, "settings saved: release channel changed");
+    } else {
+        tracing::info!(?changed, %reason, "settings saved");
+    }
     *cur = stored.clone();
     Ok(settings::to_value(&stored))
 }

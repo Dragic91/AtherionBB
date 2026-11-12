@@ -5,6 +5,7 @@
 
 pub mod dpapi;
 pub mod keyfile;
+pub mod minisign;
 
 use std::collections::BTreeMap;
 

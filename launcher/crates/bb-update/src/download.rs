@@ -332,6 +332,11 @@ async fn try_once(sh: &Shared, o: &ObjectReq) -> std::result::Result<(), Attempt
         Sha256::new()
     };
     if len == o.size {
+        // a zero-byte object never gets a .part from a response body: make the empty file here
+        // (P16.6 E2E-1: a full install without a seed failed at the first empty file)
+        if o.size == 0 && !part.exists() {
+            std::fs::File::create(&part).ctx(&part)?;
+        }
         return finish(sh, o, &part, &obj, hasher);
     }
 

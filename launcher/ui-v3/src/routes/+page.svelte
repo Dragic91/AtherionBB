@@ -122,7 +122,7 @@
   <Toasts />
   <DevPanel />
 {:else}
-  <div class="boot" aria-busy="true" aria-label="Loading">
+  <div class="boot" role="status" aria-busy="true" aria-label="Loading">
     <div class="skel bootskel"></div>
   </div>
 {/if}

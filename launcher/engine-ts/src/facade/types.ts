@@ -65,7 +65,11 @@ export interface EngineState {
   /** epoch ms when the game process started (GameRunning). */
   gameStartedAt: number | null;
   lastVerifiedAt: number | null;
+  /** The channel selected in settings (Live = stable, PTR = test). */
   channel: Channel;
+  /** The channel the installed client release came from (state.json); null = nothing installed. When it differs
+   *  from `channel` the installed build is NOT the selected channel's (P16.6: the card read "Live" over a PTR build). */
+  installedChannel: Channel | null;
 }
 
 export type RealmOnline = "online" | "login-only" | "offline" | "unknown";
@@ -301,6 +305,8 @@ export interface EngineEvents {
   notice: Notice;
   /** client-art cache finished (D-032); payload = the new status */
   "client-art": ClientArtInfo;
+  /** the stored settings changed (any writer: UI, tray, shell); the UI keeps its copy in sync from this */
+  "settings-changed": FullSettings;
 }
 
 /** Local client-art cache (D-032): extracted at runtime from the player's own client, never bundled. */

@@ -2,7 +2,9 @@
   // Game page (Battle.net game-tab layout): a game-tinted rounded panel with the key art, the logo top-left and
   // "View less"; on the right "Game version & account" with the version picker, the blue Play button + gear and the
   // version line; a title row with outlined shortcut buttons; then a lighter "Featured" panel with large cards.
-  import { art, artFallback } from "$lib/art";
+  import { IRONFORGE_LOOP } from "$lib/art";
+  import { fade } from "svelte/transition";
+  import HeroVideo from "$lib/components/HeroVideo.svelte";
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { CharacterFull, DevFeedEntry } from "$lib/engine";
@@ -41,11 +43,11 @@
   <section class="outer" aria-label="Bronzebeard">
     <div class="hero" class:less={app.heroCollapsed}>
       {#if !app.heroCollapsed}
-        <img class="art" src={art("realm-bronzebeard")} use:artFallback alt="" />
-        <div class="shade" aria-hidden="true"></div>
+        <div class="art" transition:fade={{ duration: app.reducedMotion ? 0 : 220 }}><HeroVideo loop={IRONFORGE_LOOP} position="62% 42%" /></div>
+        <div class="shade" aria-hidden="true" transition:fade={{ duration: app.reducedMotion ? 0 : 220 }}></div>
       {/if}
       <div class="left">
-        <Logo variant="lockup" size={app.heroCollapsed ? 44 : 64} />
+        <Logo variant="lockup" size={app.heroCollapsed ? 26 : 40} />
         {#if !app.heroCollapsed}
           <div class="chips">
             <span class="chip-s"><span class="dot" class:ok={r?.online === "online"} class:warn={r?.online === "login-only"} class:err={r?.online === "offline"}></span>{realmText}{#if r?.online === "online" && r.source !== "tcp-probe"}{" · up "}{duration(r.uptimeSec)}{/if}</span>
@@ -67,14 +69,14 @@
             <Logo variant="mark" size={34} />
             <span class="vc-t">
               <span class="vc-n">Bronzebeard {channel === "test" ? "PTR" : "Live"}</span>
-              <span class="vc-s">{profile === "hd" ? "Ultra-HD" : "Standard"} · {app.session?.account.name ?? "—"}</span>
+              <span class="vc-s">{#if e?.installedChannel && e.installedChannel !== channel}{e.installedChannel === "test" ? "PTR" : "Live"} build installed{:else}{profile === "hd" ? "Ultra-HD" : "Standard"} · {app.session?.account.name ?? "—"}{/if}</span>
             </span>
             <Icon name="chevRight" size={22} stroke={2} />
           {/snippet}
           {#snippet children(close)}
             <div class="mi-head">Game version</div>
             {#each [["stable", "Bronzebeard Live", "3.3.5a · stable channel"], ["test", "Bronzebeard PTR", "Public test realm · test channel"]] as [v, n, s]}
-              <button class="mi" role="menuitemradio" aria-checked={channel === v} disabled={locked} onclick={() => { close(); app.switchChannel(v as "stable" | "test"); }}>
+              <button class="mi" role="menuitemradio" aria-checked={channel === v} disabled={locked} onclick={() => { close(); app.switchChannel(v as "stable" | "test", "version-menu"); }}>
                 <Logo variant="mark" size={22} /><span class="grow"><b>{n}</b><br /><span class="dim">{s}</span></span>{#if channel === v}<Icon name="check" size={16} />{/if}
               </button>
             {/each}
@@ -144,13 +146,20 @@
 <style>
   .game { padding: 0 8px 28px 0; }
   .outer { border-radius: var(--r); background: var(--tint-hero); padding-bottom: 24px; overflow: hidden; }
-  .hero { position: relative; display: flex; justify-content: space-between; gap: 24px; min-height: 236px; padding: 26px 28px 18px 30px; isolation: isolate; }
-  .hero.less { min-height: 0; padding-top: 20px; align-items: center; }
-  .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; z-index: -2; }
-  .shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, color-mix(in srgb, var(--panel-game) 92%, transparent) 0%, color-mix(in srgb, var(--panel-game) 55%, transparent) 34%, color-mix(in srgb, var(--panel-game) 35%, transparent) 62%, color-mix(in srgb, var(--panel-game) 90%, transparent) 82%), linear-gradient(180deg, color-mix(in srgb, var(--panel-game) 0%, transparent) 50%, var(--tint-hero) 100%); }
-  .left { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; }
+  .hero { position: relative; display: flex; justify-content: space-between; gap: 24px; min-height: 264px; padding: 28px 28px 18px 32px; isolation: isolate; transition: min-height var(--t-slow) var(--ease); }
+  .hero.less { min-height: 0; padding-top: 22px; padding-bottom: 10px; align-items: center; }
+  .art { position: absolute; inset: 0; z-index: -2; }
+  .shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--scrim) 78%, transparent) 0%, color-mix(in srgb, var(--scrim) 40%, transparent) 30%, transparent 52%, color-mix(in srgb, var(--scrim) 30%, transparent) 70%, color-mix(in srgb, var(--scrim) 80%, transparent) 92%),
+      linear-gradient(180deg, transparent 0%, transparent 52%, color-mix(in srgb, var(--tint-hero) 70%, transparent) 80%, var(--tint-hero) 100%);
+  }
+  .left { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
   .chips { display: grid; gap: 6px; }
-  .chip-s { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 10px; border: 0; border-radius: var(--r-xs); background: color-mix(in srgb, var(--scrim) 55%, transparent); color: var(--text); font-size: 0.86rem; text-align: left; }
+  .chip-s { display: inline-flex; align-items: center; gap: 8px; width: fit-content; min-height: 26px; padding: 3px 10px; border: 0; border-radius: var(--r-xs); background: color-mix(in srgb, var(--scrim) 68%, transparent); color: var(--text); font-size: 0.86rem; text-align: left; backdrop-filter: blur(6px); }
   .chip-s.warn { color: var(--warn); }
   .chip-s.link:hover { background: color-mix(in srgb, var(--scrim) 75%, transparent); }
   .chip-s b { color: var(--cls); font-weight: 700; }
@@ -184,7 +193,7 @@
   .right :global(.mi .dim) { font-size: 0.82rem; }
   .right :global(.mi:disabled) { opacity: 0.5; cursor: not-allowed; }
   .title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 24px 14px 24px; flex-wrap: wrap; }
-  h1 { margin: 0; font-size: 1.36rem; font-weight: 800; }
+  h1 { margin: 0; font-size: 1.32rem; font-weight: 700; }
   .sc { display: flex; gap: 8px; flex-wrap: wrap; }
   .sc :global(.btn.tinted) { --h: 28px; padding: 0 12px; font-size: 0.86rem; }
   .sc :global(.dots) { width: 28px; padding: 0 !important; }

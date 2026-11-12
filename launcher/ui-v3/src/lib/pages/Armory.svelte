@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { crest, icon as iconUrl, artFallback } from "$lib/art";
+  import { crest, crestIcon, specArt, icon as iconUrl, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { ArmoryResult } from "$lib/engine";
@@ -36,7 +36,7 @@
   <div class="search-box">
     <Icon name="search" />
     <label class="sr-only" for="aq">Search characters</label>
-    <input id="aq" class="input" placeholder="Search characters — e.g. Thorgrim, Anvilmar Wardens, priest" bind:value={q} oninput={onInput} />
+    <input id="aq" class="input" placeholder="Search characters by name, guild or class" bind:value={q} oninput={onInput} />
   </div>
 
   <div class="split">
@@ -48,7 +48,7 @@
       {:else}
         {#each results as r}
           <button class="row cls-{r.cls}" class:on={sel?.name === r.name} onclick={() => (sel = r)}>
-            <span class="crest">{r.name[0]}<img src={crest(r.cls)} use:artFallback alt="" /></span>
+            <span class="crest">{r.name[0]}<img src={crestIcon(r.cls)} use:artFallback alt="" /></span>
             <span class="rt"><b>{r.name}</b><span>{r.level} {r.race} {cap(r.cls)}{r.guild ? ` · <${r.guild}>` : ""}</span></span>
             <span class="il num">{r.itemLevel}<small>ilvl</small></span>
           </button>
@@ -59,8 +59,9 @@
     {#if sel}
       {#key sel.name}
         <article class="sheet panel cls-{sel.cls}" in:fade={{ duration: 220 }}>
+          <div class="banner" aria-hidden="true"><img src={specArt(sel.cls)} use:artFallback alt="" /></div>
           <div class="head">
-            <span class="crest big">{sel.name[0]}<img src={crest(sel.cls)} use:artFallback alt="" /></span>
+            <span class="emblem" aria-hidden="true"><img src={crest(sel.cls)} use:artFallback alt="" /></span>
             <div>
               <h2>{sel.name}</h2>
               <div class="sub">Level {sel.level} {sel.race} <span class="cc">{cap(sel.cls)}</span>{#if sel.guild} · &lt;{sel.guild}&gt;{/if}</div>
@@ -95,8 +96,14 @@
   .row { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border: 0; background: none; text-align: left; color: var(--text-2); }
   .row:hover { background: rgba(255, 255, 255, 0.04); }
   .row.on { background: var(--control); box-shadow: inset 3px 0 0 var(--accent); }
-  .crest { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%; background: var(--avatar-bg); box-shadow: inset 0 0 0 2px var(--cls); color: var(--cls); font-family: var(--f-head); font-weight: 800; }
-  .crest.big { width: 64px; height: 64px; font-size: 1.5rem; box-shadow: inset 0 0 0 3px var(--cls); }
+  .row.on .rt, .row.on .il small { color: var(--text-2); }
+  .crest { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--r-xs); background: var(--avatar-bg); color: var(--cls); font-family: var(--f-head); font-weight: 700; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+  .banner { position: relative; height: 150px; margin: -24px 0 -64px; overflow: hidden; background: var(--bg-raised); }
+  .banner img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+  .banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 10%, transparent) 0%, var(--surface) 100%); }
+  .head { position: relative; }
+  .emblem { position: relative; display: block; width: 76px; height: 88px; flex: none; }
+  .emblem img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6)); }
   .rt { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); font-size: 0.84rem; color: var(--text-3); min-width: 0; }
   .rt b { font-size: 0.98rem; color: var(--cls); font-weight: 600; }
   .rt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -104,12 +111,12 @@
   .il small { font-size: 0.66rem; color: var(--text-3); text-transform: uppercase; }
   .sheet { overflow: hidden; padding: 24px 0 20px; }
   .head { display: flex; align-items: center; gap: 18px; padding: 0 24px; }
-  .head h2 { margin: 0; font-size: 1.7rem; font-weight: 800; color: var(--cls); }
+  .head h2 { margin: 0; font-size: 1.7rem; font-weight: 700; color: var(--cls); }
   .sub { color: var(--text-2); font-size: 0.94rem; }
   .cc { color: var(--cls); font-weight: 600; }
   .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 24px; }
   .facts div { padding: 10px 12px; border-radius: var(--r-s); background: var(--bg-raised); }
-  dt { font-family: var(--f-head); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-3); }
+  dt { font-family: var(--f-head); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
   dd { margin: 2px 0 0; font-weight: 600; color: var(--text); }
   .eqh { padding: 0 24px; margin: 0 0 8px; }
   .eq { list-style: none; margin: 0; padding: 0 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
@@ -117,7 +124,7 @@
   .slot { width: 72px; flex: none; font-size: 0.78rem; color: var(--text-3); }
   .item { flex: 1; min-width: 0; border: 0; background: none; padding: 0; text-align: left; font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .crest { position: relative; overflow: hidden; }
-  .crest img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; object-fit: contain; border-radius: 50%; background: var(--avatar-bg); box-shadow: inset 0 0 0 2px var(--cls); }
+  .crest img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .ico { display: inline-block; width: 22px; height: 22px; margin: -3px 8px 0 0; border-radius: 3px; overflow: hidden; background: var(--surface-2); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); vertical-align: middle; }
   .ico img { display: block; width: 100%; height: 100%; }
   .item:hover { text-decoration: underline; text-underline-offset: 3px; }

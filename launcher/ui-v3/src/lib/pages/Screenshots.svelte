@@ -49,7 +49,8 @@
         {#each [0, 1, 2, 3, 4, 5] as _}<div class="skel tile-skel"></div>{/each}
       {/if}
       {#each shown as s (s.id)}
-        <button class="tile" class:on={sel?.id === s.id} onclick={() => (sel = s)} aria-label={`${s.file}${s.note ? `: ${s.note}` : ""}`}>
+        <button class="tile" class:on={sel?.id === s.id} onclick={() => (sel = s)}>
+          <span class="sr-only">{s.file}{s.note ? `: ${s.note}` : ""}, </span>
           <span class="img"><img src={art(s.image, true)} use:artFallback alt="" loading="lazy" /></span>
           {#if s.posted}<span class="posted"><Icon name="send" size={11} />Posted</span>{/if}
           <span class="cap">{ago(s.takenAt, app.now)}</span>

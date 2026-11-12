@@ -2,7 +2,9 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main-window",
   "description": "The only window. Typed app commands plus the window controls of the custom title bar; no fs/shell/opener access for the UI (LAUNCHER.md §6.3).",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:event:default",
     "core:window:allow-minimize",
@@ -75,6 +77,9 @@
     "allow-feed-channels",
     "allow-realm-status-api",
     "allow-client-art-status",
-    "allow-client-art-extract"
+    "allow-client-art-extract",
+    "allow-launcher-update-check",
+    "allow-launcher-update-status",
+    "allow-launcher-update-install"
   ]
 }

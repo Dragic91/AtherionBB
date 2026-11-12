@@ -176,7 +176,7 @@
   .art-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; font-size: 0.86rem; }
   .report { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
   .report div { display: grid; padding: 10px; border-radius: var(--r-s); background: var(--bg-raised); font-size: 0.8rem; color: var(--text-3); }
-  .big { font-family: var(--f-head); font-size: 1.3rem; font-weight: 800; color: var(--text); }
+  .big { font-family: var(--f-head); font-size: 1.3rem; font-weight: 700; color: var(--text); }
   .big.ok { color: var(--ok); } .big.warn { color: var(--warn); } .big.err { color: var(--err); }
   .rlist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 3px; font-size: 0.84rem; color: var(--text-2); }
   .rlist .warn { color: var(--warn); } .rlist .err { color: var(--err-text); }

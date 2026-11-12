@@ -3,6 +3,7 @@
 // few that have harmless browser fallbacks (bootstrap/settings), so a UI can render standalone.
 import { invoke } from "@tauri-apps/api/core";
 import type {
+  LauncherUpdateInfo,
   AccountStats,
   ApiRealmStatus,
   ArmoryCharacter,
@@ -61,9 +62,14 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
 // ---------------------------------------------------------------- app + settings
 export const app = {
   bootstrap: () => call<Bootstrap>("bootstrap"),
+  /** Launcher self-update (§2.11): check the feed's launcher/<channel>/update.json (signature checked on download). */
+  launcherUpdateCheck: () => call<LauncherUpdateInfo>("launcher_update_check"),
+  launcherUpdateStatus: () => call<LauncherUpdateInfo>("launcher_update_status"),
+  /** Downloads + verifies if needed, then the app quits and the installer relaunches it (refused while busy). */
+  launcherUpdateInstall: () => call<void>("launcher_update_install"),
   settingsGet: () => call<Settings>("settings_get"),
   /** Partial patch; returns the sanitised, stored settings. */
-  settingsSave: (patch: Partial<Settings>) => call<Settings>("settings_save", { settings: patch }),
+  settingsSave: (patch: Partial<Settings>, reason?: string) => call<Settings>("settings_save", { settings: patch, reason }),
   /** Fixed link table key, or "discord-invite" (the configured invite, D-028a). */
   openExternal: (key: string) => call<void>("open_external", { key }),
   openFolder: (kind: FolderKind, profile?: ProfileId) => call<void>("open_folder", { kind, profile }),

@@ -1,34 +1,78 @@
 {
   "home": {
-    "passes": 39,
+    "passes": 50,
     "violations": []
   },
   "game": {
-    "passes": 39,
+    "passes": 46,
     "violations": []
   },
   "game-downloading": {
-    "passes": 39,
+    "passes": 47,
     "violations": []
   },
   "settings": {
-    "passes": 39,
+    "passes": 44,
     "violations": []
   },
   "welcome": {
-    "passes": 39,
+    "passes": 45,
     "violations": []
   },
   "account": {
-    "passes": 39,
+    "passes": 44,
     "violations": []
   },
   "addons": {
-    "passes": 39,
+    "passes": 47,
     "violations": []
   },
   "diagnostics": {
-    "passes": 39,
+    "passes": 47,
+    "violations": []
+  },
+  "news": {
+    "passes": 43,
+    "violations": []
+  },
+  "patchnotes": {
+    "passes": 45,
+    "violations": []
+  },
+  "armory": {
+    "passes": 46,
+    "violations": []
+  },
+  "database": {
+    "passes": 46,
+    "violations": []
+  },
+  "screenshots": {
+    "passes": 43,
+    "violations": []
+  },
+  "stats": {
+    "passes": 49,
+    "violations": []
+  },
+  "game-view-less": {
+    "passes": 46,
+    "violations": []
+  },
+  "dialog-error": {
+    "passes": 49,
+    "violations": []
+  },
+  "notifications": {
+    "passes": 50,
+    "violations": []
+  },
+  "chat": {
+    "passes": 51,
+    "violations": []
+  },
+  "wizard": {
+    "passes": 48,
     "violations": []
   }
 }

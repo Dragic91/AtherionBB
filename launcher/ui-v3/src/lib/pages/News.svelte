@@ -73,6 +73,7 @@
   .item { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border: 0; background: none; text-align: left; color: var(--text-2); }
   .item:hover { background: rgba(255, 255, 255, 0.04); }
   .item.on { background: var(--control); box-shadow: inset 3px 0 0 var(--accent); }
+  .item.on .meta { color: var(--text-2); }
   .thumb { width: 72px; height: 48px; border-radius: var(--r-xs); flex: none; overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
   .it { display: grid; gap: 3px; min-width: 0; }
@@ -83,7 +84,7 @@
   .cover { height: 250px; overflow: hidden; }
   .cover img { width: 100%; height: 100%; object-fit: cover; }
   .ab { padding: 22px 32px 30px; }
-  h2 { margin: 6px 0 6px; font-size: 1.8rem; font-weight: 800; }
+  h2 { margin: 6px 0 6px; font-size: 1.8rem; font-weight: 700; }
   .lede { font-size: 1.08rem; margin: 0 0 16px; color: var(--text-2); }
   .actions { display: flex; gap: 8px; margin-top: 18px; }
   @container page (max-width: 760px) { .split { grid-template-columns: 220px minmax(0, 1fr); } .thumb { display: none; } .ab { padding: 18px 22px 22px; } .cover { height: 190px; } }

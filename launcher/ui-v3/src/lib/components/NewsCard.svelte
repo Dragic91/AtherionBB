@@ -17,7 +17,8 @@
 </button>
 
 <style>
-  .card { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; border-radius: var(--r-xs); overflow: hidden; background: var(--control); text-align: left; color: var(--text); transition: background var(--t-fast); }
+  .card { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; border-radius: var(--r-xs); overflow: hidden; background: var(--control); text-align: left; color: var(--text); transition: background var(--t-fast), transform var(--t) var(--ease); }
+  .card:active { transform: translateY(1px); }
   .card:hover { background: var(--control-hover); }
   .card.tinted { background: var(--tint-card); }
   .card.tinted:hover { background: color-mix(in srgb, var(--tint-card) 85%, white); }
@@ -25,11 +26,12 @@
   .lg .art { height: 172px; }
   .art img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) var(--ease); }
   .card:hover .art img { transform: scale(1.03); }
-  .txt { display: grid; gap: 4px; padding: 14px 16px 18px; }
-  .lg .txt { padding: 20px 22px 30px; }
-  .cat { display: flex; justify-content: space-between; gap: 8px; font-family: var(--f-head); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; color: var(--text-2); }
-  .date { font-family: var(--f-ui); font-weight: 400; text-transform: none; color: var(--text-3); }
-  .title { font-family: var(--f-head); font-size: 0.98rem; font-weight: 800; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .txt { display: grid; gap: 6px; padding: 14px 16px 18px; }
+  .lg .txt { padding: 18px 22px 24px; }
+  .cat { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-family: var(--f-head); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); }
+  .date { font-family: var(--f-ui); font-size: 0.8rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--text-3); }
+  .tinted .date { color: color-mix(in srgb, var(--text-2) 88%, var(--tint-card)); }
+  .title { font-family: var(--f-head); font-size: 0.98rem; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .lg .title { font-size: 0.96rem; }
   .sum { font-size: 0.86rem; color: var(--text-2); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 </style>

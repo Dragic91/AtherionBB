@@ -1,5 +1,11 @@
 //! Runtime locations (LAUNCHER.md §6.2): settings/session/trust in `%APPDATA%\Bronzebeard\Launcher\`,
 //! logs and WebView data in `%LOCALAPPDATA%\Bronzebeard\Launcher\`.
+//!
+//! Portable / scratch mode (P16.6, E2E-1 "fresh PC" without a second Windows account): a `portable.json` next to
+//! the executable (`{"dataDir": "<absolute, or relative to the exe>"}`, default `data`) or the environment
+//! variable `BB_LAUNCHER_HOME` puts both folders under `<home>\Roaming\…` and `<home>\Local\…`. A portable
+//! instance uses its own single-instance lock (a file lock in its data dir), so it can run next to an
+//! installed launcher; the marker survives launcher self-updates (the installer only replaces its own files).
 
 use std::path::{Path, PathBuf};
 
@@ -11,6 +17,8 @@ use crate::settings::Defaults;
 pub struct Paths {
     pub config_dir: PathBuf,
     pub local_dir: PathBuf,
+    /// Portable mode: the data home that replaced %APPDATA% / %LOCALAPPDATA%.
+    pub portable_home: Option<PathBuf>,
 }
 
 fn env_dir(var: &str) -> Option<PathBuf> {
@@ -19,8 +27,52 @@ fn env_dir(var: &str) -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PortableJson {
+    data_dir: Option<String>,
+}
+
+/// `<exe dir>\portable.json` → the portable data home (`dataDir`, default `<exe dir>\data`).
+pub fn portable_marker(exe_dir: Option<&Path>) -> Option<PathBuf> {
+    let dir = exe_dir?;
+    let b = std::fs::read(dir.join("portable.json")).ok()?;
+    let p: PortableJson = serde_json::from_slice(&b).unwrap_or_default();
+    let d = PathBuf::from(p.data_dir.unwrap_or_else(|| "data".into()));
+    Some(if d.is_absolute() { d } else { dir.join(d) })
+}
+
+/// Test hook of a portable install only: `portable.json` `"remoteDebuggingPort": <1024-65535>` opens WebView2's
+/// DevTools port on 127.0.0.1 so the E2E/self-update runs can drive and screenshot the app, also after the updater
+/// relaunched it (the relaunch does not inherit environment variables). Never read for a normal install.
+pub fn portable_debug_port(exe_dir: Option<&Path>) -> Option<u16> {
+    let b = std::fs::read(exe_dir?.join("portable.json")).ok()?;
+    let v: serde_json::Value = serde_json::from_slice(&b).ok()?;
+    let p = v.get("remoteDebuggingPort")?.as_u64()?;
+    (1024..=65535).contains(&p).then_some(p as u16)
+}
+
+/// The portable data home: `BB_LAUNCHER_HOME`, else the `portable.json` marker.
+pub fn portable_home(exe_dir: Option<&Path>) -> Option<PathBuf> {
+    env_dir("BB_LAUNCHER_HOME").or_else(|| portable_marker(exe_dir))
+}
+
 impl Paths {
+    /// Portable layout under one data home.
+    pub fn under(home: &Path) -> Paths {
+        Paths {
+            config_dir: home.join("Roaming").join("Bronzebeard").join("Launcher"),
+            local_dir: home.join("Local").join("Bronzebeard").join("Launcher"),
+            portable_home: Some(home.to_path_buf()),
+        }
+    }
     pub fn detect() -> Paths {
+        let exe_dir = std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(Path::to_path_buf));
+        if let Some(h) = portable_home(exe_dir.as_deref()) {
+            return Paths::under(&h);
+        }
         let home = env_dir("USERPROFILE")
             .or_else(|| env_dir("HOME"))
             .unwrap_or_else(|| PathBuf::from("."));
@@ -29,6 +81,7 @@ impl Paths {
         Paths {
             config_dir: roaming.join("Bronzebeard").join("Launcher"),
             local_dir: local.join("Bronzebeard").join("Launcher"),
+            portable_home: None,
         }
     }
     pub fn settings_file(&self) -> PathBuf {
@@ -83,6 +136,27 @@ pub fn defaults(exe_dir: Option<&Path>) -> Defaults {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn portable_marker_moves_both_folders() {
+        let t = tempfile::tempdir().unwrap();
+        assert!(portable_marker(Some(t.path())).is_none());
+        std::fs::write(t.path().join("portable.json"), b"{}").unwrap();
+        let h = portable_marker(Some(t.path())).unwrap();
+        assert_eq!(h, t.path().join("data"));
+        let p = Paths::under(&h);
+        assert!(p.config_dir.starts_with(&h) && p.local_dir.starts_with(&h));
+        assert_ne!(p.config_dir, p.local_dir);
+        std::fs::write(
+            t.path().join("portable.json"),
+            br#"{"dataDir":"D:\\scratch\\bb"}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            portable_marker(Some(t.path())).unwrap(),
+            PathBuf::from(r"D:\scratch\bb")
+        );
+    }
 
     #[test]
     fn feed_json_is_sanitised() {

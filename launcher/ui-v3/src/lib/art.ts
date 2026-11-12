@@ -1,31 +1,40 @@
 // Client-origin art (D-032): real WoW/Ascension images, never part of the app bundle.
 // - Inside the app: the shell extracts them on first run from the player's own Standard profile into
 //   %LOCALAPPDATA%\Bronzebeard\Launcher\client-art (src-tauri/src/art.rs) and serves that folder as
-//   http://bbart.localhost/<name>.png. The release build contains no client art (src-tauri test).
-// - Browser dev / mock builds: static/client-art/<name>.webp from launcher/tools/extract-client-art.py
-//   (gitignored; `npm run build` strips it from build/).
-// Every <img> using these URLs carries `use:artFallback`: a missing file hides the image so the solid
-// surface behind it shows (no stock photo); `retryArt()` reloads them once the cache is ready.
+//   http://bbart.localhost/<name>.png (and, once the shell serves them, <name>.webm hero loops; see
+//   launcher/IMPLEMENTATION-NOTES.md "ui-v3 premium pass: runtime art set"). The release build contains no client art.
+// - Browser dev / mock builds: static/client-art/<name>.webp|.webm from launcher/tools/extract-client-art.py and
+//   scripts/pack-art.mjs (private asset pack, launcher/tools/client-art-pack.list). Gitignored; `npm run build` strips it.
+// Every <img> using these URLs carries `use:artFallback`: a missing file first tries its fallback key (e.g. a zone
+// painting the runtime cache cannot stitch yet -> a loading screen), then hides itself so the solid surface shows.
 
 const IN_APP = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const BASE = IN_APP ? "http://bbart.localhost/" : "/client-art/";
 const EXT = IN_APP ? ".png" : ".webp";
 
-// The engine facade (shared with ui-v2) still names news/carousel art by ui-v2's old keys; map them onto
-// client-art names (launcher/tools/client-art.list).
+// The engine facade (shared with ui-v2) names news art by ui-v2's old keys; map them onto client-art names.
 const LEGACY: Record<string, string> = {
   hero: "realm-bronzebeard",
   forge: "ls-blackrock-depths",
-  runes: "ls-uldaman",
-  hall: "ls-deeprun-tram",
+  runes: "map-dunkazad",
+  hall: "map-ironforge",
   aurora: "ls-snowgrave",
-  village: "ls-eastern-kingdoms",
+  village: "map-dunmorogh",
   ice: "ls-gnomeregan",
 };
 
-/** Key art (loading screens, realm art); `small` picks the card-sized `-sm` variant when there is one. */
+// Keys that only exist in some art sets: what to show instead (one step, then hide).
+const FALLBACK: Record<string, string> = {
+  "map-ironforge": "ls-deeprun-tram",
+  "map-dunmorogh": "ls-snowgrave",
+  "map-dunkazad": "ls-uldaman",
+};
+const HAS_SM = /^(ls-|realm-bronzebeard$)/;
+
+/** Key art (loading screens, realm art, zone paintings); `small` picks the card-sized `-sm` variant when there is one. */
 export function art(key: string, small = false): string {
-  return `${BASE}${LEGACY[key] ?? key}${small ? "-sm" : ""}${EXT}`;
+  const k = LEGACY[key] ?? key;
+  return `${BASE}${k}${small && HAS_SM.test(k) ? "-sm" : ""}${EXT}`;
 }
 
 /** 64x64 item/spell/zone icon (Interface\Icons). */
@@ -33,9 +42,38 @@ export function icon(key: string | undefined): string {
   return `${BASE}icon-${key ?? "unknown"}${EXT}`;
 }
 
-/** Class crest for one of the nine classes. */
+/** Class crest (Ascension character-card art) for one of the nine classes. */
 export function crest(cls: string): string {
   return `${BASE}class-${cls}${EXT}`;
+}
+
+/** 64x64 class crest icon (Interface\Icons\crest_<class>). */
+export function crestIcon(cls: string): string {
+  return `${BASE}crest-${cls}${EXT}`;
+}
+
+/** Class-spec background painting (Character Advancement art), 512x360. */
+export function specArt(cls: string): string {
+  return `${BASE}spec-${cls}${EXT}`;
+}
+
+/** Cinematic hero loops (silent, seamless; tools/assets/hero-loops.list), with the still to show while there is none. */
+export const HERO_LOOPS = [
+  { id: "dwarf-hunter", still: "realm-bronzebeard", pos: "62% 35%" },
+  { id: "dunmorogh-ironforge", still: "ls-snowgrave", pos: "60% 45%" },
+  { id: "frostwyrm-icecrown", still: "ls-eastern-kingdoms", pos: "55% 40%" },
+  { id: "lichking-throne", still: "realm-bronzebeard", pos: "50% 40%" },
+  { id: "horde-fire", still: "ls-molten-core", pos: "50% 40%" },
+] as const;
+export type HeroLoop = (typeof HERO_LOOPS)[number];
+/** The loop for one place (game-page hero, welcome): the ride to the gates of Ironforge. */
+export const IRONFORGE_LOOP: HeroLoop = HERO_LOOPS[1];
+
+export function heroVideo(id: string): string {
+  return `${BASE}hero-${id}.webm`;
+}
+export function heroPoster(id: string): string {
+  return `${BASE}hero-${id}-poster${EXT}`;
 }
 
 const hidden = new Set<HTMLImageElement>();
@@ -43,12 +81,24 @@ const hidden = new Set<HTMLImageElement>();
 /** The client-art cache just became ready: reload every image that failed before. */
 export function retryArt() {
   const n = Date.now();
-  for (const img of hidden) img.src = `${img.src.split("?")[0]}?r=${n}`;
+  for (const img of hidden) {
+    delete img.dataset.alt;
+    img.src = `${(img.dataset.orig ?? img.src).split("?")[0]}?r=${n}`;
+  }
 }
 
-/** Svelte action: on a load error, hide the image (keeps layout; the parent's solid surface shows). */
-export function artFallback(img: HTMLImageElement) {
+/** Svelte action: on a load error, try the key's fallback once, then hide the image (the parent's surface shows). */
+export function artFallback(img: HTMLImageElement, alt?: string) {
   const fail = () => {
+    const src = img.src.split("?")[0];
+    const key = src.slice(src.lastIndexOf("/") + 1).replace(/(-sm)?\.(png|webp)$/, "");
+    const next = alt ?? (FALLBACK[key] ? art(FALLBACK[key], /-sm\.(png|webp)$/.test(src)) : undefined);
+    if (next && !img.dataset.alt && next !== src) {
+      img.dataset.orig = img.dataset.orig ?? src;
+      img.dataset.alt = "1";
+      img.src = next;
+      return;
+    }
     img.dataset.missing = "";
     img.style.visibility = "hidden";
     hidden.add(img);

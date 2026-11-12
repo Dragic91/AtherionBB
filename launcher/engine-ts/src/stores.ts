@@ -31,8 +31,8 @@ export const notices = writable<(Notice & { at: number })[]>([]);
 export const activeProfile: Readable<ProfileId> = derived(settings, ($s) => $s?.activeProfile ?? "pristine");
 
 /** Store the patch, refresh the `settings` store with the sanitised result. */
-export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
-  const s = await app.settingsSave(patch);
+export async function saveSettings(patch: Partial<Settings>, reason?: string): Promise<Settings> {
+  const s = await app.settingsSave(patch, reason);
   settings.set(s);
   return s;
 }

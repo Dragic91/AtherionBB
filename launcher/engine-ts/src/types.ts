@@ -537,3 +537,14 @@ export interface ClientArtStatus {
   /** where the WebView loads the images (`http://bbart.localhost/`) */
   baseUrl: string;
 }
+
+/** `launcher_update_check` / `launcher_update_status` / event `launcher-update` (LAUNCHER.md §2.11). */
+export interface LauncherUpdateInfo {
+  available: boolean;
+  version: string | null;
+  current: string;
+  notes?: string | null;
+  rollback?: boolean;
+  downloaded: boolean;
+  reason?: string;
+}

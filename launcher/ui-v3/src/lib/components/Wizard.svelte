@@ -106,7 +106,7 @@
 
 <div class="wz" role="dialog" aria-modal="true" aria-labelledby="wzh" transition:fade={{ duration: 200 }}>
   <aside class="side">
-    <Logo variant="lockup" size={40} />
+    <Logo variant="lockup" size={20} />
     <ol class="steps">
       {#each STEPS as s, i}
         <li class:done={i < step} class:now={i === step} aria-current={i === step ? "step" : undefined}>
@@ -200,7 +200,7 @@
             </button>
           </div>
         {:else}
-          <h2 id="wzh">Ready to forge</h2>
+          <h2 id="wzh">Ready to install</h2>
           {#if plan}
             <div class="plan">
               <div><span class="big num">{plan.filesFromSource.toLocaleString("en-US")}</span><span>files from your client</span></div>
@@ -244,7 +244,7 @@
   .main { position: relative; display: flex; flex-direction: column; padding: 40px 48px 24px; min-height: 0; }
   .x { position: absolute; top: 26px; right: 20px; }
   .content { flex: 1; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; padding-right: 6px; max-width: 880px; }
-  h2 { margin: 0; font-size: 1.7rem; font-weight: 800; color: var(--text); }
+  h2 { margin: 0; font-size: 1.7rem; font-weight: 700; color: var(--text); }
   .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
   .opts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .opt { display: grid; align-content: start; gap: 6px; padding: 16px; border-radius: var(--r-s); border: 1px solid transparent; background: var(--surface); color: var(--text-2); text-align: left; font-size: 0.86rem; line-height: 1.45; }
@@ -274,7 +274,7 @@
   .checks li.bad :global(svg) { color: var(--err); }
   .plan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
   .plan div { display: grid; gap: 2px; padding: 16px; border-radius: var(--r-s); background: var(--surface); font-size: 0.84rem; color: var(--text-3); }
-  .big { font-family: var(--f-head); font-size: 1.5rem; font-weight: 800; color: var(--text); }
+  .big { font-family: var(--f-head); font-size: 1.5rem; font-weight: 700; color: var(--text); }
   footer { display: flex; justify-content: space-between; padding-top: 18px; border-top: 1px solid var(--line); margin-top: 12px; max-width: 880px; }
   footer :global(.btn) { --h: 38px; }
   @media (max-width: 1180px) {

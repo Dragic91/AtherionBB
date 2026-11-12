@@ -15,7 +15,7 @@ if (Test-Path $cargoBin) { $env:PATH = "$cargoBin;$env:PATH" }
 if (-not (Test-Path $exe) -or $env:BB_PUBLISH_REBUILD) {
     Push-Location $launcher
     try {
-        cargo build --release --locked -p bb-publish
+        cmd /c "cargo build --release --locked -p bb-publish 2>&1"   # stderr merged: PowerShell 5.1 would throw on cargo progress lines
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     } finally { Pop-Location }
 }

@@ -22,6 +22,8 @@
   ];
   let group = $state("general");
   let draft = $state<FullSettings>(structuredClone($state.snapshot(app.settings!)) as FullSettings);
+  // what the page started from: Save writes only what was edited here, never an old copy of another key
+  let base = structuredClone($state.snapshot(app.settings!)) as FullSettings;
   let backups = $state<WtfBackup[]>([]);
   let backupLabel = $state("");
   let saving = $state(false);
@@ -60,7 +62,9 @@
   async function save() {
     if (errCount) return;
     saving = true;
-    await app.saveSettings($state.snapshot(draft) as FullSettings);
+    const next = $state.snapshot(draft) as FullSettings;
+    await app.saveSettings(next, base);
+    base = structuredClone(next);
     saving = false;
   }
   function toggleArg(a: string) {
@@ -262,7 +266,7 @@
   .snav button.on :global(svg) { color: var(--text); }
   .edot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--err); }
   .form { padding: 22px 26px 26px; display: grid; gap: 2px; align-content: start; }
-  .form > .h-section { margin-bottom: 8px; font-size: 1.2rem; text-transform: none; font-weight: 800; }
+  .form > .h-section { margin-bottom: 8px; font-size: 1.2rem; text-transform: none; font-weight: 700; }
   .lead { margin: 0 0 12px; color: var(--text-2); font-size: 0.94rem; }
   .row { display: grid; grid-template-columns: minmax(180px, 0.9fr) minmax(0, 1.4fr); gap: 18px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .rl { display: grid; gap: 2px; }

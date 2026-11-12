@@ -117,6 +117,7 @@ let engine: EngineState = {
   gameStartedAt: null,
   lastVerifiedAt: Date.now() - 2 * 60_000,
   channel: "stable",
+  installedChannel: "stable",
 };
 
 let realm: RealmStatus = {

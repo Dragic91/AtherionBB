@@ -7,6 +7,7 @@ pub mod commands;
 pub mod engine;
 pub mod logging;
 pub mod paths;
+pub mod selfupdate;
 pub mod settings;
 
 use std::sync::Mutex;
@@ -82,7 +83,37 @@ pub fn run() {
     if let Some(b) = &report.corrupt_backup {
         tracing::warn!(backup = %b.display(), "settings.json was corrupt; defaults in use");
     }
+    if std::env::args().any(|a| a == "--uninstall-game-files") {
+        // run by the NSIS uninstaller only after the player said "yes, delete the game files" (nsis-hooks.nsh)
+        uninstall_game_files(&settings);
+        return;
+    }
     let minimized_start = std::env::args().any(|a| a == "--minimized");
+    // portable/scratch instances lock their own data dir instead of the per-user single-instance mutex
+    let _portable_lock = match &paths.portable_home {
+        Some(h) => match portable_lock(&paths.local_dir) {
+            Ok(f) => {
+                tracing::info!(home = %h.display(), "portable mode");
+                Some(f)
+            }
+            Err(e) => {
+                tracing::warn!(error = %e, "another launcher uses this portable data dir; exiting");
+                return;
+            }
+        },
+        None => None,
+    };
+    let portable = paths.portable_home.is_some();
+    if portable && let Some(port) = paths::portable_debug_port(exe_dir.as_deref()) {
+        tracing::warn!(port, "portable test hook: WebView2 DevTools on 127.0.0.1");
+        // SAFETY: still single-threaded here (before Tauri starts any thread)
+        unsafe {
+            std::env::set_var(
+                "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+                format!("--remote-debugging-port={port}"),
+            )
+        };
+    }
     let shell = engine::Shell::new(&paths.config_dir, exe_dir.clone());
     let accounts = account::AccountState::load(&paths.config_dir);
     let art_state = art::ArtState::new(&paths.local_dir);
@@ -93,17 +124,22 @@ pub fn run() {
         load_report: report,
     };
 
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    if !portable {
         // must be the first plugin: a second launch focuses the running window and exits
-        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             tracing::info!("second instance started; focusing the running launcher");
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.unminimize();
                 let _ = w.show();
                 let _ = w.set_focus();
             }
-        }))
+        }));
+    }
+    builder
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(selfupdate::SelfUpdate::default())
         .manage(state)
         .manage(shell)
         .manage(accounts)
@@ -178,7 +214,10 @@ pub fn run() {
             account::feed_channels,
             account::realm_status_api,
             art::client_art_status,
-            art::client_art_extract
+            art::client_art_extract,
+            selfupdate::launcher_update_check,
+            selfupdate::launcher_update_status,
+            selfupdate::launcher_update_install
         ])
         .setup(move |app| {
             let st = app.state::<AppState>();
@@ -211,6 +250,7 @@ pub fn run() {
                 tracing::warn!("tray icon unavailable: {e}");
             }
             engine::start_scheduler(app.handle().clone());
+            selfupdate::start_scheduler(app.handle().clone());
             art::ensure(app.handle());
             Ok(())
         })
@@ -241,6 +281,37 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("error while running the Bronzebeard launcher");
+}
+
+/// Exclusive lock file in a portable data dir (released when the process exits).
+fn portable_lock(local_dir: &std::path::Path) -> std::io::Result<std::fs::File> {
+    use fs4::fs_std::FileExt as _;
+    std::fs::create_dir_all(local_dir)?;
+    let f = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(local_dir.join("instance.lock"))?;
+    if !f.try_lock_exclusive()? {
+        return Err(std::io::Error::other("locked"));
+    }
+    Ok(f)
+}
+
+/// Uninstaller option "also delete the game files": every launcher-managed profile loses the files the launcher
+/// installed (`bb_client::service::uninstall`, user data WTF/Screenshots/Interface kept); the baseline snapshot
+/// and a running game are refused there. Without that answer the uninstaller never calls this (game files stay).
+fn uninstall_game_files(s: &settings::Settings) {
+    for (id, p) in &s.profiles {
+        match bb_client::service::uninstall(std::path::Path::new(&p.path), false) {
+            Ok(r) => {
+                tracing::info!(profile = %id, path = %p.path, report = ?r, "uninstaller removed the game files")
+            }
+            Err(e) => {
+                tracing::warn!(profile = %id, path = %p.path, error = %e, "uninstaller could not remove the game files")
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -322,5 +393,60 @@ mod tests {
             }
             eprintln!("embedded assets checked: {}", keys.len());
         }
+    }
+
+    /// D-032 / D-010 for the installer (P16.6): the committed config bundles no resources at all (build-launcher.ps1
+    /// adds exactly tools/mpqcli.exe + feed.json), and when an NSIS build exists, the generated installer script
+    /// packs only the allow-listed files. tools/publish/check-installer.ps1 additionally installs the real
+    /// installer into a temp folder and scans every installed file's bytes.
+    #[test]
+    fn installer_contains_no_client_art() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let conf: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert!(
+            conf["bundle"].get("resources").is_none(),
+            "tauri.conf.json must not bundle resources; build-launcher.ps1 adds the allow-list"
+        );
+        assert_eq!(conf["bundle"]["targets"], serde_json::json!(["nsis"]));
+        assert_eq!(
+            conf["bundle"]["windows"]["nsis"]["installMode"],
+            "currentUser"
+        );
+        let nsi = root.join("../target/release/nsis/x64/installer.nsi");
+        let Ok(text) = std::fs::read_to_string(&nsi) else {
+            eprintln!("no NSIS build at {}; config checked only", nsi.display());
+            return;
+        };
+        let mut packed = vec![];
+        for line in text.lines().map(str::trim) {
+            // `File "<src>"` (main binary) and `File /a "/oname=<dst>" "<src>"` (resources / binaries)
+            if let Some(rest) = line.strip_prefix("File ") {
+                let dst = rest
+                    .split("/oname=")
+                    .nth(1)
+                    .map(|r| r.split('"').next().unwrap_or("").to_string())
+                    .unwrap_or_else(|| "<main binary>".into());
+                packed.push(dst.replace('\\', "/"));
+            }
+        }
+        assert!(!packed.is_empty(), "no File lines in {}", nsi.display());
+        for p in &packed {
+            let l = p.to_ascii_lowercase();
+            assert!(
+                [
+                    "<main binary>",
+                    "tools/mpqcli.exe",
+                    "feed.json",
+                    // Microsoft's WebView2 setup, unpacked to %TEMP% only when WebView2 is missing (lines under
+                    // !if INSTALLWEBVIEW2MODE; with downloadBootstrapper only the small bootstrapper is defined)
+                    "$temp/microsoftedgewebview2setup.exe",
+                    "$temp/microsoftedgewebview2runtimeinstaller.exe",
+                ]
+                .contains(&l.as_str()),
+                "installer packs a file outside the allow-list: {p}"
+            );
+        }
+        eprintln!("installer packs: {packed:?}");
     }
 }

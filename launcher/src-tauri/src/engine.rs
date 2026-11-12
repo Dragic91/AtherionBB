@@ -83,7 +83,7 @@ fn err(e: bb_client::ClientError) -> CmdError {
     }
 }
 
-fn settings_of(app: &AppHandle) -> Settings {
+pub(crate) fn settings_of(app: &AppHandle) -> Settings {
     app.state::<AppState>()
         .settings
         .lock()
@@ -104,6 +104,10 @@ fn save_patch(app: &AppHandle, patch: Value) -> Result<Settings, CmdError> {
         ));
     }
     *cur = stored.clone();
+    drop(cur);
+    // shell-side saves (profile create/remove, pins, components, ...) reach the UI's stores too; without this the
+    // UI kept showing "Install / no profile" after the wizard created one (P16.6 E2E-1)
+    let _ = app.emit("settings-changed", settings::to_value(&stored));
     Ok(stored)
 }
 
@@ -405,7 +409,7 @@ pub fn profile_remove(
 
 // ------------------------------------------------------------------ ops
 
-fn busy_check(app: &AppHandle) -> Result<(), CmdError> {
+pub(crate) fn busy_check(app: &AppHandle) -> Result<(), CmdError> {
     let sh = app.state::<Shell>();
     if let Some(o) = &*sh.op.lock().expect("op") {
         return Err(CmdError::new("busy", format!("{} is running", o.kind)));
@@ -467,6 +471,8 @@ fn start_op(
         match r {
             Ok(v) => {
                 tracing::info!(kind, profile = spec.id, "engine op finished");
+                // first install on a fresh PC: the client art (D-032) can be extracted only now
+                crate::art::ensure(&app);
                 emit_state(
                     &app,
                     json!({"event": "finished", "kind": kind, "profile": spec.id, "result": v}),

@@ -5,6 +5,7 @@ pub mod build;
 pub mod def;
 pub mod error;
 pub mod feeddir;
+pub mod launcher;
 pub mod mpq;
 pub mod ops;
 pub mod sync;

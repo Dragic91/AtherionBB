@@ -1,7 +1,7 @@
 <script lang="ts">
   // Account: characters (search, filters, sort, card/list, services, soft delete/restore),
   // profile & security, saved accounts quick-switch.
-  import { crest, artFallback } from "$lib/art";
+  import { crest, crestIcon, specArt, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { CharacterFull, CharService, ClassId, CommandError, DeletedCharacter, SavedAccount } from "$lib/engine";
@@ -126,7 +126,8 @@
       <div class={view === "cards" ? "cards" : "rows"}>
         {#each shown as c (c.guid)}
           <article class="ch panel cls-{c.cls}" class:row={view === "list"}>
-            <div class="crest" aria-hidden="true">{c.name[0]}<img src={crest(c.cls)} use:artFallback alt="" /></div>
+            {#if view === "cards"}<div class="banner" aria-hidden="true"><img src={specArt(c.cls)} use:artFallback alt="" loading="lazy" decoding="async" /></div>{/if}
+            <div class="crest" aria-hidden="true"><span class="ini">{c.name[0]}</span><img src={view === "cards" ? crest(c.cls) : crestIcon(c.cls)} use:artFallback alt="" /></div>
             <div class="ci">
               <h2 class="cn-h">{c.name}{#if c.online}<span class="on"><i class="pres online"></i>Online</span>{/if}</h2>
               <div class="cl">Level {c.level} {c.race} <span class="cc">{cap(c.cls)}</span></div>
@@ -221,16 +222,25 @@
   .sel { width: auto; min-width: 150px; }
   .viewtog { display: flex; gap: 2px; padding: 2px; border-radius: var(--r-xs); background: var(--surface); }
   .viewtog .icon-btn { width: 30px; height: 30px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); gap: 12px; }
   .rows { display: grid; gap: 4px; }
-  .card-skel { height: 150px; }
-  .ch { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; padding: 16px; box-shadow: inset 0 3px 0 var(--cls); }
-  .crest { position: relative; overflow: hidden; }
-  .crest img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; object-fit: contain; border-radius: 50%; background: var(--avatar-bg); box-shadow: inset 0 0 0 2px var(--cls); }
+  .card-skel { height: 230px; }
+  .ch { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; padding: 0 16px 14px; overflow: hidden; transition: background var(--t-fast); }
+  .ch:hover { background: var(--surface-2); }
+  .banner { grid-column: 1 / -1; position: relative; height: 96px; margin: 0 -16px; background: var(--bg-raised); overflow: hidden; }
+  .banner img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+  .banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, var(--surface) 100%), linear-gradient(90deg, color-mix(in srgb, var(--cls) 14%, transparent), transparent 60%); transition: opacity var(--t-fast); }
+  .ch:hover .banner::after { background: linear-gradient(180deg, transparent 35%, var(--surface-2) 100%); }
+  .banner::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--cls); z-index: 1; }
+  .crest { position: relative; display: grid; place-items: center; width: 52px; height: 60px; margin-top: -34px; color: var(--cls); font-family: var(--f-head); font-weight: 700; font-size: 1.15rem; }
+  .crest img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)); }
+  .crest:has(img:not([data-missing])) .ini { visibility: hidden; }
+  .ci { padding-top: 2px; }
   .ch.row { grid-template-columns: auto 1fr auto; align-items: center; box-shadow: inset 3px 0 0 var(--cls); padding: 8px 12px; }
-  .crest { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--avatar-bg); box-shadow: inset 0 0 0 2px var(--cls); color: var(--cls); font-family: var(--f-head); font-weight: 800; font-size: 1.15rem; }
-  .ci { min-width: 0; display: grid; gap: 2px; }
-  .cn-h { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 800; color: var(--cls); }
+  .ch.row .crest { width: 32px; height: 32px; margin: 0; border-radius: var(--r-xs); overflow: hidden; background: var(--avatar-bg); font-size: 0.9rem; }
+  .ch.row .crest img { filter: none; }
+  .ci { min-width: 0; display: grid; gap: 3px; }
+  .cn-h { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 700; color: var(--cls); }
   .on { display: inline-flex; align-items: center; gap: 5px; font-family: var(--f-ui); font-size: 0.78rem; font-weight: 600; color: var(--ok); }
   .cl { font-size: 0.92rem; color: var(--text); }
   .cc { color: var(--cls); font-weight: 600; }
