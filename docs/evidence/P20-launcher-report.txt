@@ -1,0 +1,138 @@
+P20 launcher report — Shop page, balance widget, badge, toasts, art (P20.16 + launcher half of P20.15)
+Agent: launcher. Date: 2026-11-12. Contract: docs/systems/P20-shop-spec.md §11 (+ CHANGED (launcher) / (api) notes), §13.4, §13.5.
+Nothing here touched the owner's installed launcher, the live bb-api (127.0.0.1:8095), the feed or the realm. No release published.
+
+== 1. What was built ==
+- bb-api-client: crates/bb-api-client/src/shop.rs (every /v1/shop route the launcher uses, input validation, UUIDv4 idem keys,
+  notices decode for both bb-api name sets, checkout URL rule), shop_api_tests.rs (in-process multi-request mock of /v1/shop),
+  tests/shop_live.rs (gated real-API run).
+- Shell: src-tauri/src/shop.rs — 24 commands (capability allow-shop-*), session reuse via account::authed, offline catalog cache,
+  background notices poll (60 s visible / 15 min hidden) → event shop-notices, tray icon dot + tooltip, Windows notifications
+  (tauri-plugin-notification =2.7.0, cargo deny ok) once per notice id per account, checkout opened in the system browser,
+  on-demand product-art extraction from the player's client (shop-art folder, served by art.rs). Feature `public-build`.
+- engine-ts: shop-types.ts, shop-logic.ts (badges, buy state + reason, countdown, cart, texts, §10.3 error map),
+  shop-normalize.ts (bb-api f9e6aac + dd5cf28 shapes → UI), api.ts shop group, facade shop* functions.
+- ui-v3: SHOP tab (between Armory and Database) with badge (unseen notices + new items), top-bar balance widget, Shop page:
+  featured rotating banner, sale countdowns, updates, category rail (+ subcategories), search with suggestions, filters
+  (owned/new/sale/origin/price), sort, card grid with owned/locked/new/sale/limited badges + wishlist hearts, detail with
+  preview + "Preview in game", cart + checkout dialog (character picker, gift with message, balance after, Undo), wishlist,
+  orders & history (live state, resend, refund request, DP ledger, point purchases), Buy points (TEST PAYMENT banner, system
+  browser, payment followed to the credit), offline state; keyboard (roving grid, Esc back) + controller (gamepad.ts).
+- Art: launcher/tools/client-art.list += shop-dp + 23 shop-cat-* (24/24 extracted from E:\Bronzebeard\game\client, 0 missing);
+  client-art-pack.list += 14 web-store shop-* lines (sub-feed only); tools/publish/stage-launcher-art.ps1 stages them as PNG;
+  releases/launcher-art-1.1.0.toml (not published); bb-launch client-art --list.
+
+== 2. launcher/ci.ps1 (final run, after the art pass, 2026-11-13) ==
+--- toolchain: exit 0 in 0 s
+--- engine-ts: npm ci: exit 0 in 1 s
+--- engine-ts: tsc: exit 0 in 1 s
+ℹ pass 17
+ℹ fail 0
+ℹ skipped 1
+--- engine-ts: tests: exit 0 in 0 s
+--- ui: npm ci: exit 0 in 2 s
+--- ui: svelte-check: exit 0 in 3 s
+--- ui: build: exit 0 in 3 s
+--- ui-v2: npm ci: exit 0 in 2 s
+--- ui-v2: svelte-check: exit 0 in 4 s
+--- ui-v2: build (real engine): exit 0 in 4 s
+--- ui-v3: npm ci: exit 0 in 4 s
+--- ui-v3: svelte-check: exit 0 in 5 s
+--- ui-v3: build:mock (shop tests + axe): exit 0 in 4 s
+SHOP UI TESTS: PASSED (15/15)
+--- ui-v3: shop UI tests (mock /v1/shop): exit 0 in 64 s
+--- ui-v3: axe (WCAG 2.x A/AA, every page + shop state): exit 0 in 81 s
+--- ui-v3: build (real engine, no client art): exit 0 in 5 s
+--- cargo fmt --check: exit 0 in 0 s
+--- cargo clippy -D warnings: exit 0 in 3 s
+--- cargo test: exit 0 in 44 s
+--- cargo test: release bundle has no client art: exit 0 in 9 s
+--- cargo deny: exit 0 in 2 s
+CI: PASSED in 244 s
+Rust: 212 test passes across the workspace
+
+== 3. Shop UI tests (scripts/shop-test.mjs, mock build) ==
+PASS  shop tab, balance widget and catalog render (1700 ms)
+PASS  search suggestions open an item (648 ms)
+PASS  buy: one confirmation, wallet charged once, delivered, history (4188 ms)
+PASS  owned items cannot be bought twice (539 ms)
+PASS  delivery badge on the Shop tab + toast, cleared when read (34835 ms)
+PASS  gift: recipient + message, own characters refused (3626 ms)
+PASS  undo within 60 s refunds (2928 ms)
+PASS  wishlist: heart adds and removes, wishlist view lists it (1407 ms)
+PASS  preview in game queues a try-on (1294 ms)
+PASS  not enough points: the reason is shown and Buy is off (1054 ms)
+PASS  offline: cached catalog, buying off (1353 ms)
+PASS  keyboard only: find, open, buy (2696 ms)
+PASS  points: TEST PAYMENT labelled, browser checkout followed to the credit (5731 ms)
+PASS  public build: no mock checkout (968 ms)
+PASS  no page errors (1 ms)
+SHOP UI TESTS: PASSED (15/15)
+
+== 4. axe (scripts/axe.mjs, 34 states incl. 15 shop states) ==
+shop-home: 48 rules pass, 0 violations (0 serious/critical)
+shop-browse: 47 rules pass, 0 violations (0 serious/critical)
+shop-category-filters: 46 rules pass, 0 violations (0 serious/critical)
+shop-detail: 47 rules pass, 0 violations (0 serious/critical)
+shop-detail-bundle: 49 rules pass, 0 violations (0 serious/critical)
+shop-checkout: 52 rules pass, 0 violations (0 serious/critical)
+shop-gift: 50 rules pass, 0 violations (0 serious/critical)
+shop-order-placed: 51 rules pass, 0 violations (0 serious/critical)
+shop-wishlist: 45 rules pass, 0 violations (0 serious/critical)
+shop-orders: 47 rules pass, 0 violations (0 serious/critical)
+shop-ledger: 50 rules pass, 0 violations (0 serious/critical)
+shop-points: 46 rules pass, 0 violations (0 serious/critical)
+shop-offline: 47 rules pass, 0 violations (0 serious/critical)
+shop-balance: 50 rules pass, 0 violations (0 serious/critical)
+shop-disabled: 43 rules pass, 0 violations (0 serious/critical)
+every state: 0 violations (any impact); report launcher/ui-v3/screenshots/axe-report.json
+
+== 5. Real bb-api run (private bb-api main dd5cf28, 127.0.0.1:8798, schema bb_shop_test, mock provider; stopped afterwards) ==
+PASS public config + catalog (24 offers on page 1)
+PASS signed-in catalog: owned=unowned, price_asc, minDp/maxDp (8 offers)
+PASS detail v-1004007 + suggestions for 'Engineer's'
+PASS order "01M78YNY04QTV5C930ZD13BPT2" (210 DP) idempotent, charged once
+PASS Undo within the cancel window refunds
+PASS unknown gift recipient refused: code=invalid_input field=Some("toCharacter")
+PASS wishlist add/list/remove, sale alert, notices marked seen (2 items)
+INFO preview in game: Ok("{\"queued\":true,\"sku\":\"v-1004007\"}")
+PASS mock checkout (http://127.0.0.1:4341/api/v1/shop/mock/checkout/bbm_iJyPGktRmwaQiUyRhPOhk_UX_N50GqpnCVHkDVEzul0) → paid → +18 DP; URL rule private ok / public refused
+INFO samples written to <scratchpad>/live-samples.json
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+engine-ts normalizer on those live answers (BB_SHOP_SAMPLES): 
+ℹ pass 18
+ℹ fail 0
+ℹ skipped 0
+Found by the live run and fixed: notices with both `at` and `createdAt` (serde alias rejected the duplicate); bb-api repeats
+listPriceDp = priceDp without a reduction (no strikethrough now); details carry `item`, not `tooltip` (tooltip built from it).
+
+== 6. P20.15 launcher half ==
+bb-publish dry runs (scratch feed <scratchpad>/feed/launcher-art, staged 0.0.0-shoptest = 10 hero files + 14 shop PNG):
+  private dry-run: release 1.1.0 → stable [dry run], 24 files, 28,298,884 bytes, origin client 24
+  --public (full layer): "validation: --public refuses hero-dunmorogh-ironforge-poster.png (origin client)" exit 1
+  --public (shop PNGs only): "validation: --public refuses shop-hero.png (origin client): a public feed may carry only own files (D-011)" exit 1
+ui-v3 real build: strip-client-art "build/ contains no client art"; cargo test bundle_contains_no_client_art passes (CI above).
+
+== 6b. Art pass (coordinator, after the owner's web-shop review) ==
+ProductArt.svelte: per-offer render slot (assets-private/shop-renders/<sku>/{card,hero}.webp -> shoprender-<sku>-<kind>, via
+the sub-feed; none existed during this run, so the slot fell back) -> captured store mount render -> store category render on a
+category tint -> client key art + large icon. Icon = quality-ringed chip, rarity bar. Cards 208 px+ wide / 168 px art, detail
+440 px art panel, banner over sale event art. model.glb: not delivered (sub-feed is .png/.webm only, no 3D viewer yet).
+Before/after (gitignored PNGs): launcher/ui-v3/screenshots/before/shop-*.png (first pass) vs launcher/ui-v3/screenshots/shop-*.png;
+without any web art (sub-feed not installed): screenshots/shop-browse-noweb-1280x800.png, shop-detail-noweb-1280x800.png.
+
+== 7. Screenshots ==
+launcher/ui-v3/screenshots/shop-*-{1280x800,1040x680}.png — 30 states × 2 = 60 PNGs (gitignored, client art); list in
+screenshots/SHOTS.txt: home, badge, balance, browse, category, deals, search, suggest, empty-search, detail, detail-owned,
+detail-locked, detail-bundle, detail-service, checkout, cart, gift, order-placed, lowfunds, wishlist, orders, ledger, payments,
+points, points-paying, points-public, offline, locked, empty, disabled.
+
+== 8. Not verified / owner checks ==
+- The shell + UI inside the real app against a live bb-api with the shop (live API has no shop until P20.18): badge, tray dot,
+  Windows toast on a real delivery, checkout page opening in the browser. Needs: P20.18 deploy, then a launcher build.
+- Windows notifications show under the installed app's AppUserModelID (NSIS); from a debug exe they may show as PowerShell.
+- Publish launcher-art 1.1.0 (stage-launcher-art.ps1 -Version 1.1.0, then publish.ps1 build releases\launcher-art-1.1.0.toml)
+  for the banner/category/mount/event art (+ any shop-renders that exist by then); until then cards show the client-art
+  fallback (key art + large icon, the -noweb shots), which is closer to the look the owner disliked on the web.
+- Release builds stay private builds (mock checkout allowed, TEST labelled); a public build must use `--features public-build`
+  and VITE_PUBLIC_BUILD=1.
