@@ -1,0 +1,40 @@
+# P10 B05: verify_all.py run (2026-11-12, branch bb/fix6-verify)
+
+Command: python3 -B tools/verify_all.py --settings conf/verify-all.json --jobs 6 --gameplay-jobs 1 --gameplay-db-workers 4 --stages source,build,unit,gameplay --base bb/bronzebeard/main --scenario <72 scenarios of batch 6>
+
+source   PASSED           74.3 s  10 passed, 0 failed
+build    PASSED           10.8 s  build
+unit     PASSED            1.0 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED          364.0 s  72 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix6/final-015407/report.json
+
+## B05 scenario set
+passed     item-scaling-creature-loot
+passed     item-scaling-chest-loot
+passed     item-scaling-quest-reward
+passed     item-scaling-creature-loot-scaling-off-7178
+passed     item-scaling-key-equals-item-level
+passed     item-scaling-white-loot
+passed     item-scaling-worldforged-chest-unscaled
+passed     dungeon-loot-scaling-max-level-leader
+passed     quest-752-humble-task-scaling-cap-9220
+passed     quest-log-scaled-level
+passed     bb-B05-loot-stats-at-two-levels
+
+B05 set: ALL PASSED
+
+## Not in the selection (reason)
+- item-scaling-mapless-loot: class-12 fixture; crashes the test worldserver on teardown (batch 3, pre-existing)
+- item-scaling-reborn-armor: class 10/18 fixtures, not Bronzebeard
+- item-scaling-armor-damage-modifier-9342: class-15 fixtures, not Bronzebeard
+- quest-1660030-three-totems-capped-curve-xp-9218: class-20 fixtures, not Bronzebeard
+- dungeon-loot-scaling-low-level-character-9256: class-12 fixtures, not Bronzebeard
+- quest-45-capped-curve-xp-8689: run 1: its level-60 fixture expects quest XP; at Bronzebeard's cap 60 a level-60 character earns none (D-022). Its lower-level parts passed
+
+## Branch commits (on bb/bronzebeard/main 9dd0fc6cc)
+6c7da0b54 test(Bronzebeard): altars, heirlooms, scaling, Destiny Weaver, pickups, Hardcore, transmog toggle (P10 batch 6)
+0a1b1491a test(Bronzebeard): Woodcutting 275-300 on Winterspring trees, wood trades at level 60 (F02)
+61ee18a73 feat(Bronzebeard): the Beginner's Book of Artisans trains up to level 15 (F03)
+7fc00f23b fix(Bronzebeard): new characters get no free riding and no daily login mail (G07)
+c4dd2690c feat(Bronzebeard): crafted items upgrade to Masterwork, three kit steps (F01)

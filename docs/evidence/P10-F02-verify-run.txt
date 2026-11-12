@@ -1,0 +1,36 @@
+# P10 F02: verify_all.py run (2026-11-12, branch bb/fix6-verify)
+
+Command: python3 -B tools/verify_all.py --settings conf/verify-all.json --jobs 6 --gameplay-jobs 1 --gameplay-db-workers 4 --stages source,build,unit,gameplay --base bb/bronzebeard/main --scenario <72 scenarios of batch 6>
+
+source   PASSED           74.3 s  10 passed, 0 failed
+build    PASSED           10.8 s  build
+unit     PASSED            1.0 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED          364.0 s  72 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix6/final-015407/report.json
+
+## F02 scenario set
+passed     bb-F02-woodcutting-heartwood-reaches-300
+passed     bb-F02-woodworking-refine-sawmill-level-60
+passed     bb-F02-elwynn-trees-stand-in-the-treeline-level-60
+passed     bb-F02-lumber-axe-on-taking-the-trade-level-60
+passed     bb-F02-profession-xp-woodworking-woodcutting
+passed     coa-woodworking-catalog-owned-items
+passed     woodworking-upgrade-kit-moving-interrupts-11318
+
+F02 set: ALL PASSED
+
+## Not in the selection (reason)
+- woodworking-refine-sawmill: level-80 fixture is 'Invalid player level' at MaxPlayerLevel 60 (D-022); replaced by its bb-*-level-60 copy
+- elwynn-trees-stand-in-the-treeline: level-80 fixture is 'Invalid player level' at MaxPlayerLevel 60 (D-022); replaced by its bb-*-level-60 copy
+- lumber-axe-on-taking-the-trade: level-80 fixture is 'Invalid player level' at MaxPlayerLevel 60 (D-022); replaced by its bb-*-level-60 copy
+- gathermate-elwynn-trees-ground-11260: class-12 fixture, not Bronzebeard
+- woodcutting-no-dun-morogh-tree-in-searing-gorge-10496: class-12 fixture, not Bronzebeard
+- coldhewn-quest-trees-restored-11053: class-12 fixture, not Bronzebeard
+
+## Branch commits (on bb/bronzebeard/main 9dd0fc6cc)
+6c7da0b54 test(Bronzebeard): altars, heirlooms, scaling, Destiny Weaver, pickups, Hardcore, transmog toggle (P10 batch 6)
+0a1b1491a test(Bronzebeard): Woodcutting 275-300 on Winterspring trees, wood trades at level 60 (F02)
+61ee18a73 feat(Bronzebeard): the Beginner's Book of Artisans trains up to level 15 (F03)
+7fc00f23b fix(Bronzebeard): new characters get no free riding and no daily login mail (G07)
+c4dd2690c feat(Bronzebeard): crafted items upgrade to Masterwork, three kit steps (F01)

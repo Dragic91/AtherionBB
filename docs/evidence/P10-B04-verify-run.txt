@@ -1,0 +1,31 @@
+# P10 B04: verify_all.py run (2026-11-12, branch bb/fix6-verify)
+
+Command: python3 -B tools/verify_all.py --settings conf/verify-all.json --jobs 6 --gameplay-jobs 1 --gameplay-db-workers 4 --stages source,build,unit,gameplay --base bb/bronzebeard/main --scenario <72 scenarios of batch 6>
+
+source   PASSED           74.3 s  10 passed, 0 failed
+build    PASSED           10.8 s  build
+unit     PASSED            1.0 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED          364.0 s  72 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix6/final-015407/report.json
+
+## B04 scenario set
+passed     heirloom-weapon-store-8484
+passed     heirloom-vendor-hides-owned-vanity-9440
+passed     callboard-heirloom-item-level-6987
+passed     path-to-ascension-heirloom-item-level-6368
+passed     bb-B04-vanity-heirlooms-need-level-60
+
+B04 set: ALL PASSED
+
+## Not in the selection (reason)
+- heirloom-cache-of-might-chest-shoulder-8970: class-12 fixture, not Bronzebeard
+- heirloom-valor-cache-rings-11942: class-12 fixture, not Bronzebeard
+- vanity-heirlooms-realm-level-60: needs CoA.UnlockAllVanity = 1 (Bronzebeard 0, D-024) and expects the old refusal text; replaced by bb-B04-vanity-heirlooms-need-level-60 (run 1: failed on the text)
+
+## Branch commits (on bb/bronzebeard/main 9dd0fc6cc)
+6c7da0b54 test(Bronzebeard): altars, heirlooms, scaling, Destiny Weaver, pickups, Hardcore, transmog toggle (P10 batch 6)
+0a1b1491a test(Bronzebeard): Woodcutting 275-300 on Winterspring trees, wood trades at level 60 (F02)
+61ee18a73 feat(Bronzebeard): the Beginner's Book of Artisans trains up to level 15 (F03)
+7fc00f23b fix(Bronzebeard): new characters get no free riding and no daily login mail (G07)
+c4dd2690c feat(Bronzebeard): crafted items upgrade to Masterwork, three kit steps (F01)

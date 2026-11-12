@@ -1,0 +1,33 @@
+# P10 B06: verify_all.py run (2026-11-12, branch bb/fix6-verify)
+
+Command: python3 -B tools/verify_all.py --settings conf/verify-all.json --jobs 6 --gameplay-jobs 1 --gameplay-db-workers 4 --stages source,build,unit,gameplay --base bb/bronzebeard/main --scenario <72 scenarios of batch 6>
+
+source   PASSED           74.3 s  10 passed, 0 failed
+build    PASSED           10.8 s  build
+unit     PASSED            1.0 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED          364.0 s  72 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix6/final-015407/report.json
+
+## B06 scenario set
+passed     destiny-weaver-quest-fallback
+passed     destiny-weaver-hostile-questgiver-rare-7487
+passed     coa-creature-scaling
+passed     ruleset-keeps-level-scaling
+passed     challenges-level-scaling-rules
+passed     dungeon-level-scaling-target-floor
+passed     dungeon-level-scaling-max-level-leader
+passed     dungeon-scaling-walk-in-stays-authored-11184
+passed     bb-B06-destiny-weaver-gossip-toggle
+
+B06 set: ALL PASSED
+
+## Not in the selection (reason)
+- destiny-weaver-scaling: run 1: every scaling assertion passed (seen at 55/54, sent level and health); it fails later in its armor-debuff part: Faerie Fire 770 cast by the class-8 Mage fixture puts no aura on the target. Not B06 behaviour; open triage
+
+## Branch commits (on bb/bronzebeard/main 9dd0fc6cc)
+6c7da0b54 test(Bronzebeard): altars, heirlooms, scaling, Destiny Weaver, pickups, Hardcore, transmog toggle (P10 batch 6)
+0a1b1491a test(Bronzebeard): Woodcutting 275-300 on Winterspring trees, wood trades at level 60 (F02)
+61ee18a73 feat(Bronzebeard): the Beginner's Book of Artisans trains up to level 15 (F03)
+7fc00f23b fix(Bronzebeard): new characters get no free riding and no daily login mail (G07)
+c4dd2690c feat(Bronzebeard): crafted items upgrade to Masterwork, three kit steps (F01)

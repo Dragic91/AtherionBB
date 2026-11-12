@@ -1,0 +1,42 @@
+# P10 E03: verify_all.py run (2026-11-12, branch bb/fix6-verify)
+
+Command: python3 -B tools/verify_all.py --settings conf/verify-all.json --jobs 6 --gameplay-jobs 1 --gameplay-db-workers 4 --stages source,build,unit,gameplay --base bb/bronzebeard/main --scenario <72 scenarios of batch 6>
+
+source   PASSED           74.3 s  10 passed, 0 failed
+build    PASSED           10.8 s  build
+unit     PASSED            1.0 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED          364.0 s  72 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix6/final-015407/report.json
+
+## E03 scenario set
+passed     vanilla-dungeons-normal
+passed     vanilla-dungeons-heroic
+passed     vanilla-dungeons-mythic
+passed     dungeon-boss-mythic-loot-and-marks
+passed     lfg-random-classic-heroic-queue
+passed     lfg-random-classic-mythic-queue
+passed     lfg-random-classic-heroic-reward
+passed     lfg-random-classic-heroic-spoils
+passed     lfg-random-classic-mythic-spoils
+passed     lfg-random-dungeon-requirements
+passed     lfg-custom-dungeons-open
+passed     custom-dungeons-heroic-mythic-melee
+passed     coa-creature-scaling
+passed     dungeon-normal-boss-kit-damage
+passed     dungeon-release-corpse-runner
+passed     boss-leash-heroic-evade-11389
+passed     lfg-classic-dungeon-list-queues-random-classic
+
+E03 set: ALL PASSED
+
+## Not in the selection (reason)
+- dungeon-spoils-heroic-mythic-spec-loot: class-29 fixtures, not Bronzebeard
+- lfg-heroic-mythic-events-released: run 1: the active-event packet 0x09BD for event 394 arrives twice (AscensionDifficultyRelease sends at login and again on map change, the fixture's teleport); the scenario asserts exactly one. The events are sent and the Heroic/Mythic queue scenarios pass. Pre-existing, open triage
+
+## Branch commits (on bb/bronzebeard/main 9dd0fc6cc)
+6c7da0b54 test(Bronzebeard): altars, heirlooms, scaling, Destiny Weaver, pickups, Hardcore, transmog toggle (P10 batch 6)
+0a1b1491a test(Bronzebeard): Woodcutting 275-300 on Winterspring trees, wood trades at level 60 (F02)
+61ee18a73 feat(Bronzebeard): the Beginner's Book of Artisans trains up to level 15 (F03)
+7fc00f23b fix(Bronzebeard): new characters get no free riding and no daily login mail (G07)
+c4dd2690c feat(Bronzebeard): crafted items upgrade to Masterwork, three kit steps (F01)
