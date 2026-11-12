@@ -14,7 +14,7 @@ Each batch uses ONLY its own range, for both `creature` and `gameobject`, idempo
 | 12200001–12200999 | P19-N5 inferred quest NPCs (bb/p19-n5i), taken out of the N4/N5 block | used (12200001–002) |
 | 12201000–12249999 | P19.N4/N5 (bb/p19-n45) | assigned, none used (no new template has a position source) |
 | 12250001–12259999 | P19.G1/G3 (bb/p19-g13), taken out of the G1/G2 block | used (12250001–009, gameobject) |
-| 12260000–12299999 | P19.G2 (objects) | reserved |
-| 12300001–12309999 | P19.P1 (Worldforged pins) | reserved |
+| 12260000–12299999 | P19.G2 (objects) (bb/p19-g2p1) | assigned, none used (no doodad has a position source) |
+| 12300001–12309999 | P19.P1 (Worldforged pins) (bb/p19-g2p1) | used (12300001–017, gameobject) |
 | 12310001–12319999 | P19.M1 (maps) | reserved |
 New batches: take the next free block and add a row here in the same commit as the SQL.
