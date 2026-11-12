@@ -10,12 +10,14 @@
 //! * [`Password`]: owned, zeroed on drop, never printed; [`ApiClient::login`] consumes it right after the request
 //!   body is built.
 //! * [`store`]: the DPAPI session file (`session.bin`) and the per-PC device id.
+//! * [`shop`]: the `/v1/shop/*` calls (P20 shop: catalog, wallet, orders, wishlist, notices, packs, checkout).
 //!
 //! Base URL rule ([`base_url_ok`]): https anywhere, plain http only for loopback / RFC 1918 / tailnet (100.64/10)
 //! addresses, no credentials, query or fragment (mirrors `bb_client::service::feed_url_ok`; no dependency on
 //! bb-client so either crate can depend on the other later). Every request has a 10 s timeout, no redirects and
 //! no proxy from the environment.
 
+pub mod shop;
 pub mod store;
 
 use std::fmt;
@@ -842,5 +844,7 @@ pub fn expires_within(iso: &str, secs: i64) -> bool {
     unix_of(iso).is_none_or(|t| t - now_unix() < secs)
 }
 
+#[cfg(test)]
+mod shop_api_tests;
 #[cfg(test)]
 mod tests;

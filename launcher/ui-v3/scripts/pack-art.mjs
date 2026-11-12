@@ -3,7 +3,7 @@
 // (no native image deps); videos and posters are copied as-is. Updates static/client-art/manifest.json (origin: client).
 // Usage: node scripts/pack-art.mjs [--pack <assets-private dir>]   (default: ../../../assets-private from the repo)
 import { chromium } from "@playwright/test";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -84,6 +84,24 @@ for (const e of entries) {
   }
   manifest.files[name + (e.dst.endsWith(".webm") ? ".webm" : "")] = { source: `assets-private/${e.src}`, use: e.use, ...(w ? { width: w, height: h } : {}), bytes: statSync(to).size, origin: "client" };
   console.log(`${e.dst.padEnd(40)} ${w ? `${w}x${h}` : "copied"}  ${statSync(to).size} B`);
+}
+// P20.16 per-offer renders (assets-private/shop-renders/<sku>/{card,hero}.webp, another agent's output): every folder,
+// named like art.ts shopRender(): shoprender-<sku slug>-<card|hero>. model.glb is not copied (no 3D in the launcher yet).
+const renders = path.join(pack, "shop-renders");
+if (existsSync(renders)) {
+  const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  let n = 0;
+  for (const sku of readdirSync(renders)) {
+    for (const kind of ["card", "hero"]) {
+      const from = path.join(renders, sku, `${kind}.webp`);
+      if (!existsSync(from)) continue;
+      const name = `shoprender-${slug(sku)}-${kind}`;
+      copyFileSync(from, path.join(out, `${name}.webp`));
+      manifest.files[name] = { source: `assets-private/shop-renders/${sku}/${kind}.webp`, use: "shop product render", bytes: statSync(from).size, origin: "client" };
+      n++;
+    }
+  }
+  console.log(`shop renders: ${n} files`);
 }
 await browser.close();
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 1));

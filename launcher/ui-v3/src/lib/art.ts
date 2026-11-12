@@ -137,3 +137,66 @@ export function artFallback(img: HTMLImageElement, alt?: string) {
     },
   };
 }
+
+// ------------------------------------------------------------------ shop (P20.16)
+// Product icons / collection art come from the player's own client at run time (the shell extracts what the catalog
+// names: src-tauri shop.rs shop_art_ensure -> shopicon-<name>.png / shopart-<name>.png); the DP coin and category icons
+// are in tools/client-art.list (shop-dp, shop-cat-<x>); the web-captured store art (banner, category tiles, mount promos:
+// shop-hero, shop-side-<x>, shop-promo-<x>) only reaches the app through the launcher-art sub-feed (D-036).
+
+/** Same slug rule as shop.rs `slugify` (lowercase, every other run of characters -> one '-'). */
+export function artSlug(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+}
+/** Item icon (Interface\Icons file name). */
+export function shopIcon(icon: string | null | undefined): string {
+  return icon ? `${BASE}shopicon-${artSlug(icon)}${EXT}` : `${BASE}icon-unknown${EXT}`;
+}
+/** Collection artwork (client texture path) -> its file stem. */
+export function shopArt(path: string | null | undefined): string | null {
+  if (!path) return null;
+  const stem = path.replace(/\//g, "\\").split("\\").pop()!.replace(/\.blp$/i, "");
+  return `${BASE}shopart-${artSlug(stem)}${EXT}`;
+}
+/** VanityStore category icon (64x64). */
+export const shopCat = (icon: string | null | undefined) => `${BASE}shop-cat-${artSlug(icon || "placeholder")}${EXT}`;
+/** The Donation Points coin. */
+export const shopDp = () => `${BASE}shop-dp${EXT}`;
+/** Web store art (launcher-art sub-feed in the app). */
+export const shopWebArt = (name: string) => `${BASE}shop-${artSlug(name)}${EXT}`;
+
+/** Per-offer render made for the shop (`assets-private/shop-renders/<sku>/{card,hero}.webp`, launcher-art sub-feed). */
+export function shopRender(sku: string, kind: "card" | "hero"): string {
+  return `${BASE}shoprender-${artSlug(sku)}-${kind}${EXT}`;
+}
+/** The store's own category render (sidebar art, transparent) for a category slug or its parent. */
+const SIDE: Record<string, string> = {
+  mounts: "mount", pets: "pet", toys: "toy", appearances: "vanity", weapons: "vanity", armor: "vanity", convenience: "item",
+  services: "hearthstone", guild: "hearthstone", bundles: "special", "bazaar-tokens": "featured",
+};
+export function shopSide(slug: string | null | undefined, parent?: string | null): string {
+  return shopWebArt(`side-${SIDE[slug ?? ""] ?? SIDE[parent ?? ""] ?? "featured"}`);
+}
+/** Client key art behind a category when no web art is installed (loading screens, D-032). */
+const CAT_KEY: Record<string, string> = {
+  mounts: "ls-eastern-kingdoms", pets: "map-dunmorogh", toys: "ls-gnomeregan", appearances: "ls-blackrock-spire", weapons: "ls-blackrock-spire",
+  armor: "ls-blackrock-spire", convenience: "map-ironforge", services: "ls-deeprun-tram", guild: "map-ironforge", bundles: "realm-bronzebeard",
+  "bazaar-tokens": "ls-uldaman",
+};
+export function shopKeyArt(slug: string | null | undefined, parent?: string | null): string {
+  return art(CAT_KEY[slug ?? ""] ?? CAT_KEY[parent ?? ""] ?? "ls-snowgrave", true);
+}
+/** Event art for a sale label (captured store news art), else the store banner. */
+export function shopEventArt(label: string | null | undefined): string {
+  const l = (label ?? "").toLowerCase();
+  if (/winter ?veil/.test(l)) return shopWebArt("event-winterveil");
+  if (/hallow/.test(l)) return shopWebArt("event-hallowsend");
+  if (/pilgrim/.test(l)) return shopWebArt("event-pilgrim");
+  return shopWebArt("hero");
+}
+/** Mount renders captured from the store, by offer name. */
+const PROMO = ["swift-spectral-tiger", "big-battle-bear", "riding-turtle", "savage-raptor", "celestial-charger"];
+export function shopPromo(name: string): string | null {
+  const k = artSlug(name.replace(/^(reins|keys) (of|to) the /i, ""));
+  return PROMO.includes(k) ? shopWebArt(`promo-${k}`) : null;
+}

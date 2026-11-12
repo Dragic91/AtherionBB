@@ -2,6 +2,7 @@
 // function has the same name/signature the Tauri bridge exposes; see README.md "Mock calls".
 // Nothing here touches the disk or the network.
 import * as data from "./mock-data";
+import { setShopEmitter } from "./mock-shop";
 import type {
   AddonProfile,
   ArmoryResult,
@@ -63,6 +64,7 @@ export function on<K extends keyof EngineEvents>(event: K, cb: Handler<K>): Unli
 function emit<K extends keyof EngineEvents>(event: K, payload: EngineEvents[K]) {
   handlers.get(event)?.forEach((h) => h(payload));
 }
+setShopEmitter(emit);
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const clone = <T>(v: T): T => structuredClone(v);
@@ -741,8 +743,8 @@ export async function discordGet(): Promise<import("./types").DiscordInfo> {
 // ---- facade extras (real engine has these too; see launcher/engine-ts/src/facade)
 export * from "./types";
 /** Mock: every server-backed feature pretends to be live. */
-export const connected: import("./types").Connected = { accounts: true, realmApi: true, news: true, social: true, armory: true, launcherUpdate: true, wtfSync: true };
-export const NOT_CONNECTED_TEXT: Record<keyof import("./types").Connected, string> = { accounts: "", realmApi: "", news: "", social: "", armory: "", launcherUpdate: "", wtfSync: "" };
+export const connected: import("./types").Connected = { accounts: true, realmApi: true, news: true, social: true, armory: true, launcherUpdate: true, wtfSync: true, shop: true };
+export const NOT_CONNECTED_TEXT: Record<keyof import("./types").Connected, string> = { accounts: "", realmApi: "", news: "", social: "", armory: "", launcherUpdate: "", wtfSync: "", shop: "" };
 export async function feedConnect(feedUrl: string, _token?: string): Promise<import("./types").FeedTest> {
   await wait(900);
   const ok = /^https?:\/\//.test(feedUrl);
@@ -758,3 +760,7 @@ export async function clientArtStatus(): Promise<import("./types").ClientArtInfo
 export async function clientArtExtract(): Promise<import("./types").ClientArtInfo> {
   return clientArtStatus();
 }
+
+// ---- P20.16 shop (mock /v1/shop/*: mock-shop.ts) + the shared shop rules
+export * from "./mock-shop";
+export * from "$engine/facade/shop-logic";

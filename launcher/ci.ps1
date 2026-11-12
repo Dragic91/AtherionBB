@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Local CI for the Bronzebeard launcher (LAUNCHER.md §6.5): UI install/check/build, cargo fmt --check,
+  Local CI for the Bronzebeard launcher (LAUNCHER.md §6.5): UI install/check/build, ui-v3 shop UI tests + axe, cargo fmt --check,
   clippy -D warnings, workspace tests (with the apply failpoints), cargo deny when installed.
 .EXAMPLE
   powershell -NoProfile -ExecutionPolicy Bypass -File launcher\ci.ps1 > ci.txt
@@ -58,6 +58,11 @@ if (-not $SkipUi) {
     $ui3 = Join-Path $PSScriptRoot 'ui-v3'
     Run 'ui-v3: npm ci' 'npm ci --no-audit --no-fund' $ui3
     Run 'ui-v3: svelte-check' 'npm run check' $ui3
+    # P20.16 shop: the mock build drives the shop UI tests (buy, gift, wishlist, badge, keyboard-only purchase, offline,
+    # test payment, public build) and the axe check of every page and shop state; the real build below replaces it
+    Run 'ui-v3: build:mock (shop tests + axe)' 'npm run build:mock' $ui3
+    Run 'ui-v3: shop UI tests (mock /v1/shop)' 'node scripts/shop-test.mjs' $ui3
+    Run 'ui-v3: axe (WCAG 2.x A/AA, every page + shop state)' 'node scripts/axe.mjs' $ui3
     Run 'ui-v3: build (real engine, no client art)' 'npm run build' $ui3
 }
 

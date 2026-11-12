@@ -498,3 +498,74 @@ ode_modules.bin	auri icon`, android/ios outputs discarded); `icon.ico` = 6 sizes
   `channel_of` (no channel in the path), live-tested only with a static device token. (3) `bb-publish sync` copies the game feed
   only; sync `<feed>\launcher-art` as its own feed. (4) The code-signing root is still untrusted on this PC until the owner runs
   `trust-codesign-cert.ps1` (unchanged from P16.6).
+
+## P20.16: launcher Shop page, badge, toasts (2026-11-12)
+
+Contract: `docs/systems/P20-shop-spec.md` §11 / §13.4 / §13.5; three "CHANGED (launcher)" notes were added there (the
+`/v1/shop` JSON shapes incl. a `min`/`max` price filter, the public-build switch for the mock checkout, tray badge /
+toast / preview details). bb-api's shop is built in parallel (P20.11/P20.12): everything here is tested against mocks.
+
+- **Client crate** `crates/bb-api-client/src/shop.rs`: one call per route, `Value` pass-through (the UI gets the API shape),
+  typed only `Notices` and `Checkout`. Input is checked before a request leaves the PC: SKU (`[A-Za-z0-9._:-]{1,48}`), slug,
+  sort/origin lists, text without control characters, page clamp, UUIDv4 idempotency key, gift (letters-only character
+  name, ≤ 140-char message, no own target with a gift), ≤ 20 lines, no duplicate lines. Public reads (catalog, offer)
+  send the bearer when there is one. `checkout_url_ok`: https, or the API's own origin (the mock page is bb-api-served);
+  `allow_mock = false` refuses the mock page. Tests: pure (`shop::tests`) + `shop_api_tests.rs`, an in-process multi-request
+  mock of `/v1/shop` (wallet, idempotent orders, wishlist, notices) checking path, query, bearer and body on the wire.
+- **Shell** `src-tauri/src/shop.rs`: 22 commands (`build.rs` + capability `allow-shop-*`), bearer calls through
+  `account::authed` (401 → `login_required`, session cleared), public reads retry anonymously when a stale bearer is
+  refused. Catalog cache per query (`%LOCALAPPDATA%\…\shop-cache\catalog-<fnv64>.json`, newest 40) answers with
+  `offline: true` when the API is unreachable. Background notices poll (start + 8 s, then 60 s while the window is visible,
+  15 min hidden; `shop_notices_poll` / orders / payments wake it early; sign-in, sign-out and account switch reset it) emits
+  `shop-notices`, sets the tray icon (window icon + an orange dot drawn in Rust, `badge_icon`) and tooltip "Bronzebeard: N new
+  in the Shop", and shows one Windows notification per new delivered / gift / refund / sale notice (line names from the
+  order), at most 3 per poll + a summary; toasted ids are kept per account in `%APPDATA%\…\shop-notices.json` (300 newest),
+  so a restart never repeats one. Product art: `shop_art_ensure` builds `clientart::Entry`s for the shown offers'
+  `Interface\Icons\<icon>.blp` / collection-art path and extracts them (union with what is there; the extractor swaps whole
+  folders) into `%LOCALAPPDATA%\…\shop-art\` (`shopicon-*.png`, `shopart-*.png`), served by `art.rs` as the third folder.
+- **Dependency:** `tauri-plugin-notification =2.7.0` (2026-10-14; Apache-2.0/MIT; `cargo deny check` ok). It pulls
+  `notify-rust`, `tauri-winrt-notification`, `mac-notification-sys` and (Linux-only) `zbus`; only the WinRT path runs on
+  Windows. Called from Rust only (no JS permission). Windows shows the toasts under the app's AppUserModelID (set by the
+  NSIS installer); a debug build run from `target\` shows them under PowerShell's id.
+- **Public builds:** Cargo feature `public-build` (shell refuses a mock checkout URL; `shop_config.mockCheckoutAllowed =
+  false`) + `VITE_PUBLIC_BUILD=1` (UI shows "Payments are not available" for a mock provider). Private builds (all current
+  releases) open the mock checkout in the system browser, labelled TEST PAYMENT everywhere.
+- **engine-ts:** `api.ts` `shop` group, `facade/shop-types.ts`, `facade/shop-logic.ts` (pure rules shared by the real facade and
+  ui-v3's mock; 7 node tests), facade functions `shop*`, event `shop-notices`, `connected.shop`.
+- **ui-v3:** see `ui-v3/README.md` "Shop". Tests: `scripts/shop-test.mjs` (14 flows) + `scripts/axe.mjs` (15 shop states)
+  in `ci.ps1` on the mock build; then the real build is made again for embedding.
+- **Art:** `tools/client-art.list` += `shop-dp` + 23 `shop-cat-*` (all 24 extracted from the owner's client, 0 missing);
+  `tools/client-art-pack.list` += 14 web-store `shop-*` lines (banner, category tiles, mount renders) that reach the app only
+  through the launcher-art sub-feed: `tools/publish/stage-launcher-art.ps1` now stages them as PNG (`ui-v3/scripts/
+  webp-to-png.mjs`; tried into the scratchpad only: 24 files, nothing published). `bb-launch client-art --list <file>`
+  extracts any list (used for the mock catalog's dev icons).
+- **Not done here (needs bb-api):** the real-API contract run (`85-api.sh contract`) and an in-app run against the live
+  shop; "Preview in game" (no endpoint in §11).
+- **Adapting to the real bb-api (same day):** bb-api landed (`f9e6aac`) with partly different JSON than the launcher's spec note
+  (offer `priceDp` = list price + `finalPriceDp`, `flags` object, `category` slug, notices `at`/`seen`, `notices/seen`
+  needing `{all:true}`, query `owned=owned|unowned` + `minDp`/`maxDp`, mock checkout on the website origin) and then also added
+  the launcher's names (spec §11 "CHANGED (api): what bb-api actually serves"). The launcher accepts both: `engine-ts/src/
+  facade/shop-normalize.ts` (UI shapes from either form; tests with the f9e6aac shapes), `bb-api-client` sends bb-api's query
+  names and `{all:true}`, decodes notices with `at`/`seen`/`name` (`Notices::normalized`), and `checkout_url_ok` also allows
+  plain http on loopback / LAN / tailnet (the `base_url_ok` rule; still https anywhere else, never mock in `public-build`).
+  bb-api's extra routes are used: `POST /offers/{sku}/preview` ("Preview in game") and `POST /orders/{id}/resend`; error codes
+  follow spec §10.3 (`owned`, `not_sold`, `not_eligible`, `not_cancellable`, `invalid_input` on `toCharacter`); gifts to one of
+  your own characters are refused in the UI before sending. Error texts: spec §10.3 codes only (+ `not_cancellable`,
+  `payments_unavailable`); UI-side checks have their own texts (`SHOP_UI_TEXT`).
+- **Real bb-api run** (`crates/bb-api-client/tests/shop_live.rs`, gated `BB_SHOP_LIVE=1`): a private bb-api (bb-api main
+  dd5cf28 built into its own target dir, port 8798, `[server] environment = "dev"`, schema `bb_shop_test` via `bb-api seed-test` +
+  `POST /__mock/reset`, `[shop.payments] provider = "mock"`, `mock_ack = "NO-REAL-MONEY"`; never the live API on 8095): public
+  config + catalog, login with the seeded BBPLAYER, owned/price/min-max filters, detail + suggest, idempotent order charged once,
+  Undo refund, unknown gift recipient (`invalid_input` on `toCharacter`), wishlist + sale alert + notices seen, preview in game,
+  mock checkout → pay → +15+3 DP, URL rule. It found one real bug: bb-api dd5cf28 sends both `at` and `createdAt` on notices, and
+  a serde alias rejects the duplicate → `at` is now its own field (`notices_decode_both_names`). The raw answers
+  (`BB_SHOP_LIVE_SAMPLES`) also run through the TS normalizer (`engine-ts/test/shop-live-samples.test.ts`, gated by
+  `BB_SHOP_SAMPLES`): found that bb-api repeats `listPriceDp` = `priceDp` without a reduction (no strikethrough now) and sends
+  `item` instead of `tooltip` on details (tooltip built from it). Not done: the shell commands + UI inside the real app against
+  the real shop (needs the live API with the shop, P20.18).
+- **Art pass after the owner's web-shop review (2026-11-13):** `ProductArt.svelte` (render → captured mount render → store
+  category render on a category tint → client key art + large icon; icon chip + rarity bar) on cards, detail (440 px), banner
+  (with sale event art) and checkout thumbnails. Pack/stage: `client-art-pack.list` += 4 store promo tiles + 3 event captures;
+  `pack-art.mjs` and `stage-launcher-art.ps1` take every `assets-private/shop-renders/<sku>/{card,hero}.webp` as
+  `shoprender-<sku slug>-<kind>` (none exist yet: the slot falls back). Found on the way: the global `.chip` class (filter chips)
+  styled the art's icon chip → renamed `pa-chip` / `pa-big`.

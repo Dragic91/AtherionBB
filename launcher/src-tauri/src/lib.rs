@@ -9,6 +9,7 @@ pub mod logging;
 pub mod paths;
 pub mod selfupdate;
 pub mod settings;
+pub mod shop;
 
 use std::sync::Mutex;
 
@@ -117,6 +118,7 @@ pub fn run() {
     let shell = engine::Shell::new(&paths.config_dir, exe_dir.clone());
     let accounts = account::AccountState::load(&paths.config_dir);
     let art_state = art::ArtState::new(&paths.local_dir);
+    let shop_state = shop::ShopState::new(&paths.local_dir, &paths.config_dir);
     let state = AppState {
         paths: paths.clone(),
         defaults,
@@ -138,12 +140,14 @@ pub fn run() {
     }
     builder
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(selfupdate::SelfUpdate::default())
         .manage(state)
         .manage(shell)
         .manage(accounts)
         .manage(art_state)
+        .manage(shop_state)
         // client-origin art lives outside the bundle (D-032), served from %LOCALAPPDATA% only
         .register_uri_scheme_protocol(art::SCHEME, |ctx, req| {
             art::protocol(ctx.app_handle(), &req)
@@ -215,6 +219,30 @@ pub fn run() {
             account::realm_status_api,
             art::client_art_status,
             art::client_art_extract,
+            shop::shop_config,
+            shop::shop_catalog,
+            shop::shop_offer,
+            shop::shop_suggest,
+            shop::shop_packs,
+            shop::shop_wallet,
+            shop::shop_ledger,
+            shop::shop_order_create,
+            shop::shop_orders,
+            shop::shop_order,
+            shop::shop_order_cancel,
+            shop::shop_refund_request,
+            shop::shop_order_resend,
+            shop::shop_preview,
+            shop::shop_wishlist,
+            shop::shop_wishlist_put,
+            shop::shop_wishlist_delete,
+            shop::shop_notices,
+            shop::shop_notices_seen,
+            shop::shop_notices_poll,
+            shop::shop_checkout,
+            shop::shop_payments,
+            shop::shop_payment,
+            shop::shop_art_ensure,
             selfupdate::launcher_update_check,
             selfupdate::launcher_update_status,
             selfupdate::launcher_update_install
@@ -252,6 +280,7 @@ pub fn run() {
             engine::start_scheduler(app.handle().clone());
             selfupdate::start_scheduler(app.handle().clone());
             art::ensure(app.handle());
+            shop::start_poll(app.handle().clone());
             Ok(())
         })
         .on_window_event(|window, event| {

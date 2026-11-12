@@ -91,6 +91,11 @@ fn st(app: &AppHandle) -> tauri::State<'_, AccountState> {
     app.state::<AccountState>()
 }
 
+/// The active session (shop: bearer for public reads, per-account notice state).
+pub(crate) fn active_session(app: &AppHandle) -> Option<StoredSession> {
+    app.try_state::<AccountState>()?.active()
+}
+
 /// The active session's feed token, if it is still valid (used by `engine::feed_cfg`).
 pub fn active_feed_token(app: &AppHandle) -> Option<String> {
     let s = app.try_state::<AccountState>()?.active()?;
@@ -102,7 +107,7 @@ fn err(code: &str, message: impl Into<String>) -> ApiError {
     ApiError::new(code, message)
 }
 
-fn login_required() -> ApiError {
+pub(crate) fn login_required() -> ApiError {
     let mut e = err(
         "login_required",
         "Your sign-in has expired or was revoked. Please sign in again.",
@@ -120,7 +125,7 @@ fn api_url(app: &AppHandle) -> String {
         .clone()
 }
 
-fn client(app: &AppHandle) -> Result<ApiClient, ApiError> {
+pub(crate) fn client(app: &AppHandle) -> Result<ApiClient, ApiError> {
     let u = api_url(app);
     if u.is_empty() {
         return Err(err(
@@ -138,7 +143,7 @@ fn bearer_client(app: &AppHandle) -> Result<(ApiClient, StoredSession), ApiError
 }
 
 /// Forget the active session (memory, `session.bin`, its saved copy).
-fn clear_active(app: &AppHandle) {
+pub(crate) fn clear_active(app: &AppHandle) {
     let a = st(app);
     let mut i = a.inner.lock().expect("account lock");
     if let Some(s) = i.active.take()
@@ -175,7 +180,7 @@ fn set_active(
 }
 
 /// Run an authenticated call; 401 → clear the session, `login_required`.
-async fn authed<T, F, Fut>(app: &AppHandle, f: F) -> Result<T, ApiError>
+pub(crate) async fn authed<T, F, Fut>(app: &AppHandle, f: F) -> Result<T, ApiError>
 where
     F: FnOnce(ApiClient) -> Fut,
     Fut: Future<Output = Result<T, ApiError>>,
@@ -268,6 +273,7 @@ pub async fn auth_login(
     if remember {
         save_last_account(&app, &s.account.name);
     }
+    crate::shop::session_changed(&app);
     tracing::info!(account = %s.account.name, remember, "signed in");
     Ok(view(&s, false, remember, warning))
 }
@@ -391,6 +397,7 @@ pub async fn auth_logout(app: AppHandle) -> Result<(), ApiError> {
         }
         clear_active(&app);
         tracing::info!(account = %s.account.name, "signed out");
+        crate::shop::session_changed(&app);
     }
     Ok(())
 }
@@ -469,6 +476,7 @@ pub async fn account_switch(app: AppHandle, name: String) -> Result<Value, ApiEr
     }
     save_last_account(&app, &name);
     tracing::info!(account = %name, "switched account");
+    crate::shop::session_changed(&app);
     match auth_session(app.clone()).await? {
         Some(v) => Ok(v),
         None => Err(login_required()),

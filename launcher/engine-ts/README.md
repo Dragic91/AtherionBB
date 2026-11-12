@@ -113,3 +113,26 @@ tailnet addresses (owner LAN feed before TLS). P16.5: `apiUrl` (account server, 
 `feed_busy`, `no_release`, `signature_*`/`bad_signature`, `rollback_refused`, `disk_space`,
 `game_running`, `busy`, `repair_needed`, `graphics_twins`, `launcher_update_required`,
 `folder_rejected` (details = folder problems), `offline` (download needed while offline).
+
+## P20.16 shop (real: shell `shop.rs` → `bb-api-client::shop` → bb-api `/v1/shop/*`)
+Shapes: `facade/shop-types.ts` (= the API JSON, `docs/systems/P20-shop-spec.md` §11 "CHANGED (launcher): response shapes";
+passed through unchanged). Rules the UI shows: `facade/shop-logic.ts` (pure, `test/shop-logic.test.ts`): `newIdemKey`,
+`countdown`, `offerBadges`, `buyState` (+ the reason in words), `lockedText`, `cartTotal`, `ORDER_STATE` / `LINE_STATE`,
+`SHOP_ERRORS` / `shopErrorText`, `noticeText`, `wishlistOnSale`, `shopBadge`, `cleanQuery`, `giftNameOk`, `fmtDp`, `fmtMoney`.
+
+| Facade | Shell command | Notes |
+|---|---|---|
+| `shopConfig()` | `shop_config` | + `mockCheckoutAllowed` (false in a `public-build` shell) |
+| `shopCatalog(q)` | `shop_catalog` | bearer when signed in (owned / wishlisted); cached per query, `offline: true` + `cachedAt` when unreachable |
+| `shopOffer(sku)`, `shopSuggest(q)`, `shopPacks()` | `shop_offer`, `shop_suggest`, `shop_packs` | public |
+| `shopWallet()`, `shopLedger(p)` | `shop_wallet`, `shop_ledger` | bearer (401 → session cleared, `login_required`) |
+| `shopOrderCreate(o)`, `shopOrders(p)`, `shopOrder(id)`, `shopOrderCancel(id)`, `shopRefundRequest(id, reason, lines?)` | `shop_order_create`, … | `o.idemKey` = one UUIDv4 per attempt (retry = same order) |
+| `shopWishlist()`, `shopWishlistSet(sku, on, notifySale)` | `shop_wishlist`, `shop_wishlist_put/delete` | |
+| `shopNotices()`, `shopNoticesSeen(ids?)`, `shopNoticesPoll()` | `shop_notices`, `shop_notices_seen`, `shop_notices_poll` | badge; the poll wakes the shell's background task |
+| `shopCheckout(pack, idemKey)`, `shopPayments(p)`, `shopPayment(id)` | `shop_checkout`, … | the shell opens the checkout URL in the system browser (https or the API origin only) |
+| `shopArtEnsure(icons, art)` | `shop_art_ensure` | extracts the shown offers' icons / collection art from the player's client (D-032); event `client-art` when done |
+
+Event `shop-notices` (`ShopNotices`): every background poll (60 s visible, 15 min hidden / tray). `connected.shop` = true.
+`mockShop` is a no-op here (ui-v3's mock has the scenarios).
+`facade/shop-normalize.ts` maps bb-api's f9e6aac JSON (and the launcher-note names it later added) onto these shapes
+(`test/shop-normalize.test.ts`). Also: `shopOrderResend(id)` (`shop_order_resend`), `shopPreviewInGame(sku)` (`shop_preview`).

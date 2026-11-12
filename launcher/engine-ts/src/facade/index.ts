@@ -94,6 +94,7 @@ export const connected: Connected = {
   armory: true,
   launcherUpdate: true,
   wtfSync: false,
+  shop: true,
 };
 
 /** Plain-language "not connected yet" line per feature, for empty states and banners. */
@@ -105,6 +106,7 @@ export const NOT_CONNECTED_TEXT: Record<keyof Connected, string> = {
   armory: "The Armory / World Database API is not reachable right now.",
   launcherUpdate: "Launcher self-update arrives with the signed installer (P16.6). This build does not update itself yet.",
   wtfSync: "Settings sync between PCs arrives with the private feed's upload side (P16.5). Local backups work now.",
+  shop: "The shop service is not reachable on the account server yet.",
 };
 
 const REALM_NAME = "Bronzebeard - Warcraft Reborn";
@@ -122,6 +124,8 @@ export const mockControl = {
   setMaintenance(_on: boolean) {},
 };
 export async function simulateGameExit(_exitCode = 0): Promise<void> {}
+/** mock-only shop control (ui-v3 mock: ?shop=<scenario>); no-op here */
+export const mockShop = { setScenario(_s: string, _freeze = false) {}, deliverNow() {} };
 
 // ------------------------------------------------------------------ events
 type Handler<K extends keyof EngineEvents> = (payload: EngineEvents[K]) => void;
@@ -211,6 +215,7 @@ async function start(): Promise<void> {
   setInterval(pollRealm, 60_000);
   void raw.app.trayMenu().then((m) => (trayMenu = m)).catch(() => {});
   await listen<R.LauncherUpdateInfo>("launcher-update", (e) => emit("launcher-update", mapLauncherUpdate(e.payload)));
+  await listen<import("./shop-types").ShopNotices>("shop-notices", (e) => emit("shop-notices", e.payload));
 }
 
 function mapProgress(p: R.Progress): Progress {
@@ -1210,4 +1215,74 @@ export async function clientArtExtract(): Promise<ClientArtInfo> {
   } catch (e) {
     throw err(e);
   }
+}
+
+// ================================================================== P20.16 shop (real: src-tauri/src/shop.rs → bb-api /v1/shop/*)
+// The API's shapes pass through unchanged (shop-types.ts). Rules the UI shows (badges, buy state, texts) are in
+// shop-logic.ts, shared with ui-v3's mock. Errors keep the API's code (`insufficient_funds`, `login_required`, …);
+// `shopErrorText` turns them into a sentence.
+export * from "./shop-logic";
+import type * as S from "./shop-types";
+import * as N from "./shop-normalize";
+export * from "./shop-normalize";
+
+const shopErr = (e: unknown): CommandError => err(e);
+async function shopCall<T>(f: () => Promise<T>): Promise<T> {
+  await ensureStarted();
+  try {
+    return await f();
+  } catch (e) {
+    throw shopErr(e);
+  }
+}
+export const shopConfig = () => shopCall(async () => N.normConfig(await raw.shop.config(), true));
+let lastCats: S.ShopCategory[] = [];
+export const shopCatalog = (q: S.ShopQuery = {}) =>
+  shopCall(async () => {
+    const c = N.normCatalog(await raw.shop.catalog(q));
+    if (c.categories.length) lastCats = c.categories;
+    return c;
+  });
+export const shopOffer = (sku: string) => shopCall(async () => N.normDetail(await raw.shop.offer(sku), lastCats));
+export async function shopSuggest(q: string): Promise<S.ShopSuggestion[]> {
+  if (q.trim().length < 2) return [];
+  try {
+    return ((await raw.shop.suggest(q.trim())).suggestions ?? []).map(N.normSuggestion);
+  } catch {
+    return [];
+  }
+}
+export const shopPacks = () => shopCall(() => raw.shop.packs());
+export const shopWallet = () => shopCall(() => raw.shop.wallet());
+export const shopLedger = (page = 1) => shopCall(async () => { const l = await raw.shop.ledger(page); return { ...l, items: l.items.map(N.normLedgerRow) }; });
+export const shopOrderCreate = (o: S.NewShopOrder) => shopCall(async () => N.normOrder(await raw.shop.orderCreate(o)));
+export const shopOrders = (page = 1) => shopCall(async () => { const l = await raw.shop.orders(page); return { ...l, items: l.items.map(N.normOrder) }; });
+export const shopOrder = (id: string) => shopCall(async () => N.normOrder(await raw.shop.order(id)));
+export const shopOrderCancel = (id: string) => shopCall(async () => N.normOrder(await raw.shop.orderCancel(id)));
+export const shopOrderResend = (id: string) => shopCall(async () => N.normOrder(await raw.shop.orderResend(id)));
+/** "Preview in game": the worldserver shows the try-on at the character's next login (bb-api). */
+export const shopPreviewInGame = (sku: string) => shopCall(() => raw.shop.preview(sku));
+export const shopRefundRequest = (id: string, reason: string, lines?: number[]) => shopCall(async () => N.normOrder(await raw.shop.refundRequest(id, reason, lines)));
+export const shopWishlist = () => shopCall(async () => ({ items: (await raw.shop.wishlist()).items.map(N.normWish) }));
+/** Add (with sale alerts) or remove a wishlist item. */
+export async function shopWishlistSet(sku: string, on: boolean, notifySale = true): Promise<void> {
+  await shopCall(() => (on ? raw.shop.wishlistPut(sku, notifySale).then(() => undefined) : raw.shop.wishlistDelete(sku)));
+}
+export const shopNotices = () => shopCall(() => raw.shop.notices());
+export const shopNoticesSeen = (ids?: string[]) =>
+  shopCall(async () => {
+    const r = await raw.shop.noticesSeen(ids);
+    // bb-api answers 204: ask for the count again
+    return r && typeof r.unseen === "number" ? r : { unseen: (await raw.shop.notices()).unseen };
+  });
+export async function shopNoticesPoll(): Promise<void> {
+  if (raw.inTauri) await raw.shop.noticesPoll().catch(() => {});
+}
+export const shopCheckout = (packSku: string, idemKey: string) => shopCall(() => raw.shop.checkout(packSku, idemKey));
+export const shopPayments = (page = 1) => shopCall(() => raw.shop.payments(page));
+export const shopPayment = (id: string) => shopCall(() => raw.shop.payment(id));
+/** Ask the shell to extract the shown offers' icons / art from the player's client (no-op outside the app). */
+export async function shopArtEnsure(icons: string[], art: string[] = []): Promise<void> {
+  if (!raw.inTauri || (!icons.length && !art.length)) return;
+  await raw.shop.artEnsure([...new Set(icons)], [...new Set(art)]).catch(() => {});
 }

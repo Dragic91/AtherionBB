@@ -1,6 +1,6 @@
 <script lang="ts" module>
   // Thin line icons from Lucide (ISC licence, bundled at build time via the `lucide` package; see ASSETS.md).
-  import { ArchiveRestore,ArrowLeft,ArrowLeftRight,ArrowRight,ArrowUpDown,Bell,BookOpen,ChartColumn,Check,ChevronDown,ChevronLeft,ChevronRight,ChevronUp,CircleX,Clock,Cloud,Copy,Cpu,Download,Ellipsis,ExternalLink,Eye,Folder,Funnel,Gem,Globe,Hammer,HardDrive,RotateCcwClock,House,Image,Inbox,Info,LayoutGrid,List,Lock,LogOut,Menu,MessageSquare,MessagesSquare,Minus,Mountain,Network,Newspaper,PanelRightClose,PanelRightOpen,Pause,Play,Plus,Power,Puzzle,RefreshCw,ScrollText,Search,Send,Settings,Shield,ShieldCheck,Sparkles,Square,SquareArrowOutUpRight,Star,Swords,Tag,Trash,TriangleAlert,User,UserCog,UserPlus,Users,Wrench,X } from "lucide";
+  import { ArchiveRestore,ArrowLeft,ArrowLeftRight,ArrowRight,ArrowUpDown,Bell,BookOpen,ChartColumn,Check,ChevronDown,ChevronLeft,ChevronRight,ChevronUp,CircleX,Clock,Cloud,Copy,Cpu,Download,Ellipsis,ExternalLink,Eye,Folder,Funnel,Gem,Globe,Hammer,HardDrive,RotateCcwClock,House,Image,Inbox,Info,LayoutGrid,List,Lock,LogOut,Menu,MessageSquare,MessagesSquare,Minus,Mountain,Network,Newspaper,PanelRightClose,PanelRightOpen,Pause,Play,Plus,Power,Puzzle,RefreshCw,ScrollText,Search,Send,Settings,Shield,ShieldCheck,Sparkles,Square,SquareArrowOutUpRight,Star,Swords,Tag,Trash,TriangleAlert,User,UserCog,UserPlus,Users,Wrench,X,Heart,ShoppingCart,ShoppingBag,Gift,Coins,Wallet,Receipt,Store,Undo2,Gamepad2,Timer,Package,BadgePercent,CircleCheck,SlidersHorizontal } from "lucide";
   // The UI refers to icons by these short names only, so the set can be swapped in one place.
 
   type Node = [string, Record<string, string | number | undefined>][];
@@ -20,6 +20,9 @@
     mountain: Mountain, tag: Tag, send: Send, history: RotateCcwClock, eye: Eye, filter: Funnel, disk: HardDrive,
     network: Network, cloud: Cloud, rune: Gem, discord: community, menu: Menu, dots: Ellipsis,
     panelClose: PanelRightClose, panelOpen: PanelRightOpen,
+    heart: Heart, cart: ShoppingCart, bag: ShoppingBag, gift: Gift, coins: Coins, wallet: Wallet, receipt: Receipt,
+    store: Store, undo: Undo2, gamepad: Gamepad2, timer: Timer, package: Package, percent: BadgePercent,
+    checkCircle: CircleCheck, sliders: SlidersHorizontal,
   } as const satisfies Record<string, Node>;
   export type IconName = keyof typeof ICONS;
 </script>

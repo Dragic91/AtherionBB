@@ -27,8 +27,11 @@
   import Addons from "$lib/pages/Addons.svelte";
   import Settings from "$lib/pages/Settings.svelte";
   import Diagnostics from "$lib/pages/Diagnostics.svelte";
+  import Shop from "$lib/pages/Shop.svelte";
+  import { shop } from "$lib/shop.svelte";
+  import { startGamepad } from "$lib/gamepad";
 
-  const pages = { home: Home, game: Game, news: News, patchnotes: PatchNotes, armory: Armory, database: Database, screenshots: Screenshots, stats: Stats, account: Account, addons: Addons, settings: Settings, diagnostics: Diagnostics };
+  const pages = { home: Home, game: Game, news: News, patchnotes: PatchNotes, armory: Armory, database: Database, screenshots: Screenshots, stats: Stats, account: Account, addons: Addons, settings: Settings, diagnostics: Diagnostics, shop: Shop };
 
   // Deep links for review/screenshots: ?page=&scenario=&freeze=1&dialog=&wizard=&social=collapsed&panel=notifications|chat&news=<id>&hero=less
   const q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
@@ -37,6 +40,7 @@
   onMount(async () => {
     const scenario = (q.get("scenario") ?? undefined) as engine.Scenario | undefined;
     if (q.get("maintenance") === "0") engine.mockControl.setMaintenance(false);
+    if (q.get("shop")) engine.mockShop.setScenario(q.get("shop")!, q.get("freeze") === "1");
     await app.init({ scenario, freeze: q.get("freeze") === "1", page: (q.get("page") as Page) ?? undefined });
     if (q.get("news")) app.newsId = q.get("news");
     if (q.get("social") === "collapsed") app.socialCollapsed = true;
@@ -46,6 +50,20 @@
     if (q.get("wizard")) app.wizardOpen = true;
     if (q.get("slide")) app.slideIndex = Number(q.get("slide"));
     if (q.get("hero") === "less") app.heroCollapsed = true;
+    // shop deep links (mock review / shots): &shopview=browse|detail|wishlist|orders|points &sku= &cat= &q= &checkout=cart|gift|buy
+    const sv = q.get("shopview");
+    if (sv) shop.open(sv as typeof shop.view, { cat: q.get("cat") ?? undefined, q: q.get("q") ?? undefined, sale: q.get("sale") === "1" || undefined });
+    if (q.get("sku")) shop.openOffer(q.get("sku")!);
+    startGamepad();
+    const ck = q.get("checkout");
+    if (ck) {
+      const sku = q.get("sku") ?? "mount-big-battle-bear";
+      void engine.shopOffer(sku).then(async (d) => {
+        const extra = ck === "cart" ? await engine.shopOffer("pet-baby-blizzard-bear") : null;
+        if (ck === "cart") shop.cart = extra ? [d, extra] : [d];
+        shop.checkout = { lines: ck === "cart" && extra ? [d, extra] : [d], gift: ck === "gift", fromCart: ck === "cart" };
+      });
+    }
     const dlg = q.get("dialog");
     if (dlg === "error") app.dialog = { kind: "error", error: (app.engine?.error ?? { code: "BB-LOCKED", message: "Data/patch-BB.MPQ is in use by another process.", step: "applying", details: "MoveFileExW failed 3× (os error 32). Transaction rolled back." }) };
     else if (dlg === "rollback") app.dialog = { kind: "rollback", version: "1.1.3" };
@@ -66,6 +84,25 @@
   $effect(() => {
     void app.page;
     main?.scrollTo({ top: 0 });
+  });
+
+  // P20.16 shop: start (wallet, notices badge, new items) once signed in; again for another account
+  let shopAcct = "";
+  $effect(() => {
+    const n = app.ready && app.session && !app.session.local ? app.session.account.name : "";
+    if (n && n !== shopAcct) {
+      const first = !shopAcct;
+      shopAcct = n;
+      void (first ? shop.start() : shop.refresh());
+    }
+  });
+  // leaving the Shop after seeing its updates marks them read (Battle.net-style); visiting clears the new-items count
+  let wasShop = false;
+  $effect(() => {
+    const now = app.page === "shop";
+    if (now && !wasShop) shop.visited();
+    if (!now && wasShop) void shop.markSeen();
+    wasShop = now;
   });
 
   function keys(e: KeyboardEvent) {

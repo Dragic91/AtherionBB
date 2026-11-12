@@ -1,13 +1,15 @@
-//! Client art at runtime (D-032, D-036). The UI's real WoW/Ascension images are never bundled. Two local folders
+//! Client art at runtime (D-032, D-036). The UI's real WoW/Ascension images are never bundled. Three local folders
 //! feed the `bbart` URI scheme (`http://bbart.localhost/<name>` on Windows):
 //! - `%LOCALAPPDATA%\Bronzebeard\Launcher\client-art\`: extracted on first run from the player's own Standard
 //!   profile (read-only, `bb_client::clientart`): loading screens, crests, icons, stitched zone paintings.
 //! - `%LOCALAPPDATA%\Bronzebeard\Launcher\launcher-art\`: the art that is in no MPQ (cinematic hero loops
 //!   `hero-<id>.webm` + `hero-<id>-poster.png`), installed from the private feed's signed `launcher-art/`
 //!   sub-feed by the same engine as the game (signature, anti-rollback, SHA-256, transactional apply; D-036).
+//! - `%LOCALAPPDATA%\Bronzebeard\Launcher\shop-art\`: the shop's product art (item icons, collection art) the Shop
+//!   page asks for, extracted on demand from the same client (`shop::shop_art_ensure`, P20.16).
 //!
 //! Only `[a-z0-9-]+.png`, `[a-z0-9-]+.webm` and `manifest.json` (client-art only) are served; nothing outside
-//! the two folders is reachable. `.webm` answers HTTP Range requests (WebView2 seeks and loops with them): 206 +
+//! the three folders is reachable. `.webm` answers HTTP Range requests (WebView2 seeks and loops with them): 206 +
 //! Content-Range for one byte range (at most [`MAX_CHUNK`] bytes per answer), 416 for an unsatisfiable or
 //! malformed one; a range never reads more of the file than it returns.
 
@@ -218,11 +220,16 @@ pub fn protocol(app: &AppHandle, req: &Request<Vec<u8>>) -> Response<Vec<u8>> {
         .headers()
         .get(header::RANGE)
         .and_then(|v| v.to_str().ok());
-    respond(&[&st.dir, &st.layer_dir], req.uri().path(), range)
+    let shop = app.state::<crate::shop::ShopState>();
+    respond(
+        &[&st.dir, &st.layer_dir, shop.art_dir()],
+        req.uri().path(),
+        range,
+    )
 }
 
 /// Which client folder to read: the Standard (pristine) profile, else the active one.
-fn source_profile(app: &AppHandle) -> Option<PathBuf> {
+pub(crate) fn source_profile(app: &AppHandle) -> Option<PathBuf> {
     let s = app
         .state::<AppState>()
         .settings
@@ -398,6 +405,7 @@ pub fn client_art_status(app: AppHandle) -> Value {
 /// Re-extract (e.g. after a client update or when the cache was deleted) and re-check the layer.
 #[tauri::command]
 pub fn client_art_extract(app: AppHandle) -> Result<Value, CmdError> {
+    crate::shop::art_reset(&app);
     layer_start(&app);
     start(&app)?;
     Ok(status_value(&app.state::<ArtState>(), &app))

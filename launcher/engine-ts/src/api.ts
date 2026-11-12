@@ -41,6 +41,7 @@ import type {
   VerifyReport,
   WtfBackup,
 } from "./types";
+import type * as S from "./facade/shop-types";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -215,4 +216,38 @@ export const account = {
   dbSearch: (kind: DbKind, q: string, page = 1) => call<DbSearchResult>("db_search", { kind, q, page }),
   content: (kind: ContentKind) => call<ContentFeed>("content_get", { kind }),
   realmStatus: () => call<ApiRealmStatus>("realm_status_api"),
+};
+
+// ---------------------------------------------------------------- shop (P20.16, src-tauri/src/shop.rs → bb-api /v1/shop/*)
+// Shapes: facade/shop-types.ts (= the API JSON, spec §11 launcher note). Public reads send the session when signed in
+// (owned / wishlist flags); the catalog answers from the shell's cache with `offline: true` when the API is unreachable.
+export const shop = {
+  config: () => call<S.ShopConfig>("shop_config"),
+  catalog: (query: S.ShopQuery) => call<S.ShopCatalog>("shop_catalog", { query }),
+  offer: (sku: string) => call<S.ShopOfferDetail>("shop_offer", { sku }),
+  suggest: (q: string) => call<{ suggestions: S.ShopSuggestion[] }>("shop_suggest", { q }),
+  packs: () => call<S.ShopPacks>("shop_packs"),
+  wallet: () => call<S.ShopWallet>("shop_wallet"),
+  ledger: (page = 1) => call<S.ShopList<S.ShopLedgerRow>>("shop_ledger", { page }),
+  orderCreate: (order: S.NewShopOrder) => call<S.ShopOrder>("shop_order_create", { order }),
+  orders: (page = 1) => call<S.ShopList<S.ShopOrder>>("shop_orders", { page }),
+  order: (id: string) => call<S.ShopOrder>("shop_order", { id }),
+  orderCancel: (id: string) => call<S.ShopOrder>("shop_order_cancel", { id }),
+  refundRequest: (id: string, reason: string, lines?: number[]) => call<S.ShopOrder>("shop_refund_request", { id, lines, reason }),
+  orderResend: (id: string) => call<S.ShopOrder>("shop_order_resend", { id }),
+  /** "Preview in game" (bb-api POST /offers/{sku}/preview) */
+  preview: (sku: string) => call<{ sku: string; queued: boolean }>("shop_preview", { sku }),
+  wishlist: () => call<{ items: S.ShopWishItem[] }>("shop_wishlist"),
+  wishlistPut: (sku: string, notifySale = true) => call<S.ShopWishItem>("shop_wishlist_put", { sku, notifySale }),
+  wishlistDelete: (sku: string) => call<void>("shop_wishlist_delete", { sku }),
+  notices: () => call<S.ShopNotices>("shop_notices"),
+  noticesSeen: (ids?: string[]) => call<{ unseen: number }>("shop_notices_seen", { ids }),
+  /** wake the shell's background notices poll (badge + toasts) now */
+  noticesPoll: () => call<void>("shop_notices_poll"),
+  /** creates the payment and opens the checkout page in the system browser (never a webview) */
+  checkout: (packSku: string, idemKey: string) => call<S.ShopCheckout>("shop_checkout", { packSku, idemKey }),
+  payments: (page = 1) => call<S.ShopList<S.ShopPayment>>("shop_payments", { page }),
+  payment: (id: string) => call<S.ShopPayment>("shop_payment", { id }),
+  /** extract these item icons / collection art from the player's client (D-032); event `client-art` when done */
+  artEnsure: (icons: string[], art: string[] = []) => call<{ queued: number; running: boolean; error?: string }>("shop_art_ensure", { icons, art }),
 };

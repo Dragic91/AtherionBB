@@ -74,5 +74,65 @@
   "wizard": {
     "passes": 48,
     "violations": []
+  },
+  "shop-home": {
+    "passes": 48,
+    "violations": []
+  },
+  "shop-browse": {
+    "passes": 47,
+    "violations": []
+  },
+  "shop-category-filters": {
+    "passes": 46,
+    "violations": []
+  },
+  "shop-detail": {
+    "passes": 47,
+    "violations": []
+  },
+  "shop-detail-bundle": {
+    "passes": 49,
+    "violations": []
+  },
+  "shop-checkout": {
+    "passes": 52,
+    "violations": []
+  },
+  "shop-gift": {
+    "passes": 50,
+    "violations": []
+  },
+  "shop-order-placed": {
+    "passes": 51,
+    "violations": []
+  },
+  "shop-wishlist": {
+    "passes": 45,
+    "violations": []
+  },
+  "shop-orders": {
+    "passes": 47,
+    "violations": []
+  },
+  "shop-ledger": {
+    "passes": 50,
+    "violations": []
+  },
+  "shop-points": {
+    "passes": 46,
+    "violations": []
+  },
+  "shop-offline": {
+    "passes": 47,
+    "violations": []
+  },
+  "shop-balance": {
+    "passes": 50,
+    "violations": []
+  },
+  "shop-disabled": {
+    "passes": 43,
+    "violations": []
   }
 }

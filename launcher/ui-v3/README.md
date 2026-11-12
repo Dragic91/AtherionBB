@@ -161,3 +161,52 @@ Owner brief: real assets and logos, no AI slop, no random fonts, beat the CoA la
   `realapp-*.png` = the REAL shell (debug build, real engine on `dev:tauri`, portable home, real news + realm status from
   the API); side-by-sides `compare-home-vs-coa.png`, `compare-realapp-vs-coa.png`, `compare-home-vs-battlenet.png`,
   `compare-game-vs-battlenet.png` (owner's Battle.net names blurred). All gitignored.
+
+## Shop (P20.16, 2026-11-12)
+
+Contract: `docs/systems/P20-shop-spec.md` §11 (+ its "CHANGED (launcher)" notes) and §13.4/§13.5. Data path: UI →
+`$engine/facade` shop functions → shell `src-tauri/src/shop.rs` → `crates/bb-api-client/src/shop.rs` → bb-api `/v1/shop/*`,
+reusing the signed-in session (DPAPI). The mock (`src/lib/engine/mock-shop.ts`) mirrors that contract in the browser.
+
+- **Top bar:** a **SHOP** tab between Armory and Database with a badge (unseen shop notices + items new since the last
+  visit; screen-reader text says which), and the **balance widget** (client DP coin + balance; panel: Loyalty Points, orders on
+  their way, spent this month, Buy points, history; TEST label in test mode).
+- **Shop page** (`src/lib/pages/Shop.svelte`, components in `src/lib/components/shop/`): category rail with the client's
+  VanityStore category icons; search with suggestions (ARIA combobox); cart; TEST MODE pill.
+  - Home: rotating featured banner (pause, arrows, thumbnails; reduced motion = no rotation), Updates (deliveries, gifts,
+    refunds, wishlist sales; "Mark all read"), On sale now with real end-time countdowns, New, category tiles.
+  - Browse: owned/not owned, New, On sale, origin, DP price range, sort (featured, newest, price ↑↓, name), Load more.
+  - Detail: preview from the player's client (collection art, else the captured store render, else the icon), price with sale
+    end time, delivery / scope / origin, tooltip lines, bundle contents with owned lines struck through; Buy now, Add to cart,
+    Send as a gift, wishlist heart. Owned items cannot be bought twice; every disabled action says why.
+  - Checkout dialog: one confirmation, character picker (no realm step), gift with recipient + 140-character message,
+    total and balance after; then the live order state and Undo while the API allows it (60 s).
+  - Wishlist, Orders & history (orders with per-line delivery state, refund request, Donation Points ledger, point purchases),
+    Buy points (packs with the live bonus tiers; the checkout opens in the system browser; **TEST PAYMENT** banner; a public
+    build — `VITE_PUBLIC_BUILD=1` + shell feature `public-build` — shows "Payments are not available" for a mock provider).
+  - Offline: the shell's cached catalog with a banner; buying off with the reason.
+- **Keyboard / controller:** one tab stop per card grid, arrows move (↑↓ by row), Home/End, Enter opens, Esc goes back /
+  closes; rail ↑↓; the confirm button takes the focus when the order can be confirmed. A gamepad (`src/lib/gamepad.ts`,
+  standard mapping) drives the same paths: D-pad/stick = arrows, A = activate, B = Esc, LB/RB = tabs, Start = cart.
+- **Toasts:** the shell polls `/v1/shop/notices` (60 s visible, 15 min hidden/tray), puts a dot on the tray icon and shows a
+  Windows notification once per delivered / gift / refund / sale notice; the open UI also shows an in-app toast.
+
+Mock deep links: `?page=shop&shopview=browse|detail|wishlist|orders|points`, `&cat=<slug>`, `&q=<text>`, `&sale=1`,
+`&sku=<sku>` (detail), `&checkout=buy|cart|gift`, `&shop=offline|lowfunds|locked|empty|disabled|public`.
+
+Checks: `npm run build:mock && node scripts/shop-test.mjs` (15 flows: catalog, suggestions, buy + charged once + delivered,
+owned refused, delivery badge + toast + mark read, gift (own character refused, unknown name), Undo, wishlist, preview in game, not enough points, offline,
+keyboard-only purchase, test payment followed to the credit, public build, no page errors) and `node scripts/axe.mjs` (now 34
+states incl. 15 shop states). Both run in `launcher/ci.ps1`. Screenshots: `node scripts/shots.mjs shop-` (31 states × 2 sizes).
+
+**Product art (owner review of the web shop, 2026-11-13: "only icons … feels random").** No card or detail shows a lone
+icon in an empty box: `src/lib/components/shop/ProductArt.svelte` layers, best first, (1) the offer's own render
+(`assets-private/shop-renders/<sku>/{card,hero}.webp`, made by another agent; slot `shoprender-<sku>-card|hero`) or a captured
+store render of the same mount, (2) the store's own category render (transparent sidebar art) on a per-category tint
+(frost mounts, fel pets, arcane toys, blood appearances, gold convenience/tokens, sky services, ember bundles), (3) without any
+web art the category's client key art with the item icon large. The item icon stays as a quality-ringed chip; a rarity bar
+runs along the bottom. Cards are 208 px+ wide with 168 px art; the detail page has a 440 px art panel; the featured banner
+uses the same art over the sale's event art (Winter Veil / Hallow's End / Pilgrim's Bounty captures) or the store banner.
+Web art and renders reach the app only through the launcher-art sub-feed (D-036). `model.glb` (3D) is not delivered yet: the
+sub-feed carries only `.png`/`.webm` and the launcher has no 3D viewer; the detail art panel is the slot it would replace.
+Before/after: `screenshots/before/shop-*.png` (first pass) vs `screenshots/shop-*.png` (gitignored).

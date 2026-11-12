@@ -122,6 +122,23 @@ Copied from `E:\Bronzebeard\assets-private` (CATALOG.md) by `scripts/pack-art.mj
 | `spec-<class>.webp` (9) | 512×360 (crop 0,0,512,360) | `Data/patch-A.MPQ` : `Interface\AddOns\AwAddons\Textures\CAOverhaul\2\BG\bg-<class>-<spec>.blp` | character card banners, armory sheet |
 | `crest-<class>.webp` (9) | 64×64 | `Data/patch-I.MPQ` : `Interface\Icons\crest_<class>.blp` | class badges in list rows (account list view, armory results) |
 
+### Shop (P20.16, 2026-11-12)
+
+Three sources, none of them bundled or committed (spec `docs/systems/P20-shop-spec.md` §3.4, D-032 / D-036):
+
+| Files | Source | How it reaches the app | Use |
+|---|---|---|---|
+| `shop-dp` | `Interface\Store\dp_icon.blp` (client) | `launcher/tools/client-art.list` → runtime extraction (client-art) | DP coin: balance widget, prices, cart, packs |
+| `shop-cat-<x>` (23) | `Interface\AddOns\AwAddons\Textures\Collections\category-icon-<x>.blp` (client) | same | category rail, card watermark, detail preview |
+| `shopicon-<icon>`, `shopart-<stem>` | `Interface\Icons\<icon>.blp` / the offer's collection-art path, as the API names them per offer | the shell extracts exactly the shown offers' files on demand into `%LOCALAPPDATA%\…\shop-art\` (`src-tauri/src/shop.rs` `shop_art_ensure`) | product icons and art |
+| `shop-hero`, `shop-side-<x>` (8), `shop-promo-<mount>` (5), `shop-tile-<tl,tr,bl,br>`, `shop-event-<winterveil,hallowsend,pilgrim>`, `shoprender-<sku>-<card,hero>` | web-captured Ascension store art (+ news 505/518/521 event art) and the per-offer renders of `assets-private/shop-renders`, `E:\Bronzebeard\assets-private\ascension-store\…\image\shop\` (Wayback 20250410010446, spec §3.2) | **only** the signed launcher-art sub-feed (`tools/publish/stage-launcher-art.ps1` stages the `shop-*` lines of `launcher/tools/client-art-pack.list` as PNG via `scripts/webp-to-png.mjs`) | featured banner background, category tiles, featured mount renders |
+
+Not used: the store's realm/event card art (`card/*-shop.webp`: Blizzard/Hearthstone art), the payment brand marks (no real
+provider) and the `PreviewItems` collection plates (ornate frames). Dev/mock copies in `static/client-art/` come from
+`node scripts/pack-art.mjs` (web art) and `bb-launch client-art --list <list>` (client icons; the mock catalog's icons were
+extracted from `E:\Bronzebeard\game\client`, read-only). With no art, every shop image falls back to its category icon or
+hides (the card keeps its tinted surface).
+
 ## Sound: CC0 (reused from ui-v2)
 
 | Files | Source | Licence |

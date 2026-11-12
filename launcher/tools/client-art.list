@@ -89,3 +89,31 @@ Interface\Icons\Spell_Holy_RighteousFury.blp | icon-judgement | spell: Judgement
 Interface\Icons\Achievement_Zone_DunMorogh.blp | icon-zone-dun-morogh | zone: Dun Morogh |
 Interface\Icons\Achievement_Zone_Ironforge.blp | icon-zone-ironforge | zone: Ironforge |
 Interface\Icons\INV_Misc_QuestionMark.blp | icon-unknown | fallback icon |
+
+# --- shop (P20.16): DP coin + the VanityStore category icons (Interface\AddOns\AwAddons\Textures\Collections), 64x64 ---
+Interface\Store\dp_icon.blp | shop-dp | Donation Points coin: balance widget, prices, cart |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-armor.blp | shop-cat-armor | shop category icon (armor) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-bag.blp | shop-cat-bag | shop category icon (bag) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-book.blp | shop-cat-book | shop category icon (book) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-clothes.blp | shop-cat-clothes | shop category icon (clothes) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-druid.blp | shop-cat-druid | shop category icon (druid) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-enchantscroll.blp | shop-cat-enchantscroll | shop category icon (enchantscroll) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-featured.blp | shop-cat-featured | shop category icon (featured) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-food.blp | shop-cat-food | shop category icon (food) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-free.blp | shop-cat-free | shop category icon (free) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-hot.blp | shop-cat-hot | shop category icon (hot) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-illusions.blp | shop-cat-illusions | shop category icon (illusions) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-key.blp | shop-cat-key | shop category icon (key) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-misc.blp | shop-cat-misc | shop category icon (misc) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-mounts.blp | shop-cat-mounts | shop category icon (mounts) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-pets.blp | shop-cat-pets | shop category icon (pets) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-placeholder.blp | shop-cat-placeholder | shop category icon (placeholder) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-sale.blp | shop-cat-sale | shop category icon (sale) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-scroll.blp | shop-cat-scroll | shop category icon (scroll) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-services.blp | shop-cat-services | shop category icon (services) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-ticket.blp | shop-cat-ticket | shop category icon (ticket) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-toys.blp | shop-cat-toys | shop category icon (toys) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-weapon.blp | shop-cat-weapon | shop category icon (weapon) |
+Interface\AddOns\AwAddons\Textures\Collections\category-icon-wow.blp | shop-cat-wow | shop category icon (wow) |
+# Product icons and collection art are NOT listed here: the Shop page asks the shell for the offers it shows
+# (src-tauri shop.rs shop_art_ensure -> %LOCALAPPDATA%\Bronzebeard\Launcher\shop-art\shopicon-*.png / shopart-*.png).

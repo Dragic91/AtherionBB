@@ -61,6 +61,37 @@ export const SHOTS = {
   "dialog-uninstall": "page=settings&scenario=ready&dialog=uninstall&maintenance=0",
   "panel-notifications": "page=home&scenario=update&panel=notifications&maintenance=0",
   "panel-chat": "page=home&scenario=ready&panel=chat&maintenance=0",
+  // P20.16 shop (mock /v1/shop/*); "qs | selector" clicks the selector before the shot
+  "shop-home": "page=shop&scenario=ready&maintenance=0",
+  "shop-badge": "page=home&scenario=ready&maintenance=0",
+  "shop-balance": "page=shop&scenario=ready&maintenance=0 | .bal",
+  "shop-browse": "page=shop&shopview=browse&scenario=ready&maintenance=0",
+  "shop-category": "page=shop&shopview=browse&cat=mounts&scenario=ready&maintenance=0",
+  "shop-deals": "page=shop&shopview=browse&sale=1&scenario=ready&maintenance=0",
+  "shop-search": "page=shop&shopview=browse&q=tiger&scenario=ready&maintenance=0",
+  "shop-suggest": "page=shop&scenario=ready&maintenance=0 | type:#shop-q=spec",
+  "shop-empty-search": "page=shop&shopview=browse&q=zzzz&scenario=ready&maintenance=0",
+  "shop-detail": "page=shop&sku=mount-swift-spectral-tiger&scenario=ready&maintenance=0",
+  "shop-detail-owned": "page=shop&sku=mount-riding-turtle&scenario=ready&maintenance=0",
+  "shop-detail-locked": "page=shop&sku=app-tabard-of-the-forge&scenario=ready&maintenance=0",
+  "shop-detail-bundle": "page=shop&sku=bundle-bb-alpha-masters-founder&scenario=ready&maintenance=0",
+  "shop-detail-service": "page=shop&sku=svc-race-change&scenario=ready&maintenance=0",
+  "shop-checkout": "page=shop&sku=mount-big-battle-bear&checkout=buy&scenario=ready&maintenance=0",
+  "shop-cart": "page=shop&sku=mount-big-battle-bear&checkout=cart&scenario=ready&maintenance=0",
+  "shop-gift": "page=shop&sku=bt-1000&checkout=gift&scenario=ready&maintenance=0",
+  "shop-order-placed": "page=shop&sku=mount-big-battle-bear&checkout=buy&scenario=ready&maintenance=0 | .modal .btn.primary",
+  "shop-lowfunds": "page=shop&sku=mount-big-battle-bear&checkout=buy&shop=lowfunds&scenario=ready&maintenance=0",
+  "shop-wishlist": "page=shop&shopview=wishlist&scenario=ready&maintenance=0",
+  "shop-orders": "page=shop&shopview=orders&scenario=ready&maintenance=0",
+  "shop-ledger": "page=shop&shopview=orders&scenario=ready&maintenance=0 | [role=radio]:nth-child(2)",
+  "shop-payments": "page=shop&shopview=orders&scenario=ready&maintenance=0 | [role=radio]:nth-child(3)",
+  "shop-points": "page=shop&shopview=points&scenario=ready&maintenance=0",
+  "shop-points-paying": "page=shop&shopview=points&scenario=ready&maintenance=0 | .pack .btn",
+  "shop-points-public": "page=shop&shopview=points&shop=public&scenario=ready&maintenance=0",
+  "shop-offline": "page=shop&shopview=browse&shop=offline&scenario=ready&maintenance=0",
+  "shop-locked": "page=shop&sku=mount-big-battle-bear&shop=locked&scenario=ready&maintenance=0",
+  "shop-empty": "page=shop&shopview=browse&shop=empty&scenario=ready&maintenance=0",
+  "shop-disabled": "page=shop&shop=disabled&scenario=ready&maintenance=0",
 };
 const SIZES = [
   [1280, 800],
@@ -96,9 +127,19 @@ try {
     page.on("console", (m) => m.type() === "error" && console.error(`[console] ${m.text()}`));
     for (const [name, qs] of Object.entries(SHOTS)) {
       if (filter.length && !filter.some((f) => name.includes(f))) continue;
-      await page.goto(`${BASE}/?${qs}&freeze=1`, { waitUntil: "networkidle" });
+      const [q, act] = qs.split(" | ");
+      await page.goto(`${BASE}/?${q}&freeze=1`, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(1300);
+      if (act?.startsWith("type:")) {
+        const [sel, text] = act.slice(5).split("=");
+        await page.fill(sel, "");
+        await page.type(sel, text, { delay: 30 });
+        await page.waitForTimeout(700);
+      } else if (act) {
+        await page.click(act);
+        await page.waitForTimeout(900);
+      }
       const file = path.join(out, `${name}${process.env.NOART ? "-noart" : ""}-${w}x${h}.png`);
       await page.screenshot({ path: file });
       console.log(file);

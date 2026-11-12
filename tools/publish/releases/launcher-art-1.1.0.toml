@@ -1,0 +1,20 @@
+# Launcher-art layer 1.1.0 (D-036): the hero loops + posters of 1.0.0 plus the P20.16 shop art (web-captured store
+# art: banner, category tiles, mount renders; launcher/tools/client-art-pack.list shop-* lines, spec §3.2 / §3.4).
+# Not a game release: it is published to the launcher-art/ SUB-FEED, never to the game feed root:
+#   powershell -File tools\publish\stage-launcher-art.ps1 -Version 1.1.0
+#   .\publish.ps1 build releases\launcher-art-1.1.0.toml --feed E:\Bronzebeard\feed\launcher-art --key E:\Bronzebeard\secrets\signing\bb-feed-2026a.key.json
+# The launcher (src-tauri art.rs) reads <feedUrl>launcher-art/channels/stable.json, accepts only flat
+# [a-z0-9-]+.(webm|png) files, and installs them into %LOCALAPPDATA%\Bronzebeard\Launcher\launcher-art.
+# Origin client: the loops are cut from the client's own Interface\Cinematics AVIs (D-032), private feed only,
+# refused by --public (D-011). The staged folder lives outside the repo.
+schema = 1
+product = "bronzebeard-launcher-art"
+version = "1.1.0"
+channel = "stable"
+minimumLauncherVersion = "0.3.5"
+clearCache = false
+notes = "Launcher art 1.1.0: hero loops + posters (as 1.0.0) and the Shop art: shop-hero, 8 category tiles, 5 featured mount renders (PNG)."
+
+[[layer]]
+source = "E:/Bronzebeard/build/launcher-art/1.1.0"
+origin = "client"

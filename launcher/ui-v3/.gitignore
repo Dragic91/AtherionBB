@@ -9,3 +9,4 @@ screenshots/compare-*.png
 static/client-art/
 # screenshots now show client art: keep only screenshots/SHOTS.txt (the list of what was shot)
 screenshots/*.png
+screenshots/before/

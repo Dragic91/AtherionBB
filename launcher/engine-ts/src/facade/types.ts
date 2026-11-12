@@ -307,6 +307,8 @@ export interface EngineEvents {
   "client-art": ClientArtInfo;
   /** the stored settings changed (any writer: UI, tray, shell); the UI keeps its copy in sync from this */
   "settings-changed": FullSettings;
+  /** the shell polled /v1/shop/notices (badge + toasts; P20.16) */
+  "shop-notices": import("./shop-types").ShopNotices;
 }
 
 /** Local client-art cache (D-032): extracted at runtime from the player's own client, never bundled. */
@@ -543,6 +545,8 @@ export interface Connected {
   armory: boolean;
   launcherUpdate: boolean;
   wtfSync: boolean;
+  /** P20 shop (/v1/shop/*) */
+  shop: boolean;
 }
 
 /** Wizard pre-fill from the shell (detected clients, library root, suggested profile folders). */
@@ -561,3 +565,6 @@ export interface FeedTest {
   offline: boolean;
   error: CommandError | null;
 }
+
+// P20.16 shop shapes (= the /v1/shop/* JSON)
+export type * from "./shop-types";

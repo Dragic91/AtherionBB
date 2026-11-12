@@ -6,6 +6,8 @@
   import Icon from "./Icon.svelte";
   import Logo from "./Logo.svelte";
   import Popover from "./Popover.svelte";
+  import BalanceWidget from "./shop/BalanceWidget.svelte";
+  import { shop } from "$lib/shop.svelte";
 
   const e = $derived(app.engine);
   const active = $derived<Page>(GAME_PAGES.includes(app.page) ? "game" : app.page);
@@ -13,11 +15,17 @@
     { id: "home", label: "Home" },
     { id: "news", label: "News" },
     { id: "armory", label: "Armory" },
+    { id: "shop", label: "Shop" },
     { id: "database", label: "Database" },
     { id: "game", label: `Bronzebeard${e?.channel === "test" ? ": PTR" : ""}` },
   ]);
   const downloading = $derived(e?.play === "Updating" || e?.play === "Paused");
   const pct = $derived(progressPct(e?.progress));
+  // Shop tab badge: unseen notices (deliveries, gifts, refunds, wishlist sales) + items new since the last visit (P20.16)
+  const badge = $derived(shop.signedIn ? engine.shopBadge(shop.badge) : "");
+  const badgeSr = $derived(
+    [shop.unseen ? `${shop.unseen} update${shop.unseen > 1 ? "s" : ""}` : "", shop.newCount ? `${shop.newCount} new item${shop.newCount > 1 ? "s" : ""}` : ""].filter(Boolean).join(", "),
+  );
 
   async function check(close: () => void) {
     close();
@@ -59,12 +67,13 @@
 
   <nav class="tabs" aria-label="Main">
     {#each tabs as t}
-      <button class="tab" class:active={active === t.id} aria-current={active === t.id ? "page" : undefined} onclick={() => app.go(t.id)}>{t.label}</button>
+      <button class="tab" class:active={active === t.id} aria-current={active === t.id ? "page" : undefined} onclick={() => app.go(t.id)}>{t.label}{#if t.id === "shop" && badge}<span class="tab-badge" data-testid="shop-badge"><span aria-hidden="true">{badge}</span><span class="sr-only">, {badgeSr}</span></span>{/if}</button>
     {/each}
   </nav>
 
   <div class="spacer" data-tauri-drag-region></div>
 
+  <BalanceWidget />
   {#if downloading}
     <button class="dl" onclick={() => app.go("game")} aria-label={`${e?.play === "Paused" ? "Paused" : "Downloading"} ${pct} percent`}>
       <span class="dl-bar"><span class="dl-fill" style:width={`${pct}%`}></span></span>
@@ -132,6 +141,7 @@
   .tab.active { color: var(--text); }
   .tab.active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 10px; height: 2px; border-radius: 1px; background: var(--accent); }
   .tab:focus-visible { outline-offset: -4px; }
+  .tab-badge { position: relative; top: -8px; margin-left: 3px; display: inline-block; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--primary); color: var(--on-primary); font-family: var(--f-ui); font-size: 10px; font-weight: 700; line-height: 16px; letter-spacing: 0; text-align: center; vertical-align: top; }
   .spacer { flex: 1; align-self: stretch; }
   .dl { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; border: 0; border-radius: var(--r-xs); background: var(--surface); color: var(--text-2); font-size: 0.82rem; font-weight: 600; }
   .dl:hover { color: var(--text); }

@@ -107,6 +107,10 @@ enum Cmd {
         out: PathBuf,
         #[arg(long)]
         mpqcli: Option<PathBuf>,
+        /// Another list in the client-art.list format instead of the compiled-in one (e.g. the shop icons a mock
+        /// catalog shows: ui-v3 dev art).
+        #[arg(long)]
+        list: Option<PathBuf>,
     },
     /// Read-only verify + foreign MPQ scan of a profile (release from the profile).
     Verify {
@@ -392,6 +396,7 @@ async fn main() {
             client,
             out,
             mpqcli,
+            list,
         } => {
             let exe = match mpqcli {
                 Some(m) => m,
@@ -402,8 +407,17 @@ async fn main() {
                         std::process::exit(2)
                     }),
             };
-            let entries =
-                bb_client::clientart::parse_list(bb_client::clientart::ART_LIST).expect("art list");
+            let text = match &list {
+                Some(p) => std::fs::read_to_string(p).unwrap_or_else(|e| {
+                    eprintln!("{}: {e}", p.display());
+                    std::process::exit(2)
+                }),
+                None => bb_client::clientart::ART_LIST.to_string(),
+            };
+            let entries = bb_client::clientart::parse_list(&text).unwrap_or_else(|e| {
+                eprintln!("{e}");
+                std::process::exit(2)
+            });
             let t = std::time::Instant::now();
             let src = bb_client::clientart::MpqCliSource { exe };
             match bb_client::clientart::extract(&client, &src, &entries, &out, &|d, n| {

@@ -55,3 +55,31 @@ logos/crest-shaman.png  | crest-shaman.webp  | class badge |
 logos/crest-mage.png    | crest-mage.webp    | class badge |
 logos/crest-warlock.png | crest-warlock.webp | class badge |
 logos/crest-druid.png   | crest-druid.webp   | class badge |
+
+# --- shop (P20.16): web-captured Ascension store art (assets-private\ascension-store, spec §3.2). Never in a client MPQ,
+# so in the app it comes ONLY from the signed launcher-art sub-feed (D-036; tools\publish\stage-launcher-art.ps1 stages
+# these lines as PNG). Card art (*-shop.webp) is NOT used: it contains Blizzard/Hearthstone art (spec §3.2).
+ascension-store/web-20250410010446-spa-bundle/image/shop/Big_Center.webp                   | shop-hero.webp                    | Shop home: featured banner background |
+ascension-store/web-20250410010446-spa-bundle/image/shop/sidebar/featured.webp             | shop-side-featured.webp           | Shop category tile art: featured |
+ascension-store/web-20250410010446-spa-bundle/image/shop/sidebar/mount.webp                | shop-side-mount.webp              | Shop category tile art: mounts |
+ascension-store/web-20250410010446-spa-bundle/image/shop/sidebar/pet.webp                  | shop-side-pet.webp                | Shop category tile art: pets |
+ascension-store/web-20250410010446-spa-bundle/image/shop/sidebar/toy.webp                  | shop-side-toy.webp                | Shop category tile art: toys |
+ascension-store/web-20250410010446-spa-bundle/image/shop/sidebar/vanity.webp               | shop-side-vanity.webp             | Shop category tile art: appearances |
+ascension-store/web-20250410010446-spa-bundle/image/shop/sidebar/item.webp                 | shop-side-item.webp               | Shop category tile art: convenience |
+ascension-store/web-20250410010446-spa-bundle/image/shop/sidebar/special.webp              | shop-side-special.webp            | Shop category tile art: bundles |
+ascension-store/web-20250410010446-spa-bundle/image/shop/sidebar/hearthstone.webp          | shop-side-hearthstone.webp        | Shop category tile art: services |
+ascension-store/web-20250410010446-spa-bundle/image/shop/mounts/swift_spectral_tiger.webp  | shop-promo-swift-spectral-tiger.webp | Shop featured banner: Swift Spectral Tiger |
+ascension-store/web-20250410010446-spa-bundle/image/shop/mounts/big_battle_bear.webp       | shop-promo-big-battle-bear.webp   | Shop featured banner: Big Battle Bear |
+ascension-store/web-20250410010446-spa-bundle/image/shop/mounts/riding_turtle.webp         | shop-promo-riding-turtle.webp     | Shop featured banner: Riding Turtle |
+ascension-store/web-20250410010446-spa-bundle/image/shop/mounts/savage_raptor.webp         | shop-promo-savage-raptor.webp     | Shop featured banner: Savage Raptor |
+ascension-store/web-20250410010446-spa-bundle/image/shop/mounts/celestial_charger.webp     | shop-promo-celestial-charger.webp | Shop featured banner: Celestial Charger |
+ascension-store/web-20250410010446-spa-bundle/image/shop/Small_TL.webp                     | shop-tile-tl.webp                 | Shop featured banner: store promo tile (flying mount) |
+ascension-store/web-20250410010446-spa-bundle/image/shop/Small_TR.webp                     | shop-tile-tr.webp                 | Shop featured banner: store promo tile |
+ascension-store/web-20250410010446-spa-bundle/image/shop/Small_BL.webp                     | shop-tile-bl.webp                 | Shop featured banner: store promo tile |
+ascension-store/web-20250410010446-spa-bundle/image/shop/Small_BR.webp                     | shop-tile-br.webp                 | Shop featured banner: store promo tile |
+ascension-store/web-20260125060743-news521/winterveil-shop-item-1.webp                     | shop-event-winterveil.webp        | Shop sale banner: Winter Veil shop items (news 521) |
+ascension-store/web-20251026205829-news505/hallows-end-limited-cosmetics-1.webp            | shop-event-hallowsend.webp        | Shop sale banner: Hallow's End cosmetics (news 505) |
+ascension-store/web-20251210144956-news518/pilgrims-attire.webp                            | shop-event-pilgrim.webp           | Shop sale banner: Pilgrim's Attire (news 518) |
+# Per-offer renders (E:\Bronzebeard\assets-private\shop-renders\<sku>\{card,hero}.webp + index.json, made by the render agent)
+# are not listed line by line: pack-art.mjs and stage-launcher-art.ps1 take every <sku> folder there as
+# shoprender-<sku slug>-card / -hero (model.glb is not delivered: the sub-feed carries only .png/.webm).

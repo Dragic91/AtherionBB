@@ -18,6 +18,7 @@ tauri-build.workspace = true
 tauri.workspace = true
 tauri-plugin-single-instance.workspace = true
 tauri-plugin-opener.workspace = true
+tauri-plugin-notification.workspace = true
 tauri-plugin-updater.workspace = true
 semver.workspace = true
 base64.workspace = true
@@ -41,3 +42,7 @@ tempfile.workspace = true
 
 [lints]
 workspace = true
+
+[features]
+# Public launcher builds (spec P20 §9.5 + the launcher note): the shell never opens a mock checkout page.
+public-build = []

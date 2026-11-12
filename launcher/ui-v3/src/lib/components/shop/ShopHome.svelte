@@ -1,0 +1,181 @@
+<script lang="ts">
+  // Shop home: the rotating featured banner (offers flagged `featured`; the captured store's mount renders when one
+  // matches, else the store banner art, D-036), current sales with their real end times (spec §13.6: no resetting
+  // countdowns), new items, category tiles and the account's shop updates (deliveries, gifts, refunds, sales).
+  import { app } from "$lib/app.svelte";
+  import { artFallback, shopEventArt, shopIcon, shopWebArt, art } from "$lib/art";
+  import * as engine from "$lib/engine";
+  import type { ShopCatalog, ShopCategory, ShopOffer } from "$lib/engine";
+  import { shop } from "$lib/shop.svelte";
+  import { onMount } from "svelte";
+  import { fade } from "svelte/transition";
+  import Icon from "../Icon.svelte";
+  import Price from "./Price.svelte";
+  import ShopGrid from "./ShopGrid.svelte";
+  import ProductArt from "./ProductArt.svelte";
+  import { qClass } from "./quality";
+
+  let { catalog, categories }: { catalog: ShopCatalog | null; categories: ShopCategory[] } = $props();
+  const offers = $derived(catalog?.offers ?? []);
+  const featured = $derived(offers.filter((o) => o.flags.includes("featured")).slice(0, 5));
+  const sales = $derived(offers.filter((o) => engine.salePct(o) && (!o.sale || engine.countdown(o.sale.endsAt, app.now) !== "ended")).slice(0, 4));
+  const fresh = $derived(offers.filter((o) => o.flags.includes("new")).slice(0, 4));
+  let idx = $state(0);
+  let hover = $state(false);
+  let paused = $state(false);
+  const cur = $derived<ShopOffer | undefined>(featured[idx % Math.max(1, featured.length)]);
+  const catOf = (o: ShopOffer) => engine.categoryOf(categories, o);
+
+  const SIDE: Record<string, string> = { mounts: "mount", pets: "pet", toys: "toy", appearances: "vanity", convenience: "item", bundles: "special", services: "hearthstone", "bazaar-tokens": "featured" };
+
+  onMount(() => {
+    const t = setInterval(() => {
+      if (document.visibilityState !== "visible" || hover || paused || app.reducedMotion || app.freeze || featured.length < 2) return;
+      idx = (idx + 1) % featured.length;
+    }, 7000);
+    return () => clearInterval(t);
+  });
+  const go = (d: number) => (idx = (idx + d + featured.length) % featured.length);
+  const noticeName = (n: engine.ShopNotice) => n.name ?? (n.sku ? shop.nameOf(n.sku) : "");
+</script>
+
+<div class="home">
+  <h1 class="sr-only">Bronzebeard Shop</h1>
+  <section class="banner" aria-roledescription="carousel" aria-label="Featured offers" onpointerenter={() => (hover = true)} onpointerleave={() => (hover = false)}>
+    <div class="bg" aria-hidden="true">{#key cur?.sku}<img src={shopEventArt(cur?.sale?.label)} use:artFallback={art("ls-blackwing-lair")} alt="" />{/key}</div>
+    {#if cur}
+      {#key cur.sku}
+        <div class="slide" in:fade={{ duration: app.reducedMotion ? 0 : 260 }}>
+          <div class="promo" aria-hidden="true"><ProductArt offer={cur} category={catOf(cur)} size="hero" /></div>
+          <div class="copy" aria-live="polite">
+            <span class="kick">{cur.sale ? cur.sale.label : catOf(cur)?.name ?? "Featured"}</span>
+            <h2 class={qClass(cur.quality)}>{cur.name}</h2>
+            <p>{cur.flags.includes("account_unlock") ? "Unlocks for every character on your account." : cur.kind === "bundle" ? "Several items in one: anything you already own is taken off the price." : "Delivered in game within seconds."}</p>
+            <div class="buy">
+              <Price dp={cur.priceDp} list={cur.listPriceDp} size="lg" />
+              {#if cur.sale && engine.countdown(cur.sale.endsAt, app.now) !== "ended"}<span class="ends num"><Icon name="timer" size={14} />Ends in {engine.countdown(cur.sale.endsAt, app.now)}</span>{/if}
+            </div>
+            <div class="cta">
+              <button class="btn primary lg" onclick={() => shop.openOffer(cur.sku)}>View item</button>
+              {#if cur.owned}<span class="ownedtag"><Icon name="checkCircle" size={16} />Owned</span>{:else}<button class="btn lg ghosted" disabled={!shop.buyState(cur).can} title={shop.buyState(cur).reason} onclick={() => shop.addToCart(cur)}><Icon name="cart" size={17} />Add to cart</button>{/if}
+            </div>
+          </div>
+        </div>
+      {/key}
+      {#if featured.length > 1}
+        <button class="arrow l" aria-label="Previous offer" onclick={() => go(-1)}><Icon name="chevLeft" size={18} /></button>
+        <button class="arrow r" aria-label="Next offer" onclick={() => go(1)}><Icon name="chevRight" size={18} /></button>
+        <div class="dots" role="tablist" aria-label="Featured offers">
+          {#each featured as f, i (f.sku)}
+            <button role="tab" aria-selected={i === idx} aria-label={f.name} class:on={i === idx} onclick={() => (idx = i)}><img src={shopIcon(f.icon)} use:artFallback alt="" /></button>
+          {/each}
+        </div>
+        <button class="pause" aria-label={paused ? "Play the featured rotation" : "Pause the featured rotation"} aria-pressed={paused} onclick={() => (paused = !paused)}><Icon name={paused ? "play" : "pause"} size={12} stroke={2.4} /></button>
+      {/if}
+    {:else if catalog}
+      <div class="copy"><span class="kick">Bronzebeard Shop</span><h2>Cosmetics and convenience</h2><p>Nothing is featured right now. Browse the categories on the left.</p></div>
+    {:else}
+      <div class="skel fill"></div>
+    {/if}
+  </section>
+
+  {#if shop.signedIn && shop.notices.length}
+    <section class="updates" aria-labelledby="sh-upd">
+      <div class="rowh"><h2 id="sh-upd">Updates{#if shop.unseen}<span class="dotn num">{shop.unseen} new</span>{/if}</h2><span class="grow"></span>{#if shop.unseen}<button class="btn sm" onclick={() => shop.markSeen()}>Mark all read</button>{/if}</div>
+      <ul>
+        {#each shop.notices.slice(0, 4) as n (n.id)}
+          {@const t = engine.noticeText(n, noticeName(n) ? [noticeName(n)] : [])}
+          <li class:unseen={!n.seenAt}>
+            <Icon name={n.kind === "delivered" ? "package" : n.kind === "gift" ? "gift" : n.kind === "sale" ? "percent" : "coins"} size={17} />
+            <span class="ut"><b>{t.title}</b><span>{t.body}</span></span>
+            <time class="num">{new Date(n.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</time>
+            {#if n.orderId}<button class="btn sm ghost" onclick={() => shop.open("orders")}>Order</button>{:else if n.sku}<button class="btn sm ghost" onclick={() => shop.openOffer(n.sku!)}>View</button>{/if}
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+
+  {#if sales.length}
+    <section aria-labelledby="sh-sale">
+      <div class="rowh"><h2 id="sh-sale">On sale now</h2><span class="grow"></span><button class="btn sm" onclick={() => shop.open("browse", { sale: true })}>All deals</button></div>
+      <ShopGrid offers={sales} {categories} label="On sale now" onopen={(s) => shop.openOffer(s)} />
+    </section>
+  {/if}
+
+  {#if fresh.length}
+    <section aria-labelledby="sh-new">
+      <div class="rowh"><h2 id="sh-new">New in the shop</h2><span class="grow"></span><button class="btn sm" onclick={() => shop.open("browse", { new: true, sort: "newest" })}>All new items</button></div>
+      <ShopGrid offers={fresh} {categories} label="New in the shop" onopen={(s) => shop.openOffer(s)} />
+    </section>
+  {/if}
+
+  {#if categories.length}
+    <section aria-labelledby="sh-cat">
+      <div class="rowh"><h2 id="sh-cat">Categories</h2></div>
+      <div class="tiles">
+        {#each categories as c (c.id)}
+          <button class="tile" onclick={() => shop.open("browse", { cat: c.slug })}>
+            <span class="tart" aria-hidden="true"><img src={shopWebArt(`side-${SIDE[c.slug] ?? "featured"}`)} use:artFallback alt="" loading="lazy" /></span>
+            <span class="tn">{c.name}</span>
+            {#if c.count != null}<span class="tc num">{c.count} item{c.count === 1 ? "" : "s"}</span>{/if}
+          </button>
+        {/each}
+      </div>
+    </section>
+  {/if}
+</div>
+
+<style>
+  .home { display: grid; gap: 26px; }
+  .banner { position: relative; height: 340px; border-radius: var(--r-s); overflow: hidden; background: var(--ink-0); isolation: isolate; }
+  .bg { position: absolute; inset: 0; }
+  .bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0.55; }
+  .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--scrim) 94%, transparent) 0%, color-mix(in srgb, var(--scrim) 78%, transparent) 42%, color-mix(in srgb, var(--panel-game) 35%, transparent) 75%, transparent 100%); }
+  .slide { position: absolute; inset: 0; }
+  .promo { position: absolute; right: 0; top: 0; bottom: 0; width: 62%; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%); mask-image: linear-gradient(90deg, transparent 0%, #000 30%); }
+  .promo > :global(.pa) { position: absolute; inset: 0; min-height: 0; }
+  .promo :global(.pa-chip), .promo :global(.pa-big) { display: none; }
+  .copy { position: absolute; left: 0; top: 0; bottom: 0; width: min(52%, 470px); display: flex; flex-direction: column; justify-content: center; padding: 0 28px 34px 56px; }
+  .kick { font-family: var(--f-head); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  h2 { margin: 6px 0 6px; font-size: 1.62rem; font-weight: 700; line-height: 1.15; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6); }
+  .copy p { margin: 0 0 14px; color: rgba(255, 255, 255, 0.82); font-size: 0.95rem; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
+  .buy { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .ends { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--scrim) 60%, transparent); color: var(--accent); font-size: 0.82rem; font-weight: 600; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .ghosted { border-color: rgba(255, 255, 255, 0.4); background: color-mix(in srgb, var(--scrim) 45%, transparent); }
+  .ghosted:hover:not(:disabled) { border-color: #fff; background: color-mix(in srgb, var(--scrim) 65%, transparent); }
+  .ownedtag { display: inline-flex; align-items: center; gap: 6px; color: var(--ok); font-weight: 600; }
+  .arrow { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 26px; height: 56px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: var(--r-s); background: color-mix(in srgb, var(--scrim) 50%, transparent); color: #fff; }
+  .arrow:hover { border-color: #fff; background: color-mix(in srgb, var(--scrim) 80%, transparent); }
+  .arrow.l { left: 14px; }
+  .arrow.r { right: 14px; }
+  .dots { position: absolute; right: 50px; bottom: 14px; display: flex; gap: 6px; align-items: center; }
+  .dots [role="tab"] { width: 34px; height: 34px; padding: 0; border: 2px solid rgba(255, 255, 255, 0.25); border-radius: var(--r-xs); overflow: hidden; background: var(--surface); opacity: 0.75; transition: opacity var(--t-fast), border-color var(--t-fast); }
+  .dots [role="tab"] img { width: 100%; height: 100%; }
+  .dots [role="tab"].on, .dots [role="tab"]:hover { opacity: 1; border-color: var(--accent); }
+  .pause { position: absolute; right: 18px; bottom: 19px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: var(--r-xs); background: color-mix(in srgb, var(--scrim) 60%, transparent); color: #fff; }
+  .fill { position: absolute; inset: 0; }
+  .rowh { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .rowh h2 { margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--text); text-shadow: none; display: flex; align-items: center; gap: 10px; }
+  .grow { flex: 1; }
+  .dotn { padding: 1px 7px; border-radius: 9px; background: var(--primary); color: var(--on-primary); font-family: var(--f-ui); font-size: 0.72rem; font-weight: 700; }
+  .updates ul { list-style: none; margin: 0; padding: 0; border-radius: var(--r-s); background: var(--surface); }
+  .updates li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+  .updates li + li { border-top: 1px solid var(--line); }
+  .updates li > :global(svg) { color: var(--text-3); flex: none; }
+  .updates li.unseen > :global(svg) { color: var(--accent); }
+  .ut { flex: 1; min-width: 0; display: grid; font-size: 0.86rem; color: var(--text-2); }
+  .ut b { color: var(--text); font-weight: 600; }
+  .ut span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  time { font-size: 0.8rem; color: var(--text-3); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .tile { position: relative; display: grid; align-content: end; gap: 2px; height: 120px; padding: 12px 14px; border: 0; border-radius: var(--r-s); overflow: hidden; background: linear-gradient(160deg, var(--surface-2), var(--tint-hero)); color: var(--text); text-align: left; transition: transform var(--t) var(--ease), background var(--t-fast); }
+  .tile:hover { transform: translateY(-2px); }
+  .tart { position: absolute; right: -6px; top: -4px; width: 96px; height: 96px; }
+  .tart img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5)); transition: transform var(--t) var(--ease); }
+  .tile:hover .tart img { transform: scale(1.06) rotate(-2deg); }
+  .tn { position: relative; font-family: var(--f-head); font-weight: 700; font-size: 0.95rem; }
+  .tc { position: relative; font-size: 0.78rem; color: var(--text-2); }
+  @container page (max-width: 860px) { .copy { width: 60%; padding-left: 48px; } .banner { height: 280px; } }
+</style>

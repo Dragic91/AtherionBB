@@ -25,6 +25,7 @@ export type Page =
   | "patchnotes"
   | "armory"
   | "database"
+  | "shop"
   | "screenshots"
   | "stats"
   | "account"
@@ -39,6 +40,7 @@ export const PAGE_TITLES: Record<Page, string> = {
   patchnotes: "Patch Notes",
   armory: "Armory",
   database: "Database",
+  shop: "Shop",
   screenshots: "Screenshots",
   stats: "Stats",
   account: "Account",
@@ -55,6 +57,7 @@ export const PAGE_ART: Record<Page, string> = {
   patchnotes: "ls-blackrock-depths",
   armory: "ls-blackrock-spire",
   database: "ls-uldaman",
+  shop: "ls-blackwing-lair",
   screenshots: "ls-zulgurub",
   stats: "ls-deeprun-tram",
   account: "realm-bronzebeard",

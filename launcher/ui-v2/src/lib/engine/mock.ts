@@ -737,8 +737,8 @@ export async function discordGet(): Promise<import("./types").DiscordInfo> {
 // ---- facade extras (real engine has these too; see launcher/engine-ts/src/facade)
 export * from "./types";
 /** Mock: every server-backed feature pretends to be live. */
-export const connected: import("./types").Connected = { accounts: true, realmApi: true, news: true, social: true, armory: true, launcherUpdate: true, wtfSync: true };
-export const NOT_CONNECTED_TEXT: Record<keyof import("./types").Connected, string> = { accounts: "", realmApi: "", news: "", social: "", armory: "", launcherUpdate: "", wtfSync: "" };
+export const connected: import("./types").Connected = { accounts: true, realmApi: true, news: true, social: true, armory: true, launcherUpdate: true, wtfSync: true, shop: false };
+export const NOT_CONNECTED_TEXT: Record<keyof import("./types").Connected, string> = { accounts: "", realmApi: "", news: "", social: "", armory: "", launcherUpdate: "", wtfSync: "", shop: "ui-v2 has no shop (ui-v3 does)." };
 export async function feedConnect(feedUrl: string, _token?: string): Promise<import("./types").FeedTest> {
   await wait(900);
   const ok = /^https?:\/\//.test(feedUrl);

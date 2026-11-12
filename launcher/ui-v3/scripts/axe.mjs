@@ -29,6 +29,22 @@ const PAGES = {
   notifications: "page=home&scenario=update&panel=notifications&maintenance=0",
   chat: "page=home&scenario=ready&panel=chat&maintenance=0",
   wizard: "page=game&scenario=noprofile&wizard=3&maintenance=0",
+  // P20.16 shop ("qs | selector" clicks the selector first)
+  "shop-home": "page=shop&scenario=ready&maintenance=0",
+  "shop-browse": "page=shop&shopview=browse&scenario=ready&maintenance=0",
+  "shop-category-filters": "page=shop&shopview=browse&cat=mounts&sale=1&scenario=ready&maintenance=0",
+  "shop-detail": "page=shop&sku=mount-swift-spectral-tiger&scenario=ready&maintenance=0",
+  "shop-detail-bundle": "page=shop&sku=bundle-bb-alpha-masters-founder&scenario=ready&maintenance=0",
+  "shop-checkout": "page=shop&sku=mount-big-battle-bear&checkout=cart&scenario=ready&maintenance=0",
+  "shop-gift": "page=shop&sku=bt-1000&checkout=gift&scenario=ready&maintenance=0",
+  "shop-order-placed": "page=shop&sku=mount-big-battle-bear&checkout=buy&scenario=ready&maintenance=0 | .modal .btn.primary",
+  "shop-wishlist": "page=shop&shopview=wishlist&scenario=ready&maintenance=0",
+  "shop-orders": "page=shop&shopview=orders&scenario=ready&maintenance=0",
+  "shop-ledger": "page=shop&shopview=orders&scenario=ready&maintenance=0 | [role=radio]:nth-child(2)",
+  "shop-points": "page=shop&shopview=points&scenario=ready&maintenance=0",
+  "shop-offline": "page=shop&shopview=browse&shop=offline&scenario=ready&maintenance=0",
+  "shop-balance": "page=shop&scenario=ready&maintenance=0 | .bal",
+  "shop-disabled": "page=shop&shop=disabled&scenario=ready&maintenance=0",
 };
 let server;
 if (!process.env.BASE) server = spawn(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "preview"], { cwd: root, stdio: "ignore" });
@@ -40,8 +56,13 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
   for (const [name, qs] of Object.entries(PAGES)) {
-    await page.goto(`${BASE}/?${qs}&freeze=1`, { waitUntil: "networkidle" });
+    const [q, act] = qs.split(" | ");
+    await page.goto(`${BASE}/?${q}&freeze=1`, { waitUntil: "networkidle" });
     await page.waitForTimeout(1200);
+    if (act) {
+      await page.click(act);
+      await page.waitForTimeout(800);
+    }
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
     const v = r.violations.map((x) => ({ id: x.id, impact: x.impact, help: x.help, nodes: x.nodes.length, sample: x.nodes[0]?.target?.join(" ") }));
     const serious = v.filter((x) => x.impact === "serious" || x.impact === "critical");
