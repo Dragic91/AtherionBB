@@ -64,7 +64,7 @@ describe('inventory parser', () => {
     const real = parseInventory(readFileSync(join(repo, 'docs/feature-inventory.md'), 'utf8'));
     expect(real.errors).toEqual([]);
     const pageRows = real.rows.filter((r) => r.section !== 'Z');
-    expect(pageRows.length).toBe(51);
+    expect(pageRows.length).toBe(52);
     for (const r of real.rows) expect([...STATUSES]).toContain(r.status);
   });
 });
@@ -121,14 +121,14 @@ describe('proof gate', () => {
   });
 });
 
-describe('today (2026-11-12): the real inventory clears only the nine-classes page (A01/A02/A08 verified), which has no content file yet', () => {
+describe('today (2026-11-12, after the batch 5/6/P11 deploy): the real inventory clears 10 candidate pages', () => {
   const md = readFileSync(join(repo, 'docs/feature-inventory.md'), 'utf8');
   const { rows } = parseInventory(md);
   const env: GateEnv = { rows: new Map(rows.map((r) => [r.id, r])), evidenceExists: (p) => existsSync(join(repo, 'docs/evidence', p)), decisionExists: () => true };
-  it('42 candidates; only original-nine-classes passes the row gate', () => {
+  it('42 candidates; 10 pass the row gate', () => {
     expect(CANDIDATES.length).toBe(42);
     const results = CANDIDATES.map((c) => ({ slug: c.slug, ...classifyCandidate(c.inventory, env) }));
-    expect(results.filter((r) => r.publish).map((r) => r.slug)).toEqual(['original-nine-classes']);
+    expect(results.filter((r) => r.publish).map((r) => r.slug)).toEqual(['original-nine-classes', 'talents-from-level-10', 'leveling-unlocks', 'experience-rates', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'hardcore-mode', 'woodcutting-and-woodworking']);
   });
 });
 

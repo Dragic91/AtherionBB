@@ -1,0 +1,29 @@
+Combined verify-then-deploy gate — bronzebeard/main 750669df9 (fix batch 5 23e73f6f6, fix batch 6 a1745a0b8, P11 maps 750669df9), 2026-11-12
+
+Scenario set: the Bronzebeard scope (apps/coa-gameplay-test/bronzebeard_scope.py, P10.X1), 781 scenarios.
+Run: verify_all.py --stages source,unit,harness,gameplay --gameplay-jobs 1 --gameplay-db-workers 4
+Report: ~/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261112-020528/report.json
+
+  source   PASSED   25 passed, 0 failed
+  unit     PASSED   1 tests, 0 failed
+  harness  FAILED   130 passed, 32 failed, 65 unavailable
+  gameplay FAILED   777 passed, 4 failed (load), 4405.6 s
+
+Gameplay failures rerun alone (report .cache/verify-all/20261112-031947/report.json): VERIFY ALL: PASSED, 4/4
+  bazaar-tokens-open-world-max-level, eating-rest-buff, quest-932-lord-melenas-pool-8874,
+  westfall-militia-recruit-full-health-after-spar-11306
+  → 781/781 gameplay scenarios pass; the 4 are load flakes (same pattern as batch 5 run 2).
+
+Harness baseline (first time the harness stage is in the gate): the same stage on the pre-merge main 9dd0fc6cc
+(worktree wt/hbase, report wt/hbase/.cache/verify-all/20261112-031855/report.json): 128 passed, 34 failed.
+  only failing after the merge: (none)
+  fixed by the merge: apps/coa-tests/extension_packets, apps/coa-tests/prestige_realm_cap
+  → the 32 remaining harness failures pre-exist (upstream CoA harnesses: CoA-class tooltips, client/test_*.py
+    needing a client tree, manastorm dual realm, …); they are queued for triage (batch 8 / P10.X2), not regressions.
+
+Decision: no regression in any stage → deployed (backup 20261112-042403-*, then deploy-live).
+Deploy log ~/bb-runtime/logs/deploy-20261112-042420.log:
+  build OK at 750669df9; World Initialized In 0 Minutes 12 Seconds; 70-verify: VERIFY: PASSED (1 warning: 18163 ERROR lines, was 18165)
+  applied: rev_20261111_bb_a04_01_undead_paladin_mounts.sql, rev_20261112_60_bb_world_boss_map_graveyards.sql,
+           rev_20261112_61_bb_road_to_de_other_side_areatriggers.sql
+  live etc/modules/coa.conf: CoA.Crafting.MaxUpgradeSteps = 3, CoA.MaxRidingFromStart = 0, CoA.DailyLogin.Enable = 0
