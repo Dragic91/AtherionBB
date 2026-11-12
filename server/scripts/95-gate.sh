@@ -34,7 +34,7 @@ python3 -B apps/coa-gameplay-test/bronzebeard_scope.py --summary 2>&1 | tail -15
 mapfile -t scen < <(python3 -B apps/coa-gameplay-test/bronzebeard_scope.py)
 log "core $(git log --oneline -1); Bronzebeard scope: ${#scen[@]} scenarios; log $L"
 python3 -B tools/verify_all.py --stages source,unit,harness,gameplay --gameplay-jobs 1 --gameplay-db-workers 4 \
-  --scenario "${scen[@]}" > "$L" 2>&1
+  --scenario "${scen[@]}" > "$L" 2>&1 || true   # FAILED is decided below (set -e would skip restore)
 grep -E "^(source|unit|harness|gameplay)|VERIFY ALL" "$L"
 rep="$(grep -o '/[^ ]*report.json' "$L" | tail -1)"
 [[ -n "$rep" ]] || { restore; die "no report in $L"; }
@@ -52,7 +52,7 @@ if ! grep -qE "^gameplay +PASSED" "$L"; then
   log "gameplay failures: ${#fails[@]} — ${fails[*]}"
   if (( ${#fails[@]} == 0 || ${#fails[@]} > MAXR )); then warn "GATE: gameplay failed (${#fails[@]} failures, rerun limit $MAXR)"; ok=0
   else
-    python3 -B tools/verify_all.py --stages gameplay --gameplay-jobs 1 --gameplay-db-workers 4 --scenario "${fails[@]}" > "$R" 2>&1
+    python3 -B tools/verify_all.py --stages gameplay --gameplay-jobs 1 --gameplay-db-workers 4 --scenario "${fails[@]}" > "$R" 2>&1 || true
     grep -E "^gameplay|VERIFY ALL" "$R"
     if ! grep -q "VERIFY ALL: PASSED" "$R"; then
       warn "GATE: these fail even when run alone:"
