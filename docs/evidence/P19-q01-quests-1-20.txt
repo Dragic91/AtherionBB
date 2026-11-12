@@ -1,0 +1,76 @@
+P19.Q0 + P19.Q1 — custom start/low-level quest gaps and zone quests level 1-20 (fix batch p19-q01, 2026-11-12)
+================================================================================================================
+
+Worktree / branch: ~/bb-runtime/wt/p19-q01, bb/p19-q01 (from bb/bronzebeard/main c308b7c71). Not pushed.
+Ground truth: hertigservices/ascension-data cachedata/by-mode/warcraft-reborn/{quest,creature,gameobject,item}cache.tsv.gz
+(captured 2025-10-30..2026-09-04) and Questie-X-AscensionDB Bronzebeard/*.lua. Row-level list: refs/parity/P19-q01-done.tsv.
+
+SQL (core data/sql/updates/pending_db_world/)
+- rev_20261116_09_p19_q01_quest_fields.sql      153 quests, 217 field changes from the quest cache: QuestLevel 82,
+  MinLevel 58, QuestInfoID 10, RequiredItemId/Count 23 (mostly slot order), QuestCompletionLog 8, RewardNextQuest 6,
+  QuestDescription 5, RewardXPDifficulty 4, QuestSortID 3, SuggestedGroupNum 2, Flags 2, QuestType 2, StartItem 2,
+  LogDescription/LogTitle/RewardFactionValue1 1 each. Reputation override amounts left to P19.Q7.
+- rev_20261116_10_p19_q01_restore_quests.sql    restores 254005, 254014, 254015, 1660086, 1660087, 1660089 (cache rows,
+  Questie races/pre-quest/giver/ender, or the giver the cached text names).
+- rev_20261116_11_p19_q01_quest_npcs_objects.sql Sakari 254014 + Queen Erethina 254016 (cache identity, Questie level/role),
+  Efry Cogspark spawn at the Stoutlager Inn, Ouru'gai Crystal GO 254002 (cache) + loot 254008 + spawn, Sakari SAI credit
+  for 254015 (INFERRED: no event script survives).
+- rev_20261116_12_p19_q01_givers_enders.sql     1660081 Tortured Ghost 162932, 1660088 Clara the Mad 162805,
+  175206 Ben Trias 4981 (INFERRED from the cached text and Zaradiel's reward text).
+- rev_20261116_13_p19_q01_questie_prequests.sql 11 PrevQuestID from Questie where ours was 0.
+
+Spawn positions: Questie zone-percent -> WorldMapArea.dbc (DataDir) -> world; Z = ground the server computes
+(point_ground_gap probe, verify run probe/run1): Stoutlager Inn floor 322.95 (gap 0.55 under z 323.5), Sakari/Queen
+Erethina 27.49 (gap 32.51 under z 60), Ouru'gai Crystal 91.84 (gap 28.16 under z 120). Orientation 0 (no source).
+GUIDs 12191001-12191003 (creature) and 12191001 (gameobject): guids >= 16,777,215 abort the worldserver
+("spawn id overflow"), seen on the first verify attempt with 19190101.
+
+Code (test harness only): gameplay metric quest_template_mismatches (src/server/coa/CoAGameplayTest.cpp, run.py,
+README) compares a loaded quest with the live cache values a scenario carries, in the parity text form, plus quest
+relations. Scenario bb-P19-Q01-quest-cache-parity uses it for 180 quests / 15,522 field checks so the drift cannot
+come back (the 173 + 6 restored + 175206; fields that already matched are checked too, documented exceptions are not).
+
+In-game proofs (bb-P19-Q01-*; quest taken from the real giver, objectives done natively, turned in, cache reward checked):
+- alliance-start-zone-quests: Northshire 783 (Willem 823 -> McBride 197), Elwynn 1660058 (6 Kobold Warrens, credit
+  162940 via SAI spell hit, reward 2302045), Coldridge 1660007 (Questie pre 1660006, areatrigger 6137 -> 161721),
+  Shadowglen 1660012 (5 treants + areatrigger 6138 -> 161729, reward 5571).
+- horde-start-zone-quests: Valley of Trials 1660019 (start item 559146, areatrigger 6139 -> 161800, reward 5571),
+  Red Cloud Mesa 1660031 (areatrigger 6140 -> 161822, reward 805).
+- tirisfal-nature-of-freedom: 254064, Rod's Concoction 355193 on 1520 x3, 1530 x3, 1534 x3, 254584 -> 254956-254959,
+  reward 1397885. Finding: the spell needs the target below 35 % health (Spell.dbc TargetAuraState 13), else
+  SPELL_FAILED_TARGET_AURASTATE (111); on live a player hits a weakened mob.
+- restored-sakari-mirsinth-quests: 254005 (Mirsinth -> Efry at Thelsamar, reward 5574), 254014 (Sakari 254013 ->
+  crystal GO opened with Opening 6478 (lock 43 = lock type 13) -> Sakari 254014, reward 1397885), 254015 (credit on
+  accept, rewards 254010 + 1397886).
+- dungeon-and-pale-reach-givers: 1660088 + 1660086 (Clara; Deceiver's Presence killed in map 936, reward 559377),
+  1660081 (Tortured Ghost in map 936, Konrad killed), 1660087 + 1660089 (Karagar; Chimeric Embryo killed in map 937,
+  reward 559376), 175206 (Ben Trias -> Zaradiel, start item 559960). Bosses get lethal .damage from a GM-security
+  fixture: outside their encounter scripts they cannot be fought; the encounters have their own scenarios.
+
+Final verify (worktree commit 2fb6707c3): python -B tools/verify_all.py --stages source,build,unit,gameplay
+--base bb/bronzebeard/main --scenario <all 76 bb-* scenarios incl. the 6 new> --gameplay-jobs 1 --gameplay-db-workers 4
+  source PASSED 15/15, build PASSED, unit PASSED, gameplay PASSED 76 passed 0 failed
+  VERIFY ALL: PASSED /home/bronzebeard/p19q01/runs/final-105103/report.json (log: docs/evidence/P19-q01-verify-all.txt)
+Note: the Elwynn warren player is level 60 so the kobolds around the warrens cannot interrupt the Destroy cast when
+other lanes share phase 1 (one combined run lost warren 5 that way at level 8).
+
+Parity re-run (refs/parity/tools/parity.py against the verify world DB coa_test_91738e5c5a04_world with the SQL applied)
+                                  before   after
+  zone quests 1-10 to fix             68      19
+  zone quests 11-20 to fix           105       3
+  zone quests 1-20 missing            23      17
+  all quests matched                 962    1012
+  all quests missing                 298     292
+  giver_none / ender_none          20 / 4  17 / 2
+  creatures 254014/254016 missing    yes      no
+The 22 left in the 1-20 band: 15 objective_target rows (parity.py does not read SmartAI action 33 / SmartTrigger /
+C++ credit; every one has a credit path, see done.tsv, 7 proven in game), 254005 chain (cached RewardNextQuest 254006 is
+not restorable), and the by-design exceptions 308/403 (live flag bit 0x2000 = QUEST_FLAGS_FLAGS_PVP on our server),
+80955/80956 (mod-coa-prestige owns objectives), 999913/999914 (zone_westfall.cpp starts 999914 from 999913's reward),
+1660015/1660016 (live ItemDrop1 0 would stop their quest-only loot dropping).
+
+Open (no source; refs/parity/P19-q01-done.tsv status open): 17 missing quests (254006, 254007, 254044, 254065, 254066,
+255025, 255026, 255077, 255147, 255148, 500000, 500008, 500009, 777200, 982259, 999931, 999934) and NPC 162815
+"Cedric" (cached model 652359 missing from CreatureDisplayInfo.dbc; Questie row contradicts the cache).
+Not changed: Questie race mask 363 (16 vs our 690), Questie levels where the cache has the quest (cache wins), the Path to
+Ascension giver rows (module-driven, P19.Q6).

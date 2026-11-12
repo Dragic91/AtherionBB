@@ -1,0 +1,6 @@
+source   PASSED           73.7 s  15 passed, 0 failed
+build    PASSED            0.8 s  build
+unit     PASSED            0.9 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED          348.7 s  76 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/p19q01/runs/final-105103/report.json

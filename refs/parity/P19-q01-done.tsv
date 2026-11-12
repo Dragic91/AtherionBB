@@ -1,0 +1,227 @@
+id	status	name	change_or_reason	sql	source	proof
+13	fixed	The People's Militia	QuestDescription: A band of vicious Defias Pillagers has b -> A band of vicious Defias Pillagers has b	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 11	bb-P19-Q01-quest-cache-parity
+22	fixed	Goretusk Liver Pie	QuestLevel: -1 -> 12	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 20	bb-P19-Q01-quest-cache-parity
+36	fixed	Westfall Stew	QuestLevel: -1 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 28	bb-P19-Q01-quest-cache-parity
+38	fixed	Westfall Stew	QuestLevel: -1 -> 13	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 30	bb-P19-Q01-quest-cache-parity
+64	fixed	The Forgotten Heirloom	QuestLevel: -1 -> 12	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 47	bb-P19-Q01-quest-cache-parity
+65	fixed	The Defias Brotherhood	QuestLevel: -1 -> 18	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 48	bb-P19-Q01-quest-cache-parity
+89	fixed	The Everstill Bridge	QuestLevel: -1 -> 13	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 65	bb-P19-Q01-quest-cache-parity
+92	fixed	Redridge Goulash	QuestLevel: -1 -> 12	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 68	bb-P19-Q01-quest-cache-parity
+99	fixed	Arugal's Folly	QuestInfoID: 0 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 73	bb-P19-Q01-quest-cache-parity
+116	fixed	Dry Times	QuestLevel: -1 -> 15	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 87	bb-P19-Q01-quest-cache-parity
+118	fixed	The Price of Shoes	QuestLevel: -1 -> 18	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 89	bb-P19-Q01-quest-cache-parity
+119	fixed	Return to Verner	QuestLevel: -1 -> 18	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 90	bb-P19-Q01-quest-cache-parity
+120	fixed	Messenger to Stormwind	QuestLevel: -1 -> 14	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 91	bb-P19-Q01-quest-cache-parity
+121	fixed	Messenger to Stormwind	QuestLevel: -1 -> 14	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 92	bb-P19-Q01-quest-cache-parity
+122	fixed	Underbelly Scales	QuestLevel: -1 -> 18	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 93	bb-P19-Q01-quest-cache-parity
+124	fixed	A Baying of Gnolls	QuestLevel: -1 -> 18	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 95	bb-P19-Q01-quest-cache-parity
+126	fixed	Howling in the Hills	QuestLevel: -1 -> 14	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 97	bb-P19-Q01-quest-cache-parity
+129	fixed	A Free Lunch	QuestLevel: -1 -> 15	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 100	bb-P19-Q01-quest-cache-parity
+130	fixed	Visit the Herbalist	QuestLevel: -1 -> 15	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 101	bb-P19-Q01-quest-cache-parity
+131	fixed	Delivering Daffodils	QuestLevel: -1 -> 15	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 102	bb-P19-Q01-quest-cache-parity
+143	fixed	Messenger to Westfall	QuestLevel: -1 -> 14	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 110	bb-P19-Q01-quest-cache-parity
+150	fixed	Murloc Poachers	QuestLevel: -1 -> 20	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 117	bb-P19-Q01-quest-cache-parity
+151	fixed	Poor Old Blanchy	QuestLevel: -1 -> 14	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 118	bb-P19-Q01-quest-cache-parity
+153	fixed	Red Leather Bandanas	QuestLevel: -1 -> 15	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 119	bb-P19-Q01-quest-cache-parity
+167	fixed	Oh Brother. . .	MinLevel: 15 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 130	bb-P19-Q01-quest-cache-parity
+168	fixed	Collecting Memories	MinLevel: 14 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 131	bb-P19-Q01-quest-cache-parity
+176	fixed	Wanted:  "Hogger"	MinLevel: 5 -> 7; QuestCompletionLog: Return to Marshal Dughan at Goldshire in -> Return to Deputy Rainer at Westbrook Gar	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 138	bb-P19-Q01-quest-cache-parity
+178	fixed	Theocritus' Retrieval	QuestLevel: -1 -> 15	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 140	bb-P19-Q01-quest-cache-parity
+184	fixed	Furlbrow's Deed	QuestLevel: -1 -> 9	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 146	bb-P19-Q01-quest-cache-parity
+214	fixed	Red Silk Bandanas	QuestLevel: -1 -> 17	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 173	bb-P19-Q01-quest-cache-parity
+244	fixed	Encroaching Gnolls	QuestLevel: -1 -> 16	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 197	bb-P19-Q01-quest-cache-parity
+246	fixed	Assessing the Threat	QuestLevel: -1 -> 17	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 199	bb-P19-Q01-quest-cache-parity
+255	fixed	Mercenaries	MinLevel: 15 -> 10; QuestInfoID: 0 -> 1; SuggestedGroupNum: 0 -> 3; QuestLevel: 19 -> 13	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 206	bb-P19-Q01-quest-cache-parity
+287	fixed	Frostmane Hold	QuestCompletionLog: Return to Senir Whitebeard at Kharanos i -> Return to Senir Whitebeard at Shimmer Ri	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 226	bb-P19-Q01-quest-cache-parity
+308	fixed	Distracting Jarven	Flags: 8 -> 256	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 245	bb-P19-Q01-quest-cache-parity
+310	fixed	Bitter Rivals	QuestType: 2 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 246	bb-P19-Q01-quest-cache-parity
+312	fixed	Tundra MacGrann's Stolen Stash	QuestDescription: I had a month's worth of dried meats sal -> I had a month's worth of dried meats sal	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 248	bb-P19-Q01-quest-cache-parity
+314	fixed	Protecting the Herd	QuestInfoID: 0 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 250	bb-P19-Q01-quest-cache-parity
+317	fixed	Stocking Jetsteam	QuestCompletionLog: Return to Pilot Bellowfiz at Steelgrill' -> Return to Pilot Bellowfiz at The Tundrid	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 252	bb-P19-Q01-quest-cache-parity
+357	fixed	The Lich's Identity	QuestCompletionLog: Return to Bethor Iceshard in Tirisfal Gl -> Return to Bethor Iceshard in Undercity.	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 283	bb-P19-Q01-quest-cache-parity
+403	fixed	Guarded Thunderbrew Barrel	QuestType: 0 -> 2; Flags: 8 -> 0	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 318	bb-P19-Q01-quest-cache-parity
+408	fixed	The Family Crypt	RequiredItemId1: 0 -> 3082; RequiredItemId3: 3082 -> 0; RequiredItemCount1: 0 -> 1; RequiredItemCount3: 1 -> 0	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 322	bb-P19-Q01-quest-cache-parity
+416	fixed	Rat Catching	QuestCompletionLog: Return to Mountaineer Kadrell at Thelsam -> Return to Mountaineer Kadrell at Grizzle	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 329	bb-P19-Q01-quest-cache-parity
+442	fixed	Assault on Fenris Isle	QuestInfoID: 0 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 353	bb-P19-Q01-quest-cache-parity
+450	fixed	A Recipe For Death	QuestInfoID: 0 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 361	bb-P19-Q01-quest-cache-parity
+452	fixed	Pyrewood Ambush	QuestInfoID: 0 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 363	bb-P19-Q01-quest-cache-parity
+565	fixed	Bartolo's Yeti Fur Cloak	MinLevel: 29 -> 1; QuestLevel: 34 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 442	bb-P19-Q01-quest-cache-parity
+729	fixed	The Absent Minded Prospector	MinLevel: 15 -> 10; RewardNextQuest: 0 -> 731; QuestLevel: 20 -> 13	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 539	bb-P19-Q01-quest-cache-parity
+731	fixed	The Absent Minded Prospector	MinLevel: 15 -> 10; QuestLevel: 20 -> 13	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 540	bb-P19-Q01-quest-cache-parity
+741	fixed	The Absent Minded Prospector	MinLevel: 15 -> 10; QuestLevel: 20 -> 13	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 545	bb-P19-Q01-quest-cache-parity
+747	fixed	The Hunt Begins	QuestLevel: 2 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 550	bb-P19-Q01-quest-cache-parity
+756	fixed	Thunderhorn Totem	MinLevel: 4 -> 5	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 559	bb-P19-Q01-quest-cache-parity
+757	fixed	Rite of Strength	RewardNextQuest: 0 -> 763	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 560	bb-P19-Q01-quest-cache-parity
+758	fixed	Thunderhorn Cleansing	MinLevel: 4 -> 5	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 561	bb-P19-Q01-quest-cache-parity
+759	fixed	Wildmane Totem	MinLevel: 4 -> 7	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 562	bb-P19-Q01-quest-cache-parity
+760	fixed	Wildmane Cleansing	MinLevel: 4 -> 7	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 563	bb-P19-Q01-quest-cache-parity
+773	fixed	Rite of Wisdom	MinLevel: 3 -> 4	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 574	bb-P19-Q01-quest-cache-parity
+783	fixed	A Threat Within	QuestDescription: I hope you strapped your belt on tight,  -> I hope you strapped your belt on tight, 	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 576	bb-P19-Q01-quest-cache-parity, bb-P19-Q01-alliance-start-zone-quests
+835	fixed	Securing the Lines	QuestLevel: 11 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 609	bb-P19-Q01-quest-cache-parity
+844	fixed	Plainstrider Menace	MinLevel: 10 -> 9	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 615	bb-P19-Q01-quest-cache-parity
+858	fixed	Ignition	MinLevel: 13 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 627	bb-P19-Q01-quest-cache-parity
+863	fixed	The Escape	MinLevel: 13 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 631	bb-P19-Q01-quest-cache-parity
+865	fixed	Raptor Horns	MinLevel: 13 -> 1; QuestLevel: 18 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 632	bb-P19-Q01-quest-cache-parity
+869	fixed	Raptor Thieves	RequiredItemId1: 0 -> 5062; RequiredItemId2: 5062 -> 0; RequiredItemCount1: 0 -> 12; RequiredItemCount2: 12 -> 0	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 636	bb-P19-Q01-quest-cache-parity
+871	fixed	Disrupt the Attacks	QuestLevel: 12 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 638	bb-P19-Q01-quest-cache-parity
+875	fixed	Harpy Lieutenants	QuestLevel: 16 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 642	bb-P19-Q01-quest-cache-parity
+877	fixed	The Stagnant Oasis	QuestLevel: 16 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 644	bb-P19-Q01-quest-cache-parity
+880	fixed	Altered Beings	QuestLevel: 16 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 647	bb-P19-Q01-quest-cache-parity
+881	fixed	Echeyakee	QuestLevel: 16 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 648	bb-P19-Q01-quest-cache-parity
+887	fixed	Southsea Freebooters	MinLevel: 9 -> 1; QuestLevel: 14 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 654	bb-P19-Q01-quest-cache-parity
+888	fixed	Stolen Booty	MinLevel: 9 -> 1; QuestLevel: 16 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 655	bb-P19-Q01-quest-cache-parity
+890	fixed	The Missing Shipment	MinLevel: 9 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 657	bb-P19-Q01-quest-cache-parity
+891	fixed	The Guns of Northwatch	MinLevel: 13 -> 1; QuestLevel: 20 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 658	bb-P19-Q01-quest-cache-parity
+892	fixed	The Missing Shipment	MinLevel: 9 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 659	bb-P19-Q01-quest-cache-parity
+894	fixed	Samophlange	MinLevel: 10 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 661	bb-P19-Q01-quest-cache-parity
+895	fixed	WANTED: Baron Longshore	MinLevel: 9 -> 1; QuestLevel: 16 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 662	bb-P19-Q01-quest-cache-parity
+896	fixed	Miner's Fortune	MinLevel: 13 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 663	bb-P19-Q01-quest-cache-parity
+898	fixed	Free From the Hold	MinLevel: 13 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 665	bb-P19-Q01-quest-cache-parity
+900	fixed	Samophlange	MinLevel: 10 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 667	bb-P19-Q01-quest-cache-parity
+901	fixed	Samophlange	MinLevel: 10 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 668	bb-P19-Q01-quest-cache-parity
+902	fixed	Samophlange	MinLevel: 10 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 669	bb-P19-Q01-quest-cache-parity
+905	fixed	The Angry Scytheclaws	QuestLevel: 17 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 671	bb-P19-Q01-quest-cache-parity
+942	fixed	The Absent Minded Prospector	MinLevel: 15 -> 10; QuestLevel: 20 -> 13	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 690	bb-P19-Q01-quest-cache-parity
+943	fixed	The Absent Minded Prospector	MinLevel: 15 -> 10; QuestLevel: 24 -> 16	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 691	bb-P19-Q01-quest-cache-parity
+959	fixed	Trouble at the Docks	MinLevel: 14 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 706	bb-P19-Q01-quest-cache-parity
+962	fixed	Serpentbloom	MinLevel: 14 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 707	bb-P19-Q01-quest-cache-parity
+990	fixed	Trek to Ashenvale	MinLevel: 15 -> 10; QuestLevel: 19 -> 13	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 726	bb-P19-Q01-quest-cache-parity
+1060	fixed	Letter to Jin'Zil	MinLevel: 15 -> 10; QuestLevel: 20 -> 13	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 774	bb-P19-Q01-quest-cache-parity
+1069	fixed	Deepmoss Spider Eggs	MinLevel: 15 -> 1; QuestLevel: 20 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 783	bb-P19-Q01-quest-cache-parity
+1096	fixed	Gerenzo Wrenchwhistle	QuestLevel: 27 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 801	bb-P19-Q01-quest-cache-parity
+1138	fixed	Fruit of the Sea	MinLevel: 15 -> 10; QuestLevel: 17 -> 11	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 826	bb-P19-Q01-quest-cache-parity
+1221	fixed	Blueleaf Tubers	MinLevel: 20 -> 10; QuestLevel: 26 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 874	bb-P19-Q01-quest-cache-parity
+1486	fixed	Deviate Hides	MinLevel: 13 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 955	bb-P19-Q01-quest-cache-parity
+1491	fixed	Smart Drinks	MinLevel: 13 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 959	bb-P19-Q01-quest-cache-parity
+1492	fixed	Wharfmaster Dizzywig	MinLevel: 9 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 960	bb-P19-Q01-quest-cache-parity
+2040	fixed	Underground Assault	MinLevel: 15 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1012	bb-P19-Q01-quest-cache-parity
+2041	fixed	Speak with Shoni	MinLevel: 15 -> 10; QuestLevel: 15 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1013	bb-P19-Q01-quest-cache-parity
+2139	fixed	Tharnariun's Hope	QuestInfoID: 0 -> 1; SuggestedGroupNum: 0 -> 2	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1016	bb-P19-Q01-quest-cache-parity
+2499	fixed	Oakenscowl	QuestInfoID: 0 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1035	bb-P19-Q01-quest-cache-parity
+3100	fixed	Simple Letter	QuestSortID: -81 -> 141	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1113	bb-P19-Q01-quest-cache-parity
+3103	fixed	Hallowed Letter	QuestSortID: -262 -> 524	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1114	bb-P19-Q01-quest-cache-parity
+3104	fixed	Glyphic Letter	QuestSortID: -161 -> 527	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1115	bb-P19-Q01-quest-cache-parity
+3261	fixed	Jorn Skyseer	QuestLevel: 18 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1125	bb-P19-Q01-quest-cache-parity
+3301	fixed	Mura Runetotem	QuestLevel: 15 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1127	bb-P19-Q01-quest-cache-parity
+3513	fixed	The Runed Scroll	MinLevel: 15 -> 10; QuestLevel: 25 -> 17	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1145	bb-P19-Q01-quest-cache-parity
+3514	fixed	Horde Presence	MinLevel: 15 -> 10; QuestInfoID: 0 -> 1; QuestLevel: 29 -> 19	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1146	bb-P19-Q01-quest-cache-parity
+3741	fixed	Hilary's Necklace	QuestLevel: -1 -> 15	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1159	bb-P19-Q01-quest-cache-parity
+3921	fixed	Wenikee Boltbucket	MinLevel: 10 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1179	bb-P19-Q01-quest-cache-parity
+3922	fixed	Nugget Slugs	MinLevel: 10 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1180	bb-P19-Q01-quest-cache-parity
+3923	fixed	Rilli Greasygob	MinLevel: 10 -> 1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1181	bb-P19-Q01-quest-cache-parity
+3924	fixed	Samophlange Manual	RequiredItemId1: 0 -> 11149; RequiredItemId3: 11149 -> 0; RequiredItemCount1: 0 -> 1; RequiredItemCount3: 1 -> 0	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1182	bb-P19-Q01-quest-cache-parity
+4723	fixed	Beached Sea Creature	StartItem: 12242 -> 12276; RequiredItemId1: 12242 -> 12276	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1250	bb-P19-Q01-quest-cache-parity
+4728	fixed	Beached Sea Creature	StartItem: 12242 -> 12275; RequiredItemId1: 12242 -> 12275	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1252	bb-P19-Q01-quest-cache-parity
+4740	fixed	WANTED: Murkdeep!	QuestDescription: Attention!$B$BA reward is being offered  -> Attention!$B$BA reward is being offered 	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1256	bb-P19-Q01-quest-cache-parity
+4762	fixed	The Cliffspring River	RewardNextQuest: 0 -> 4763	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1261	bb-P19-Q01-quest-cache-parity
+4763	fixed	The Blackwood Corrupted	MinLevel: 15 -> 10; QuestLevel: 18 -> 12	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1262	bb-P19-Q01-quest-cache-parity
+5441	fixed	Lazy Peons	RewardNextQuest: 0 -> 6394; RequiredItemId1: 0 -> 16114; RequiredItemId2: 16114 -> 0; RequiredItemCount1: 0 -> 1; RequiredItemCount2: 1 -> 0	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1360	bb-P19-Q01-quest-cache-parity
+5722	fixed	Searching for the Lost Satchel	MinLevel: 9 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1377	bb-P19-Q01-quest-cache-parity
+5723	fixed	Testing an Enemy's Strength	MinLevel: 9 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1378	bb-P19-Q01-quest-cache-parity
+5724	fixed	Returning the Lost Satchel	MinLevel: 9 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1379	bb-P19-Q01-quest-cache-parity
+5725	fixed	The Power to Destroy...	MinLevel: 9 -> 10; QuestCompletionLog: Return to Varimathras at Lordamere Lake  -> Return to Varimathras in Undercity.	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1380	bb-P19-Q01-quest-cache-parity
+5728	fixed	Hidden Enemies	MinLevel: 9 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1383	bb-P19-Q01-quest-cache-parity
+5761	fixed	Slaying the Beast	MinLevel: 9 -> 10	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1385	bb-P19-Q01-quest-cache-parity
+6481	fixed	Earthen Arise	QuestInfoID: 0 -> 1; RequiredItemId1: 0 -> 16603; RequiredItemId2: 16603 -> 0; RequiredItemCount1: 0 -> 1; RequiredItemCount2: 1 -> 0	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1449	bb-P19-Q01-quest-cache-parity
+6661	fixed	Deeprun Rat Roundup	RequiredItemId1: 0 -> 17117; RequiredItemId2: 17117 -> 0; RequiredItemCount1: 0 -> 1; RequiredItemCount2: 1 -> 0	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1488	bb-P19-Q01-quest-cache-parity
+6981	fixed	The Glowing Shard	MinLevel: 15 -> 10; LogDescription: Travel to Ratchet to find someone that c -> Travel to Ratchet to find someone(Sputte; RequiredItemId1: 0 -> 10441; RequiredItemId2: 10441 -> 0; RequiredItemCount1: 0 -> 1; RequiredItemCount2: 1 -> 0; QuestLevel: 26 -> 17	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1506	bb-P19-Q01-quest-cache-parity
+14231	fixed	Warchief's Command: Ashenvale!	QuestCompletionLog: Report to Mitsuwa at Zoram'gar Outpost i -> Report to Mitsuwa at Splintertree Post i	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1882	bb-P19-Q01-quest-cache-parity
+14233	fixed	Warchief's Command: Ratchet!	QuestCompletionLog: Report to Mebok Mizzyrix at Ratchet in t -> Report to Furien at Tethris Aran in Deso	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1884	bb-P19-Q01-quest-cache-parity
+17005	fixed	Last Memento	QuestDescription: My dearest Imelda. Even though you have  -> "My dearest Imelda. Even though you have	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1899	bb-P19-Q01-quest-cache-parity
+17014	fixed	The Killing Fields	MinLevel: 10 -> 12; QuestLevel: 17 -> 18	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 1904	bb-P19-Q01-quest-cache-parity
+26993	fixed	The Killing Fields	QuestLevel: -1 -> 17	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2020	bb-P19-Q01-quest-cache-parity
+26994	fixed	The Killing Fields	RewardXPDifficulty: 2 -> 3; QuestLevel: -1 -> 17	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2021	bb-P19-Q01-quest-cache-parity
+26995	fixed	The Killing Fields	QuestLevel: -1 -> 17	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2022	bb-P19-Q01-quest-cache-parity
+175000	fixed	Pale Reach’s Calling	QuestLevel: 18 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2356	bb-P19-Q01-quest-cache-parity
+175008	fixed	When the Days Grow Short	QuestLevel: 18 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2358	bb-P19-Q01-quest-cache-parity
+175018	fixed	Roadside Violence	RewardXPDifficulty: 4 -> 3; QuestLevel: 18 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2359	bb-P19-Q01-quest-cache-parity
+175019	fixed	A Sword for the North	RewardXPDifficulty: 5 -> 4; QuestLevel: 18 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2360	bb-P19-Q01-quest-cache-parity
+175033	fixed	Cargo for Paradise	QuestLevel: 30 -> -1	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2362	bb-P19-Q01-quest-cache-parity
+254000	fixed	A Small Mistake	QuestLevel: -1 -> 2	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2373	bb-P19-Q01-quest-cache-parity
+254001	fixed	We Found Her!	QuestLevel: -1 -> 2	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2374	bb-P19-Q01-quest-cache-parity
+254004	fixed	A Brother's Betrayal	RewardNextQuest: 0 -> 254005	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2377	bb-P19-Q01-quest-cache-parity
+254012	fixed	The Queen's Decree	MinLevel: 5 -> 1; QuestLevel: 7 -> 2	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2385	bb-P19-Q01-quest-cache-parity
+254013	fixed	Avianna's Rose	RewardNextQuest: 0 -> 254014	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2386	bb-P19-Q01-quest-cache-parity
+255057	fixed	Militia Training	RewardXPDifficulty: 5 -> 4; RewardFactionValue1: 5 -> 4; QuestLevel: -1 -> 13	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2442	bb-P19-Q01-quest-cache-parity
+1660004	fixed	Words That Shepherd Madness	LogTitle: Words that Shepherd Madness -> Words That Shepherd Madness	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2745	bb-P19-Q01-quest-cache-parity
+1660007	fixed	A Promising Path	QuestLevel: -1 -> 6	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2748	bb-P19-Q01-quest-cache-parity, bb-P19-Q01-alliance-start-zone-quests
+1660008	fixed	A Fitting Disguise	QuestLevel: -1 -> 6	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2749	bb-P19-Q01-quest-cache-parity
+1660025	fixed	Restless Family Members	QuestLevel: -1 -> 6	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2766	bb-P19-Q01-quest-cache-parity
+1660026	fixed	An Unspeakable Secret	QuestLevel: -1 -> 6	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2767	bb-P19-Q01-quest-cache-parity
+1660029	fixed	The Friends We Make Along the Way	QuestLevel: -1 -> 6	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2770	bb-P19-Q01-quest-cache-parity
+1660039	fixed	Sever the Right Hand	QuestLevel: -1 -> 6	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2780	bb-P19-Q01-quest-cache-parity
+1660051	fixed	More Than the Sum of its Parts	QuestLevel: -1 -> 8	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2786	bb-P19-Q01-quest-cache-parity
+1660073	fixed	No Place for Scavengers	QuestLevel: -1 -> 8	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2807	bb-P19-Q01-quest-cache-parity
+308	open-by-design	Distracting Jarven	Flags bit 0x2000 not copied (server meaning QUEST_FLAGS_FLAGS_PVP forces PvP); live 8448 ours 8	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 245	
+403	open-by-design	Guarded Thunderbrew Barrel	Flags bit 0x2000 not copied (server meaning QUEST_FLAGS_FLAGS_PVP forces PvP); live 8192 ours 8	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 318	
+80955	open-by-design	Prestige: Dungeons	Prestige daily: mod-coa-prestige grants credits 900001/900003 (CoAPrestigeRules.h:314-339); live objectives not copied	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2076	
+80956	open-by-design	Prestige: Open World	Prestige daily: mod-coa-prestige grants credits 900001/900004 (CoAPrestigeRules.h:314-339); live objectives not copied	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2077	
+999913	open-by-design	The Missing Report	live RewardItem1 0, but zone_westfall.cpp quest_the_half_detailed_report starts 999914 from reward item 999920; kept	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2567	
+999914	open-by-design	The Half-Detailed Report	live QuestType 0; started by zone_westfall.cpp from item 999920 (the 999913 reward); kept with 999913	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2568	
+1660015	open-by-design	Transsubstantiating the Flesh	ItemDrop1: live sent 0, ours 559144 kept (ItemDrop lets quest-only loot 559144 drop: Player::HasQuestForItem)	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2756	
+1660016	open-by-design	Communion Banquet	ItemDrop1: live sent 0, ours 559145 kept (ItemDrop lets quest-only loot 559145 drop: Player::HasQuestForItem)	rev_20261116_09_p19_q01_quest_fields.sql	questcache.tsv.gz row 2757	
+254005	restored	The True Story	restored; giver 254003, ender 254000 + new Efry spawn at the Stoutlager Inn (Questie AscensionQuestDB.lua:68, AscensionNpcDB.lua:57); RewardNextQuest 0 instead of the cached 254006 (254006 not restorable)	rev_20261116_10_p19_q01_restore_quests.sql + rev_20261116_11_p19_q01_quest_npcs_objects.sql	questcache.tsv.gz row 2378	bb-P19-Q01-restored-sakari-mirsinth-quests, bb-P19-Q01-quest-cache-parity
+254014	restored	The Last Piece	restored; giver 254013, ender new Sakari 254014 (Barrens), Ouru'gai Crystal GO 254002 from the GO cache + Questie spawn (AscensionQuestDB.lua:109)	rev_20261116_10_p19_q01_restore_quests.sql + rev_20261116_11_p19_q01_quest_npcs_objects.sql	questcache.tsv.gz row 2387	bb-P19-Q01-restored-sakari-mirsinth-quests, bb-P19-Q01-quest-cache-parity
+254015	restored	Reversion	restored; giver/ender Sakari 254014, credit 254016 on accept (INFERRED minimal credit path, no event script survives) (AscensionQuestDB.lua:110)	rev_20261116_10_p19_q01_restore_quests.sql + rev_20261116_11_p19_q01_quest_npcs_objects.sql	questcache.tsv.gz row 2388	bb-P19-Q01-restored-sakari-mirsinth-quests, bb-P19-Q01-quest-cache-parity
+1660086	restored	Make The Voice Be Quiet!	restored; giver/ender Clara the Mad 162805 (cache Details/CompletedText)	rev_20261116_10_p19_q01_restore_quests.sql + rev_20261116_11_p19_q01_quest_npcs_objects.sql	questcache.tsv.gz row 2820	bb-P19-Q01-dungeon-and-pale-reach-givers, bb-P19-Q01-quest-cache-parity
+1660087	restored	A Resounding Echo	restored; giver/ender Karagar 162839 (cache CompletedText); boss 162716 is summoned by 162719 in map 937	rev_20261116_10_p19_q01_restore_quests.sql + rev_20261116_11_p19_q01_quest_npcs_objects.sql	questcache.tsv.gz row 2821	bb-P19-Q01-dungeon-and-pale-reach-givers, bb-P19-Q01-quest-cache-parity
+1660089	restored	Road to De Other Side	restored; giver/ender Karagar 162839 (cache CompletedText)	rev_20261116_10_p19_q01_restore_quests.sql + rev_20261116_11_p19_q01_quest_npcs_objects.sql	questcache.tsv.gz row 2823	bb-P19-Q01-dungeon-and-pale-reach-givers, bb-P19-Q01-quest-cache-parity
+1660081	fixed	Judging the Confessor	giver+ender Tortured Ghost 162932 (cache Details, CompletedText "Return to the Tortured Ghost.")	rev_20261116_12_p19_q01_givers_enders.sql	questcache.tsv.gz row 2815	bb-P19-Q01-dungeon-and-pale-reach-givers
+1660088	fixed	Vaults of Inquisition	giver+ender Clara the Mad 162805 (cache Details, CompletedText "Return to Clara the Mad.")	rev_20261116_12_p19_q01_givers_enders.sql	questcache.tsv.gz row 2822	bb-P19-Q01-dungeon-and-pale-reach-givers
+175206	fixed (INFERRED)	An Assortment of Cheeses	giver Ben Trias 4981 "Apprentice of Cheese" (+npcflag 2): cache Details (mother keeps the shop, father busy with Stormwind) + Zaradiel offer text "the cheesemaker's apprentice's order"	rev_20261116_12_p19_q01_givers_enders.sql	questcache.tsv.gz row 2364	bb-P19-Q01-dungeon-and-pale-reach-givers
+17001	fixed	Extravagant Order	PrevQuestID 0 -> 47 (Questie preQuest)	rev_20261116_13_p19_q01_questie_prequests.sql	Questie AscensionQuestDB.lua	bb-P19-Q01-quest-cache-parity
+17004	fixed	Disarming the Gnolls	PrevQuestID 0 -> 35 (Questie preQuest)	rev_20261116_13_p19_q01_questie_prequests.sql	Questie AscensionQuestDB.lua	bb-P19-Q01-quest-cache-parity
+100071	fixed	Defias Disruption	PrevQuestID 0 -> 47 (Questie preQuest)	rev_20261116_13_p19_q01_questie_prequests.sql	Questie AscensionQuestDB.lua	bb-P19-Q01-quest-cache-parity
+1660056	fixed	Agria's Medicine	PrevQuestID 0 -> 1660055 (Questie preQuest)	rev_20261116_13_p19_q01_questie_prequests.sql	Questie AscensionQuestDB.lua	bb-P19-Q01-quest-cache-parity
+1660059	fixed	Goldshire's Generosity	PrevQuestID 0 -> 1660055 (Questie preQuest)	rev_20261116_13_p19_q01_questie_prequests.sql	Questie AscensionQuestDB.lua	bb-P19-Q01-quest-cache-parity
+1660007	fixed	A Promising Path	PrevQuestID 0 -> 1660006 (Questie preQuest)	rev_20261116_13_p19_q01_questie_prequests.sql	Questie AscensionQuestDB.lua	bb-P19-Q01-quest-cache-parity
+1660008	fixed	A Fitting Disguise	PrevQuestID 0 -> 1660007 (Questie preQuest)	rev_20261116_13_p19_q01_questie_prequests.sql	Questie AscensionQuestDB.lua	bb-P19-Q01-quest-cache-parity
+1660009	fixed	His Radiant Majesty	PrevQuestID 0 -> 1660008 (Questie preQuest)	rev_20261116_13_p19_q01_questie_prequests.sql	Questie AscensionQuestDB.lua	bb-P19-Q01-quest-cache-parity
+1660039	fixed	Sever the Right Hand	PrevQuestID 0 -> 1660008 (Questie preQuest)	rev_20261116_13_p19_q01_questie_prequests.sql	Questie AscensionQuestDB.lua	bb-P19-Q01-quest-cache-parity
+1660077	fixed	Thunderbrew's Hop	PrevQuestID 0 -> 1660076 (Questie preQuest)	rev_20261116_13_p19_q01_questie_prequests.sql	Questie AscensionQuestDB.lua	bb-P19-Q01-quest-cache-parity
+1660021	fixed	So That He May Hear Again	PrevQuestID 0 -> 1660020 (Questie preQuest)	rev_20261116_13_p19_q01_questie_prequests.sql	Questie AscensionQuestDB.lua	bb-P19-Q01-quest-cache-parity
+254006	open	A Bottle of Spirits	objective item 254003 comes only from GO 254000 Ectoplasm Cannister (gameobjectcache row 8608): no source has its position		questcache.tsv.gz row 2379	
+254007	open	The Metal Being	target Nylrisa (drops 254004) is in no cache and no Questie file; follows 254006		questcache.tsv.gz row 2380	
+254044	open	The Brewin' Brothers	giver Vidra Hearthstove 1963 by the text, but the ender (a Brewin' Brothers NPC at the Cask and Crucible) is in no cache		questcache.tsv.gz row 2391	
+254065	open	Night of the Eclipse	giver Lilly 254962 is a cache identity only (no level/faction/position)		questcache.tsv.gz row 2405	
+254066	open	Night of the Eclipse	target 254961 is in no source; giver Lilly 254962 as 254065		questcache.tsv.gz row 2406	
+255025	open	Hoarding Knowledge	giver is not named in the text and has no Questie row		questcache.tsv.gz row 2430	
+255026	open	Overdue	giver not named; Archmage Henricus 255285 is a cache identity only		questcache.tsv.gz row 2431	
+255077	open	The Taint of Darkshore	giver "Arvekor" and target 255364 in no source; item 355117 not in the item cache		questcache.tsv.gz row 2451	
+255147	open	Worth a Farthing	giver (Olsen's niece, a ghost) is not named and has no Questie row		questcache.tsv.gz row 2472	
+255148	open	The Denholms' Rest	Father Dayton 360117 and the spirits 255540/255541 are cache identities only		questcache.tsv.gz row 2473	
+500000	open	Winter Veil Emergency: Grumpus!	Grumpus 499455 is a cache identity only (holiday quest)		questcache.tsv.gz row 2477	
+500008	open	Blood in the Brine	ender Eldrin Tidecaller 749267 is a cache identity only		questcache.tsv.gz row 2482	
+500009	open	Old Friends, Fishy Waters	ender Eldrin Tidecaller 749267 is a cache identity only		questcache.tsv.gz row 2483	
+777200	open	Preparing For Battle!	zone 11211 is the test-map label; Arena Roster/Nozdormu arena flow has no giver source		questcache.tsv.gz row 2538	
+982259	open	Return the Fishing Pole	start item 5055566 (startquest 982259) has no loot source; owner "E. H." probably Everard Handor 776783 (unproven)		questcache.tsv.gz row 2566	
+999931	open	The Bloodstained Report	ender Archivist Selnor 776790 by text, but the report item 999921 has no loot source and the cache says it starts no quest		questcache.tsv.gz row 2569	
+999934	open	The Crumpled Report	ender Archivist Selnor 776790 by text, but the report item 999924 has no loot source and the cache says it starts no quest		questcache.tsv.gz row 2570	
+17003	credit path found	Slimy Solution	target 300220: SAI 46/732 spell hit 966240 (item 157006) -> action 33		P19-quests-objectives.tsv	code/DB read
+100466	credit path found	Path to Ascension: Westfall	target 100467: SAI 352 Dungar Longdrink gossip hello -> action 33 (Westfall, not a start zone)		P19-quests-objectives.tsv	code/DB read
+254064	credit path found	The Nature of Freedom	target 254956-254959: SAI 1520/1522/1523/1530/1534/254584 spell hit 355193 (start item 354655, target <35 % health) -> action 33		P19-quests-objectives.tsv	bb-P19-Q01-tirisfal-nature-of-freedom
+1660003	credit path found	Accursed Sisterhood	target 161715: GO goober Data10 256701 (2300520/2300540-543) cast at marker creature guid 7500347, its SAI spell hit -> action 33		P19-quests-objectives.tsv	code/DB read
+1660007	credit path found	A Promising Path	target 161721: areatrigger 6137 SmartTrigger -> action 33		P19-quests-objectives.tsv	bb-P19-Q01-alliance-start-zone-quests
+1660011	credit path found	Soaking the Masses	target 161902: SAI 161786 spell hit 256718 (item 559163) -> action 33		P19-quests-objectives.tsv	code/DB read
+1660012	credit path found	The Carrion Road	target 161729: areatrigger 6138 SmartTrigger -> action 33		P19-quests-objectives.tsv	bb-P19-Q01-alliance-start-zone-quests
+1660015	credit path found	Transsubstantiating the Flesh	target 161799: C++ AscensionVultureCultQuests.cpp (Eyrie moonwell, Aberrant Flesh Remnant 161783 KillCredit1)		P19-quests-objectives.tsv	code read
+1660016	credit path found	Communion Banquet	target 161798: GO 2300513 Offering Bowl on use -> action 33		P19-quests-objectives.tsv	code/DB read
+1660019	credit path found	The Way is Shut	target 161800: areatrigger 6139 SmartTrigger -> action 33		P19-quests-objectives.tsv	bb-P19-Q01-horde-start-zone-quests
+1660021	credit path found	So That He May Hear Again	target 161821: SAI 161732 Esgramor gossip select -> action 33		P19-quests-objectives.tsv	code/DB read
+1660031	credit path found	Death and Exile	target 161822: areatrigger 6140 SmartTrigger -> action 33		P19-quests-objectives.tsv	bb-P19-Q01-horde-start-zone-quests
+1660034	credit path found	Death by Laughter	target 161849: GO totems 2300527/533/534 spell hit 256716 (their Data10) -> action 33		P19-quests-objectives.tsv	code/DB read
+1660057	credit path found	Seven Years of Bad Luck	target 162920: GO Mirror Shard 2300546 spell hit 256702 (Data10) -> action 33		P19-quests-objectives.tsv	code/DB read
+1660058	credit path found	Worm-Eaten Apple	target 162940: GO Kobold Warren 2300579 spell hit 267031 (Data10) -> action 33		P19-quests-objectives.tsv	bb-P19-Q01-alliance-start-zone-quests
+17001	checked, no change		Questie 241 Remy "Two Times"; kept Tharynn Bouden 66: the cached objective names Tharynn Bouden		Questie AscensionQuestDB.lua giver_differs	
+17002	checked, no change		Questie 9000017 does not exist; kept Esyra 900017		Questie AscensionQuestDB.lua giver_differs	
+17003	checked, no change		Questie 9000017 does not exist; kept Esyra 900017		Questie AscensionQuestDB.lua giver_differs	
+17005	checked, no change		Questie GO 99017005 not in the GO cache; kept Smudged Note GO 96001 (in the GO cache)		Questie AscensionQuestDB.lua giver_differs	
+1660056	checked, no change		Questie 162815 (named "Aldia" in Questie, "Cedric" in the cache) contradicts itself; kept Dulcinea 162800 whom the cached text fits		Questie AscensionQuestDB.lua giver_differs	
+100074	checked, no change		Questie put item 5055565 Tattered Orders in the GO slot; item 5055565 starts 100074 here (no change)		Questie AscensionQuestDB.lua giver_differs	
+254010	checked, no change		Questie put GO 254004 Crude Centaur Drawing in the NPC slot; GO 254004 ends 254010 here (no change)		Questie AscensionQuestDB.lua giver_differs	
+254011	checked, no change		Questie put GO 254004 in the NPC slot; GO 254004 starts 254011 here (no change)		Questie AscensionQuestDB.lua giver_differs	
+1660053	checked, no change		Questie parse artefact {1: 558955}; item 558955 starts it here (no change)		Questie AscensionQuestDB.lua giver_differs	
+PtA x7	checked, no change		Path to Ascension 1903520/1903540/580168/4420439/1903556/1903553/1903557: offered and rewarded by mod-path-to-ascension, not by quest relations (P19.Q6)		Questie AscensionQuestDB.lua giver_differs	
+162815	open	Cedric	cached model 652359 is not in CreatureDisplayInfo.dbc and Questie names 162815 "Aldia": no template added		creaturecache row 9520	
+254014	restored	Sakari	creature_template + model 254003 (cache) + Questie level/faction/npcflag, spawn Barrens 62.4,10.2 (922.99,-3700.37,27.49)	rev_20261116_11_p19_q01_quest_npcs_objects.sql	creaturecache row 10021, AscensionNpcDB.lua:137	bb-P19-Q01-restored-sakari-mirsinth-quests
+254016	restored	Queen Erethina	creature_template + model 10873 (cache), Questie level 12, spawn Barrens 62.4,10.2; faction from 254012 (Questie has none)	rev_20261116_11_p19_q01_quest_npcs_objects.sql	AscensionNpcDB.lua:155	bb-P19-Q01-restored-sakari-mirsinth-quests
