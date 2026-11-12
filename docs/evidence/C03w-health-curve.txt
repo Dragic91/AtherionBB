@@ -1,0 +1,127 @@
+C03-w applied: open-world creature health curve (owner decision C03-w, 2026-11-12)
+====================================================================================================
+Decision: CoA.CreatureScaling.World.Health = "max(1.207, 0.977 + 0.0115 * level)"
+  (refs/c03-health-scaling-study.md, fit in docs/evidence/C03-health-fit.txt). Old: "1.17 + 0.013 * level".
+Where:    server/conf/coa.overrides.conf (block "C03-w"); 40-configure.sh writes it into <install>/etc/modules/coa.conf.
+          The live install, its DBs and the bb-* tmux sessions were NOT touched; 40-configure was NOT run against live.
+          The new value reaches the live realm at the next 40-configure.sh + restart.
+Core:     branch bb/c03w-health (worktree ~/bb-runtime/wt/c03w), from bb/bronzebeard/main f9f1f69fe
+          + merge --no-ff bb/p19-n23 (87bb8f949) + 6efc55861 (expectations, SQL, scope)
+          + a43193984, ec5c4b6dd (test override). Not pushed.
+Formula:  m_old(L) = 1.17 + 0.013 L; m_new(L) = max(1.207, 0.977 + 0.0115 L) (float32, as the core evaluates it)
+          health = round(createHealth x m(L)), createHealth = ceil(basehp x HealthModifier)  (CoACreatureScaling.cpp)
+          L     1      4      6      7      10     20     21     30     40     50     55     59     60
+          old 1.183  1.222  1.248  1.261  1.300  1.430  1.443  1.560  1.690  1.820  1.885  1.937  1.950
+          new 1.207  1.207  1.207  1.207  1.207  1.207  1.2185 1.322  1.437  1.552  1.6095 1.6555 1.667
+
+Test realm module configs (verify gate)
+  ~/bb-runtime/run/modules-c03w = copy of run/verify-modules (the live etc/modules/*.conf + conf/verify-pins, as
+  40-configure.sh builds it) with server/conf/coa.overrides.conf applied through common.sh conf_apply_file.
+  diff run/verify-modules/coa.conf run/modules-c03w/coa.conf:
+    108c108
+    < CoA.CreatureScaling.World.Health = "1.17 + 0.013 * level"
+    > CoA.CreatureScaling.World.Health = "max(1.207, 0.977 + 0.0115 * level)"
+  ~/bb-runtime/run/verify-etc-c03w/worldserver.conf = verify-etc-p19-n23 copy, SourceDirectory -> wt/c03w; modules/ empty.
+  Build: ~/bb-runtime/build-c03w (clang 18, RelWithDebInfo, Ninja, SCRIPTS/MODULES static, TOOLS_BUILD all,
+  CONF_DIR=run/verify-etc-c03w), 1995/1995 OK. Settings: wt/c03w/conf/verify-all.json (fix9 layout, c03w names).
+
+Discovery run (gameplay, new formula, before any expectation change)
+  ~/bb-runtime/run/verify-c03w/disc-121933: Bronzebeard scope (bronzebeard_scope.py, 864 incl. coa-creature-scaling and
+  bb-P19-N3) + the 6 excluded creature-scaling-expectation cases = 870 -> 849 passed, 21 failed.
+  - 6 excluded creature-scaling-expectation cases: fail by design (they expect unscaled values); stay excluded.
+  - Formula-caused (3):
+      bb-P19-N3-creature-health-with-scaling   Bernice 246 actual 159 (expected 164-166)
+      trollbane-paragons-spawned               Vazul actual 9382 (expected 10482-11586)
+      trials-611-614-kill-targets-spawned      Blackfathom Ascendant actual 1568 (expected 1763-1949)
+  - Not formula-caused (12): rerun on the same build, old formula (ab-old-143108) and new (ab-new-143108):
+      bb-P19-N1-questie-spawns-interact          fails in both: Efry Cogspark 254000 count 2 at Thelsamar (spawn 12191001
+                                                 from P19.Q01 and 9619042 from P19.N1, both on bb/bronzebeard/main).
+                                                 Fixed on bb/p19-n45 9f8c4b4c1 (rev_20261116_45_bb_p19_n45_05_efry_single_spawn).
+      warchiefs-command-tracker-text-7355-7374   fails in both (actual 1); upstream, scope change on bb/merge-fix-b10 578c9a672.
+      challenges-adventure-mode-random-aggro, lfg-random-classic-normal-spoils-level-scaled,
+      molten-core-magmadar-ancient-cycle         fail old, pass new: unstable, no health assertion involved.
+      bazaar-tokens-grey-while-leveling, bazaar-tokens-scaled-while-leveling, bb-P19-N1-beginners-book-trains-in-three-zones,
+      mulgore-malgorm-enrage, null-198-positive, quest-6533-realm-first-pair, zulfarrak-shallow-graves-despawn-4338
+                                                 pass in both A/B runs (single-run failures in the 870-case run).
+  Note: ab-old picked up the new SQL below (added while it started), so its trollbane/trials values show the opposite
+  error: Vazul 12976 = 11034 x 1.690/1.437, Ascendant 2199 ~= 1856 x 1.443/1.2185. That confirms the division rule.
+
+Changed expectations (each explained exactly by the new formula)
+1. bb-P19-N3-creature-health-with-scaling (scenario edit)
+   "creature_scaling": true installs a TestOverride built from the CODE defaults (CoACreatureScaling.cpp:168-175,
+   WorldDefault "1.17 + 0.013 * level"), yet the discovery run read 159 (the realm value) under that flag: world spawns
+   created before the override keep the realm config's health, so the case depended on grid load order. The flag is
+   removed: the case now reads the realm module config, i.e. the curve the realm runs. The scenario never set a formula.
+   base = ceil(basehp x cache HM); old value -> new value; "was" label = pre-N3 HM under the new curve
+     246    "Auntie" Bernice  L6  ceil(120 x 1.1) = 132   132 x 1.248 = 164.74 -> 165   132 x 1.207 = 159.32 -> 159 [158,160]
+                                  was HM 1.056: ceil(126.72) = 127, 127 x 1.207 = 153.29 -> 153 (label was 158)
+     162888 Automaton v1.1    L6  ceil(120 x 1.0) = 120   120 x 1.248 = 149.76 -> 150   120 x 1.207 = 144.84 -> 145 [144,146]
+                                  was HM 0.960: 116, 116 x 1.207 = 140.01 -> 140 (label was 145)
+     79     Narg              L10 ceil(198 x 1.5) = 297   297 x 1.300 = 386.10 -> 386   297 x 1.207 = 358.48 -> 358 [357,359]
+                                  was HM 1.470: 292, 292 x 1.207 = 352.44 -> 352 (label was 380)
+     161713 Wayward Theologian L7 ceil(137 x 6.0) = 822   822 x 1.261 = 1036.54 -> 1037 822 x 1.207 = 992.15 -> 992 [991,993]
+                                  was HM 5.760: 790, 790 x 1.207 = 953.53 -> 954 (label was 996)
+     161835 Right Hand        L4  ceil(86 x 3.0) = 258    258 x 1.222 = 315.28 -> 315   258 x 1.207 = 311.41 -> 311 [310,312]
+                                  was HM 2.790: 240, 240 x 1.207 = 289.68 -> 290 (label was 293)
+   Every old value reproduces exactly from the base and m_old (checked in the script), so each new value is exact.
+   Unchanged: Ogom 5711 (Sunken Temple) and Anger'rel 9035 (BRD) use Dungeon 2.5; the Destiny Weaver view of the
+   fixture (health 120 set by the case) stays 2614.
+2. trollbane-paragons-spawned, trials-611-614-kill-targets-spawned (data fix, assertions unchanged)
+   rev_20261031_70 / _75 / rev_20261102_300 store HM = cached HM / m_old(L): trial targets were not raised by the
+   open-world scaling on Ascension, and the assertions are the live cached health. Lowering them would drop parity, so
+   the new rev_20261116_93_bb_c03w_trial_health_modifiers.sql re-divides at the same level:
+   HM_new = HM x m_old(L) / m_new(L)
+     entry   name                         L   old HM      m_old   m_new   cached    new HM
+     254168  Vazul                        40  5.325041    1.6900  1.4370  8.9993    6.262574
+     254170  Zazera                       45  5.127537    1.7550  1.4945  8.9988    6.021297
+     254169  Yahola                       59  14.882018   1.9370  1.6555  28.8265   17.412546
+     254171  Risen Servant                59  0.944782    1.9370  1.6555  1.8300    1.105432
+     254172  Left Hand of Yahola          59  4.347349    1.9370  1.6555  8.4208    5.086569
+     254173  Right Hand of Yahola         59  4.347349    1.9370  1.6555  8.4208    5.086569
+     254176  Elite Witherbark Headhunter  35  2.332377    1.6250  1.3795  3.7901    2.747454
+     255146  Yil'da                       44  4.592423    1.7420  1.4830  8.0000    5.394471
+     774803  Blackfathom Ascendant        21  2.772003    1.4430  1.2185  4.0000    3.282725
+     772529  Son of Arugal                20  2.237762    1.4300  1.2070  3.2000    2.651201
+     610896  Cahooey the Big              29  1.939237    1.5470  1.3105  3.0000    2.289202
+     449327  Myrrkora Wavebind            43  2.024291    1.7290  1.4715  3.5000    2.378525
+     107028  Thar'zul                     57  2.616431    1.9110  1.6325  5.0000    3.062787
+     918530  Construct Surgeon            55  1.32626     1.8850  1.6095  2.5000    1.553278
+   Observed failure without the file: Vazul 9382 = 11034 x 1.437/1.690 = 9382.0 (exact); Ascendant 1568 vs
+   1856 x 1.2185/1.443 = 1567.2 (base ceil). With it: both pass (ab-new-143108).
+3. bronzebeard-scope.json, excluded rows (reason text only; the cases stay excluded)
+   group creature-scaling-expectation: "World health max(1.207, 0.977 + 0.0115 x level) since C03-w"
+   duskwood-fenrich-spawn: observed 16638 = 11672 x 1.4255 = 16638.4 (was 19574 = 11672 x 1.677)
+   quest-1660037-tiki-masks-credit-8584: observed 86 = 71 x 1.207 = 85.7 (base 71 since P19.N3's cache HM;
+   m_old(3) = 1.209 also gives 85.8 -> 86, so this one is not a formula change)
+Not changed: coa-creature-scaling (Normal/Heroic/Mythic dungeons and the RFC 3.0 map override, no world creature;
+   passes as is); apps/coa-tests/creature_scaling/test_policy.cpp tests the code default WorldDefault, which is unchanged.
+
+4. CreatureScaling::TestOverride (C++, a43193984 + ec5c4b6dd)
+   With "creature_scaling": true the override used the code defaults (World 1.17 + 0.013 L), so world creatures that
+   spawned during such a case kept the old curve and leaked into later cases. Run final-144122: coa-creature-scaling
+   (case 17) before trials-611-614 (case 25), Thar'zul 107028 read 11409 = ceil(1949 x 3.062787) = 5970 x 1.911
+   (m_old(57)) instead of 5970 x 1.6325 = 9746. The override now copies the configured settings and forces scaling on.
+   With no module config, Configured = the default Settings, so upstream behaviour is the same. Thar'zul passes since then.
+   The apps/coa-gameplay-test/README.md creature_scaling paragraph was updated.
+
+Final gate (bb-* scenarios + touched upstream ones; stages source,unit,gameplay; --gameplay-jobs 1 --gameplay-db-workers 4)
+  Build: ~/bb-runtime/build-c03w, rebuilt after the 14:33 power loss (git fsck clean, 0 missing objects on bb/c03w-health).
+  List: the 91 bb-* minus bb-P19-N1-questie-spawns-interact (pre-existing on main, see above), plus coa-creature-scaling,
+        trials-611-614-kill-targets-spawned, trollbane-paragons-spawned, highrisk-elite-respawn-45-60 = 94.
+  final3-164516 (all 94):  source PASSED 25/25, unit PASSED, gameplay 93 passed, 1 failed (trials-611-614: Construct
+        Surgeon count 0). Cause: highrisk-elite-respawn-45-60 kills the shared world spawn 9185300 (Construct Surgeon)
+        with a 45-60 min respawn, so a later trials case on the same server finds it dead. This is the "batch-sensitive"
+        case already recorded in P10 batch 8/10 (docs/evidence/P10-batch10-verify-run.txt) and seen in fix5/fix8/fix10/
+        p19-n23 runs under the old formula; focus-165609 (5 cases including highrisk) failed the same way.
+  So the two cases run in separate gates:
+  A  finalA-170043  93 cases (all but trials):     source PASSED 25/25, unit PASSED, gameplay 91 passed, 2 failed
+        (bb-P19-Q01-alliance-start-zone-quests 5/6 warrens credited, bb-b02-realm-mystic-collection scroll not
+        consumed: no health involved, both passed in disc/final/final2/final3), rerun alone:
+     finalA2-171521 those 2:                        source PASSED 25/25, unit PASSED, gameplay 2 passed
+        -> VERIFY ALL: PASSED ~/bb-runtime/run/verify-c03w/finalA2-171521/report.json
+  B  finalB-170043  trials-611-614, trollbane-paragons, coa-creature-scaling, bb-P19-N3:
+                                                    source PASSED 25/25, unit PASSED, gameplay 4 passed, 0 failed
+        -> VERIFY ALL: PASSED ~/bb-runtime/run/verify-c03w/finalB-170043/report.json
+  => all 94 passed: 91 in finalA-170043 + 2 alone (finalA2-171521) + trials in finalB-170043.
+  Not in the gate: bb-P19-N1-questie-spawns-interact (Efry duplicate, fixed on bb/p19-n45) and the harness stage.
+  Not done: in-game check on the live realm (needs 40-configure.sh + restart; not run against live).
