@@ -13,6 +13,7 @@ Rules
 - Respect release stage 5, the Classic gate and N/A-BB: phase-gated / TBC-WotLK / CoA-only findings are out of scope.
 - SQL only in `data/sql/updates/pending_db_*/` of the core, one file per logical change, idempotent (DELETE+INSERT or guarded
   UPDATE), with a header comment naming the parity TSV rows it fixes. Never edit DBC files or immutable SQL.
+- Spawn GUIDs: use ONLY your batch's range from `refs/parity/GUID-RANGES.md` (all < 16,777,215).
 - Spawn positions: Questie coordinates are zone-percent; convert with the client's WorldMapArea.dbc bounds (server DataDir dbc),
   take Z from the map height (vmaps/maps; the harness or a `.gps`-style height query), and prove each spawn stands on ground.
 - Environment: WSL2 Ubuntu-24.04, user bronzebeard; run via script files (`wsl.exe -d Ubuntu-24.04 -u bronzebeard --exec bash

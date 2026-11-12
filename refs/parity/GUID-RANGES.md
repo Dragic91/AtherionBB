@@ -1,0 +1,18 @@
+# Spawn GUID ranges per batch (creature / gameobject `guid`; keep every value < 16,777,215 — larger crashes the worldserver)
+
+Each batch uses ONLY its own range, for both `creature` and `gameobject`, idempotently (DELETE … BETWEEN range, then INSERT).
+
+| Range | Owner | Status |
+|---|---|---|
+| 9619001–9619099 | P19.N1 (bb/p19-n16) | used |
+| 12191001–12191099 | P19.Q0/Q1 (bb/p19-q01) | used (12191001–003) |
+| 12192001–12192999 | P19.Q2/Q3 (bb/p19-q23) | assigned |
+| 12193001–12193999 | P19.N2/N3 (bb/p19-n23) | assigned |
+| 12194001–12194999 | batch 11 battlegrounds (bb/fix11-battlegrounds) | assigned |
+| 12195001–12195999 | batch 10 (bb/fix10-polish) | assigned |
+| 12196001–12199999 | P19.Q4/Q5/Q6 | reserved |
+| 12200001–12249999 | P19.N4/N5 (missing creatures) | reserved |
+| 12250001–12299999 | P19.G1/G2 (objects) | reserved |
+| 12300001–12309999 | P19.P1 (Worldforged pins) | reserved |
+| 12310001–12319999 | P19.M1 (maps) | reserved |
+New batches: take the next free block and add a row here in the same commit as the SQL.
