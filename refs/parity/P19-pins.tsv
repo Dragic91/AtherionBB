@@ -1,0 +1,154 @@
+id	kind	field	cache_value	db_value	scope	zone	level	name	source_file	source_row
+354101	no_spawn_40yd	worldforged	(-7529.0,-1173.1)	nearest GO 2051 yd; GO 254166	ok	Burning Steppes (map 0)		Silkwrapped Cloak	ascension-data/cachedata/lootcollector/pins.tsv	100
+354172	no_spawn_40yd	worldforged	(-3742.1,-4900.2)	nearest GO 6383 yd; GO 254272	ok	Dustwallow Marsh (map 1)		Woven Flowers	ascension-data/cachedata/lootcollector/pins.tsv	202
+354202	no_spawn_40yd	worldforged	(-1246.1,2503.8)	nearest GO 394 yd; GO 254303	ok	Desolace (map 1)		Stormpiercer	ascension-data/cachedata/lootcollector/pins.tsv	261
+354206	no_spawn_40yd	worldforged	(574.1,200.5)	GO with item has no spawn on this map; GO 254307	ok	Maraudon (map 349)		Icon of Khan Maraudos	ascension-data/cachedata/lootcollector/pins.tsv	274
+354248	no_spawn_40yd	worldforged	(-10339.1,-3736.0)	nearest GO 110 yd; GO 254383	ok	Swamp of Sorrows (map 0)		Idol to Hakkar	ascension-data/cachedata/lootcollector/pins.tsv	401
+354477	no_spawn_40yd	worldforged	(-2034.8,-3913.4)	nearest GO 49 yd; GO 90266	ok	Arathi Highlands (map 0)		Lookout Scope	ascension-data/cachedata/lootcollector/pins.tsv	639
+354493	no_spawn_40yd	worldforged	(-2503.8,-1686.5)	nearest GO 9417 yd; GO 97131	ok	Wetlands (map 0)		Sky Shot Cloak	ascension-data/cachedata/lootcollector/pins.tsv	677
+354516	no_spawn_40yd	worldforged	(10147.9,1139.6)	nearest GO 14019 yd; GO 254580	ok	Fel Rock (map 1)		Drywallow Gloves	ascension-data/cachedata/lootcollector/pins.tsv	721
+410052	no_spawn_40yd	worldforged	(-8072.2,1633.4)	nearest GO 70 yd; GO 686877	ok	Silithus (map 1)		Scarab Smasher	ascension-data/cachedata/lootcollector/pins.tsv	810
+410073	no_spawn_40yd	worldforged	(-7737.4,616.7)	nearest GO 57 yd; GO 518456	ok	Silithus (map 1)		Old God Carving	ascension-data/cachedata/lootcollector/pins.tsv	843
+410143	no_spawn_40yd	worldforged	(672.4,-519.9)	nearest GO 4078 yd; GO 90509	ok	Alterac Mountains (map 0)		The Silver Blade	ascension-data/cachedata/lootcollector/pins.tsv	983
+410144	no_spawn_40yd	worldforged	(3328.2,-4902.1)	nearest GO 62 yd; GO 1345107	ok	Eastern Plaguelands (map 0)		Plague Purger	ascension-data/cachedata/lootcollector/pins.tsv	987
+410144	classic_gated	worldforged	(12927.2,-7185.1)		classic	Isle of Quel'Danas (map 530)		Plague Purger	ascension-data/cachedata/lootcollector/pins.tsv	990
+410147	no_spawn_40yd	worldforged	(439.6,139.5)	nearest GO 3775 yd; GO 90519	ok	Alterac Mountains (map 0)		Bubbling Blood of Heroes	ascension-data/cachedata/lootcollector/pins.tsv	991
+410156	no_spawn_40yd	worldforged	(-8537.4,1141.8)	nearest GO 9581 yd; GO 1345112	ok	Elwynn Forest (map 0)		Red Metal Pauldrons	ascension-data/cachedata/lootcollector/pins.tsv	1016
+410159	no_spawn_40yd	worldforged	(1178.5,-290.1)	nearest GO 4103 yd; GO 96239	ok	Alterac Mountains (map 0)		Mushroom Pickin' Bag	ascension-data/cachedata/lootcollector/pins.tsv	1025
+410174	no_spawn_40yd	worldforged	(943.4,119.1)	nearest GO 3894 yd; GO 90617	ok	Alterac Mountains (map 0)		Scourge Cloak	ascension-data/cachedata/lootcollector/pins.tsv	1067
+410179	no_spawn_40yd	worldforged	(-7714.2,-2872.8)	nearest GO 81 yd; GO 254638	ok	Burning Steppes (map 0)		Flamefist Claw	ascension-data/cachedata/lootcollector/pins.tsv	1086
+410210	no_spawn_40yd	worldforged	(-7714.2,-2872.8)	nearest GO 83 yd; GO 254669	ok	Burning Steppes (map 0)		Firegut Emblem	ascension-data/cachedata/lootcollector/pins.tsv	1146
+410217	no_spawn_40yd	worldforged	(-8436.4,-1642.6)	nearest GO 726 yd; GO 254665	ok	Burning Steppes (map 0)		Smokeshell Gauntlets	ascension-data/cachedata/lootcollector/pins.tsv	1159
+415038	no_spawn_40yd	worldforged	(-859.0,-2283.7)	nearest GO 127 yd; GO 95875	ok	Arathi Highlands (map 0)		Plains Bolter	ascension-data/cachedata/lootcollector/pins.tsv	1339
+415072	no_spawn_40yd	worldforged	(-3000.0,-1929.2)	nearest GO 9652 yd; GO 95728	ok	Wetlands (map 0)		Mosh'Ogg Stave	ascension-data/cachedata/lootcollector/pins.tsv	1428
+415072	no_spawn_40yd	worldforged	(-288.7,-161.9)	GO with item has no spawn on this map; GO 95728	ok	Wailing Caverns (map 43)		Mosh'Ogg Stave	ascension-data/cachedata/lootcollector/pins.tsv	1429
+415075	no_spawn_40yd	worldforged	(-2673.9,-1624.4)	nearest GO 9507 yd; GO 95731	ok	Wetlands (map 0)		Bloodscalper	ascension-data/cachedata/lootcollector/pins.tsv	1438
+415081	no_spawn_40yd	worldforged	(-2370.9,-1360.5)	nearest GO 9375 yd; GO 95736	ok	Wetlands (map 0)		Zul'Kunda Blood Ring	ascension-data/cachedata/lootcollector/pins.tsv	1452
+415095	no_spawn_40yd	worldforged	(-765.3,498.3)	GO with item has no spawn on this map; GO 95746	ok	Gnomeregan (map 90)		Kurzen Eviscerator	ascension-data/cachedata/lootcollector/pins.tsv	1492
+415098	no_spawn_40yd	worldforged	(-2659.0,-2403.6)	nearest GO 9434 yd; GO 95767	ok	Wetlands (map 0)		Gurubashi Trainee Hatchet	ascension-data/cachedata/lootcollector/pins.tsv	1500
+450248	no_spawn_40yd	worldforged	(2387.4,-4796.7)	nearest GO 8635 yd; GO 95510	ok	Eastern Plaguelands (map 0)		Bone Needle	ascension-data/cachedata/lootcollector/pins.tsv	1682
+450256	no_spawn_40yd	worldforged	(2466.2,-4814.8)	nearest GO 8608 yd; GO 95518	ok	Eastern Plaguelands (map 0)		Claw of Vagash	ascension-data/cachedata/lootcollector/pins.tsv	1703
+450269	no_spawn_40yd	worldforged	(-6816.3,-1728.2)	nearest GO 2446 yd; GO 95531	ok	Searing Gorge (map 0)		Scrap Shield	ascension-data/cachedata/lootcollector/pins.tsv	1752
+450501	no_spawn_40yd	worldforged	(-91.1,53.7)	GO with item has no spawn on this map; GO 90293	ok	Wailing Caverns (map 43)		Abandoned Peon's Sack	ascension-data/cachedata/lootcollector/pins.tsv	1793
+450515	no_spawn_40yd	worldforged	(2091.1,1906.2)	nearest GO 11428 yd; GO 90223	ok	Night Web's Hollow (map 0)		Mother's Loose Fang	ascension-data/cachedata/lootcollector/pins.tsv	1855
+450528	no_spawn_40yd	worldforged	(-9707.0,76.6)	nearest GO 61 yd; GO 90239	ok	Elwynn Forest (map 0)		The Candle	ascension-data/cachedata/lootcollector/pins.tsv	1900
+450535	no_spawn_40yd	worldforged	(-91.2,958.1)	nearest GO 1131 yd; GO 90320	ok	Silverpine Forest (map 0)		Thule's Curse Parchment	ascension-data/cachedata/lootcollector/pins.tsv	1935
+450539	no_spawn_40yd	worldforged	(1302.1,1098.0)	nearest GO 93 yd; GO 90323	ok	Silverpine Forest (map 0)		Sack of Pine Seeds	ascension-data/cachedata/lootcollector/pins.tsv	1950
+450560	no_spawn_40yd	worldforged	(-10239.9,1441.5)	nearest GO 838 yd; GO 1345068	ok	Westfall (map 0)		Harvest Golem Scythe	ascension-data/cachedata/lootcollector/pins.tsv	2033
+450567	no_spawn_40yd	worldforged	(-10160.7,-1262.2)	nearest GO 1504 yd; GO 90255	ok	Deadwind Pass (map 0)		Dirtpaw Trousers	ascension-data/cachedata/lootcollector/pins.tsv	2061
+450568	no_spawn_40yd	worldforged	(-8571.7,-204.8)	nearest GO 1990 yd; GO 90256	ok	Secret Inquisitorial Dungeon (map 0)		Yowler's Howl	ascension-data/cachedata/lootcollector/pins.tsv	2068
+450570	no_spawn_40yd	worldforged	(-9639.3,-2654.4)	nearest GO 973 yd; GO 90258	ok	Redridge Mountains (map 0)		Stolen Ilgalar Neckpiece	ascension-data/cachedata/lootcollector/pins.tsv	2076
+450573	no_spawn_40yd	worldforged	(-11305.5,-2779.5)	nearest GO 1556 yd; GO 90261	ok	Deadwind Pass (map 0)		Blackrock Render	ascension-data/cachedata/lootcollector/pins.tsv	2084
+450586	no_spawn_40yd	worldforged	(-8604.7,-229.2)	nearest GO 2300 yd; GO 90270	ok	Echo Ridge Mine (map 0)		Sack of Regenerating Provisions	ascension-data/cachedata/lootcollector/pins.tsv	2120
+450606	no_spawn_40yd	worldforged	(-8618.5,-156.9)	nearest GO 2264 yd; GO 90290	ok	Echo Ridge Mine (map 0)		Emerald Glinting Scale	ascension-data/cachedata/lootcollector/pins.tsv	2190
+450635	classic_gated	worldforged	(7399.1,-7958.0)		classic	Ghostlands (map 530)		Second War Axe	ascension-data/cachedata/lootcollector/pins.tsv	2239
+450644	no_spawn_40yd	worldforged	(-7891.9,-2560.1)	nearest GO 3464 yd; GO 90305	ok	The Noxious Lair (map 1)		Bloody Wedding Ring	ascension-data/cachedata/lootcollector/pins.tsv	2254
+450682	no_spawn_40yd	worldforged	(639.9,1404.6)	nearest GO 6962 yd; GO 95616	ok	Silverpine Forest (map 0)		Spine Hammer	ascension-data/cachedata/lootcollector/pins.tsv	2364
+450717	no_spawn_40yd	worldforged	(-7746.3,-2650.6)	nearest GO 7980 yd; GO 95829	ok	The Noxious Lair (map 1)		Conscript's Wraps	ascension-data/cachedata/lootcollector/pins.tsv	2432
+450809	no_spawn_40yd	worldforged	(-9827.4,67.1)	nearest GO 1625 yd; GO 95694	ok	Fargodeep Mine (map 0)		Jack's Toothpicker	ascension-data/cachedata/lootcollector/pins.tsv	2526
+450872	no_spawn_40yd	worldforged	(-9801.9,86.1)	nearest GO 1434 yd; GO 95695	ok	Fargodeep Mine (map 0)		Heavy Logsplitter	ascension-data/cachedata/lootcollector/pins.tsv	2578
+450983	no_spawn_40yd	worldforged	(2041.3,1891.6)	nearest GO 116 yd; GO 95670	ok	Night Web's Hollow (map 0)		Apprentice Staff	ascension-data/cachedata/lootcollector/pins.tsv	2642
+451026	no_spawn_40yd	worldforged	(2119.7,-3961.5)	nearest GO 8756 yd; GO 95681	ok	Eastern Plaguelands (map 0)		Repelling Necklace	ascension-data/cachedata/lootcollector/pins.tsv	2669
+451088	no_spawn_40yd	worldforged	(-8575.3,-197.0)	nearest GO 1968 yd; GO 95822	ok	Echo Ridge Mine (map 0)		The Dark Soul	ascension-data/cachedata/lootcollector/pins.tsv	2690
+451107	no_spawn_40yd	worldforged	(-11275.0,1555.9)	nearest GO 739 yd; GO 9900024	ok	Westfall (map 0)		Travel Sack	ascension-data/cachedata/lootcollector/pins.tsv	2718
+451111	no_spawn_40yd	worldforged	(-9820.8,170.5)	nearest GO 277 yd; GO 95688	ok	Fargodeep Mine (map 0)		Defias Shanker	ascension-data/cachedata/lootcollector/pins.tsv	2726
+451401	no_spawn_40yd	worldforged	(-9835.9,177.4)	nearest GO 175 yd; GO 1345009	ok	Fargodeep Mine (map 0)		Billy Bag	ascension-data/cachedata/lootcollector/pins.tsv	2740
+500813	no_spawn_40yd	worldforged	(-424.0,565.1)	GO with item has no spawn on this map; GO 1345089,835953	ok	Gnomeregan (map 90)		Melika's Ring	ascension-data/cachedata/lootcollector/pins.tsv	2796
+500818	no_spawn_40yd	worldforged	(948.0,1015.1)	GO with item has no spawn on this map; GO 1345091	ok	Scarlet Monastery (map 189)		Minervia's Pendant of Atonement	ascension-data/cachedata/lootcollector/pins.tsv	2865
+515202	no_spawn_40yd	worldforged	(-4961.0,1619.0)	nearest GO 1787 yd; GO 96130	ok	Feralas (map 1)		Forgotten Wristguards	ascension-data/cachedata/lootcollector/pins.tsv	3149
+515214	no_spawn_40yd	worldforged	(10140.1,1151.2)	nearest GO 14073 yd; GO 518153	ok	Fel Rock (map 1)		Mudcrush Shoulders	ascension-data/cachedata/lootcollector/pins.tsv	3175
+515218	no_spawn_40yd	worldforged	(10088.9,1162.9)	nearest GO 14908 yd; GO 515920	ok	Fel Rock (map 1)		Bloodfen Talon	ascension-data/cachedata/lootcollector/pins.tsv	3183
+515249	no_spawn_40yd	worldforged	(-11049.4,-1167.8)	nearest GO 3932 yd; GO 67261	ok	Duskwood (map 0)		Stomped Diary	ascension-data/cachedata/lootcollector/pins.tsv	3258
+515393	no_spawn_40yd	worldforged	(-8057.8,-1381.6)	nearest GO 112 yd; GO 95927	ok	Un'Goro Crater (map 1)		Carapace Cracker	ascension-data/cachedata/lootcollector/pins.tsv	3541
+515504	no_spawn_40yd	worldforged	(6512.0,372.5)	nearest GO 11979 yd; GO 515504	ok	Darkshore (map 1)		Grimtotem Darkblade	ascension-data/cachedata/lootcollector/pins.tsv	3659
+515505	no_spawn_40yd	worldforged	(6879.7,86.9)	nearest GO 12066 yd; GO 515505	ok	Darkshore (map 1)		Centaur Mining Axe	ascension-data/cachedata/lootcollector/pins.tsv	3663
+515511	no_spawn_40yd	worldforged	(6868.7,172.7)	nearest GO 12077 yd; GO 515511,9900035	ok	Darkshore (map 1)		Drowned Diver's Ring	ascension-data/cachedata/lootcollector/pins.tsv	3683
+515512	no_spawn_40yd	worldforged	(6920.7,853.2)	nearest GO 12133 yd; GO 515512	ok	Darkshore (map 1)		Grimtotem Jaw Smasher	ascension-data/cachedata/lootcollector/pins.tsv	3687
+515515	no_spawn_40yd	worldforged	(6672.2,1554.6)	nearest GO 12108 yd; GO 515515	ok	Darkshore (map 1)		Slightly Magical Kodo Bone	ascension-data/cachedata/lootcollector/pins.tsv	3697
+515539	no_spawn_40yd	worldforged	(4631.5,-1703.6)	nearest GO 11245 yd; GO 515539	ok	Darkshore (map 1)		Ancient Jeweler's Staff	ascension-data/cachedata/lootcollector/pins.tsv	3773
+515539	no_spawn_40yd	worldforged	(-6326.1,-17.7)	nearest GO 3542 yd; GO 515539	ok	Twilight's Run (map 1)		Ancient Jeweler's Staff	ascension-data/cachedata/lootcollector/pins.tsv	3776
+515542	no_spawn_40yd	worldforged	(-5887.2,-4295.2)	GO with item has no spawn on this map; GO 1345132	ok	Thousand Needles (map 1)		Sizzling Potion	ascension-data/cachedata/lootcollector/pins.tsv	3787
+515621	no_spawn_40yd	worldforged	(2817.1,-5172.2)	nearest GO 49 yd; GO 254455	ok	Azshara (map 1)		Imitation of Zin-Eldari	ascension-data/cachedata/lootcollector/pins.tsv	3827
+515629	no_spawn_40yd	worldforged	(3519.0,-5866.2)	nearest GO 279 yd; GO 254463	ok	Azshara (map 1)		Spitelash Warbanner	ascension-data/cachedata/lootcollector/pins.tsv	3841
+515676	no_spawn_40yd	worldforged	(-557.2,234.7)	GO with item has no spawn on this map; GO 515596	ok	Gnomeregan (map 90)		The Compliance Crusher	ascension-data/cachedata/lootcollector/pins.tsv	3849
+515676	no_spawn_40yd	worldforged	(2363.8,1025.5)	GO with item has no spawn on this map; GO 515596	ok	Razorfen Downs (map 129)		The Compliance Crusher	ascension-data/cachedata/lootcollector/pins.tsv	3850
+515676	no_spawn_40yd	worldforged	(2133.6,1628.5)	GO with item has no spawn on this map; GO 515596	ok	Razorfen Kraul (map 47)		The Compliance Crusher	ascension-data/cachedata/lootcollector/pins.tsv	3851
+515678	no_spawn_40yd	worldforged	(-9867.5,973.0)	nearest GO 64 yd; GO 95778	ok	Westfall (map 0)		Field Boots	ascension-data/cachedata/lootcollector/pins.tsv	3854
+515717	no_spawn_40yd	worldforged	(405.0,-3755.3)	nearest GO 1229 yd; GO 95794	ok	The Hinterlands (map 0)		Idol of the Aerie	ascension-data/cachedata/lootcollector/pins.tsv	3927
+515736	no_spawn_40yd	worldforged	(449.6,-3749.9)	nearest GO 1081 yd; GO 515918	ok	The Hinterlands (map 0)		Tiki Shield	ascension-data/cachedata/lootcollector/pins.tsv	3963
+515755	no_spawn_40yd	worldforged	(-9693.2,-1985.8)	nearest GO 61 yd; GO 515755	ok	Tanaris (map 1)		Explorer's Last Wish	ascension-data/cachedata/lootcollector/pins.tsv	4006
+515773	no_spawn_40yd	worldforged	(-8909.2,-3495.5)	nearest GO 48 yd; GO 515773	ok	Tanaris (map 1)		Treasure Seeker's Gloves	ascension-data/cachedata/lootcollector/pins.tsv	4024
+515904	classic_gated	worldforged	(-3954.4,-11519.7)		classic	The Exodar (map 530)		Sand Polished Pauldrons	ascension-data/cachedata/lootcollector/pins.tsv	4121
+521014	no_spawn_40yd	worldforged	(9794.6,2999.4)	nearest GO 1820 yd; GO 90569	ok	Teldrassil (map 1)		Trickster's Signet	ascension-data/cachedata/lootcollector/pins.tsv	4166
+521014	no_spawn_40yd	worldforged	(-5355.4,3500.1)	nearest GO 15623 yd; GO 90569	ok	Feralas (map 1)		Trickster's Signet	ascension-data/cachedata/lootcollector/pins.tsv	4169
+521066	no_spawn_40yd	worldforged	(-1973.5,394.2)	nearest GO 51 yd; GO 90583	ok	Mulgore (map 1)		Bael'dun Waraxe	ascension-data/cachedata/lootcollector/pins.tsv	4227
+521115	no_spawn_40yd	worldforged	(-9811.4,77.0)	nearest GO 1519 yd; GO 517356	ok	Fargodeep Mine (map 0)		Eastvale Buckler	ascension-data/cachedata/lootcollector/pins.tsv	4282
+521130	no_spawn_40yd	worldforged	(-9995.3,-3447.9)	nearest GO 11917 yd; GO 517324	ok	Swamp of Sorrows (map 0)		Old Valgan Slippers	ascension-data/cachedata/lootcollector/pins.tsv	4311
+521131	no_spawn_40yd	worldforged	(1094.7,1578.5)	nearest GO 45 yd; GO 517325	ok	Silverpine Forest (map 0)		Darkstrand Kilt	ascension-data/cachedata/lootcollector/pins.tsv	4314
+521133	no_spawn_40yd	worldforged	(-486.0,-1490.0)	nearest GO 2715 yd; GO 517330	ok	Hillsbrad Foothills (map 0)		Lordamere Cuffs	ascension-data/cachedata/lootcollector/pins.tsv	4319
+521153	no_spawn_40yd	worldforged	(-8745.1,-340.5)	nearest GO 4919 yd; GO 97119	ok	Northshire Valley (map 0)		Earthenwind Band	ascension-data/cachedata/lootcollector/pins.tsv	4360
+521198	no_spawn_40yd	worldforged	(-7908.9,-2590.5)	nearest GO 3342 yd; GO 97115	ok	The Noxious Lair (map 1)		Bristleback Thorn	ascension-data/cachedata/lootcollector/pins.tsv	4423
+521212	no_spawn_40yd	worldforged	(-8699.7,-414.4)	nearest GO 1926 yd; GO 254543	ok	Secret Inquisitorial Dungeon (map 0)		Tharil'zun's Trek Boots	ascension-data/cachedata/lootcollector/pins.tsv	4459
+521243	no_spawn_40yd	worldforged	(-50.7,-658.7)	GO with item has no spawn on this map; GO 517317	ok	The Deadmines (map 36)		Syndicate Treads	ascension-data/cachedata/lootcollector/pins.tsv	4534
+554055	no_spawn_40yd	worldforged	(-11975.8,-823.3)	item in no GO loot	ok	Stranglethorn Vale (map 0)		Mystic Scroll: Glyph of Lightning Bolt	ascension-data/cachedata/lootcollector/pins.tsv	4579
+824378	no_spawn_40yd	worldforged	(235.5,831.3)	nearest GO 5233 yd; GO 520018	ok	Stonetalon Mountains (map 1)		Ancient Femur	ascension-data/cachedata/lootcollector/pins.tsv	4588
+824384	no_spawn_40yd	worldforged	(5172.6,-4576.0)	GO with item has no spawn on this map; GO 520066,9900025	ok	Winterspring (map 1)		Shadewell Stabber	ascension-data/cachedata/lootcollector/pins.tsv	4619
+824390	no_spawn_40yd	worldforged	(2475.3,-2869.9)	nearest GO 4889 yd; GO 520047	ok	Eastern Plaguelands (map 0)		Decayed Sharpshot	ascension-data/cachedata/lootcollector/pins.tsv	4649
+824390	no_spawn_40yd	worldforged	(1921.8,1951.8)	nearest GO 43 yd; GO 520047	ok	Deathknell (map 0)		Decayed Sharpshot	ascension-data/cachedata/lootcollector/pins.tsv	4657
+824399	no_spawn_40yd	worldforged	(-108.8,-4443.4)	nearest GO 11964 yd; GO 520069	ok	Sinister Lair (map 1)		Disciple String	ascension-data/cachedata/lootcollector/pins.tsv	4702
+1013653	no_spawn_40yd	worldforged	(-145.6,-103.5)	item in no GO loot	ok	Scholomance (map 289)		Mystic Scroll: Shatter	ascension-data/cachedata/lootcollector/pins.tsv	4713
+1378063	no_spawn_40yd	worldforged	(1359.8,-1432.6)	item in no GO loot	ok	Western Plaguelands (map 0)		Andorhal Manual	ascension-data/cachedata/lootcollector/pins.tsv	4717
+1378068	no_spawn_40yd	worldforged	(1073.2,-1905.5)	item in no GO loot	ok	Western Plaguelands (map 0)		Wraithbone Ring	ascension-data/cachedata/lootcollector/pins.tsv	4719
+1378372	no_spawn_40yd	worldforged	(2334.2,-2034.4)	GO with item has no spawn on this map; GO 1345110	ok	Western Plaguelands (map 0)		Radley's Special Scope	ascension-data/cachedata/lootcollector/pins.tsv	4746
+1379324	no_spawn_40yd	worldforged	(3913.3,-1118.5)	item in no GO loot	ok	Felwood (map 1)		Acid Bolter	ascension-data/cachedata/lootcollector/pins.tsv	4847
+1379449	no_spawn_40yd	worldforged	(9841.8,1652.9)	item in no GO loot	ok	Teldrassil (map 1)		Cliffwalker Legplates	ascension-data/cachedata/lootcollector/pins.tsv	4858
+1379540	no_spawn_40yd	worldforged	(696.2,-3307.5)	item in no GO loot	ok	The Hinterlands (map 0)		High Cascade Cord	ascension-data/cachedata/lootcollector/pins.tsv	4870
+1388185	no_spawn_40yd	worldforged	(-2215.3,1401.2)	item in no GO loot	ok	Desolace (map 1)		The Undying Eye	ascension-data/cachedata/lootcollector/pins.tsv	4944
+1388199	no_spawn_40yd	worldforged	(-1496.0,2749.6)	item in no GO loot	ok	Desolace (map 1)		Ambereye Amulet	ascension-data/cachedata/lootcollector/pins.tsv	4948
+1388266	no_spawn_40yd	worldforged	(268.4,-252.6)	item in no GO loot	ok	Alterac Mountains (map 0)		Hercular's Unstable Orb	ascension-data/cachedata/lootcollector/pins.tsv	4965
+1388269	no_spawn_40yd	worldforged	(-11149.6,-1958.0)	item in no GO loot	ok	Deadwind Pass (map 0)		Bag of Folding	ascension-data/cachedata/lootcollector/pins.tsv	4966
+1388390	no_spawn_40yd	worldforged	(-12742.1,178.2)	item in no GO loot	ok	Stranglethorn Vale (map 0)		Jungle Stalker Pauldrons	ascension-data/cachedata/lootcollector/pins.tsv	5003
+1388482	no_spawn_40yd	worldforged	(-6240.8,177.1)	item in no GO loot	ok	Dun Morogh (map 0)		Spicy Candle	ascension-data/cachedata/lootcollector/pins.tsv	5030
+1388521	no_spawn_40yd	worldforged	(-412.1,-4341.6)	item in no GO loot	ok	Durotar (map 1)		Abandoned Peon's Sack	ascension-data/cachedata/lootcollector/pins.tsv	5044
+1388524	no_spawn_40yd	worldforged	(-3012.0,-161.5)	item in no GO loot	ok	Mulgore (map 1)		Large Kodo Bone	ascension-data/cachedata/lootcollector/pins.tsv	5045
+1388617	no_spawn_40yd	worldforged	(-1795.8,367.3)	item in no GO loot	ok	Desolace (map 1)		Alchemy Visceral Juice	ascension-data/cachedata/lootcollector/pins.tsv	5076
+1388632	no_spawn_40yd	worldforged	(-1813.2,-212.8)	item in no GO loot	ok	Mulgore (map 1)		Fallen Hardwood Plank	ascension-data/cachedata/lootcollector/pins.tsv	5085
+1388705	no_spawn_40yd	worldforged	(1789.8,-3777.7)	item in no GO loot	ok	Ashenvale (map 1)		Assassin's Crossbow	ascension-data/cachedata/lootcollector/pins.tsv	5099
+1388745	no_spawn_40yd	worldforged	(-9770.4,-1556.0)	item in no GO loot	ok	Elwynn Forest (map 0)		Jack's Toothpicker	ascension-data/cachedata/lootcollector/pins.tsv	5113
+1388843	no_spawn_40yd	worldforged	(-474.5,-1557.2)	item in no GO loot	ok	Hillsbrad Foothills (map 0)		Eroded Pit Fighter Knuckles	ascension-data/cachedata/lootcollector/pins.tsv	5136
+1388932	no_spawn_40yd	worldforged	(-3643.1,-3442.1)	item in no GO loot	ok	Dustwallow Marsh (map 1)		Cylla's Endless Potion	ascension-data/cachedata/lootcollector/pins.tsv	5147
+1388987	no_spawn_40yd	worldforged	(-1573.0,-2522.0)	item in no GO loot	ok	Arathi Highlands (map 0)		Hidden Stash	ascension-data/cachedata/lootcollector/pins.tsv	5156
+1389055	no_spawn_40yd	worldforged	(-10333.2,1231.5)	item in no GO loot	ok	Westfall (map 0)		Defias Throwing Knife	ascension-data/cachedata/lootcollector/pins.tsv	5167
+1389074	no_spawn_40yd	worldforged	(54.6,-4655.1)	item in no GO loot	ok	The Hinterlands (map 0)		Terrapine Carapace	ascension-data/cachedata/lootcollector/pins.tsv	5172
+1389093	no_spawn_40yd	worldforged	(-8819.0,-4772.0)	item in no GO loot	ok	Tanaris (map 1)		Winkey's Misplaced Wrench	ascension-data/cachedata/lootcollector/pins.tsv	5176
+1389105	no_spawn_40yd	worldforged	(-7025.2,-3530.2)	item in no GO loot	ok	Tanaris (map 1)		Stylish Racing Hat	ascension-data/cachedata/lootcollector/pins.tsv	5186
+1389358	no_spawn_40yd	worldforged	(-3222.2,-1423.0)	item in no GO loot	ok	Wetlands (map 0)		Old Dragon Bone	ascension-data/cachedata/lootcollector/pins.tsv	5193
+1393136	no_spawn_40yd	worldforged	(-949.5,-3699.4)	item in no GO loot	ok	The Barrens (map 1)		Moonlight Infused Band	ascension-data/cachedata/lootcollector/pins.tsv	5215
+1450513	no_spawn_40yd	worldforged	(-2837.7,-59.8)	nearest GO 276 yd; GO 90636	ok	Mulgore (map 1)		Adventurer's Lost Sack	ascension-data/cachedata/lootcollector/pins.tsv	5224
+554058	phase_gated	mystic_scroll	(-7704.8,-640.3)		phase	Blackwing Lair (map 469)		Mystic Scroll: Glyph of Power Word: Shield	ascension-data/cachedata/lootcollector/pins.tsv	5910
+554058	phase_gated	mystic_scroll	(-8378.1,-1203.5)		phase	Blackwing Lair (map 469)		Mystic Scroll: Glyph of Power Word: Shield	ascension-data/cachedata/lootcollector/pins.tsv	5911
+1013616	phase_gated	mystic_scroll	(-7223.7,-555.3)		phase	Blackwing Lair (map 469)		Mystic Scroll: Burning Soul	ascension-data/cachedata/lootcollector/pins.tsv	6216
+1013616	phase_gated	mystic_scroll	(-8370.4,-1230.0)		phase	Blackwing Lair (map 469)		Mystic Scroll: Burning Soul	ascension-data/cachedata/lootcollector/pins.tsv	6217
+1013619	phase_gated	mystic_scroll	(-7238.0,-504.3)		phase	Blackwing Lair (map 469)		Mystic Scroll: Spell Impact	ascension-data/cachedata/lootcollector/pins.tsv	6236
+1013677	phase_gated	mystic_scroll	(-8237.1,-1101.2)		phase	Blackwing Lair (map 469)		Mystic Scroll: Lethality	ascension-data/cachedata/lootcollector/pins.tsv	6423
+1013677	phase_gated	mystic_scroll	(-7715.2,-1219.5)		phase	Blackwing Lair (map 469)		Mystic Scroll: Lethality	ascension-data/cachedata/lootcollector/pins.tsv	6424
+1013677	phase_gated	mystic_scroll	(-8265.2,-1352.7)		phase	Blackwing Lair (map 469)		Mystic Scroll: Lethality	ascension-data/cachedata/lootcollector/pins.tsv	6425
+1013679	phase_gated	mystic_scroll	(-7896.1,-909.1)		phase	Blackwing Lair (map 469)		Mystic Scroll: Remorseless Attacks	ascension-data/cachedata/lootcollector/pins.tsv	6435
+1013679	phase_gated	mystic_scroll	(-8381.5,-1220.1)		phase	Blackwing Lair (map 469)		Mystic Scroll: Remorseless Attacks	ascension-data/cachedata/lootcollector/pins.tsv	6436
+1013686	phase_gated	mystic_scroll	(-7652.6,-618.2)		phase	Blackwing Lair (map 469)		Mystic Scroll: Improved Power Word: Shield	ascension-data/cachedata/lootcollector/pins.tsv	6439
+1013686	phase_gated	mystic_scroll	(-7927.6,-1051.5)		phase	Blackwing Lair (map 469)		Mystic Scroll: Improved Power Word: Shield	ascension-data/cachedata/lootcollector/pins.tsv	6440
+1013691	phase_gated	mystic_scroll	(-7954.6,-1129.4)		phase	Blackwing Lair (map 469)		Mystic Scroll: Mental Agility	ascension-data/cachedata/lootcollector/pins.tsv	6467
+1013692	phase_gated	mystic_scroll	(-7900.4,-1416.9)		phase	Blackwing Lair (map 469)		Mystic Scroll: Silent Resolve	ascension-data/cachedata/lootcollector/pins.tsv	6473
+1013696	phase_gated	mystic_scroll	(-7686.9,-1185.8)		phase	Blackwing Lair (map 469)		Mystic Scroll: Healing Focus	ascension-data/cachedata/lootcollector/pins.tsv	6481
+1013709	phase_gated	mystic_scroll	(-8354.0,-1159.6)		phase	Blackwing Lair (map 469)		Mystic Scroll: Inspiration	ascension-data/cachedata/lootcollector/pins.tsv	6509
+1013724	phase_gated	mystic_scroll	(-7773.5,-920.0)		phase	Blackwing Lair (map 469)		Mystic Scroll: Healing Focus	ascension-data/cachedata/lootcollector/pins.tsv	6567
+1013733	phase_gated	mystic_scroll	(-7618.8,-321.4)		phase	Blackwing Lair (map 469)		Mystic Scroll: Blood Craze	ascension-data/cachedata/lootcollector/pins.tsv	6592
+1013773	phase_gated	mystic_scroll	(-7664.2,-1004.3)		phase	Blackwing Lair (map 469)		Mystic Scroll: Destructive Reach	ascension-data/cachedata/lootcollector/pins.tsv	6769
+1013778	phase_gated	mystic_scroll	(-7187.2,-369.0)		phase	Blackwing Lair (map 469)		Mystic Scroll: Intensity	ascension-data/cachedata/lootcollector/pins.tsv	6801
+1013809	phase_gated	mystic_scroll	(-8071.3,-779.6)		phase	Blackwing Lair (map 469)		Mystic Scroll: Hawk Eye	ascension-data/cachedata/lootcollector/pins.tsv	6850
+1013809	phase_gated	mystic_scroll	(-8175.8,-1111.0)		phase	Blackwing Lair (map 469)		Mystic Scroll: Hawk Eye	ascension-data/cachedata/lootcollector/pins.tsv	6851
+1013850	phase_gated	mystic_scroll	(-8334.3,-1248.3)		phase	Blackwing Lair (map 469)		Mystic Scroll: Holy Reach	ascension-data/cachedata/lootcollector/pins.tsv	6921
+1013850	phase_gated	mystic_scroll	(-8057.1,-1301.4)		phase	Blackwing Lair (map 469)		Mystic Scroll: Holy Reach	ascension-data/cachedata/lootcollector/pins.tsv	6922
+1013856	phase_gated	mystic_scroll	(-7792.0,-1175.9)		phase	Blackwing Lair (map 469)		Mystic Scroll: Master of Elements	ascension-data/cachedata/lootcollector/pins.tsv	6960
+1013948	phase_gated	mystic_scroll	(-7913.1,-1044.1)		phase	Blackwing Lair (map 469)		Mystic Scroll: Twin Disciplines	ascension-data/cachedata/lootcollector/pins.tsv	7045
+1013948	phase_gated	mystic_scroll	(-8355.4,-1250.7)		phase	Blackwing Lair (map 469)		Mystic Scroll: Twin Disciplines	ascension-data/cachedata/lootcollector/pins.tsv	7046

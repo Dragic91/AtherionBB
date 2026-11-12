@@ -182,3 +182,26 @@ data we authored, launcher updates).
 - [x] P10.X2 Fix the `prestige_realm_cap` harness (it compiles a function that now calls `HasFreepickBuild`, which the harness does not stub). Exit: `--stages harness --harness prestige_realm_cap` PASSED. — done (fix5, PASSED; live since 750669df9)
 - [x] P10.X3 Scenarios for the boot-log-only fixes: Furious Howl / Call of the Wild party buff, Guarded by the Light; Shaman "Call of …" trainer levels. Exit: scenarios PASSED. — done (fix5 scenarios PASSED; live since 750669df9)
 - [x] P10.G07 Audit: "Daily Login Reward: Bazaar Token x200" (Ethereal Bazaar) and "Path to Ascension: Epic/Apprentice Riding" achievements awarded at level 1 on login (seen in-game 2026-11-11, Z03-09) — live Bronzebeard or CoA-only? fix or remove. — AUTO-VERIFIED (inventory)
+
+### P19 Content parity (1:1) (audit 2026-11-12: refs/parity/P19-parity.md; one batch = one agent; re-run refs/parity/tools/parity.py as the exit check)
+- [ ] P19.Q0 Custom start/low-level quest gaps: Questie quests 254005/254014/254015 + NPCs 254014/254016/162815, Vaults of the Inquisition 1660081/1660088 giver+ender, Pale Reach 175206 giver, 25 Questie giver/ender mismatches — SQL-only
+- [ ] P19.Q1 Zone quests level 1-20: 173 differing + 23 missing + 17 start-zone objective targets (verify in game) — SQL-only
+- [ ] P19.Q2 Zone quests level 21-40: 109 differing + 33 missing — SQL-only
+- [ ] P19.Q3 Zone quests level 41-60: 180 differing + 17 missing — SQL-only
+- [ ] P19.Q4 Hero's Call Board pool: 32 missing (−380), 29 + 20 differing, 15 profession quests without offer path, City Siege 7 missing, 6-per-day/7-stack rule — SQL + code
+- [ ] P19.Q5 Dungeon-finder reward quests: 148 missing + 2 differing + 2 without giver — SQL + code
+- [ ] P19.Q6 Path to Ascension (52 differing + 7 missing) and class/profession/holiday sorts (42 differing + 31 missing) — SQL-only
+- [ ] P19.Q7 Reputation override alignment on 770 quests (live tier vs ACDB override; owner decision) — SQL-only
+- [ ] P19.N1 NPC spawns from Questie: 102 points on 22 NPCs (Beginner's Book of Ascension 75118 ×26, Elder Guardian Spirit ×30, …), 4 missing Questie NPCs, 29 objective credit targets — SQL-only (Z from map heights)
+- [ ] P19.N2 Creature identity drift: KillCredit 782, rank 327, type 463, family 219, name/subname 302, models 520 — SQL-only
+- [ ] P19.N3 Creature HealthModifier 895 / ManaModifier 740 (owner decision D-C03) — SQL-only
+- [ ] P19.N4 313 Bronzebeard-only missing creatures (raid difficulty + world-boss variants, with C05/E02) — SQL + code
+- [ ] P19.N5 Missing shared creatures: N5a 484 elites/rares/bosses, N5b 1,929 normal — SQL-only (secondary source for level/faction)
+- [ ] P19.N6 Gossip/page text: 285 npc_text missing, 21 differing, 45 unreferenced; 7 + 1 page texts — SQL-only
+- [ ] P19.G1 778 missing functional GO templates (430 chests) + Questie objects (3 unspawned, real ones among the 47 missing) — SQL-only
+- [ ] P19.G2 1,504 missing doodads (type 5), low impact — SQL-only
+- [ ] P19.G3 GO field drift 3,243 (castBarCaption, Data2, displayId, loot) — SQL-only
+- [ ] P19.I1 141 missing items + 2,092 stock-item drift + 699 Reborn-range drift — SQL-only
+- [ ] P19.I2 26,222 Ascension-item drift: triage to Bronzebeard-obtainable items, then bonding / stats+spells / prices — SQL-only
+- [ ] P19.P1 123 Worldforged pins without a matching spawn (C02 fix plan 1) — SQL-only (Z from map heights)
+- [ ] P19.M1 Maps with Bronzebeard content and no spawns: Kaldros 884/891 (C05), Twin Peaks 726 / Kotmogu 998 (E06); Karazhan Crypts 1807 owner decision — code + content

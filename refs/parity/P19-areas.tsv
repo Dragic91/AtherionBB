@@ -1,0 +1,10 @@
+id	kind	field	cache_value	db_value	scope	zone	level	name	source_file	source_row
+2597	zone_no_spawns	creature+gameobject spawns in zone	{'cache_quests': 14}	0	ok	map 30 Alterac Valley		Alterac Valley	ascension-data/cachedata/by-mode/warcraft-reborn/questcache.tsv.gz ZoneOrSort; Questie-X-AscensionDB/Bronzebeard/AscensionNpcDB.lua	
+11211	zone_no_spawns	creature+gameobject spawns in zone	{'cache_quests': 8}	0	ok	map 13 Testing		Ascension	ascension-data/cachedata/by-mode/warcraft-reborn/questcache.tsv.gz ZoneOrSort; Questie-X-AscensionDB/Bronzebeard/AscensionNpcDB.lua	
+30	map_no_spawns	any spawn on map	{'cache_quests': 14}	0	ok			Alterac Valley	ascension-data/cachedata/lootcollector/pins.tsv; ascension-data/cachedata/by-mode/warcraft-reborn/questcache.tsv.gz	
+13	map_no_spawns	any spawn on map	{'cache_quests': 8}	0	ok			Testing	ascension-data/cachedata/lootcollector/pins.tsv; ascension-data/cachedata/by-mode/warcraft-reborn/questcache.tsv.gz	
+884	map_known_bb_content	spawns	Kaldros: Depthbreaker's Hollow (C05/M05)	0	ok			Depthbreaker's Hollow	docs/systems/M05.md	
+891	map_known_bb_content	spawns	Kaldros Depthbreaker instance (C05/M05)	0	ok			Kaldros Depthbreaker (PvE)	docs/systems/M05.md	
+726	map_known_bb_content	spawns	Twin Peaks BG (M05/E06)	0	ok			Twin Peaks	docs/systems/M05.md	
+998	map_known_bb_content	spawns	Temple of Kotmogu BG (M05/E06)	0	ok			Temple of Kotmogu	docs/systems/M05.md	
+1807	map_known_bb_content	spawns	Karazhan Crypts (M05, level-70 content)	0	classic			Karazhan Crypts	docs/systems/M05.md	
