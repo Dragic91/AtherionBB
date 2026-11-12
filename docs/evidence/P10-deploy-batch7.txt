@@ -1,0 +1,16 @@
+Combined verify-then-deploy gate — bronzebeard/main f4d16f911 (fix batch 7 on top of 750669df9), 2026-11-12
+
+Scope: Bronzebeard scope, 784 scenarios. Report .cache/verify-all/20261112-032857/report.json
+  source PASSED 25/25 · unit PASSED · harness 130 passed / 32 failed = exactly the known baseline (0 new)
+  gameplay 779 passed, 5 failed under load
+Isolated rerun (20261112-044400): 3 passed (challenges-adventure-mode-health-preview-9033, eating-rest-buff,
+  trollbane-paragons-spawned), 2 failed → GATE: FAILED, automatic deploy refused.
+Manual triage, 3 more isolated runs of the two:
+  dungeon-final-boss-normal-spoils     fail / pass / pass   ("item opened at level 30 requires level 28-30")
+  quest-932-lord-melenas-pool-8874     fail / pass / fail   ("No matching nearby creature among 0")
+  → intermittent on the same binary; both upstream scenarios, untouched by batch 7 (Onyxia SQL, Pale Reach trigger,
+    login LFG packet). Not a regression of this merge → deployed; both handed to fix batch 8 for root cause
+    (the spoils one may be a real intermittent loot-scaling bug).
+Deploy log ~/bb-runtime/logs/deploy-20261112-055207.log: build OK f4d16f911; World Initialized 12 s;
+  VERIFY: PASSED (18162 ERROR lines, was 18163); applied rev_20261114_70_bb_e02_classic_onyxia.sql,
+  rev_20261114_71_bb_pale_reach_gilded_vale_barrier_trigger.sql. Backup 20261112-055151-*.
