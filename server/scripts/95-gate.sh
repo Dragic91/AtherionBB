@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Release gate (RUNBOOK "verify-then-deploy"): verify the checked-out core on the WHOLE Bronzebeard scope, deploy to the
+# live install only if nothing regressed, restore the previous install when it did.
+#   ./95-gate.sh              verify, then deploy on GATE: PASSED
+#   ./95-gate.sh --no-deploy  verify only
+#
+# Gate rule (no regression):
+#   - source and unit stages PASSED
+#   - harness stage PASSED, or its failures are a subset of $RUN_DIR/harness-baseline.txt (if that file exists)
+#   - gameplay PASSED, or at most GATE_MAX_RERUN (15) failures that all PASS when rerun alone (load flakes)
+# 20-build installs and 40-configure regenerates etc/ BEFORE verification (new modules bring new .conf.dist files), so the
+# live install is snapshotted first and restored on failure: a restart can never pick up an unverified build.
+source "$(dirname "$0")/common.sh"
+need rsync; need python3
+
+deploy=1; [[ "${1:-}" == "--no-deploy" ]] && deploy=0
+MAXR="${GATE_MAX_RERUN:-15}"
+LIB="$SCRIPTS_DIR/lib"
+stamp="$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$LOGS_DIR"
+L="$LOGS_DIR/gate-$stamp.log"; R="$LOGS_DIR/gate-$stamp-rerun.log"
+SNAP="${INSTALL_DIR}.gate-prev"
+
+"$SCRIPTS_DIR/10-fetch-source.sh" 2>&1 | tail -2
+rsync -a --delete "$INSTALL_DIR/" "$SNAP/" && log "snapshot: $INSTALL_DIR → $SNAP"
+restore() { rsync -a --delete "$SNAP/" "$INSTALL_DIR/" && warn "restored $INSTALL_DIR from $SNAP (running servers keep their binaries)"; }
+
+JOBS="${JOBS:-10}" "$SCRIPTS_DIR/20-build.sh" 2>&1 | tail -1
+"$SCRIPTS_DIR/40-configure.sh" > /dev/null 2>&1 || { "$SCRIPTS_DIR/40-configure.sh" 2>&1 | tail -3; restore; die "configure failed"; }
+JOBS="${JOBS:-10}" "$SCRIPTS_DIR/25-build-verify.sh" 2>&1 | tail -2
+
+cd "$SRC_DIR"
+python3 -B apps/coa-gameplay-test/bronzebeard_scope.py --summary 2>&1 | tail -15
+mapfile -t scen < <(python3 -B apps/coa-gameplay-test/bronzebeard_scope.py)
+log "core $(git log --oneline -1); Bronzebeard scope: ${#scen[@]} scenarios; log $L"
+python3 -B tools/verify_all.py --stages source,unit,harness,gameplay --gameplay-jobs 1 --gameplay-db-workers 4 \
+  --scenario "${scen[@]}" > "$L" 2>&1
+grep -E "^(source|unit|harness|gameplay)|VERIFY ALL" "$L"
+rep="$(grep -o '/[^ ]*report.json' "$L" | tail -1)"
+[[ -n "$rep" ]] || { restore; die "no report in $L"; }
+
+ok=1
+for st in source unit; do grep -qE "^$st +PASSED" "$L" || { warn "GATE: $st not PASSED"; ok=0; }; done
+if ! grep -qE "^harness +PASSED" "$L"; then
+  now="$(grep -E '^== .*: failed' "${rep%/report.json}/harness.log" | sed 's/ (.*//' | sort)"
+  base="$RUN_DIR/harness-baseline.txt"
+  new="$(comm -13 <(sort "$base" 2>/dev/null) <(printf '%s\n' "$now" | sed '/^$/d'))"
+  if [[ ! -f "$base" || -n "$new" ]]; then warn "GATE: harness failures not in the baseline:"; printf '%s\n' "${new:-$now}"; ok=0; fi
+fi
+if ! grep -qE "^gameplay +PASSED" "$L"; then
+  mapfile -t fails < <(python3 -I "$LIB/gp_failures.py" "$rep" --ids)
+  log "gameplay failures: ${#fails[@]} — ${fails[*]}"
+  if (( ${#fails[@]} == 0 || ${#fails[@]} > MAXR )); then warn "GATE: gameplay failed (${#fails[@]} failures, rerun limit $MAXR)"; ok=0
+  else
+    python3 -B tools/verify_all.py --stages gameplay --gameplay-jobs 1 --gameplay-db-workers 4 --scenario "${fails[@]}" > "$R" 2>&1
+    grep -E "^gameplay|VERIFY ALL" "$R"
+    if ! grep -q "VERIFY ALL: PASSED" "$R"; then
+      warn "GATE: these fail even when run alone:"
+      python3 -I "$LIB/gp_failures.py" "$(grep -o '/[^ ]*report.json' "$R" | tail -1)" | grep -A1 '^###'
+      ok=0
+    fi
+  fi
+fi
+
+if (( ! ok )); then echo "GATE: FAILED"; restore; exit 1; fi
+echo "GATE: PASSED"
+(( deploy )) || { log "verify only (--no-deploy): not deploying"; exit 0; }
+
+log "backup + deploy"
+"$SCRIPTS_DIR/80-backup.sh" all 2>&1 | grep -E "dumping|ERROR"
+D="$LOGS_DIR/deploy-$stamp.log"
+{
+  echo "== deploy $(date -Iseconds) at $(git -C "$SRC_DIR" log --oneline -1)"
+  "$SCRIPTS_DIR/61-stop.sh" 2>&1 | tail -3
+  "$SCRIPTS_DIR/40-configure.sh" 2>&1 | tail -2
+  "$SCRIPTS_DIR/60-start.sh" 2>&1 | tail -3
+  "$SCRIPTS_DIR/70-verify.sh" 2>&1 | grep -vE '^\s+.*PASS' | tail -12
+  echo "== database updates applied at this start:"
+  sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' "$LOGS_DIR/world.out" | grep -aE "Applying update|Applied [0-9]+ quer" | tail -15
+} 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tee "$D"
+grep -q "VERIFY: PASSED" "$D" || die "deploy: 70-verify did not pass — see $D (backup: $BACKUP_DIR)"
+log "deployed; log $D"

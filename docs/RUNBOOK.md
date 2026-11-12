@@ -37,9 +37,22 @@ Rules:
   with `BB_ENV_FILE=/path/to/other.env ./scripts/…`. The scripts identify "their" servers by executable path
   (`live_pids`) and refuse to touch a tmux session that runs another install's server (`guard_session`).
 
-## 2. Deploy a core change (the verify-then-deploy flow, used for fix batches 1–4 on 2026-11-11)
+## 2. Deploy a core change (the verify-then-deploy flow)
 
-Precondition: the change is merged into `bronzebeard/main` (§7) and that branch is fetched into the live source.
+Precondition: the change is merged into `bronzebeard/main` (§7). Then one command:
+
+```bash
+./scripts/95-gate.sh              # fetch → snapshot install → build → configure → verify build → WHOLE Bronzebeard scope
+                                  # (source, unit, harness, gameplay) → gate rule → backup → stop/configure/start → 70-verify
+./scripts/95-gate.sh --no-deploy  # verify only
+```
+Gate rule (no regression): source + unit PASSED; harness PASSED (or failures ⊆ `run/harness-baseline.txt`); gameplay PASSED,
+or ≤ 15 failures that all PASS when rerun alone (load flakes). On GATE: FAILED the live install is restored from
+`install.gate-prev`, so a restart can never pick up an unverified build. Logs: `run/logs/gate-<stamp>.log`, `-rerun.log`,
+`deploy-<stamp>.log`. Failures that also fail alone are interactions between merged branches: fix them on a
+`bb/merge-fix-*` branch, merge, rerun the gate.
+
+The manual steps the gate automates (for debugging one step):
 
 ```bash
 ./scripts/10-fetch-source.sh          # SRC_DIR → bronzebeard/main (fast-forward only)
