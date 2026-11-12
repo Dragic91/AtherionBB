@@ -31,7 +31,7 @@ Contents: §0 decisions · §1 live evidence · §2 what we already have · §3 
 | P20-D3 | One wallet per **account**, server-authoritative; all three shops share it. | default |
 | P20-D4 | Client/Ascension art stays private: referenced by client path; web/launcher use it only via the private art pipelines (§3.4). | binding (D-010/D-011/D-032/D-036) |
 | P20-D5 | Owned collection items cannot be bought twice; the in-game DP button on an owned item means *deliver* (§10.2). | default |
-| P20-D6 | Refund window 14 days for unused/undelivered or unconsumed lines; GM refunds any time (§8.6). | default |
+| P20-D6 | Refund requests within 14 days for unused lines, GM decides (live: discretion within 30 days, packs non-refundable); DP never expire (live: 30 days). | default |
 
 P20 **supersedes** the "No store, donations, shop or vote rewards" line in `docs/systems/WEBSITE.md` §1 and "no store" in
 `docs/systems/LAUNCHER.md` §1 for the shop surfaces defined here (build rows P20.12 / P20.16 update those lines). Public
@@ -108,15 +108,41 @@ Bronzebeard (INFERRED: cross-realm catalog, per-realm ownership; "vanity sync" f
 - Answer in P20: private realm, mock money only (O1); clear origin tag per offer (§6.3, "Ascension custom" vs "Blizzard-origin
   model") so the owner can filter; no power; no FOMO dark patterns (§13.6).
 
-### 1.6 Web shop as archived (Wayback) — filled from the research run
+### 1.6 Web shop as archived (Wayback, 2026-11-12)
 
-See §1.6 at the end of this file (appended after the Wayback research; it lists every capture with URL + timestamp).
+From mid-2025 `/en/shop` answered logged-out visitors with 307 → `/login`, so every Bronzebeard-era shop capture
+(2025-06…2026-08, Next.js) is a redirect: **no item grid, no per-item prices and no pack price list survived**. The older Vue
+store (2021…2025-04) loaded items and `price_list` from an API that was never archived. What survived: the site script
+`https://api.ascension.gg/assets/build.b94a3cee.js` (loaded by `ascension.gg/store/bronzebeard/convenience`, capture
+**20250410010446**; called "Bundle" below), news posts, Fandom pages and archived URL slugs. Local copies (never in git):
+`E:\Bronzebeard\assets-private\ascension-store\` (114 rows in `INDEX.tsv`); working files in the session scratchpad
+`p20-spec/wayback/`. CDX: `ascension.gg/store*` 116 URLs, `/en/shop/*` 237 (all 307), `/vote*`, `/en/vote*`, `/account*`,
+`launcher.ascension.gg/*`, `api…/store*` 0 or timeout.
+
+| Fact | Mark | Source (URL @ capture) |
+|---|---|---|
+| **1 DP = 1 USD** base ("we have 15 DP for 15$, using 200% will be 15 DP * (200%/100) = 30 DP"); default currency USD; "This currency is acquired by donating to the project." | CERTAIN | Bundle @20250410010446 |
+| **Bonus DP by donation size** (`get_bonus_donation_price`): ≥$15 +3, ≥$25 +5, ≥$35 +7, ≥$50 +10, ≥$100 +25, ≥$200 +55, ≥$500 +145; dropdown "X DP (price USD) + N DP Bonus"; Coinbase/Cryptomus "receives a 20% bonus!" (`ceil(bonus×1.2)`). | CERTAIN | Bundle |
+| Pack sizes ≈ $15/25/35/50/100/200/500 (the thresholds); the real `price_list` came from the API. | INFERRED | Bundle |
+| Multiplier events (discount type 1): banner "LIMITED EVENT: DOUBLED/TRIPLED/QUADRUPLED/INCREASED DP", "Current multiplier: N%". Per-item sales (type 0) on selected realms with start/end and a countdown; admin "Sales Manager"/"Discount Manager". | CERTAIN | Bundle |
+| Events: x4 DP (N391 2022-11, N446 2023-12 "once a year", N476 2024-11 + daily discounts on 50 items up to 65 % off + Bazaar tokens 50 % off, N481 2025-01, N518 2025-11, N521 2025-12); Hallow's End 30 % off all appearances + 50 % off Bazaar Token bundles (N514); spend-threshold gift mounts ($50: White Magical Rooster N476, Gingerboard N519; $100: Prized Turkey N518, Candy Copter N521, Aquamarine Dreamer N523); "Exclusive Limited-Time item included for orders of at least $50 — Added directly to your vanity collection". | CERTAIN | ascension.gg/en/news/… @ captures 20250917052951, 20260409143208, 20250824065938, 20251103194932, 20251210144956, 20260107004146, 20260125060743, 20260419104802, 20260312074939; Bundle |
+| **Second currency LP/VP** ("Special Currency", account field `vp`, icon `CurrencyVP`, items priced `vp_price`, category `lp-items`): **+10 per account-security task** (verify email, enable 2FA, link Discord, add security question, join newsletter). RP strings ("acquired… through enabling various security features") = same thing (INFERRED). **No vote system found** (`/vote` never archived). | CERTAIN / CERTAIN (absence in archive) | Bundle |
+| RDP (Rexxar DP) 1:1 bonus for the CoA store only — N/A on Bronzebeard. | CERTAIN | Bundle |
+| Payment methods: PayPal (+ Guest Checkout for cards), `credit-card` page via PayPal (Visa/Mastercard), Paymentwall, Coinbase, Cryptomus, crypto, T-Bank (2026-06); "generally deliver DP… within 3 hours" (PayPal), "up to 24 hours" (crypto); order history with DP BEFORE/AFTER + transaction id. | CERTAIN | Bundle; CDX `/store/payment/paypal|coinbase` 2022-12, `/shop/payment/coinbase|tbank` 2026-06 |
+| **Refund policy**: "COINS CANNOT BE EXCHANGED BACK INTO A CURRENCY. PURCHASES OF COINS SETS ARE NOT REFUNDABLE."; coins "VALID FOR 30 CALENDAR DAYS"; refunds within 30 days at management's discretion; bonus/gift/promo items not refundable; processor faults go to the processor; any refund may lead to suspension. Terms: voluntary, over 18. | CERTAIN | Bundle `refund_policy` |
+| **Delivery**: by in-game **mail to the character chosen at checkout** ("Your items will be delivered by mail to <char> on <realm>"); pre-order realms → first character created ("SENT TO FIRST CHARACTER CREATED"); then the item sits in the realm's account-wide Vanity Collection; shop items are realm-specific. | CERTAIN | Bundle; Fandom Vanity_Items_Collection @20231226235024, Donation_Items @20230307042014 |
+| **Layout (Vue, 2025-01/04)**: login required → realm cards (tilted, art) → realm page: featured banner, "Ascension Shop / Cosmetics and Convenience!", CTA buttons to the CoA/Bronzebeard bundles, breadcrumb, "Search in Store...", left category list (NEW, DEALS first, sub-category separators), centre infinite-scroll card grid (image, "private"/discount stickers, sale countdown, title, type, price with DP/RDP/LP icon, discounted price, **wishlist heart**), right sticky **mini-cart**; item page (gallery/video, description, "This bundle includes:", "Available on Realms", ADD TO CART / CHECKOUT); cart (Products/Realm/Qty/Cost, "Select a character" per realm, Order Summary, "Purchase DP", "Complete Order"); donate page (DP dropdown with bonus, event banner, a tab per payment method). | CERTAIN | Bundle; `store.html` @20250128193641, `store_cart.html` @20250410031420 |
+| Categories (Vue URLs): `new`, `sales` (DEALS), `convenience` (default), `mounts`, `pets`, `toys`, `appearances`, `ascension-bundles`, `lp-items`; Next.js `?category=appearances|convenience|lp-items`; sidebar icons featured/hearthstone/item/mount/pet/toy/vanity/special/progressionbag. Fandom 2023: Mounts, Pets, Book of Ascension, Book of Artisans, Appearances (sets, heads, Bazaar Tokens 100-2660, Incarnations), Orbs/Backpacks/Wings, Runes of Retreat, Toys, Conveniences, Consumables, Bundles. | CERTAIN | CDX index; Fandom Donation_Items |
+| Bronzebeard shop items (slugs, no prices): 1342 `vanity-collection-sync`, 575 `scroll-of-legacy-bronzebeard-name-reservation`, 1103 `warcraft-reborn-elite-warchest`, 1333 `warcraft-reborn-master-warchest`, 3 `burning-crusade-warchest-fel-enchanted-warchest`, 189 `battle-horn`, 93 `lootbot-3000`, 445 `wondrous-wisdomball-dungeon-quest-giver`, 1198 `golden-gryphon-riders-bundle`, 1251 `fuzzy-friends-bundle`, 1249 `flarendo-the-furious`, 992 `reins-of-the-saprophyte-amalgam`, 1360 `requires-a-level-60-heirloom-venerable-mass-of-mcgowan`, incarnations 158/1087/1128, holiday 1133/1134/1315; Bronzebeard Alpha Founder 1127 **100 DP**, Master's Founder 1174 **200 DP** (sales 25 %/35 %/50 %, N484/N491/N497/N504: "Any bundle now includes a link to invite a friend"). | CERTAIN | CDX `ascension.gg/en/shop/bronzebeard/*` (2025-09…10); news 480-504 |
+| Services seen: Character Transfer (user panel; "original character will be deleted"), Character Restore ("It will cost you 10", currency not stated), Customization/Race Change/Faction Change Potions, Vanity Collection Sync, Scroll of Legacy (name reservation), Potion of Experience/Reputation, Tomes of Specialization II-VIII, Riding Tomes, Tradesman's Scroll (max-level profession), Guild Vault Voucher, Ornate Bank Voucher, Recruit-a-Friend, Talent/Ability Purge, Scroll of Unlearning. **No level boost** found. **No gifting** found (wishlist yes). | CERTAIN | Bundle; Fandom 2023 |
+| Launcher store: Bazaar tokens from "the Supporter Shop via the website or Launcher under Ascension Bundles". | CERTAIN (one line) | Fandom Ethereal_Bazaar @20231223161843 |
 
 ### 1.7 Unknown
 
-- Live DP price of each vanity item (DBC field 4 is 0; only bundles 100/200 DP and the Codex 25 DP are evidenced so far).
-- Whether Bronzebeard sold Seasonal-Point items (it was not a seasonal realm: default no).
-- Vote rewards on Ascension (see §1.6).
+- DP pack prices (`price_list`) and every per-item DP price except the Bronzebeard bundles (100/200 DP) and one Codex guide
+  (25 DP); service prices (transfer, rename, race/faction, sync).
+- The 2025-2026 Next.js shop layout (login-gated, not archived) and any launcher-store capture.
+- Whether Bronzebeard sold Seasonal-Point items (not a seasonal realm: default no).
 - The opcode of the DP balance packet in our Extensions.dll (needs RE, P20.2).
 
 ---
@@ -160,7 +186,22 @@ Ascension shipped Blizzard's shop art but never built an in-game shop window wit
 ### 3.2 Downloaded web assets
 
 `E:\Bronzebeard\assets-private\ascension-store\` (outside git; `INDEX.tsv` = local path, source URL, Wayback timestamp,
-sha256, what it shows). Summary in §1.6.
+sha256, what it shows; 114 rows, ≈ 33 MB):
+
+| Folder / file | What | P20 use |
+|---|---|---|
+| `web-20250410010446-spa-bundle\currency\CurrencyDP.png`, `CurrencyVP.png` (`CurrencyRDP.png` N/A) | live DP gold coin, LP icon | balance widget, prices (web/launcher, private builds) |
+| `…\icon\donate\visa.png`, `mastercard.png`, `icon\donation.svg` | payment marks | **not used** while the provider is mock (no card brands without a real provider) |
+| `…\image\shop\card\*-shop.webp` (≈28 realm/event cards: bronzebeard, winterveil, hallows-end, pilgrims-bounty …) | realm/event cards | **reference only**: they contain Blizzard/Hearthstone art (e.g. Magni) — do not reuse |
+| `…\image\shop\sidebar\*` | category icons (featured, hearthstone, item, mount, pet, toy, vanity, special, progressionbag) | web/launcher category icons (private builds); public builds use Lucide |
+| `…\image\shop\mounts\*` (21), `Big_Center`, `Small_*`, `promotion\promo_base.webp` | mount promo and featured-tile art | featured banner tiles (private builds) |
+| `web-20250410010446\css\fb1067ba.css` | full live stylesheet incl. store classes | layout reference only (we restyle in our tokens) |
+| `web-20250128193641\store.html`, `web-20250410010446\store_bronzebeard_convenience.html`, `web-20250410031420\store_cart.html`, `web-20221202201306\store_payment_paypal.html` | store page shells | layout reference |
+| `web-<cap>-news{446,476,481,491,497,504,505,514,518,519,521,523}\` | news pages, heroes, `winterveil-shop-item-N.webp`, `x4-dp-event.webp`, Hallow's End cosmetics | event/sale banner reference |
+| `web-2023…-fandom\Donation_Items.html`, `Ethereal_Bazaar.html`, `Vanity_Items_Collection.html` | Fandom pages | evidence only |
+
+No screenshot of the live store grid exists (login-gated); the in-client `Appendix_AscensionStore.blp` (§3.1) is the only
+picture of the shop header.
 
 ### 3.3 Our own
 
@@ -202,7 +243,7 @@ Add the shop files to the pack selection lists (`tools/assets/asset-pack.list`, 
 | Code | Name (UI) | Kind | Storage | Earned by | Spent on |
 |---|---|---|---|---|---|
 | `DP` | Donation Points | account wallet | `shop_wallet.dp` (auth DB) | mock/real payment (§9), GM grant, vote conversion (§5.3), refunds | catalog offers priced in DP; Bazaar-token bundles |
-| `VP` | Vote Points | account wallet | `shop_wallet.vp` | voting (§5.3), GM grant | VP-priced offers (cosmetic only) and VP→DP conversion if enabled |
+| `VP` | Loyalty Points (live "LP", account field `vp`, §1.6) | account wallet | `shop_wallet.vp` | account-security tasks as live (+10 each: verify email, enable 2FA, …; §5.3), voting if enabled, GM grant | `lp-items` offers (cosmetic only), as live |
 | `BT` | Bazaar Tokens | **item** 975001 (unchanged) | bags | live sources (Hero's Call, caches, AH) + DP bundles | Tiraxis + VanityStore BT prices (live) |
 | `SP` | Seasonal Points | item 97397 | — | **not on Bronzebeard** (hidden in UI) | — |
 
@@ -213,14 +254,22 @@ first is a common anti-refund-abuse rule; we choose *paid first* so refunds can 
 
 ### 5.2 Point packs (owner-decided: "same as Ascension")
 
-Pack table `shop_pack` (§7). Values = the live tiers from §1.6 where evidenced; until then the seed rows are marked
-`evidence='UNVERIFIED'` and the shop shows them only in mock mode. Bonus tiers (e.g. "+x %"), multiplier events ("x4 DP")
-and spend-threshold gifts ("free mount with any order ≥ $50") are `shop_promo` rows (§7) — supported, **off by default**
-(see §13.6 on FOMO).
+Pack table `shop_pack` (§7), seeded from §1.6: **1 DP per 1 USD**, packs $15/25/35/50/100/200/500 (`evidence` =
+`inferred:bonus-thresholds`) with the **certain** live bonus column +3/+5/+7/+10/+25/+55/+145 DP (`evidence` =
+`live:build.b94a3cee.js@20250410010446`). Free amount (any whole dollar ≥ $5) is allowed as live's dropdown suggests nothing
+else (bonus = highest tier reached). Multiplier events ("x4 DP" = 400 %), per-item/category sales with countdown, and
+spend-threshold gifts ("limited mount with any order ≥ $50/$100, added to your vanity collection") are `shop_promo` /
+`shop_price_rule` rows — all supported like live, **off by default** (owner switch; §13.6). The crypto +20 % bonus is
+provider-specific and not seeded (no crypto provider).
 
-### 5.3 Vote / earned points (default P20-D2)
+### 5.3 Loyalty / vote / earned points (default P20-D2)
 
-- `shop_vote_site(id, name, url_template, cooldown_h, vp_reward, enabled)`; `POST /v1/shop/vote/{site}/start` returns the
+- **Live (certain)**: +10 LP per account-security task. Ours: `shop_vp_task(account_id, task ENUM('verify_email','totp',
+  'security_question','discord_link','newsletter'), credited_at, PRIMARY KEY(account_id, task))`, credited once by bb-api when
+  the task's own flow completes (only tasks our account system has: verify email today; 2FA when it exists; the others stay
+  disabled until those features exist — no credit for a box the player merely ticks).
+- **Voting was not found on Ascension** (no archived `/vote`); it stays an optional extra, all sites disabled:
+  `shop_vote_site(id, name, url_template, cooldown_h, vp_reward, enabled)`; `POST /v1/shop/vote/{site}/start` returns the
   site URL with a one-time nonce; credit happens only on the site's postback (`/v1/shop/vote/callback/{site}`, IP allow-list +
   shared secret) or, for sites without postback, not at all (no honour-system credit). All seeded **disabled**: public
   top-list voting implies public operation (P17.6).
@@ -255,9 +304,14 @@ keep them free) — one path, no second free door (OWNER-DECISIONS P20-Q7).
 
 1. Candidates = VanityCollection rows whose description field 42 matches `/[Ww]eb ?[Ss](tore|hop)/` (1,060 today), plus the
    evidenced non-vanity store items (service potions 200001/910200/910201/98485, BT bundles 777800-777805/778021-778025, Book
-   of Ascension 98457, Book of Artisans 134987/750750, Craftsman's Codex — ids resolved from item_template by name), plus the
-   evidenced Bronzebeard bundles (§1.2) and every bundle named in the descriptions (39) as `bundle` offers whose lines are the
-   rows naming it.
+   of Ascension 98457, Book of Artisans 134987/750750, Craftsman's Codex, and the §1.6 store items that exist on Bronzebeard:
+   Battle Horn, Lootbot 3000, Wondrous Wisdomball, Warcraft Reborn Elite/Master Warchest, Burning Crusade Fel-Enchanted
+   Warchest, Golden Gryphon Rider's / Fuzzy Friends bundles, Flarendo the Furious, Reins of the Saprophyte Amalgam, the holiday
+   exclusives 1133/1134/1315, Riding Tomes, Tradesman's Scroll, Guild Vault Voucher, Ornate Bank Voucher, Scroll of Unlearning,
+   Potion of Experience/Reputation, Tomes of Specialization — ids resolved from `item_template` by exact name, unresolved names
+   listed in the review TSV, power class per §6.4), plus the evidenced Bronzebeard bundles (§1.2, §1.6) and every bundle named
+   in the descriptions (39) as `bundle` offers whose lines are the rows naming it. Not offered: Vanity Collection Sync, Scroll
+   of Legacy, Character Transfer (single realm, OWNER-DECISIONS P20-Q3).
 2. Drop: no `item_template`; live realm flag 0; `VANITY_FLAG_NOT_OFFERED`; class mask without any of classes 1-9 (hero
    classes); description or name tied to an N/A-BB system (Manastorm, Wildcard, Draft, Felforged, seasonal realm); items
    withheld by `IsWithheldVanityItem`; `power_class` not allowed (§6.4).
@@ -375,6 +429,10 @@ One SQL transaction (`REPEATABLE READ`), identical in core (C++) and bb-api (Rus
 
 ### 8.2 Deliver (worldserver only)
 
+Live delivered every web order **by in-game mail to the character chosen at checkout**, after which the item lived in the
+realm's account-wide Vanity Collection (§1.6), with "within 3 hours" for PayPal DP. Ours: collection unlock at once (account
+wide, no mail needed), items to bags when the target is online, mail otherwise; seconds, not hours.
+
 - **In-game order**: delivered in the same world tick after commit (8.1 runs on the async DB thread; delivery runs in the
   callback on the world thread, like GrootCoin's `Update()`).
 - **Web/launcher/GM order**: the worldserver's `ShopDeliveryWorker` polls `shop_order WHERE state IN ('paid','delivering')
@@ -413,6 +471,10 @@ and launcher read `GET /v1/shop/notices` and the launcher shows a badge (§13.4)
 `created`/`paid` orders not yet claimed can be cancelled by the player within 60 s (web/launcher "Undo") → full refund.
 
 ### 8.6 Refunds (player request, GM decision)
+
+Live (§1.6): DP purchases "not refundable", refunds within 30 days "at management's discretion", bonus/gift/promo not
+refundable, DP "valid for 30 calendar days". Ours keeps the discretion model but is friendlier: DP never expire; DP packs are
+refunded only by a GM (money side, §9.4); item lines can be *requested* back as DP:
 
 - Player: `POST /v1/shop/orders/{id}/refund-request` within **14 days** (P20-D6) for lines that are: collection unlock not
   used (no character has equipped/summoned/applied it — tracked by `CoAProgressEvent::VanityDelivered`/use hooks), item still
@@ -660,9 +722,9 @@ buying disabled with a clear reason.
 | 2 | Bundles with "you already own X" reduction | §6.5 |
 | 3 | Try-on: in-game `DressUpModel` on your character; mounts/pets model; web/launcher "preview in game" | §13.2/13.3 |
 | 4 | Compare (2-3 offers side by side) | web/launcher |
-| 5 | Wishlist with sale alerts (toast + badge, opt-in email later) | `shop_wishlist.notify_sale` |
-| 6 | Gift with message, recipient by character name | §8.3 |
-| 7 | Cart (multi-line order, one confirmation) | web/launcher; in game single item + bundles |
+| 5 | Wishlist (live had a heart) **plus** sale alerts (toast + badge, opt-in email later) | `shop_wishlist.notify_sale` |
+| 6 | Gift with message, recipient by character name (**not on live**) | §8.3 |
+| 7 | Cart like live (mini-cart, per-order character picker) without the realm step; in game single item + bundles | web/launcher |
 | 8 | Quick buy with one confirmation (no double popups), Undo for 60 s | §8.5 |
 | 9 | Owned / locked / not-for-your-class badges; owned items never buyable twice | P20-D5 |
 | 10 | Filters: category, price range, owned/unowned, new, on sale, origin, class-usable; sorting: featured, newest, price ↑↓, name | catalog API |
