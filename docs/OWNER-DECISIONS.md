@@ -38,3 +38,11 @@ The owner can override any line: change the "Owner" column and the agent re-appl
 | A04-q | Undead Paladin mounts: the client says they come from "the custom epic quest chain for Undead Paladin"; no quest data survives anywhere | items 559202/559203, spells 364435/364436 (refs/client-evidence-P9.2.md) | taught by Horde paladin trainers at 20/40 (INFERRED route, live since 750669df9) | |
 | M05-a | Karazhan Crypts (map 1807): only a level-70 Mythic set is cached, no creatures/quests | docs/evidence/P10-batch7-M05-research.txt | closed (no entrance) | |
 | C05-k | Kaldros (maps 884/891): no spawn, shrine, entrance or fight data survives | same | maps load, no boss | |
+
+## P19 content parity defaults (2026-11-12, rule above: the realm's own data wins)
+
+| ID | Question | Default taken | Why | Owner |
+|---|---|---|---|---|
+| P19-Q7 | 770 quests where only the reputation reward amount differs from the Bronzebeard quest cache | **use the cache amounts** | the cache is what live Bronzebeard clients showed | |
+| P19-N3 | Creature health/mana multipliers differ from the Bronzebeard creature cache (C03 scope) | **use the cache multipliers for in-scope (stage ≤ 5, Classic) creatures** | same rule; C03 "stats match role" follows live data | |
+| P19-I2 | 26,222 other-Ascension items differ | **only fix items obtainable on Bronzebeard** (loot/vendor/quest-reachable at stage ≤ 5) | the rest is never seen by a player here | |
