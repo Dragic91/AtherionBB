@@ -1,0 +1,132 @@
+P20 web/API report — bb-api shop + payments (mock) + packs/promos + website shop + shop art
+Agent: bb-api + website (P20.11-P20.15). Date: 2026-11-12. Contract: docs/systems/P20-shop-spec.md (CHANGED (api) notes in §7.1,
+§7.2, §9.3, §11). Nothing here touched the owner's live bb-api (127.0.0.1:8095), website or realm: tests ran on a private
+bb-api (127.0.0.1:8797, tmux bb-p20-api) against the disposable schema bb_shop_test, with site servers on 4331-4333.
+
+== 1. bb-api (server/api) ==
+Code: crates/bb-api/src/shop/{mod,catalog,orders,wallet,payments,provider,mock,admin,integrity,pricing,fixtures,ulid}.rs;
+config [shop] / [shop.payments] / [server] environment; migrations/0002_shop.sql (bb_web: shop_mock_session, shop_checkout_key,
+shop_pref); sql/test-shop-schema.sql (spec §7 tables for tests); sql/grants-shop.sql.in (applied by 85-api.sh grant only once
+the core tables exist); 85-api.sh test-db honours BB_API_TEST_DB/BB_API_TEST_USER and loads the shop schema.
+
+Endpoints (/v1/shop/*, also under /api):
+  public: GET config · GET catalog (cat,q,owned,sort,page,pageSize,new,sale,origin,kind,minDp,maxDp,cls,giftable,wishlist,skus;
+          ETag = catalogVersion, 304, public max-age=60 when anonymous) · GET offers/{sku} · GET search/suggest (30/min/IP) · GET packs
+  B/W:    GET|PATCH wallet · GET ledger · GET|POST orders · GET orders/{id} · POST orders/{id}/cancel · POST orders/{id}/refund-request
+          · POST orders/{id}/resend · GET gifts · GET wishlist · PUT|DELETE wishlist/{sku} · GET notices · POST notices/seen
+          · POST offers/{sku}/preview · POST checkout · GET payments · GET payments/{id}
+  provider: POST payments/webhook/{provider} (raw body ≤ 64 KiB, HMAC signature, 5 min window, event de-dup)
+  mock:   GET mock/checkout/{session} · POST mock/checkout/{session}/{pay|fail|cancel|pending|refund|chargeback}
+  staff:  GET admin/orders · POST admin/orders/{id}/refund (keep | deny; revoke = in game) · POST admin/orders/{id}/redeliver
+          · GET admin/payments · POST admin/payments/{id}/refund · POST admin/payments/{id}/chargeback (mock) · GET admin/wallets
+          · POST admin/wallets/{account}/lock|unlock · GET admin/audit · GET admin/integrity · POST admin/grant · POST admin/give
+          · PATCH admin/offers/{sku} · GET|POST admin/rules · PATCH admin/promos/{id} · POST admin/wipe-test
+
+Test results (cargo test --workspace --locked -- --test-threads=1, BB_API_TEST_DB=bb_shop_test, DBC dir = server DataDir):
+  bb-api lib unit tests: 24 passed (incl. pricing vectors x3, ulid, signature format, allocation, gift message cleaning)
+  tests/api.rs (existing account/session suite): 14 passed · tests/live.rs: 1 passed (skips without --live) · tests/shop.rs: 19 passed
+  bb-srp6: 7 + 1 passed. Total 66 passed, 0 failed (run 2026-11-12 23:1x, after the last code change).
+  shop.rs (19): catalog public/ETag/304/sales/filters/suggest · signed-in owned + bundle reduction · idempotent order (double
+  submit = same order, one debit, ledger + audit rows, launcher surface) · CSRF/origin/JSON-only · insufficient funds / owned /
+  hidden / validation (no side effects), services need own character, VP purchase, suspended = read-only · bundles skip owned
+  lines and split the price · gifts by character name with cleaned message, refusals · cancel within the undo window, claimed
+  order not cancellable · refund request → GM refund keep, resend failed lines, gift not refundable · concurrency (2 orders vs
+  one wallet: exactly one wins; same key twice: one order) · rate limits 429 + Retry-After · wishlist + one sale alert + notices
+  + monthly limit + preview · mock success credited once (replayed webhook, rotating checkout URL, single-use TEST page) · mock
+  fail / cancel / pending→success, free amount tiers · refund via provider, chargeback after spending → negative balance +
+  wallet lock + purchases refused, receipt actions · forged / stale / tampered / unsigned / unknown-provider / >64 KiB webhooks
+  refused · promotions (end time required, x4 credit), grants (cap, never own account, correction), give, wipe-test (exact,
+  re-run no-op), integrity ok → mismatch reported · shop disabled / no provider · mock refused with environment=production,
+  without mock_ack, with a public origin.
+  pricing.rs: tests/shop/vectors.json (9 sale, 6 bundle, 13 tier, 5 credit cases) — the core's C++ must pass the same file.
+clippy --workspace --all-targets -D warnings: clean. cargo fmt --check: clean.
+
+== 2. Packs and promotions (P20.13) ==
+server/conf/shop-packs.tsv: pack-15/25/35/50/100/200/500 = 15/25/35/50/100/200/500 DP + 3/5/7/10/25/55/145 bonus at $15…$500
+(1 DP = 1 USD and the bonus tiers CERTAIN from build.b94a3cee.js@20250410010446; pack sizes INFERRED from the thresholds,
+flagged `inferred` in the API). server/conf/shop-promos.tsv: x4 multiplier, x2 multiplier, $50 / $100 threshold gifts (gift item
+left empty for the owner), all disabled; enabling needs an end time (API refuses otherwise).
+GET /v1/shop/packs on the test schema returns the 7 packs with those numbers and no active promo (test
+mock_payment_success_is_credited_once_and_replays_are_ignored).
+
+== 3. Website (/shop/*, P20.14) ==
+Pages: /shop/ (featured rotation, sales with real end times, categories, new, bundles, DP call-out) · /shop/browse/ (categories,
+filters owned/sale/new/giftable/origin/class/price, sort, search combobox with suggestions, load more, compare ≤3, arrow-key grid,
+mobile filter drawer) · /shop/item/?sku= (art + icon, price/sale/bundle reduction, facts, one-confirmation buy with character
+picker, gift with message, wishlist, Preview in game, related, Undo) · /shop/cart/ (lines priced live, deliver-to character,
+gift, summary with balance after, Undo) · /shop/points/ (TEST banner, packs, free amount, promos, rules; PUBLIC_MODE never
+follows a mock checkout) · /shop/checkout/return/ (status polling only, receipt) · /shop/orders/ (orders with live state, Undo,
+re-send, refund request; payments; points history; gifts received; notices; spent this month + self-set limit) · /shop/wishlist/
+(sale alert toggle) · /shop/admin/ (integrity, refund decisions, orders, payments, wallets/grants/locks, sales + promotions,
+wipe test DP). Shop bar on every page: balance (DP + VP), +, notices/pending, cart; bottom bar below 768 px. Nav: "Shop".
+Build gates (npm run build / build:public / build:private): postbuild OK; CSS 28.6 KB gz of 30 (was 24.8 before the shop); max JS/page 38.2 KB gz of 40
+(shop pages 32.2-38.2); no client-art file or reference in dist/ or dist-public/ (and none in dist-private JS bundles: art
+reaches the islands only as an HTML prop); vitest 52/52 (incl. the dist client-art gate).
+Playwright (playwright.shop.config.ts, real bb-api + mock provider, desktop 1280 + mobile 390):
+  21 passed (1.2m), 0 failed — final run after the last code change (log: session scratchpad p20-web/e2e4.log).
+  tests/shop/shop.spec.ts (9): home (featured, sales with end times, categories, anonymous = log in, no prices in HTML, clean console)
+    · browse (category, on sale, sort, not-owned, search combobox → offer, compare dialog) · wishlist + sale alert notice + owned
+    bundle line struck through · quick buy with one confirmation + Undo → points back · cart (service needs character, gift
+    disabled with a service, total, order, cart cleared) · gift by character name with message, own character refused, recipient
+    sees it · double submit = 1 order, insufficient balance explained, CSRF 403, suggest rate limit 429 on the 31st · orders: live
+    state, partly delivered → Re-send → paid, refund request, ledger · admin: players refused, integrity, grant · mobile 390 px:
+    bottom balance bar, filter drawer, one column, no horizontal scroll.
+  tests/shop/payments.spec.ts (6): points TEST banner + 7 packs + free amount · mock success (credited once, receipt, reload
+    harmless, TEST in payments + ledger) · mock fail · mock cancel · pending → success, receipt Refund → −125 DP, chargeback
+    after spending → wallet Locked + wallet_locked · PUBLIC_MODE build: "Payments are not available.", buttons disabled.
+  tests/shop/a11y.spec.ts (3 desktop + 2 mobile): axe on 9 signed-in pages + buy dialog + checkout return, 4 anonymous pages +
+    admin; review screenshots.
+axe: every shop page signed in and anonymous + buy dialog + checkout return + admin, WCAG 2.0/2.1/2.2 A+AA, 0 violations at
+any impact (desktop and 390 px).
+Lighthouse (mobile preset, tests/lighthouse/run.ts with LH_SHOP_API):
+  PASS home          perf 97 · a11y 100 · best 100 · seo 100 · LCP 2.55 s, CLS 0.001, TBT 0 ms, weight 248 KB
+  PASS features      perf 100 · a11y 100 · best 100 · seo 100 · LCP 1.35 s, CLS 0.000, TBT 0 ms, weight 205 KB
+  PASS news-post     perf 100 · a11y 100 · best 100 · seo 100 · LCP 1.20 s, CLS 0.000, TBT 0 ms, weight 228 KB
+  PASS status        perf 100 · a11y 100 · best 100 · seo 100 · LCP 1.35 s, CLS 0.000, TBT 0 ms, weight 293 KB
+  PASS timeline      perf 100 · a11y 100 · best 100 · seo 100 · LCP 1.35 s, CLS 0.014, TBT 0 ms, weight 235 KB
+  PASS register      perf 100 · a11y 100 · best 100 · seo 100 · LCP 1.35 s, CLS 0.001, TBT 0 ms, weight 273 KB
+  PASS classes       perf 100 · a11y 100 · best 100 · seo 100 · LCP 1.35 s, CLS 0.000, TBT 0 ms, weight 194 KB
+  PASS class         perf 100 · a11y 100 · best 100 · seo 100 · LCP 1.20 s, CLS 0.000, TBT 0 ms, weight 193 KB
+  PASS database      perf 100 · a11y 100 · best 100 · seo 100 · LCP 1.35 s, CLS 0.000, TBT 0 ms, weight 257 KB
+  PASS shop-home     perf 98 · a11y 100 · best 100 · seo 66 · LCP 1.50 s, CLS 0.091, TBT 8 ms, weight 367 KB
+  PASS shop-browse   perf 100 · a11y 100 · best 100 · seo 66 · LCP 1.50 s, CLS 0.004, TBT 15 ms, weight 386 KB
+  PASS shop-item     perf 100 · a11y 100 · best 100 · seo 66 · LCP 1.50 s, CLS 0.003, TBT 2 ms, weight 343 KB
+  PASS shop-points   perf 94 · a11y 100 · best 100 · seo 66 · LCP 3.00 s, CLS 0.019, TBT 0 ms, weight 301 KB
+  PASS private-home  perf 91 · a11y 100 · best 100 · seo 69 · LCP 3.38 s, CLS 0.001, TBT 30 ms, weight 857 KB
+  PASS private-class perf 96 · a11y 100 · best 100 · seo 69 · LCP 2.71 s, CLS 0.000, TBT 0 ms, weight 321 KB
+  LIGHTHOUSE: all pages ≥ 90 in all four categories
+  Baseline (website/tests/lighthouse/out/summary.txt before P20): home 96, features..database 100, private-home 94, private-class
+  96 — no regression (private-home 91 is the video hero, unchanged by P20, run-to-run noise). Shop pages are noindex by
+  design (SEO 66 = is-crawlable), so SEO is not asserted for them, like the private pages.
+
+== 4. Shop art (P20.15) ==
+tools/assets/asset-pack.list: categories `shop` (Interface\Store\dp_icon|store-main|shop|ServicesAtlas|boostpopup, Store-tab
+category-icon-*, DP_Counter, StoreButtonBG*, StorePaperArtwork) and `shopicons` (the 36 item icons of the test catalog) →
+extracted read-only from the owner's client into E:\Bronzebeard\assets-private\shop\ and \shopicons\ (68 files; pack manifest
+4120). website/scripts/copy-client-art.ts adds shop-dp, shop-vp (CurrencyVP.png), shop-promo (Big_Center), shop-cat-*,
+shop-icon-*, shop-banner-* (image/shop/mounts/*) to the gitignored public/client-art. Reference-only captures (card/*-shop.webp,
+visa/mastercard, HTML/CSS) are not used. website/ASSETS.md lists all of it. Not done here: launcher/tools/client-art.list and the
+launcher-art sub-feed (launcher agent, P20.16), the full offer icon set (needs the P20.4 catalog).
+
+== 5. Screenshots (website/screenshots/, PNGs gitignored: client art) ==
+shop-{home,browse,item,item-mount,cart,points,orders,ledger,wishlist,admin}-1440x900.png (+ -full) and -390x844.png, from
+dist-private on :4333 signed in as the BBPLAYER fixture (BBADMIN for admin).
+
+== 6. Owner checks ==
+- Prices: every per-item DP price in the test catalog is a TEST value (live prices are UNKNOWN, spec §1.7); real prices come
+  from server/conf/shop-prices.tsv + the P20.4 generator.
+- Decide pack sizes (inferred), which promos to run and the $50/$100 gift items.
+- Before any real provider: wipe test DP (/shop/admin → Test data, or .shop wipe-test).
+- In game (H5): orders from the website arriving in game, preview notice, gift mail — needs the core worker (P20.6/P20.7).
+- Deploy order (P20.18): core migrations (P20.3) → `85-api.sh grant` (applies sql/grants-shop.sql.in once the tables exist)
+  → bb-api restart (runs bb_web migration 0002) → `[shop] enabled = true`. Until then the live API answers shop_disabled.
+- Mock payments stay impossible on the live config: `[server] environment` defaults to "production" and the mock also needs
+  `mock_ack = "NO-REAL-MONEY"` and LAN-only origins.
+
+== 7. Cross-agent notes ==
+- Launcher: bb-api serves the launcher's expected shapes as well (spec §11 "CHANGED (api): what bb-api actually serves");
+  error codes stay §10.3 (owned, not_sold, not_eligible, …), not the launcher's already_owned/own_account/… names; the
+  "Preview in game" endpoint exists (POST /v1/shop/offers/{sku}/preview). Shop art for the launcher list is theirs (P20.16).
+- Core: create the tables as sql/test-shop-schema.sql + the §7 CHANGED (api) notes (wallet.locked, signed dp, offer.name,
+  promo label/evidence, notice kind 'preview', UTC times); seed shop_pack/shop_promo from server/conf/shop-packs.tsv /
+  shop-promos.tsv; pass tests/shop/vectors.json in C++.

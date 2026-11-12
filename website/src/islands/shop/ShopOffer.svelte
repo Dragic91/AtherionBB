@@ -104,15 +104,15 @@
       <p class="eyebrow">{o.categoryName} · {KIND[o.kind]}</p>
       <h1 class={`pdetail__title q-${o.quality}`}>{o.name}</h1>
       <div class="facts">
-        {#if o.flags.accountUnlock}<span class="tag">Account-wide: all your characters</span>{/if}
-        {#if o.flags.giftable}<span class="tag">Can be gifted</span>{/if}
-        {#if o.flags.refundable}<span class="tag">Refund request within {shop.config?.refundDays ?? 14} days if unused</span>{/if}
+        {#if o.traits.accountUnlock}<span class="tag">Account-wide: all your characters</span>{/if}
+        {#if o.traits.giftable}<span class="tag">Can be gifted</span>{/if}
+        {#if o.traits.refundable}<span class="tag">Refund request within {shop.config?.refundDays ?? 14} days if unused</span>{/if}
         <span class="tag">{ORIGIN[o.origin] ?? o.origin}</span>
         {#if o.maxPerAccount}<span class="tag">Limit {o.maxPerAccount} per account</span>{/if}
       </div>
       <div class="pbuy">
         <div class="pbuy__price">
-          {#if price !== null}<Coin amount={price} {art} big />{#if o.priceDp !== null && o.priceDp !== price}<Coin amount={o.priceDp} {art} strike />{/if}
+          {#if price !== null}<Coin amount={price} {art} big />{#if o.listPriceDp !== null && o.listPriceDp !== price}<Coin amount={o.listPriceDp} {art} strike />{/if}
           {:else if o.priceVp !== null}<Coin amount={o.priceVp} cur="VP" {art} big />{/if}
           {#if o.discountPct}<span class="badge badge--sale">−{o.discountPct}%</span>{/if}
         </div>
@@ -126,7 +126,7 @@
             <button class="btn btn--primary" type="button" onclick={() => openDlg('buy')}>Buy now</button>
             <button class="btn btn--secondary" type="button" onclick={() => addToCart(o!)}><SIcon name="cart" />Add to cart</button>
           {/if}
-          {#if o.flags.giftable}<button class="btn btn--small" type="button" onclick={() => openDlg('gift')}><SIcon name="gift" />Send as a gift</button>{/if}
+          {#if o.traits.giftable}<button class="btn btn--small" type="button" onclick={() => openDlg('gift')}><SIcon name="gift" />Send as a gift</button>{/if}
           <button class="btn btn--small" type="button" aria-pressed={isWished} onclick={async () => { const r = await toggleWish({ ...o!, wishlisted: isWished }); if (r !== null) wished = r; }}><SIcon name="heart" />{isWished ? 'On your wishlist' : 'Wishlist'}</button>
         </div>
       </div>

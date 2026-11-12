@@ -4,13 +4,13 @@
 import { ApiError, errorText, getSession, request, type Session } from '../api.ts';
 import { toast } from '../toast.ts';
 
-export interface Flags { giftable: boolean; refundable: boolean; accountUnlock: boolean; deliverToBags: boolean; new: boolean; featured: boolean; limited: boolean }
+export interface Traits { giftable: boolean; refundable: boolean; accountUnlock: boolean; deliverToBags: boolean; new: boolean; featured: boolean; limited: boolean }
 export interface Offer {
   sku: string; kind: 'vanity' | 'item' | 'service' | 'bundle'; name: string; quality: number; itemId: number | null; itemCount: number; icon: string | null;
   category: string | null; categoryName: string | null; service: string | null; powerClass: string; origin: string;
   priceDp: number | null; priceVp: number | null; salePriceDp: number | null; saleEndsAt: string | null; saleLabel: string | null; discountPct: number | null;
   bundlePriceDp: number | null; ownedLines: string[]; finalPriceDp: number | null; lineCount: number; availableTo: string | null; maxPerAccount: number | null;
-  allowableClass: number; flags: Flags; owned: boolean | null; wishlisted: boolean | null; purchasable: boolean;
+  allowableClass: number; flags: string[]; traits: Traits; listPriceDp: number | null; owned: boolean | null; wishlisted: boolean | null; purchasable: boolean;
 }
 export interface Category { slug: string; name: string; icon: string | null; parent: string | null; count: number }
 export interface Catalog { catalogVersion: string; total: number; page: number; pageSize: number; hasMore: boolean; offers: Offer[]; categories: Category[] }
@@ -38,7 +38,10 @@ export function boot(): Promise<void> {
   booting ??= (async () => {
     shop.cart = read();
     try {
-      const [s, c] = await Promise.all([getSession().catch(() => null), request<ShopConfig>('GET', '/shop/config')]);
+      // only ask for a session when this browser has signed in before (site.ts hint): no 401 noise for visitors
+      let hinted = false;
+      try { hinted = localStorage.getItem('bb:signed-in') === '1'; } catch { /* storage blocked */ }
+      const [s, c] = await Promise.all([hinted ? getSession().catch(() => null) : Promise.resolve(null), request<ShopConfig>('GET', '/shop/config')]);
       shop.session = s;
       shop.config = c;
       if (s && c.enabled) await refreshWallet();

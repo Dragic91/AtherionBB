@@ -14,9 +14,9 @@
   let error = $state('');
   let slide = $state(0);
   let paused = $state(false);
-  const featured = $derived((all?.offers ?? []).filter((o) => o.flags.featured).slice(0, 5));
+  const featured = $derived((all?.offers ?? []).filter((o) => o.traits.featured).slice(0, 5));
   const sales = $derived((all?.offers ?? []).filter((o) => o.salePriceDp !== null).sort((a, b) => (b.discountPct ?? 0) - (a.discountPct ?? 0)).slice(0, 8));
-  const fresh = $derived((all?.offers ?? []).filter((o) => o.flags.new).slice(0, 8));
+  const fresh = $derived((all?.offers ?? []).filter((o) => o.traits.new).slice(0, 8));
   const bundles = $derived((all?.offers ?? []).filter((o) => o.kind === 'bundle').slice(0, 4));
   const tops = $derived((all?.categories ?? []).filter((c) => !c.parent && c.count > 0));
 
@@ -43,10 +43,10 @@
       {@const icon = iconUrl(art, o.icon)}
       <div class="feat__slide" data-on={i === slide ? '' : undefined} aria-hidden={i !== slide} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${featured.length}: ${o.name}`}>
         {#if banner}<img class="feat__img" src={banner} alt="" loading={i === 0 ? 'eager' : 'lazy'} />{:else if icon}<span class={`pcard__icon feat__icon q-border-${o.quality}`}><img src={icon} alt="" width="56" height="56" /></span>{/if}
-        <p class="eyebrow">{o.categoryName ?? 'Featured'}{o.flags.limited && o.availableTo ? ' · limited' : ''}</p>
+        <p class="eyebrow">{o.categoryName ?? 'Featured'}{o.traits.limited && o.availableTo ? ' · limited' : ''}</p>
         <h2 class="feat__title">{o.name}</h2>
         <div class="pbuy__price">
-          <Coin amount={price(o)} {art} big />{#if o.salePriceDp !== null && o.priceDp !== null}<Coin amount={o.priceDp} {art} strike />{/if}
+          <Coin amount={price(o)} {art} big />{#if o.salePriceDp !== null && o.listPriceDp !== null}<Coin amount={o.listPriceDp} {art} strike />{/if}
           {#if o.saleEndsAt}<span class="pcard__ends"><SIcon name="clock" size={14} />Sale ends in {left(o.saleEndsAt, clock.now)}</span>{/if}
           {#if o.availableTo}<span class="pcard__ends"><SIcon name="clock" size={14} />Available for {left(o.availableTo, clock.now)}</span>{/if}
         </div>

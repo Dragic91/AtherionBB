@@ -12,7 +12,7 @@
   const banner = $derived(wide ? bannerFor(art, offer.name) : null);
   const href = $derived(`/shop/item/?sku=${encodeURIComponent(offer.sku)}`);
   const price = $derived(offer.finalPriceDp);
-  const was = $derived(offer.salePriceDp !== null || offer.bundlePriceDp !== null ? offer.priceDp : null);
+  const was = $derived(offer.salePriceDp !== null || offer.bundlePriceDp !== null ? offer.listPriceDp : null);
   $effect(() => { if (offer.saleEndsAt) tick(); });
   let broken = $state(false);
 </script>
@@ -27,8 +27,8 @@
   <div class="pcard__badges">
     {#if offer.owned}<span class="badge badge--owned"><SIcon name="check" size={12} />Owned</span>{/if}
     {#if offer.discountPct}<span class="badge badge--sale">Sale −{offer.discountPct}%</span>{/if}
-    {#if offer.flags.new}<span class="badge badge--new">New</span>{/if}
-    {#if offer.flags.limited && offer.availableTo}<span class="badge">Limited</span>{/if}
+    {#if offer.traits.new}<span class="badge badge--new">New</span>{/if}
+    {#if offer.traits.limited && offer.availableTo}<span class="badge">Limited</span>{/if}
     {#if offer.bundlePriceDp !== null}<span class="badge badge--sale">You own {offer.ownedLines.length} of {offer.lineCount}</span>{/if}
   </div>
   <button class="pcard__wish" type="button" aria-pressed={isWished} aria-label={`${isWished ? 'Remove' : 'Add'} ${offer.name} ${isWished ? 'from' : 'to'} your wishlist`} onclick={async () => { const r = await toggleWish({ ...offer, wishlisted: isWished }); if (r !== null) wished = r; }}>

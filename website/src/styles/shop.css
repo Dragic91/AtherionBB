@@ -1,5 +1,6 @@
 /* P20 shop (website). Shared by every /shop page; the site's whole CSS must stay within 30 KB gz (postbuild). */
 .shop{padding-bottom:calc(var(--bb-section) + 72px)}
+.shop__main{min-height:100vh}
 .shop h2{font-size:clamp(22px,1rem + .9vw,28px);margin:0}
 .shopbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;border-bottom:1px solid var(--bb-surface-border);margin:0 0 28px}
 .shopbar__nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%}
@@ -106,7 +107,7 @@
 .lines li{display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--bb-surface-border);border-radius:6px;background:#121216}
 .lines>li>img,.lines .lglyph{width:32px;height:32px;border-radius:4px;flex:none}.lines .lglyph{display:grid;place-items:center;background:#202027}
 .lines .owned{text-decoration:line-through;color:var(--bb-surface-muted)}
-.lines .r{margin-left:auto}
+.lines .r,.order>summary .r{margin-left:auto}
 /* cart, points, orders */
 .cartgrid{display:grid;gap:24px;align-items:start}
 .summary{display:grid;gap:12px;padding:20px;border:1px solid var(--bb-surface-border);border-radius:8px;background:var(--bb-surface-card)}

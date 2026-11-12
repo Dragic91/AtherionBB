@@ -185,6 +185,7 @@
     {#if error}<p class="field-error" role="alert">{error}</p>{/if}
     <p class="results-meta" aria-live="polite">{#if data}<strong>{catName}</strong> · {data.total} {data.total === 1 ? 'offer' : 'offers'}{f.q.trim() ? ` for “${f.q.trim()}”` : ''}{:else if busy}Loading…{/if}</p>
     {#if data && offers.length === 0}<div class="notice"><p>Nothing matches these filters. <button class="btn btn--tertiary" type="button" onclick={reset}>Clear filters</button></p></div>{/if}
+    <h2 class="visually-hidden">Offers</h2>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="pgrid" data-testid="shop-grid" onkeydown={gridKey}>
       {#each offers as o (o.sku)}<ProductCard offer={o} {art} compare={cmp.some((c) => c.sku === o.sku)} oncompare={toggleCmp} />{/each}
@@ -209,8 +210,8 @@
         <tr><th scope="row">Type</th>{#each cmp as c}<td>{KIND[c.kind]}</td>{/each}</tr>
         <tr><th scope="row">Category</th>{#each cmp as c}<td>{c.categoryName}</td>{/each}</tr>
         <tr><th scope="row">Model</th>{#each cmp as c}<td>{ORIGIN[c.origin] ?? c.origin}</td>{/each}</tr>
-        <tr><th scope="row">Account-wide</th>{#each cmp as c}<td>{c.flags.accountUnlock ? 'Yes, all characters' : 'No'}</td>{/each}</tr>
-        <tr><th scope="row">Gift</th>{#each cmp as c}<td>{c.flags.giftable ? 'Can be gifted' : 'No'}</td>{/each}</tr>
+        <tr><th scope="row">Account-wide</th>{#each cmp as c}<td>{c.traits.accountUnlock ? 'Yes, all characters' : 'No'}</td>{/each}</tr>
+        <tr><th scope="row">Gift</th>{#each cmp as c}<td>{c.traits.giftable ? 'Can be gifted' : 'No'}</td>{/each}</tr>
         <tr><th scope="row">Sale</th>{#each cmp as c}<td>{c.discountPct ? `−${c.discountPct}%` : '—'}</td>{/each}</tr>
         {#if shop.session}<tr><th scope="row">Owned</th>{#each cmp as c}<td>{c.owned ? 'Yes' : 'No'}</td>{/each}</tr>{/if}
       </tbody>

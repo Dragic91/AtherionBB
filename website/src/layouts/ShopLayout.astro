@@ -16,7 +16,7 @@ const art = shopArt();
   <PageHead eyebrow="Bronzebeard Shop" title={title} lead={lead} art={heroArt} size="sm" />
   <div class="container shop">
     <ShopBar client:load current={current} art={art} />
-    <slot />
+    <div class="shop__main"><slot /></div>
     <noscript><p class="notice">The shop needs JavaScript to load live prices and your balance.</p></noscript>
   </div>
 </BaseLayout>

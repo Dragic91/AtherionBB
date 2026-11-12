@@ -40,9 +40,9 @@
   });
   const lines = $derived(shop.cart.map((sku, i) => ({ i, sku, o: offers[sku] })).filter((l) => l.o));
   const total = $derived(lines.reduce((a, l) => a + (l.o.finalPriceDp ?? 0), 0));
-  const listTotal = $derived(lines.reduce((a, l) => a + (l.o.priceDp ?? l.o.finalPriceDp ?? 0), 0));
+  const listTotal = $derived(lines.reduce((a, l) => a + (l.o.listPriceDp ?? l.o.finalPriceDp ?? 0), 0));
   const needsChar = $derived(lines.some((l) => l.o.kind === 'service'));
-  const hasNonGift = $derived(lines.some((l) => !l.o.flags.giftable || l.o.kind === 'service'));
+  const hasNonGift = $derived(lines.some((l) => !l.o.traits.giftable || l.o.kind === 'service'));
   const owned = $derived(lines.filter((l) => l.o.owned));
   const after = $derived(shop.wallet ? shop.wallet.dp - total : null);
 
