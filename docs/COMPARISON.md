@@ -22,8 +22,8 @@ the work list. Last updated 2026-11-12.
 | Account in launcher | login, account page | login + saved accounts, characters with services (rename/faction/race), stats, armory, world DB, friends, news | **WIN** | P16.5-launcher-api-tests.txt |
 | Footprint | Electron, ~250 MB exe | Tauri, small exe | **WIN** | ui-v2 perf report; release exe size (P16.6) |
 | Tests | none visible | 173 workspace tests + CI script (fmt, clippy -D warnings, cargo deny) | **WIN** | P16.6-ci.txt |
-| Installer / signing / self-update | NSIS + electron-updater | NSIS + code signing + signed self-update | OPEN (P16.6 running) | — |
-| Visual quality | cinematic painted art | Battle.net layout + real client art; premium pass with cinematics + real logo queued | OPEN | owner review |
+| Installer / signing / self-update | NSIS + electron-updater | NSIS + code signing + ed25519-signed self-update (0.3.0→0.3.1 proven), portable mode, fresh-install E2E | **WIN** | P16.6-selfupdate.txt, P16.6-e2e1.txt |
+| Visual quality | cinematic painted art | Battle.net layout, real client art + Bronzebeard title lettering, 5 cinematic loops, official fonts, axe 0 violations; packaged-app video delivery in progress | OPEN (owner review) | P16.6-ui-v3-shots.txt |
 
 ## Server & content
 
@@ -36,7 +36,7 @@ the work list. Last updated 2026-11-12.
 | Missing live systems | Blood Bowl, Raid Trials absent | implemented (modules, scenarios) | **WIN** | P10-E07/D05-fix-verify.txt |
 | Player protection | High Risk loses gear on disconnect | disconnect protection | **WIN** | bb-E04-high-risk-disconnect-protection |
 | Client UI | CoA "Descension" branding + edits | original Ascension UI restored, Bronzebeard login | **WIN** | Z03-restore-plan.md, in-game shots |
-| Ops | — | backups + restore drill, runbook, reproducible from scratch | OPEN (P14 running) | — |
+| Ops | — | scheduled backups + restore drill, runbook, reproducible from scratch, guards between installs | **WIN** | P14.1-restore-drill.txt, P14.4-reproduce.txt, RUNBOOK.md |
 | Full feature parity | — | 45 rows: see feature-inventory.md | OPEN | inventory |
 
 ## Website
