@@ -1,40 +1,86 @@
 ---
-// Narrow layout for the anonymous account flows (register, verify, login, forgot, reset): a centred panel over key art
-// with a strong vignette (graphite surface without client art), like the official account pages.
+// Layout of the anonymous account flows (register, verify, log in, forgot, reset), P20 redesign after the Battle.net
+// login: full-screen cinematic behind the page (private builds: the Dun Morogh → Ironforge loop with its poster, poster
+// only for reduced motion / Save-Data / phones, src/scripts/hero.ts; without client art a graphite surface with the
+// project emblem), the site logo, a refined panel on the left and the realm line on the right.
 import BaseLayout from './BaseLayout.astro';
 import Art from '../components/Art.astro';
 import Wordmark from '../components/Wordmark.astro';
-import { KEY_ART } from '../lib/art.ts';
-interface Props { title: string; description: string; noindex?: boolean; lead?: string }
-const { title, description, noindex = true, lead } = Astro.props;
+import { AUTH_VIDEO, KEY_ART, video } from '../lib/art.ts';
+interface Props { title: string; description: string; noindex?: boolean; lead?: string; wide?: boolean }
+const { title, description, noindex = true, lead, wide = false } = Astro.props;
+const v = video(AUTH_VIDEO);
 ---
-<BaseLayout title={title} description={description} noindex={noindex}>
-  <div class="auth-wrap">
-    <Art k={KEY_ART.auth} class="auth-wrap__bg" eager />
-    <div class="container auth">
-      <div class="auth__panel">
-        <div class="auth__brand" aria-hidden="true"><Wordmark size="footer" /></div>
-        <h1>{title}</h1>
-        {lead && <p class="auth__lead">{lead}</p>}
+<BaseLayout title={title} description={description} noindex={noindex} bodyClass="auth-page">
+  <div class="authx">
+    <div class="authx__bg" aria-hidden="true">
+      {v ? (
+        <>
+          <img class="authx__media" src={v.posterSm} srcset={`${v.posterSm} 1280w, ${v.poster} 1920w`} sizes="100vw" alt="" width="1920" height="870" loading="eager" fetchpriority="high" decoding="async" />
+          <video class="authx__media authx__video" muted loop playsinline preload="none" tabindex="-1" data-lazy-video data-webm={v.webm} data-mp4={v.mp4}></video>
+        </>
+      ) : <Art k={KEY_ART.auth} class="authx__art" eager />}
+    </div>
+    <div class="container authx__grid">
+      <div class:list={['authx__panel', { 'authx__panel--wide': wide }]}>
+        <div class="authx__brand" aria-hidden="true"><Wordmark size="hero" /></div>
+        <h1 id="auth-h">{title}</h1>
+        {lead && <p class="authx__lead">{lead}</p>}
         <slot />
+        <div class="authx__after"><slot name="after" /></div>
       </div>
-      <slot name="after" />
+      <aside class="authx__side">
+        <p class="authx__eyebrow">Bronzebeard — Warcraft Reborn</p>
+        <p class="authx__claim">One account for the website, the launcher and the game.</p>
+      </aside>
     </div>
   </div>
 </BaseLayout>
 
+<script>
+  import '../scripts/hero.ts';
+</script>
+
 <style>
-  .auth-wrap { position: relative; isolation: isolate; overflow: hidden; min-height: 100vh; }
-  .auth-wrap :global(.auth-wrap__bg) { position: absolute; inset: 0; z-index: -2; }
-  .auth-wrap :global(.auth-wrap__bg img) { opacity: .55; }
-  .auth-wrap::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 60% 70% at 50% 45%, rgb(12 12 15 / .55), rgb(12 12 15 / .96)), linear-gradient(180deg, transparent 70%, var(--bb-surface-bg)); }
-  .auth { padding-block: calc(var(--bb-nav-total) + 56px) var(--bb-section); display: grid; justify-items: center; gap: var(--bb-space-6); }
-  .auth__panel { width: 100%; max-width: 520px; padding: 36px 32px 32px; background: rgb(18 18 23 / .94); border: 1px solid rgb(255 255 255 / .08); border-top: 3px solid var(--bb-brand-gold-400); border-radius: var(--bb-radius-md); box-shadow: 0 30px 70px rgb(0 0 0 / .6); backdrop-filter: blur(8px); }
-  @media (max-width: 480px) { .auth__panel { padding: 28px 20px 24px; } }
-  .auth__brand { display: flex; justify-content: center; margin-bottom: 22px; }
-  .auth__panel h1 { font-size: clamp(26px, 1.2rem + 1vw, 32px); margin-bottom: var(--bb-space-2); text-align: center; }
-  .auth__lead { color: var(--bb-surface-muted); text-align: center; }
-  .auth__panel :global(.form) { max-width: none; }
-  .auth__panel :global(.btn[type='submit']), .auth__panel :global(form > .btn) { width: 100%; min-height: 52px; background: linear-gradient(180deg, var(--bb-brand-button-gold-1), var(--bb-brand-button-gold-2)); border-color: #C78A00; color: var(--bb-brand-button-fg); text-transform: uppercase; letter-spacing: .04em; box-shadow: inset 0 1px 0 rgb(255 240 170 / .55); }
-  .auth__panel :global(.btn[type='submit']:hover) { background: linear-gradient(180deg, #FFDA4A, #FFB81A); }
+  .authx { position: relative; isolation: isolate; min-height: 100vh; min-height: 100dvh; overflow: hidden; background: #08090c; }
+  .authx__bg { position: absolute; inset: 0; z-index: -1; }
+  .authx__bg :global(.authx__art), .authx__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 40%; }
+  .authx__video { opacity: 0; transition: opacity 1.4s var(--bb-motion-ease); }
+  .authx__video:global(.is-playing) { opacity: 1; }
+  .authx__bg :global(.art--empty) { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='none' stroke='%23F8B700' stroke-opacity='.12'><path d='M200 12 388 200 200 388 12 200Z' stroke-width='1.2'/><path d='M200 44 356 200 200 356 44 200Z' stroke-width='.6'/><path d='M96 262 168 144l40 64 26-40 74 94Z' stroke-width='1.2'/><path d='M112 296h176' stroke-width='1.2'/></svg>") no-repeat right 8% center / min(72vh, 720px), radial-gradient(ellipse 50% 60% at 74% 45%, rgb(248 183 0 / .1), transparent 70%), radial-gradient(ellipse 100% 100% at 20% 10%, #1c1c23, #0b0b0e 70%); }
+  .authx__bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(8 9 12 / .92) 0%, rgb(8 9 12 / .72) 34%, rgb(8 9 12 / .12) 64%, rgb(8 9 12 / .3) 100%), linear-gradient(180deg, rgb(8 9 12 / .55) 0%, transparent 24%, transparent 70%, rgb(8 9 12 / .85) 100%); }
+  .authx__grid { min-height: 100vh; min-height: 100dvh; display: grid; align-items: center; gap: 40px; padding-block: calc(var(--bb-nav-total) + 40px) 56px; }
+  .authx__panel { width: 100%; max-width: 460px; padding: 40px 36px 32px; border-radius: 16px; background: rgb(14 14 18 / .84); box-shadow: 0 0 0 1px rgb(255 255 255 / .09), 0 40px 90px rgb(0 0 0 / .6); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
+  .authx__panel--wide { max-width: 560px; }
+  .authx__brand { display: flex; justify-content: center; margin: 0 0 26px; text-decoration: none; }
+  .authx__brand :global(.wordmark--art .wordmark__title) { width: min(280px, 70vw); height: auto; }
+  .authx__panel h1 { margin: 0 0 6px; font: 700 clamp(26px, 1.2rem + 1vw, 32px)/1.15 var(--bb-font-display); text-align: center; }
+  .authx__lead { margin: 0 0 22px; color: var(--bb-surface-muted); text-align: center; font-size: 15.5px; }
+  .authx__panel :global(.form) { max-width: none; gap: 18px; }
+  .authx__panel :global(.input) { min-height: 52px; background: rgb(6 6 9 / .7); border-color: rgb(255 255 255 / .14); border-radius: 8px; font-size: 16px; }
+  .authx__panel :global(.input:hover) { border-color: rgb(255 255 255 / .28); }
+  .authx__panel :global(.input:focus-visible) { border-color: var(--bb-brand-gold-400); box-shadow: 0 0 0 3px rgb(248 183 0 / .22); }
+  .authx__panel :global(.input-wrap) { position: relative; }
+  .authx__panel :global(.input-wrap .input) { padding-right: 84px; }
+  .authx__panel :global(.input-wrap > .btn) { position: absolute; right: 6px; top: 6px; bottom: 6px; min-height: 0; padding: 0 14px; border: 0; border-radius: 6px; background: rgb(255 255 255 / .07); color: var(--bb-brand-gold-300); }
+  .authx__panel :global(.input-wrap > .btn:hover) { background: rgb(255 255 255 / .12); }
+  .authx__panel :global(.btn[type='submit']) { width: 100%; min-height: 54px; border-radius: 8px; font-size: 16px; }
+  .authx__panel :global(.notice) { border-radius: 10px; }
+  .authx__after { display: grid; gap: 10px; margin-top: 22px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / .08); text-align: center; color: var(--bb-surface-muted); font-size: 15px; }
+  .authx__after:empty { display: none; }
+  .authx__after :global(p) { margin: 0; }
+  .authx__side { display: none; }
+  @media (min-width: 1024px) {
+    .authx__grid { grid-template-columns: minmax(0, 480px) 1fr; }
+    .authx__panel--wide { max-width: 560px; }
+    .authx__grid:has(.authx__panel--wide) { grid-template-columns: minmax(0, 560px) 1fr; }
+    .authx__side { display: grid; align-self: end; justify-items: end; text-align: right; gap: 10px; padding-bottom: 8px; text-shadow: 0 2px 20px rgb(0 0 0 / .7); }
+    .authx__eyebrow { margin: 0; color: var(--bb-brand-gold-400); font: 700 14px var(--bb-font-ui); letter-spacing: .14em; text-transform: uppercase; }
+    .authx__claim { margin: 0; max-width: 18ch; font: 700 clamp(28px, 1rem + 1.6vw, 40px)/1.12 var(--bb-font-display); color: #fff; }
+  }
+  @media (max-width: 767px) {
+    .authx__grid { padding-block: calc(var(--bb-nav-total) + 20px) 32px; align-items: start; }
+    .authx__panel { padding: 28px 20px 24px; margin-inline: auto; }
+    .authx__bg::after { background: linear-gradient(180deg, rgb(8 9 12 / .5), rgb(8 9 12 / .82) 40%, rgb(8 9 12 / .92)); }
+  }
 </style>

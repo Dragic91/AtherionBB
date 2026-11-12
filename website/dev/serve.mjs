@@ -17,7 +17,7 @@ const root = resolve(args.dir ?? 'dist');
 const port = Number(args.port ?? 4321);
 if (args.api === 'mock' || args.api === 'real') process.env.API_TARGET = args.api;
 const api = new URL(/^https?:\/\//.test(args.api ?? '') ? args.api : (await resolveApiTarget({ quiet: true })).url);
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon', '.glb': 'model/gltf-binary', '.webm': 'video/webm', '.mp4': 'video/mp4' };
 
 const cspFile = join(root, 'csp.caddy');
 const csp = existsSync(cspFile) ? /Content-Security-Policy "([^"]+)"/.exec(readFileSync(cspFile, 'utf8'))?.[1] : null;

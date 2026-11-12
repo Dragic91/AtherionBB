@@ -16,7 +16,13 @@ export interface Category { slug: string; name: string; icon: string | null; par
 export interface Catalog { catalogVersion: string; total: number; page: number; pageSize: number; hasMore: boolean; offers: Offer[]; categories: Category[] }
 export interface ShopConfig { enabled: boolean; test: boolean; provider: string; paymentsAvailable: boolean; refundDays: number; cancelSecs: number; maxLines: number; giftMessageMax: number }
 export interface Wallet { dp: number; vp: number; promoDp: number; locked: boolean; pending: number; unseenNotices: number; spentThisMonth: number; monthlyLimit: number | null; test: boolean }
-export interface ShopArt { base: string; dp: boolean; vp: boolean; promo: boolean; cats: string[]; banners: string[] }
+/**
+ * Client art of builds that show it (src/lib/art.ts shopArt(); null in every other build): `cats` = client Store-tab
+ * category icons, `banners` = captured mount renders (matched to offers by name), `sides` = captured category cutout
+ * renders, `scenes` = loading-screen paintings used as card/hero backdrops, `renders` = sku → "c" card / "h" hero /
+ * "x" transparent cutout / "m" 3D model from the per-offer render pipeline (assets-private/shop-renders, P20 renders agent).
+ */
+export interface ShopArt { base: string; dp: boolean; vp: boolean; promo: boolean; cats: string[]; banners: string[]; sides: string[]; scenes: string[]; renders: Record<string, string> }
 
 export const shop = $state({
   ready: false,
@@ -26,7 +32,33 @@ export const shop = $state({
   cart: [] as string[],
   wish: new Set<string>(),
   error: '',
+  /** offers seen on this page, by sku (the cart drawer shows them without another request) */
+  known: {} as Record<string, Offer>,
+  /** cart drawer: open + the sku just added */
+  drawer: false,
+  added: '',
 });
+
+const catalogs = new Map<string, Promise<Catalog>>();
+/** A GET the page shell started early (inline script in ShopLayout), handed over once; null when there is none. */
+export function takeEarly(path: string): Promise<unknown> | null {
+  const w = window as unknown as { __bbEarly?: Record<string, Promise<unknown>> };
+  const p = w.__bbEarly?.[path] ?? null;
+  if (p) delete w.__bbEarly![path];
+  return p;
+}
+/** GET /shop/catalog?<q>, shared by the islands of one page (the home hero and the home rows ask for the same list). */
+export function catalog(q: string): Promise<Catalog> {
+  let p = catalogs.get(q);
+  if (!p) {
+    // the page shell may have started this exact request before the islands loaded (window.__bbEarly, ShopLayout `early`)
+    const early = takeEarly(`/shop/catalog?${q}`) as Promise<Catalog | null> | null;
+    p = (early ? early.then((c) => c ?? request<Catalog>('GET', `/shop/catalog?${q}`)) : request<Catalog>('GET', `/shop/catalog?${q}`)).then((c) => { for (const o of c.offers) shop.known[o.sku] = o; return c; });
+    p.catch(() => catalogs.delete(q));
+    catalogs.set(q, p);
+  }
+  return p;
+}
 
 const CART = 'bb:shop:cart';
 const read = () => { try { return JSON.parse(localStorage.getItem(CART) ?? '[]') as string[]; } catch { return []; } };
@@ -67,8 +99,10 @@ export function addToCart(o: Offer) {
   if (o.kind !== 'item' && shop.cart.includes(o.sku)) { toast('info', `${o.name} is already in your cart.`); return; }
   if (shop.cart.length >= (shop.config?.maxLines ?? 20)) { toast('warn', 'Your cart is full.'); return; }
   shop.cart = [...shop.cart, o.sku];
+  shop.known[o.sku] = o;
   save();
-  toast('success', `${o.name} added to your cart.`);
+  shop.added = o.sku;
+  shop.drawer = true; // the shop bar's cart drawer opens with the line highlighted (no toast on top of it)
 }
 export function removeFromCart(sku: string, all = false) {
   const i = shop.cart.indexOf(sku);
@@ -158,6 +192,54 @@ export function bannerFor(art: ShopArt | null, name: string): string | null {
   const hit = art.banners.find((b) => n.includes(b));
   return hit ? `${art.base}shop-banner-${hit}.webp` : null;
 }
+
+// ----------------------------------------------------------------------------------------------- art direction
+
+/** Backdrop painting per category (client loading screens; private builds only) and per name keyword (wins). */
+const SCENE_CAT: Record<string, string> = {
+  mounts: 'ls-eastern-kingdoms', pets: 'ls-zulgurub', toys: 'ls-gnomeregan', appearances: 'ls-blackwing-lair', weapons: 'ls-blackwing-lair',
+  armor: 'ls-scholomance', convenience: 'ls-deeprun-tram', services: 'ls-uldaman', guild: 'ls-alterac-valley', bundles: 'ls-blackrock-depths',
+  'bazaar-tokens': 'ls-blackrock-depths',
+};
+const SCENE_WORD: Array<[RegExp, string]> = [
+  [/blizzard|snow|frost|glacial|ice|winter/i, 'ls-snowgrave'], [/fire|flam|molten|ember|infern/i, 'ls-molten-core'], [/fel|nightmar|risen|shadow|dusk|catacomb/i, 'ls-scholomance'],
+  [/serpent|cloud|celestial|sky/i, 'ls-kalimdor'], [/jungle|wave|fish|turtle|raptor|tiger/i, 'ls-zulgurub'], [/iron|engineer|goggle|mech|gyro|hopper/i, 'ls-gnomeregan'],
+  [/arcane|mage|crystal|rune|blink/i, 'ls-naxxramas'], [/silver hand|charger|paladin|altar/i, 'ls-blackrock-spire'],
+];
+/** Category cutout render (captured Store sidebar art) for category tiles. */
+export const SIDE_CAT: Record<string, string> = {
+  mounts: 'mount', pets: 'pet', toys: 'toy', appearances: 'vanity', weapons: 'vanity', armor: 'oldvanity', convenience: 'hearthstone',
+  guild: 'item', bundles: 'featured', 'bazaar-tokens': 'progressionbag', services: 'special',
+};
+/** Lucide glyph standing in for product art in builds without client art. */
+export const GLYPH: Record<string, 'star' | 'package' | 'shield' | 'gift' | 'coins' | 'key' | 'user'> = { bundles: 'package', services: 'user', guild: 'shield', 'bazaar-tokens': 'coins', convenience: 'key', toys: 'gift' };
+
+export interface Visual { kind: 'render' | 'banner' | 'icon'; img: string | null; scene: string | null; icon: string | null; model: string | null; cut?: boolean }
+type Look = { sku: string; name: string; icon: string | null; category: string | null; kind?: string };
+/**
+ * How an offer is pictured (most specific first): its own render from the client model (card or hero), a captured
+ * mount render matched by name, else its item icon large in a quality frame over the category's painting. Builds
+ * without client art get { kind: 'icon', all null } and render the neutral category surface + glyph.
+ */
+export function visual(art: ShopArt | null, o: Look, size: 'card' | 'hero' = 'card'): Visual {
+  const none: Visual = { kind: 'icon', img: null, scene: null, icon: null, model: null };
+  if (!art) return none;
+  const r = art.renders[o.sku] ?? '';
+  const model = r.includes('m') ? `${art.base}shop-render-${o.sku}.glb` : null;
+  const key = SCENE_WORD.find(([re]) => re.test(o.name))?.[1] ?? SCENE_CAT[o.category ?? ''] ?? 'ls-eastern-kingdoms';
+  const scene = art.scenes.includes(key) ? `${art.base}${key}${size === 'card' ? '-sm' : ''}.webp` : null;
+  // the transparent cutout over the category painting only when there is no hero render (the cutouts of the first
+  // render batch carry dark alpha fringes, so the studio hero render is preferred)
+  if (size === 'hero' && !r.includes('h') && r.includes('x')) return { ...none, kind: 'render', img: `${art.base}shop-render-${o.sku}-cut.webp`, scene, model, cut: true };
+  const want = size === 'hero' ? 'h' : 'c';
+  const alt = size === 'hero' ? 'c' : 'h';
+  const pick = r.includes(want) ? want : r.includes(alt) ? alt : '';
+  if (pick) return { ...none, kind: 'render', img: `${art.base}shop-render-${o.sku}-${pick === 'h' ? 'hero' : 'card'}.webp`, model };
+  const b = bannerFor(art, o.name) ?? (o.kind === 'bundle' && art.promo ? `${art.base}shop-promo.webp` : null);
+  if (b) return { ...none, kind: 'banner', img: size === 'card' ? b.replace(/\.webp$/, '-sm.webp') : b, model };
+  return { ...none, scene, icon: iconUrl(art, o.icon), model };
+}
+export const sideUrl = (art: ShopArt | null, cat: string) => (art && SIDE_CAT[cat] && art.sides.includes(SIDE_CAT[cat]) ? `${art.base}shop-side-${SIDE_CAT[cat]}.webp` : null);
 
 export function apiErr(e: unknown): string {
   if (e instanceof ApiError && e.code === 'insufficient_funds') return `${e.message}. Get more Donation Points on the Points page.`;

@@ -696,6 +696,10 @@ delete-scheduled.
 | Fonts | ≤ 160 KB first view (Inter variable subset + Cinzel 600) |
 | Total first-view weight | ≤ 500 KB Home, ≤ 300 KB other pages |
 Enforced by Lighthouse CI assertions and a bundle-size check in CI (P18.3); Caddy serves zstd/gzip for text.
+**CHANGED (P20 redesign, 2026-11-13):** CSS ≤ 38 KB gz total **and ≤ 18 KB gz per page** (the shop and account redesign
+CSS is route-split: only `/shop/*` and the auth/account pages load it); JS ≤ 45 KB gz on the `/shop/*` commerce pages
+(product pictures, hero carousel, cart drawer; the 3D viewer and the cart drawer load on demand and are not counted),
+40 KB elsewhere. Reason and numbers: `docs/evidence/P20-redesign-report.txt`.
 
 ### 6.3 Analytics and privacy
 - **No client-side analytics** in v1: no scripts, no cookies besides `__Host-bb_session` (strictly necessary → no

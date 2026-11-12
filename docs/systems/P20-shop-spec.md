@@ -865,6 +865,18 @@ prices baked into HTML, so a price change needs no rebuild). Mobile layout (≥ 
 drawer; desktop 3-4 column grid. Preview: item art + client icon (private builds) and, where the item has a 3D model, a
 "Preview in game" button that queues an in-game try-on notice (no web 3D viewer in P20 — no model files on the web).
 
+**CHANGED (website, P20 redesign 2026-11-13):** the web shop is art-directed after the Battle.net shop: full-bleed featured
+carousel with a product rail, category tiles (captured Store sidebar cutouts), large product pictures on cards and a
+product stage with a sticky buy box, a mini-cart drawer. Picture order per offer (private builds only, `visual()` in
+`website/src/islands/shop/shop.svelte.ts`): the offer's own render from the client models
+(`assets-private/shop-renders/<sku>/{card,hero}.webp`, P20 renders pipeline; `cutout.webp` over the category painting
+only when no hero exists) → a captured mount render matched by name →
+the bundle promo art → the item icon in a quality frame over the category's loading-screen painting. When a render
+folder also holds `model.glb`, the offer page shows "View in 3D", which loads `website/src/islands/shop/ModelViewer.svelte`
+(props `src`, `poster`, `label`) on demand; until that component exists the button is not shown. The site CSP allows
+`blob:` in `img-src`/`connect-src` for the textures GLTFLoader unpacks from the same-origin .glb. Public builds show
+neutral category colour fields with line glyphs.
+
 ### 13.4 Launcher (launcher agent)
 
 New page **Shop** (nav between Armory and Database), same components as the website (shared tokens), using

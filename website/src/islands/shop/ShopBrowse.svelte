@@ -104,7 +104,7 @@
     if (!t.matches('.pcard__name a')) return;
     const links = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('.pcard__name a')];
     const i = links.indexOf(t);
-    const cols = Math.max(1, Math.round((e.currentTarget as HTMLElement).clientWidth / 248));
+    const cols = Math.max(1, Math.round((e.currentTarget as HTMLElement).clientWidth / 272));
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' ? cols : -cols;
     links[Math.min(links.length - 1, Math.max(0, i + d))]?.focus();
     e.preventDefault();

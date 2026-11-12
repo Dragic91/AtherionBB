@@ -46,19 +46,23 @@ unchanged) and writes them with `manifest.json` (key → pack path) into the **g
 | Use | Pack files |
 |---|---|
 | Site logo (private builds) | `realm/title-bronzebeard` (the realm-list title lettering) |
+| Log in / register / forgot / reset / verify background (P20 redesign) | `video/bb-dunmorogh-ironforge` loop + posters (poster only for reduced motion, Save-Data, phones) |
 | Home hero "game version" loops + posters | `video/bb-dwarf-hunter`, `video/bb-horde-fire`, `video/bb-lichking-throne`; closing band `video/bb-dunmorogh-ironforge` |
 | Home hero tab logos | `logos/glues-wow-logo`, `logos/ascensionlogo` (pre-CoA), `credits/dwarfcrest` |
 | Realm band | `realm/bronzebeard` (Magni realm-card art) |
 | Class pages and class strip | `logos/class-crest-<class>`, `logos/crest-<class>`, `ascui/2-bg-bg-<class>-<spec>` (27 class-spec paintings) |
 | Page heroes, cards, news covers | 17 wide loading screens `loading/loadscreen*wide` (top 16 % with the WoW banner cropped), `maps/ironforge`, `maps/dunmorogh`, `maps/dunkazad`, `credits/*` concept art |
-| Shop (P20, `/shop/*`) | client: `shop/dp-icon` (`Interface\Store\dp_icon.blp`, the DP coin), `shop/category-icon-*` (Store-tab category icons, `…\Collections\category-icon-*.blp`), `shopicons/*` (item icons of shop offers, `Interface\Icons\*`; selection lines `shop`/`shopicons` in `tools/assets/asset-pack.list`). Live web shop captures (`assets-private/ascension-store/`, INDEX.tsv): `currency/CurrencyVP.png` (LP/VP icon), `image/shop/Big_Center.webp` (promo tile), `image/shop/mounts/*` (featured banner tiles, matched to offers by name). **Never used** (reference only): `image/shop/card/*-shop.webp` (realm/event cards with Blizzard/Hearthstone art), `visa.png`/`mastercard.png` (no card brands without a real provider), the captured HTML/CSS. |
+| Shop (P20, `/shop/*`) | client: `shop/dp-icon` (`Interface\Store\dp_icon.blp`, the DP coin), `shop/category-icon-*` (Store-tab category icons, `…\Collections\category-icon-*.blp`), `shopicons/*` (item icons of shop offers, `Interface\Icons\*`; selection lines `shop`/`shopicons` in `tools/assets/asset-pack.list`). Live web shop captures (`assets-private/ascension-store/`, INDEX.tsv): `currency/CurrencyVP.png` (LP/VP icon), `image/shop/Big_Center.webp` (promo tile), `image/shop/mounts/*` (featured banner tiles, matched to offers by name). P20 redesign (2026-11-13): `image/shop/sidebar/*` (the store's category cutout renders → `shop-side-*`, category tiles and the bundles note), `Big_Center.webp` also as the picture of bundle offers, the wide loading screens `ls-*` as card/hero/product-stage backdrops behind framed item icons (`visual()` in `src/islands/shop/shop.svelte.ts`: per category, a name keyword wins), and per-offer renders made from the client models by the P20 renders pipeline (`assets-private/shop-renders/<sku>/{card,hero,cutout}.webp` → `shop-render-<sku>-card|hero|cut.webp`, `model.glb` → `shop-render-<sku>.glb` for the on-demand 3D viewer; optional, picked up when present). **Never used** (reference only): `image/shop/card/*-shop.webp` (realm/event cards with Blizzard/Hearthstone art), `visa.png`/`mastercard.png` (no card brands without a real provider), the captured HTML/CSS. |
 | Shop product renders (P20, `/shop/*`, private builds only) | `assets-private/shop-renders/<sku>/{card,hero}.webp` + `model.glb` (copied as `shop-render-<sku>-card.webp` / `-hero.webp`, `shop-render-<sku>.glb`): rendered by `tools/shop-renders` from the owner's client models (M2/BLP via the client MPQs; docs/systems/P20-shop-renders.md); composites reuse the offer's client icon and the captured store cutouts `image/shop/sidebar/{featured,hearthstone}.webp`. The 3D viewer (`src/islands/shop/ModelViewer.svelte`, `src/lib/shop-viewer/`) is our code; it loads three.js (npm `three@0.170.0`, MIT licence) on demand only. |
 
 The shop islands get client art only as the `art` prop (`shopArt()` in `src/lib/art.ts`), which is `null` in every build
 without client art, so no shop bundle contains a client-art path; without art the shop shows Lucide glyphs and a CSS gold
-disc for the DP mark. Shop UI icons (`src/islands/shop/SIcon.svelte`) are 19 more Lucide 1.61.0 glyphs: heart,
+disc for the DP mark. Shop UI icons (`src/islands/shop/SIcon.svelte`) are 26 more Lucide 1.61.0 glyphs: heart,
 shopping-cart, search, gift, sliders-horizontal, x, check, clock, columns-2, package, plus, eye, bell, trash, layout-grid,
-chevron-right, arrow-right, star, shield.
+chevron-right, arrow-right, star, shield, and (P20 redesign) rotate-3d, lock, user, coins, key-round, pause, play. The spam
+check widget (`src/islands/Captcha.svelte`) draws Lucide's shield and check inline; the shop search field's magnifier is
+Lucide's search as a CSS data URI. In builds without client art the shop's product pictures are these glyphs over a
+category colour field (CSS only).
 
 `src/lib/art.ts` uses them only in `astro dev` (BB_BUILD=dev) and in explicit `PRIVATE_ART=1` builds (output
 `dist-private/`, noindex, a "never publish" banner; refused together with `PUBLIC_MODE`). Every other build deletes

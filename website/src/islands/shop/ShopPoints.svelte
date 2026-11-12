@@ -5,7 +5,7 @@
   import { onMount } from 'svelte';
   import { request } from '../api.ts';
   import Coin from './Coin.svelte';
-  import { apiErr, boot, date, idem, loginHref, money, shop, type ShopArt } from './shop.svelte.ts';
+  import { apiErr, boot, date, idem, loginHref, money, num, shop, type ShopArt } from './shop.svelte.ts';
 
   interface Pack { sku: string; dp: number; bonusDp: number; promoDp: number; totalDp: number; priceMinor: number; currency: string; inferred: boolean }
   interface Promo { kind: string; value: number; label: string | null; endsAt: string | null; thresholdMinor: number | null; giftName: string | null }
@@ -16,6 +16,8 @@
   let busy = $state('');
   let amount = $state(30);
   const tierBonus = (n: number) => p?.bonusTiers.reduce((b, t) => (n >= t.min ? t.bonusDp : b), 0) ?? 0;
+  // the pack with the highest bonus share gets the highlight (a fact from the tiers, no invented "popular" label)
+  const bestSku = $derived(p?.packs.reduce<Pack | null>((b, k) => (k.bonusDp / k.dp > (b ? b.bonusDp / b.dp : 0) ? k : b), null)?.sku ?? '');
   const blocked = $derived(!!p && (!p.paymentsAvailable || (p.provider === 'mock' && !allowTest)));
 
   onMount(async () => {
@@ -45,28 +47,31 @@
       {#each p.promos as pr}<p><strong>{pr.label ?? pr.kind}</strong>{pr.kind === 'multiplier' ? ` — ${pr.value / 100}× the pack's Donation Points` : ''}{pr.kind === 'threshold_gift' && pr.thresholdMinor ? ` — with any payment of ${money(pr.thresholdMinor, p.currency)} or more${pr.giftName ? `: ${pr.giftName}` : ''}` : ''}{pr.endsAt ? ` · ends ${date(pr.endsAt)}` : ''}</p>{/each}
     </div>
   {/if}
-  <div class="packs srow" data-testid="packs">
-    {#each p.packs as k (k.sku)}
-      <div class="pack" data-sku={k.sku}>
-        <Coin amount={k.totalDp} {art} big />
+  <div class="packs" data-testid="packs">
+    {#each p.packs as k, i (k.sku)}
+      {@const best = k.sku === bestSku}
+      <div class="pack" class:pack--best={best} data-sku={k.sku} style={`--tier:${Math.min(i, 6)}`}>
+        {#if best}<span class="pack__flag">Highest bonus · +{Math.round((k.bonusDp / k.dp) * 100)}%</span>{:else if k.bonusDp}<span class="pack__flag pack__flag--bonus">+{Math.round((k.bonusDp / k.dp) * 100)}% bonus</span>{/if}
+        <div class="pack__coins" aria-hidden="true">{#each { length: Math.min(1 + Math.floor(i / 2), 4) } as _, j}<span style={`--j:${j}`}>{#if art?.dp}<img src={`${art.base}shop-dp.webp`} alt="" width="56" height="56" loading="lazy" />{:else}<span class="coin__disc">DP</span>{/if}</span>{/each}</div>
+        <p class="pack__dp"><span class="pack__n">{num(k.totalDp)}</span> <span class="pack__u">Donation Points</span></p>
         <span class="meta">{k.dp} DP{k.bonusDp ? ` + ${k.bonusDp} bonus` : ''}{k.promoDp ? ` + ${k.promoDp} event` : ''}</span>
-        {#if k.bonusDp}<span class="pack__bonus">+{Math.round((k.bonusDp / k.dp) * 100)}% bonus</span>{/if}
         <span class="pack__price">{money(k.priceMinor, k.currency)}</span>
-        <button class="btn btn--primary btn--small" type="button" disabled={blocked || busy !== ''} aria-busy={busy === k.sku} onclick={() => buy({ packSku: k.sku }, k.sku)}>Buy {k.totalDp} DP</button>
+        <button class={`btn ${best ? 'btn--primary' : 'btn--secondary'}`} type="button" disabled={blocked || busy !== ''} aria-busy={busy === k.sku} onclick={() => buy({ packSku: k.sku }, k.sku)}>Buy {k.totalDp} DP</button>
       </div>
     {/each}
     {#if p.custom}
-      <div class="pack">
+      <div class="pack pack--custom">
+        <span class="pack__flag pack__flag--plain">Any amount</span>
         <label class="label" for="pt-amt">Your amount ({p.currency})</label>
         <input id="pt-amt" class="input" type="number" min={p.custom.min} max={p.custom.max} step="1" bind:value={amount} />
         <span class="meta">{amount} DP{tierBonus(amount) ? ` + ${tierBonus(amount)} bonus` : ''}</span>
-        <button class="btn btn--primary btn--small" type="button" disabled={blocked || busy !== '' || amount < p.custom.min || amount > p.custom.max} onclick={() => buy({ customAmount: Math.floor(amount) }, 'custom')}>Buy {amount + tierBonus(amount)} DP</button>
+        <button class="btn btn--secondary" type="button" disabled={blocked || busy !== '' || amount < p.custom.min || amount > p.custom.max} onclick={() => buy({ customAmount: Math.floor(amount) }, 'custom')}>Buy {amount + tierBonus(amount)} DP</button>
       </div>
     {/if}
   </div>
-  <section class="srow" aria-labelledby="h-how">
+  <section class="srow howdp" aria-labelledby="h-how">
     <h2 id="h-how">How Donation Points work</h2>
-    <ul class="stack">
+    <ul>
       <li>1 DP = 1 {p.currency}, the rate Ascension used. Bigger packs add the same bonus tiers: {p.bonusTiers.map((t) => `${money(t.min * 100, p!.currency)} +${t.bonusDp}`).join(' · ')}.</li>
       <li>Points are credited only when the payment provider confirms the payment, usually within seconds. The receipt page shows the status.</li>
       <li>Donation Points never expire. They buy cosmetics, convenience and character services — never power.</li>

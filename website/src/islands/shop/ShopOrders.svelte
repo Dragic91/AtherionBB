@@ -6,7 +6,8 @@
   import { request, requireSession } from '../api.ts';
   import { toast } from '../toast.ts';
   import Coin from './Coin.svelte';
-  import { apiErr, boot, cancelOrder, clock, date, left, money, refreshWallet, shop, STATE, tick, type Order, type ShopArt } from './shop.svelte.ts';
+  import SIcon from './SIcon.svelte';
+  import { apiErr, boot, cancelOrder, clock, date, iconUrl, left, money, refreshWallet, shop, STATE, tick, type Order, type ShopArt } from './shop.svelte.ts';
 
   interface Payment { id: string; packSku: string; amountMinor: number; currency: string; state: string; test: boolean; createdAt: string; credited: { payment: number; bonus: number; promo: number; refunded: number } }
   interface Ledger { id: number; currency: 'DP' | 'VP'; delta: number; balanceAfter: number; reason: string; orderId: string | null; paymentId: string | null; test: boolean; at: string }
@@ -102,7 +103,7 @@
       <details class="order" open={orders.length < 4} data-state={o.state}>
         <summary><strong>{date(o.createdAt)}</strong><span class={stClass(o.state)}>{STATE[o.state] ?? o.state}</span><span>{o.lines.length} {o.lines.length === 1 ? 'item' : 'items'}{o.gift ? ` · gift to ${o.gift.toCharacter}` : ''}{o.target?.name ? ` · ${o.target.name}` : ''}</span><span class="r"><Coin amount={o.totalDp} {art} /></span></summary>
         <div class="order__body">
-          <ul class="lines">{#each o.lines as l (l.lineNo)}<li><span class={l.state === 'skipped_owned' ? 'owned' : l.quality !== null ? `q-${l.quality}` : ''}>{l.name}</span><span class={stClass(l.state)}>{STATE[l.state] ?? l.state}</span>{#if l.detail && l.state === 'pending'}<span class="meta">{l.detail}</span>{/if}<span class="r">{l.priceDp ? `${l.priceDp} DP` : l.priceVp ? `${l.priceVp} VP` : ''}</span></li>{/each}</ul>
+          <ul class="lines">{#each o.lines as l (l.lineNo)}{@const li = iconUrl(art, l.icon)}<li class={`q-border-${l.quality ?? 1}`}>{#if li}<img src={li} alt="" width="40" height="40" loading="lazy" />{:else}<span class="lglyph"><SIcon name={l.kind === 'service' ? 'user' : l.kind === 'bundle' ? 'package' : 'star'} size={16} /></span>{/if}<span class={l.state === 'skipped_owned' ? 'owned' : l.quality !== null ? `q-${l.quality}` : ''}>{l.name}</span><span class={stClass(l.state)}>{STATE[l.state] ?? l.state}</span>{#if l.detail && l.state === 'pending'}<span class="meta">{l.detail}</span>{/if}<span class="r">{l.priceDp ? `${l.priceDp} DP` : l.priceVp ? `${l.priceVp} VP` : ''}</span></li>{/each}</ul>
           {#if o.gift?.message}<p class="meta">Message: “{o.gift.message}”</p>{/if}
           <p class="meta mono">Order {o.id} · {o.surface}</p>
           <div class="btn-row">

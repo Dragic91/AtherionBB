@@ -6,8 +6,9 @@
   import { request } from '../api.ts';
   import { toast } from '../toast.ts';
   import Coin from './Coin.svelte';
+  import OfferArt from './OfferArt.svelte';
   import SIcon from './SIcon.svelte';
-  import { apiErr, boot, cancelOrder, clearCart, clock, iconUrl, KIND, left, loginHref, placeOrder, removeFromCart, shop, tick, type Catalog, type Offer, type Order, type ShopArt } from './shop.svelte.ts';
+  import { apiErr, boot, cancelOrder, clearCart, clock, KIND, left, loginHref, placeOrder, removeFromCart, shop, tick, type Catalog, type Offer, type Order, type ShopArt } from './shop.svelte.ts';
 
   interface Char { guid: number; name: string; level: number; race: string; class: string; online: boolean }
   let { art = null }: { art?: ShopArt | null } = $props();
@@ -84,24 +85,24 @@
     </div>
   </section>
 {:else if loaded && lines.length === 0}
-  <div class="notice"><h2>Your cart is empty</h2><p><a href="/shop/browse/">Browse the shop</a> or check your <a href="/shop/wishlist/">wishlist</a>.</p></div>
+  <div class="empty"><SIcon name="cart" size={44} stroke={1.3} /><h2>Your cart is empty</h2><p>Find something in the <a href="/shop/browse/">shop</a> or check your <a href="/shop/wishlist/">wishlist</a>.</p><a class="btn btn--primary" href="/shop/browse/">Browse the shop</a></div>
 {:else}
   <div class="cartgrid">
     <section aria-labelledby="cart-h">
       <h2 id="cart-h" class="visually-hidden">Items</h2>
-      <ul class="lines" data-testid="cart-lines">
+      <ul class="lines clines" data-testid="cart-lines">
         {#each lines as l (l.i)}
-          {@const ic = iconUrl(art, l.o.icon)}
-          <li>
-            {#if ic}<img src={ic} alt="" width="32" height="32" />{:else}<span class="lglyph"><SIcon name="star" size={16} /></span>{/if}
-            <span><a class={`q-${l.o.quality}`} href={`/shop/item/?sku=${encodeURIComponent(l.sku)}`}>{l.o.name}</a><br /><span class="meta">{KIND[l.o.kind]}{l.o.owned ? ' · already owned' : ''}{l.o.saleEndsAt ? ` · sale ends in ${left(l.o.saleEndsAt, clock.now)}` : ''}</span></span>
+          <li class="cline">
+            <a class="cline__art" href={`/shop/item/?sku=${encodeURIComponent(l.sku)}`} tabindex="-1" aria-hidden="true"><OfferArt offer={l.o} {art} size="thumb" /></a>
+            <span class="cline__name"><small>{l.o.categoryName ?? KIND[l.o.kind]}</small><a class={`q-${l.o.quality}`} href={`/shop/item/?sku=${encodeURIComponent(l.sku)}`}>{l.o.name}</a><span class="meta">{KIND[l.o.kind]}{l.o.owned ? ' · already owned' : ''}{l.o.saleEndsAt ? ` · sale ends in ${left(l.o.saleEndsAt, clock.now)}` : ''}</span></span>
             <span class="r">{#if l.o.finalPriceDp !== null}<Coin amount={l.o.finalPriceDp} {art} />{/if}</span>
             <button class="iconbtn" type="button" aria-label={`Remove ${l.o.name}`} onclick={() => removeFromCart(l.sku)}><SIcon name="trash" /></button>
           </li>
         {/each}
       </ul>
-      <div class="stack srow">
+      <div class="stack cartopts">
         {#if shop.session}
+          <h3>Delivery</h3>
           <div class="field">
             <label for="c-char">{needsChar ? 'Character for the service' : gift ? 'Signed as (your character)' : 'Deliver items to'}</label>
             <select id="c-char" class="input" bind:value={target}>

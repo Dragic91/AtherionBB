@@ -54,16 +54,27 @@ export const KEY_ART = {
  * Shop art handed to the shop islands as a prop (P20 spec §3.4): null in every build without client art, so public
  * bundles never contain a client-art path. `icon` keys are item icon names (Interface\Icons, lower-case, `_` → `-`).
  */
-export interface ShopArt { base: string; dp: boolean; vp: boolean; promo: boolean; cats: string[]; banners: string[] }
+export interface ShopArt { base: string; dp: boolean; vp: boolean; promo: boolean; cats: string[]; banners: string[]; sides: string[]; scenes: string[]; renders: Record<string, string> }
 export function shopArt(): ShopArt | null {
   if (!ART_ON) return null;
   const keys = Object.keys(manifest);
   const pick = (p: string) => keys.filter((k) => k.startsWith(p)).map((k) => k.slice(p.length));
-  return { base: '/client-art/', dp: keys.includes('shop-dp'), vp: keys.includes('shop-vp'), promo: keys.includes('shop-promo'), cats: pick('shop-cat-'), banners: pick('shop-banner-') };
+  // per-offer renders (assets-private/shop-renders/<sku>/, copied as shop-render-<sku>-card|hero|cut.webp + .glb): sku → "c" "h" "x" "m"
+  const renders: Record<string, string> = {};
+  for (const k of pick('shop-render-')) {
+    const m = /^(.+?)(?:-(card|hero|cut)|\.glb)$/.exec(k);
+    if (m) renders[m[1]] = (renders[m[1]] ?? '') + (m[2] === 'card' ? 'c' : m[2] === 'hero' ? 'h' : m[2] === 'cut' ? 'x' : 'm');
+  }
+  return {
+    base: '/client-art/', dp: keys.includes('shop-dp'), vp: keys.includes('shop-vp'), promo: keys.includes('shop-promo'),
+    cats: pick('shop-cat-'), banners: pick('shop-banner-'), sides: pick('shop-side-'), scenes: keys.filter((k) => k.startsWith('ls-')), renders,
+  };
 }
 
 /** Home hero "game versions" tabs: one cinematic loop each. */
 export const HERO_VIDEOS = { reborn: 'bb-dwarf-hunter', live: 'bb-horde-fire', restoration: 'bb-lichking-throne' } as const;
+/** Account pages (log in, register, forgot): full-screen cinematic loop behind the panel (poster only with reduced motion / small screens). */
+export const AUTH_VIDEO = 'bb-dunmorogh-ironforge';
 /** Closing call-to-action band: the dwarf riding up to the gates of Ironforge (WoW intro). */
 export const CTA_VIDEO = 'bb-dunmorogh-ironforge';
 

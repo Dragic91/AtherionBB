@@ -7,5 +7,8 @@ import { PUBLIC_MODE } from '../../../lib/config.ts';
 <AuthLayout title={t('login.title')} description="Log in to your Bronzebeard account." noindex={false} lead="Use your game account name and password.">
   <LoginForm client:load />
   <noscript><p class="notice">Logging in needs JavaScript.</p></noscript>
-  {PUBLIC_MODE && <p class="meta">No account yet? <a href="/account/register/">Create one</a></p>}
+  <Fragment slot="after">
+    {PUBLIC_MODE && <p>New to Bronzebeard? <a href="/account/register/">Create an account</a></p>}
+    <p class="meta">Same account and password as in game and in the launcher.</p>
+  </Fragment>
 </AuthLayout>

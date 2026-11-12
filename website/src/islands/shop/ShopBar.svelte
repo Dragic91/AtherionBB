@@ -1,7 +1,8 @@
 <script lang="ts">
   // Shop sub-navigation + the balance widget every shop page shows (spec §5.4/§13.1): DP (and VP when > 0) with the
   // coin, "+" to buy more, pending deliveries, unseen notices and the cart. Below 768 px the balance moves to a bar
-  // fixed at the bottom of the screen (§13.3 mobile layout). TEST mode is always labelled (§9.5).
+  // fixed at the bottom of the screen (§13.3 mobile layout). TEST mode is always labelled (§9.5). The cart button opens
+  // the mini-cart drawer (CartDrawer); the full cart page is one click further.
   import { onMount } from 'svelte';
   import Coin from './Coin.svelte';
   import SIcon from './SIcon.svelte';
@@ -12,6 +13,9 @@
   let login = $state('/account/login/');
   onMount(() => { login = loginHref(); boot(); });
   const w = $derived(shop.wallet);
+  // the mini-cart drawer is loaded the first time it is needed (not part of every shop page's initial JS)
+  let drawerOn = $state(false);
+  $effect(() => { if (shop.drawer) drawerOn = true; });
 </script>
 
 <div class="shopbar" data-testid="shopbar">
@@ -32,9 +36,11 @@
         <SIcon name="bell" /><span class="visually-hidden">Orders{w.pending ? `, ${w.pending} waiting for delivery` : ''}{w.unseenNotices ? `, ${w.unseenNotices} new notices` : ''}</span>{#if w.unseenNotices + w.pending > 0}<span class="dot" data-testid="notice-count" aria-hidden="true">{w.unseenNotices + w.pending}</span>{/if}
       </a>
     {/if}
-    <a class="iconbtn" href="/shop/cart/" data-testid="cart-link"><SIcon name="cart" /><span class="visually-hidden">Cart, {shop.cart.length} items</span>{#if shop.cart.length}<span class="dot" aria-hidden="true">{shop.cart.length}</span>{/if}</a>
+    <button class="iconbtn iconbtn--cart" type="button" data-testid="cart-link" aria-haspopup="dialog" onclick={() => { shop.added = ''; shop.drawer = true; }}><SIcon name="cart" /><span class="visually-hidden">Cart, {shop.cart.length} items</span>{#if shop.cart.length}<span class="dot" aria-hidden="true">{shop.cart.length}</span>{/if}</button>
   </div>
 </div>
+
+{#if drawerOn}{#await import('./CartDrawer.svelte') then m}<m.default {art} />{/await}{/if}
 
 {#if w}
   <nav class="mbar" aria-label="Balance and cart">

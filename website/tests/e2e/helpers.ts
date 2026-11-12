@@ -84,6 +84,8 @@ export async function login(page: Page, base: string, account: string, password 
     page.getByRole('button', { name: 'Log in' }).click(),
   ]);
   expect(res.status(), `login ${account}`).toBe(200);
+  // the form navigates on success: wait for it, so the test's next page.goto does not race location.assign
+  await page.waitForURL((u) => !u.pathname.startsWith('/account/login'));
 }
 
 export async function solveCaptcha(page: Page) {

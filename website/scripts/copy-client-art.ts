@@ -68,6 +68,19 @@ const ls = (d: string, re: RegExp) => (existsSync(join(pack, d)) ? readdirSync(j
 for (const f of ls('shop', /^category-icon-[a-z]+\.png$/)) IMAGES[`shop-cat-${f.slice(14, -4)}`] = [`shop/${f}`, 64, { quality: 90 }];
 for (const f of ls('shopicons', /\.png$/)) IMAGES[`shop-icon-${f.slice(0, -4)}`] = [`shopicons/${f}`, 64, { quality: 90 }];
 for (const f of ls(`${STORE}/image/shop/mounts`, /\.webp$/)) IMAGES[`shop-banner-${f.slice(0, -5).replace(/_/g, '-')}`] = [`${STORE}/image/shop/mounts/${f}`, 1280, { small: 640, quality: 82 }];
+// P20 redesign: the captured Store sidebar's category cutouts (transparent renders; category tiles) and per-offer renders
+// from the client models (assets-private/shop-renders/<sku>/{card,hero}.webp + model.glb, written by the P20 renders
+// pipeline; optional: the shop falls back to mount renders / icon-over-painting until they exist).
+for (const f of ls(`${STORE}/image/shop/sidebar`, /\.(webp|png)$/)) IMAGES[`shop-side-${f.replace(/\.(webp|png)$/, '')}`] = [`${STORE}/image/shop/sidebar/${f}`, 480, { trim: true, quality: 86 }];
+const RENDERS = 'shop-renders';
+const MODELS: Array<[string, string]> = [];
+for (const sku of existsSync(join(pack, RENDERS)) ? readdirSync(join(pack, RENDERS)).filter((d) => /^[a-z0-9-]+$/.test(d) && statSync(join(pack, RENDERS, d)).isDirectory()) : []) {
+  const d = `${RENDERS}/${sku}`;
+  if (existsSync(join(pack, d, 'card.webp'))) IMAGES[`shop-render-${sku}-card`] = [`${d}/card.webp`, 720, { quality: 86 }];
+  if (existsSync(join(pack, d, 'hero.webp'))) IMAGES[`shop-render-${sku}-hero`] = [`${d}/hero.webp`, 1920, { quality: 84, small: 960 }];
+  if (existsSync(join(pack, d, 'cutout.webp'))) IMAGES[`shop-render-${sku}-cut`] = [`${d}/cutout.webp`, 1200, { quality: 86 }];
+  if (existsSync(join(pack, d, 'model.glb'))) MODELS.push([`${d}/model.glb`, `shop-render-${sku}.glb`]);
+}
 for (const c of CLASSES) {
   IMAGES[`crest-${c.slug}`] = [`logos/class-crest-${c.slug}.webp`, 256, { trim: true, quality: 90 }];
   IMAGES[`crest-icon-${c.slug}`] = [`logos/crest-${c.slug}.png`, 64, { quality: 90 }];
@@ -92,8 +105,16 @@ for (const [key, [src, width, opt = {}]] of Object.entries(IMAGES)) {
     const info = await img.resize({ width: w, withoutEnlargement: true }).webp({ quality: opt.quality ?? 80, effort: 5 }).toFile(join(out, file));
     return info;
   };
-  const info = await make(width, `${key}.webp`);
-  if (opt.small) await make(opt.small, `${key}-sm.webp`);
+  let info;
+  try {
+    info = await make(width, `${key}.webp`);
+    if (opt.small) await make(opt.small, `${key}-sm.webp`);
+  } catch (e) {
+    // per-offer renders are optional and may be mid-write by the render pipeline: skip a bad one, never the whole pack
+    if (!key.startsWith('shop-render-')) throw e;
+    console.warn(`[art] skipped ${src}: ${(e as Error).message}`);
+    continue;
+  }
   manifest[key] = { source: src, width: info.width, height: info.height, bytes: info.size };
 }
 for (const v of VIDEOS) {
@@ -103,6 +124,10 @@ for (const v of VIDEOS) {
     copyFileSync(from, join(out, f));
     manifest[f] = { source: `video/${f}`, bytes: statSync(from).size };
   }
+}
+for (const [src, file] of MODELS) {
+  copyFileSync(join(pack, src), join(out, file)); // binary glTF for the shop's 3D viewer, copied unchanged
+  manifest[file] = { source: src, bytes: statSync(join(pack, src)).size };
 }
 writeFileSync(join(out, 'manifest.json'), JSON.stringify({ origin: 'client', note: 'client-origin art (D-032): private builds only, never commit or publish', pack, files: manifest }, null, 1));
 const total = readdirSync(out).reduce((s, f) => s + statSync(join(out, f)).size, 0);

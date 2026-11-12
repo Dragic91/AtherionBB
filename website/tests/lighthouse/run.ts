@@ -42,6 +42,8 @@ const PAGES = [
   ...(SHOP_API ? [['shop-home', `http://127.0.0.1:${B + 3}/shop/`], ['shop-browse', `http://127.0.0.1:${B + 3}/shop/browse/`], ['shop-item', `http://127.0.0.1:${B + 3}/shop/item/?sku=v-99484`], ['shop-points', `http://127.0.0.1:${B + 3}/shop/points/`]] : []),
   ...(withPrivate ? [['private-home', `http://127.0.0.1:${B + 2}/`], ['private-class', `http://127.0.0.1:${B + 2}/classes/paladin/`]] : []),
 ];
+// LH_ONLY=<regex> runs only the matching pages (quick re-checks while iterating)
+if (process.env.LH_ONLY) { const re = new RegExp(process.env.LH_ONLY); PAGES.splice(0, PAGES.length, ...PAGES.filter(([n]) => re.test(n))); }
 const CATS = ['performance', 'accessibility', 'best-practices', 'seo'] as const;
 const lines: string[] = [];
 const PRIVATE_NOTE = 'private-* pages: dist-private (client art, video hero); SEO is not asserted there (noindex by design).';

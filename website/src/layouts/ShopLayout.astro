@@ -1,22 +1,34 @@
 ---
-// Shell of every /shop page (P20 spec §13.3, render mode C like the account area): page hero, the shop bar island
-// (sub-navigation, balance widget, cart; bottom bar on phones) and the page island. The HTML carries no prices: every
-// number comes from bb-api at runtime, so a price change needs no rebuild. Client art only reaches the islands as the
-// `art` prop in builds that show client art (src/lib/art.ts shopArt(); null otherwise).
+// Shell of every /shop page (P20 spec §13.3, render mode C like the account area). Three heads:
+//  - 'page' (default): the site's page hero (key art) with the title, then the sticky shop bar;
+//  - 'hero': the page island brings its own full-bleed hero under the nav (shop home: featured carousel), passed in the
+//    `top` slot; the title is the page's visually hidden h1;
+//  - 'stage': the island draws its own full-bleed product stage (offer page) behind the shop bar.
+// The HTML carries no prices: every number comes from bb-api at runtime, so a price change needs no rebuild. Client art
+// only reaches the islands as the `art` prop in builds that show client art (src/lib/art.ts shopArt(); null otherwise).
 import '../styles/shop.css';
 import BaseLayout from './BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import ShopBar from '../islands/shop/ShopBar.svelte';
 import { shopArt } from '../lib/art.ts';
-interface Props { title: string; description: string; lead?: string; current: string; heroArt?: string; noindex?: boolean }
-const { title, description, lead, current, heroArt = 'ls-zulgurub', noindex = true } = Astro.props;
+// `early`: the page's first API GET (shop home: the catalog; offer page: the offer), started by a tiny inline script in
+// parallel with the island JS instead of after hydration (the islands take it over via takeEarly() in shop.svelte.ts;
+// a failed early request just falls back to the normal one). 'offer' reads ?sku= from the address.
+interface Props { title: string; description: string; lead?: string; current: string; heroArt?: string; noindex?: boolean; head?: 'page' | 'hero' | 'stage'; early?: string }
+const { title, description, lead, current, heroArt = 'ls-zulgurub', noindex = true, head = 'page', early } = Astro.props;
+const earlyJs = early && `(function(){var p=${early === 'offer' ? `'/shop/offers/'+encodeURIComponent(new URLSearchParams(location.search).get('sku')||'')` : JSON.stringify(early)};(window.__bbEarly=window.__bbEarly||{})[p]=fetch('/api/v1'+p,{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})()`;
 const art = shopArt();
 ---
-<BaseLayout title={title} description={description} noindex={noindex} bodyClass="shop-page">
-  <PageHead eyebrow="Bronzebeard Shop" title={title} lead={lead} art={heroArt} size="sm" />
-  <div class="container shop">
-    <ShopBar client:load current={current} art={art} />
-    <div class="shop__main"><slot /></div>
-    <noscript><p class="notice">The shop needs JavaScript to load live prices and your balance.</p></noscript>
+<BaseLayout title={title} description={description} noindex={noindex} bodyClass={`shop-page shop-page--${head}`}>
+  {earlyJs && <script is:inline set:html={earlyJs} />}
+  <div class="shop-wrap">
+    {head === 'page' && <PageHead eyebrow="Bronzebeard Shop" title={title} lead={lead} art={heroArt} size="sm" />}
+    {head === 'hero' && <h1 class="visually-hidden">{title}</h1>}
+    <slot name="top" />
+    <div class={`container shop shop--${head}`}>
+      <ShopBar client:load current={current} art={art} />
+      <div class="shop__main"><slot /></div>
+      <noscript><p class="notice">The shop needs JavaScript to load live prices and your balance.</p></noscript>
+    </div>
   </div>
 </BaseLayout>

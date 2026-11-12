@@ -72,3 +72,8 @@ compare-classic-wow.png  reference classic-desktop.png vs classes-1440x900.png
 #   line-emblem watermark; public nav Login/Register wrap fixed; 4-column class grid orphan -> 3x3.
 # r3: nav spacing at 1200-1500 px (Play now overflow in public builds); class backdrop less blurred/brighter; mobile hero
 #   realm line without stray separators; Lighthouse: hidden-panel posters deferred, tab logos resized (private home perf 84 -> 94).
+# P20 redesign (2026-11-13): before-<page>-<1440|390>.png / after-<page>-<1440|390>.png (+ -full), pages shop-home,
+# shop-browse, shop-item (v-99484), shop-item-bundle, shop-item-icon (v-106562), shop-cart, shop-points, shop-orders,
+# account, login, forgot (dist-private :4333), register, shop-home-public, shop-browse-public, login-public (dist-public
+# :4332), signed in as BBPLAYER against a private test bb-api (:8797, bb_shop_test); after-shop-home-slide2-*.png and
+# after-shop-item-3d-*.png (3D viewer open). Contact sheet: contact-sheet-p20-redesign.png.

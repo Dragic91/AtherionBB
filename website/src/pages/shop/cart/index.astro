@@ -5,6 +5,6 @@ import ShopCart from '../../../islands/shop/ShopCart.svelte';
 import { shopArt } from '../../../lib/art.ts';
 const art = shopArt();
 ---
-<ShopLayout title="Your cart" description="Check your items, pick a character, send as a gift." lead="Check your items, pick a character, send as a gift." current="/shop/cart/" heroArt="ls-zulgurub">
+<ShopLayout title="Your cart" description="Check your items, pick a character, send as a gift." lead="Check your items, pick a character, send as a gift." current="/shop/cart/" heroArt="map-ironforge">
   <ShopCart client:load art={art} />
 </ShopLayout>

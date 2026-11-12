@@ -47,9 +47,10 @@ export function cspHeader(scriptHashes: string[]): string {
     "default-src 'self'",
     `script-src 'self'${hashes ? ' ' + hashes : ''}`,
     "style-src 'self'",
-    "img-src 'self' data:",
+    // blob: = textures the shop's 3D viewer unpacks from a same-origin .glb (GLTFLoader, P20 redesign)
+    "img-src 'self' data: blob:",
     "font-src 'self'",
-    "connect-src 'self'",
+    "connect-src 'self' blob:",
     "worker-src 'self' blob:",
     "frame-src 'none'",
     "frame-ancestors 'none'",

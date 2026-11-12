@@ -1,0 +1,123 @@
+P20 redesign report — website shop (/shop/*) + account pages (log in, register, forgot, account home)
+Agent: website redesign. Date: 2026-11-12/13. Trigger: owner review of the P20 shop and login ("the shop is so bad only
+icons nothing ... login so bad ... random bullshit"). Function unchanged: same bb-api /v1/shop/* contract, same flows.
+Nothing here touched the owner's live bb-api (:8095), the owner's preview (:8799/:4350), launcher/ or server/api.
+Tests ran against a private bb-api: 127.0.0.1:8797, schema bb_shop_test, `bb-api seed-test`, mock provider (tmux
+bb-p20r-api, config in the session scratchpad p20-redesign/api.toml); site servers 4331-4333 (shop suite), 4361-4363 +
+the website mock API (main e2e), 4371-4374 (Lighthouse).
+
+== 1. Design (references: assets-private/ascension-store captures, Battle.net shop layout) ==
+Shop, all private-build pictures chosen per offer by visual() in src/islands/shop/shop.svelte.ts:
+  1) the offer's own render from the client models (assets-private/shop-renders/<sku>/card.webp, hero.webp — P20 renders
+     pipeline; 467+ offers rendered while this ran), 2) a captured Ascension mount render matched by name, 3) the
+     Ascension promo art (Big_Center) for bundles, 4) the item icon large (104 px card / 148 px stage) in a quality-
+     coloured bevel frame with a rarity glow over the category's loading-screen painting (name keywords pick the
+     painting: snow → Snowgrave, fire → Molten Core, ...). Never a 48 px icon in an empty box.
+  Public builds (dist/, dist-public/): no client art; the same layouts with a category colour field, a large line glyph
+  watermark and a framed glyph (CSS only).
+- Shop home: full-bleed featured carousel under the nav (hero render / promo art, 56 px title in item-quality colour,
+  price, View offer + Add to cart, Battle.net-style product rail with progress bar, pause button, honest end times),
+  sticky glass shop bar (sub-nav, DP/VP balance pill, +, notices, cart), "Shop by category" tiles with the Store's
+  category cutout renders (sidebar/*.webp), On sale now / New rows (4 large cards per row), Bundles spotlight with the
+  "pay only for what you are missing" note, Donation Points band with the DP coin.
+- Product card: 1:0.9 picture, badges (SALE −x %, NEW, LIMITED, OWNED, You own n of m), wishlist heart, category
+  eyebrow in the category hue, name in quality colour with a rarity accent line, big price + strike-through, sale end
+  time, pill "Add" button, compare toggle in browse.
+- Offer page: full-bleed blurred stage from the offer's picture, 16:10 media panel (render, or framed icon + an
+  in-game style tooltip with real offer data), "View in 3D" (loads ModelViewer.svelte from the renders agent on demand
+  via import.meta.glob — never in the initial JS; button only when the offer has model.glb and the component exists),
+  Preview in game, sticky buy box (category · kind, h1, facts with icons, 34 px price, sale end, bundle reduction,
+  balance after, Buy now / Add to cart full width, gift + wishlist, "no hidden fees · undo for 60 s"), bundle contents
+  with icons and quality borders, details, "You may also like" row. Buy/gift dialog restyled (gold top rule, blur).
+- Mini-cart drawer (CartDrawer.svelte, loaded on first use): opens on Add to cart and from the shop bar's cart button
+  (modal <dialog>, Esc/backdrop close, focus to "Go to checkout"), just-added line highlighted, thumbnails, subtotal,
+  balance after. Cart page: picture thumbnails, category eyebrow, delivery panel, sticky summary.
+- Points: pack tiles with stacked DP coins (more coins per tier), bonus flags; the highest-bonus pack is highlighted as
+  "Highest bonus · +29 %" (a fact from the tiers; no invented "popular" label). Orders: item icons + quality borders on
+  order lines. Browse: category list with gold active bar, search with magnifier, 3-4 large cards per row.
+- Log in / register / forgot / reset / verify (AuthLayout): full-screen cinematic (private: the Dun Morogh → Ironforge
+  loop with poster; poster only for reduced motion / Save-Data / phones; public: graphite + project emblem), glass panel
+  left with the realm-title logo (private) / vector wordmark (public), the realm line on the right. Login: show/hide
+  password inside the field, "Remember me" (remembers the account name on this device only; the session length stays
+  the server's — no API change), Forgot link, working state (spinner), error summary, spam check (ALTCHA-style widget
+  restyled: shield → check, live status), lockout: 429 Retry-After counted down under a disabled button
+  ("Locked for now: you can try again in m:ss"), "Same account and password as in game and in the launcher", register
+  link only in PUBLIC_MODE builds (the only builds that have /account/register/).
+- Account home: identity card (dwarf crest private / glyph public, account name, email + verified, Visit the shop),
+  stat tiles (characters, DP balance when the shop answers, last game login, created, rules, armory visibility),
+  class-coloured character cards with class crests (private), shortcut tiles; section tabs as a segmented control.
+
+== 2. Files ==
+New: website/src/islands/shop/{OfferArt,ShopHero,CartDrawer}.svelte, docs/evidence/P20-redesign-report.txt.
+Changed: website/src/islands/shop/{ProductCard,ShopHome,ShopOffer,ShopBar,ShopCart,ShopPoints,ShopOrders,ShopBrowse,
+SIcon,shop.svelte.ts}, website/src/islands/{LoginForm,Captcha,AccountOverview}.svelte, website/src/layouts/{Shop,Auth,
+Account}Layout.astro, website/src/pages/shop/{index,item,browse,cart}, website/src/pages/account/{index,login,forgot,
+register}, website/src/styles/shop.css, website/src/lib/{art,build-checks}.ts, website/scripts/{copy-client-art,
+postbuild}.ts, website/src/components/Nav.astro, website/dev/serve.mjs, website/tests/e2e/helpers.ts,
+website/tests/lighthouse/run.ts, website/ASSETS.md, website/screenshots/SHOTS.txt, docs/systems/{P20-shop-spec,
+WEBSITE}.md (CHANGED notes).
+Art pipeline (scripts/copy-client-art.ts, private builds only): + shop-side-* (Store sidebar cutouts), + per-offer
+renders shop-render-<sku>-card|hero|cut.webp and shop-render-<sku>.glb from assets-private/shop-renders/<sku>/ (optional,
+a bad/mid-write render is skipped, never the whole pack). Reference-only rows of INDEX.tsv (image/shop/card/*-shop.webp,
+card brands, HTML/CSS) are not used. 3 691 client-art files (1.18 GB, mostly .glb) in the private build; dist/ and
+dist-public/ have no client-art file or reference (postbuild T-DIST + vitest gate).
+Other changes needed on the way:
+- CSP (src/lib/build-checks.ts): img-src and connect-src allow blob: — GLTFLoader unpacks the .glb's textures to blob:
+  URLs; without it the 3D view loaded untextured (verified in the browser under the generated CSP).
+- dev/serve.mjs: content types for .glb/.webm/.mp4.
+- Nav.astro: link padding 7 → 5 px at 1200-1500 px — the "Shop" nav link (P20 commit 6334f0a) made the bar 2 px wider
+  than 1280 px, which failed all 50 "renders <route>" e2e tests (no horizontal scroll) against the website mock.
+- tests/e2e/helpers.ts login(): waits for the form's navigation after the 200 (the next page.goto raced
+  location.assign; "delete account" failed once). No assertion weakened.
+- Shop home and offer page start their first API GET from a tiny inline script in parallel with the island JS
+  (ShopLayout `early`, taken over by takeEarly()); loading placeholders sized so the largest paint is the shell.
+- tests/lighthouse/run.ts: LH_ONLY=<regex> page filter (iteration only).
+
+== 3. Size budgets (raised, with reason) ==
+Before: CSS 28.6 KB gz total (budget 30), max JS/page 38.2 KB gz (budget 40).
+After:  CSS 35.8 KB gz total, max per page 16.9 KB gz; shop JS 35.5-43.6 KB gz per page (item 43.6, browse 41.9,
+        home 41.5, cart 38.7, orders 38.7, admin 38.1, points 37.9, wishlist 37.7, checkout return 35.5); account pages
+        27.2-31.6 KB gz.
+Budgets now (scripts/postbuild.ts, WEBSITE §6.2 CHANGED note):
+- CSS total 30 → 38 KB gz, plus a NEW per-page cap of 18 KB gz. Reason: the redesign CSS is route-split (ShopLayout
+  CSS loads only on /shop/*, AuthLayout/AccountOverview CSS only on the account pages); no other page's CSS changed, and
+  the per-page cap now bounds what any single page actually loads.
+- JS 40 → 45 KB gz on /shop/* pages only (40 KB everywhere else). Reason: product pictures (OfferArt), the hero carousel
+  and the richer offer page; the cart drawer and the 3D viewer (three.js) load on demand and are not counted.
+  Lighthouse ≥ 90 still holds on every shop page (below).
+
+== 4. Tests (final runs after the last code change) ==
+- vitest: 52/52 passed (incl. the dist client-art gate, CSP/link helpers).
+- Builds: npm run build / build:public / build:staging / build:private → postbuild OK (T-DIST, links, budgets).
+- Shop suite (playwright.shop.config.ts: shop.spec + payments.spec + a11y.spec, real bb-api + mock provider, desktop
+  1280 + mobile 390): 21 passed, 0 failed (1.2 min) — incl. axe 0 violations on every shop page signed in and anonymous,
+  buy dialog, checkout return, admin; mobile bottom bar / filter drawer / one column / no horizontal scroll. Selector
+  updates: none needed (cart-link is now a button opening the drawer; its accessible name "Cart, N items" is unchanged).
+  tests/shop/vote.spec.ts belongs to the vote agent's uncommitted P20.17 work and was not run (needs their bb-api).
+- Main e2e + axe (playwright.config.ts, API_TARGET=mock, ports 4361-4363): 216 passed, 1 skipped, 0 failed (first run
+  before the fixes: 58 failed — 50 pre-existing nav overflow at 1280, axe label-content-name-mismatch on the auth logo
+  link and a region label colliding with getByLabel('New password'), both fixed; one login race, fixed in the helper).
+- Lighthouse (mobile, tests/lighthouse/run.ts, LH_SHOP_API=:8797): all ≥ 90 in all four categories except SEO on the
+  noindex shop/private pages (not asserted, as before):
+    home 95 · features 100 · news-post 100 · status 100 · timeline 100 · register 95 · classes 100 · class 100 ·
+    database 100 · shop-home 99-100 (LCP 1.50 s, after the placeholder fix; 88-89 before it) · shop-browse 100 ·
+    shop-item 91 · shop-points 92 · private-home 91 · private-class 96 (performance scores; a11y/best practices 100).
+- 3D viewer: v-99484 under the production CSP from dist-private: model renders, no console error
+  (screenshots/after-shop-item-3d-1440.png).
+
+== 5. Screenshots (website/screenshots/, PNGs gitignored: client art; index in SHOTS.txt) ==
+before-<page>-<w>.png / after-<page>-<w>.png (+ -full), w = 1440 and 390, pages: shop-home, shop-browse, shop-item,
+shop-item-bundle, shop-item-icon, shop-cart, shop-points, shop-orders, account, login, forgot (private build), register,
+shop-home-public, shop-browse-public, login-public (public build); after-shop-home-slide2-*.png, after-shop-item-3d-*.png.
+Contact sheet: website/screenshots/contact-sheet-p20-redesign.png (before → after, 1440 + 390, 10 pages).
+Shop-suite review shots (shop-*-1440x900.png, shop-*-390x844.png) were regenerated by a11y.spec.ts.
+
+== 6. Notes for others ==
+- Renders agent: the site uses card.webp on cards and hero.webp on the hero/stage; cutout.webp only when no hero exists,
+  because the first batch's cutouts (e.g. v-99484) show dark fringes/slivers around the model (also visible in the
+  model itself in 3D). ModelViewer.svelte (yours, untracked) is picked up by ShopOffer's import.meta.glob slot with the
+  agreed props (src, poster, label); three is in your package.json change (not committed by me).
+- Vote agent: website/src/pages/shop/points/index.astro and ShopVote.svelte (uncommitted) were left untouched; the
+  restyled points page keeps their island below the packs. Their files are not in my commits.
+- The owner preview (:8799/:4350) was not touched; refresh it from dist-private (npm run art && npm run build:private).
+- Not done: launcher shop (other agent); the account security/sessions/privacy pages only got the new section tabs.

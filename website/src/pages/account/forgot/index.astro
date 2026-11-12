@@ -5,4 +5,5 @@ import { t } from '../../../i18n/index.ts';
 ---
 <AuthLayout title={t('forgot.title')} description="Request a link to reset your Bronzebeard password." lead="Enter the email address of your account. If it is known, we send a reset link valid for 1 hour.">
   <ForgotForm client:load />
+  <Fragment slot="after"><p>Remembered it? <a href="/account/login/">{t('nav.login')}</a></p></Fragment>
 </AuthLayout>
