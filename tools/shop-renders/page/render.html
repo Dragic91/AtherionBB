@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>shop render</title>
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Headless studio renderer for the P20 shop renders. Driven by lib/renderer.mjs (Playwright): window.renderModel(opts) ->
+// { hero, card, cutout } PNG data URLs. The material rules (WoW blend modes) are shared with the website viewer.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { applyWowMaterials, frameCamera, studioLights, pickIdle, samplePoints, screenAxisAngle, robustPoints, boxOf } from '/viewer/wow-model-core.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const loader = new GLTFLoader();
+
+window.renderModel = async (opts) => {
+  const gltf = await loader.loadAsync(opts.url);
+  const scene = new THREE.Scene();
+  const root = gltf.scene;
+  applyWowMaterials(THREE, root);
+  scene.add(root);
+  // pose: chosen animation at a fixed time (deterministic)
+  const clip = pickIdle(gltf.animations, opts.anim);
+  if (clip) {
+    const mixer = new THREE.AnimationMixer(root);
+    mixer.clipAction(clip).play();
+    mixer.setTime(Math.min(opts.animTime ?? 0.0, clip.duration));
+  }
+  root.updateMatrixWorld(true);
+  root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); });
+  // framing + ground from the model's own vertices, stray far-away pieces ignored
+  let points = robustPoints(samplePoints(THREE, root));
+  if (!points.length) throw new Error('empty model');
+  const box = boxOf(THREE, points);
+  const lights = studioLights(THREE, box, { shadows: true });
+  scene.add(lights);
+  // contact shadow catcher
+  const size = box.getSize(new THREE.Vector3());
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.38 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.scale.setScalar(Math.max(size.x, size.z, size.y) * 6);
+  ground.position.y = box.min.y - size.y * 0.002;
+  ground.receiveShadow = true;
+  if (opts.ground !== false) scene.add(ground);
+  root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  const out = {};
+  // optional focus: frame only the top fraction of the model (single helm / shoulder pieces on the character)
+  if (opts.focusTop) {
+    const cut = box.max.y - (box.max.y - box.min.y) * opts.focusTop;
+    points = points.filter((p) => p.y >= cut);
+  }
+  for (const shot of opts.shots) {
+    renderer.setSize(shot.w, shot.h, false);
+    const cam = new THREE.PerspectiveCamera(shot.fov || 28, shot.w / shot.h, 0.01, 10000);
+    const view = { azimuth: opts.azimuth ?? 38, elevation: opts.elevation ?? 14, margin: shot.margin ?? 0.08, points };
+    frameCamera(THREE, cam, box, view);
+    if (opts.diagonal) {
+      // roll the camera so the long axis runs bottom-left -> top-right at 45 degrees, then re-fit
+      const a = screenAxisAngle(THREE, cam, points);
+      let roll = a - 45;
+      while (roll > 90) roll -= 180;
+      while (roll < -90) roll += 180;
+      frameCamera(THREE, cam, box, { ...view, roll });
+    }
+    renderer.setClearColor(0x000000, 0);
+    renderer.render(scene, cam);
+    out[shot.name] = renderer.domElement.toDataURL('image/png');
+  }
+  return { ...out, box: { min: box.min.toArray(), max: box.max.toArray() }, clip: clip ? clip.name : null };
+};
+window.ready = true;
+</script>
+</body>
+</html>

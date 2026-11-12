@@ -1,0 +1,20 @@
+{
+  "name": "bronzebeard-shop-renders",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "P20 shop product renders: client M2/BLP -> glTF (GLB) -> headless WebGL renders. Outputs are client-origin (D-032): E:/Bronzebeard/assets-private/shop-renders, never git, never public builds.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "resolve": "node resolve.mjs",
+    "convert": "node convert.mjs",
+    "render": "node render.mjs",
+    "report": "node report.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.64.1",
+    "seek-bzip": "2.0.0",
+    "sharp": "0.34.5",
+    "three": "0.170.0"
+  }
+}

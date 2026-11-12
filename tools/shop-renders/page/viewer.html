@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shop Model Viewer</title>
+<style>
+  :root { --bg: #141210; --fg: #f3eee8; --muted: #b7ada2; --primary: #e8731c; --line: rgb(255 255 255 / 0.12); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.4 system-ui, sans-serif; }
+  header { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  header strong { margin-right: auto; }
+  select, input { background: #1f1b18; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; max-width: 100%; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; padding: 16px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  #stage { aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: radial-gradient(75% 75% at 50% 44%, #3a2b20 0%, #211a15 45%, #0d0b0a 100%); }
+  #anims { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  #anims button { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+  #anims button[aria-pressed=true] { border-color: var(--primary); color: var(--primary); }
+  aside img { width: 100%; border-radius: 8px; display: block; margin-bottom: 8px; }
+  .meta { color: var(--muted); font-size: 13px; word-break: break-word; }
+  .warn { color: #f2c46d; font-size: 12px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header>
+  <strong>Shop model viewer (review)</strong>
+  <span class="warn">Client-origin art: private review only, never publish.</span>
+  <input id="q" type="search" placeholder="Filter by name or sku" aria-label="Filter offers">
+  <select id="pick" aria-label="Offer"></select>
+</header>
+<main>
+  <section>
+    <div id="stage"></div>
+    <div id="anims" role="group" aria-label="Animation"></div>
+  </section>
+  <aside>
+    <img id="hero" alt="">
+    <img id="card" alt="" style="width:50%">
+    <div class="meta" id="meta"></div>
+  </aside>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ShopModelViewer } from '/viewer/viewer.js';
+
+const index = await (await fetch('/renders/index.json')).json();
+const entries = Object.entries(index.offers);
+const viewer = new ShopModelViewer(document.getElementById('stage'), { THREE, GLTFLoader, OrbitControls });
+window.viewer = viewer;
+const pick = document.getElementById('pick'), q = document.getElementById('q');
+function fill() {
+  const f = q.value.toLowerCase();
+  pick.innerHTML = '';
+  for (const [sku, e] of entries) {
+    if (f && !sku.includes(f) && !e.name.toLowerCase().includes(f)) continue;
+    const o = document.createElement('option');
+    o.value = sku; o.textContent = `${e.name} (${e.category} · ${e.render})`;
+    pick.appendChild(o);
+  }
+}
+async function show(sku) {
+  const e = index.offers[sku];
+  if (!e) return;
+  document.getElementById('hero').src = '/renders/' + e.files.hero;
+  document.getElementById('card').src = '/renders/' + e.files.card;
+  document.getElementById('meta').textContent = `${sku} · ${e.kind} · ${e.render}` + (e.reason ? ` · ${e.reason}` : '') + (e.source ? ` · ${JSON.stringify(e.source)}` : '');
+  const anims = document.getElementById('anims');
+  anims.innerHTML = '';
+  if (!e.files.model) return;
+  const clips = await viewer.load('/renders/' + e.files.model);
+  for (const c of clips) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = c; b.setAttribute('aria-pressed', String(c === 'Stand'));
+    b.onclick = () => { viewer.play(c); for (const x of anims.children) x.setAttribute('aria-pressed', String(x === b)); };
+    anims.appendChild(b);
+  }
+  history.replaceState(null, '', '?sku=' + encodeURIComponent(sku));
+}
+q.oninput = fill;
+pick.onchange = () => show(pick.value);
+fill();
+const start = new URLSearchParams(location.search).get('sku') || entries.find(([, e]) => e.files.model)?.[0];
+if (start) { pick.value = start; await show(start); }
+window.viewerReady = true;
+</script>
+</body>
+</html>
