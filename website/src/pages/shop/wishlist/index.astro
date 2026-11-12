@@ -1,0 +1,10 @@
+---
+// Wishlist (P20 spec §13.3): static shell, live data from bb-api (/api/v1/shop/*) in the ShopWishlist island.
+import ShopLayout from '../../../layouts/ShopLayout.astro';
+import ShopWishlist from '../../../islands/shop/ShopWishlist.svelte';
+import { shopArt } from '../../../lib/art.ts';
+const art = shopArt();
+---
+<ShopLayout title="Wishlist" description="Offers you saved, with sale alerts." lead="Offers you saved, with sale alerts." current="/shop/wishlist/" heroArt="ls-zulgurub">
+  <ShopWishlist client:load art={art} />
+</ShopLayout>

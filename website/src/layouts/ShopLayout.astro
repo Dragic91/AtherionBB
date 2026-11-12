@@ -1,0 +1,22 @@
+---
+// Shell of every /shop page (P20 spec §13.3, render mode C like the account area): page hero, the shop bar island
+// (sub-navigation, balance widget, cart; bottom bar on phones) and the page island. The HTML carries no prices: every
+// number comes from bb-api at runtime, so a price change needs no rebuild. Client art only reaches the islands as the
+// `art` prop in builds that show client art (src/lib/art.ts shopArt(); null otherwise).
+import '../styles/shop.css';
+import BaseLayout from './BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import ShopBar from '../islands/shop/ShopBar.svelte';
+import { shopArt } from '../lib/art.ts';
+interface Props { title: string; description: string; lead?: string; current: string; heroArt?: string; noindex?: boolean }
+const { title, description, lead, current, heroArt = 'ls-zulgurub', noindex = true } = Astro.props;
+const art = shopArt();
+---
+<BaseLayout title={title} description={description} noindex={noindex} bodyClass="shop-page">
+  <PageHead eyebrow="Bronzebeard Shop" title={title} lead={lead} art={heroArt} size="sm" />
+  <div class="container shop">
+    <ShopBar client:load current={current} art={art} />
+    <slot />
+    <noscript><p class="notice">The shop needs JavaScript to load live prices and your balance.</p></noscript>
+  </div>
+</BaseLayout>

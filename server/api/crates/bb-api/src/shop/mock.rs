@@ -67,6 +67,9 @@ p.note{{color:#9e9ea8;font-size:14px}}.state{{display:inline-block;font-weight:7
     if let Ok(v) = HeaderValue::from_str(&csp) {
         h.insert(header::CONTENT_SECURITY_POLICY, v);
     }
+    // the API default "no-referrer" makes browsers send `Origin: null` on the page's form POSTs, which the action's
+    // origin check refuses; same-origin keeps the real Origin (and still sends no referrer to other sites)
+    h.insert(header::REFERRER_POLICY, HeaderValue::from_static("same-origin"));
     r
 }
 

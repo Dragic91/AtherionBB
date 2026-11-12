@@ -57,6 +57,17 @@ const IMAGES: Record<string, [string, number, Opt?]> = {
   'ls-naxxramas': ['loading/loadscreennaxxramaswide.webp', 1600, { small: 720, cutTop: 0.16 }],
   'ls-zulfarrak': ['loading/loadscreenzulfarrakwide.webp', 1600, { small: 720, cutTop: 0.16 }],
 };
+// P20 shop (spec §3, D-032/D-036): the client's DP coin + Store-tab category icons + item icons (asset-pack.list
+// categories shop/shopicons), the live web shop's VP icon and mount promo tiles (assets-private/ascension-store,
+// INDEX.tsv rows marked as usable; the realm/event cards are reference-only and never copied).
+const STORE = 'ascension-store/web-20250410010446-spa-bundle';
+IMAGES['shop-dp'] = ['shop/dp-icon.png', 64, { quality: 92 }];
+IMAGES['shop-vp'] = [`${STORE}/currency/CurrencyVP.png`, 64, { quality: 92 }];
+IMAGES['shop-promo'] = [`${STORE}/image/shop/Big_Center.webp`, 1280, { small: 640, quality: 82 }];
+const ls = (d: string, re: RegExp) => (existsSync(join(pack, d)) ? readdirSync(join(pack, d)).filter((f) => re.test(f)) : []);
+for (const f of ls('shop', /^category-icon-[a-z]+\.png$/)) IMAGES[`shop-cat-${f.slice(14, -4)}`] = [`shop/${f}`, 64, { quality: 90 }];
+for (const f of ls('shopicons', /\.png$/)) IMAGES[`shop-icon-${f.slice(0, -4)}`] = [`shopicons/${f}`, 64, { quality: 90 }];
+for (const f of ls(`${STORE}/image/shop/mounts`, /\.webp$/)) IMAGES[`shop-banner-${f.slice(0, -5).replace(/_/g, '-')}`] = [`${STORE}/image/shop/mounts/${f}`, 1280, { small: 640, quality: 82 }];
 for (const c of CLASSES) {
   IMAGES[`crest-${c.slug}`] = [`logos/class-crest-${c.slug}.webp`, 256, { trim: true, quality: 90 }];
   IMAGES[`crest-icon-${c.slug}`] = [`logos/crest-${c.slug}.png`, 64, { quality: 90 }];

@@ -1,0 +1,11 @@
+---
+// Donation Points (P20 spec §13.3): static shell, live data from bb-api (/api/v1/shop/*) in the ShopPoints island.
+import ShopLayout from '../../../layouts/ShopLayout.astro';
+import ShopPoints from '../../../islands/shop/ShopPoints.svelte';
+import { shopArt } from '../../../lib/art.ts';
+import { PUBLIC_MODE } from '../../../lib/config.ts';
+const art = shopArt();
+---
+<ShopLayout title="Donation Points" description="One balance for the shop, the launcher and the game." lead="One balance for the shop, the launcher and the game." current="/shop/points/" heroArt="ls-eastern-kingdoms">
+  <ShopPoints client:load art={art} allowTest={!PUBLIC_MODE} />
+</ShopLayout>

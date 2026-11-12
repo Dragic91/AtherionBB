@@ -51,6 +51,13 @@ unchanged) and writes them with `manifest.json` (key → pack path) into the **g
 | Realm band | `realm/bronzebeard` (Magni realm-card art) |
 | Class pages and class strip | `logos/class-crest-<class>`, `logos/crest-<class>`, `ascui/2-bg-bg-<class>-<spec>` (27 class-spec paintings) |
 | Page heroes, cards, news covers | 17 wide loading screens `loading/loadscreen*wide` (top 16 % with the WoW banner cropped), `maps/ironforge`, `maps/dunmorogh`, `maps/dunkazad`, `credits/*` concept art |
+| Shop (P20, `/shop/*`) | client: `shop/dp-icon` (`Interface\Store\dp_icon.blp`, the DP coin), `shop/category-icon-*` (Store-tab category icons, `…\Collections\category-icon-*.blp`), `shopicons/*` (item icons of shop offers, `Interface\Icons\*`; selection lines `shop`/`shopicons` in `tools/assets/asset-pack.list`). Live web shop captures (`assets-private/ascension-store/`, INDEX.tsv): `currency/CurrencyVP.png` (LP/VP icon), `image/shop/Big_Center.webp` (promo tile), `image/shop/mounts/*` (featured banner tiles, matched to offers by name). **Never used** (reference only): `image/shop/card/*-shop.webp` (realm/event cards with Blizzard/Hearthstone art), `visa.png`/`mastercard.png` (no card brands without a real provider), the captured HTML/CSS. |
+
+The shop islands get client art only as the `art` prop (`shopArt()` in `src/lib/art.ts`), which is `null` in every build
+without client art, so no shop bundle contains a client-art path; without art the shop shows Lucide glyphs and a CSS gold
+disc for the DP mark. Shop UI icons (`src/islands/shop/SIcon.svelte`) are 19 more Lucide 1.61.0 glyphs: heart,
+shopping-cart, search, gift, sliders-horizontal, x, check, clock, columns-2, package, plus, eye, bell, trash, layout-grid,
+chevron-right, arrow-right, star, shield.
 
 `src/lib/art.ts` uses them only in `astro dev` (BB_BUILD=dev) and in explicit `PRIVATE_ART=1` builds (output
 `dist-private/`, noindex, a "never publish" banner; refused together with `PUBLIC_MODE`). Every other build deletes

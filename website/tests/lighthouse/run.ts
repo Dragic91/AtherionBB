@@ -15,25 +15,32 @@ const out = join(site, 'tests/lighthouse/out');
 mkdirSync(out, { recursive: true });
 const procs: ChildProcess[] = [];
 const start = (args: string[]) => { const p = spawn(process.execPath, args, { cwd: site, stdio: 'ignore' }); procs.push(p); };
+// LH_PORT_BASE moves the three site servers (default 4331-4333); LH_SHOP_API=<bb-api with the P20 shop on> adds the shop
+// pages, served from dist on LH_PORT_BASE+3 against that API (the website mock has no shop). Shop pages are noindex until
+// the owner opens the shop, so SEO is not asserted for them (like the private pages).
+const B = Number(process.env.LH_PORT_BASE ?? 4331);
+const SHOP_API = process.env.LH_SHOP_API;
 start(['dev/mock-api/server.mjs']);
-start(['dev/serve.mjs', '--dir', 'dist', '--port', '4331']);
-start(['dev/serve.mjs', '--dir', 'dist-public', '--port', '4332']);
+start(['dev/serve.mjs', '--dir', 'dist', '--port', String(B)]);
+start(['dev/serve.mjs', '--dir', 'dist-public', '--port', String(B + 1)]);
+if (SHOP_API) start(['dev/serve.mjs', '--dir', 'dist', '--port', String(B + 3), '--api', SHOP_API]);
 // dist-private (PRIVATE_ART, cinematic video hero): poster image must be the LCP. noindex by design → SEO not asserted.
 const withPrivate = existsSync(join(site, 'dist-private', 'index.html'));
-if (withPrivate) start(['dev/serve.mjs', '--dir', 'dist-private', '--port', '4333']);
+if (withPrivate) start(['dev/serve.mjs', '--dir', 'dist-private', '--port', String(B + 2)]);
 await new Promise((r) => setTimeout(r, 1500));
 
 const PAGES = [
-  ['home', 'http://127.0.0.1:4331/'],
-  ['features', 'http://127.0.0.1:4331/features/'],
-  ['news-post', 'http://127.0.0.1:4331/news/2026/the-restoration-begins/'],
-  ['status', 'http://127.0.0.1:4331/status/'],
-  ['timeline', 'http://127.0.0.1:4331/timeline/'],
-  ['register', 'http://127.0.0.1:4332/account/register/'],
-  ['classes', 'http://127.0.0.1:4331/classes/'],
-  ['class', 'http://127.0.0.1:4331/classes/paladin/'],
-  ['database', 'http://127.0.0.1:4331/database/'],
-  ...(withPrivate ? [['private-home', 'http://127.0.0.1:4333/'], ['private-class', 'http://127.0.0.1:4333/classes/paladin/']] : []),
+  ['home', `http://127.0.0.1:${B}/`],
+  ['features', `http://127.0.0.1:${B}/features/`],
+  ['news-post', `http://127.0.0.1:${B}/news/2026/the-restoration-begins/`],
+  ['status', `http://127.0.0.1:${B}/status/`],
+  ['timeline', `http://127.0.0.1:${B}/timeline/`],
+  ['register', `http://127.0.0.1:${B + 1}/account/register/`],
+  ['classes', `http://127.0.0.1:${B}/classes/`],
+  ['class', `http://127.0.0.1:${B}/classes/paladin/`],
+  ['database', `http://127.0.0.1:${B}/database/`],
+  ...(SHOP_API ? [['shop-home', `http://127.0.0.1:${B + 3}/shop/`], ['shop-browse', `http://127.0.0.1:${B + 3}/shop/browse/`], ['shop-item', `http://127.0.0.1:${B + 3}/shop/item/?sku=v-99484`], ['shop-points', `http://127.0.0.1:${B + 3}/shop/points/`]] : []),
+  ...(withPrivate ? [['private-home', `http://127.0.0.1:${B + 2}/`], ['private-class', `http://127.0.0.1:${B + 2}/classes/paladin/`]] : []),
 ];
 const CATS = ['performance', 'accessibility', 'best-practices', 'seo'] as const;
 const lines: string[] = [];
@@ -53,7 +60,7 @@ try {
     const a = r.lhr.audits;
     const lcpEl = (a['largest-contentful-paint-element']?.details as { items?: Array<{ items?: Array<{ node?: { nodeLabel?: string } }> }> } | undefined)?.items?.[0]?.items?.[0]?.node?.nodeLabel ?? '';
     const metrics = `LCP ${(Number(a['largest-contentful-paint']?.numericValue ?? 0) / 1000).toFixed(2)} s, CLS ${Number(a['cumulative-layout-shift']?.numericValue ?? 0).toFixed(3)}, TBT ${Math.round(Number(a['total-blocking-time']?.numericValue ?? 0))} ms, weight ${Math.round(Number(a['total-byte-weight']?.numericValue ?? 0) / 1024)} KB${lcpEl ? `, LCP element: ${lcpEl.slice(0, 40)}` : ''}`;
-    const ok = scores.every((s, i) => s >= 90 || (name.startsWith('private-') && CATS[i] === 'seo'));
+    const ok = scores.every((s, i) => s >= 90 || ((name.startsWith('private-') || name.startsWith('shop-')) && CATS[i] === 'seo'));
     if (!ok) failed++;
     const line = `${ok ? 'PASS' : 'FAIL'} ${name.padEnd(13)} perf ${scores[0]} · a11y ${scores[1]} · best ${scores[2]} · seo ${scores[3]} · ${metrics}`;
     lines.push(line);

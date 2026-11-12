@@ -321,6 +321,15 @@ keep them free) — one path, no second free door (OWNER-DECISIONS P20-Q7).
    with `server/conf/shop-overrides.tsv` (id, action include/exclude/price).
 5. Idempotent (`REPLACE` by `sku`), deterministic order, `--dry-run` prints counts per category.
 
+**CHANGED (core):** the review TSV is `server/build/shop/catalog-review.tsv` (`server/build/` is the gitignored build tree; a
+root `build/` is not ignored). Idempotency is `DELETE` of the generated SKU prefixes (`v-`, `i-`, `svc-`, `b-`) + `INSERT` (the
+core's SQL lint wants a DELETE before every INSERT). SKUs: `v-<item>` vanity, `i-<item>` item, `svc-<service>`, `b-<bundle slug>`.
+Realm-bound live services (Vanity Collection Sync, Scroll of Legacy, Character Transfer: P20-Q3) and names matching
+Warchest / War Cache / Tome of Specialization / Potion of Experience / Riding Tome / Codex are classed `progression` (not for
+DP). `origin` = `blizzard-model` when the item's display id exists in the stock 3.3.5 ItemDisplayInfo.dbc (the enUS locale
+archives), else `ascension-custom` (INFERRED rule). Prices = `server/conf/shop-prices.tsv` placeholders (no live per-item DP
+price survived, §1.7); counts in `docs/evidence/P20-core-report.txt`.
+
 ### 6.3 Offer fields that matter to the UI
 
 `origin` (`ascension-custom` | `blizzard-model` | `bronzebeard`): the item's model comes from a Blizzard expansion (display id
@@ -379,6 +388,14 @@ shop_pack(id PK, sku UNIQUE, dp INT, bonus_dp INT, price_minor INT, currency CHA
 shop_promo(id PK, kind ENUM('multiplier','threshold_gift','bonus'), value, gift_sku NULL, threshold_minor NULL, starts_at, ends_at, enabled)
 shop_vote_site(...)                                                  -- §5.3
 ```
+**CHANGED (api):** (2026-11-12, bb-api agent; shape in `server/api/sql/test-shop-schema.sql`) `shop_offer` + `name VARCHAR(96)
+NULL` (display name for offers without an item — bundles, services; NULL = `item_template.name`); `shop_promo` + `label
+VARCHAR(96) NULL`, `evidence VARCHAR(255) NULL` (banner text and the §1.6 source; `threshold_minor` NULL except for
+`threshold_gift`); promo `value`: `multiplier` = percent of the pack's base DP (400 = x4, bonus not multiplied, biggest wins),
+`bonus` = flat DP per pack. Time columns are DATETIME/TIMESTAMP in **UTC** (bb-api sessions run with `time_zone = '+00:00'`).
+Pricing details are fixed by `tests/shop/vectors.json` (rounding: `pct` floors the discounted price; a bundle's owned-line
+reduction starts from its sale price when on sale).
+
 `coa_client_vanity_collection` stays the **Bazaar-token** price source (live Tiraxis prices, G01); `LoadVanityPrices`
 (`AscensionCompat.cpp:595`) additionally reads `shop_offer.price_dp` for the DP field of the stream (one value, one place).
 
@@ -404,10 +421,42 @@ shop_notice(id PK, account_id, kind ENUM('delivered','gift','refund','sale','bal
 shop_vote(account_id, site_id, nonce, started_at, credited_at NULL, PRIMARY KEY(account_id, site_id, started_at))
 shop_audit(id PK, at, actor_account NULL, actor_kind ENUM('player','gm','api','worker','provider'), action, order_id NULL, detail JSON)
 ```
+**CHANGED (api):** `shop_wallet.dp` is a **signed** INT (§8.6 lets only a chargeback take it below zero) and gets `locked TINYINT
+NOT NULL DEFAULT 0` (the §8.6 "wallet locked" flag; purchases refused while set). `shop_notice.kind` + `'preview'` ("Preview in
+game", §13.3: the worldserver opens the try-on). Bundle orders store **one `shop_order_line` per bundle line** (owned lines
+`skipped_owned` at price 0; the bundle price split over the others in proportion to their list prices, remainder on the first)
+so per-line refunds return exactly what was paid. Gift orders: `target_guid` = the sender's character shown as "from".
+bb-api grants (`server/api/sql/grants-shop.sql.in`, applied by `85-api.sh grant` once these tables exist): INSERT/UPDATE on
+the money tables, INSERT-only ledger/audit, read-only catalog except `shop_offer (price_dp, flags)` UPDATE, `shop_price_rule`
+INSERT, `shop_promo (enabled, starts_at, ends_at)` UPDATE, and the **one DELETE**: `shop_wishlist` (a player removing their own
+wishlist row; not money). bb-api's own helpers live in bb_web (`migrations/0002_shop.sql`: `shop_mock_session`,
+`shop_checkout_key` for checkout idempotency, `shop_pref` for the §13.5 #20 monthly limit).
+
+**CHANGED (core):** (2026-11-12, core agent; the real tables: core `data/sql/updates/pending_db_auth/rev_20261120_01_bb_p20_shop.sql`,
+`pending_db_world/rev_20261120_01_bb_p20_shop_schema.sql`, `pending_db_characters/rev_20261120_01_bb_p20_shop_delivery.sql`)
+the core migrations follow the (api) notes above: signed `shop_wallet.dp`, `locked`, `shop_notice.kind` `'preview'`,
+`shop_offer.name VARCHAR(96) NULL`, `shop_promo.label`/`evidence`, nullable `shop_ledger.note` / `shop_order_line.detail`,
+`shop_wishlist.notify_sale` default 1. Order/line/notice times are `TIMESTAMP` (stored UTC whatever the session time zone);
+catalog windows are `DATETIME` read as UTC. Wallet semantics: `dp` is the whole spendable balance, `promo_dp` the part of it
+that is promotional; a purchase spends paid DP first (`promo_dp = LEAST(promo_dp, dp − total)`, P20-Q4). Also added
+`shop_vp_task` (§5.3, it had no table). The world migration seeds the categories, the seven §5.2 packs and the two promos
+(disabled); the catalog comes from `tools/shop/build_catalog.py` (`rev_20261120_02_bb_p20_catalog.sql`).
+
+**The core's §8.1 transaction** (one auth-DB transaction, statements that guard themselves, so no round trip between them —
+bb-api may implement it its own way but must lock the wallet row **first** too, so the two writers serialize and cannot
+deadlock): (1) `INSERT IGNORE shop_wallet`; `UPDATE shop_wallet SET version = version + 1` (row lock); (2) `INSERT IGNORE
+shop_order … state 'created'` under `UNIQUE(account_id, idem_key)`; (3) lines `INSERT … SELECT … FROM shop_order WHERE id = <this
+attempt>`; (4) `UPDATE shop_order JOIN shop_wallet SET state='paid' WHERE id = <this attempt> AND state='created' AND locked = 0
+AND dp >= total_dp AND vp >= total_vp`, then the promo/dp/vp debit and the `purchase` ledger rows only for that paid order;
+(5) an unpaid attempt deletes its own order and lines (= rollback). The outcome is read back by `(account_id, idem_key)`.
 
 ### 7.3 Characters DB
 
-Unchanged: `account_vanity_collection` (unlocks). Mail via the core's normal mail tables.
+**CHANGED (core):** `account_vanity_collection` (unlocks) and the normal mail tables, **plus** `shop_delivery_receipt(order_id,
+line_no, account_id, outcome ENUM('unlocked','bags','mailed','service','skipped_owned'), item_id, target_guid, mail_id, item_guid,
+delivered_at, PRIMARY KEY(order_id, line_no))`. Reason: orders live in the auth DB and deliveries in the characters DB, which
+cannot share a transaction; the receipt is written in the same characters-DB transaction as the unlock / item / mail /
+`at_login` change, and a retried line that already has a receipt is only marked done (§8.2 "idempotent per line").
 
 ---
 
@@ -533,6 +582,15 @@ implementing the trait + its webhook route `/v1/shop/payments/webhook/{provider}
 - Each button makes bb-api send itself a webhook signed with `HMAC-SHA256(BB_SHOP_MOCK_SECRET, ts + "." + body)` through the
   normal verify path (so the real path is what gets tested), event ids random, replay window 5 min.
 - `fetch_status`/`refund` work against the mock's own table (`shop_mock_session` in bb_web).
+- **CHANGED (api):** signature header `Bb-Mock-Signature: t=<unix>,v1=<hex HMAC>`; body `{"id","type":"payment.succeeded|pending|
+  failed|cancelled|refunded|charged_back","providerPaymentId","amountMinor","created"}`. The self-webhook is handed to the same
+  handler as `/v1/shop/payments/webhook/mock` in-process (no HTTP loopback); the signature check, replay window and
+  event de-dup run unchanged. Key = `BB_SHOP_MOCK_SECRET` (api.env) or, if unset, HMAC(master key, "bb-api/shop-mock/v1").
+  The TEST page is reached through the website's `/api` proxy (`{shop.web_url}/api/v1/shop/mock/checkout/{token}`); the URL
+  token is single-use for pay/fail/cancel and rotates on an idempotent checkout replay. Receipt actions Refund/Chargeback show
+  with `dev.endpoints` or `shop.payments.mock_receipt_actions`. §9.5 config: `[server] environment` (default `production`),
+  `[shop.payments] provider = "none"|"mock"`, `mock_ack`; LAN = loopback, RFC 1918, link-local, `*.local|.lan|.test|.internal|
+  .home.arpa|localhost`.
 
 ### 9.4 Refunds and chargebacks (money side)
 
@@ -586,6 +644,15 @@ it).
    the website.") + "TEST" while the provider is mock.
 6. Every Lua change follows Z03: original from patch-B, our hunk documented, `luac5.1 -p`, staged into the next patch release.
 
+**CHANGED (core):** (1) P20.2 found the native packet: **`SMSG_CUSTOM_ASCENSION_POINTS_UPDATE` = 0x0905 `{u8 initial, u8
+currency, u32 value}`** (Extensions.dll handler 0x10364CE0; `refs/re-notes/P20-dp-balance.md`). The core sends `{0, 2, dp}` with
+every `BB_SHOP_BALANCE`, which also raises `ASCENSION_CUSTOM_POINTS_DONATION_POINTS_VALUE_CHANGED`; the Lua fallback ships as
+planned. `GetDPPrice` reads field 4 of the client's VanityCollection row (proven); that the streamed row replaces it is H5.
+(2) `CONFIG_WEB_SHOP_ENABLED` is pushed by the shop's own `RegisterAscensionClientConfig` source (no `CoA.ClientBooleanConfigs`
+line needed). (3) Point 4: 3.3.5 cannot open a browser from Lua for a URL that is not Ascension's, so `/shop` opens the new
+Shop window and the DP counter / "+" show the website address (`Shop.WebUrl` + `/shop/points`) in a copyable box.
+(4) Hunks: `client/patches/p20/vanitystore.py`; the new addon is our own code in git: `client/addons/Bronzebeard_Shop`.
+
 ### 10.3 Bronzebeard shop channel (new, for the new Shop window and replies)
 
 Transport both ways = addon messages, which the client already routes (C_Hook) and the server already sends:
@@ -611,6 +678,13 @@ Transport both ways = addon messages, which the client already routes (C_Hook) a
 
 Error codes (all surfaces): `insufficient_funds, owned, not_sold, not_eligible, limit_reached, gift_not_allowed, target_offline_required,
 shop_disabled, wallet_locked, rate_limited, internal`.
+
+**CHANGED (core):** payload details as implemented (`src/server/coa/BronzebeardShop.cpp`): `BB_SHOP_CONFIG` adds `gifts`;
+`BB_SHOP_BALANCE` = `{dp,vp,locked,pending,test}`; `WEB_SHOP_PURCHASE_SUCCESS` = `{orderId,sku,duplicate}`; `BB_SHOP_HISTORY` =
+`{page, orders:[[id,surface,state,totalDp,totalVp,createdUnix,"sku,sku"]…]}` (10 per page); `buy`/`gift` accept `currency:"VP"`.
+Idempotency keys stored: `ig:<guid>:<item>:<minute>` for the native DP button, `bb:<idem>` for BBSHOP requests. A `buy`/`gift`
+without a valid `sku`/`idem` (`[A-Za-z0-9:_.-]`, ≤ 48) is dropped like malformed JSON. `max_per_account` is not enforced by
+the core yet (no offer sets it).
 
 ### 10.4 Pushes
 
@@ -650,6 +724,16 @@ Auth: **B** launcher bearer, **W** web cookie + Origin + `X-CSRF-Token` + JSON b
 | `GET /v1/shop/mock/checkout/{session}` · `POST …/{session}/{action}` | session token in URL (single use) | §9.3, only when provider = mock |
 | `POST /v1/shop/vote/{site}/start` · `POST /v1/shop/vote/callback/{site}` | B/W · site secret | §5.3 |
 | `GET /v1/shop/admin/*` (orders, payments, wallets, audit, integrity), `POST …/grant`, `…/refund`, `…/orders/{id}/redeliver`, `…/offers/{sku}` (price/visibility), `…/rules`, `…/wipe-test` | A | §12 |
+
+**CHANGED (api):** endpoints added for §13.5 features the table above had no route for: `POST /v1/shop/orders/{id}/resend`
+(B/W, re-send = failed lines back to `pending`, 5/day), `GET /v1/shop/gifts` (B/W, gifts received), `PATCH /v1/shop/wallet
+{monthlyLimit}` (B/W, self-set limit, refused orders answer `limit_reached`), `POST /v1/shop/offers/{sku}/preview` (B/W, queues the
+`preview` notice); admin: `POST …/admin/give`, `POST …/admin/wallets/{account}/lock|unlock`, `POST …/admin/payments/{id}/chargeback`
+(mock only), `GET|POST …/admin/rules`, `PATCH …/admin/promos/{id}`. Catalog query also takes `kind`, `giftable`, `wishlist`, `skus`
+(cart pricing), `pageSize`, `minDp`/`maxDp`, `cls`. Staff = gmlevel ≥ `shop.admin_min_gmlevel` (3) **or** a name in
+`shop.admin_accounts`. `mode = revoke` refunds are refused by bb-api (revoking needs the worldserver's in-memory state: `.shop
+refund … revoke`). Error HTTP codes: 409 (insufficient_funds, owned, limit_reached, gift_not_allowed, not_cancellable), 403
+(not_eligible, wallet_locked), 404 (not_sold), 503 (shop_disabled, payments_unavailable).
 
 Rate limits (README style): orders 20/h per account, checkout 10/h, refund requests 5/day, wishlist 60/h, catalog/suggest
 reads 120/min. All writes audited (`audit_log` event `shop.*` + `shop_audit`). Characters for `target` are validated as the
@@ -712,6 +796,12 @@ so bb-api may add fields freely; a rename needs a matching launcher change.
 | `.shop wipe-test` | remove test-mode DP/payments (asks for `.shop wipe-test confirm`) |
 
 The website/launcher admin pages call the same operations through `/v1/shop/admin/*`.
+
+**CHANGED (core):** as built: `.shop grant` takes DP only (no VP argument yet); `<orderId>` may be `last@<character>` (that
+account's newest order) for `order`, `redeliver` and `refund`; `.shop status`, `balance`, `order`, `orders` need GM ≥ 2, the
+rest SEC_ADMINISTRATOR; all work from the console. Grant/give/take refuse the GM's own account; take refuses more than the
+wallet holds. `.shop wipe-test` re-derives the touched wallets from the remaining ledger. The `.shop` writes go to
+`shop_audit` (`wallet.*`, `order.*`, `catalog.reload`, `integrity.audit`); the delivery worker writes `line.*` / `order.*`.
 
 ---
 

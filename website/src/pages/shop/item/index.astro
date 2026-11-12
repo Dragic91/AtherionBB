@@ -1,0 +1,10 @@
+---
+// Shop offer (P20 spec §13.3): static shell, live data from bb-api (/api/v1/shop/*) in the ShopOffer island.
+import ShopLayout from '../../../layouts/ShopLayout.astro';
+import ShopOffer from '../../../islands/shop/ShopOffer.svelte';
+import { shopArt } from '../../../lib/art.ts';
+const art = shopArt();
+---
+<ShopLayout title="Shop offer" description="Offer details, price and delivery." lead="Offer details, price and delivery." current="/shop/browse/" heroArt="ls-zulgurub">
+  <ShopOffer client:load art={art} />
+</ShopLayout>

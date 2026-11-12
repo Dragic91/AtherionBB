@@ -41,7 +41,7 @@ our numbers in §3 are our own.
 | The owner / staff | publish news, see that content is in sync with proof | content files, build reports |
 
 ### 1.3 Non-goals (v1)
-- No store, donations, shop or vote rewards. No paid anything.
+- ~~No store, donations, shop or vote rewards. No paid anything.~~ **Superseded by P20 (owner, 2026-11-12):** the shop at `/shop/*` (catalog, Donation Points, cart, gifts, orders) is specified in `docs/systems/P20-shop-spec.md` (§13.3 website). Payments run only against the MOCK provider (clearly labelled TEST, refused by bb-api in a production config, and a `PUBLIC_MODE` build never follows a mock checkout: OWNER-DECISIONS P20-O1/O3). Nothing here makes the shop or a payment page public (P17.6).
 - No forum, no comments, no own bug tracker (Bug report links out, §2.3), no wiki/database (no item/spell DB browser).
 - No talent calculator, no 3D model viewer, no item icons (icons are client art, see 1.4).
 - No CMS or admin web UI: content is files in git. No server-side rendering runtime in production (static + one API).

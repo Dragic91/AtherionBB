@@ -28,7 +28,7 @@ the content of releases, not the launcher mechanics). GOAL.md §2 and §3 set th
 | G7 | Small, signed Windows binary; engine crates unit-tested and reused by the publisher. | P16.2/P16.6 |
 
 ### 1.2 Non-goals (v1)
-- No public distribution, no store, no registration UI (accounts come from `server/scripts/65-account.sh` until P17.2).
+- No public distribution, no registration UI (accounts come from `server/scripts/65-account.sh` until P17.2). ~~No store~~ **Superseded by P20 (owner, 2026-11-12):** the launcher gets the Shop page, badge and delivery toasts of `docs/systems/P20-shop-spec.md` §13.4 (plan row P20.16); payments open in the system browser and use only the MOCK provider until the owner adds a real one (P20-O1/O3).
 - No embedded third-party web views (CoA's database/armory `WebContentsView`s), no GitHub bug tracker, no talent builder,
   no Discord linking, no YouTube embeds. External links open in the system browser only.
 - No telemetry. Diagnostics leave the PC only when the user exports them by hand (§2.12).

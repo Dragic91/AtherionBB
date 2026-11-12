@@ -133,6 +133,39 @@ delete/restore require the account to be out of the world and the character to h
   `/v1/account/stats`, `/v1/account/friends`, `/v1/feed/channels`, `/v1/armory/*`, `/v1/db/*`,
   `/v1/content/*`. Caddy feed: `forward_auth 127.0.0.1:8095 { uri /v1/feed/authorize; copy_headers X-Bb-Account }`.
 
+## Shop (P20)
+
+Contract: `docs/systems/P20-shop-spec.md` (§8 purchase transaction, §9 payments, §11 endpoints; bb-api deviations are its
+"CHANGED (api)" notes). Code: `crates/bb-api/src/shop/` (catalog, orders, wallet, payments, provider, mock, admin, integrity,
+pricing, fixtures). **Off by default** (`[shop] enabled = false`): the live realm keeps today's behaviour until the owner turns it
+on after the core's P20 migrations (P20.3) and deploy (P20.18).
+
+* Endpoints `/v1/shop/*`: `config`, `catalog`, `offers/{sku}` (+`/preview`), `search/suggest`, `packs`, `wallet` (GET/PATCH),
+  `ledger`, `orders` (GET/POST), `orders/{id}` (+`/cancel`, `/refund-request`, `/resend`), `gifts`, `wishlist[/{sku}]`
+  (GET/PUT/DELETE), `notices` (+`/seen`), `checkout`, `payments[/{id}]`, `payments/webhook/{provider}` (64 KiB, signature only),
+  `mock/checkout/{session}[/{action}]`, `admin/*` (orders, payments, wallets, audit, integrity, grant, give, refunds, redeliver,
+  offers, rules, promos, lock/unlock, wipe-test).
+* Money is append-only: every balance change is a `shop_ledger` row in the same transaction as the `shop_wallet` update; the
+  hourly integrity job (and `GET /v1/shop/admin/integrity`) re-derives every wallet and reports, never fixes.
+* Payments: provider adapter (`shop/provider.rs`), only the **mock** exists. It is refused at start unless `[server]
+  environment` is not `production`, `[shop.payments] mock_ack = "NO-REAL-MONEY"` and every configured origin is loopback/LAN.
+* Grants: `sql/grants-shop.sql.in`, applied by `85-api.sh grant` once the shop tables exist.
+* Tests: `tests/shop.rs` (19 integration tests) + `src/shop/pricing.rs` against the shared vectors `tests/shop/vectors.json`
+  (repo root). Isolated test schema: `BB_API_TEST_DB=bb_shop_test BB_API_TEST_USER=bb_shop_test ./85-api.sh test-db` (loads
+  `sql/test-shop-schema.sql`), then `./85-api.sh test` with the same variables. Website e2e: `website/playwright.shop.config.ts`.
+
+```toml
+# dev / private test install only — a production config refuses the mock
+[server]
+environment = "dev"
+[shop]
+enabled = true
+web_url = "http://127.0.0.1:4321"     # checkout return + mock TEST page base (through the site's /api proxy)
+[shop.payments]
+provider = "mock"
+mock_ack = "NO-REAL-MONEY"
+```
+
 ## Open items
 
 * `UNVERIFIED:` at_login faction/race change with Warcraft Reborn classes, and the worldserver character cache

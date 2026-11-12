@@ -1,0 +1,10 @@
+---
+// Your cart (P20 spec §13.3): static shell, live data from bb-api (/api/v1/shop/*) in the ShopCart island.
+import ShopLayout from '../../../layouts/ShopLayout.astro';
+import ShopCart from '../../../islands/shop/ShopCart.svelte';
+import { shopArt } from '../../../lib/art.ts';
+const art = shopArt();
+---
+<ShopLayout title="Your cart" description="Check your items, pick a character, send as a gift." lead="Check your items, pick a character, send as a gift." current="/shop/cart/" heroArt="ls-zulgurub">
+  <ShopCart client:load art={art} />
+</ShopLayout>

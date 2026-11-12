@@ -1,0 +1,10 @@
+---
+// Browse the shop (P20 spec §13.3): static shell, live data from bb-api (/api/v1/shop/*) in the ShopBrowse island.
+import ShopLayout from '../../../layouts/ShopLayout.astro';
+import ShopBrowse from '../../../islands/shop/ShopBrowse.svelte';
+import { shopArt } from '../../../lib/art.ts';
+const art = shopArt();
+---
+<ShopLayout title="Browse the shop" description="Every offer, with filters, sorting and search." lead="Every offer, with filters, sorting and search." current="/shop/browse/" heroArt="ls-zulgurub">
+  <ShopBrowse client:load art={art} />
+</ShopLayout>

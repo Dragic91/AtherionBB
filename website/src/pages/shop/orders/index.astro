@@ -1,0 +1,10 @@
+---
+// Your orders (P20 spec §13.3): static shell, live data from bb-api (/api/v1/shop/*) in the ShopOrders island.
+import ShopLayout from '../../../layouts/ShopLayout.astro';
+import ShopOrders from '../../../islands/shop/ShopOrders.svelte';
+import { shopArt } from '../../../lib/art.ts';
+const art = shopArt();
+---
+<ShopLayout title="Your orders" description="Purchase history, delivery, payments, points history and gifts." lead="Purchase history, delivery, payments, points history and gifts." current="/shop/orders/" heroArt="ls-blackrock-depths">
+  <ShopOrders client:load art={art} />
+</ShopLayout>

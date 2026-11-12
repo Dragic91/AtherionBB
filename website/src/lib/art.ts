@@ -50,6 +50,18 @@ export const KEY_ART = {
   error: 'ls-scholomance',
 } as const;
 
+/**
+ * Shop art handed to the shop islands as a prop (P20 spec §3.4): null in every build without client art, so public
+ * bundles never contain a client-art path. `icon` keys are item icon names (Interface\Icons, lower-case, `_` → `-`).
+ */
+export interface ShopArt { base: string; dp: boolean; vp: boolean; promo: boolean; cats: string[]; banners: string[] }
+export function shopArt(): ShopArt | null {
+  if (!ART_ON) return null;
+  const keys = Object.keys(manifest);
+  const pick = (p: string) => keys.filter((k) => k.startsWith(p)).map((k) => k.slice(p.length));
+  return { base: '/client-art/', dp: keys.includes('shop-dp'), vp: keys.includes('shop-vp'), promo: keys.includes('shop-promo'), cats: pick('shop-cat-'), banners: pick('shop-banner-') };
+}
+
 /** Home hero "game versions" tabs: one cinematic loop each. */
 export const HERO_VIDEOS = { reborn: 'bb-dwarf-hunter', live: 'bb-horde-fire', restoration: 'bb-lichking-throne' } as const;
 /** Closing call-to-action band: the dwarf riding up to the gates of Ironforge (WoW intro). */

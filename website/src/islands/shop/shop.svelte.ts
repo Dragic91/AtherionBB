@@ -1,0 +1,162 @@
+// Shared state of the shop islands (P20 spec §13.3): session, shop config, wallet, cart (this browser), wishlist set.
+// Every island on a shop page imports this one module, so the balance bar, cards and pages stay in step. Prices,
+// balances and ownership always come from bb-api (/api/v1/shop/*); the cart only remembers SKUs.
+import { ApiError, errorText, getSession, request, type Session } from '../api.ts';
+import { toast } from '../toast.ts';
+
+export interface Flags { giftable: boolean; refundable: boolean; accountUnlock: boolean; deliverToBags: boolean; new: boolean; featured: boolean; limited: boolean }
+export interface Offer {
+  sku: string; kind: 'vanity' | 'item' | 'service' | 'bundle'; name: string; quality: number; itemId: number | null; itemCount: number; icon: string | null;
+  category: string | null; categoryName: string | null; service: string | null; powerClass: string; origin: string;
+  priceDp: number | null; priceVp: number | null; salePriceDp: number | null; saleEndsAt: string | null; saleLabel: string | null; discountPct: number | null;
+  bundlePriceDp: number | null; ownedLines: string[]; finalPriceDp: number | null; lineCount: number; availableTo: string | null; maxPerAccount: number | null;
+  allowableClass: number; flags: Flags; owned: boolean | null; wishlisted: boolean | null; purchasable: boolean;
+}
+export interface Category { slug: string; name: string; icon: string | null; parent: string | null; count: number }
+export interface Catalog { catalogVersion: string; total: number; page: number; pageSize: number; hasMore: boolean; offers: Offer[]; categories: Category[] }
+export interface ShopConfig { enabled: boolean; test: boolean; provider: string; paymentsAvailable: boolean; refundDays: number; cancelSecs: number; maxLines: number; giftMessageMax: number }
+export interface Wallet { dp: number; vp: number; promoDp: number; locked: boolean; pending: number; unseenNotices: number; spentThisMonth: number; monthlyLimit: number | null; test: boolean }
+export interface ShopArt { base: string; dp: boolean; vp: boolean; promo: boolean; cats: string[]; banners: string[] }
+
+export const shop = $state({
+  ready: false,
+  session: null as Session | null,
+  config: null as ShopConfig | null,
+  wallet: null as Wallet | null,
+  cart: [] as string[],
+  wish: new Set<string>(),
+  error: '',
+});
+
+const CART = 'bb:shop:cart';
+const read = () => { try { return JSON.parse(localStorage.getItem(CART) ?? '[]') as string[]; } catch { return []; } };
+const save = () => { try { localStorage.setItem(CART, JSON.stringify(shop.cart)); } catch { /* storage blocked: cart lives for this page */ } };
+
+let booting: Promise<void> | null = null;
+/** Load session + config + wallet once per page (every island calls it). */
+export function boot(): Promise<void> {
+  booting ??= (async () => {
+    shop.cart = read();
+    try {
+      const [s, c] = await Promise.all([getSession().catch(() => null), request<ShopConfig>('GET', '/shop/config')]);
+      shop.session = s;
+      shop.config = c;
+      if (s && c.enabled) await refreshWallet();
+    } catch (e) {
+      shop.error = errorText(e);
+    } finally {
+      shop.ready = true;
+    }
+  })();
+  return booting;
+}
+
+export async function refreshWallet() {
+  if (!shop.session) return;
+  try { shop.wallet = await request<Wallet>('GET', '/shop/wallet'); } catch { /* keep the last value */ }
+}
+
+export function loginHref() {
+  return `/account/login/?next=${encodeURIComponent(location.pathname + location.search)}`;
+}
+
+export function addToCart(o: Offer) {
+  if (o.kind !== 'item' && shop.cart.includes(o.sku)) { toast('info', `${o.name} is already in your cart.`); return; }
+  if (shop.cart.length >= (shop.config?.maxLines ?? 20)) { toast('warn', 'Your cart is full.'); return; }
+  shop.cart = [...shop.cart, o.sku];
+  save();
+  toast('success', `${o.name} added to your cart.`);
+}
+export function removeFromCart(sku: string, all = false) {
+  const i = shop.cart.indexOf(sku);
+  shop.cart = all ? shop.cart.filter((s) => s !== sku) : shop.cart.filter((_, j) => j !== i);
+  save();
+}
+export function clearCart() { shop.cart = []; save(); }
+
+export async function toggleWish(o: Offer): Promise<boolean | null> {
+  if (!shop.session) { location.assign(loginHref()); return null; }
+  const on = !(o.wishlisted ?? shop.wish.has(o.sku));
+  try {
+    await request(on ? 'PUT' : 'DELETE', `/shop/wishlist/${encodeURIComponent(o.sku)}`, on ? { notifySale: true } : undefined);
+    if (on) shop.wish.add(o.sku); else shop.wish.delete(o.sku);
+    shop.wish = new Set(shop.wish);
+    toast('success', on ? `${o.name} is on your wishlist. We tell you when it goes on sale.` : `${o.name} removed from your wishlist.`);
+    return on;
+  } catch (e) { toast('error', errorText(e)); return null; }
+}
+
+export const idem = () => (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+
+/** Quick buy / cart checkout: one POST, then an Undo toast for the cancel window (spec §8.5). */
+export async function placeOrder(body: { lines: Array<{ sku: string; currency?: 'DP' | 'VP' }>; target?: { guid: number }; gift?: { toCharacter: string; message?: string } }) {
+  const order = await request<Order>('POST', '/shop/orders', { ...body, idemKey: idem() });
+  await refreshWallet();
+  return order;
+}
+
+export async function cancelOrder(id: string) {
+  const o = await request<Order>('POST', `/shop/orders/${id}/cancel`);
+  await refreshWallet();
+  return o;
+}
+
+export interface OrderLine { lineNo: number; sku: string; kind: string; name: string; icon: string | null; quality: number | null; count: number; priceDp: number; priceVp: number; state: string; deliveredAt: string | null; detail: string | null; refundable: boolean }
+export interface Order {
+  id: string; state: string; surface: string; createdAt: string; paidAt: string | null; deliveredAt: string | null; totalDp: number; totalVp: number;
+  target: { guid: number; name: string | null } | null; gift: { toCharacter: string | null; message: string | null; from: string | null } | null; lines: OrderLine[];
+  canCancel: boolean; cancelUntil: string | null; canRequestRefund: boolean; refundUntil: string | null; canResend: boolean;
+}
+
+// ----------------------------------------------------------------------------------------------- formatting
+
+const nf = new Intl.NumberFormat('en-US');
+export const num = (n: number) => nf.format(n);
+export const money = (minor: number, cur = 'USD') => new Intl.NumberFormat('en-US', { style: 'currency', currency: cur }).format(minor / 100);
+export const date = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+/** "2 d 4 h", "3 h 12 min", "12 min 30 s" until `iso` (honest countdown: the real end time, never reset). */
+export function left(iso: string, now = Date.now()): string {
+  const s = Math.max(0, Math.floor((Date.parse(iso) - now) / 1000));
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  if (d > 0) return `${d} d ${h} h`;
+  if (h > 0) return `${h} h ${m} min`;
+  return `${m} min ${s % 60} s`;
+}
+
+/** A clock that ticks once a second while a countdown is on screen. */
+export const clock = $state({ now: Date.now() });
+let ticking = false;
+export function tick() {
+  if (ticking || typeof window === 'undefined') return;
+  ticking = true;
+  setInterval(() => { if (document.visibilityState === 'visible') clock.now = Date.now(); }, 1000);
+}
+
+export const KIND: Record<string, string> = { vanity: 'Collection unlock', item: 'Item', service: 'Character service', bundle: 'Bundle' };
+export const ORIGIN: Record<string, string> = { 'ascension-custom': 'Ascension design', 'blizzard-model': 'Blizzard model', bronzebeard: 'Bronzebeard' };
+export const STATE: Record<string, string> = {
+  created: 'Created', paid: 'Paid, waiting for delivery', delivering: 'Delivering', delivered: 'Delivered', partially_delivered: 'Partly delivered', failed: 'Delivery failed',
+  refund_requested: 'Refund requested', refunded: 'Refunded', cancelled: 'Cancelled', pending: 'Pending', skipped_owned: 'Already owned', mailed: 'Sent by mail',
+  succeeded: 'Paid', charged_back: 'Charged back',
+};
+export const CLASS_NAMES = ['Warrior', 'Paladin', 'Hunter', 'Rogue', 'Priest', 'Death Knight', 'Shaman', 'Mage', 'Warlock', '', 'Druid'];
+
+/** Icon URL of an item icon in builds with client art (null otherwise: the card shows its neutral glyph). */
+export const iconUrl = (art: ShopArt | null, icon: string | null) => (art && icon ? `${art.base}shop-icon-${icon.replace(/_/g, '-')}.webp` : null);
+export const catUrl = (art: ShopArt | null, icon: string | null) => {
+  const k = icon?.replace(/^category-icon-/, '');
+  return art && k && art.cats.includes(k) ? `${art.base}shop-cat-${k}.webp` : null;
+};
+/** Promo tile art for an offer whose name matches a captured mount render (private builds only). */
+export function bannerFor(art: ShopArt | null, name: string): string | null {
+  if (!art) return null;
+  const n = name.toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, '-');
+  const hit = art.banners.find((b) => n.includes(b));
+  return hit ? `${art.base}shop-banner-${hit}.webp` : null;
+}
+
+export function apiErr(e: unknown): string {
+  if (e instanceof ApiError && e.code === 'insufficient_funds') return `${e.message}. Get more Donation Points on the Points page.`;
+  return errorText(e);
+}

@@ -1,0 +1,10 @@
+---
+// Shop (P20 spec §13.3): static shell, live data from bb-api (/api/v1/shop/*) in the ShopHome island.
+import ShopLayout from '../../layouts/ShopLayout.astro';
+import ShopHome from '../../islands/shop/ShopHome.svelte';
+import { shopArt } from '../../lib/art.ts';
+const art = shopArt();
+---
+<ShopLayout title="Shop" description="Cosmetics, convenience and character services for Bronzebeard, with Donation Points shared by the website, the launcher and the game." lead="Cosmetics, convenience and character services for Bronzebeard, with Donation Points shared by the website, the launcher and the game." current="/shop/" heroArt="ls-zulgurub">
+  <ShopHome client:load art={art} />
+</ShopLayout>
