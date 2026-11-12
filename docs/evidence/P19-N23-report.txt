@@ -1,0 +1,180 @@
+P19 batch N2 + N3 (worktree p19-n23, branch bb/p19-n23) - 2026-11-12
+=====================================================================
+
+Scope: docs/PLAN.md P19.N2 (creature identity drift: KillCredit, rank, type, family, name/subname, models, IconName) and
+P19.N3 (HealthModifier / ManaModifier, owner default P19-N3: cache multipliers for in-scope creatures).
+Source of every value: ascension-data/cachedata/by-mode/warcraft-reborn/creaturecache.tsv.gz (what live Bronzebeard
+clients were sent in SMSG_CREATURE_QUERY_RESPONSE), row number per SQL statement and per done row.
+Rows: refs/parity/P19-creatures.tsv kind=differs, scope ok. Status of every row: refs/parity/P19-N23-done.tsv.
+No spawns are added or moved (creature_template / creature_template_model only), so the shared guid ranges
+(refs/parity/GUID-RANGES.md) do not apply to this batch.
+
+Core commit (worktree, not pushed): 5dcf6874a "P19.N2/N3: creature identity, kill credit and Health/Mana multipliers as
+live Bronzebeard sent them" (its message says 2,501 data-check creatures; the generated cases hold 2,491 after the
+trial-target and CoA-only exclusions)
+  data/sql/updates/pending_db_world/rev_20261116_23_bb_p19_n2_01_creature_names.sql          name/subname/IconName
+  data/sql/updates/pending_db_world/rev_20261116_23_bb_p19_n2_02_creature_type_family.sql    type/family
+  data/sql/updates/pending_db_world/rev_20261116_23_bb_p19_n2_03_creature_rank.sql           rank
+  data/sql/updates/pending_db_world/rev_20261116_23_bb_p19_n2_04_creature_kill_credit.sql    KillCredit1/2
+  data/sql/updates/pending_db_world/rev_20261116_23_bb_p19_n2_05_creature_models.sql         creature_template_model
+  data/sql/updates/pending_db_world/rev_20261116_23_bb_p19_n3_01_creature_health_mana_modifier.sql
+  src/server/coa/CoAGameplayTest.cpp, apps/coa-gameplay-test/run.py + README.md: new metric creature_query_mismatches
+    (keeps the whole SMSG_CREATURE_QUERY_RESPONSE per entry; returns a bitmask of the fields that differ from "expect")
+  apps/coa-gameplay-test/scenarios/bb-P19-N3-creature-health-with-scaling.json
+  apps/coa-gameplay-test/scenarios/bb-P19-N2-kill-credit-quests.json
+  apps/coa-gameplay-test/scenarios/bb-P19-N23-creature-query-matches-cache-1..5.json   (data check, 2,491 creatures)
+  apps/coa-gameplay-test/scenarios/vanilla-dungeon-boss-rank.json   (touched upstream: Ogom the Wretched 5711 is rank 1
+    on Bronzebeard, cache row 3901; the CoA case took rank 3 from the CoA slice)
+Generators (repo refs/parity/tools, read-only on their inputs):
+  p19_n23_gen.py (decisions + SQL) · p19_n23_scenarios.py · p19_n23_health.py · p19_n23_pick.py (health samples)
+  p19_n23_touch.py (upstream scenarios that can see a changed field) · p19_n23_done.py · p19_n23_uneasy.py
+
+Before / after (refs/parity/tools/parity.py; after = verify world coa_test_fc185721972d_world of the final run, the 6 SQL
+files applied; before = refs/parity/P19-creatures.tsv)
+----------------------------------------------------------------------------------------------------------------------
+                                  before   after   left = open / kept / equivalent / out of scope
+cached creatures that differ       3,216   1,288   (matched 6,846 -> 8,774; the rest differ only in fields below)
+HealthModifier                       895      19   8 open (2 sentinels 0.0 + 6 ID reuse) / 10 kept / 1 CoA-only
+ManaModifier                         740      12   5 open / 7 CoA-only
+KillCredit1                          525     468   242 open (no target template) / 3 kept / 222 equivalent or
+                                                   set to the de-duplicated credit / 1 CoA-only
+KillCredit2                          257     256   14 open / 241 equivalent / 1 CoA-only
+models                               520     421   418 open (display not in the client DBC) / 3 CoA-only
+type                                 463      30   5 open (ID reuse) / 25 CoA-only
+rank                                 327      13   5 open / 8 CoA-only
+family                               219       4   3 open / 1 CoA-only
+name                                  75      12   10 open (ID reuse) / 2 CoA-only
+subname                              227       1   1 CoA-only
+IconName                              38       0
+not in this batch: type_flags 445 -> 445, RacialLeader 1 -> 1, questie:* 156 -> 156
+Rows of P19-creatures.tsv: 8,711 -> 5,661. Quest objective targets without a spawn or credit source
+(P19-quests-objectives.tsv): 29 -> 28.
+"equivalent" = live sent the creature's own entry or the same credit twice; the single credit AC needs is what we
+have, so parity.py keeps listing them (it compares raw values).
+
+Decisions (how each field was handled)
+--------------------------------------
+- name/subname/IconName, type, family, rank: the cache value, after two checks. type/family must exist in
+  CreatureType.dbc / CreatureFamily.dbc (all did). ID reuse: where the live name shares no word with ours (and is
+  not a spelling variant) and our entry is spawned or scripted, our template is a different creature - left open
+  for a template of its own (N5): Basalthane 10189-10192 (live Molten Blood / Blazing Ravager / Onyxian Flamecaller
+  / Onyxian Overlord), Captain Korgash 49050 (live Brave Stonehide), Thaladorius Rex 542312 (live Winky Strongcog),
+  Chains of Woe 140447 (live Luzran), Ghost of Naxxramas 16419 (live Haunt), Hand of Gul'dan 855352 (live Wild Imp),
+  Empty Heart Container 900027 (Manastorm). Rokaro 10182 -> Rexxar is applied (stock 3.3.5 renamed the same NPC).
+  CoA-only: summons of CoA classes (ScriptName npc_ascension_<necromancer|cultist|tinker|...>) are out of scope.
+- models: the cache display list; 418 rows stay open because a cached display id is not in our client
+  CreatureDisplayInfo.dbc (newer live displays, e.g. 845515, 666667, 590063) - adding them would make the
+  creature invisible. DisplayScale/Probability are kept from our row with the same display, else from the same
+  slot, else 1 (the cache has no scale or probability).
+- KillCredit: AC credits the killed entry and then every KillCredit (Player::KilledMonster, PlayerQuest.cpp:
+  2204-2214), so a credit equal to the entry, or KC1 == KC2, counts one kill twice. Live sent such pairs on 223
+  creatures (e.g. 11673 Ancient Core Hound credits itself in both slots); the single-credit equivalent is used and
+  462 rows are "equivalent" (our value already is it). 256 rows are open: the credit target has no template (the
+  core would log and zero it, ObjectMgr.cpp:1261-1266) - they wait for the missing templates (N5), e.g. 1009055,
+  1005020, 1005014. Removals were checked against quest objectives: a credit ours gives and live did not is kept
+  when an in-scope quest needs that target and the target is neither spawned nor credited by SmartAI - 161783
+  Aberrant Flesh Remnant -> 161799 (Transsubstantiating the Flesh 1660015; n16 spawned 161783 for it) and 162766/
+  162767 Bat of the Other Side -> 163814 (A Sinister Family 1660084). The only removal is 92030 Sacrificial Chains
+  (it credited itself twice; no quest). So no quest loses a credit source; 6 quests gain one:
+    55 Morbent Fel (1200 -> 24782), 6822 The Molten Core (50512/50517/50959 -> 11673), 81244/81247 Dungeon Diving
+    (37 dungeon bosses -> 81042), 254108 Final Dig (295/1430 -> 996120), 1660015 (161791 -> 161799).
+- HealthModifier/ManaModifier: the cache value, except
+  - 0.0 in the cache (Dig Rat 3444, Rat 4075): a sentinel that would give 0 health, ours kept;
+  - 10 trial targets whose multiplier a pending SQL tuned to health seen on live Ascension (unscaled there):
+    Vazul 254168, Yahola 254169, Zazera 254170 (rev_20261031_70), Thar'zul 107028, Myrrkora 449327, Cahooey 610896,
+    Son of Arugal 772529, Blackfathom Ascendant 774803, Construct Surgeon 918530 (rev_20261102_300), Yil'da 255146
+    (rev_20261031_75). Their cache
+    values times our open-world scaling would miss the observed health (Yahola 41299 vs 68290 seen; Zazera took
+    13480 damage = cache 9.0 unscaled). Found when trials-611-614-kill-targets-spawned and trollbane-paragons-spawned
+    failed on the first draft; kept, both pass.
+  - creatures of the ID-reuse / CoA-only lists above.
+- Uneasy Citizen 30719: the creature cache has no 30719 (TSV and .wdb). Questie lists the Valley of Trials Uneasy
+  Citizen under 30719, but the live creature is 161791 "Uneasy Citizen" (in the cache, our template with the
+  SmartAI of quest 1660018 "Those Who Fell", 15 spawns): all 12 Questie points have a 161791 spawn 0.0-16.7 yd away
+  (10 within 7.4 yd). So it is a Questie ID error, not a missing NPC; template 30719 (WotLK Spitzpatrick's Bomber,
+  unspawned, no Bronzebeard cache row) stays. The N1 rows for 30719 are closed as "explained" in the done file.
+
+How C03 (creature scaling) and B06 (Destiny Weaver) interact, and the in-game proof
+----------------------------------------------------------------------------------
+Health on this core = ceil(creature_classlevelstats base x HealthModifier) (CreatureBaseStats::GenerateHealth),
+then CoACreatureScaling multiplies it by World 1.17 + 0.013 x level, Dungeon 2.5, Raid 2.2 or the MapHealth override
+(skipped for coa_boss_flex bosses, which take their flex health per player - MC bosses are not affected by
+HealthModifier at all). Destiny Weaver shows each player the creature at its own view level and scales the pool by
+the class/level stat row, so the multiplier carries into the view. The formula reproduces the upstream
+coa-creature-scaling values exactly (Guard Slip'kik 153973, Oggleflint 15234).
+bb-P19-N3-creature-health-with-scaling (creature scaling on) reads each sample at its world spawn:
+  kind                                   creature                            expected (asserted +-1)  old multiplier gave
+  normal NPC, Elwynn Forest              "Auntie" Bernice Stonefield 246     165                      158
+  normal mob, Dun Morogh                 Out-of-Control Automaton v1.1 162888 150                     145
+  rare elite (rank 4 -> 2), Elwynn       Narg the Taskmaster 79              386                      380
+  elite, Elwynn Forest                   Wayward Theologian 161713           1037                     996
+  elite, Dun Morogh                      Right Hand of His Majesty 161835    315                      293
+  dungeon elite (rank 3 -> 1), ST        Ogom the Wretched 5711              78480 (x2.5)             53760
+  dungeon boss, Blackrock Depths         Anger'rel 9035                      52280 (x2.5)             31370
+  Destiny Weaver view: a level 59 mage sees the level 6 automaton at 55 with 2614 health (old multiplier: 2510).
+Each also checks the rank the client is told. All passed in the final run.
+Observation for C03 (not changed here): Questie-X Bronzebeard records an observed health for about 150 fixed-level NPCs
+that the cache also has. Their ratio to base x cache multiplier clusters at 1.20-1.21 (36 NPCs) and 1.32 (13), while our world factor is 1.17 +
+0.013 x level (1.21-1.95 for levels 3-60). If those Questie numbers are live readings, live open-world health was
+lower than ours for levels above ~5; this is the "mobs too strong" axis of C03/B06 and needs an owner/C03 decision
+on CoA.CreatureScaling.World.Health, not a data change.
+
+Kill-credit proof (bb-P19-N2-kill-credit-quests)
+------------------------------------------------
+- A level 32 human takes Morbent Fel 55 from Sven Yorgen 311 (after 325), kills Morbent Fel 1200: objective 24782
+  counts 1 through KillCredit1, quest completes, turned in and rewarded. Before: 1200 had no credit.
+- A level 60 human with Dungeon Diving 81244 kills Edwin VanCleef 639 in the Deadmines: objective 81042 counts 1 and
+  the quest completes (live KillCredit1 on 37 dungeon bosses).
+
+Data check (bb-P19-N23-creature-query-matches-cache-1..5)
+---------------------------------------------------------
+For each of the 2,501 creatures the batch changed the client sends CMSG_CREATURE_QUERY and the response must equal the
+cache row (name, subname, IconName, type, family, rank, KillCredit1/2 without self/duplicate credits, models, Health/
+Mana modifier); fields left open are not compared. Any revert of these rows fails the case.
+
+Open (with reason; full list in refs/parity/P19-N23-done.tsv)
+-------------------------------------------------------------
+- models 418: cached display id missing from our client CreatureDisplayInfo.dbc (needs the live client DBC).
+- KillCredit 256: credit target has no creature_template (N5 missing creatures).
+- ID reuse 10 creatures (all their fields): our entry is a different creature; the live one needs a template (N5).
+- HealthModifier 2 sentinels (0.0) + ManaModifier/HealthModifier rows of the reuse list; 10 kept trial targets.
+- Not in this batch: type_flags 445, RacialLeader 1, questie:* 156 (level/faction/npcflag - Questie, not the cache).
+
+Upstream scenarios touched (selection by p19_n23_touch.py: a scenario asserts a metric that can see a changed field of
+an entry it uses, in Bronzebeard scope), 39 upstream cases, all in the final run:
+  adventure-mode-combat-lock bazaar-tokens-grey-while-leveling bazaar-tokens-scaled-max-level
+  bazaar-tokens-scaled-while-leveling brd-seven-mythic-health-8356 brotherhood-of-thieves-bandana-hidden-when-complete-9023
+  challenges-adventure-mode-health-preview-9033 collection-companion-creatures companion-gimbly-scale-11251
+  dungeon-completion-resurrects dungeon-final-boss-normal-spoils dungeon-loot-scaling-max-level-leader
+  dungeon-normal-boss-kit-damage equipped-gear-loot-no-npc-equipment-10618 equipped-gear-loot-no-placeholder-7624
+  fix-o-tron-summon item-scaling-creature-loot item-scaling-creature-loot-scaling-off-7178 item-scaling-key-equals-item-level
+  lfg-final-boss-reward lfg-level-60-reward lfg-ordinary-group-no-reward lfg-other-wing-boss-no-reward
+  lfg-shared-final-boss-arugals-rise lfg-sibling-wing-boss-7378 mulgore-malgorm-enrage quest-5614-bfd-lfg-objective-akumai
+  quest-5621-gnomeregan-wing-lfg-objective quest-log-overflow-kill-credit-and-promotion quest-shadewell-oracle-drops-6324
+  quest-slimy-solution-vial-corpse-8529 quest-target-respawn-classes reborn-guardian-aoe-avoidance
+  reborn-mystic-murder-rush-10890 rfc-taragaman-normal-pillars-7236 rfc-taragaman-pillars-outlast-slowed-nova-7764
+  road-embryo-lifts-fallen-player-10968 shadowfury-shadow-crash-pure-shadow-gate-11166 vanilla-dungeon-boss-rank
+  plus coa-creature-scaling and destiny-weaver-scaling (C03/B06). trials-611-614-kill-targets-spawned and
+  trollbane-paragons-spawned were in the touched set until their creatures were kept; both passed with the SQL
+  (mine3-112419, VERIFY ALL: PASSED).
+
+Config changes needed: none (SQL + test harness only).
+
+Final verify run
+----------------
+$ python3 -B tools/verify_all.py --settings conf/verify-all.json --gameplay-jobs 1 --gameplay-db-workers 4 \
+    --stages source,build,unit,harness,gameplay --base bb/bronzebeard/main --jobs 6 \
+    --harness prestige_realm_cap extension_packets warcraft_reborn --scenario <117 ids: every bb-* in the worktree
+    (incl. the 7 new) + the 39 touched upstream cases above except bazaar-tokens-scaled-while-leveling + coa-creature-scaling
+    + destiny-weaver-scaling>
+source PASSED 15/15 · build PASSED · unit PASSED · harness PASSED 3/3 · gameplay PASSED 117 passed, 0 failed
+VERIFY ALL: PASSED  (~/bb-runtime/run/verify-p19-n23/final2-113622/report.json)
+$ same command with --scenario bazaar-tokens-scaled-while-leveling
+source PASSED · build PASSED · unit PASSED · harness PASSED · gameplay PASSED 1 passed
+VERIFY ALL: PASSED  (~/bb-runtime/run/verify-p19-n23/final2b-114318/report.json)
+Why two runs: bazaar-tokens-scaled-while-leveling kills ten Northshire Kobold Vermin by spawn guid. In one shared
+worldserver, quest-log-overflow-kill-credit-and-promotion, the other two bazaar cases and the adventure-mode cases kill
+the same vermin first, so it finds none alive ("No matching nearby creature among 13-15"), at 15 lanes and at 1. That
+happens only when this selection runs together. It passed alone without this batch's SQL (base-112022) and with it
+(mine3-112419, final2b). The first final run (final-112759) failed source/check_comments on an explanatory comment in
+CoAGameplayTest.cpp (removed) and only that case in gameplay (117/118).
