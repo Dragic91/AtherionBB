@@ -1,0 +1,230 @@
+# P10 batch 10: Tiraxis Stones of Retreat (900010) and Heirlooms (900011) vs the Bronzebeard item cache
+
+Source: hertigservices/ascension-data cachedata/by-mode/warcraft-reborn/itemcache.tsv.gz (Bronzebeard client WDB
+caches 2025-10-30 .. 2026-09-04; local copy E:\Bronzebeard\refs-data). DB rows: coa_test_9e3336b8e4ee_world (the
+batch 9 gameplay world copy, = bb/bronzebeard/main c308b7c71 data), npc_vendor + item_template + spell_target_position
+of each stone's taught spell (spellid_2) for the destination map. Script: scratchpad t2.py (read-only).
+Change: data/sql/updates/pending_db_world/rev_20261116_91_bb_tiraxis_lists.sql.
+
+Counts: 900010 167 rows -> 87 (61 absent from the cache removed, 19 cached Outland stones hidden);
+        900011 46 rows -> 32 (14 absent from the cache removed).
+Same-stone check (a missing id that is a CoA id of a cached stone): 1880045 Goldshire = 1780051 and 1880046 Razor
+Hill = 1780054 (same taught spell 1777086/1777089; the cached ids stay on the list); 777018 = 1175646, 777019 and
+102188 = 1175645, 1175643 = 102180 (1175643 even teaches 777008, Booty Bay), 1175644 = 102182: all Outland, so the
+cached twins are hidden too. Heirloom caches 1339058-1339064 share names with the cached 1339065-1339071, but those
+are different items (full slot set with 3 weapon tokens, 13-14 members vs 8-9), so nothing was swapped in.
+
+list	item	name	destination map	cache	same name in cache	result
+900010	423	Stone of Retreat: Warsong Hold	571	OUT	-	removed (absent)
+900010	424	Stone of Retreat: Valiance Keep	571	OUT	-	removed (absent)
+900010	425	Stone of Retreat: Coldarra	571	OUT	-	removed (absent)
+900010	426	Stone of Retreat: Unu'pe	571	OUT	-	removed (absent)
+900010	427	Stone of Retreat: Vengeance Landing	571	OUT	-	removed (absent)
+900010	428	Stone of Retreat: New Agamand	571	OUT	-	removed (absent)
+900010	429	Stone of Retreat: Utgarde Keep	571	OUT	-	removed (absent)
+900010	430	Stone of Retreat: Valgarde	571	OUT	-	removed (absent)
+900010	431	Stone of Retreat: Westguard Keep	571	OUT	-	removed (absent)
+900010	432	Stone of Retreat: Naxxramas (Dragonblight)	571	OUT	-	removed (absent)
+900010	433	Stone of Retreat: Wintergarde Keep	571	OUT	-	removed (absent)
+900010	434	Stone of Retreat: Wyrmrest Temple	571	OUT	-	removed (absent)
+900010	435	Stone of Retreat: Moa'ki Harbor	571	OUT	-	removed (absent)
+900010	436	Stone of Retreat: Agmar's Hammer	571	OUT	-	removed (absent)
+900010	437	Stone of Retreat: Azjol-Nerub	571	OUT	-	removed (absent)
+900010	438	Stone of Retreat: Venture Bay	571	OUT	-	removed (absent)
+900010	439	Stone of Retreat: Conquest Hold	571	OUT	-	removed (absent)
+900010	440	Stone of Retreat: Westfall Brigade Encampment	571	OUT	-	removed (absent)
+900010	441	Stone of Retreat: The Argent Stand	571	OUT	-	removed (absent)
+900010	442	Stone of Retreat: Drak'Tharon Keep	571	OUT	-	removed (absent)
+900010	443	Stone of Retreat: Gundrak	571	OUT	-	removed (absent)
+900010	444	Stone of Retreat: Lakeside Landing	571	OUT	-	removed (absent)
+900010	445	Stone of Retreat: Nesingwary Base Camp	571	OUT	-	removed (absent)
+900010	446	Stone of Retreat: Ulduar	571	OUT	-	removed (absent)
+900010	447	Stone of Retreat: K3	571	OUT	-	removed (absent)
+900010	448	Stone of Retreat: Grom'arsh Crash-Site	571	OUT	-	removed (absent)
+900010	449	Stone of Retreat: Frosthold	571	OUT	-	removed (absent)
+900010	450	Stone of Retreat: Brunnhildar Village	571	OUT	-	removed (absent)
+900010	451	Stone of Retreat: Dun Niffelem	571	OUT	-	removed (absent)
+900010	452	Stone of Retreat: Argent Tournament Grounds	571	OUT	-	removed (absent)
+900010	453	Stone of Retreat: The Shadow Vault	571	OUT	-	removed (absent)
+900010	454	Stone of Retreat: Blackwatch	571	OUT	-	removed (absent)
+900010	455	Stone of Retreat: Icecrown Citadel	571	OUT	-	removed (absent)
+900010	456	Stone of Retreat: The Argent Vanguard	571	OUT	-	removed (absent)
+900010	457	Stone of Retreat: Zim'Torga	571	OUT	-	removed (absent)
+900010	458	Stone of Retreat: Amberpine Lodge	571	OUT	-	removed (absent)
+900010	459	Stone of Retreat: Camp Oneqwah	571	OUT	-	removed (absent)
+900010	460	Stone of Retreat: Camp Winterhoof	571	OUT	-	removed (absent)
+900010	461	Stone of Retreat: Stars' Rest	571	OUT	-	removed (absent)
+900010	462	Stone of Retreat: Venomspite	571	OUT	-	removed (absent)
+900010	102178	Stone of Retreat: Allerian Stronghold	530	IN	-	hidden (Outland, D-022/A10)
+900010	102179	Stone of Retreat: Altar of Shatar	530	OUT	-	removed (absent)
+900010	102180	Stone of Retreat: Cenarion Refuge	530	IN	-	hidden (Outland, D-022/A10)
+900010	102181	Stone of Retreat: Cosmowrench	530	IN	-	hidden (Outland, D-022/A10)
+900010	102182	Stone of Retreat: Evergrove	530	IN	-	hidden (Outland, D-022/A10)
+900010	102183	Stone of Retreat: Falcon Watch	530	OUT	-	removed (absent)
+900010	102184	Stone of Retreat: Garadar	530	IN	-	hidden (Outland, D-022/A10)
+900010	102185	Stone of Retreat: Honor Hold	530	IN	-	hidden (Outland, D-022/A10)
+900010	102186	Stone of Retreat: Ogri'la	530	IN	-	hidden (Outland, D-022/A10)
+900010	102187	Stone of Retreat: Orebor Harborage	530	IN	-	hidden (Outland, D-022/A10)
+900010	102188	Stone of Retreat: Sanctum of the Stars	530	OUT	1175645(spell2=777019,src=131)	removed (absent)
+900010	102189	Stone of Retreat: Shadowmoon Village	530	IN	-	hidden (Outland, D-022/A10)
+900010	102190	Stone of Retreat: Stonebreaker Hold	530	IN	-	hidden (Outland, D-022/A10)
+900010	102191	Stone of Retreat: Swamprat Post	530	OUT	-	removed (absent)
+900010	102192	Stone of Retreat: Sylvanaar	530	OUT	-	removed (absent)
+900010	102193	Stone of Retreat: Telaar	530	IN	-	hidden (Outland, D-022/A10)
+900010	102194	Stone of Retreat: Telredor	530	OUT	-	removed (absent)
+900010	102195	Stone of Retreat: Temple of Telhamat	530	OUT	-	removed (absent)
+900010	102196	Stone of Retreat: The Stormspire	530	IN	-	hidden (Outland, D-022/A10)
+900010	102197	Stone of Retreat: Thrallmar	530	IN	-	hidden (Outland, D-022/A10)
+900010	102198	Stone of Retreat: Thunderlord Stronghold	530	OUT	-	removed (absent)
+900010	102199	Stone of Retreat: Toshley's Station	530	OUT	-	removed (absent)
+900010	102200	Stone of Retreat: Wildhammer Stronghold	530	IN	-	hidden (Outland, D-022/A10)
+900010	102201	Stone of Retreat: Zabra'jin	530	IN	-	hidden (Outland, D-022/A10)
+900010	134996	Stone of Retreat: Orgrimmar	1	IN	777000(spell2=777000,src=112)	kept
+900010	134997	Stone of Retreat: Stormwind	0	IN	777003(spell2=777003,src=136)	kept
+900010	777000	Stone of Retreat: Orgrimmar	1	IN	134996(spell2=777000,src=387)	kept
+900010	777001	Stone of Retreat: Undercity	0	IN	-	kept
+900010	777002	Stone of Retreat: Thunder Bluff	1	IN	-	kept
+900010	777003	Stone of Retreat: Stormwind	0	IN	134997(spell2=777003,src=391)	kept
+900010	777004	Stone of Retreat: Darnassus	1	IN	-	kept
+900010	777005	Stone of Retreat: Ironforge	0	IN	-	kept
+900010	777006	Stone of Retreat: Light's Hope	0	IN	-	kept
+900010	777007	Stone of Retreat: Everlook	1	IN	-	kept
+900010	777008	Stone of Retreat: Booty Bay	0	IN	-	kept
+900010	777009	Stone of Retreat: Gadgetzan	1	IN	-	kept
+900010	777010	Stone of Retreat: Ratchet	1	IN	-	kept
+900010	777011	Stone of Retreat: Thorium Point	0	IN	-	kept
+900010	777012	Stone of Retreat: Mudsprocket	1	IN	-	kept
+900010	777013	Stone of Retreat: Cenarion Hold	1	IN	-	kept
+900010	777014	Stone of Retreat: Silvermoon City	530	IN	-	kept
+900010	777015	Stone of Retreat: The Exodar	530	IN	-	kept
+900010	777016	Stone of Retreat: Shattrath	530	IN	-	hidden (Outland, D-022/A10)
+900010	777017	Stone of Retreat: Area 52	530	IN	-	hidden (Outland, D-022/A10)
+900010	777018	Stone of Retreat: Altar of Sha'tar	530	OUT	1175646(spell2=777018,src=128)	removed (absent)
+900010	777019	Stone of Retreat: Sanctum of the Stars	530	OUT	1175645(spell2=777019,src=131)	removed (absent)
+900010	777020	Stone of Retreat: Gurubashi Arena	0	IN	-	kept
+900010	777021	Stone of Retreat: Bloodvenom Post	1	IN	-	kept
+900010	777022	Stone of Retreat: Stormspire (Deprecated)	530	OUT	-	removed (absent)
+900010	777023	Stone of Retreat: Azshara	1	IN	-	kept
+900010	777028	Stone of Retreat: Dalaran City	571	OUT	-	removed (absent)
+900010	777029	Stone of Retreat: Ragefire Chasm (Orgrimmar)	1	IN	-	kept
+900010	777030	Stone of Retreat: Stockade (Stormwind)	0	IN	-	kept
+900010	777031	Stone of Retreat: Karazhan	0	IN	-	kept
+900010	777032	Stone of Retreat: Moonglade	1	IN	-	kept
+900010	1175643	Stone of Retreat: Cenarion Refuge	0	OUT	102180(spell2=102180,src=134)	removed (absent)
+900010	1175644	Stone of Retreat: Evergrove	530	OUT	102182(spell2=102182,src=130)	removed (absent)
+900010	1175645	Stone of Retreat: Sanctum of the Stars	530	IN	-	hidden (Outland, D-022/A10)
+900010	1175646	Stone of Retreat: Altar of Sha'tar	530	IN	-	hidden (Outland, D-022/A10)
+900010	1203466	Stone of Retreat: Zul'Gurub	0	OUT	-	removed (absent)
+900010	1203467	Stone of Retreat: Blackrock Mountain	0	OUT	-	removed (absent)
+900010	1203468	Stone of Retreat: Gates of Ahn'Qiraj	1	OUT	-	removed (absent)
+900010	1203469	Stone of Retreat: Onyxia's Lair	1	OUT	-	removed (absent)
+900010	1777023	Stone of Retreat: Yojamba Isle	0	IN	-	kept
+900010	1777024	Stone of Retreat: Camp Mojache	1	IN	-	kept
+900010	1777025	Stone of Retreat: Feathermoon Stronghold	1	IN	-	kept
+900010	1777026	Stone of Retreat: Nethergarde Keep	0	IN	-	kept
+900010	1777027	Stone of Retreat: Stonard	0	IN	-	kept
+900010	1777036	Stone of Retreat: Aerie Peak	0	IN	-	kept
+900010	1777037	Stone of Retreat: Revantusk Village	0	IN	-	kept
+900010	1777043	Stone of Retreat: Shadowprey Village	1	IN	-	kept
+900010	1777044	Stone of Retreat: Nijel's Point	1	IN	-	kept
+900010	1780010	Stone of Retreat: Marshal's Refuge	1	IN	-	kept
+900010	1780011	Stone of Retreat: Thalanaar	1	IN	-	kept
+900010	1780012	Stone of Retreat: Freewind Post	1	IN	-	kept
+900010	1780013	Stone of Retreat: Theramore Isle	1	IN	-	kept
+900010	1780014	Stone of Retreat: Brackenwall Village	1	IN	-	kept
+900010	1780015	Stone of Retreat: Camp Taurajo	1	IN	-	kept
+900010	1780016	Stone of Retreat: The Crossroads	1	IN	-	kept
+900010	1780017	Stone of Retreat: Mor'shan Base Camp	1	IN	-	kept
+900010	1780018	Stone of Retreat: Sun Rock Retreat	1	IN	-	kept
+900010	1780019	Stone of Retreat: Stonetalon Peak	1	IN	-	kept
+900010	1780020	Stone of Retreat: Ghost Walker's Post	1	IN	-	kept
+900010	1780021	Stone of Retreat: Talrendis Point	1	IN	-	kept
+900010	1780022	Stone of Retreat: Valormok	1	IN	-	kept
+900010	1780023	Stone of Retreat: Emerald Sanctuary	1	IN	-	kept
+900010	1780024	Stone of Retreat: Auberdine	1	IN	-	kept
+900010	1780025	Stone of Retreat: Grove of the Ancients	1	IN	-	kept
+900010	1780026	Stone of Retreat: Astranaar	1	IN	-	kept
+900010	1780027	Stone of Retreat: Forest Song	1	IN	-	kept
+900010	1780028	Stone of Retreat: Splintertree Post	1	IN	-	kept
+900010	1780029	Stone of Retreat: Zoram'gar Outpost	1	IN	-	kept
+900010	1780030	Stone of Retreat: Darkshire	0	IN	-	kept
+900010	1780031	Stone of Retreat: Eastvale Logging Camp	0	IN	-	kept
+900010	1780032	Stone of Retreat: Sentinel Hill	0	IN	-	kept
+900010	1780033	Stone of Retreat: Grom'gol Basecamp	0	IN	-	kept
+900010	1780034	Stone of Retreat: Rebel Camp	0	IN	-	kept
+900010	1780035	Stone of Retreat: Nesingwary's Expedition	0	IN	-	kept
+900010	1780036	Stone of Retreat: Lakeshire	0	IN	-	kept
+900010	1780037	Stone of Retreat: Morgan's Vigil	0	IN	-	kept
+900010	1780038	Stone of Retreat: Kargath	0	IN	-	kept
+900010	1780039	Stone of Retreat: Hammertoe Digsite	0	IN	-	kept
+900010	1780040	Stone of Retreat: Farstrider Lodge	0	IN	-	kept
+900010	1780041	Stone of Retreat: Thelsamar	0	IN	-	kept
+900010	1780042	Stone of Retreat: Menethil Harbor	0	IN	-	kept
+900010	1780043	Stone of Retreat: Refuge Point	0	IN	-	kept
+900010	1780044	Stone of Retreat: Hammerfall	0	IN	-	kept
+900010	1780045	Stone of Retreat: Faldir's Cove	0	IN	-	kept
+900010	1780046	Stone of Retreat: Southshore	0	IN	-	kept
+900010	1780047	Stone of Retreat: Tarren Mill	0	IN	-	kept
+900010	1780048	Stone of Retreat: The Sepulcher	0	IN	-	kept
+900010	1780049	Stone of Retreat: Kharanos	0	IN	-	kept
+900010	1780050	Stone of Retreat: Brill	0	IN	-	kept
+900010	1780051	Stone of Retreat: Goldshire	0	IN	-	kept
+900010	1780052	Stone of Retreat: Dolanaar	1	IN	-	kept
+900010	1780053	Stone of Retreat: Sen'jin Village	1	IN	-	kept
+900010	1780054	Stone of Retreat: Razor Hill	1	IN	-	kept
+900010	1780055	Stone of Retreat: Bloodhoof Village	1	IN	-	kept
+900010	1780056	Stone of Retreat: Flame Crest	0	IN	-	kept
+900010	1780057	Stone of Retreat: The Harborage	0	IN	-	kept
+900010	1780058	Stone of Retreat: Ambermill	0	IN	-	kept
+900010	1780059	Stone of Retreat: The Bulwark	0	IN	-	kept
+900010	1880045	Stone of Retreat: Goldshire	0	OUT	1780051(spell2=1777086,src=69)	removed (absent)
+900010	1880046	Stone of Retreat: Razor Hill	1	OUT	1780054(spell2=1777089,src=66)	removed (absent)
+900010	1880047	Stone of Retreat: Talonbranch Glade	1	IN	-	kept
+900010	1880048	Stone of Retreat: Thondroril River	0	IN	-	kept
+900010	1880049	Stone of Retreat: Chillwind Camp	0	IN	-	kept
+900011	1339058	Tattered Dreadmist Raiment - Heirloom Cache	-1	OUT	1339065(spell2=0,src=77)	removed (absent)
+900011	1339059	Preened Ironfeather Armor - Heirloom Cache	-1	OUT	1339066(spell2=0,src=43)	removed (absent)
+900011	1339060	Stained Shadowcraft Armor - Heirloom Cache	-1	OUT	1339067(spell2=0,src=82)	removed (absent)
+900011	1339061	Champion's Battlegear - Heirloom Cache	-1	OUT	1339068(spell2=0,src=1)	removed (absent)
+900011	1339062	Polished Battlegear of Valor - Heirloom Cache	-1	OUT	1339069(spell2=0,src=70)	removed (absent)
+900011	1339063	Armor of Might - Heirloom Cache	-1	OUT	-	removed (absent)
+900011	1339064	The Mystical Elements - Heirloom Cache	-1	OUT	1339071(spell2=0,src=51)	removed (absent)
+900011	1642992	Discerning Eye of the Beast	-1	IN	42992(spell2=811000,src=4)	kept
+900011	1644098	Inherited Insignia of the Alliance	-1	IN	44098(spell2=811000,src=4)	kept
+900011	1644097	Inherited Insignia of the Horde	-1	IN	44097(spell2=811000,src=4)	kept
+900011	1642991	Swift Hand of Justice	-1	IN	42991(spell2=811000,src=4)	kept
+900011	1642999	Ancient Crossbow	-1	IN	-	kept
+900011	1642944	Balanced Heartseeker	-1	IN	42944(spell2=0,src=4)	kept
+900011	1644096	Battleworn Thrash Blade	-1	IN	44096(spell2=811000,src=4)	kept
+900011	1642943	Bloodied Arcanite Reaper	-1	IN	42943(spell2=0,src=4)	kept
+900011	1642946	Charmed Ancient Bone Bow	-1	IN	42946(spell2=0,src=4)	kept
+900011	1642948	Devout Aurastone Hammer	-1	IN	42948(spell2=0,src=4)	kept
+900011	1642947	Dignified Headmaster's Charge	-1	IN	42947(spell2=0,src=4),700045(spell2=0,src=4)	kept
+900011	1644095	Grand Staff of Jordan	-1	IN	44095(spell2=0,src=4)	kept
+900011	1644092	Reforged Truesilver Champion	-1	IN	44092(spell2=0,src=4)	kept
+900011	1648718	Repurposed Lava Dredger	-1	IN	48718(spell2=0,src=93)	kept
+900011	1518202	Rethreaded Left Bear Claw	-1	IN	-	kept
+900011	1518203	Rethreaded Right Bear Claw	-1	IN	-	kept
+900011	1644091	Sharpened Scarlet Kris	-1	IN	44091(spell2=0,src=4)	kept
+900011	3142943	Sturdied Arcanite Spear	-1	IN	1542943(spell2=0,src=512)	kept
+900011	1644094	The Blessed Hammer of Grace	-1	IN	44094(spell2=0,src=4)	kept
+900011	1642902	Thrown Axe of the Executioner	-1	IN	-	kept
+900011	1644093	Upgraded Dwarven Hand Cannon	-1	IN	44093(spell2=0,src=4)	kept
+900011	1642945	Venerable Dal'Rend's Sacred Charge	-1	IN	42945(spell2=0,src=4)	kept
+900011	1648716	Venerable Mass of McGowan	-1	IN	48716(spell2=0,src=4)	kept
+900011	1642846	Wand of the Forgotten Lich	-1	IN	-	kept
+900011	1642896	Druid Idol of Agility	-1	IN	-	kept
+900011	1642897	Druid Idol of Spells	-1	IN	-	kept
+900011	1642901	Paladin Libram of Healing	-1	IN	-	kept
+900011	1642900	Paladin Libram of Strength	-1	IN	-	kept
+900011	3148335	Polished Observer's Shield	-1	IN	1548335(spell2=811000,src=4)	kept
+900011	1642898	Shaman Totem of Agility	-1	IN	-	kept
+900011	1642899	Shaman Totem of Spells	-1	IN	-	kept
+900011	3140350	Urn of Aspiring Light	-1	IN	1540350(spell2=0,src=107)	kept
+900011	1339051	Tattered Dreadmist Raiment - Experience Heirloom Cache	-1	OUT	-	removed (absent)
+900011	1339052	Preened Ironfeather Armor - Experience Heirloom Cache	-1	OUT	-	removed (absent)
+900011	1339053	Stained Shadowcraft Armor - Experience Heirloom Cache	-1	OUT	-	removed (absent)
+900011	1339054	Champion's Battlegear - Experience Heirloom Cache	-1	OUT	-	removed (absent)
+900011	1339055	Polished Battlegear of Valor - Experience Heirloom Cache	-1	OUT	-	removed (absent)
+900011	1339056	Armor of Might - Experience Heirloom Cache	-1	OUT	-	removed (absent)
+900011	1339057	The Mystical Elements - Experience Heirloom Cache	-1	OUT	-	removed (absent)

@@ -1,0 +1,89 @@
+# P10 batch 10: harness stage on bronzebeard/main c308b7c71 -> PASSED (core branch bb/fix10-polish)
+
+Before: newest gate run ~/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261112-071523/harness.log
+  harness FAILED: 130 passed, 32 failed, 65 unavailable. Reproduced on build-fix10 before any change:
+  run/verify-fix10/h0-082546 (same 32 failed, 65 unavailable).
+
+## Environment (WSL2 Ubuntu-24.04, user bronzebeard)
+- lupa: apt `python3-lupa` 1.14.1 was installed first and then removed again: it has no `lupa.lua51` submodule, which
+  all 7 client tests import (`from lupa.lua51 import LuaRuntime`). Installed instead: apt `python3-pip` (24.04 has no
+  pip), then `python3 -m pip install --user --break-system-packages lupa` -> lupa 2.8 in
+  /home/bronzebeard/.local/lib/python3.12/site-packages. All 7 client tests pass with it.
+- MySQL for the 7 `--mysql-bin` tests: ~/bb-runtime/run/mysql-fix10/bin holds mysqld (symlink to /usr/sbin/mysqld) and a
+  `mysql` wrapper that drops `--no-login-paths` (a MySQL 8.2+ client option; Ubuntu ships the 8.0.46 client, which rejects
+  it, so every isolated-MySQL test timed out at "SELECT 1"), plus share/mysql -> /usr/share/mysql (errmsg.sys).
+  Setting `mysql_server_bin` = that bin folder in the worktree's conf/verify-all.json. 6 of the 7 then pass
+  (run/verify-fix10/mysql2-085050); apps/coa-world/test_mysql.py is a fixture mismatch (below).
+
+## The 32 failing suites
+(a) test or stub fixed (26):
+  classic_combat           stubs: CanDefendDuringChannel/CanDefendDuringCast(Unit const*), 6-arg IsNonMeleeSpellCast, two
+                           new aura types, SpellInfo SpellFamilyName/SpellName, SPELLFAMILY_SHAMAN, LOCALE_enUS
+  closest_resurrection     expectation: 20e713aae (#8568) stopped resurrection sickness on purpose -> expects none; stub
+                           level 80 -> 60
+  equipped_gear_loot       92bcce061 (C04) HumanoidOnly/Bosses settings + Creature::GetCreatureType; real CreatureType enum
+  group_loot_appearances   RollSource + 2-arg RollPreviewLevel (6fc7bb955) stubs
+  portable_profession_cooldowns  ObjectMgr::GetScriptId, sWorld, CONFIG_MAX_PLAYER_LEVEL (#11438) stubs, cap 60
+  outfit_persistence       OnPlayerCoAProgress/CoAProgressEvent (from PlayerScript.h), RefreshIncarnationSpell
+  quest_reward_appearances bound-item vanity ownership (#7220), real VanityInfo/IsConsumableVanityItem; new check: an unbound
+                           vanity item grants nothing
+  travel_permit            119e13b8f: 3 destinations per faction (Ammen Vale/Sunstrider removed), icons, one permit used
+                           per teleport; stub class Warrior (was 29)
+  woodworking_appearances  LoadClientData gained incarnation/pet data; #10131 sends owned rows at login, crafted rows on demand
+  lottery                  IsBrokenCompanionSpell + BROKEN_COMPANION_SPELLS from production; -Werror fixes in 4 harnesses
+                           (the module drives the unmodified Ascension client LotteryUI; kept in the harness)
+  inspect_all_specs, talent_state, test_automatic_talent_dependencies
+                           shared stub set (coa_talent_catalog.py) had no ItemTemplate.h, which AscensionCoATalentData.cpp
+                           includes since cd0f9b9b3 (#7026); stub with the real ITEM_MOD values 3-7
+  reborn_paladin_tooltips  #11981 moved Holy Shock to SpellMgr::GetSpellWithRankFor (calls GetSpellTwinFor); test accepts
+                           either and checks that call
+  reborn_druid_tooltips    the pair regex also caught the Feral Swiftness arrays (#9930); reads TRANQUILITY_TICKS only
+  reborn_priest_tooltips   trainer lambda signature (id, abilityLevel). "Mind Sear rank 7 taught at level 80" kept: 80 is
+                           Spell.dbc SpellLevel of 1148051 in the Bronzebeard client set (rank 1 = 38), a client fact, not
+                           the realm cap (on Bronzebeard the rank exists but is out of reach, as on live)
+  summoned_effects         SQL list lacked rev_20261022_87_coa_healing_rain_reborn_bindings.sql (#8616)
+  test_manastorm_dual_realm   tests the authserver realm card (RealmCards.*, used by Bronzebeard): RealmCardStyle gained
+                           DescriptionSpell (#9367); new assertion: description spell per realm, no global fallback
+  test_manastorm_integration  the failing case is core SpellEffects effect 174, not Manastorm: LocalLevelScaling stub (#11035)
+  client/test_hotspot_paint, test_heirloom_armor_tooltip, test_hotspots, test_intellect_tooltip, test_nameplate_combat,
+  test_spec_build_memory, test_spellbook_highlight   only lacked lupa (above)
+(b) Bronzebeard expectation: none needed beyond the level-60 stub values noted under (a). Comments are not allowed in
+    apps/coa-tests (.agents/rules/general.md, enforced by the source stage), so the reasons are recorded here.
+(c) CoA-only, excluded through apps/coa-tests/bronzebeard-harness-scope.json (6):
+  tinker_sentry            Tinker (class 28): AscensionTinker*.cpp, e36bc50aa 2026-09-10                 group coa-class
+  primal_weapons           Primalist: AscensionPrimalistWeapons.cpp gates on CLASS_WILDWALKER (31)       group coa-class
+  flay_corpse              Knight of Xoroth (class 17): AscensionXorothAbilities.cpp, 46bf8121e         group coa-class
+  trained_rank_memory      Hero (class 10) only: IsRealmHero/IsWildcardHero, 784142daf 2026-10-08       group coa-class
+  taught_abilities         returns unless IsAscensionCustomClass (12-32); every data row is class 12-32  group coa-class
+  manastorm_floor_safety   Manastorm safety bubble only; Manastorm.Enable = 0 (D-020)                   group na-bb
+
+## The 65 unavailable scripts
+- 7 `--mysql-bin` tests: made runnable (above); 6 pass. apps/coa-world/test_mysql.py -> group fixture-mismatch: it builds
+  a world from data/sql/base/db_world (utf8mb4_unicode_ci) on a --no-defaults MySQL 8.0 (utf8mb4_0900_ai_ci) and stops at
+  rev_1789488945580458000.sql (`ScriptName` = @LegacyQuestScript: "Illegal mix of collations"); the realm world comes from
+  the CoA world package, where the server updater applies the file.
+- 58 cannot run on this host -> group host-unavailable, each with verify_all's own reason: 28 + 2 MSVC-only harnesses
+  (VCToolsInstallDir), 24 + 2 that need CoA workspace tools that are not in the repository (Test-LocalLoginCollections.py,
+  Test-<Class>Completion.py), client_lab (--client-lab), secondary_appearances (client-reference/coa-datamine). Most are
+  CoA-class suites (bloodmage, chronomancer, ranger, runemaster, reaper, primalist, stormbringer, templar, witch doctor,
+  witch hunter, Xoroth, necromancer, barbarian, starfire).
+
+## Selection mechanism (documented in tools/verify_all.py --help and the scope file)
+apps/coa-tests/bronzebeard-harness-scope.json: groups (decision + reason) and per-script entries (group + evidence), the
+harness counterpart of apps/coa-gameplay-test/bronzebeard-scope.json. tools/verify_all.py loads it for every harness stage
+without --harness: listed scripts get status `excluded` with "<group>: <reason>" in the report, are neither run nor
+counted against the stage, and the summary shows "N excluded". `--harness NAME` or `--harness-all` runs them anyway; a
+listed path that no longer exists is an error. Unit tests: tools/test_verify_all.py
+(test_scope_excluded_scripts_are_reported_but_neither_run_nor_counted_against_the_stage,
+test_the_shipped_harness_scope_names_a_group_and_a_reason_for_every_entry). 65 entries: coa-class 5, na-bb 1,
+fixture-mismatch 1, host-unavailable 58.
+
+## New harness: apps/coa-tests/bronzebeard_branding (Task 1)
+Scans every tracked C++ string literal under src/server/ and modules/ and the non-comment lines of their *.conf.dist for
+"Conquest of Azeroth" / "Descension"; fails on an unlisted match and on a listed text that is gone. allowlist.json: 5
+entries, each with a reason.
+
+## Result
+`python3 -B tools/verify_all.py --settings conf/verify-all.json --stages source,harness`
+  -> run/verify-fix10/sh1-085924: harness PASSED 163 passed, 0 failed, 0 unavailable, 65 excluded (source then failed only
+     on comments a fix added; removed). Final numbers: see P10-batch10-verify-run.txt.

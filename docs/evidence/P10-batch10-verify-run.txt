@@ -1,0 +1,48 @@
+# P10 batch 10: final verification (core worktree ~/bb-runtime/wt/fix10, branch bb/fix10-polish)
+
+Base bb/bronzebeard/main c308b7c71. Commits (not pushed):
+  555dd31dc fix(Bronzebeard): no Conquest of Azeroth branding reaches a player
+  75602f8b2 fix(Bronzebeard/G01): Tiraxis' Stones of Retreat and Heirlooms hold only cached items
+  58e2e7786 fix(Bronzebeard/C01): Call Board rewards match the Bronzebeard quest cache
+  272155297 test(verify_all): Bronzebeard harness scope
+  6c63de2f3 test: bring 26 stale harness suites up to date with the core
+Build ~/bb-runtime/build-fix10 (fresh configure, BUILD_TESTING=ON, CONF_DIR = run/verify-etc-fix10, verified in
+CMakeCache), config run/verify-etc-fix10/worldserver.conf (SourceDirectory = wt/fix10) + run/modules-fix10 (copy of
+modules-fix9 = live values). conf/verify-all.json as fix9 plus mysql_server_bin = run/mysql-fix10/bin.
+
+## Final run
+python3 -B tools/verify_all.py --settings conf/verify-all.json --stages source,unit,harness,gameplay \
+  --gameplay-jobs 1 --gameplay-db-workers 4 --scenario $(python3 -B apps/coa-gameplay-test/bronzebeard_scope.py)
+-> ~/bb-runtime/run/verify-fix10/final-090544/report.json (host shared with the build-verify gate, load 16-24)
+  source   PASSED   103.7 s  25 passed, 0 failed
+  unit     PASSED     1.2 s  1 tests, 0 failed
+  harness  PASSED    93.2 s  163 passed, 0 failed, 0 unavailable, 65 excluded
+  gameplay FAILED  8466.4 s  841 passed, 6 failed (847 in scope); simulated clock, 15 lanes
+  VERIFY ALL: FAILED (gameplay only)
+
+The 6, rerun alone: ~/bb-runtime/run/verify-fix10/rerun6-112025 -> gameplay PASSED 6 passed, VERIFY ALL: PASSED
+  bazaar-tokens-scaled-while-leveling        full run: "No matching nearby creature among 15"   batch 8: batch-sensitive
+  trials-611-614-kill-targets-spawned        full run: Construct Surgeon not found at level 55   batch 8: batch-sensitive
+  quest-6533-realm-first-pair                full run: Realm First not earned                     batch 8: batch-sensitive
+  lfg-shared-final-boss-arugals-rise         full run: p1 does not enter Shadowfang Keep          batch 8: batch-sensitive
+  eating-rest-buff                           full run: "Food applies" failed                      batch 8: batch-sensitive
+  lfg-random-classic-normal-spoils-level-scaled  full run: "The item opened at level 60 requires level 58-60"
+      new in this list. UNVERIFIED lead: the same three-level spoils window (SpoilsLevelWindow 3 -> 57-60 at level 60)
+      that made dungeon-final-boss-normal-spoils intermittent (batch 8, 63a9c38ff, range widened to 27-30); not changed.
+None of the 6 touches a quest, vendor, text or mail changed in this batch.
+=> Bronzebeard scope: 847 included = 841 passed in the full run + 6 passed alone.
+
+## Focused runs during the batch
+  h0-082546     harness on build-fix10 before changes: 130 passed, 32 failed, 65 unavailable (= the main gate)
+  B-083932 / A-final   harness fixes of the two sub-runs: 22 passed / 10 passed
+  mysql2-085050 7 --mysql-bin tests with the 8.0 client wrapper: 6 passed, test_mysql failed (fixture mismatch)
+  sh1-085924    source,harness: harness PASSED 163/0/0, 65 excluded (source failed on comments, then fixed)
+  g1-090244     17 scenarios touched by this batch: gameplay PASSED 17/17
+
+## Config changes needed (not made; server/conf is not edited by this batch)
+- None for the game changes (the warchest gate is code; the Tiraxis/Call Board changes are SQL).
+- verify-all.json.template (server/conf): add "mysql_server_bin" pointing to a folder with mysqld and a mysql client that
+  accepts --no-login-paths (here ~/bb-runtime/run/mysql-fix10/bin: mysqld symlink + wrapper dropping that option, and
+  ../share/mysql -> /usr/share/mysql). Without it the 7 isolated-MySQL tests are "unavailable" again and the harness
+  stage reports INCOMPLETE instead of PASSED.
+- WSL packages for the bronzebeard user: python3-pip (apt) and lupa 2.8 (pip --user); see P10-batch10-harness.txt.

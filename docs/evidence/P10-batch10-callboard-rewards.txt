@@ -1,0 +1,76 @@
+# P10 batch 10: Call Board quest rewards aligned with the Bronzebeard quest cache
+
+Source: hertigservices/ascension-data cachedata/by-mode/warcraft-reborn/questcache.tsv.gz (RewardItem1-4 /
+RewardAmount1-4, RewOrReqMoney, RewardChoiceItemId1 as Bronzebeard clients received them). DB: the 763 quests that
+the six Call Board objects (402000, 402001, 412000, 412001, 422000, 1804480) give or of QuestSortID -380/-382/-383
+(coa_test_9e3336b8e4ee_world). 345 of them are cached; 283 already matched; 62 differed, only in reward items:
+61 pay 1.5x the CoA runes on Bronzebeard (1000->1500 x1, 1500->2250 x20, 2000->3000 x34, 2500->3750 x2,
+3000->4500 x2, 5000->7500 x1, 7500->11250 x1), 18104 keeps 2000; 37 lose the fixed Bazaar Tokens (975001, 30-50)
+and 81245/81246 the Heroic/Mythic Dungeon Callboard Cache (1615001/1615002), which no cached quest pays.
+Not cached, unchanged, still paying fixed tokens: 1005170, 1005474, 1005660, 1005664, 1007496, 1038797, 1038884.
+Change: data/sql/updates/pending_db_world/rev_20261116_92_bb_callboard_rewards.sql (62 UPDATEs, fixed values).
+Item notation: <count>x<item> (375250 Rune of Ascension, 975001 Bazaar Token).
+
+ID	QuestSortID	Title	before	after (Bronzebeard cache)	evidence
+1231	-383	Honorable Combat: Onyxia (High Risk)	3000x375250	4500x375250	cache captured ?, 1 files
+17838	-380	Thinning the Bloodmaul	1500x375250 + 40x975001	2250x375250	cache captured 2026-09-04, 73 files
+17926	-380	Winterfall Purge	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 73 files
+18017	-380	Culling the Felpaw	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 6 files
+18018	-380	Timber and Blight	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 7 files
+18019	-380	Demon Dispersal: Exorcising the Jadefire	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 6 files
+18030	-542	Plague's Predatory Pests	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 3 files
+18034	-380	Scarlet Sweep: Magic and Might	2000x375250 + 50x975001	3000x375250	cache captured ?, 2 files
+18036	-380	Breaking the Scarlet Elite	2000x375250 + 50x975001	3000x375250	cache captured ?, 2 files
+18044	-380	Quel'Lithien Unrest	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 5 files
+18045	-380	Crypt Crawler's Demise	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 4 files
+18046	-380	Hunger of the Damned	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 4 files
+18054	-380	Echoes of Despair	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 2 files
+18055	-380	Undying Threats	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 2 files
+18056	-380	Slimed and Primed for Battle	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 2 files
+18065	-380	Gorilla Warfare	2000x375250	3000x375250	cache captured ?, 1 files
+18089	-380	Disciples of Arkkoroc	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 2 files
+18090	-380	Shadows of the Legashi	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 1 files
+18091	-380	Elven Intrusion	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 1 files
+18104	-380	Unraveling the Hive	2000x375250 + 50x975001	2000x375250	cache captured 2026-09-04, 70 files
+18105	-380	Shadows of the Hammer	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 2 files
+18106	-380	Desert Predators	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 2 files
+18109	-380	Silencing the Regal Hive	2000x375250 + 50x975001	3000x375250	cache captured 2026-09-04, 3 files
+18110	-380	Duskfall in Silithus	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 3 files
+18111	-380	Release from Agony	2000x375250 + 40x975001	3000x375250	cache captured 2026-09-04, 3 files
+26035	-382	Field Medic: Netherweave Bandage	1500x375250 + 30x975001	2250x375250	cache captured 2026-09-04, 73 files
+26053	-382	Turning Up the Heat: Fel Iron Bar	1500x375250 + 30x975001	2250x375250	cache captured 2026-09-04, 73 files
+77877	-380	Hero's Call: Ruins of Ahn'Qiraj	3000x375250	4500x375250	cache captured 2026-09-04, 73 files
+80651	-381	Duel!	1000x375250 + 40x975001	1500x375250	cache captured 2026-09-04, 73 files
+81244	-380	Dungeon Diving	1500x375250 + 30x975001	2250x375250	cache captured 2026-09-04, 73 files
+81245	-380	Heroic Dungeon Diving	1500x375250 + 1x1615001 + 30x975001	2250x375250	cache captured 2026-09-04, 73 files
+81246	-380	Mythic Dungeon Diving	1500x375250 + 1x1615002 + 30x975001	2250x375250	cache captured 2026-09-04, 73 files
+81247	-380	Dungeon Diving	1500x375250	2250x375250	cache captured 2026-09-04, 73 files
+81248	-380	Heroic Dungeon Diving	1500x375250	2250x375250	cache captured 2026-09-04, 73 files
+81249	-380	Mythic Dungeon Diving	1500x375250	2250x375250	cache captured 2026-09-04, 73 files
+81260	-381	Call to Arms: Battleground	1500x375250 + 40x975001	2250x375250	cache captured 2026-09-04, 73 files
+170010	-380	A Threat to Azeroth: Setis	2500x375250	3750x375250	cache captured 2026-09-04, 73 files
+170015	-380	A Threat to Azeroth: Taerar	2500x375250	3750x375250	cache captured 2026-09-04, 5 files
+980104	-383	War in Nagrand: Terrifying Descent (High-Risk)	1500x375250	2250x375250	cache captured 2026-09-04, 73 files
+1005030	-382	A Delicate Situation: Copper Ore	2000x375250	3000x375250	cache captured 2026-09-04, 73 files
+1005092	-382	A Delicate Situation: Arcane Crystal	2000x375250 + 30x975001	3000x375250	cache captured ?, 1 files
+1005109	-382	A Delicate Situation: Bruiseweed	2000x375250	3000x375250	cache captured ?, 2 files
+1005124	-382	A Delicate Situation: Ghost Mushroom	2000x375250 + 30x975001	3000x375250	cache captured 2026-09-04, 1 files
+1005177	-382	A Delicate Situation: Turtle Scale	2000x375250	3000x375250	cache captured 2026-08-09, 1 files
+1005259	-382	A Delicate Situation: Ironweb Spider Silk	2000x375250 + 30x975001	3000x375250	cache captured ?, 2 files
+1005301	-382	Short on Supplies: Minor Mana Potion	2000x375250 + 30x975001	3000x375250	cache captured 2026-09-04, 73 files
+1005352	-382	Short on Supplies: Copper Axe	2000x375250	3000x375250	cache captured ?, 1 files
+1005359	-382	Short on Supplies: Heavy Copper Broadsword	2000x375250	3000x375250	cache captured 2026-09-04, 2 files
+1005423	-382	Short on Supplies: Flying Tiger Goggles	2000x375250	3000x375250	cache captured ?, 1 files
+1005457	-382	Short on Supplies: Mithril Blunderbuss	2000x375250	3000x375250	cache captured 2026-09-04, 2 files
+1005468	-382	Short on Supplies: Dense Blasting Powder	2000x375250 + 30x975001	3000x375250	cache captured ?, 3 files
+1005646	-382	Making Ends Meat: Coyote Steak	1500x375250	2250x375250	cache captured 2026-08-09, 4 files
+1005647	-382	Making Ends Meat: Crab Cake	1500x375250 + 30x975001	2250x375250	cache captured 2026-08-01, 3 files
+1005649	-382	Making Ends Meat: Boiled Clams	1500x375250	2250x375250	cache captured ?, 3 files
+1005653	-382	Wrapping Things Up: Wool Bandage	1500x375250	2250x375250	cache captured 2026-09-04, 4 files
+1005654	-382	Wrapping Things Up: Heavy Wool Bandage	1500x375250	2250x375250	cache captured ?, 2 files
+1005655	-382	Wrapping Things Up: Silk Bandage	1500x375250	2250x375250	cache captured 2026-09-04, 2 files
+1005657	-382	Wrapping Things Up: Anti-Venom	1500x375250	2250x375250	cache captured 2026-09-04, 6 files
+1005661	-382	Wrapping Things Up: Heavy Runecloth Bandage	1500x375250	2250x375250	cache captured ?, 1 files
+1005674	-382	A True Artisan: Felcloth Attire	7500x375250	11250x375250	cache captured 2026-09-04, 73 files
+1005689	-382	True Artisan: A Bunch of Bars	5000x375250	7500x375250	cache captured 2026-09-04, 73 files
+1007453	-382	Dishonest Intentions: Leatherworker's Satchel	1500x375250 + 30x975001	2250x375250	cache captured 2026-09-04, 73 files

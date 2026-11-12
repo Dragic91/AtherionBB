@@ -18,3 +18,4 @@ server/bronzebeard.env
 *.out
 client/game/
 client/packs/
+__pycache__/

@@ -1,0 +1,51 @@
+# P10 batch 10: CoA branding ("Conquest of Azeroth", "CoA", "Descension") that the server can send
+
+Core branch bb/fix10-polish, commit 555dd31dc. World DB searched: coa_test_9e3336b8e4ee_world (batch 9 gameplay world copy
+of c308b7c71), every char/varchar/text column, case-insensitive first, then case-sensitive per row. Server strings: every
+string literal in src/server/coa, modules/*/src and the module *.conf.dist. Bronzebeard caches: hertigservices/ascension-data
+warcraft-reborn itemcache/questcache (refs/external-data-sources.md #1).
+
+## Removed (CoA-only feature)
+- Level-10 welcome mail "Conquest of Azeroth - Elite Warchest" / "Welcome to Conquest of Azeroth! ..." with item 2977351
+  (AscensionWelcomeWarchest.cpp GrantWarchest). Added by CoA #4943 on 2026-09-24, after the shutdown; 2977351 is not in the
+  Bronzebeard item cache (Bronzebeard sold its own "Bronzebeard - Warcraft Reborn Master Warchest" 1977351 and
+  "Bronzebeard Warchest - Choose a Class" 399001, both cached). Fix: GrantWarchest returns when
+  AscensionFreepick::ReadRealm().WarcraftReborn. No config change needed.
+
+## Renamed to the Bronzebeard/Ascension name (rev_20261116_90_bb_coa_branding_texts.sql + C++)
+- item_set_names 97274-97278, 97289-97291 "... of Descension" -> "... of Ascension" (the item-set link names that
+  rev_20261111_300 missed; same names as item_template and the Bronzebeard cache).
+- quest_template 4083 QuestDescription "Rune of Descension" -> "Rune of Ascension" (reward item 375250, A11).
+- gossip_menu_option 9990400/0 "Rune of Descension Pouch" -> "Rune of Ascension Pouch".
+- command 'testzone runes' help "Runes of Descension" -> "Runes of Ascension".
+- CoATestZoneBonus.cpp world announcement and CoALevelBoostNpc.cpp reward text: "Runes of Descension" -> "Runes of Ascension".
+- AscensionClassBundleStore.cpp refusal "You do not have a Conquest of Azeroth Class Bundle." -> "You do not have a Class
+  Bundle." (CMSG_PURCHASE_CUSTOM_STORE_ITEM can be sent by any client).
+
+## Kept, with the reason (allow lists)
+World DB, scenario bb-Z01-no-conquest-of-azeroth-world-texts (17 rows for "Conquest of Azeroth", 3 comment columns for
+"Descension"): item names 97318, 2098535, 2499004, 2977350 are the Bronzebeard cache's own names; 98003, 1977352,
+1977353, 2499002, 2499003, 2977351 have no vendor/loot/quest/script source; descriptions 910001 (Groot Coin, GrootCoin.Enable
+= 0 and ExchangeEnable = 0), 919290/919291 (CoA-class purges, same text in the Bronzebeard cache, no source); game_event
+195/197/198 descriptions are GM-only (.event) and 195 starts only on a CoA realm, 198 only at PvP ReleaseStage >= 2
+(Bronzebeard 1); gameobject_loot_template/creature/item_loot_template/reference_loot_template Comment columns are developer
+comments. Reasons are in the scenario file.
+Server strings, harness apps/coa-tests/bronzebeard_branding/allowlist.json (5): the warchest subject and body (not sent on
+wcr), the daily-login mail body (CoA.DailyLogin.Enable = 0, G07), the config key CoA.LevelBoostNpc.RuneOfDescensionReward
+(coa.conf.dist and CoALevelBoostNpc.cpp; the NPC is off).
+
+## Seen, not changed (no "Conquest of Azeroth" text; listed for the owner)
+- item_template 52890-52894 Hive Lord's set: description "Tier 1 CoA"; only source is the Manastorm loot pool (D-020).
+- 484320-629949 "CoA Test Wep ..." GM test weapons: no source.
+- gossip "CoA PvP Gear" on the phase 2 PvP vendors (menus 9948053/9948066/9949053/9949066): their spawns belong to
+  event 198, not started at Ascension.PvPVendors.ReleaseStage = 1. If the owner raises the stage, rename the option.
+- page_text 2020 ("continue its conquest of Azeroth") and quest_offer_reward 12085 ("condescension") are stock Blizzard
+  text; both checks are case-sensitive, so they do not match.
+- Item descriptions still say "It was all just a dream..." for 97318/101171/101493 (CoA's rewrite of the travel guide
+  text); the Bronzebeard cache text points at ascension.gg/Discord, which no longer exists. Left as is.
+
+## Verification
+- Focused gameplay run run/verify-fix10/g1-090244: 17 passed (bb-Z01, bb-G01 Tiraxis, both bb-c01, bb-G07, bb-b02,
+  elite-warchest x2, feather-of-ancients, set-cache-mails, 3 Call Board quests, pvp-vendors, heirloom vendor, bb-G01 prices,
+  tiraxis-stones-9547) -> VERIFY ALL: PASSED.
+- Harness bronzebeard_branding passes in the harness stage (P10-batch10-harness.txt). Final run: P10-batch10-verify-run.txt.
