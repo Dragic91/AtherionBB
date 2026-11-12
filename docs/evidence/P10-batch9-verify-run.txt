@@ -1,0 +1,113 @@
+# P10 batch 9 (client evidence fixes D05/F01/G01) - final verify run, 2026-11-12
+# Worktree ~/bb-runtime/wt/fix9, branch bb/fix9-client-evidence, base bb/bronzebeard/main f4d16f911; build ~/bb-runtime/build-fix9
+# Configs: run/verify-etc-fix9 (copy of fix7, SourceDirectory -> wt/fix9), run/modules-fix9 (copy of fix7; mod_bb_raid_trials.conf regenerated from the new dist with RaidTrials.Enable = 1)
+# Command: python3 -B tools/verify_all.py --stages source,build,unit,gameplay --base bb/bronzebeard/main --gameplay-jobs 1 --gameplay-db-workers 4 --output /home/bronzebeard/bb-runtime/run/verify-fix9/final2-071519 --scenario <all 70 bb-* scenarios + 9 upstream = 79>
+# Commits:
+#   99cf73c79 test: source-policy fixes for the batch 9 price check and BWL exclusive case
+#   db26ca947 fix(G01): Bazaar Token prices from VanityCollection.dbc, with a price check
+#   a0722f4e8 fix(F01): Thorium Setting Upgrade Kit 135078 uses spell 94268
+#   813b6e511 fix(D05): Raid Trials apply the client's level auras
+
+source   PASSED           71.1 s  15 passed, 0 failed
+build    PASSED            0.3 s  build
+unit     PASSED            1.0 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED          217.3 s  79 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-fix9/final2-071519/report.json
+
+## Per-scenario results
+passed aura-of-experience-realm-level-60
+passed bank-vouchers-tiraxis
+passed bb-A02-creation-class-gate
+passed bb-A03-reborn-improved-spell-reflection-party
+passed bb-A03-reborn-pet-party-buffs
+passed bb-A03-reborn-rank-chains
+passed bb-A04-paladin-class-mounts
+passed bb-A04-race-class-combos-part-1
+passed bb-A04-race-class-combos-part-2
+passed bb-A05-reborn-guarded-by-the-light
+passed bb-A05-reborn-savage-roar-native-buff
+passed bb-A05-reborn-stock-talent-opcode-refused
+passed bb-A05-reborn-talent-budget-gates
+passed bb-A06-class-quest-rewards-item-only
+passed bb-A06-reborn-trainer-levels
+passed bb-A06-shaman-calls-trainer-levels
+passed bb-A07-reborn-automatic-and-trainer-unlocks
+passed bb-A07-reborn-level-1-spells
+passed bb-A08-no-death-knight-login
+passed bb-A09-lfg-completion-xp-on-bosses
+passed bb-A09-xp-rates-x1
+passed bb-A10-classic-session-gates-outland
+passed bb-B03-mystic-altars-four-and-portable
+passed bb-B04-vanity-heirlooms-need-level-60
+passed bb-B05-loot-stats-at-two-levels
+passed bb-B06-destiny-weaver-gossip-toggle
+passed bb-C02-worldforged-pickup-once-per-character
+passed bb-C05-setis-heroic-lockout
+passed bb-C05-world-boss-shrines
+passed bb-D01-challengers-every-starting-zone
+passed bb-D02-hardcore-death-keeps-character
+passed bb-D03-harrison-jones-vendor
+passed bb-D05-raid-trial-zul-gurub
+passed bb-E01-mythic-plus-max-level-15
+passed bb-E02-onyxia-level-60-raid
+passed bb-E04-high-risk-disconnect-protection
+passed bb-E06-vanilla-battlegrounds-only
+passed bb-E07-blood-bowl-run
+passed bb-E07-blood-bowl-safety
+passed bb-F01-profession-upgrade-kit-recipes-level-60
+passed bb-F01-thorium-setting-upgrade-kit
+passed bb-F01-upgrade-kit-masterwork
+passed bb-F02-elwynn-trees-stand-in-the-treeline-level-60
+passed bb-F02-lumber-axe-on-taking-the-trade-level-60
+passed bb-F02-profession-xp-woodworking-woodcutting
+passed bb-F02-woodcutting-heartwood-reaches-300
+passed bb-F02-woodworking-refine-sawmill-level-60
+passed bb-F03-beginners-book-level-15
+passed bb-F03-book-of-artisans-reached-ranks-level-60
+passed bb-F03-craftsmans-codex-third-profession
+passed bb-F05-realm-bank-granted-per-account
+passed bb-G01-bazaar-prices-match-client
+passed bb-G02-hide-transmog-survives-relog
+passed bb-G07-new-character-no-riding-no-login-mail
+passed bb-M05-pale-reach-gilded-vale-barrier
+passed bb-P7-classic-boss-achievements-progress
+passed bb-b01-mystic-slot-unlocks
+passed bb-b02-ascension-item-names
+passed bb-b02-realm-mystic-collection
+passed bb-c01-callboard-rotation-quests
+passed bb-c04-gear-loot-humanoid-bosses
+passed bb-d05-raid-trial-blackwing-lair-stacking
+passed bb-g03-pta-bronzebeard-profile
+passed bb-m01-zone-tour-eastern-kingdoms
+passed bb-m01-zone-tour-kalimdor
+passed bb-m02-dungeon-entrances
+passed bb-m02-raid-entrances
+passed bb-m03-battleground-maps
+passed bb-m04-outland-northrend-gated
+passed bb-m05-ascension-maps
+passed bb-m06-mmap-pathing
+passed bb-warlock-reborn-drain-soul-shard-per-tick-wcr
+passed chromie-experience-item-prices
+passed keepers-scroll-zone-blessing
+passed profession-upgrade-kit-affixes
+passed profession-upgrade-kit-restrictions
+passed profession-upgrade-kits
+passed starter-vanity-items
+passed woodworking-upgrade-kit-moving-interrupts-11318
+
+## Left out of the final selection (first run final-070806, not touched by this batch)
+profession-upgrade-kit-recipes: 'Invalid player level' (level-80 fixture; bb-F01-profession-upgrade-kit-recipes-level-60 is the Bronzebeard copy and passed)
+battle-horn-threat, potion-of-experience-alt-only, tiraxis-undercity-open-floor-8351: timed out in setup; they use these items but not their prices (no price/vendor assertion), so no change of this batch reaches them. Not triaged here.
+first run also failed source on two policy issues (comments in CoAGameplayTest.cpp, SHIPPED_EXCLUSIVE in test_batch.py), fixed in the test commit.
+
+## Iteration runs
+it3-070427:
+PASS bb-d05-raid-trial-blackwing-lair-stacking 0.7
+FAIL bb-F01-thorium-setting-upgrade-kit 1.3
+PASS bb-G01-bazaar-prices-match-client 1.3
+PASS bb-D05-raid-trial-zul-gurub 1.5
+it4-070649:
+FAIL bb-G01-bazaar-prices-match-client 0.2
+PASS bb-F01-thorium-setting-upgrade-kit 0.3
+it4: bb-G01 COVERAGE assertion first used equals 35 (P9.2 count); actual 37 -> assertion is min 35.

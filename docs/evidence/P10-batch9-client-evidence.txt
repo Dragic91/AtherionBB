@@ -1,0 +1,183 @@
+# P10 batch 9 - client rows read before the fixes (2026-11-12). DBC: /home/bronzebeard/bb-runtime/run/data/dbc (read-only).
+# Spell.dbc fields: attr = Attributes..Ex7, eff/die/bp(raw, value = bp+1)/tA/aura/amp/misc/trig. Scratch reader sp.py (python3 -I).
+
+## D05 level auras (sample: Onyxia/ZG/MC/BWL L1, Onyxia L10) and the trigger 2105991
+470123 "Raid Trial - Onyxia's Lair (Level 1)" rank 'Minion' attr ['0x180', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 0 school 0 family 0
+  eff 0 effect 6 die 1 bp 7 tA 1 tB 0 radius 0 aura 79 amp 0 misc 1 miscB 0 trig 0 item 0
+  eff 1 effect 6 die 1 bp 7 tA 1 tB 0 radius 0 aura 79 amp 0 misc 126 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp 12 tA 1 tB 0 radius 0 aura 282 amp 0 misc 0 miscB 0 trig 0 item 0
+475123 "Raid Trial - Onyxia's Lair (Level 1)" rank 'Boss' attr ['0x180', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 0 school 0 family 0
+  eff 0 effect 6 die 1 bp 2 tA 1 tB 0 radius 0 aura 79 amp 0 misc 1 miscB 0 trig 0 item 0
+  eff 1 effect 6 die 1 bp 2 tA 1 tB 0 radius 0 aura 79 amp 0 misc 126 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp -1 tA 1 tB 0 radius 0 aura 282 amp 0 misc 0 miscB 0 trig 0 item 0
+480123 "Raid Trial - Onyxia's Lair (Level 1)" rank 'Player' attr ['0x84000000', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 1 school 0 family 0
+  eff 0 effect 6 die 1 bp -31 tA 1 tB 0 radius 0 aura 136 amp 0 misc 127 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp 0 tA 1 tB 0 radius 0 aura 23 amp 5000 misc 0 miscB 0 trig 2105991 item 0
+
+Healing effects reduced by $s1%.
+
+Creature and Boss Physical Damage increased by $470123s1%.
+Creature and Boss Magic Damage increased b
+470223 "Raid Trial - Zul'Gurub (Level 1)" rank 'Minion' attr ['0x180', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 0 school 0 family 0
+  eff 0 effect 6 die 1 bp 27 tA 1 tB 0 radius 0 aura 79 amp 0 misc 1 miscB 0 trig 0 item 0
+  eff 1 effect 6 die 1 bp 18 tA 1 tB 0 radius 0 aura 79 amp 0 misc 126 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp 14 tA 1 tB 0 radius 0 aura 282 amp 0 misc 0 miscB 0 trig 0 item 0
+475223 "Raid Trial - Zul'Gurub (Level 1)" rank 'Boss' attr ['0x180', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 0 school 0 family 0
+  eff 0 effect 6 die 1 bp 6 tA 1 tB 0 radius 0 aura 79 amp 0 misc 1 miscB 0 trig 0 item 0
+  eff 1 effect 6 die 1 bp 6 tA 1 tB 0 radius 0 aura 79 amp 0 misc 126 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp -1 tA 1 tB 0 radius 0 aura 282 amp 0 misc 0 miscB 0 trig 0 item 0
+480223 "Raid Trial - Zul'Gurub (Level 1)" rank 'Player' attr ['0x84000000', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 5 school 0 family 0
+  eff 0 effect 6 die 1 bp -31 tA 1 tB 0 radius 0 aura 136 amp 0 misc 127 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp 0 tA 1 tB 0 radius 0 aura 23 amp 5000 misc 0 miscB 0 trig 2105991 item 0
+
+Healing effects reduced by $s1%.
+
+Creature and Boss Physical Damage increased by $470223s1%.
+Creature and Boss Magic Damage increased b
+470323 'Raid Trial - Molten Core (Level 1)' rank 'Minion' attr ['0x180', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 0 school 0 family 0
+  eff 0 effect 6 die 1 bp 19 tA 1 tB 0 radius 0 aura 79 amp 0 misc 1 miscB 0 trig 0 item 0
+  eff 1 effect 6 die 1 bp 19 tA 1 tB 0 radius 0 aura 79 amp 0 misc 126 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp 9 tA 1 tB 0 radius 0 aura 282 amp 0 misc 0 miscB 0 trig 0 item 0
+475323 'Raid Trial - Molten Core (Level 1)' rank 'Boss' attr ['0x180', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 0 school 0 family 0
+  eff 0 effect 6 die 1 bp 3 tA 1 tB 0 radius 0 aura 79 amp 0 misc 1 miscB 0 trig 0 item 0
+  eff 1 effect 6 die 1 bp 3 tA 1 tB 0 radius 0 aura 79 amp 0 misc 126 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp -1 tA 1 tB 0 radius 0 aura 282 amp 0 misc 0 miscB 0 trig 0 item 0
+480323 'Raid Trial - Molten Core (Level 1)' rank 'Player' attr ['0x84000000', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 1 school 0 family 0
+  eff 0 effect 6 die 1 bp -31 tA 1 tB 0 radius 0 aura 136 amp 0 misc 127 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp 0 tA 1 tB 0 radius 0 aura 23 amp 5000 misc 0 miscB 0 trig 2105991 item 0
+
+Healing effects reduced by $s1%.
+
+Creature and Boss Physical Damage increased by $470323s1%.
+Creature and Boss Magic Damage increased b
+470423 'Raid Trial - Blackwing Lair (Level 1)' rank 'Minion' attr ['0x180', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 0 school 0 family 0
+  eff 0 effect 6 die 1 bp 106 tA 1 tB 0 radius 0 aura 79 amp 0 misc 1 miscB 0 trig 0 item 0
+  eff 1 effect 6 die 1 bp 77 tA 1 tB 0 radius 0 aura 79 amp 0 misc 126 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp 98 tA 1 tB 0 radius 0 aura 282 amp 0 misc 0 miscB 0 trig 0 item 0
+475423 'Raid Trial - Blackwing Lair (Level 1)' rank 'Boss' attr ['0x180', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 0 school 0 family 0
+  eff 0 effect 6 die 1 bp 29 tA 1 tB 0 radius 0 aura 79 amp 0 misc 1 miscB 0 trig 0 item 0
+  eff 1 effect 6 die 1 bp 29 tA 1 tB 0 radius 0 aura 79 amp 0 misc 126 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp 10 tA 1 tB 0 radius 0 aura 282 amp 0 misc 0 miscB 0 trig 0 item 0
+480423 'Raid Trial - Blackwing Lair (Level 1)' rank 'Player' attr ['0x84000000', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 0 school 0 family 0
+  eff 0 effect 6 die 1 bp -41 tA 1 tB 0 radius 0 aura 136 amp 0 misc 127 miscB 0 trig 0 item 0
+
+Healing effects reduced by $s1%.
+
+Creature and Boss Physical Damage increased by $470423s1%.
+Creature and Boss Magic Damage increased b
+470132 "Raid Trial - Onyxia's Lair (Level 10)" rank 'Minion' attr ['0x180', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 0 school 0 family 0
+  eff 0 effect 6 die 1 bp 423 tA 1 tB 0 radius 0 aura 79 amp 0 misc 1 miscB 0 trig 0 item 0
+  eff 1 effect 6 die 1 bp 308 tA 1 tB 0 radius 0 aura 79 amp 0 misc 126 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp 450 tA 1 tB 0 radius 0 aura 282 amp 0 misc 0 miscB 0 trig 0 item 0
+475132 "Raid Trial - Onyxia's Lair (Level 10)" rank 'Boss' attr ['0x180', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 0 school 0 family 0
+  eff 0 effect 6 die 1 bp 29 tA 1 tB 0 radius 0 aura 79 amp 0 misc 1 miscB 0 trig 0 item 0
+  eff 1 effect 6 die 1 bp 29 tA 1 tB 0 radius 0 aura 79 amp 0 misc 126 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp 10 tA 1 tB 0 radius 0 aura 282 amp 0 misc 0 miscB 0 trig 0 item 0
+480132 "Raid Trial - Onyxia's Lair (Level 10)" rank 'Player' attr ['0x84000000', '0x400', '0x4', '0x10100000', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 21 procFlags 0 procChance 0 range 0 school 0 family 0
+  eff 0 effect 6 die 1 bp -66 tA 1 tB 0 radius 0 aura 136 amp 0 misc 127 miscB 0 trig 0 item 0
+  eff 2 effect 6 die 1 bp 0 tA 1 tB 0 radius 0 aura 23 amp 5000 misc 0 miscB 0 trig 2105991 item 0
+
+Healing effects reduced by $s1%.
+
+Creature and Boss Physical Damage increased by $470132s1%.
+Creature and Boss Magic Damage increased b
+2105991 "Ahead of the Curve - Zul'Gurub" rank 'ASC D0 T1' attr ['0x2da00190', '0x10088', '0x4000005', '0x20140100', '0x180', '0x60008', '0x28001000', '0x2000000'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 37 procFlags 0 procChance 101 range 1 school 1 family 0
+  eff 0 effect 6 die 1 bp -1 tA 1 tB 0 radius 0 aura 4 amp 0 misc -1 miscB 0 trig 0 item 0
+
+Buffs from World Events take no effect.
+470422 ABSENT
+480433 ABSENT
+
+## F01 kit spells
+94219 'Bronze Setting Upgrade Kit' rank '' attr ['0x10020', '0x400', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 33 dur 0 procFlags 0 procChance 101 range 1 school 0 family 0
+  eff 0 effect 24 die 1 bp 0 tA 1 tB 0 radius 0 aura 0 amp 0 misc 0 miscB 0 trig 0 item 135041
+94220 'Bronze Setting Upgrade Kit' rank '' attr ['0x0', '0x0', '0x2000', '0x0', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 0 procFlags 0 procChance 101 range 1 school 0 family 0
+  eff 0 effect 53 die 1 bp 0 tA 0 tB 0 radius 0 aura 0 amp 0 misc 20912 miscB 0 trig 0 item 0
+  desc: Use this upgrade kit to upgrade your item to the next level.
+94267 ABSENT
+94268 ABSENT
+94802 'Bolt of Frostweave Upgrade Kit' rank '' attr ['0x10020', '0x400', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 33 dur 0 procFlags 0 procChance 101 range 1 school 0 family 0
+  eff 0 effect 24 die 1 bp 0 tA 1 tB 0 radius 0 aura 0 amp 0 misc 0 miscB 0 trig 0 item 135293
+94803 'Bolt of Frostweave Upgrade Kit' rank '' attr ['0x0', '0x0', '0x2000', '0x0', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 1 dur 0 procFlags 0 procChance 101 range 1 school 0 family 0
+  eff 0 effect 53 die 1 bp 0 tA 0 tB 0 radius 0 aura 0 amp 0 misc 20912 miscB 0 trig 0 item 0
+  desc: Use this upgrade kit to upgrade your crafted item to the next level.
+117614 'Bolt of Frostweave Upgrade Kit' rank '' attr ['0x10020', '0x400', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0'] cat 0 dispel 0 mech 0 targets 0 castTime 34 dur 0 procFlags 0 procChance 101 range 1 school 1 family 0
+  eff 0 effect 24 die 1 bp 4 tA 1 tB 0 radius 0 aura 0 amp 0 misc 0 miscB 0 trig 0 item 41509
+55536 ABSENT
+
+## F01 recipes creating kit items (Spell.dbc create-item scan) and recipes using Thorium Setting 21752
+creators {135041: [94219], 135293: [94802], 41509: [117614]}
+SLA 92592 skill 197 spell 94802 (92592, 197, 94802, 0, 0, 0, 0, 1, 0, 0, 410, 390)
+SLA 6988 skill 197 spell 117614 (6988, 197, 117614, 0, 0, 0, 0, 1, 0, 0, 385, 370)
+SLA 92301 skill 755 spell 94219 (92301, 755, 94219, 0, 0, 0, 0, 1, 0, 0, 120, 80)
+== recipes using reagent 21752
+26878 Ruby Crown of Restoration skill [755] out [20969] reag [(7910, 2), (7971, 2), (6037, 4), (21752, 4)]
+26883 Ruby Pendant of Fire skill [755] out [21764] reag [(7910, 1), (21752, 1), (0, 0), (0, 0)]
+26887 The Aquamarine Ward skill [755] out [21754] reag [(7909, 1), (21752, 1), (0, 0), (0, 0)]
+26896 Gem Studded Band skill [755] out [21753] reag [(7909, 2), (3864, 2), (21752, 4), (6037, 2)]
+26897 Opal Necklace of Impact skill [755] out [21766] reag [(12799, 2), (21752, 2), (6037, 4), (11178, 2)]
+26902 Simple Opal Ring skill [755] out [21767] reag [(12799, 1), (21752, 1), (0, 0), (0, 0)]
+26903 Sapphire Signet skill [755] out [21768] reag [(12361, 4), (6037, 2), (21752, 1), (0, 0)]
+26907 Onslaught Ring skill [755] out [21775] reag [(21752, 1), (12804, 1), (7076, 1), (0, 0)]
+26908 Sapphire Pendant of Winter Night skill [755] out [21790] reag [(12361, 1), (12808, 1), (0, 0), (21752, 1)]
+26915 Necklace of the Diamond Tower skill [755] out [21792] reag [(12800, 2), (21752, 2), (12360, 2), (0, 0)]
+34960 Glowing Thorium Band skill [755] out [29159] reag [(12800, 2), (0, 0), (21752, 1), (0, 0)]
+34961 Emerald Lion Ring skill [755] out [29160] reag [(12364, 2), (0, 0), (21752, 1), (0, 0)]
+36525 Red Ring of Destruction skill [755] out [30421] reag [(7910, 1), (21752, 1), (0, 0), (0, 0)]
+36526 Diamond Focus Ring skill [755] out [30422] reag [(12800, 1), (21752, 1), (0, 0), (0, 0)]
+== recipes using reagent 20817
+
+## F01 41509 references in bb_world (read-only)
+creature_loot	COUNT(*)
+creature_loot	0
+gameobject_loot	0
+item_loot	0
+reference_loot	0
+npc_vendor	0
+trainer_spell 117614	0
+entry	name	class	subclass	spellid_1	spelltrigger_1	spellcharges_1
+41509	Bolt of Frostweave Upgrade Kit	0	8	0	0	0
+135041	Bronze Setting Upgrade Kit	0	6	94220	0	-1
+135078	Thorium Setting Upgrade Kit	0	6	0	0	0
+135293	Bolt of Frostweave Upgrade Kit	0	6	94803	0	-1
+
+## G01 VanityCollection.dbc field 6 and bb_world before the fix
+fields 76 recsize 308 n 10764
+items with multiple field6 values 0 []
+57000 [0]
+818046 [35]
+818059 [250]
+1179269 [100]
+98457 [350]
+134987 [350]
+750750 [350]
+113671 [3000]
+113672 [3000]
+898070 [700]
+1777008 [500]
+1777028 [500]
+1777064 [500]
+priced 49
+entry	item	ExtendedCost
+900007	98457	3015
+900008	98457	3015
+900008	750750	3015
+900008	818046	2983
+900008	818059	3015
+900008	898070	10336
+900008	1777028	3016
+900008	1777064	3016
+900012	1179269	3017
+990782	818046	3014
+990782	818059	10339
+9990402	818046	0
+item	extended_cost	price	band
+98457	3014	300	0
+113671	3014	300	0
+113672	3014	300	0
+134987	3014	300	0
+750750	3014	300	0
+898070	3015	350	0
+1777008	3015	350	0
+1777028	3015	350	0
+1777064	3015	350	0

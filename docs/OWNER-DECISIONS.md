@@ -26,6 +26,7 @@ The owner can override any line: change the "Owner" column and the agent re-appl
 | D05 | Raid Trial values | **the client's own per-level aura spells (470xxx creatures, 475xxx bosses, 480xxx players); 3 levels per raid** — replaces the INFERRED +10 %/−5 % (fix batch 9) | Spell.dbc (refs/client-evidence-P9.2.md) | |
 | E02 | Release stage | **5 = ZG + MC + Onyxia** (D-024); BWL after its templates exist | live timeline | |
 | F01 | Upgrade steps | **3 (Masterwork)** | Bronzebeard caches contain Masterwork items | |
+| F01-b | Thorium Setting kit 135078 has no creating recipe in the client | **add recipe 94267 (1 Thorium Setting → 1 kit), shaped like Bronze 94219, taught by no trainer** (INFERRED) — the kit script matches kits to items through their recipe | without it the kit refuses every item | |
 | F05 | Realm Bank access | **granted once per account at first login**; `Social.AccountWideFriends = 1` | private realm, no shop | |
 | P17.6 | Operate publicly? | **not decided — nothing public until the owner records it** | legal risk is the owner's call | **owner only** |
 
