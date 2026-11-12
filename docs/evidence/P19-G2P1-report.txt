@@ -58,17 +58,15 @@ Repo: refs/parity/tools/p19_g2p1_gen.py (plan | probe | spawns | data | game | d
   p19_g13_export.sh), refs/parity/P19-G2P1-done.tsv, refs/parity/GUID-RANGES.md (G2 block unused, P1 12300001-017 used).
 
 Before / after (refs/parity/tools/parity.py; before = verify world coa_test_602fdcaa8aca_world = bb/bronzebeard/main
-6225fbf09 with all its pending SQL; after = the final-1 verify world, the same plus this batch)
+6225fbf09 with all its pending SQL; after = the final-2 verify world, the same plus this batch as committed)
 ------------------------------------------------------------------------------------------------------------
                                               before    after
  cache gameobjects missing (scope ok)          1,537       35   (type 5: 1,504 -> 2; the 33 functional = G13 open)
  matched                                       8,612   10,114
- Worldforged BB pins matched (<= 40 yd)        1,477    1,503   (92.1% -> 93.8%; 1,502 in final-2, see note)
- Worldforged BB pins without a spawn             123       97   (parity.py does not re-read mislabelled zones: 59 of
+ Worldforged BB pins matched (<= 40 yd)        1,477    1,502   (92.1% -> 93.7%)
+ Worldforged BB pins without a spawn             123       98   (parity.py does not re-read mislabelled zones: 59 of
                                                                  the 97 are the explained zone mislabels, 23 the
-                                                                 explained item variants, 2 scrolls, 13 open)
- Note: final-1 still held the Explorer's Last Wish move (dropped afterwards, see open items), so the after count of
- matched pins with the committed SQL is 1,502.
+                                                                 explained item variants, 2 scrolls, 14 open)
 
 This batch per row (P19-G2P1-done.tsv)
  G2 missing type 5   1,504: fixed 1,502 (template added; 8 of them are spell summons - Spell.dbc SUMMON_OBJECT, e.g.
@@ -90,8 +88,8 @@ Verification
   410144 / 450528 / 515393 / 515621.
 - Negative control neg-1 (this batch's SQL removed): all 6 fail - doodad checks at their first entry ("50 Ebon Blade
   Banner" -1 = no such entry), pin check "Unknown gameobject spawn: 12300001", in-game "Unknown gameobject entry".
-- Errors.log: final-1 (with this batch) vs before-1 (without): 18,247 lines each, 0 new and 0 gone after removing
-  timestamps - no new gameobject/creature (or other) load error.
+- Errors.log: final-1 and final-2 (with this batch) vs before-1 (without): 18,247 lines each, 0 new and 0 gone after
+  removing timestamps - no new gameobject/creature (or other) load error.
 - Final set = all bb-* scenarios + the 6 new ones + the 4 touched upstream scenarios in the Bronzebeard scope
   (item-scaling-worldforged-chest-unscaled, worldforged-apprentice-staff-camp-narache-7892,
   worldforged-lordamere-cuffs-once-11466, worldforged-lost-sack-on-shadowglen-bench-8770; they name a pickup whose
@@ -102,7 +100,12 @@ Verification
   final-1: source 9/9, build, unit, harness 3/3 PASSED; gameplay 129 passed, 1 failed: bb-P19-G2P1-pin-spawns-on-ground
     (Explorer's Last Wish moved onto the Tanaris sea bed, submerged) -> that move was dropped (open item).
   t3 (the 6 new scenarios, final SQL): VERIFY ALL: PASSED.
-  FINAL2_RESULT
+  final-2 (committed SQL, core bff16271e): source 9/9, build, unit, harness 3/3 PASSED; gameplay 130 passed, 0 failed
+    -> VERIFY ALL: PASSED (/home/bronzebeard/bb-runtime/run/verify-p19-g2p1/final-2/report.json).
+
+Commits
+  core bb/p19-g2p1 bff16271e (pushed to bb; base 6225fbf09): 2 SQL files + 6 scenarios.
+  repo main f192f5d (generator, done TSV, GUID-RANGES, this report) + the report update commit.
 
 Open items
 - P1 14 open: 5 coarse pins near a placed spawn (Idol to Hakkar 110 yd, Flamefist Claw 81, Firegut Emblem 83 - both on
