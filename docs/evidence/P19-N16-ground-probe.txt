@@ -1,0 +1,233 @@
+# P19.N1 ground probe: exploratory scenario probe-n1(.b) (refs/parity/tools/p19_n1_probe.py), point_ground_gap at hint+offset;
+# floor = probe z - gap (refs/parity/tools/p19_n1_floors.py). Run dirs ~/bb-runtime/run/verify-p19-n16/probe1-092955, probe2-093203.
+# The first run stopped at step 179 (no ground 8 yd below a Sinister Lair point); the 6 Grimtotem points were re-probed without negative offsets.
+== /home/bronzebeard/bb-runtime/run/verify-p19-n16/probe1-092955/gameplay/exploratory/probe-n1/result.json failed No ground found for the point
+0 completed | wait | actual None 
+1 completed | money | actual None 
+2 completed | gossip_hello | actual None 
+3 passed | book window | actual 1 
+4 passed | rows | actual 137 
+5 passed | state 1100284 | actual 0 
+6 passed | level 1100284 | actual 8 
+7 passed | state 1105242 | actual 1 
+8 passed | level 1105242 | actual 12 
+9 passed | state 1106546 | actual 0 
+10 passed | level 1106546 | actual 10 
+11 passed | state 1100285 | actual 1 
+12 passed | level 1100285 | actual 16 
+13 passed | state 1106547 | actual 1 
+14 passed | level 1106547 | actual 20 
+15 passed | state 1101608 | actual 1 
+16 passed | level 1101608 | actual 24 
+17 passed | state 1100100 | actual 0 
+18 passed | level 1100100 | actual 4 
+19 passed | state 1106343 | actual 0 
+20 passed | level 1106343 | actual 4 
+21 passed | state 1100072 | actual 1 
+22 passed | level 1100072 | actual 12 
+23 passed | state 1106572 | actual 1 
+24 passed | level 1106572 | actual 14 
+25 passed | probe 0 75118 1 -887.3 -3781.4 hint 11.73 off 40 | actual 39.793766021728516 
+26 passed | probe 0 75118 1 -887.3 -3781.4 hint 11.73 off 12 | actual 11.793766021728516 
+27 passed | probe 0 75118 1 -887.3 -3781.4 hint 11.73 off 4 | actual 3.7937660217285156 
+28 passed | probe 0 75118 1 -887.3 -3781.4 hint 11.73 off 0 | actual -0.20623397827148438 
+29 passed | probe 0 75118 1 -887.3 -3781.4 hint 11.73 off -8 | actual -8.2062339782714844 
+30 passed | probe 0 75118 1 -887.3 -3781.4 hint 11.73 off -25 | actual -25.206233978271484 
+31 passed | probe 1 75118 1 -428.0 -2656.8 hint 97.73 off 40 | actual 41.471923828125 
+32 passed | probe 1 75118 1 -428.0 -2656.8 hint 97.73 off 12 | actual 13.471931457519531 
+33 passed | probe 1 75118 1 -428.0 -2656.8 hint 97.73 off 4 | actual 5.4719314575195312 
+34 passed | probe 1 75118 1 -428.0 -2656.8 hint 97.73 off 0 | actual 1.4719314575195312 
+35 passed | probe 1 75118 1 -428.0 -2656.8 hint 97.73 off -8 | actual -6.5280685424804688 
+36 passed | probe 1 75118 1 -428.0 -2656.8 hint 97.73 off -25 | actual -23.528068542480469 
+37 passed | probe 2 75118 530 8713.4 -6663.9 hint 70.22 off 40 | actual 39.869247436523438 
+38 passed | probe 2 75118 530 8713.4 -6663.9 hint 70.22 off 12 | actual 11.869247436523438 
+39 passed | probe 2 75118 530 8713.4 -6663.9 hint 70.22 off 4 | actual 3.8692474365234375 
+40 passed | probe 2 75118 530 8713.4 -6663.9 hint 70.22 off 0 | actual -0.1307525634765625 
+41 passed | probe 2 75118 530 8713.4 -6663.9 hint 70.22 off -8 | actual -8.1307525634765625 
+42 passed | probe 2 75118 530 8713.4 -6663.9 hint 70.22 off -25 | actual -25.130752563476562 
+43 passed | probe 3 75118 530 10338.4 -6373.3 hint 35.33 off 40 | actual 40.2152099609375 
+44 passed | probe 3 75118 530 10338.4 -6373.3 hint 35.33 off 12 | actual 12.2152099609375 
+45 passed | probe 3 75118 530 10338.4 -6373.3 hint 35.33 off 4 | actual 4.2152099609375 
+46 passed | probe 3 75118 530 10338.4 -6373.3 hint 35.33 off 0 | actual 0.2152099609375 
+47 passed | probe 3 75118 530 10338.4 -6373.3 hint 35.33 off -8 | actual -7.7847919464111328 
+48 passed | probe 3 75118 530 10338.4 -6373.3 hint 35.33 off -25 | actual -24.784791946411133 
+49 passed | probe 4 75118 530 9527.5 -6801.8 hint 17.88 off 40 | actual 41.3876953125 
+50 passed | probe 4 75118 530 9527.5 -6801.8 hint 17.88 off 12 | actual 13.387693405151367 
+51 passed | probe 4 75118 530 9527.5 -6801.8 hint 17.88 off 4 | actual 5.3876934051513672 
+52 passed | probe 4 75118 530 9527.5 -6801.8 hint 17.88 off 0 | actual 1.3876934051513672 
+53 passed | probe 4 75118 530 9527.5 -6801.8 hint 17.88 off -8 | actual -6.6123056411743164 
+54 passed | probe 4 75118 530 9527.5 -6801.8 hint 17.88 off -25 | actual -23.6123046875 
+55 passed | probe 5 75118 530 -4185.8 -12498.4 hint 46.28 off 40 | actual 41.918731689453125 
+56 passed | probe 5 75118 530 -4185.8 -12498.4 hint 46.28 off 12 | actual 13.918731689453125 
+57 passed | probe 5 75118 530 -4185.8 -12498.4 hint 46.28 off 4 | actual 5.918731689453125 
+58 passed | probe 5 75118 530 -4185.8 -12498.4 hint 46.28 off 0 | actual 1.918731689453125 
+59 passed | probe 5 75118 530 -4185.8 -12498.4 hint 46.28 off -8 | actual -6.081268310546875 
+60 passed | probe 5 75118 530 -4185.8 -12498.4 hint 46.28 off -25 | actual -23.081266403198242 
+61 passed | probe 6 75118 530 -4050.0 -13784.5 hint 75.3 off 40 | actual 39.738311767578125 
+62 passed | probe 6 75118 530 -4050.0 -13784.5 hint 75.3 off 12 | actual 11.738311767578125 
+63 passed | probe 6 75118 530 -4050.0 -13784.5 hint 75.3 off 4 | actual 3.738311767578125 
+64 passed | probe 6 75118 530 -4050.0 -13784.5 hint 75.3 off 0 | actual -0.261688232421875 
+65 passed | probe 6 75118 530 -4050.0 -13784.5 hint 75.3 off -8 | actual -8.261688232421875 
+66 passed | probe 6 75118 530 -4050.0 -13784.5 hint 75.3 off -25 | actual -25.261692047119141 
+67 passed | probe 7 75118 1 6411.5 498.2 hint 15.24 off 40 | actual 47.278091430664062 
+68 passed | probe 7 75118 1 6411.5 498.2 hint 15.24 off 12 | actual 19.278087615966797 
+69 passed | probe 7 75118 1 6411.5 498.2 hint 15.24 off 4 | actual 11.278087615966797 
+70 passed | probe 7 75118 1 6411.5 498.2 hint 15.24 off 0 | actual 7.2780876159667969 
+71 passed | probe 7 75118 1 6411.5 498.2 hint 15.24 off -8 | actual -0.72191238403320312 
+72 passed | probe 7 75118 1 6411.5 498.2 hint 15.24 off -25 | actual -17.721912384033203 
+73 passed | probe 8 75118 0 496.0 1627.2 hint 141.46 off 40 | actual 54.55377197265625 
+74 passed | probe 8 75118 0 496.0 1627.2 hint 141.46 off 12 | actual 26.55377197265625 
+75 passed | probe 8 75118 0 496.0 1627.2 hint 141.46 off 4 | actual 18.55377197265625 
+76 passed | probe 8 75118 0 496.0 1627.2 hint 141.46 off 0 | actual 14.55377197265625 
+77 passed | probe 8 75118 0 496.0 1627.2 hint 141.46 off -8 | actual 6.55377197265625 
+78 passed | probe 8 75118 0 496.0 1627.2 hint 141.46 off -25 | actual -10.446235656738281 
+79 passed | probe 9 75118 0 -5364.7 -2955.9 hint 323.76 off 40 | actual 39.9429931640625 
+80 passed | probe 9 75118 0 -5364.7 -2955.9 hint 323.76 off 12 | actual 11.9429931640625 
+81 passed | probe 9 75118 0 -5364.7 -2955.9 hint 323.76 off 4 | actual 3.9429931640625 
+82 passed | probe 9 75118 0 -5364.7 -2955.9 hint 323.76 off 0 | actual -0.0570068359375 
+83 passed | probe 9 75118 0 -5364.7 -2955.9 hint 323.76 off -8 | actual -8.0570068359375 
+84 passed | probe 9 75118 0 -5364.7 -2955.9 hint 323.76 off -25 | actual -25.0570068359375 
+85 passed | probe 10 75118 530 7570.8 -6853.8 hint 93.35 off 40 | actual 40.079704284667969 
+86 passed | probe 10 75118 530 7570.8 -6853.8 hint 93.35 off 12 | actual 12.079696655273438 
+87 passed | probe 10 75118 530 7570.8 -6853.8 hint 93.35 off 4 | actual 4.0796966552734375 
+88 passed | probe 10 75118 530 7570.8 -6853.8 hint 93.35 off 0 | actual 0.0796966552734375 
+89 passed | probe 10 75118 530 7570.8 -6853.8 hint 93.35 off -8 | actual -7.9203033447265625 
+90 passed | probe 10 75118 530 7570.8 -6853.8 hint 93.35 off -25 | actual -24.920303344726562 
+91 passed | probe 11 75118 530 -2054.3 -11872.4 hint 52.93 off 40 | actual 45.976348876953125 
+92 passed | probe 11 75118 530 -2054.3 -11872.4 hint 52.93 off 12 | actual 17.976348876953125 
+93 passed | probe 11 75118 530 -2054.3 -11872.4 hint 52.93 off 4 | actual 9.976348876953125 
+94 passed | probe 11 75118 530 -2054.3 -11872.4 hint 52.93 off 0 | actual 5.976348876953125 
+95 passed | probe 11 75118 530 -2054.3 -11872.4 hint 52.93 off -8 | actual -2.023651123046875 
+96 passed | probe 11 75118 530 -2054.3 -11872.4 hint 52.93 off -25 | actual -19.023651123046875 
+97 passed | probe 12 75118 0 -9265.2 -2182.2 hint 66.02 off 40 | actual 41.930717468261719 
+98 passed | probe 12 75118 0 -9265.2 -2182.2 hint 66.02 off 12 | actual 13.930717468261719 
+99 passed | probe 12 75118 0 -9265.2 -2182.2 hint 66.02 off 4 | actual 5.9307174682617188 
+100 passed | probe 12 75118 0 -9265.2 -2182.2 hint 66.02 off 0 | actual 1.9307174682617188 
+101 passed | probe 12 75118 0 -9265.2 -2182.2 hint 66.02 off -8 | actual -5.6318016052246094 
+102 passed | probe 12 75118 0 -9265.2 -2182.2 hint 66.02 off -25 | actual -22.631801605224609 
+103 passed | probe 13 75118 1 2777.4 -393.1 hint 119.16 off 40 | actual 50.078910827636719 
+104 passed | probe 13 75118 1 2777.4 -393.1 hint 119.16 off 12 | actual 22.078910827636719 
+105 passed | probe 13 75118 1 2777.4 -393.1 hint 119.16 off 4 | actual 14.078910827636719 
+106 passed | probe 13 75118 1 2777.4 -393.1 hint 119.16 off 0 | actual 10.078910827636719 
+107 passed | probe 13 75118 1 2777.4 -393.1 hint 119.16 off -8 | actual 2.0789108276367188 
+108 passed | probe 13 75118 1 2777.4 -393.1 hint 119.16 off -25 | actual -14.921089172363281 
+109 passed | probe 14 75118 0 -10580.0 -1161.6 hint 28.16 off 40 | actual 39.907478332519531 
+110 passed | probe 14 75118 0 -10580.0 -1161.6 hint 28.16 off 12 | actual 11.907474517822266 
+111 passed | probe 14 75118 0 -10580.0 -1161.6 hint 28.16 off 4 | actual 3.9074745178222656 
+112 passed | probe 14 75118 0 -10580.0 -1161.6 hint 28.16 off 0 | actual -0.092525482177734375 
+113 passed | probe 14 75118 0 -10580.0 -1161.6 hint 28.16 off -8 | actual -8.0925254821777344 
+114 passed | probe 14 75118 0 -10580.0 -1161.6 hint 28.16 off -25 | actual -25.092525482177734 
+115 passed | probe 15 75118 0 -10676.2 1025.1 hint 32.61 off 40 | actual 38.853431701660156 
+116 passed | probe 15 75118 0 -10676.2 1025.1 hint 32.61 off 12 | actual 10.853435516357422 
+117 passed | probe 15 75118 0 -10676.2 1025.1 hint 32.61 off 4 | actual 2.8534317016601562 
+118 passed | probe 15 75118 0 -10676.2 1025.1 hint 32.61 off 0 | actual -1.1465644836425781 
+119 passed | probe 15 75118 0 -10676.2 1025.1 hint 32.61 off -8 | actual -8.5790023803710938 
+120 passed | probe 15 75118 0 -10676.2 1025.1 hint 32.61 off -25 | actual -25.579002380371094 
+121 passed | probe 16 161783 1 10834.8 544.1 hint 1398.27 off 40 | actual 42.019775390625 
+122 passed | probe 16 161783 1 10834.8 544.1 hint 1398.27 off 12 | actual 14.019775390625 
+123 passed | probe 16 161783 1 10834.8 544.1 hint 1398.27 off 4 | actual 6.019775390625 
+124 passed | probe 16 161783 1 10834.8 544.1 hint 1398.27 off 0 | actual 2.019775390625 
+125 passed | probe 16 161783 1 10834.8 544.1 hint 1398.27 off -8 | actual -5.7908935546875 
+126 passed | probe 16 161783 1 10834.8 544.1 hint 1398.27 off -25 | actual -22.7908935546875 
+127 passed | probe 17 161792 1 -223.6 -4128.8 hint 73.15 off 40 | actual 40.187660217285156 
+128 passed | probe 17 161792 1 -223.6 -4128.8 hint 73.15 off 12 | actual 12.187660217285156 
+129 passed | probe 17 161792 1 -223.6 -4128.8 hint 73.15 off 4 | actual 4.1876602172851562 
+130 passed | probe 17 161792 1 -223.6 -4128.8 hint 73.15 off 0 | actual 0.18766021728515625 
+131 passed | probe 17 161792 1 -223.6 -4128.8 hint 73.15 off -8 | actual -7.8123397827148438 
+132 passed | probe 17 161792 1 -223.6 -4128.8 hint 73.15 off -25 | actual -24.812339782714844 
+133 passed | probe 18 161792 1 -198.8 -4182.7 hint 57.67 off 40 | actual 10.524192810058594 
+134 passed | probe 18 161792 1 -198.8 -4182.7 hint 57.67 off 12 | actual -1.4843673706054688 
+135 passed | probe 18 161792 1 -198.8 -4182.7 hint 57.67 off 4 | actual 4.909820556640625 
+136 passed | probe 18 161792 1 -198.8 -4182.7 hint 57.67 off 0 | actual 0.909820556640625 
+137 passed | probe 18 161792 1 -198.8 -4182.7 hint 57.67 off -8 | actual -25.803573608398438 
+138 passed | probe 18 161792 1 -198.8 -4182.7 hint 57.67 off -25 | actual -42.803573608398438 
+139 passed | probe 19 161792 1 -244.1 -4343.8 hint 62.71 off 40 | actual 40.105323791503906 
+140 passed | probe 19 161792 1 -244.1 -4343.8 hint 62.71 off 12 | actual 12.105323791503906 
+141 passed | probe 19 161792 1 -244.1 -4343.8 hint 62.71 off 4 | actual 4.1053237915039062 
+142 passed | probe 19 161792 1 -244.1 -4343.8 hint 62.71 off 0 | actual 0.10532379150390625 
+143 passed | probe 19 161792 1 -244.1 -4343.8 hint 62.71 off -8 | actual -7.8946762084960938 
+144 passed | probe 19 161792 1 -244.1 -4343.8 hint 62.71 off -25 | actual 40.161483764648438 
+145 passed | probe 20 161792 1 -301.7 -4373.3 hint -48.18 off 40 | actual 23.172714233398438 
+146 passed | probe 20 161792 1 -301.7 -4373.3 hint -48.18 off 12 | actual 12.277027130126953 
+147 passed | probe 20 161792 1 -301.7 -4373.3 hint -48.18 off 4 | actual 4.2770309448242188 
+148 passed | probe 20 161792 1 -301.7 -4373.3 hint -48.18 off 0 | actual 0.27703094482421875 
+149 passed | probe 20 161792 1 -301.7 -4373.3 hint -48.18 off -8 | actual -113.18435668945312 
+150 passed | probe 20 161792 1 -301.7 -4373.3 hint -48.18 off -25 | actual -130.18435668945312 
+151 passed | probe 21 161792 1 -215.5 -4503.2 hint -50.77 off 40 | actual 40.840850830078125 
+152 passed | probe 21 161792 1 -215.5 -4503.2 hint -50.77 off 12 | actual 12.840854644775391 
+153 passed | probe 21 161792 1 -215.5 -4503.2 hint -50.77 off 4 | actual 4.8408470153808594 
+154 passed | probe 21 161792 1 -215.5 -4503.2 hint -50.77 off 0 | actual 0.84085464477539062 
+155 passed | probe 21 161792 1 -215.5 -4503.2 hint -50.77 off -8 | actual -164.42262268066406 
+156 passed | probe 21 161792 1 -215.5 -4503.2 hint -50.77 off -25 | actual -181.42262268066406 
+157 passed | probe 22 161792 1 -128.8 -4478.2 hint -39.13 off 40 | actual 39.196464538574219 
+158 passed | probe 22 161792 1 -128.8 -4478.2 hint -39.13 off 12 | actual 11.196470260620117 
+159 passed | probe 22 161792 1 -128.8 -4478.2 hint -39.13 off 4 | actual 3.19647216796875 
+160 passed | probe 22 161792 1 -128.8 -4478.2 hint -39.13 off 0 | actual -0.80352783203125 
+161 passed | probe 22 161792 1 -128.8 -4478.2 hint -39.13 off -8 | actual -184.46087646484375 
+162 passed | probe 22 161792 1 -128.8 -4478.2 hint -39.13 off -25 | actual -201.46087646484375 
+163 passed | probe 23 161792 1 -207.5 -4182.4 hint 57.67 off 40 | actual 21.153694152832031 
+164 passed | probe 23 161792 1 -207.5 -4182.4 hint 57.67 off 12 | actual 12.765480041503906 
+165 passed | probe 23 161792 1 -207.5 -4182.4 hint 57.67 off 4 | actual 4.7654800415039062 
+166 passed | probe 23 161792 1 -207.5 -4182.4 hint 57.67 off 0 | actual 0.76548385620117188 
+167 passed | probe 23 161792 1 -207.5 -4182.4 hint 57.67 off -8 | actual -24.854423522949219 
+168 passed | probe 23 161792 1 -207.5 -4182.4 hint 57.67 off -25 | actual -41.854423522949219 
+169 passed | probe 24 161792 1 -190.0 -4182.1 hint 56.16 off 40 | actual 16.364334106445312 
+170 passed | probe 24 161792 1 -190.0 -4182.1 hint 56.16 off 12 | actual 11.620552062988281 
+171 passed | probe 24 161792 1 -190.0 -4182.1 hint 56.16 off 4 | actual 3.62054443359375 
+172 passed | probe 24 161792 1 -190.0 -4182.1 hint 56.16 off 0 | actual -0.37945556640625 
+173 passed | probe 24 161792 1 -190.0 -4182.1 hint 56.16 off -8 | actual -31.635669708251953 
+174 passed | probe 24 161792 1 -190.0 -4182.1 hint 56.16 off -25 | actual -48.635669708251953 
+175 passed | probe 25 161792 1 -209.5 -4189.1 hint 56.59 off 40 | actual 22.127952575683594 
+176 passed | probe 25 161792 1 -209.5 -4189.1 hint 56.59 off 12 | actual 12.078842163085938 
+177 passed | probe 25 161792 1 -209.5 -4189.1 hint 56.59 off 4 | actual 4.0788459777832031 
+178 passed | probe 25 161792 1 -209.5 -4189.1 hint 56.59 off 0 | actual 0.07884979248046875 
+== /home/bronzebeard/bb-runtime/run/verify-p19-n16/probe2-093203/gameplay/exploratory/probe-n1b/result.json passed All assertions passed
+0 completed | wait | actual None 
+1 completed | money | actual None 
+2 completed | gossip_hello | actual None 
+3 passed | book window | actual 1 
+4 passed | rows | actual 137 
+5 passed | state 1100284 | actual 0 
+6 passed | level 1100284 | actual 8 
+7 passed | state 1105242 | actual 1 
+8 passed | level 1105242 | actual 12 
+9 passed | state 1106546 | actual 0 
+10 passed | level 1106546 | actual 10 
+11 passed | state 1100285 | actual 1 
+12 passed | level 1100285 | actual 16 
+13 passed | state 1106547 | actual 1 
+14 passed | level 1106547 | actual 20 
+15 passed | state 1101608 | actual 1 
+16 passed | level 1101608 | actual 24 
+17 passed | state 1100100 | actual 0 
+18 passed | level 1100100 | actual 4 
+19 passed | state 1106343 | actual 0 
+20 passed | level 1106343 | actual 4 
+21 passed | state 1100072 | actual 1 
+22 passed | level 1100072 | actual 12 
+23 passed | state 1106572 | actual 1 
+24 passed | level 1106572 | actual 14 
+25 passed | probe 0 161809 1 -3250.4 -595.6 hint 30.59 off 40 | actual 41.159812927246094 
+26 passed | probe 0 161809 1 -3250.4 -595.6 hint 30.59 off 12 | actual 13.159814834594727 
+27 passed | probe 0 161809 1 -3250.4 -595.6 hint 30.59 off 4 | actual 5.1598148345947266 
+28 passed | probe 0 161809 1 -3250.4 -595.6 hint 30.59 off 0 | actual 1.1598148345947266 
+29 passed | probe 1 161809 1 -3242.6 -629.8 hint 30.38 off 40 | actual 41.098312377929688 
+30 passed | probe 1 161809 1 -3242.6 -629.8 hint 30.38 off 12 | actual 13.098316192626953 
+31 passed | probe 1 161809 1 -3242.6 -629.8 hint 30.38 off 4 | actual 5.0983161926269531 
+32 passed | probe 1 161809 1 -3242.6 -629.8 hint 30.38 off 0 | actual 1.0983142852783203 
+33 passed | probe 2 161809 1 -3286.5 -625.3 hint 35.03 off 40 | actual 39.127548217773438 
+34 passed | probe 2 161809 1 -3286.5 -625.3 hint 35.03 off 12 | actual 11.127548217773438 
+35 passed | probe 2 161809 1 -3286.5 -625.3 hint 35.03 off 4 | actual 3.1275482177734375 
+36 passed | probe 2 161809 1 -3286.5 -625.3 hint 35.03 off 0 | actual -0.8724517822265625 
+37 passed | probe 3 161809 1 -3220.8 -712.2 hint 36.44 off 40 | actual 40.252826690673828 
+38 passed | probe 3 161809 1 -3220.8 -712.2 hint 36.44 off 12 | actual 12.252822875976562 
+39 passed | probe 3 161809 1 -3220.8 -712.2 hint 36.44 off 4 | actual 4.2528228759765625 
+40 passed | probe 3 161809 1 -3220.8 -712.2 hint 36.44 off 0 | actual 0.2528228759765625 
+41 passed | probe 4 161809 1 -3272.6 -728.8 hint 36.44 off 40 | actual 36.386772155761719 
+42 passed | probe 4 161809 1 -3272.6 -728.8 hint 36.44 off 12 | actual 8.3867683410644531 
+43 passed | probe 4 161809 1 -3272.6 -728.8 hint 36.44 off 4 | actual 0.38676834106445312 
+44 passed | probe 4 161809 1 -3272.6 -728.8 hint 36.44 off 0 | actual -3.6132316589355469 
+45 passed | probe 5 161809 1 -3344.2 -648.5 hint 57.17 off 40 | actual 42.239158630371094 
+46 passed | probe 5 161809 1 -3344.2 -648.5 hint 57.17 off 12 | actual 14.239158630371094 
+47 passed | probe 5 161809 1 -3344.2 -648.5 hint 57.17 off 4 | actual 6.2391586303710938 
+48 passed | probe 5 161809 1 -3344.2 -648.5 hint 57.17 off 0 | actual 2.2391586303710938 

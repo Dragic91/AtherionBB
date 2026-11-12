@@ -1,0 +1,110 @@
+P19 batch N1 + N6 (worktree p19-n16, branch bb/p19-n16) - 2026-11-12
+=====================================================================
+
+Scope: docs/PLAN.md P19.N1 (NPC spawns from Questie positions) and P19.N6 (gossip and page text).
+Sources: Questie-X-AscensionDB/Bronzebeard/AscensionNpcDB.lua (points), the client's own QuestSuperTrack.dbc /
+SuperTrack.dbc in DataDir/dbc (quest markers with X/Y/Z), the map ground (.map/vmap via the harness
+point_ground_gap metric), cachedata/by-mode/warcraft-reborn npccache/pagetextcache (values) and
+cachedata/wdb/warcraft-reborn/*.wdb.gz (same mode, line breaks the TSV flattens). Status of every row:
+refs/parity/P19-N16-done.tsv.
+
+Core commit (worktree, not pushed): 556f7b30a "P19.N1/N6: Questie NPC spawns, live npc_text and page_text (Bronzebeard)"
+  data/sql/updates/pending_db_world/rev_20261116_19_bb_p19_n1_01_questie_npc_spawns.sql
+  data/sql/updates/pending_db_world/rev_20261116_19_bb_p19_n6_01_npc_text_restore.sql
+  data/sql/updates/pending_db_world/rev_20261116_19_bb_p19_n6_02_npc_text_live_wording.sql
+  data/sql/updates/pending_db_world/rev_20261116_19_bb_p19_n6_03_page_text_restore.sql
+  apps/coa-gameplay-test/scenarios/bb-P19-N1-questie-spawns-on-ground.json
+  apps/coa-gameplay-test/scenarios/bb-P19-N1-beginners-book-trains-in-three-zones.json
+  apps/coa-gameplay-test/scenarios/bb-P19-N1-questie-spawns-interact.json
+  apps/coa-gameplay-test/scenarios/bb-P19-N6-gossip-and-page-text-match-cache.json
+Generators (repo refs/parity/tools, SELECT-only, credentials from server/scripts/common.sh):
+  p19_n1_plan.py -> p19_n1_probe.py -> (verify_all exploratory run) -> p19_result_steps.py -> p19_n1_floors.py -> p19_n1_gen.py
+  p19_n6_gen.py, p19_wdb_read.py, p19_n16_scenarios.py, p19_n16_done.py
+
+Before / after (refs/parity/tools/parity.py; after = verify world coa_test_5f410f0d132b_world with the 4 SQL files applied)
+------------------------------------------------------------------------------------------------------------------------
+                                              before        after
+Questie NPC points without a spawn <= 50 yd   102 (22 NPCs) 38 (17 NPCs) - all 38 explained/kept/open below
+Questie point median distance                 0.9 yd        0.7 yd
+npc_text: matched / missing / differs         615/285/21    921/0/0  (of 921 cached)
+npc_text not referenced by a gossip_menu      45            330 (the 45 + the 285 restored; see N6)
+page_text: matched / missing / differs        92/7/1        100/0/0
+quest objective targets unspawned (side effect) 29          28 (1660015 'Transsubstantiating the Flesh' KC 161799 now has a source)
+
+N1 - what was done (64 of 102 points fixed)
+-------------------------------------------
+- Beginner's Book of Ascension 75118: 26 spawns (guid 9619001-9619026), one per Questie point in Durotar, The Barrens,
+  Mulgore, Dun Morogh, Teldrassil, Tirisfal, Darkshore, Silverpine, Loch Modan, Redridge, Duskwood, Westfall, Ashenvale,
+  Eversong, Ghostlands, Azuremyst, Bloodmyst. 11 stand exactly on the client's QuestSuperTrack nodes of the book's quest
+  1903520 (8858, 8860, 8867, 8869, 8870, 8873, 8874, 8882, 8883, 8884; X/Y/Z from SuperTrack.dbc, 0-4 yd from Questie).
+  With the existing 3 (Northshire, Goldshire, Brill) the book now stands at all 29 Questie points.
+- Elder Guardian Spirit 161792: 30 sightings = 9 clusters (sightings within 5 yd = one creature). The existing spawn
+  9012005 was placed for the 4 Valley of Trials sightings but stood 117 yd off (the Questie uiMap 1244 conversion is
+  confirmed by 9 other Valley of Trials NPCs within 0-4 yd); it is moved onto them, 8 new spawns cover the Sinister Lair.
+- Grimtotem Marauder 161809: 6 spawns at the 6 Camp Narache points (wander 5, random, as the 16 existing).
+- Aberrant Flesh Remnant 161783: 1 spawn above Shadowglen. Efry Cogspark 254000: 1 spawn in Thelsamar at QuestSuperTrack
+  node 395 of quest 254005 (8.1 yd from the Questie point), beside his Coldridge spawn.
+- Z: QuestSuperTrack Z where a node exists, else the map ground under the point at the layer of the nearest existing spawn
+  (docs/evidence/P19-N16-ground-probe.txt). Orientation has no source: service NPCs face the nearest service NPC within
+  25 yd, mobs take their nearest existing spawn's orientation (stated per row in creature.Comment). No creature_addon needed.
+
+N1 - not spawned (38 points), with the reason
+---------------------------------------------
+- explained (23): SAI summons - Mother/Father/Cousin Salem/Uncle Abel 161762-161765 (Cain remains marker), Fallen Aspirant
+  161782 (object 2300512 On Opened), Aquiline/Owlish/Taurine Totem 161850-161852 and the three Tiki Masks 161854-161856
+  (their objects summon them); patrols - Grimtotem Patrol 161810 (5 points, 4-36 yd from paths 90110680/90110690) and
+  Cruel Carrion Spirit 161834 (49.3 yd from its path 90110050). A static spawn would duplicate them.
+- kept (2): Deathguard Simmer 1519 (the 2026-08-29 live stream puts him in Brill, rev_20261028_99; the Questie point is
+  the earlier Deathknell-road post) and Barkshredder Queen 162877 (client QuestSuperTrack node 8787 marks her current
+  spawn; Questie is 65 yd off).
+- open (13): Uneasy Citizen 30719 x12 - bb_world's template 30719 is the WotLK "Spitzpatrick's Bomber" (level 80) and the
+  creature cache has no 30719, so the NPC identity is needed first (N2/N5). Porthannius 6780 - the single Questie point
+  is in an empty area (nothing within 100 yd, no QuestSuperTrack node); the stock Dolanaar spawn stays until a second
+  source confirms a move.
+- Not part of this batch's commit, still open from the PLAN line: the 4 missing Questie NPC templates (Sakari 254014,
+  Queen Erethina 254016, Aldia/Cedric 162815, Esyra 9000017: batch Q0 - no cache identity for levels/factions here) and the 28 objective credit targets (verify-in-game list, batch Q1).
+
+N6 - what was done
+------------------
+- 285 missing npc_text rows restored from the cache (BroadcastTextID 0; 352 text fields get their "\r\n" line breaks from
+  the .wdb, 0 .wdb/TSV text conflicts).
+- 21 differing rows: every differing slot rewritten from the cache; BroadcastTextID set to 0 where broadcast_text gave the
+  old wording (e.g. 565 trainer greeting, 6935, 15321, 60072-60074 CoA reuse of the ids, 19175 lang 1 per cache).
+- page_text: 7020-7025 (Blighthollow Guard Logbook item 650200, already PageText 7020), 20030 (Memorial Plaque), 2461
+  (Rune-Inscribed Parchment item 9568, live wording).
+- Wiring: none of the 285 restored texts is used by any gossip_menu, script, SAI action 98 or stock ACDB menu, and the
+  caches do not record which NPC showed a text, so none is attached (status restored-open). Of the 45 unreferenced:
+  22 / 19108 (mod-spellbook) and 30520 (mod-destiny-weaver) are sent by C++ (explained); 40 are stock ACDB texts that no
+  stock gossip_menu uses either (open); 19107 and 19175 have no known NPC (open). Page 20030 waits for the gameobject
+  255078 template (G1).
+
+Scenarios (all four PASSED in run it1/it2, see the final run below)
+-------------------------------------------------------------------
+- bb-P19-N1-questie-spawns-on-ground: spawn_placement 0 (1.5 yd), ground gap within +-1.5 yd and a client display for
+  all 43 spawns (drift guard).
+- bb-P19-N1-beginners-book-trains-in-three-zones: a level 10 human warrior right-clicks the world-spawned book in
+  Coldridge Valley, Shadowglen and Sentinel Hill (CMSG_GOSSIP_HELLO on the spawn), gets the trainer window and learns
+  Heroic Strike r2 1100284 / Rend r2 1106546 / Charge 1100100 via CMSG_TRAINER_BUY_SPELL; an orc warrior does it at the
+  Valley of Trials book. (First attempt sent the human to Durotar: the Horde guards killed him - fixed with the orc.)
+- bb-P19-N1-questie-spawns-interact: Efry Cogspark answers with SMSG_GOSSIP_MESSAGE in Loch Modan; Elder Guardian Spirits
+  (>= 4 in the Sinister Lair) and a new Grimtotem Marauder die to an attack; the Aberrant Flesh Remnant can be targeted;
+  the Auberdine book opens its trainer window.
+- bb-P19-N6-gossip-and-page-text-match-cache: data check - CMSG_NPC_TEXT_QUERY / CMSG_PAGE_TEXT_QUERY for all 306 npc_text
+  and 8 page_text ids return the cached wording (longest run of the cached .wdb text); CONTROL: an absent id returns the
+  core placeholder "Greetings $N", which is what the 285 missing ids returned before.
+
+Config changes needed: none (SQL only; no server/conf change).
+
+Final verify run
+----------------
+$ python3 -B tools/verify_all.py --settings conf/verify-all.json --gameplay-jobs 1 --gameplay-db-workers 4 \
+    --stages source,build,unit,harness,gameplay --base bb/bronzebeard/main --jobs 6 \
+    --harness prestige_realm_cap extension_packets warcraft_reborn --scenario <80 ids: every bb-* (incl. the 4 new) +
+    destiny-weaver-quest-fallback destiny-weaver-scaling mulgore-grimtotem-aggro-range mulgore-grimtotem-marauder-neutral
+    termites-in-teldrassil-objective-markers-6914 crossroads-brumbof-drumstick-gossip-7422>
+source PASSED 9/9 · build PASSED · unit PASSED · harness PASSED 3/3 · gameplay PASSED 80 passed, 0 failed
+VERIFY ALL: PASSED  (~/bb-runtime/run/verify-p19-n16/final2-095800/report.json)
+A first run (final-094719) also selected the upstream scenarios brill-beginner-book-and-simmer (class 12),
+quest-coldridge-a-small-mistake-bot-clue-5913 (class 16) and tinker-sentry-turret-trainer-known-9563 (class 28). They
+use CoA classes that the wcr creation gate refuses (bronzebeard-scope.json rule class-gate, D-009/A02), so they timed
+out during setup. They are out of Bronzebeard scope and were left out of final2. The other 80 passed in both runs.
