@@ -1,0 +1,37 @@
+Z03 — client patch 0.2.1 build, publish and verify (2026-11-12)
+=================================================================
+Build (WSL): client/patches/z03/build_mpq.sh 0.2.1   (mpqcli 0.12.0-77ce67c3, D-017a; -g wow-wotlk)
+  build_stage.py -> validate.sh:  lua files checked: 11 / xml files checked: 5 / dbc entries: 0 / fail=0
+  mpqcli info: Archive size 231210356, File count 295 (293 + (listfile) + (attributes)), Format version 2, Signature None
+  read-back: 293 members, manifest 293, mismatches 0, extra 0, DBFilesClient 0
+  sha256 0805b222607fdc93ce7ad25d46d6834ef79bc6cb8f191405d87d1460b36ff322
+    E:\Bronzebeard\work\z03\out\0.2.1\patch-ZYBB.MPQ = E:\Bronzebeard\build\client-overlay\0.2.1\Data\patch-ZYBB.MPQ
+  0.2.0 archive (out\patch-ZYBB.MPQ, 8ff20fcb…) kept unchanged for rollback.
+
+Member diff 0.2.0 -> 0.2.1 (both archives extracted, sha256 per member):
+  removed  Interface\Glues\MainMenu\BronzebeardLoginLogo.tga   (22c29511…, our invented frame+wordmark)
+  changed  Interface\GlueXML\AccountLogin.xml                  d20977d7… -> b52d134d…
+           - ARTWORK layer AccountLoginBronzebeardArt (realm-card art behind the frame) removed
+           - AccountLoginLogo: BronzebeardLoginLogo.tga 512x256 -> Interface\GLUES\RealmList\RealmTitles\Bronzebeard
+             500x61, TexCoords left 0.015625 right 0.9921875 top 0.234375 bottom 0.7109375 (anchor unchanged CENTER 0,220)
+  all other 292 members byte-identical.
+
+Publish (Windows, tools/publish, release tools/publish/releases/0.2.1-z03.toml):
+  dry run:  release 0.2.1 → test (sequence 4) [dry run]  files: 200  total: 46639395336 bytes
+            origin client 200 files; would upload 1 objects, 231210356 bytes; warnings [] ; overrides []
+            dbcSet 5608e1d5ca073c51d40945d8eaeb2753a664026acc9cb78a382c0bfe6f18d8e1 (same as 0.2.0)
+  diff:     diff 0.2.0 → 0.2.1 / changed Data/patch-ZYBB.MPQ / 0 added, 1 changed, 0 removed, 0 mode changes;
+            new object bytes 231210356
+  build:    release 0.2.1 → test (sequence 4) / uploaded 1 objects, 231210356 bytes    (2026-11-12T05:09:28Z)
+  verify:   verify: 9 manifests, 399 objects (deep) / VERIFY FEED: OK
+  list:     test seq 4 0.2.1 2026-11-12T05:09:28Z 46639395336 bytes ← current   (0.2.0 = seq 3, kept for rollback)
+  Channel: test only. Not promoted to stable.
+  Reports: E:\Bronzebeard\work\z03\publish-0.2.1-dryrun.json, publish-0.2.1.json (outside git)
+
+Client verify (baseline E:\Bronzebeard\game\client, -Mpqcli v0.12.0):
+  PASS files (Ascension.exe 3, 3, 5, 12340) / PASS realmlist 127.0.0.1 (enUS + root) / PASS all pristine files unchanged /
+  PASS no Patch-ZZ*.MPQ (pristine profile) / PASS authserver 127.0.0.1:3724 answers
+  CLIENT VERIFY: PASSED
+  (03-verify-client.ps1 checks Patch-ZZ* only; patch-ZYBB's DBC check is the read-back above + the publisher's check.)
+
+Not done here (NEEDS-HUMAN H5): in-game look of the new login logo; see Z03-restore-plan.md §8.

@@ -1,0 +1,115 @@
+Z03 — closing the open items of docs/systems/Z03-restore-plan.md §7 (2026-11-12)
+================================================================================
+Inputs (all outside git): work tree E:\Bronzebeard\work\z03 (coa\patch-B = CoA's patch-B members, orig\ = reconstructed,
+stage\ = archive content), pristine listings E:\Bronzebeard\game\listings\detailed, CoA source core/azerothcore-wotlk-coa.
+Read-only on the baseline client (mpqcli 0.12.0 extract of single members into a scratch folder). Scratch scripts:
+eol.py, combo.py, orphans.sh, crop.py (session scratchpad, not kept).
+
+--------------------------------------------------------------------------------
+1. A second pre-change copy of UIParent.lua / StaticPopup.lua: CoA's old patch-ZZ.MPQ
+--------------------------------------------------------------------------------
+$ git log --all -- '*UIParent*' '*StaticPopup*' '*client-compat*' ... (CoA repo, 21,639 commits)
+  ffda863e4 2026-10-17  modules/mod-manastorm-endless/client/overlay/Interface/FrameXML/UIParent.lua
+  ffda863e4 added, 0487265f8 (same day) deleted:  modules/mod-manastorm-endless/client/patch-ZZ.MPQ (78,972 B)
+  Readme.txt of ffda863e4: "The older tracked patch-ZZ.MPQ contains only the original two fixes."
+$ mpqcli list patch-ZZ.MPQ (from git show ffda863e4:…, scratch only, never in our repo)
+  139685  Interface\FrameXML\StaticPopup.lua      sha256 c0d54c71…
+  131818  Interface\FrameXML\UIParent.lua         sha256 77294a6a…
+   14849  Interface\AddOns\Ascension_Manastorm\ManastormQueue.lua
+Overlay UIParent.lua in git (ffda863e4) == client patch-B member: both sha256 25d46221e90c… (cmp: SAME).
+
+--------------------------------------------------------------------------------
+2. UIParent.lua — hash mismatch explained, no undocumented CoA hunk
+--------------------------------------------------------------------------------
+Plan §1 limit: reversing build_keybind_patch.py's hunk gives 8ea7fa9e…, not its EXPECTED_UI_PARENT 495ecb3b….
+diff patch-ZZ UIParent vs our reconstruction (orig\): 10 hunks. 9 are CoA "local realm" workarounds, by their own comments:
+  311   ADDON_LOAD_FAILED fallback ("Some Ascension client load-on-demand modules return nil … on the local realm")
+  413/419  `if not AppearanceWardrobeFrame` / `if not StoreCollectionFrame` guards
+  451   `return UIParentLoadAddOn("Blizzard_CombatLog")` ("… including on the local AzerothCore realm")
+  667   Ascension_Collections force-load ("On the local realm the microbutton …")
+  850-909, 1874-1882  appearance-notification batching ("A complete local catalog arrives as a deliberately throttled stream")
+  954   Warmode skipped when GetRealmName() == "AzerothCore"
+  740   the Manastorm keybind guard (the documented hunk)
+Brute force over all 2^10 hunk combinations (combo.py, LF and CRLF):
+  MATCH mask (1,1,1,1,1,0,1,1,1,1) lf  ->  sha256 495ecb3b… = patch-ZZ's UIParent minus only the Manastorm hunk.
+Conclusion: 495ecb3b was never the Ascension original. It is CoA's own earlier patch-ZZ state (original + 9 local-realm
+hacks). When CoA "restored native Ascension integration" (ffda863e4) they dropped those 9 hacks; the member now shipped in
+patch-B = the Ascension file + the Manastorm hunk only. Our reconstruction (8ea7fa9e…) is therefore the Ascension original
+as far as two independent CoA derivations can show: every line both versions share is in our file, and every line that
+differs between them is a documented CoA edit. Ascension members are LF (UnitPopup.lua, WatchFrame.lua: 0 CRLF), as is ours.
+Decision unchanged: R* (now with the hash note resolved). Item CLOSED.
+
+--------------------------------------------------------------------------------
+3. StaticPopup.lua — "CoA build import" helpers are Ascension's, the one CoA fix is not in our client
+--------------------------------------------------------------------------------
+diff patch-ZZ StaticPopup vs orig\StaticPopup.lua (ours):
+  4964d4963  < (which == "RESURRECT_NO_TIMER") or          <- only difference
+diff patch-ZZ vs current CoA member: the same line + the 4 two-word-name hunks (maxLetters/maxBytes).
+Stock Blizzard 3.3.5 (patch-enUS/-2/-3, locale-enUS): that text list has no RESURRECT_NO_TIMER entry; Ascension added the
+RESURRECT_NO_TIMER dialog (line 2993 of ours) but not to this list. So the RESURRECT_NO_TIMER line is one of CoA's "two
+fixes" in patch-ZZ; the client's patch-B member never had it. Nothing to reverse.
+The import helpers (IsConquestOfAzerothPlayer, SendConquestOfAzerothImportMessage, GetConquestOfAzerothImportErrorText,
+OnButton1 of CHARACTER_ADVANCEMENT_IMPORT_PENDING_BUILD):
+  - present in patch-ZZ (built before the 2026-09-28 two-word-name rebuild) AND in the current member;
+  - $ git log --all -S "Unable to import CoA build" ; git log --all -S "IsConquestOfAzerothPlayer"  -> no commit at all
+    (CoA's source never contained this code; every documented CoA client edit lives in that repo);
+  - the identical helper `IsConquestOfAzerothPlayer() classID >= 12 and classID <= 32` is in Ascension's own
+    Interface\FrameXML\Util\CharacterAdvancementUtil.lua (patch-B, 2026-07-29, pre-shutdown), next to Ascension's
+    builder URL https://ascension.gg/v2/builder/coa/… ; "CoA" here is Ascension's own Conquest of Azeroth realm
+    (also Ascension_CoAResources 2026-02-08, Ascension_CoATalents 2026-06-24, C_CharacterCreate.CanCreateCoA).
+  - Bronzebeard classes are 1-11: the dialog takes `C_CharacterAdvancement.ImportPendingBuild(buildString); return`.
+Decision: keep as the Ascension original (R*). Item CLOSED.
+Keyword scan of every staged Lua/XML/TOC member (azerothcore|local realm|descension|github|jealous|workers.dev|127.0.0.1|
+GetCVar("realmList")|conquest|CoA): hits are only Ascension's UI.xsd schema URL, emote token JEALOUS, Ascension_CoAResources,
+the helpers above and Ascension's CoA-realm character-create code. No CoA project marker remains.
+Other 2026-09-28 members: their only CoA edits are the two-word-name hunks of patch_character_names.py (356aad0b2 /
+1f8544cdc; no pinned input hashes in that tool), reversed by unnames.py with exact-count matching, plus AccountLogin.xml
+(ConquestLogo removed) and RealmData.lua (kept, see 5).
+
+--------------------------------------------------------------------------------
+4. Login label text
+--------------------------------------------------------------------------------
+The label is `text="ACCOUNT_NAME"` (AccountLogin.xml:222). ACCOUNT_NAME is not assigned in any plaintext member of patch-B
+(grep), stock GlueStrings says "Account Name" (patch-enUS-2) / "Battle.net Account Name" (patch-enUS-3), and the string is in
+neither Ascension.exe nor Extensions.dll as ASCII/UTF-16. The Ascension client sets "Ascension Account Email or Username"
+at runtime (obfuscated RealmData.lua is the remaining candidate; UNVERIFIED which file). CoA overrode it to "Username" /
+"Remember Username" in its Descension block (AccountLogin.lua block lines 62/64), which our R* cut removed.
+Screens: base-1-login (CoA: "Username") vs bb-1-login (restored: "Ascension Account Email or Username",
+"Enter your email or username"). Live Bronzebeard showed Ascension's text -> it is the original text and stays.
+Function: our authserver takes the account name typed there (BBPLAYER login, Z03-02/03). Item CLOSED (no change).
+
+--------------------------------------------------------------------------------
+5. CoA changes kept (needed to talk to our server) — why
+--------------------------------------------------------------------------------
+- GlueXML\RealmData.lua (09-28): CoA prepended `k.VC[13] = GetCVar("realmList")`. Ascension's obfuscated original forces the
+  dead Ascension address 51.210.230.10; without the change the client never reaches our authserver. Not shipped by us
+  (left in patch-B). CoA README (356aad0b2 apps/client-compat): "Keep the native realmlist and RealmData companion fixes."
+- Client binaries (outside Z03 UI scope, untouched): Extensions.dll world-endpoint branch fix (patch_world_endpoint.py,
+  needed for remote clients) and Ascension.exe asInvoker manifest (patch_execution_level.py) are in the baseline already.
+Nothing else from CoA is kept in the UI.
+
+--------------------------------------------------------------------------------
+6. CoA-only files left in patch-B (cannot be deleted by an overlay)
+--------------------------------------------------------------------------------
+orphans.sh: effective UI tree = patch-B members overridden by the 0.2.1 stage; references in .lua/.xml/.toc:
+  DescensionDatabaseFilledV8/V9/Icon, DescensionDiscordFilledV9, DescensionGithubFilledV8/V9/Icon, ConquestAzerothCore,
+  UI-ChatIcon-Admin/CM/Dev/GM/Mod, CharacterNames.lua, CoACharacterNames: 0 references each.
+Ascension_Manastorm (3 CoA-edited members): load-on-demand via Manastorm_LoadUI on ACTIVE_MANASTORM_UPDATED/IsInManastorm;
+server/conf/modules/manastorm-endless.overrides.conf: `Manastorm.Enable = 0` (D-020) -> never loaded on our realm.
+Decision: they stay, inert. Removing them = rewriting patch-B, a baseline file (D-030 keeps the baseline pristine); not done.
+Item CLOSED as a documented decision.
+
+--------------------------------------------------------------------------------
+7. Login logo (owner request: the real Bronzebeard realm-title lettering, no invented art)
+--------------------------------------------------------------------------------
+Original slot: AccountLoginLogo = Interface\Glues\MainMenu\AscensionLogo, 512x256, CENTER+(0,220) (only logo on the
+login screen). Art: Interface\GLUES\RealmList\RealmTitles\Bronzebeard.blp — Data\patch-A.MPQ, 350,756 B, 2026-06-24,
+only copy in the 78 archives (listings grep), sha256 afb8ad7b…; it is the source BLP of the launcher's
+realm-title-bronzebeard (launcher/ui-v3/ASSETS.md:62). 1024x256, alpha bbox (20,64)-(1012,178).
+0.2.1: AccountLoginLogo file = that BLP, Size 500x61, same anchor, TexCoords 0.015625/0.9921875/0.234375/0.7109375
+(px 16..1016 x 60..182, 4 px margin; preview docs/evidence/private/Z03-12-login-logo-texcoords-preview.png: nothing clipped).
+Removed: our make_logo.py frame+wordmark (BronzebeardLoginLogo.tga) and the AccountLoginBronzebeardArt realm-card layer —
+both were invented composition. Also gone with it: the MissingFiles.txt probe for BronzebeardLoginLogo.blp (plan §5).
+Character select (CharacterSelectLogo) and the extension-error screen keep the restored Project Ascension logo, as on live.
+Kept Bronzebeard deviation (not CoA): Ascension's Facebook/Twitter/YouTube/Discord/Community/Manage-account/Join-Discord
+buttons stay hidden (ascension.gg and its socials were repurposed after the shutdown; the buttons would open them).

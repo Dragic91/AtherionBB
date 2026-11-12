@@ -1,0 +1,37 @@
+# Client patch 0.2.1 (plan row Z03): baseline 0.1.0 + Data/patch-ZYBB.MPQ rebuilt (supersedes 0.2.0 on test).
+# Change vs 0.2.0: the login logo slot (AccountLoginLogo) now shows the client's own Bronzebeard realm-title lettering
+# (Interface\GLUES\RealmList\RealmTitles\Bronzebeard.blp, already in the baseline's patch-A.MPQ, not re-shipped) instead
+# of our invented frame+wordmark (BronzebeardLoginLogo.tga, removed) over the realm-card art (layer removed).
+# Every other member is byte-identical to 0.2.0. Plan, per-file decisions and the closed open items:
+# docs/systems/Z03-restore-plan.md; evidence docs/evidence/Z03-*.txt. Built with client/patches/z03/build_mpq.sh 0.2.1
+# (mpqcli 0.12.0, D-017a) from the work tree E:\Bronzebeard\work\z03 (outside git).
+#
+# Origin: the archive now holds no own art at all: 293 members, all Ascension-derived (restored originals, reconstructed
+# Lua/XML, patch-A loading screens) -> origin = "client": private feed only, refused by --public (D-011).
+# Name: patch-ZYBB sorts after patch-ZG (last baseline archive) and before Patch-ZZ10 (HD pack), see the plan §4.
+schema = 1
+version = "0.2.1"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Z03: original Ascension/Bronzebeard client UI over CoA's post-shutdown changes; the login logo is the client's own Bronzebeard realm-title lettering (no invented art). 272 original loading screens, single-word names, no Descension/CoA links. Data/patch-ZYBB.MPQ; no DBC changes."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "4c45493"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.2.1"   # Data/patch-ZYBB.MPQ (sha256 0805b222…b36ff322)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"

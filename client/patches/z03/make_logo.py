@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Render the Bronzebeard login logo frame (our own art) as a 32-bit TGA for the glue screen.
+"""[0.2.0 only — no longer used since 0.2.1, which shows the client realm-title lettering instead; kept so 0.2.0
+stays reproducible for rollback.] Render the Bronzebeard login logo frame (our own art) as a 32-bit TGA for the glue screen.
 
 Layout (1024x512 px, shown as 512x256 glue units): a transparent window (the client's own Bronzebeard
 realm-card art is drawn *behind* it by AccountLogin.xml, it is not part of this file), a bronze border,

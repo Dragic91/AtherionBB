@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Z03: assemble the patch-BB content tree (stage/) from the reconstructed originals, the patch-A
-originals, the carved pre-change members and our own Bronzebeard login files. Writes stage-manifest.tsv
-(path, sha256, size, source, origin). Run with python3 -I from anywhere."""
+"""Z03: assemble the patch-ZYBB content tree (stage/) from the reconstructed originals, the patch-A
+originals, the carved pre-change members and the Bronzebeard AccountLogin.xml (realm-title lettering in the
+logo slot; no own art since 0.2.1). Writes stage-manifest.tsv (path, sha256, size, source, origin).
+Run with python3 -I from anywhere; build_mpq.sh runs it, validates and packs the archive."""
 import os, re, shutil, hashlib, sys
 Z = '/mnt/e/Bronzebeard/work/z03'
 STAGE = f'{Z}/stage'
@@ -64,24 +65,24 @@ put('Interface\\AddOns\\Ascension_HelpUI\\BugReport\\BugReportFrameMixin.lua', r
 x = read(f'{COA}/Interface/GlueXML/AccountLogin.xml').decode('utf-8')
 conq = re.search(r'\s*<Texture name="AccountLoginConquestLogo".*?</Texture>', x, re.S)
 x = x[:conq.start()] + x[conq.end():]
-old_logo = '<Texture name="AccountLoginLogo" file="Interface\\Glues\\MainMenu\\AscensionLogo">'
-assert x.count(old_logo) == 1
-x = x.replace(old_logo, '<Texture name="AccountLoginLogo" file="Interface\\Glues\\MainMenu\\BronzebeardLoginLogo.tga">')
-# the realm-card art sits behind the frame (own ARTWORK layer, below the logo's OVERLAY layer),
-# inside the frame window: frame 512x256 at CENTER+(0,220), window inset 24/20 units -> 464x216
+# The original login showed its logo in AccountLoginLogo (Project Ascension logo, 512x256 at CENTER+(0,220)).
+# Bronzebeard version: the same slot shows the client's own Bronzebeard realm-title lettering
+# (Data\patch-A.MPQ Interface\GLUES\RealmList\RealmTitles\Bronzebeard.blp, 1024x256; the launcher's
+# `realm-title-bronzebeard` is the same BLP). The BLP stays in patch-A and is NOT shipped. No new art.
+# TexCoords crop the BLP to its lettering (alpha bbox x 20..1012, y 64..178 px, +4 px margin = 16..1016 x 60..182);
+# size keeps the slot's 2 px : 1 unit scale of AscensionLogo (1000x122 px -> 500x61 units), same anchor.
 T = '\t'
-layer = '<Layer level="OVERLAY">\n' + T * 6 + '<Texture name="AccountLoginLogo"'
-assert x.count(layer) == 1, 'logo layer'
-art = ('<Layer level="ARTWORK">\n'
-       + T * 6 + '<Texture name="AccountLoginBronzebeardArt" file="Interface\GLUES\RealmList\Bronzebeard">\n'
-       + T * 7 + '<Size x="464" y="216"/>\n'
-       + T * 7 + '<Anchors>\n'
-       + T * 8 + '<Anchor point="CENTER" x="0" y="220"/>\n'
-       + T * 7 + '</Anchors>\n'
-       + T * 7 + '<TexCoords left="0.19" right="0.81" top="0.08" bottom="0.368"/>\n'
-       + T * 6 + '</Texture>\n'
-       + T * 5 + '</Layer>\n' + T * 5)
-x = x.replace(layer, art + layer)
+logo = re.search(r'<Texture name="AccountLoginLogo" file="Interface\\Glues\\MainMenu\\AscensionLogo">.*?</Texture>', x, re.S)
+assert logo and x.count('name="AccountLoginLogo"') == 1, 'logo element'
+assert '<AbsDimension x="512" y="256"/>' in logo.group(0) and '<AbsDimension x="0" y="220"/>' in logo.group(0)
+new_logo = ('<Texture name="AccountLoginLogo" file="Interface\\GLUES\\RealmList\\RealmTitles\\Bronzebeard">\n'
+            + T * 7 + '<Size>\n' + T * 8 + '<AbsDimension x="500" y="61"/>\n' + T * 7 + '</Size>\n'
+            + T * 7 + '<Anchors>\n' + T * 8 + '<Anchor point="CENTER">\n' + T * 9 + '<Offset>\n'
+            + T * 10 + '<AbsDimension x="0" y="220"/>\n' + T * 9 + '</Offset>\n' + T * 8 + '</Anchor>\n'
+            + T * 7 + '</Anchors>\n'
+            + T * 7 + '<TexCoords left="0.015625" right="0.9921875" top="0.234375" bottom="0.7109375"/>\n'
+            + T * 6 + '</Texture>')
+x = x[:logo.start()] + new_logo + x[logo.end():]
 # hide Ascension's dead community links (ascension.gg / socials were repurposed after the shutdown)
 for name in ['AccountLoginFacebook', 'AccountLoginTwitter', 'AccountLoginYoutube', 'AccountLoginDiscord',
              'AccountLoginCommunityButton', 'AccountLoginManageAccountButton', 'AccountLoginJoinDiscordButton']:
@@ -89,11 +90,9 @@ for name in ['AccountLoginFacebook', 'AccountLoginTwitter', 'AccountLoginYoutube
     m = pat.search(x); assert m, name
     if 'hidden=' not in m.group(1):
         x = x[:m.start()] + m.group(1) + ' hidden="true">' + x[m.end():]
-assert 'ConquestAzerothCore' not in x and 'Descension' not in x
+assert 'ConquestAzerothCore' not in x and 'Descension' not in x and 'BronzebeardLoginLogo' not in x
 put('Interface\\GlueXML\\AccountLogin.xml', x.encode('utf-8'),
-    'Bronzebeard version: Ascension AccountLogin.xml minus CoA ConquestLogo; logo = our frame+wordmark over the client Bronzebeard realm art; dead Ascension links hidden', 'own+client')
-put('Interface\\Glues\\MainMenu\\BronzebeardLoginLogo.tga', read(f'{Z}/own/BronzebeardLoginLogo.tga'),
-    'own art: tools/make_logo.py (Plus Jakarta Sans OFL, launcher mark)', 'own')
+    'Bronzebeard version: Ascension AccountLogin.xml minus CoA ConquestLogo; logo slot = client realm-title lettering RealmTitles\\Bronzebeard (patch-A, not shipped); dead Ascension links hidden', 'client')
 
 # 5. patch-A originals: 272 loading screens + Ascension logo, WotLK logo, loading bar
 members = [l.strip() for l in open(f'{Z}/coa-members.txt', encoding='utf-8') if l.strip()]
