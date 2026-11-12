@@ -17,7 +17,7 @@ WEB_DB="${BB_API_DB_WEB:-bb_web}"
 root() { sudo mysql --batch --skip-column-names "$@"; }
 SCRATCH_PREFIX="bb_restore_"
 # Tables the running servers write continuously; a difference there is expected, not a restore defect.
-VOLATILE="uptime realmlist account logs logs_ip_actions characters character_stats worldstates status_sample session audit_log captcha_used"
+VOLATILE="uptime realmlist account logs logs_ip_actions characters character_stats character_aura character_spell_cooldown creature_respawn gameobject_respawn worldstates world_state instance character_instance account_data character_account_data status_sample session audit_log captcha_used"
 
 declare -A KEY_TABLES=(
   [auth]="account account_access realmcharacters realmlist"
@@ -44,6 +44,19 @@ count_rows() {  # count_rows <schema> → "table<TAB>rows" (exact)
   [[ -n "$sql" ]] && root -e "${sql% UNION ALL }" | sort
 }
 checksum() { root -e "CHECKSUM TABLE \`$1\`.\`$2\`" | awk '{print $2}'; }
+# Content hash, independent of the physical row layout: rows:XOR of MD5(QUOTE(col1)|QUOTE(col2)|…) over all rows,
+# columns in the LIVE table's order. CHECKSUM TABLE alone differed for 4 bb_world tables with equal row counts in the
+# 2026-11-12 drill (it hashes the physical record; UNVERIFIED which layout detail differs), so the content hash decides.
+# Columns the running services rewrite on every use (bb-api feed authorize, authserver login) are left
+# out of that table's hash; every other column is still compared.
+declare -A SKIP_COLS=([feed_token]="last_seen_at" [session]="last_seen_at"
+  [account]="last_ip last_attempt_ip failed_logins online last_login totaltime os locale")   # set at every login
+rowhash() {  # rowhash <schema> <table> <column-source schema>
+  local cols skip="''" c
+  for c in ${SKIP_COLS[$2]:-}; do skip+=",'$c'"; done
+  cols="$(root -e "SET SESSION group_concat_max_len = 1048576; SELECT GROUP_CONCAT(CONCAT('QUOTE(\`', column_name, '\`)') ORDER BY ordinal_position SEPARATOR ',') FROM information_schema.columns WHERE table_schema='$3' AND table_name='$2' AND column_name NOT IN ($skip)")"
+  root -e "SELECT CONCAT(COUNT(*), ':', LPAD(HEX(BIT_XOR(CAST(CONV(LEFT(MD5(CONCAT_WS('|', $cols)), 16), 16, 10) AS UNSIGNED))), 16, '0')) FROM \`$1\`.\`$2\`"
+}
 
 echo "== restore drill $(date '+%F %T %Z') — backups in $BACKUP_DIR"
 for role in auth characters world web; do
@@ -86,9 +99,12 @@ for role in auth characters world web; do
   for t in ${KEY_TABLES[$role]}; do
     grep -qx "$t" <<<"$rt" || { echo "  SKIP  checksum $t (no such table)"; continue; }
     a="$(checksum "$live" "$t")"; b="$(checksum "$scratch" "$t")"
-    if [[ "$a" == "$b" ]]; then pass "CHECKSUM $t = $b"
-    elif [[ " $VOLATILE " == *" $t "* ]]; then echo "  NOTE  CHECKSUM $t live $a ≠ restored $b (volatile table, written since the dump)"
-    else fail "CHECKSUM $t live $a ≠ restored $b"; fi
+    ha="$(rowhash "$live" "$t" "$live")"; hb="$(rowhash "$scratch" "$t" "$live")"
+    [[ -n "${SKIP_COLS[$t]:-}" ]] && echo "  NOTE  $t: content hash leaves out ${SKIP_COLS[$t]} (rewritten on every use)"
+    if [[ "$a" == "$b" && "$ha" == "$hb" ]]; then pass "$t: CHECKSUM TABLE $b, content hash $hb — identical"
+    elif [[ "$ha" == "$hb" ]]; then pass "$t: content hash $hb identical (CHECKSUM TABLE live $a ≠ restored $b: physical row format only)"
+    elif [[ " $VOLATILE " == *" $t "* ]]; then echo "  NOTE  $t: content live $ha ≠ restored $hb (volatile table, written since the dump)"
+    else fail "$t: content live $ha ≠ restored $hb (CHECKSUM TABLE $a / $b)"; fi
   done
 
   if (( keep )); then echo "  KEEP  $scratch left for inspection (drop it: sudo mysql -e 'DROP DATABASE $scratch')"

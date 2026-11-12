@@ -1,0 +1,13 @@
+# P10 D02 SQL checks (read-only SELECTs on the live bb_world, 2026-11-12; queries in the matching docs/systems/D02.md)
++------------------+----+----------+-------+-------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| chk              | id | name     | lives | noResurrect | rules                                                                                                                                                                                                                                                                                                                                                                                          |
++------------------+----+----------+-------+-------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| D02 hardcore def | 54 | Hardcore |     1 |           0 | CHALLENGE_RULES_TYPE_NO_AUCTIONHOUSE;CHALLENGE_RULES_TYPE_NO_GUILD_BANK;CHALLENGE_RULES_TYPE_NO_REALM_BANK;CHALLENGE_RULES_TYPE_NO_CONVENIENCE_ITEMS;CHALLENGE_RULES_TYPE_NO_ARENA_FINDER;CHALLENGE_RULES_TYPE_NO_BATTLEGROUND_FINDER;CHALLENGE_RULES_TYPE_NO_DUNGEON_FINDER;CHALLENGE_RULES_TYPE_ONLY_TRADE_IF_SAME_CHALLENGES;CHALLENGE_RULES_TYPE_NO_MAIL;CHALLENGE_RULES_TYPE_NO_MANASTORM |
++----------------------+---+
+| chk                  | n |
++----------------------+---+
+| D02 noResurrect rows | 0 |
+
+## Queries
+SELECT 'D02 hardcore def' chk, id,name,lives,noResurrect,rules FROM coa_challenge_definition WHERE id=54;
+SELECT 'D02 noResurrect rows' chk, COUNT(*) n FROM coa_challenge_definition WHERE noResurrect=1;

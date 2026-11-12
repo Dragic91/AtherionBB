@@ -19,7 +19,8 @@ API_ENV="${BB_API_ENV_FILE:-$API_DIR/api.env}"
 API_CONF="${BB_API_CONFIG:-$CONF_DIR/api.overrides.toml}"
 TARGET_DIR="${BB_API_TARGET_DIR:-$HOME/bb-api-target}"
 BIN="$INSTALL_DIR/bin/bb-api"
-TMUX_API="bb-api"
+# TMUX_API ("${BB_TMUX_PREFIX}-api", default bb-api) comes from common.sh
+API_ADDR="${BB_API_ADDR:-127.0.0.1:8095}"   # must match [server] bind in conf/api.overrides.toml
 API_LOG="$LOGS_DIR/api.log"
 KAT_BIN="$API_DIR/core-kat/srp6_kat"
 TEST_DB="bb_api_test"
@@ -88,7 +89,7 @@ cmd_build() {
 
 cmd_migrate() { [[ -x "$BIN" ]] || cmd_build; api_env; "$BIN" migrate; }
 
-health() { curl -fsS --max-time 3 "http://${1:-127.0.0.1:8095}/v1/health" 2>/dev/null; }
+health() { curl -fsS --max-time 3 "http://${1:-$API_ADDR}/v1/health" 2>/dev/null; }
 
 cmd_start() {
   need tmux; need curl
@@ -122,8 +123,8 @@ cmd_stop() {
 cmd_status() {
   if tmux has-session -t "=$TMUX_API" 2>/dev/null; then log "tmux session $TMUX_API: running"; else warn "tmux session $TMUX_API: not running"; fi
   local h; h="$(health || true)"
-  if [[ -n "$h" ]]; then log "health: $h"; log "realm: $(curl -fsS --max-time 5 http://127.0.0.1:8095/v1/realm/status || echo '?')"
-  else warn "health: no answer on 127.0.0.1:8095"; return 1; fi
+  if [[ -n "$h" ]]; then log "health: $h"; log "realm: $(curl -fsS --max-time 5 http://$API_ADDR/v1/realm/status || echo '?')"
+  else warn "health: no answer on $API_ADDR"; return 1; fi
 }
 
 cmd_test_db() {

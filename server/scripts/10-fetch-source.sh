@@ -15,6 +15,10 @@ coa=0; [[ "${1:-}" == "--coa" ]] && coa=1
 BB_BRANCH="${BB_BRANCH:-bronzebeard/main}"
 BB_REMOTE_URL="${BB_REMOTE_URL:-$REPO_ROOT/core/azerothcore-wotlk-coa}"
 pin_file="$REPO_ROOT/core/SOURCE_PIN"
+# core/azerothcore-wotlk-coa is gitignored, so a fresh clone of this repo has no default bb remote (P14.4).
+if [[ "$BB_REMOTE_URL" != *://* && "$BB_REMOTE_URL" != *@*:* ]] && ! git -C "$BB_REMOTE_URL" rev-parse --git-dir >/dev/null 2>&1; then
+  die "BB_REMOTE_URL=$BB_REMOTE_URL is not a git repository — set BB_REMOTE_URL in $ENV_FILE to the clone/remote that holds $BB_BRANCH"
+fi
 pin="$(tr -d '[:space:]' < "$pin_file" 2>/dev/null || true)"
 
 if [[ ! -d "$SRC_DIR/.git" ]]; then

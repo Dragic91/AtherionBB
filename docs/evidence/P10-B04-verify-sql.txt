@@ -1,0 +1,13 @@
+# P10 B04 SQL checks (read-only SELECTs on the live bb_world, 2026-11-12; queries in the matching docs/systems/B04.md)
++--------------------+--------+-----------------------+---------+--------------------------------+-----------+
+| chk                | entry  | name                  | Quality | ScriptName                     | spellid_1 |
++--------------------+--------+-----------------------+---------+--------------------------------+-----------+
+| B04 heirloom token | 414010 | Heirloom Weapon Token |       7 | item_coa_heirloom_weapon_token |         0 |
++-------------------------------+----------+
+| chk                           | COUNT(*) |
++-------------------------------+----------+
+| B04 heirloom store weapons q7 |      572 |
+
+## Queries
+SELECT 'B04 heirloom token' chk, entry,name,Quality,ScriptName,spellid_1 FROM item_template WHERE entry=414010;
+SELECT 'B04 heirloom store weapons q7' chk, COUNT(*) FROM item_template WHERE entry IN (SELECT entry FROM item_template WHERE Quality=7) ;

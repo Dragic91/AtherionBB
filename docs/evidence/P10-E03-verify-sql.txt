@@ -1,0 +1,22 @@
+# P10 E03 SQL checks (read-only SELECTs on the live bb_world, 2026-11-12; queries in the matching docs/systems/E03.md)
++-------------------------------+--------+-------+
+| chk                           | map_id | diffs |
++-------------------------------+--------+-------+
+| E03 maps missing a difficulty |     33 | 0,2   |
+| E03 maps missing a difficulty |     34 | 0,2   |
+| E03 maps missing a difficulty |     36 | 0,2   |
++-------------------------------+------------+----+
+| chk                           | difficulty | n  |
++-------------------------------+------------+----+
+| E03 access rows by difficulty |          0 | 19 |
+| E03 access rows by difficulty |          1 | 16 |
+| E03 access rows by difficulty |          2 | 19 |
++-------------------+------+
+| chk               | n    |
++-------------------+------+
+| E03 loot variants | 1092 |
+
+## Queries
+SELECT 'E03 maps missing a difficulty' chk, map_id, GROUP_CONCAT(difficulty ORDER BY difficulty) diffs FROM dungeon_access_template WHERE map_id IN (33,34,36,43,47,48,70,90,109,129,189,209,229,230,289,329,349,389,429) GROUP BY map_id HAVING COUNT(DISTINCT difficulty)<3;
+SELECT 'E03 access rows by difficulty' chk, difficulty, COUNT(*) n FROM dungeon_access_template WHERE map_id IN (33,34,36,43,47,48,70,90,109,129,189,209,229,230,289,329,349,389,429) GROUP BY difficulty;
+SELECT 'E03 loot variants' chk, COUNT(*) n FROM coa_dungeon_loot_variant;

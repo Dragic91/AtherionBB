@@ -55,3 +55,7 @@ Launcher setting `feedUrl`: `http://127.0.0.1:8380/` on this PC, `http://<LAN IP
 `bb-publish sync --feed E:\Bronzebeard\feed --to <dir | user@host:/srv/bronzebeard/feed> --keys launcher\keys\feed-keys.pub.json`
 verifies the feed, then copies objects → releases → history → realm/news/keys/launcher → channels (last), never deletes,
 never sends dot-files. On Linux: `server/scripts/90-publish.sh sync …` (refuses signing commands on the server).
+
+Launcher self-update (P16.6): `launcher/<channel>/update.json` + `launcher/files/<installer>` (+ `.sig`) are public like `/launcher/*`
+always was (no token; the minisign signature inside is what the app trusts). `/downloads/launcher/*` (the path D-011 names) is the
+same tree (Caddyfile `uri strip_prefix /downloads`). Written by `bb-publish launcher-publish` (launcher/IMPLEMENTATION-NOTES 87).

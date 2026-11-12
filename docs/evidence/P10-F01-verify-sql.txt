@@ -1,0 +1,16 @@
+# P10 F01 SQL checks (read-only SELECTs on the live bb_world, 2026-11-12; queries in the matching docs/systems/F01.md)
++---------------+--------------+------+
+| chk           | Description  | n    |
++---------------+--------------+------+
+| F01 tier rows | @Refined@    | 1788 |
+| F01 tier rows | @Superior@   | 1788 |
+| F01 tier rows | @Masterwork@ | 1714 |
++------------------------+--------+--------------------------------+
+| chk                    | entry  | name                           |
++------------------------+--------+--------------------------------+
+| F01 kits without spell |  41509 | Bolt of Frostweave Upgrade Kit |
+| F01 kits without spell | 135078 | Thorium Setting Upgrade Kit    |
+
+## Queries
+SELECT 'F01 tier rows' chk, Description, COUNT(*) n FROM item_template WHERE Description IN ('@Refined@','@Superior@','@Masterwork@') GROUP BY Description;
+SELECT 'F01 kits without spell' chk, entry,name FROM item_template WHERE name LIKE '%Upgrade Kit' AND spellid_1=0;

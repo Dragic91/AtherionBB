@@ -40,6 +40,10 @@ http://:{$BB_FEED_PORT} {
 	@hidden path */.* *.tmp *.part
 	respond @hidden 404
 
+	# D-011 names the launcher self-update path /downloads/launcher/: same files as /launcher/ (LAUNCHER.md §3.2)
+	@dl_launcher path /downloads/launcher/*
+	uri @dl_launcher strip_prefix /downloads
+
 	# defines @needs_token: not a public path AND no static device token (generated, outside git). The static
 	# device tokens stay as the owner's bootstrap / API-down fallback; every other request is checked by bb-api
 	# (P16.5): feed tokens issued at launcher login, 204 = serve, 401 = no/invalid/revoked token, 403 = channel

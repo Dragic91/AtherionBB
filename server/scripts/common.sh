@@ -7,7 +7,8 @@ SERVER_DIR="$(cd "$SCRIPTS_DIR/.." && pwd)"
 REPO_ROOT="$(cd "$SERVER_DIR/.." && pwd)"
 ENV_FILE="${BB_ENV_FILE:-$SERVER_DIR/bronzebeard.env}"
 
-c_red=$'\e[31m'; c_grn=$'\e[32m'; c_yel=$'\e[33m'; c_off=$'\e[0m'
+if [[ -t 1 ]]; then c_red=$'\e[31m'; c_grn=$'\e[32m'; c_yel=$'\e[33m'; c_off=$'\e[0m'
+else c_red=""; c_grn=""; c_yel=""; c_off=""; fi   # plain text in cron logs and evidence files
 log()  { printf '%s[bb]%s %s\n' "$c_grn" "$c_off" "$*"; }
 warn() { printf '%s[bb] WARN:%s %s\n' "$c_yel" "$c_off" "$*" >&2; }
 die()  { printf '%s[bb] ERROR:%s %s\n' "$c_red" "$c_off" "$*" >&2; exit 1; }
@@ -39,8 +40,13 @@ if [[ "$REPO_ROOT" == /mnt/* ]]; then
   done
 fi
 
-TMUX_AUTH="bb-auth"
-TMUX_WORLD="bb-world"
+# tmux session names. A second install on the same host (P14.4 reproduce, staging) MUST set its own BB_TMUX_PREFIX:
+# 60-start/61-stop kill a stale session of this name, so a shared name would stop the other install's servers.
+BB_TMUX_PREFIX="${BB_TMUX_PREFIX:-bb}"
+[[ "$BB_TMUX_PREFIX" =~ ^[A-Za-z0-9_-]+$ ]] || die "BB_TMUX_PREFIX may only contain letters, digits, _ and -"
+TMUX_AUTH="$BB_TMUX_PREFIX-auth"
+TMUX_WORLD="$BB_TMUX_PREFIX-world"
+TMUX_API="$BB_TMUX_PREFIX-api"
 
 case "${DB_PASS:-}${DB_USER:-}" in *[\;\"\'\ ]*) die "DB_USER/DB_PASS may not contain ; quotes or spaces (they go into AzerothCore's \"host;port;user;pass;db\" strings)";; esac
 [[ "${DB_PASS:-}" == "change-me-now" ]] && warn "DB_PASS is still the example value — change it in $ENV_FILE"
@@ -132,6 +138,24 @@ live_pids() {  # live_pids <authserver|worldserver>
   return 0
 }
 running() { [[ -n "$(live_pids "$1")" ]]; }
+
+# Refuse to touch a tmux session that hosts an authserver/worldserver of ANOTHER install (other $BIN_DIR): two installs
+# with the same BB_TMUX_PREFIX would otherwise stop or kill each other's servers (P14.4).
+guard_session() {  # guard_session <session>
+  local s="$1" pane child run
+  tmux has-session -t "=$s" 2>/dev/null || return 0
+  for pane in $(tmux list-panes -s -t "=$s" -F '#{pane_pid}' 2>/dev/null); do
+    for child in $pane $(pgrep -P "$pane" 2>/dev/null); do
+      run="$(readlink "/proc/$child/exe" 2>/dev/null || true)"; run="${run% (deleted)}"
+      case "${run##*/}" in
+        authserver|worldserver)
+          [[ "$run" == "$(readlink -f "$BIN_DIR")/${run##*/}" ]] \
+            || die "tmux session '$s' runs $run, not this install's $BIN_DIR — set a different BB_TMUX_PREFIX in $ENV_FILE" ;;
+      esac
+    done
+  done
+  return 0
+}
 
 # Overwrite every occurrence of a secret with '*' IN PLACE (same length, same inode), so a running `tee` keeps
 # writing to the same file. Used after console commands that echo a password (65-account.sh).

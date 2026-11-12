@@ -88,10 +88,10 @@ Exit for P10: no row is left `UNTESTED`.
 - [ ] P13.4 If the pack is gone from Nexus: B-entry, `[-]` this phase, and document how to build a similar profile from the published components (Reznik shaders, Appletrey HD models) without redistributing them.
 
 ### P14 Hardening and operations
-- [ ] P14.1 Daily `80-backup.sh` via cron in WSL (+ weekly `all`); test a restore into a scratch schema. Exit: restore proven.
-- [ ] P14.2 Remote play (optional): `CoA.AllowRemoteClients = 1`, LAN REALM_ADDRESS, `netsh interface portproxy` for 3724/8085, firewall rules → document in RUNBOOK (DECISIONS records whether it's enabled).
-- [ ] P14.3 `docs/RUNBOOK.md`: start/stop, accounts, backup/restore, pin update, adding a fix, troubleshooting (CLAUDE.md §7 expanded). Exit: committed.
-- [ ] P14.4 Re-run everything from scratch in a throwaway clone (`BB_ENV_FILE` with other DB names/ports) to prove the repo reproduces the server. Exit: VERIFY PASSED on the fresh run.
+- [x] P14.1 Daily `80-backup.sh` via cron in WSL (+ weekly `all`); test a restore into a scratch schema. Exit: restore proven. → `81-backup-schedule.sh`, `82-restore-drill.sh`, docs/evidence/P14.1-restore-drill.txt
+- [ ] P14.2 Remote play (optional): `CoA.AllowRemoteClients = 1`, LAN REALM_ADDRESS, `netsh interface portproxy` for 3724/8085, firewall rules → document in RUNBOOK (DECISIONS records whether it's enabled). — documented in RUNBOOK §6; NOT enabled; D-entry (enable or not) waits for the owner.
+- [x] P14.3 `docs/RUNBOOK.md`: start/stop, accounts, backup/restore, pin update, adding a fix, troubleshooting (CLAUDE.md §7 expanded). Exit: committed. → docs/RUNBOOK.md
+- [x] P14.4 Re-run everything from scratch in a throwaway clone (`BB_ENV_FILE` with other DB names/ports) to prove the repo reproduces the server. Exit: VERIFY PASSED on the fresh run. → docs/evidence/P14.4-reproduce.txt
 
 ### P15 Final acceptance
 - [ ] P15.1 Inventory: every row `AUTO-VERIFIED`/`VERIFIED`, or `N/A-BB` with a D-entry, or `BLOCKED` with a B-entry that names exactly what's missing.

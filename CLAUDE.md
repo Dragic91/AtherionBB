@@ -58,7 +58,8 @@ bronzebeard/
 │   ├── conf/            realm.conf (per-realm AC_* env), *.overrides.conf, modules/, verify-all.json.template
 │   ├── sql/             realmlist.sql.template (realm row + realm card)
 │   ├── scripts/         00 deps · 10 source · 20 build · 30 data · 40 configure · 50 db · 55 realmlist
-│   │                    · 60 start · 61 stop · 65 account · 70 verify · 80 backup · common.sh
+│   │                    · 25 verify build · 60 start · 61 stop · 65 account · 70 verify · 80 backup
+│   │                    · 81 backup schedule · 82 restore drill · 85 api · 90 publish · common.sh (see docs/RUNBOOK.md)
 │   ├── windows/         .bat wrappers (start/stop/verify/backup from Windows)
 │   └── build/ install/ run/   (gitignored) build tree · CMAKE_INSTALL_PREFIX · data/ logs/ backups/
 ├── client/              Windows-side tooling for the player's client (PowerShell)

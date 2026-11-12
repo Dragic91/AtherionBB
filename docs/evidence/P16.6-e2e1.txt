@@ -1,0 +1,43 @@
+P16.6 E2E-1 "fresh PC" on the owner PC (2026-11-12 UTC): installer -> first-run wizard -> full install of client release
+0.1.0 from the private feed -> verify -> Play -> realm select -> exit -> uninstall. Screenshots: docs/evidence/private/
+P16.6-e2e1-*.png (WebView pixels = launcher window only; game shots = PrintWindow of the game window only).
+
+Fresh-machine stand-in (a new Windows user needs admin): the real installer, a scratch install folder, and a fresh, empty
+launcher data home through the new portable marker (app\portable.json -> E:\Bronzebeard\scratch\e2e1\data\{Roaming,Local};
+IMPLEMENTATION-NOTES 92). No settings, session, device token, trust state, manifest cache, WebView2 profile or client-art
+cache existed before the first start; the owner's own launcher (tools\launcher-preview, running throughout) was not touched.
+Free space on E: before: 575.1 GB (release needs 46.4 GB + staging).
+
+| step (UTC) | what | result |
+|---|---|---|
+| 00:10:30 | Bronzebeard-Launcher_0.3.2_x64-setup.exe /P /D=E:\Bronzebeard\scratch\e2e1\app (passive = what a double-click does minus the clicks) | exit 0 in 17.1 s; files: BronzebeardLauncher.exe 6,989,120 B, uninstall.exe, tools\mpqcli.exe 1,060,864 B (v0.12.0, sha256 20dc6409…), feed.json; Start menu + desktop shortcut "Bronzebeard Launcher.lnk" -> the exe; Add/Remove "Bronzebeard Launcher 0.3.2", publisher Bronzebeard |
+| 00:10:49 | started from the Start-menu shortcut | portable data home created; sign-in screen [01] |
+| 00:11:09 | sign in with a disposable gmlevel-1 account (BBLTEST089007, made by tests/p166-live-account.ps1, PTR feed rights) | shell [02] |
+| 00:11:25 | wizard step 2: feed http://127.0.0.1:8380/, no device token (the session's feed token is used) | on Live: "no release published yet (no_release)" (Live has none) |
+| 00:11:38 | favourites "Bronzebeard PTR" | log: settings saved: release channel changed from=stable to=test reason=favourites-icon |
+|  | wizard feed test again | "Signature valid · release 0.2.0 on PTR" [03] |
+| 00:12:02 | pin 0.1.0 (settings_save pinnedVersion; the PTR head is 0.2.0 since 23:21, the task asks for 0.1.0) | stored |
+|  | source "Full install" [04], folder E:\Bronzebeard\scratch\e2e1\game\Standard (probe ok, 575 GB free) [05], profile Standard | |
+|  | review [06] | "0 files from your client · 182 files to download · 43.1 GB · ~38 min 34 s estimate · Release 0.1.0 · needs 86.8 GB" |
+| 00:14:45 | Install | download at ~19.3 GB after ~20 s [07] |
+| 00:15:44 | FAILED after 128 objects / 44,956,560,346 B in 59 s (~760 MB/s over loopback): "IO error at …\downloads\e3b0c442….obj: The system cannot find the file specified" [08] | **bug found**: zero-byte objects never got a .part file (every earlier install seeded empty files from a local client). Fixed in bb-update download.rs + regression test (fails without the fix), IMPLEMENTATION-NOTES 96. Second finding: the UI showed "Install / no profile" after the wizard created the profile (shell-side settings saves did not reach the UI stores) -> fixed (save_patch emits settings-changed), in 0.3.4. |
+| 00:21:53 | 0.3.3 (with the fix) published to launcher/test; "Check for updates" in the running 0.3.2 | "Launcher 0.3.3 is ready" [09] |
+| 00:22:28 | Install & relaunch | 0.3.3 running at 00:22:30 (2.3 s); session, settings, pin and the 128 downloaded objects kept |
+| 00:22:42 | the scheduler resumed the install in the background (5 s after start, idle) | engine op finished 12 s after start: only the missing objects downloaded (incl. the empty file), staged, applied. Total release bytes 46,284,784,710 (profile folder 46,284,895,822 B incl. .bronzebeard state) [10] |
+| 00:23 | engine_verify (full SHA-256 of every file against the signed 0.1.0 manifest) | ok, version 0.1.0, 199 files, missing 0, modified 0, 10.6 s |
+|  | client/scripts/03-verify-client.ps1 -ClientDir <profile> -RealmAddress 127.0.0.1 (independent, pristine-manifest.csv) | CLIENT VERIFY: PASSED |
+| 00:25:11 | Play [11] -> first-launch prompt (Keep open, remembered) [12] | game started pid 19300 from E:\Bronzebeard\scratch\e2e1\game\Standard\Ascension.exe; login screen [13] |
+|  | game login with the test account (game-window.ps1, password from DPAPI state, never printed) | realm select: BRONZEBEARD / Warcraft Reborn, "Realm is Online", Game Mode Warcraft Reborn, Vanilla (Progressive), Characters: 1 [14] |
+| 00:28:53 | WM_CLOSE to the game | log "game exited code Some(0) crashed false"; launcher back to Play [15] |
+| 00:29:19 | client art (D-032) | extraction ran with the INSTALLED tools\mpqcli.exe (process E:\Bronzebeard\scratch\e2e1\app\tools\mpqcli.exe list …\patch-I.MPQ); "client art extracted written 46 missing 0 secs 293"; real art shown [16]. It started only on request: at the 0.3.3 start the profile was not installed yet -> fixed: extraction now also starts after an install finishes (0.3.4) |
+| 00:34:40 | uninstall.exe /S (silent = "keep game files" answer) | app folder gone, both shortcuts gone, Add/Remove entry gone; game files KEPT (237 files, 46.41 GB incl. the game's own logs/cache/WTF); launcher data kept (box not ticked) |
+| 00:34:46 | reinstall 0.3.3 /S /NS, then what the uninstaller runs on "Yes, delete the game files": BronzebeardLauncher.exe --uninstall-game-files | exit 0 in 1.1 s; "removed_files: 199, kept_user_dirs [WTF, Cache, Logs]"; left: WTF\* (incl. a planted WTF\Account\TEST file), Cache\WDB, Logs, the game's own logs, Data\enUS\realmlist.wtf |
+| 00:35 | uninstall.exe /S; scratch folder deleted; test account cleanup (p166-live-account.ps1 cleanup: 0 BBLTEST accounts / Bbltest characters left) | E: free afterwards 553.2 GB (other agents also write to E:) |
+
+Timings: installer 17 s (passive, incl. WebView2 check); launcher start to signed in 20 s; wizard ~3.5 min (scripted, with the pin);
+download of 44.96 GB in 59 s (loopback, NVMe; a LAN/Tailscale PC is bounded by its link: ~6.5 min at 1 Gbit/s); full verify 10.6 s;
+launcher self-update 2.3 s (0.3.2 -> 0.3.3) and 25 s (0.3.0 -> 0.3.1, P16.6-selfupdate.txt).
+Not covered (spec E2E-1 wording): another physical PC over Tailscale, and entering the world (the run stops at realm select as asked).
+Note on the realm card's bottom button "Live": it is the server's realm type (core coa.conf CoA.RealmType = "live"), not the
+launcher channel; the launcher's PTR channel selects the client build only (one realm serves both). Changing it is a server decision
+(CoA.RealmType also gates the client's vanity / Character Advancement rows), see the report.

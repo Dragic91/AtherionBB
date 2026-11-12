@@ -1,0 +1,8 @@
+# P10 G07 SQL checks (read-only SELECTs on the live bb_world, 2026-11-12; queries in the matching docs/systems/G07.md)
++-------------------------+----+------------+----------+---------+--------------+
+| chk                     | id | item_entry | quantity | enabled | name         |
++-------------------------+----+------------+----------+---------+--------------+
+| G07 daily login rewards |  1 |     975001 |      200 |       1 | Bazaar Token |
+
+## Queries
+SELECT 'G07 daily login rewards' chk, r.*, i.name FROM coa_daily_login_rewards r LEFT JOIN item_template i ON i.entry=r.item_entry;

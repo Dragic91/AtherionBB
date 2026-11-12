@@ -1,0 +1,26 @@
+# P10 B03 SQL checks (read-only SELECTs on the live bb_world, 2026-11-12; queries in the matching docs/systems/B03.md)
++------------------------------+-----+---+
+| chk                          | map | n |
++------------------------------+-----+---+
+| B03 altars 80148 on maps 0/1 |   0 | 2 |
+| B03 altars 80148 on maps 0/1 |   1 | 2 |
++------------------+---------+-----+----------+---------+-------+-----------+-----------+
+| chk              | guid    | map | x        | y       | z     | phaseMask | spawnMask |
++------------------+---------+-----+----------+---------+-------+-----------+-----------+
+| B03 altar spawns | 8001329 |   0 | -10938.5 | -1871.2 |   -18 |         1 |         1 |
+| B03 altar spawns | 8001330 |   0 |     36.3 |   342.9 |  47.8 |         1 |         1 |
+| B03 altar spawns | 8001331 |   1 |   3998.7 | -4779.9 | 304.8 |         1 |         1 |
+| B03 altar spawns | 8001332 |   1 |  -6805.2 |  1651.4 |   6.4 |         1 |         1 |
+| B03 altar spawns | 8001333 | 530 |   2232.9 |  2254.1 | 134.9 |         1 |         1 |
+| B03 altar spawns | 8001334 | 530 |  -3211.9 |  5093.4 | -74.8 |         1 |         1 |
+| B03 altar spawns | 8001335 | 530 |  -2720.4 |  8331.8 | -80.8 |         1 |         1 |
++--------------------+---------+------+--------------------------+------------+-------+-------+
+| chk                | entry   | type | name                     | ScriptName | Data0 | Data1 |
++--------------------+---------+------+--------------------------+------------+-------+-------+
+| B03 altar template |   80148 |    4 | Ancient Enchanting Altar |            |     0 | 45004 |
+| B03 altar template | 1903512 |    4 | Portable Mystic Altar    |            |     0 | 45004 |
+
+## Queries
+SELECT 'B03 altars 80148 on maps 0/1' chk, map, COUNT(*) n FROM gameobject WHERE id=80148 AND map IN (0,1) GROUP BY map;
+SELECT 'B03 altar spawns' chk, guid,map,ROUND(position_x,1) x,ROUND(position_y,1) y,ROUND(position_z,1) z, phaseMask, spawnMask FROM gameobject WHERE id=80148 ORDER BY guid;
+SELECT 'B03 altar template' chk, entry,type,name,ScriptName,Data0,Data1 FROM gameobject_template WHERE entry IN (80148,1903512);

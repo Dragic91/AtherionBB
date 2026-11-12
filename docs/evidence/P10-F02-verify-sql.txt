@@ -1,0 +1,80 @@
+# P10 F02 SQL checks (read-only SELECTs on the live bb_world, 2026-11-12; queries in the matching docs/systems/F02.md)
++--------------------+----+
+| chk                | n  |
++--------------------+----+
+| F02 tree templates | 32 |
++------------------------------+--------+---------------+-------+
+| chk                          | entry  | name          | Data0 |
++------------------------------+--------+---------------+-------+
+| F02 unspawned tree templates | 244640 | Scadeald Tree |  1879 |
++------------------------+---------+--------------------------+----+
+| chk                    | id      | name                     | n  |
++------------------------+---------+--------------------------+----+
+| F02 module block by id |  244616 | Redridge Tree            | 45 |
+| F02 module block by id | 1244638 | Arathi Tree              | 45 |
+| F02 module block by id | 1244636 | Stonetalon Tree          | 45 |
+| F02 module block by id | 1244631 | Barrens Palm             | 45 |
+| F02 module block by id | 1244618 | Wetlands Tree            | 45 |
+| F02 module block by id |  244638 | Stranglethorn Palm       | 45 |
+| F02 module block by id |  244637 | Ungoro Palm              | 45 |
+| F02 module block by id |  244636 | Stonetalon Tree          | 45 |
+| F02 module block by id |  244635 | Winterspring Tree        | 45 |
+| F02 module block by id |  244634 | Azshara Tree             | 45 |
+| F02 module block by id |  244633 | Felwood Tree             | 45 |
+| F02 module block by id |  244632 | Teldrassil Tree          | 45 |
+| F02 module block by id |  244631 | Darkshore Tree           | 45 |
+| F02 module block by id |  244630 | Ashenvale Tree           | 45 |
+| F02 module block by id |  244628 | Durotar Palm             | 45 |
+| F02 module block by id |  244627 | Plagueland Stump         | 45 |
+| F02 module block by id |  244626 | Plagueland Tree          | 45 |
+| F02 module block by id |  244625 | Swamp Stump              | 45 |
+| F02 module block by id |  244624 | Tirisfal Tree            | 45 |
+| F02 module block by id |  244623 | Silverpine Tree          | 45 |
+| F02 module block by id |  244622 | Hinterland Tree          | 45 |
+| F02 module block by id |  244621 | Hillsbrad Tree           | 45 |
+| F02 module block by id |  244629 | Mulgore Tree             | 45 |
+| F02 module block by id |  244619 | Loch Modan Tree          | 45 |
+| F02 module block by id |  244618 | Duskwood Tree            | 45 |
+| F02 module block by id |  244617 | Westfall Tree            | 45 |
+| F02 module block by id |  244614 | Elwynn Tree              | 45 |
+| F02 module block by id | 1244625 | Dustwallow Tree          | 44 |
+| F02 module block by id |  244620 | Dun Morogh Tree          | 42 |
+| F02 module block by id |   80148 | Ancient Enchanting Altar |  7 |
+| F02 module block by id | 2300546 | Mirror Shard             |  3 |
+| F02 module block by id |   18342 | Boiling Cauldron         |  1 |
+| F02 module block by id |  154357 | Glinting Mud             |  1 |
++-------------------+---------+-----------+--------+-------------------------------------------------------------------------------------+
+| chk               | lock_id | templates | spawns | names                                                                               |
++-------------------+---------+-----------+--------+-------------------------------------------------------------------------------------+
+| F02 trees by lock |    1876 |         6 |    458 | Dun Morogh Tree,Durotar Palm,Elwynn Tree,Mulgore Tree,Teldrassil Tree,Tirisfal Tree |
+| F02 trees by lock |    1877 |         5 |    225 | Barrens Palm,Darkshore Tree,Loch Modan Tree,Silverpine Tree,Westfall Tree           |
+| F02 trees by lock |    1878 |         4 |    180 | Duskwood Tree,Hillsbrad Tree,Redridge Tree,Wetlands Tree                            |
+| F02 trees by lock |    1879 |         6 |    180 | Ashenvale Tree,Scadeald Tree,Stonetalon Tree                                        |
+| F02 trees by lock |    1880 |         2 |     90 | Arathi Tree,Stranglethorn Palm                                                      |
+| F02 trees by lock |    1881 |         1 |     45 | Hinterland Tree                                                                     |
+| F02 trees by lock |    1882 |         2 |     89 | Dustwallow Tree,Swamp Stump                                                         |
+| F02 trees by lock |    1883 |         1 |     45 | Plagueland Stump                                                                    |
+| F02 trees by lock |    1884 |         3 |    135 | Azshara Tree,Felwood Tree,Plagueland Tree                                           |
+| F02 trees by lock |    1885 |         1 |     45 | Ungoro Palm                                                                         |
+| F02 trees by lock |    1886 |         1 |     45 | Winterspring Tree                                                                   |
++-----------------------+-----------+----------+--------------+--------------+----------+
+| chk                   | TrainerId | SpellId  | ReqSkillLine | ReqSkillRank | ReqLevel |
++-----------------------+-----------+----------+--------------+--------------+----------+
+| F02 trainer ranks 732 |    200001 |  1005015 |          757 |           50 |        0 |
+| F02 trainer ranks 732 |    200001 | 13977885 |          732 |           50 |        0 |
+| F02 trainer ranks 732 |    200001 |  1005016 |          757 |          125 |        0 |
+| F02 trainer ranks 732 |    200001 | 13977886 |          732 |          125 |        0 |
+| F02 trainer ranks 732 |    200001 |  1005017 |          757 |          200 |        0 |
+| F02 trainer ranks 732 |    200001 | 13977887 |          732 |          200 |        0 |
+| F02 trainer ranks 732 |    900033 | 13977859 |            0 |            0 |        5 |
+| F02 trainer ranks 732 |    900033 | 13977882 |          732 |           50 |       10 |
+| F02 trainer ranks 732 |    900033 | 13977883 |          732 |          125 |       20 |
+| F02 trainer ranks 732 |    900033 | 13977884 |          732 |          200 |       35 |
+
+## Queries
+SELECT 'F02 tree templates' chk, COUNT(*) n FROM gameobject_template WHERE type=3 AND Data0 BETWEEN 1876 AND 1893;
+SELECT 'F02 unspawned tree templates' chk, t.entry,t.name,t.Data0 FROM gameobject_template t LEFT JOIN gameobject g ON g.id=t.entry WHERE t.type=3 AND t.Data0 BETWEEN 1876 AND 1893 AND g.guid IS NULL;
+SELECT 'F02 module block by id' chk, g.id, t.name, COUNT(*) n FROM gameobject g LEFT JOIN gameobject_template t ON t.entry=g.id WHERE g.guid BETWEEN 8000000 AND 8200000 GROUP BY g.id ORDER BY n DESC LIMIT 60;
+SELECT 'F02 duplicate positions in block' chk, id, map, ROUND(position_x) x, ROUND(position_y) y, COUNT(*) n FROM gameobject WHERE guid BETWEEN 8000000 AND 8200000 GROUP BY id,map,ROUND(position_x),ROUND(position_y) HAVING n>1;
+SELECT 'F02 trees by lock' chk, t.Data0 lock_id, COUNT(DISTINCT t.entry) templates, COUNT(g.guid) spawns, GROUP_CONCAT(DISTINCT t.name) names FROM gameobject_template t LEFT JOIN gameobject g ON g.id=t.entry WHERE t.type=3 AND t.Data0 BETWEEN 1876 AND 1893 GROUP BY t.Data0 ORDER BY t.Data0;
+SELECT 'F02 trainer ranks 732' chk, ts.TrainerId, ts.SpellId, ts.ReqSkillLine, ts.ReqSkillRank, ts.ReqLevel FROM trainer_spell ts WHERE ts.ReqSkillLine IN (732,757) OR ts.SpellId IN (13977859,13977860,13977861,13977881,13977882,13977883,13977884) ORDER BY TrainerId,ReqSkillRank;

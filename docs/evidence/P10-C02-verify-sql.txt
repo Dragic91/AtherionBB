@@ -1,0 +1,22 @@
+# P10 C02 SQL checks (read-only SELECTs on the live bb_world, 2026-11-12; queries in the matching docs/systems/C02.md)
++----------------------+------+
+| chk                  | n    |
++----------------------+------+
+| C02 pickup templates | 1814 |
++--------------------------+-----+------+
+| chk                      | map | n    |
++--------------------------+-----+------+
+| C02 pickup spawns by map |   0 | 1065 |
+| C02 pickup spawns by map |   1 |  865 |
+| C02 pickup spawns by map | 109 |    1 |
+| C02 pickup spawns by map | 530 |   18 |
++----------------------+---------+---------+-----+---------+---------+
+| chk                  | guid    | id      | map | x       | y       |
++----------------------+---------+---------+-----+---------+---------+
+| C02 guardian of time | 5300682 | 9780012 |   0 | -8821.6 |     627 |
+| C02 guardian of time | 5300683 | 9780012 |   1 |  1578.6 | -4416.5 |
+
+## Queries
+SELECT 'C02 pickup templates' chk, COUNT(*) n FROM gameobject_template WHERE ScriptName='worldforged_pickup';
+SELECT 'C02 pickup spawns by map' chk, g.map, COUNT(*) n FROM gameobject g JOIN gameobject_template t ON t.entry=g.id WHERE t.ScriptName='worldforged_pickup' GROUP BY g.map;
+SELECT 'C02 guardian of time' chk, c.guid,c.id,c.map,ROUND(c.position_x,1) x,ROUND(c.position_y,1) y FROM creature c WHERE c.id=9780012;

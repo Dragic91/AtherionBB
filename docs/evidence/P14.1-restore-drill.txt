@@ -1,0 +1,151 @@
+# P14.1 — backup schedule + restore drill (2026-11-12, WSL Ubuntu-24.04, user bronzebeard, live realm running)
+#
+# RESULT: RESTORE DRILL: PASSED. The newest auth + characters + web dumps (01:41, the daily job's command line) and the
+#   newest world dump (01:14, `80-backup.sh all` = the weekly job's command line) were restored into scratch schemas
+#   bb_restore_{auth,characters,world,web}; every table present (28/207/427/10), exact COUNT(*) identical for every
+#   table except rows the running servers wrote after the dump (creature_respawn +1, bb_web.status_sample +N), content
+#   hashes identical for the key tables (account, account_access, realmcharacters, realmlist; characters,
+#   character_inventory, item_instance, character_spell, character_queststatus, guild; creature_template, item_template,
+#   quest_template, creature, gameobject, smart_scripts — 4.1 M world rows; account_profile, registration, feed_token);
+#   then only bb_restore_* were dropped (0 left). Live schemas were only read (SELECT / CHECKSUM TABLE / mysqldump).
+# Schedule: crontab of bronzebeard, installed by server/scripts/81-backup-schedule.sh (2nd run = "unchanged"):
+#   daily 03:30 80-backup.sh (auth + characters + web), weekly Sun 04:15 80-backup.sh all (+ world) → run/logs/backup.log.
+# 80-backup.sh extended: bb_web dumped as bb_api (api.env password; the bb user has no rights on it, D-031), dump
+#   valid only with gzip -t OK + "-- Dump completed" trailer, files 600, one failed DB no longer hides the others.
+# Drill history (why the drill compares content, not only CHECKSUM TABLE):
+#   run 1 (01:15): FAIL creature_respawn live 66 / restored 57 (respawn timers written by the running worldserver →
+#     volatile list) and CHECKSUM TABLE mismatch on creature_template, creature, gameobject, smart_scripts with equal
+#     row counts → added a content hash (XOR of MD5 over QUOTE(each column), live column order): identical for all 4,
+#     so CHECKSUM TABLE differs on the physical record only (UNVERIFIED which layout detail).
+#   run 2 (01:21): FAIL bb_web.feed_token content (bb-api's feed authorize rewrites last_seen_at) → that column (and
+#     account's login columns) left out of the hash, all other columns still compared.
+#   run 3 (01:28) and the final run below: PASSED.
+#   Live bb_auth changed between runs (1392 → 1389 rows, accounts 3 → 2): written by another session (e.g. bb-api live tests
+#   create/delete BBTEST accounts — UNVERIFIED which session), not by this drill; the drill compares against a fresh dump.
+#
+# ---------------------------------------------------------------- schedule install (01:14)
+$ ./scripts/81-backup-schedule.sh   (1st run)
+[bb] backup schedule installed for bronzebeard
+   # >>> bronzebeard backups (server/scripts/81-backup-schedule.sh) >>>
+   # managed block — edit server/scripts/81-backup-schedule.sh, not this text
+   SHELL=/bin/bash
+   30 3 * * * cd /mnt/e/Bronzebeard/repo/server && flock -n /home/bronzebeard/bb-runtime/run/backup.lock ./scripts/80-backup.sh  >> /home/bronzebeard/bb-runtime/run/logs/backup.log 2>&1
+   15 4 * * 0 cd /mnt/e/Bronzebeard/repo/server && flock -n /home/bronzebeard/bb-runtime/run/backup.lock ./scripts/80-backup.sh all >> /home/bronzebeard/bb-runtime/run/logs/backup.log 2>&1
+   # <<< bronzebeard backups <<<
+[bb] cron: active  log: /home/bronzebeard/bb-runtime/run/logs/backup.log
+$ ./scripts/81-backup-schedule.sh   (2nd run — idempotent)
+[bb] backup schedule already installed (unchanged)
+   # >>> bronzebeard backups (server/scripts/81-backup-schedule.sh) >>>
+   # managed block — edit server/scripts/81-backup-schedule.sh, not this text
+   SHELL=/bin/bash
+   30 3 * * * cd /mnt/e/Bronzebeard/repo/server && flock -n /home/bronzebeard/bb-runtime/run/backup.lock ./scripts/80-backup.sh  >> /home/bronzebeard/bb-runtime/run/logs/backup.log 2>&1
+   15 4 * * 0 cd /mnt/e/Bronzebeard/repo/server && flock -n /home/bronzebeard/bb-runtime/run/backup.lock ./scripts/80-backup.sh all >> /home/bronzebeard/bb-runtime/run/logs/backup.log 2>&1
+   # <<< bronzebeard backups <<<
+[bb] cron: active  log: /home/bronzebeard/bb-runtime/run/logs/backup.log
+$ crontab -l
+# >>> bronzebeard backups (server/scripts/81-backup-schedule.sh) >>>
+# managed block — edit server/scripts/81-backup-schedule.sh, not this text
+SHELL=/bin/bash
+30 3 * * * cd /mnt/e/Bronzebeard/repo/server && flock -n /home/bronzebeard/bb-runtime/run/backup.lock ./scripts/80-backup.sh  >> /home/bronzebeard/bb-runtime/run/logs/backup.log 2>&1
+15 4 * * 0 cd /mnt/e/Bronzebeard/repo/server && flock -n /home/bronzebeard/bb-runtime/run/backup.lock ./scripts/80-backup.sh all >> /home/bronzebeard/bb-runtime/run/logs/backup.log 2>&1
+# <<< bronzebeard backups <<<
+$ ./scripts/80-backup.sh all   (same command line as the cron jobs, output → backup.log)
+# ---------------------------------------------------------------- weekly-job command (01:14)
+exit 0
+[bb] backup 20261112-011421 (all)
+[bb] dumping bb_auth → /home/bronzebeard/bb-runtime/run/backups/20261112-011421-bb_auth.sql.gz
+[bb] dumping bb_characters → /home/bronzebeard/bb-runtime/run/backups/20261112-011421-bb_characters.sql.gz
+[bb] dumping bb_web → /home/bronzebeard/bb-runtime/run/backups/20261112-011421-bb_web.sql.gz
+[bb] dumping bb_world → /home/bronzebeard/bb-runtime/run/backups/20261112-011421-bb_world.sql.gz
+[bb] backups:
+   -rw------- 1 bronzebeard bronzebeard  15K Nov 12 01:14 20261112-011421-bb_auth.sql.gz
+   -rw------- 1 bronzebeard bronzebeard 330K Nov 12 01:14 20261112-011421-bb_characters.sql.gz
+   -rw------- 1 bronzebeard bronzebeard 2.9K Nov 12 01:14 20261112-011421-bb_web.sql.gz
+   -rw------- 1 bronzebeard bronzebeard  94M Nov 12 01:14 20261112-011421-bb_world.sql.gz
+[bb] backup 20261112-011421 OK
+# ---------------------------------------------------------------- final: daily-job command + drill + live verify (01:41)
+$ ./scripts/81-backup-schedule.sh --show
+# >>> bronzebeard backups (server/scripts/81-backup-schedule.sh) >>>
+# managed block — edit server/scripts/81-backup-schedule.sh, not this text
+SHELL=/bin/bash
+30 3 * * * cd /mnt/e/Bronzebeard/repo/server && flock -n /home/bronzebeard/bb-runtime/run/backup.lock ./scripts/80-backup.sh  >> /home/bronzebeard/bb-runtime/run/logs/backup.log 2>&1
+15 4 * * 0 cd /mnt/e/Bronzebeard/repo/server && flock -n /home/bronzebeard/bb-runtime/run/backup.lock ./scripts/80-backup.sh all >> /home/bronzebeard/bb-runtime/run/logs/backup.log 2>&1
+# <<< bronzebeard backups <<<
+
+$ (the daily cron command, run by hand) flock -n ~/bb-runtime/run/backup.lock ./scripts/80-backup.sh >> ~/bb-runtime/run/logs/backup.log
+exit 0
+$ tail backup.log (this run)
+[bb] backup 20261112-014131 (default)
+[bb] dumping bb_auth → /home/bronzebeard/bb-runtime/run/backups/20261112-014131-bb_auth.sql.gz
+[bb] dumping bb_characters → /home/bronzebeard/bb-runtime/run/backups/20261112-014131-bb_characters.sql.gz
+[bb] dumping bb_web → /home/bronzebeard/bb-runtime/run/backups/20261112-014131-bb_web.sql.gz
+[bb] backups:
+   -rw------- 1 bronzebeard bronzebeard  15K Nov 12 01:14 20261112-011421-bb_auth.sql.gz
+   -rw------- 1 bronzebeard bronzebeard 330K Nov 12 01:14 20261112-011421-bb_characters.sql.gz
+   -rw------- 1 bronzebeard bronzebeard 2.9K Nov 12 01:14 20261112-011421-bb_web.sql.gz
+   -rw------- 1 bronzebeard bronzebeard  94M Nov 12 01:14 20261112-011421-bb_world.sql.gz
+   -rw------- 1 bronzebeard bronzebeard  15K Nov 12 01:41 20261112-014131-bb_auth.sql.gz
+   -rw------- 1 bronzebeard bronzebeard 330K Nov 12 01:41 20261112-014131-bb_characters.sql.gz
+   -rw------- 1 bronzebeard bronzebeard 2.7K Nov 12 01:41 20261112-014131-bb_web.sql.gz
+[bb] backup 20261112-014131 OK
+
+$ ./scripts/82-restore-drill.sh
+== restore drill 2026-11-12 01:41:32 CET — backups in /home/bronzebeard/bb-runtime/run/backups
+
+== auth: live bb_auth ← 20261112-014131-bb_auth.sql.gz
+  PASS  restored into bb_restore_auth in 1 s (16K gz)
+  PASS  tables: 28 restored = 28 live
+  rows: live 1389, restored 1389; 28 tables with identical row counts
+  PASS  row counts: every non-volatile table identical
+  NOTE  account: content hash leaves out last_ip last_attempt_ip failed_logins online last_login totaltime os locale (rewritten on every use)
+  PASS  account: CHECKSUM TABLE 1446669252, content hash 2:62620770C626371B — identical
+  PASS  account_access: CHECKSUM TABLE 1668258348, content hash 1:24817F7FC7541BD7 — identical
+  PASS  realmcharacters: CHECKSUM TABLE 1095256936, content hash 2:8218A7F92FBAE8A6 — identical
+  PASS  realmlist: CHECKSUM TABLE 1762404416, content hash 1:7704F6F45C059BC1 — identical
+  PASS  dropped bb_restore_auth
+
+== characters: live bb_characters ← 20261112-014131-bb_characters.sql.gz
+  PASS  restored into bb_restore_characters in 7 s (332K gz)
+  PASS  tables: 207 restored = 207 live
+  rows: live 39813, restored 39812; 206 tables with identical row counts
+  NOTE  creature_respawn: live 59, restored 58 (written by the running server since the dump)
+  PASS  row counts: every non-volatile table identical
+  PASS  characters: content hash 1:DB5F2E3AE69EB75B identical (CHECKSUM TABLE live 3075206592 ≠ restored 3640744699: physical row format only)
+  PASS  character_inventory: CHECKSUM TABLE 1842470766, content hash 6:EE5D0D4200EB131D — identical
+  PASS  item_instance: CHECKSUM TABLE 1026295370, content hash 7:AAFFB2E87E862853 — identical
+  PASS  character_spell: CHECKSUM TABLE 1658470123, content hash 13:BA21FEF15DD32C83 — identical
+  PASS  character_queststatus: CHECKSUM TABLE 0, content hash 0:0000000000000000 — identical
+  PASS  guild: CHECKSUM TABLE 0, content hash 0:0000000000000000 — identical
+  PASS  dropped bb_restore_characters
+
+== world: live bb_world ← 20261112-011421-bb_world.sql.gz
+  PASS  restored into bb_restore_world in 88 s (94M gz)
+  PASS  tables: 427 restored = 427 live
+  rows: live 4113897, restored 4113897; 427 tables with identical row counts
+  PASS  row counts: every non-volatile table identical
+  PASS  creature_template: content hash 40683:CEB0EB18A398FCD7 identical (CHECKSUM TABLE live 1127660983 ≠ restored 3768586170: physical row format only)
+  PASS  item_template: CHECKSUM TABLE 3652502363, content hash 568811:95D66095E5E7D30A — identical
+  PASS  quest_template: CHECKSUM TABLE 1616416151, content hash 11150:D9B24322D8916D39 — identical
+  PASS  creature: content hash 157686:E92D05E68AE41B6D identical (CHECKSUM TABLE live 1131388055 ≠ restored 2435680946: physical row format only)
+  PASS  gameobject: content hash 102056:5E614E5A3AA14649 identical (CHECKSUM TABLE live 2353821602 ≠ restored 3826534382: physical row format only)
+  PASS  smart_scripts: content hash 56689:24A9A23D8390B59A identical (CHECKSUM TABLE live 3931718453 ≠ restored 2929899848: physical row format only)
+  PASS  dropped bb_restore_world
+
+== web: live bb_web ← 20261112-014131-bb_web.sql.gz
+  PASS  restored into bb_restore_web in 0 s (4.0K gz)
+  PASS  tables: 10 restored = 10 live
+  rows: live 248, restored 246; 9 tables with identical row counts
+  NOTE  status_sample: live 243, restored 241 (written by the running server since the dump)
+  PASS  row counts: every non-volatile table identical
+  PASS  account_profile: CHECKSUM TABLE 0, content hash 0:0000000000000000 — identical
+  PASS  registration: CHECKSUM TABLE 0, content hash 0:0000000000000000 — identical
+  NOTE  feed_token: content hash leaves out last_seen_at (rewritten on every use)
+  PASS  feed_token: CHECKSUM TABLE 0, content hash 0:0000000000000000 — identical
+  PASS  dropped bb_restore_web
+
+== scratch schemas left: 0
+RESTORE DRILL: PASSED (2 volatile difference(s) explained above)
+exit 0
+
+$ ./scripts/70-verify.sh (live, read-only) | tail -1
+VERIFY: PASSED (1 warnings)

@@ -1,0 +1,22 @@
+# P10 F03 SQL checks (read-only SELECTs on the live bb_world, 2026-11-12; queries in the matching docs/systems/F03.md)
++------------------+---------+--------+--------------+
+| chk              | entry   | item   | ExtendedCost |
++------------------+---------+--------+--------------+
+| F03 codex vendor | 9781000 |  97871 |            0 |
+| F03 codex vendor |  900008 | 750750 |         3015 |
+| F03 codex vendor |  900008 |  97871 |         3016 |
++-----------------+--------+-------------------+----------+-----------+
+| chk             | entry  | name              | BuyPrice | spellid_1 |
++-----------------+--------+-------------------+----------+-----------+
+| F03 codex price |  97871 | Craftsman's Codex | 25000000 |     93292 |
+| F03 codex price | 134987 | Book of Artisans  |        0 |     55884 |
+| F03 codex price | 750750 | Book of Artisans  |        0 |     55884 |
++-----------------+---------+-------+-----+--------+---------+
+| chk             | guid    | id    | map | x      | y       |
++-----------------+---------+-------+-----+--------+---------+
+| F03 book spawns | 9000031 | 57524 |   1 | -887.1 | -3778.6 |
+
+## Queries
+SELECT 'F03 codex vendor' chk, entry,item,ExtendedCost FROM npc_vendor WHERE item IN (97871,134987,750750);
+SELECT 'F03 codex price' chk, entry,name,BuyPrice,spellid_1 FROM item_template WHERE entry IN (97871,134987,750750);
+SELECT 'F03 book spawns' chk, guid,id,map,ROUND(position_x,1) x,ROUND(position_y,1) y FROM creature WHERE id IN (57500,57524);

@@ -20,18 +20,19 @@ if ! bb_mysql -e "SELECT 1" >/dev/null 2>&1; then
   bb_mysql -e "SELECT 1" >/dev/null || die "MySQL is not reachable as $DB_USER"
 fi
 
-session() { tmux has-session -t "$1" 2>/dev/null; }
+session() { tmux has-session -t "=$1" 2>/dev/null; }
+guard_session "$TMUX_AUTH"; guard_session "$TMUX_WORLD"
 
 # --- authserver -------------------------------------------------------------------------
 if running authserver; then
   log "authserver already running"
 else
-  session "$TMUX_AUTH" && tmux kill-session -t "$TMUX_AUTH"
+  session "$TMUX_AUTH" && tmux kill-session -t "=$TMUX_AUTH"
   [[ -f "$LOGS_DIR/auth.out" ]] && mv -f "$LOGS_DIR/auth.out" "$LOGS_DIR/auth.out.prev"
   log "starting authserver (port $AUTH_PORT)"
   tmux new-session -d -s "$TMUX_AUTH" -c "$BIN_DIR" \
     "./authserver -c $(printf %q "$ETC_DIR/authserver.conf") 2>&1 | tee -a $(printf %q "$LOGS_DIR/auth.out")"
-  tmux set-option -t "$TMUX_AUTH" remain-on-exit on >/dev/null
+  tmux set-option -t "=$TMUX_AUTH:" remain-on-exit on >/dev/null
   sleep 2; running authserver || die "authserver exited — see $LOGS_DIR/auth.out"
 fi
 
@@ -40,7 +41,7 @@ if running worldserver; then
   log "worldserver already running — use 61-stop.sh first to apply config changes"
   exit 0
 fi
-session "$TMUX_WORLD" && tmux kill-session -t "$TMUX_WORLD"
+session "$TMUX_WORLD" && tmux kill-session -t "=$TMUX_WORLD"
 [[ -f "$LOGS_DIR/world.out" ]] && mv -f "$LOGS_DIR/world.out" "$LOGS_DIR/world.out.prev"
 
 envargs=""
@@ -50,7 +51,7 @@ cmd="env$envargs ./worldserver -c $(printf %q "$ETC_DIR/worldserver.conf") 2>&1 
 log "starting worldserver (realm $REALM_ID '$REALM_NAME', port $WORLD_PORT) with:"
 realm_env_pairs | sed 's/^/   /'
 tmux new-session -d -s "$TMUX_WORLD" -x 200 -y 50 -c "$BIN_DIR" "$cmd"
-tmux set-option -t "$TMUX_WORLD" remain-on-exit on >/dev/null
+tmux set-option -t "=$TMUX_WORLD:" remain-on-exit on >/dev/null
 
 # First boot imports the world package and can take 5–30 minutes. Wait for readiness.
 timeout_s="${BB_START_TIMEOUT:-2400}"; waited=0

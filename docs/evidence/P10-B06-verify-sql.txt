@@ -1,0 +1,10 @@
+# P10 B06 SQL checks (read-only SELECTs on the live bb_world, 2026-11-12; queries in the matching docs/systems/B06.md)
++-------------+--------+----------------+--------------------+--------+------+
+| chk         | entry  | name           | ScriptName         | spawns | maps |
++-------------+--------+----------------+--------------------+--------+------+
+| B06 weavers | 449342 | Thrain Galewin | npc_destiny_weaver |      1 | 0    |
+| B06 weavers | 449350 | Tav’ral        | npc_destiny_weaver |      1 | 1    |
+| B06 weavers | 449357 | Galrin Olemar  | npc_destiny_weaver |      1 | 0    |
+
+## Queries
+SELECT 'B06 weavers' chk, t.entry, t.name, t.ScriptName, COUNT(c.guid) spawns, GROUP_CONCAT(c.map) maps FROM creature_template t LEFT JOIN creature c ON c.id=t.entry WHERE t.entry IN (449342,449350,449357) GROUP BY t.entry;

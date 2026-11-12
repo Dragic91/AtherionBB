@@ -236,7 +236,8 @@ export BB_ENV_FILE=~/bb-repro/bb2.env; cd ~/bb-repro/repo/server
 for s in 10-fetch-source 20-build 30-extract-data 40-configure 50-databases 60-start 70-verify; do ./scripts/$s.sh || break; done
 ./scripts/61-stop.sh                                      # with the SAME BB_ENV_FILE
 ```
-Time on this PC (16 threads): GitHub clone ~3 min, build ~10 min, data copy ~1 min, world import ~5 min, boot <1 min.
+Measured 2026-11-12 (JOBS=12, live realm running): CoA clone + fetch 1 min, build 12 min, data copy 40 s, 50-databases
+(world package + 2,600+ updates) 11 min, boot 20 s → VERIFY: PASSED.
 Cleanup of a throwaway install: `61-stop.sh`, `sudo mysql -e "DROP DATABASE bb2_auth; DROP DATABASE bb2_world; DROP
 DATABASE bb2_characters; DROP USER 'bb2'@'localhost', 'bb2'@'127.0.0.1';"`, `rm -rf ~/bb-repro`.
 

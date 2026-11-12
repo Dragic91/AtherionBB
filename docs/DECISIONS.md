@@ -285,3 +285,8 @@ display fonts (Cinzel, Marcellus, Gelasio, Plus Jakarta Sans … are retired). O
 classic WoW face) for logo/display only, if the owner buys a licence. · "No AI slop": no invented filler copy (fake news,
 fake stats, fake friends in production), no gimmick effects; all text comes from real sources (verified inventory, live
 research, real server data), all imagery from the real client asset pack (D-032) or our own logo work.
+
+## D-035 LAN play stays off for now (P14.2)
+2026-11-12 · Enabling it = `CoA.AllowRemoteClients = 1`, `REALM_ADDRESS` = this PC's LAN IP (DHCP reservation), WSL mirrored
+networking (preferred: keeps real client IPs) or netsh portproxy 3724/8085, a firewall rule on the Private profile only, and the
+bb-api/feed origins for LAN. Steps in docs/RUNBOOK.md. · Revisit: when the owner wants to play from another PC.

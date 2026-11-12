@@ -13,14 +13,15 @@ name="$1"; pass="$2"; gm="${3:-0}"
 [[ "$pass" != *" "* && ${#pass} -le 16 ]] || die "password: no spaces, max 16 characters"
 [[ "$gm" =~ ^[0-3]$ ]] || die "gmlevel must be 0–3"
 running worldserver || die "worldserver not running — 60-start.sh"
+guard_session "$TMUX_WORLD"
 
-tmux send-keys -t "$TMUX_WORLD" "account create $name $pass" Enter
+tmux send-keys -t "=$TMUX_WORLD:" "account create $name $pass" Enter
 sleep 2
-if (( gm > 0 )); then tmux send-keys -t "$TMUX_WORLD" "account set gmlevel $name $gm -1" Enter; sleep 1; fi
+if (( gm > 0 )); then tmux send-keys -t "=$TMUX_WORLD:" "account set gmlevel $name $gm -1" Enter; sleep 1; fi
 # The tmux console echoes the typed command (password included) into world.out and the pane scrollback.
 sleep 1
 scrub_secret "$pass" "$LOGS_DIR/world.out" "$LOGS_DIR/Server.log"
-tmux clear-history -t "$TMUX_WORLD" 2>/dev/null || true
+tmux clear-history -t "=$TMUX_WORLD:" 2>/dev/null || true
 up="$(printf '%s' "$name" | tr '[:lower:]' '[:upper:]')"
 id="$(bb_mysql -e "SELECT id FROM account WHERE username='$up'" "$DB_AUTH")"
 [[ -n "$id" ]] || die "account not found after creation — read: tmux attach -t $TMUX_WORLD"
