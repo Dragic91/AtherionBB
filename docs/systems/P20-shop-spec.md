@@ -279,9 +279,7 @@ provider-specific and not seeded (no crypto provider).
 `shop_vote_site` adds `verify ENUM(hmac,ip,hmac_ip)`, `secret`, `ip_allow`, `sort`; no site is seeded (staff add them,
 always created disabled; enabling needs the credential the verify mode names). The "one-time nonce" is a signed token
 `v1.{account}.{site}.{expires}.{nonce}.{mac}` (stored hashed in `shop_vote`, 1 h). Postback = `GET|POST
-/v1/shop/vote/callback/{site}?token&ts&sig`, `sig` = hex HMAC-SHA256(secret, "{site}
-{token}
-{ts}"), ±5 min; replay =
+/v1/shop/vote/callback/{site}?token&ts&sig`, `sig` = hex HMAC-SHA256(secret, "{site}\n{token}\n{ts}"), ±5 min; replay =
 200 `{credited:false,duplicate:true}`. Status for the UI: `GET /v1/shop/vote`. Staff: `GET|POST /v1/shop/admin/vote/sites`,
 `PATCH /v1/shop/admin/vote/sites/{id}`. Evidence `docs/evidence/P20-vote-report.txt`.
 
