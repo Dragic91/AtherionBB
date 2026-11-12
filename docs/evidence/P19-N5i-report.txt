@@ -1,0 +1,137 @@
+P19-N5 inferred quest NPCs (worktree p19-n5i, branch bb/p19-n5i) - 2026-11-12
+==============================================================================
+
+Owner decision P19-N5 (docs/OWNER-DECISIONS.md, 2026-11-12): quest-giver NPCs that the Bronzebeard creature cache has
+(name, display) but that no source gives a level or faction get INFERRED values:
+  level   = the cached quest's level band (QuestLevel; MinLevel where QuestLevel <= 0);
+  faction = the majority faction template of the town NPCs within ~60 yd of the client's turn-in marker, same map;
+  every such value is marked INFERRED in the SQL comment and in refs/parity/P19-N5i-done.tsv.
+
+Branch: base bb/bronzebeard/main (f9f1f69fe), merged with --no-ff bb/p19-n45 (c0580e5a0, it already contains bb/p19-q23,
+so the q23 merge was "Already up to date") and bb/p19-q456 (e41b7cc2f). No conflicts.
+Spawn guids: 12200001-12200999 taken out of the N4/N5 block (refs/parity/GUID-RANGES.md); used 12200001-12200002.
+
+How the rule was applied (refs/parity/tools/p19_n5i_gen.py, read-only on its inputs)
+- Candidates: every creature that P19.N4/N5 left open (P19-N45-done.tsv) and that a cached quest names as giver/ender
+  (select.json named_by: "Return to X" / "Speak with X" / ...), plus Sylran Azuresign 903519 ("Return to Sylran Azuresign
+  in your capitol city", P19-Q23-done.tsv 1903519). Three name matches are other, existing NPCs (Misha 73480 -> quest 816
+  ender 3193 Misha Tor'kren, Sakari 255078 -> 254015 ender 254014, Greta 265155 -> 5165 ender 10922): explained, not added.
+- Model: at least one cached display must exist in our client CreatureDisplayInfo.dbc; no other model is swapped in.
+- Level: the most common level of the NPC's cached quests (ties: the lower).
+- Marker: QuestSuperTrack.dbc field 82 -> SuperTrack.dbc X/Y/Z (server DataDir dbc) of the NPC's quest.
+- Town NPC: a spawned creature within 60 yd (3D) of the marker whose template is a humanoid or has an NPC flag, whose
+  faction template (FactionTemplate.dbc) is not hostile to players (EnemyGroup bit 1, or both the Alliance and Horde bits),
+  that is no trigger ([DND]/Bunny/Trigger name, flags_extra 128, unit_flags 0x02000000) and no game_event_creature spawn.
+  Majority faction of those wins; a tie or no town NPC gives no faction (the NPC stays open; no other value is used).
+- npcflag 2 (quest giver): the cached quest's turn-in marker stands on the NPC. Other columns: creature_template defaults.
+- Spawn: marker X/Y, Z = map ground under the marker, orientation 0 (no road/building source).
+
+Result per NPC (refs/parity/P19-N5i-done.tsv)
+---------------------------------------------
+Added (template + spawn, INFERRED values):
+  255160 Arvekor "Ancient of the Arcane" (cache row 10305, display 31898)
+         level 19 INFERRED (quest 255077 "The Taint of Darkshore" QuestLevel 19, questcache row 2451)
+         faction 80 INFERRED (town NPCs within 60 yd of node 21320: Tiyani 80, Ullanna 80, Onu 124)
+         spawn 12200001 map 1 (4952.52, 98.73, 51.49), Grove of the Ancients, Darkshore
+  903519 Sylran Azuresign (cache row 12458, display 27603)
+         level 60 INFERRED (quest 1903519 "Forging Mystic Power" MinLevel 60, QuestLevel -1, questcache row 2824)
+         faction 57 INFERRED (15 town NPCs within 60 yd of node 299: Ironforge 57 x9 (guards, thief catchers), 55 x4
+         (auctioneers, Myra Tyrngaarde), 35 x2 (Tiraxis, Ameer Greatluck); skipped: 15 [DND]/TAR triggers and game-event
+         spawns, e.g. Argent Dawn 814 x3, Lunar Festival Emissary, Brewfest bunny)
+         spawn 12200002 map 0 (-4940.06, -919.96, 501.66), Ironforge (the cache text says "your capitol city"; the client
+         has one marker, in Ironforge)
+
+Not added - the rule gives no value (display exists, but):
+  65315  Kwexle Niftcoil (display 7200; would be level 36): marker node 8607 (Lake Nazferiti, STV) has no town NPC within
+         60 yd - only 2 Snapjaw Crocolisks (14) and 2 Mistvale Gorillas (72). Nearest humanoids: the hostile Venture Co.
+         camp (faction 47) at 170+ yd.
+  764586 Krazzle Sparkplug (display 26251; level 28): node 8540 (Camp Blackwood, Wetlands) - only 2 Black Oozes (14);
+         nearest humanoids: hostile Mosshide gnolls (61) / Dark Iron dwarves (54) at 170+ yd.
+  764578 Elder Thunderhoof (display 9772; level 24): node 8632 (Sanctuary of the Plains, Barrens) - only wildlife
+         (Thunderhead 16, Zhevra 189, Kodos 15); nearest town NPCs: Camp Taurajo (Horde 85/104) at ~470-600 yd.
+  611005 Rizz Geargrinder (display 5428; level 30): quest 661104 has no QuestSuperTrack row at all - no marker, so neither a
+         faction reference point nor a spawn position.
+  The camps these NPCs stood in were Bronzebeard-custom and their other NPCs are not in our DB either, so the marker
+  neighbourhoods hold only wildlife/hostiles. Owner input needed (proposal P19-N5b): e.g. faction 35 (friendly to all) for
+  a quest giver whose marker has no town NPC, or the nearest town's majority beyond 60 yd. Nothing was added for them.
+
+Not added - cached model missing from our client (stay blocked, display ids):
+  749263 Tibbi Fizzcrank 765123 (the brief listed Tibbi as having a display; CreatureDisplayInfo.dbc max id is 977363 and
+  765123 is not in it), 254802 Crusader Spengler 800182, 254979 Cerius Stagheart 119852, 254996 Sentinel Fadrieth
+  Moonblade 254996, 255284 Jannik Auron 255284, 255296 Soslenu Irontusks 255296, 255297 Hausisse Irontusks 255297,
+  312414 Cleric Abigail 319584, 312443 Shadowmage Greenfield 919582, 312505 Surgeon Batharis 312505, 312506 Farlang
+  Woodmarg 312506, 312514 Sarisa Evermorne 174590, 312517 Rak'til 174591, 360117 Father Dayton 360117, 360121 Jenna Bates
+  360121, 371902 Synix 650685, 749267 Eldrin Tidecaller 765134, 991508 Dorin Embergrip 991508, 991592 Brammuk Earthhoof
+  521749; and the non-giver NPCs those quests also wait for: 255233 Captain Farran 255233, 255285 Archmage Henricus 255285,
+  255540/255541 Alkuin/Marlis Denholm 255540/255541, 162815 Cedric 652359.
+  (19 quest givers/enders with a missing model; the owner decision row expected 20.)
+
+Quests: none restored
+---------------------
+No quest became completable, so no quest_template / starter / ender row was added and there is no take/complete/turn-in
+proof to give. Per quest (P19-N5i-done.tsv kind=waiting_for_npc, 39 rows):
+  - 1903519 Forging Mystic Power (Sylran): objective 13513 (mystic reforge credit) is in no cache and has no template.
+  - 255077 The Taint of Darkshore (Arvekor): objective creature 255364 is in no cache; item 355117 is in no cache.
+  - 254049 Parts and Payback: only Kwexle blocks it (objective Venture Co. Mechanic 1097 has 9 spawns) - would be the first
+    restorable quest under P19-N5b. 254048 also needs Fizzlebnub (in no cache); 254050 needs Overseer Shockzip 449336
+    (objective, no level/faction source, not a quest giver); 255027 needs item 355081 (no loot source anywhere).
+  - 254074 (Krazzle): item 354662 has no loot source (none in the creature/gameobject caches either).
+  - 500007 (Elder Thunderhoof): objective Baby Thunderhead 764666 has no template (escort with the Leash 661322).
+  - 661104 (Rizz): objective Race Finish Dummy 840178 + vehicle race (no template, no script).
+  - 254065 Night of the Eclipse: its giver is Lilly 5757 (already ours); Lilly's Device 254962 is the quest object, not a
+    giver; blocked by items 354656-354658 without a loot source (354657 is a cached questItem of Arkorius 254029, which
+    our DB lacks a template for) and 254066 by credit 254961 (in no cache).
+  - 500000 Winter Veil Emergency: Grumpus 499455 is the kill target (rank 3 boss), not a giver - outside P19-N5.
+  - all others: giver/ender model missing (list above) or giver in no cache (Dyani, Farmer Sal).
+
+Ground (exploratory probe ~/bb-runtime/run/verify-p19-n5i/probe3, metric point_ground_gap = native Map::GetHeight from
+.map + vmap data at the marker and at offsets above it):
+  Arvekor node 21320 (4952.52, 98.73, 51.4914): +25 24.998, +12 11.998, +4 3.998, +2 1.998, 0 -> 0.002, -2 -2.002
+    => the marker stands on the ground; spawn Z 51.49.
+  Sylran node 299 (-4940.06, -919.96, 501.659): +25 25.001, +12 12.001, +4 4.001, +2 2.001, 0 -> 0.001, -2 -1.999
+    => on the Ironforge floor; spawn Z 501.66.
+  (Kwexle 8607 0.001, Thunderhoof 8632 0.019, Krazzle 8540 0.638 under a structure: ready if P19-N5b is decided.)
+
+Core commit (worktree, not pushed): 3f1e624f8 "P19-N5: Arvekor and Sylran Azuresign with owner-inferred level/faction at
+their quest markers"
+  data/sql/updates/pending_db_world/rev_20261118_50_bb_p19_n5i_01_inferred_quest_npcs.sql
+  apps/coa-gameplay-test/scenarios/bb-P19-N5i-inferred-quest-npcs-in-game.json
+  apps/coa-gameplay-test/scenarios/bb-P19-N5i-quest-npc-query-matches-cache.json (data check)
+
+Scenarios
+- bb-P19-N5i-inferred-quest-npcs-in-game: both spawns spawn_placement 0 (grounded, 1.5 yd), spawn_ground_gap within
+  +-1.5 yd, spawn_display_state 2 (client display); an Alliance and a Horde player each teleport to the spawn and find
+  exactly one creature of the entry at the inferred level (nearby_creature_count min/max_level), the inferred faction is
+  friendly to Alliance / hostile to Horde (nearby_creature_can_attack 0 / 1, both factions are Alliance), and
+  CMSG_CREATURE_QUERY returns the cache identity. Without the SQL no creature stands there and every case fails.
+- bb-P19-N5i-quest-npc-query-matches-cache (data check): CMSG_CREATURE_QUERY of both entries must equal the warcraft-reborn
+  creature cache row (name, subname, IconName, type, family, rank, KillCredit, displays, Health/Mana multipliers).
+
+Verify runs
+-----------
+probe3 (exploratory ground probe): passed natively. focus1 (source, build, the 2 new scenarios): VERIFY ALL: PASSED.
+final1 (same command as below) passed 153/153 before the host power loss at 14:33-16:29; after the reboot the build
+was re-run (ninja relinked 11 binaries: worldserver, authserver, dbimport, unit_tests, tools) and installed, and the final
+run was repeated from scratch as final2. Only final2 counts.
+Final run final2 (worktree HEAD 3f1e624f8, clean tree):
+$ python3 -B tools/verify_all.py --settings conf/verify-all.json --gameplay-jobs 1 --gameplay-db-workers 4 \
+    --stages source,build,unit,harness,gameplay --base bb/bronzebeard/main --jobs 6 \
+    --harness prestige_realm_cap extension_packets warcraft_reborn --scenario <all 103 bb-* scenarios incl. the 2 new> \
+    <the 50 upstream scenarios the P19.N4/N5 and P19.Q4-Q6 final runs selected (lfg-*, vanilla-dungeons-heroic/-mythic,
+    duskwood-quest-markers, quest-11183/1195/5614/5621/6717, wisdomball-7229-faction-copies, path-to-ascension-*, ...)>
+source PASSED 15/15 · build PASSED · unit PASSED · harness PASSED 3/3 · gameplay PASSED 153 passed, 0 failed, 0 not_run,
+0 passed_on_isolated_rerun (671 s)
+VERIFY ALL: PASSED  (~/bb-runtime/run/verify-p19-n5i/final2/report.json)
+No Q01 start-zone flake this time (no isolated reruns needed).
+
+Parity (refs/parity/tools/parity.py, read-only)
+  before = ~/p19n45/after (the P19.N4/N5 verify-world export), after = final2's verify world coa_test_71d7d7f92c80_world
+  (every pending SQL of this branch applied; export ~/p19n5i/after, parity out ~/p19n5i/after/out):
+                                                    before   after
+    creature cache rows missing (in scope)           2,562   2,560   (-2: 255160 Arvekor, 903519 Sylran Azuresign; none new)
+    quest objective targets without spawn/credit        28      28
+    missing quests restored by this batch                -       0
+  The verify world holds both templates (level 19/60, faction 80/57, npcflag 2) and both spawns 12200001/12200002.
+
+Config changes needed: none (SQL only). Build/verify setup: ~/bb-runtime/build-p19-n5i, run/verify-etc-p19-n5i,
+run/modules-p19-n5i (copies of the p19-n45 setup, SourceDirectory -> wt/p19-n5i).
