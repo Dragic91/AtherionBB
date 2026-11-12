@@ -1,0 +1,120 @@
+P19 batch Q2 + Q3 (worktree p19-q23, branch bb/p19-q23) - 2026-11-12
+=====================================================================
+
+Scope: docs/PLAN.md P19.Q2 (zone quests level 21-40) and P19.Q3 (41-60), rows of refs/parity/P19-quests.tsv and
+P19-quests-objectives.tsv. Band rule as parity.py: ZoneOrSort > 0, QuestLevel (or MinLevel when level <= 0) 21-40 / 41-60.
+Left to other batches: reputation-override-only rows (Q7), the Call Board / LFG / Path to Ascension sorts (Q4-Q6, all have
+ZoneOrSort < 0 or 0), 175206 "An Assortment of Cheeses" (Q0, done in p19-q01).
+Status of every row: refs/parity/P19-Q23-done.tsv (731 rows: fixed / kept / explained / open / left-Q7).
+
+Sources (one per value, named in each SQL block)
+- Bronzebeard quest cache: hertigservices ascension-data cachedata/by-mode/warcraft-reborn/questcache.tsv.gz (row per quest).
+- Client DataDir DBCs: QuestSuperTrack.dbc field 82 = the quest's turn-in node, SuperTrack.dbc = its X/Y/Z (checked: on 7,429 of
+  7,976 quests with a spawned DB ender the node is within 5 yd of that ender). Spell.dbc for kill-credit/item-create sources.
+- The cache NextQuestInChain: the next quest is offered by the ender of the previous one (RewardNextQuest).
+- The cached quest text (Details speaker, "Return to X") where no node exists. Stock sibling quests (7342, 8246) for columns
+  the cache does not carry.
+
+Core commit (worktree, not pushed): fb60698ec "P19.Q2/Q3: level 21-60 zone quests aligned with the live Bronzebeard quest cache"
+  data/sql/updates/pending_db_world/rev_20261116_20_bb_p19_q23_01_quest_fields.sql      443 fields on 285 quests
+  data/sql/updates/pending_db_world/rev_20261116_20_bb_p19_q23_02_givers_enders.sql     13 starter/ender rows (8 quests)
+  data/sql/updates/pending_db_world/rev_20261116_20_bb_p19_q23_03_ender_spawns.sql      Bolvar 1748, Varimathras 2425
+  data/sql/updates/pending_db_world/rev_20261116_20_bb_p19_q23_04_restored_quests.sql   5 restored quests
+  data/sql/updates/pending_db_world/rev_20261116_20_bb_p19_q23_05_enable_live_quests.sql 5 disables removed
+  apps/coa-gameplay-test/scenarios/bb-P19-Q23-zone-quests-21-40-take-complete-turn-in.json
+  apps/coa-gameplay-test/scenarios/bb-P19-Q23-zone-quests-41-60-take-complete-turn-in.json
+  apps/coa-gameplay-test/scenarios/bb-P19-Q23-restored-quests-and-givers.json
+  apps/coa-gameplay-test/scenarios/bb-P19-Q23-quest-fields-match-cache.json
+Generators (repo refs/parity/tools, SELECT-only inputs): p19_q23_select.py -> p19_q23_gen.py (fields) -> p19_q23_gen2.py
+(givers, spawns, restores, disables) -> p19_q23_cand.py -> p19_q23_scenarios.py (+ p19_q23_probe.py) -> p19_q23_done.py;
+p19_q23_compare.py (before/after), shared helpers p19_q23_common.py, p19_q23_missing.py (missing-quest analysis).
+Spawn guids 12192001-12192002 inside the assigned range 12192001-12192999 (refs/parity/GUID-RANGES.md), deleted as a range.
+
+Before / after (refs/parity/tools/parity.py; before = bb_world export, after = verify world coa_test_1b39d877fe20_world with
+the 5 SQL files applied; parity summary "quest_bands_real")
+---------------------------------------------------------------------------------------------------------------------------
+                                  before   after
+ 21-30 to fix / missing            69/20    4/19
+ 31-40 to fix / missing            40/13    1/13
+ 41-50 to fix / missing            42/4     1/2
+ 51-60 to fix / missing           138/13    7/11
+ = Q2 (21-40) fix / missing       109/33    5/32
+ = Q3 (41-60) fix / missing       180/17    8/13
+ real field rows on the 285 fixed quests  446 -> 4 (all 4 "kept", below)
+ all quests: matched 962 -> 1115, differs 1361 -> 1213, giver_or_ender_issue 149 -> 138, missing 298 -> 293
+The 13 remaining "fix" quests: 4 kept fields, 175206 (Q0), and the scripted/chain giver rows listed under open below.
+Objective-target rows (P19-quests-objectives.tsv) stay 29: none of the 8 in band had a missing spawn we could add; 6 have a
+credit source parity.py does not look at (below), 2 are open.
+
+What was done
+-------------
+1. Fields (443 rows, 285 quests). Every differing cached field except RewardFactionOverride (Q7): MinLevel 143 (live put most
+   dungeon quests at 10 and the Alterac Valley quests at 60), RequiredItemId/Count 121 (live slot order), QuestInfoID 45,
+   Flags 33 (low 16 bits, e.g. the ZG reputation quests), QuestSortID 28 (Uldaman 1337, RFK 491, Gnomeregan 721, ZF 1176,
+   AV quests under Hillsbrad), QuestLevel 21, RewardNextQuest 10 (the True Masters chain), SuggestedGroupNum 9, text 22
+   (e.g. 4184 "Highlord Bolvar Fordragon", 6521/6522 "Varimathras", 3504 typo), and 13 single fields.
+   Kept (cache has no usable value): 4185 CompletedText "(NULL)", 760000 CompletedText empty, 6502 RewardNextQuest 79738 and
+   restored 255118 RewardNextQuest 255119 (neither quest is in our DB or the cache).
+2. Givers/enders. 4182 Helendis -> 4183 Helendis/Solomon -> 4184 Solomon/Bolvar (each turn-in node 0.0 yd on the NPC; the
+   chain from NextQuestInChain); 4264 ender Marshal Windsor; 6501 ender + 6502 giver/ender Haleh; 6804 giver Duke Hydraxis;
+   8162 giver/ender Deathstalker Mortis.
+3. Spawns. Highlord Bolvar Fordragon 1748 at the 4184 turn-in node, Z from the map ground (116.82, the node is 5.76 yd above
+   the floor); Varimathras 2425 at the 1048/6521/6522 node (on the ground). docs/evidence/P19-Q23-ground-probe.txt.
+4. Restored quests: 1311/1312 Arrows Are For Sissies (2000)/(10000) (Artilleryman Sheldonore, as sibling 7342), 77734 Defense
+   of Thundarian (Highlord Demitrian, node 0.0 yd), 255118 Water Fit For the Living (Monika Sengutz), 808246 Signets of the
+   Zandalar (Rin'wosho, node 0.0 yd; addon from stock sibling 8246: exalted Zandalar gate, repeatable).
+5. New finding: our DB disables 11 in-band live quests ("Deprecated quest"). Re-enabled the 5 that now work: 4183, 4184,
+   6521, 6522, 8162. Still disabled: 4185, 4186, 4223, 4224 (Katrana event) and 7202/7382 (AV Korrak, battleground batch).
+   Outside the band 4 more cached quests are disabled (not touched).
+
+Open (no source or needs code; P19-Q23-done.tsv has the reason per row)
+---------------------------------------------------------------------
+- 45 missing quests. 37 need an NPC our DB has no template for (the live creature cache has the identity, e.g. Kwexle
+  Niftcoil 65315, Sentinel Fadrieth Moonblade 254996, Brammuk Earthhoof 991592, Cerius Stagheart 254979, Dorin Embergrip
+  991508, Krazzle Sparkplug 764586, Tarren Mill custom NPCs 312414-312517, Crusader Spengler 254802), most also objective
+  creatures without template. Level/faction have no source here: batch N5 (secondary source CoA export #9). The QuestSuperTrack
+  turn-in nodes in P19-Q23-done.tsv/missing analysis give their positions. 8 others: objective items without any source
+  (17013 Defias Trade Agreement, 77741 Cuergo's Treasure Key, Dirge's 100584/100585/100586), treasure objects we lack
+  (14500/14501/14503, 254082/254083), unknown givers (255035, 774286, 774287, 775155), 1903519 (Sylran Azuresign no template).
+- Alliance Onyxia attunement: 4185 needs the Lady Katrana Prestor event (SpecialFlags 2; her spawn point is QuestSuperTrack
+  objective node 5424) and a gossip credit; 4322 Jail Break! needs the Windsor escort script; 6403 The Great Masquerade needs
+  the Reginald Windsor event. 4186-4282, 6402, 6501's giver follow them; their givers/enders are proven by the turn-in nodes
+  but not added while the chain cannot be finished (code/SAI batch).
+- 9165 Writ of Safe Passage (Guard Didier and Field Marshal Chambers unspawned), 11159 (Stonemaul Spirit: spell 42421 has
+  no caster), 11222/11223 (no giver source).
+- 255118: the Empty Bucket spell 355723 did not cast in the socketless test session; the scenario sets the water up.
+- Explained, not broken: AV givers/targets (battleground code), 4742/4743 Vaelan (Scarshield Infiltrator script), 5047,
+  7044, 7066, 8743, 13889 (scripts/pet), 5904 (barrel object from the quest item), objective credits 7102 (BG_AV tower credit),
+  7202 (KillCredit of 30023), 11169/13850/13889 (Spell.dbc KILL_CREDIT 42455/46328, 14792, 65200/67817), 175131 (areatrigger
+  SAI 6306).
+
+Scenarios
+---------
+- bb-P19-Q23-zone-quests-21-40 / 41-60: one quest per zone of the batch (28 + 33 = 61 of 66 zones; not covered: Uldaman 1337
+  in Q2 (its ender Baelog is absent for a solo visitor), Pale Reach 10302 (175131 passes alone, probe9, but its giver 164376
+  does not accept while the other bb-* cases share world phase 1 - verify in a client), Stormwind 1519 (Masquerade), AV 2597,
+  AB rep quest 3358), taken from
+  its world-spawned giver with the native accept packet, item objectives filled with the asked items, kill/use objectives
+  credited as setup, turned in at the world-spawned ender, rewarded. Players join world phase 1, carry Divine Shield on
+  trips and wait at home between quests (an idle player in a hostile zone otherwise died).
+- bb-P19-Q23-restored-quests-and-givers: Bolvar and Varimathras on the ground with a client display; 4182 -> 4183 -> 4184
+  (4183 offered after 4182), 6804, 6502, 1048, 6521, 1311, 1312, 77734, 255118, 808246 taken, completed and rewarded.
+- bb-P19-Q23-quest-fields-match-cache (data check): CMSG_QUEST_QUERY for the 285 fixed + 5 restored quests, 757 asserts that
+  the response carries the cached value of every changed field; CONTROL unknown id gets no response.
+
+Verify runs: see the end of this file.
+Config changes needed: none (SQL only).
+
+Final verify run
+----------------
+$ python3 -B tools/verify_all.py --settings conf/verify-all.json --gameplay-jobs 1 --gameplay-db-workers 4 \
+    --stages source,build,unit,harness,gameplay --base bb/bronzebeard/main --jobs 6 \
+    --harness prestige_realm_cap extension_packets warcraft_reborn --scenario <every bb-* scenario (74, incl. the 4 new) +
+    duskwood-quest-markers quest-11183-witchbane-torch-7360 quest-1195-moonwell-map-area-7722 wisdomball-7229-faction-copies>
+source PASSED 15/15 · build PASSED · unit PASSED · harness PASSED 3/3 · gameplay PASSED 78 passed, 0 failed
+VERIFY ALL: PASSED  (~/bb-runtime/run/verify-p19-q23/final3-122445/report.json), worktree HEAD 2260a8188.
+Earlier run final-120325 also selected the other upstream scenarios that use quests of this batch: 13 of them create CoA-class
+or level-80 characters (coa-prestige-*, wisdomball-* except 7229, coa-wisdomball-*, item-scaling-armor-damage-modifier-9342,
+zandalar-paragon-quests-coa-gear-families-8082) and time out at the wcr class gate / "Invalid player level" at cap 60 (out of
+Bronzebeard scope, as in P19.N1/N6), and bazaar-tokens-hourly-cap is bronzebeard-scope.json group config-prerequisite. They
+were left out of final2/final3. final2-121323 failed only on 175131 (see Scenarios), which final3 leaves out.

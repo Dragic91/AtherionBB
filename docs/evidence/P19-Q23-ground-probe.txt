@@ -1,0 +1,18 @@
+P19.Q2/Q3 ground probe for the two new quest-NPC spawns (2026-11-12, worktree p19-q23)
+=====================================================================================
+Exploratory scenario (refs/parity/tools/p19_q23_probe.py style, run ~/bb-runtime/run/verify-p19-q23/probe-105738):
+metric point_ground_gap (native Map::GetHeight from the .map + vmap data, searched 50 yd down from 2 yd above the point)
+at the client QuestSuperTrack.dbc turn-in node and at offsets above/below it.
+
+Highlord Bolvar Fordragon 1748, node 1127 (turn-in of 4184; also 4185/6403), map 0 (-8442.95, 331.74, 122.58)
+  node Z +40  -> gap 19.85     node Z +25 -> gap 4.85     node Z +12 -> gap 17.76
+  node Z +4   -> gap 9.76      node Z     -> gap 5.76     node Z -8  -> gap -2.24
+  => throne-room floor under the node at Z 116.82. The spawn uses Z 116.82 (map ground); the node itself is 5.76 yd above it.
+
+Varimathras 2425, node 1313 (turn-in of 1048/6521/6522), map 0 (1305.28, 320.40, -60.08)
+  node Z +40  -> gap 11.77     node Z +25 -> gap 25.00    node Z +12 -> gap 12.00
+  node Z +4   -> gap 4.00      node Z     -> gap 0.003    node Z -8  -> gap -58.38
+  => the node stands on the Royal Quarter floor; the spawn uses the node Z.
+
+In-game proof (bb-P19-Q23-restored-quests-and-givers): spawn_placement 0 (grounded, 1.5 yd), spawn_ground_gap within
++-1.5 yd and spawn_display_state 2 (client display) for creature guids 12192001 and 12192002.
