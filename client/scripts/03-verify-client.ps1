@@ -63,9 +63,10 @@ else {
 }
 
 Write-Host "== add-on archives (no DBC overrides allowed)"
-$zz = Get-ChildItem (Join-Path $ClientDir "Data") -Filter "Patch-ZZ*.MPQ" -ErrorAction SilentlyContinue
-if (-not $zz) { Pass "no Patch-ZZ*.MPQ (pristine profile)" }
-elseif (-not $Mpqcli) { Warn "$($zz.Count) Patch-ZZ*.MPQ present; pass -Mpqcli <path\mpqcli.exe> to check them for DBFilesClient entries" }
+# Ultra-HD archives (Patch-ZZ*) and our own client patch (patch-ZYBB, Z03): neither may override a DBC (CLAUDE.md 3.3)
+$zz = @(Get-ChildItem (Join-Path $ClientDir "Data") -Filter "*.MPQ" -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "Patch-ZZ*.MPQ" -or $_.Name -like "patch-ZYBB.MPQ" })
+if (-not $zz) { Pass "no Patch-ZZ*.MPQ / patch-ZYBB.MPQ (pristine profile)" }
+elseif (-not $Mpqcli) { Warn "$($zz.Count) add-on archive(s) present; pass -Mpqcli <path\mpqcli.exe> to check them for DBFilesClient entries" }
 else {
   foreach ($m in $zz) {
     $dbc = & $Mpqcli list $m.FullName 2>$null | Where-Object { $_ -match '^DBFilesClient\\' }

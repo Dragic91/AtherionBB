@@ -40,3 +40,14 @@ Answer: `__________`
       password (`tools\publish\new-codesign-cert.ps1 -RevealPassword` prints it once), and `bb-publish key-export` for bb-feed-2026a and
       bb-updater-2026a. (2) On each of your PCs, as admin: `tools\publish\trust-codesign-cert.ps1` (check the thumbprint in launcher\README.md).
       (3) Installer: `launcher\target\installer\Bronzebeard-Launcher_0.3.4_x64-setup.exe`. Answer: `__________`
+
+### H5.2 — In-game checks queued by P10 batches 6 and Z03 (one session, ~20 min)
+Update the Standard profile in the launcher from the **test** channel to client **0.2.1** first. Save screenshots to `docs/evidence/private/`.
+1. **Z03 login logo:** `Z03-13-login-0.2.1.png` (login screen before typing: silver "BRONZEBEARD" lettering centred above the account box,
+   no frame/dwarf art/social icons), `Z03-14-login-0.2.1-hd.png` (same in Ultra-HD, once installed), `Z03-15-charselect-0.2.1.png`
+   (Project Ascension logo kept). Then `Logs\MissingFiles.txt` must have no `BronzebeardLoginLogo` / `RealmTitles` line.
+2. **B03 altar markers:** world map with the purple figurine at the 4 altars (Azshara, Karazhan Crypts, Dalaran crater, Silithus) → `H5-B03-altars-map.png`.
+3. **B06 creation choice:** create a character, screenshot the level-scaling choice → `H5-B06-creation.png`.
+4. **G02 transmog toggle:** two clients; client B unticks the wardrobe toggle; screenshot A's chest as B sees it and as A sees it → `H5-G02-a.png`, `H5-G02-b.png`.
+5. **G07:** new character, wait 30 s: no mail in the mailbox, no riding in the spellbook, no riding achievement → `H5-G07.png`.
+6. **Onyxia (E02/M02, optional):** a level-60 character at the lair entrance enters; Onyxia shows level 63 → `H5-E02-onyxia.png`.
