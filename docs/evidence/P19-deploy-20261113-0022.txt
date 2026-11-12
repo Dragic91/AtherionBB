@@ -1,0 +1,51 @@
+# Release gate + deploy 2026-11-13 00:22 — core d74d21e5e (P19.I1+Q7: 1,135 items, 1,017 quest reputation rewards)
+[bb] source at d74d21e5e on bronzebeard/main (2026-11-12)
+[bb] world package: coa-world-20260912.zip
+[bb] snapshot: /home/bronzebeard/bb-runtime/install → /home/bronzebeard/bb-runtime/install.gate-prev
+[bb] build OK at d74d21e5e → /home/bronzebeard/bb-runtime/install
+[13/13] Linking CXX executable src/server/apps/worldserver
+[bb] verification build OK at d74d21e5e → /home/bronzebeard/bb-runtime/build-verify (CONF_DIR /home/bronzebeard/bb-runtime/run/verify-etc)
+[bb] core d74d21e5e merge: P19.I1+Q7 — 1,135 Bronzebeard-obtainable items match the live cache, 1,017 quest reputation rewards follow the cache (final4 180 scenarios PASSED); Bronzebeard scope: 884 scenarios; log /home/bronzebeard/bb-runtime/run/logs/gate-20261112-215515.log
+source   PASSED           72.3 s  25 passed, 0 failed
+unit     PASSED            0.8 s  1 tests, 0 failed
+harness  PASSED           45.5 s  163 passed, 0 failed, 0 unavailable, 65 excluded
+gameplay FAILED         8164.3 s  876 passed, 8 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261112-205636/report.json
+[bb] gameplay failures: 8 — adventure-mode-downscale bazaar-tokens-scaled-while-leveling lfg-level-60-reward molten-core-fierce-blow-windows quest-4971-temporal-displacer-reuse quest-6533-realm-first-pair rivenruin-myrmidon-loot-6849 trials-611-614-kill-targets-spawned
+gameplay PASSED          123.9 s  8 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261112-231947/report.json
+GATE: PASSED
+[bb] backup + deploy
+[bb] dumping bb_auth → /home/bronzebeard/bb-runtime/run/backups/20261113-002156-bb_auth.sql.gz
+[bb] dumping bb_characters → /home/bronzebeard/bb-runtime/run/backups/20261113-002156-bb_characters.sql.gz
+[bb] dumping bb_web → /home/bronzebeard/bb-runtime/run/backups/20261113-002156-bb_web.sql.gz
+[bb] dumping bb_world → /home/bronzebeard/bb-runtime/run/backups/20261113-002156-bb_world.sql.gz
+== deploy 2026-11-13T00:22:14+01:00 at d74d21e5e merge: P19.I1+Q7 — 1,135 Bronzebeard-obtainable items match the live cache, 1,017 quest reputation rewards follow the cache (final4 180 scenarios PASSED)
+[bb] worldserver: server shutdown 1
+[bb] worldserver stopped
+[bb] authserver stopped
+[bb] configs generated in /home/bronzebeard/bb-runtime/install/etc (worldserver, authserver, dbimport, 26 module configs)
+[bb] per-realm env overrides that 60-start.sh will export:
+[bb] starting worldserver (realm 1 'Bronzebeard - Warcraft Reborn', port 8085) with:
+[bb] World Initialized In 0 Minutes 13 Seconds
+[bb] now run: ./scripts/70-verify.sh
+== processes & ports
+== worldserver log (/home/bronzebeard/bb-runtime/run/logs/world.out)
+  WARN  18329 ERROR lines — compare with the last known-good run (world.out.prev)
+== configuration
+== databases
+== realm card (authserver.conf)
+
+VERIFY: PASSED (1 warnings)
+== database updates applied at this start:
+2026-11-13 00:22:46 INFO >> Applying update "rev_20261118_60_bb_p19_i1_01_missing_items.sql" '92A4FB3'...
+2026-11-13 00:22:46 INFO >> Applying update "rev_20261118_60_bb_p19_i1_02_identity.sql" 'E2901AE'...
+2026-11-13 00:22:47 INFO >> Applying update "rev_20261118_60_bb_p19_i1_03_stats_armor.sql" '01CAD76'...
+2026-11-13 00:22:47 INFO >> Applying update "rev_20261118_60_bb_p19_i1_04_damage.sql" '9063235'...
+2026-11-13 00:22:48 INFO >> Applying update "rev_20261118_60_bb_p19_i1_05_spells.sql" '46AB735'...
+2026-11-13 00:22:48 INFO >> Applying update "rev_20261118_60_bb_p19_i1_06_bonding.sql" '3EDB500'...
+2026-11-13 00:22:50 INFO >> Applying update "rev_20261118_60_bb_p19_i1_07_prices.sql" 'E7A85EE'...
+2026-11-13 00:22:50 INFO >> Applying update "rev_20261118_60_bb_p19_i1_08_set_durability_disenchant.sql" '994D122'...
+2026-11-13 00:22:50 INFO >> Applying update "rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql" 'C45DBF5'...
+2026-11-13 00:22:53 INFO >> Applied 9 queries. Containing 753 new and 5151 archived updates.
+[bb] deployed; log /home/bronzebeard/bb-runtime/run/logs/deploy-20261112-215515.log
