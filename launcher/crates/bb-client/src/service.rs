@@ -66,6 +66,8 @@ pub struct Engine {
     pub trust_file: PathBuf,
     /// `%APPDATA%\Bronzebeard\Launcher\manifests\` (last verified manifest per channel).
     pub cache_dir: PathBuf,
+    /// Expected manifest product (`None` = the game client; the launcher-art layer sets `ART_PRODUCT`, D-036).
+    pub product: Option<String>,
 }
 
 /// A verified release manifest with its exact bytes.
@@ -83,6 +85,7 @@ impl Engine {
             keys,
             trust_file: config_dir.join("trust.json"),
             cache_dir: config_dir.join("manifests"),
+            product: None,
         }
     }
 
@@ -95,7 +98,8 @@ impl Engine {
 
     /// Fetch, verify signature + anti-rollback, persist `trust.json`, cache for offline use.
     pub async fn fetch(&self, feed: &FeedConfig) -> Result<Release> {
-        let client = bb_update::feed::FeedClient::new(feed.url.clone(), feed.token.clone())?;
+        let mut client = bb_update::feed::FeedClient::new(feed.url.clone(), feed.token.clone())?;
+        client.product = self.product.clone();
         let mut trust = TrustStore::load(&self.trust_file)?;
         let req = match &feed.pinned {
             Some(v) => Request::Pinned {
@@ -133,7 +137,11 @@ impl Engine {
         let sig = std::fs::read(self.cache_dir.join(format!("{name}.json.sig")))
             .map_err(|_| ClientError::new("offline_no_cache", "cached release has no signature"))?;
         self.keys.verify(&bytes, &sig)?;
-        let m = bb_manifest::parse_validated(&bytes, &bb_manifest::ValidateOptions::default())?;
+        let opts = bb_manifest::ValidateOptions {
+            product: self.product.clone(),
+            ..Default::default()
+        };
+        let m = bb_manifest::parse_validated(&bytes, &opts)?;
         Ok(Release {
             manifest: m,
             bytes,

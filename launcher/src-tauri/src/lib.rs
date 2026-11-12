@@ -146,7 +146,7 @@ pub fn run() {
         .manage(art_state)
         // client-origin art lives outside the bundle (D-032), served from %LOCALAPPDATA% only
         .register_uri_scheme_protocol(art::SCHEME, |ctx, req| {
-            art::protocol(ctx.app_handle(), req.uri().path())
+            art::protocol(ctx.app_handle(), &req)
         })
         .invoke_handler(tauri::generate_handler![
             commands::bootstrap,
@@ -327,6 +327,39 @@ mod tests {
         assert!(
             !ok("http://bbart.localhost/x.png"),
             "art is loaded as images, never navigated to"
+        );
+    }
+
+    /// The shell CSP (tauri.conf.json) lets images and media (hero loops, D-036) come from the bbart scheme
+    /// only, and matches ui-v3's svelte.config.js for both directives.
+    #[test]
+    fn csp_allows_art_images_and_media_from_bbart_only() {
+        let conf: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let csp = conf["app"]["security"]["csp"].as_str().unwrap();
+        let dir = |name: &str| -> Vec<String> {
+            csp.split(';')
+                .map(str::trim)
+                .find_map(|d| {
+                    d.strip_prefix(name)
+                        .map(|r| r.split_whitespace().map(String::from).collect())
+                })
+                .unwrap_or_else(|| panic!("{name} missing in {csp}"))
+        };
+        assert_eq!(dir("media-src "), ["'self'", "http://bbart.localhost"]);
+        assert_eq!(
+            dir("img-src "),
+            ["'self'", "data:", "http://bbart.localhost"]
+        );
+        assert_eq!(dir("default-src "), ["'self'"]);
+        assert!(
+            !csp.contains("unsafe-inline") && !csp.contains('*'),
+            "{csp}"
+        );
+        let svelte = include_str!("../../ui-v3/svelte.config.js");
+        assert!(
+            svelte.contains(r#""media-src": ["self", "http://bbart.localhost"]"#),
+            "ui-v3 svelte.config.js media-src differs from the shell CSP"
         );
     }
 

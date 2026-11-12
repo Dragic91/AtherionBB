@@ -290,3 +290,33 @@ research, real server data), all imagery from the real client asset pack (D-032)
 2026-11-12 · Enabling it = `CoA.AllowRemoteClients = 1`, `REALM_ADDRESS` = this PC's LAN IP (DHCP reservation), WSL mirrored
 networking (preferred: keeps real client IPs) or netsh portproxy 3724/8085, a firewall rule on the Private profile only, and the
 bb-api/feed origins for LAN. Steps in docs/RUNBOOK.md. · Revisit: when the owner wants to play from another PC.
+
+## D-036 Launcher art that is in no MPQ ships as a signed "launcher-art" sub-feed (P16.7)
+2026-11-12 · Context: the ui-v3 premium pass shows cinematic hero loops (`hero-<id>.webm` + poster) cut by
+`tools/assets/make_hero_loops.py` from the client's loose `Interface\Cinematics` AVIs. They are in no MPQ, so the runtime
+extractor (D-032) cannot make them; they are client-origin, so they may not be in the exe/installer (D-010) or on a public
+feed (D-011); the player's PC must not need ffmpeg. · Options weighed: (a) an optional game component/layer: lands in the
+game folder (foreign-file scan, verify, uninstall, profile copies) and ties art to game versions/channels; (b) a post-extract
+ffmpeg step on the player's PC: excluded for P16.7 (no ffmpeg on player PCs); (c) **a second product on the same private feed**. · Decision: (c).
+- **Feed**: `<feed>/launcher-art/` is a complete sub-feed (same layout: `channels/`, `releases/`, `history/`, `objects/`),
+  served by the same Caddy with the same token gate (bb-api's channel check does not apply: `launcher-art/…` names no channel,
+  any valid token may read it: read from `channel_of` in bb-api; live-tested with a static device token only), signed with the
+  same feed key (`bb-feed-2026a`).
+- **Manifest**: schema 1 with `product = "bronzebeard-launcher-art"` (`bb_manifest::ART_PRODUCT`): flat `[a-z0-9-]+.<ext>`
+  files only, no components / profile restrictions, no required game files. The game engine still demands
+  `bronzebeard-client`, the art engine demands the art product, so neither can install the other's manifest (the product is
+  inside the signature).
+- **Publish**: `tools/publish/stage-launcher-art.ps1 -Version <v>` (hero-loop lines of `launcher/tools/client-art-pack.list`
+  → `E:\Bronzebeard\build\launcher-art\<v>`, posters re-encoded to PNG) → `publish.ps1 build releases\launcher-art-<v>.toml
+  --feed E:\Bronzebeard\feed\launcher-art --key …`. bb-publish refuses the art product outside a folder named `launcher-art`
+  and the game product inside one. Origin `client`: `--public` refuses it.
+- **Launcher**: `bb_client::artlayer` (shell `art.rs`, CLI `bb-launch launcher-art`) fetches `<feedUrl>launcher-art/channels/stable.json`
+  (always `stable`, never pinned) with its own anti-rollback store `trust-launcher-art.json` + manifest cache, checks
+  `minimumLauncherVersion`, accepts only `.webm`/`.png`, and installs with the normal engine (SHA-256, transactional apply,
+  repair of changed files) into `%LOCALAPPDATA%\Bronzebeard\Launcher\launcher-art` — a sibling of `client-art`, because the
+  extractor swaps `client-art` as a whole folder. Runs at start-up, after every engine op and on "re-extract"; no feed or no art
+  release = the UI keeps its fallbacks. The `bbart` protocol serves `client-art` first, then `launcher-art`; `.webm` with HTTP
+  Range (206/416).
+· Consequences: hero loops reach every PC that has the feed + a token, never the installer; art versions are independent
+of game releases. `bb-publish sync` copies the game feed only: sync the sub-feed separately
+(`sync --feed <feed>\launcher-art --to <target>\launcher-art`). · Revisit: before any public release (P17.6), with D-010/D-011.

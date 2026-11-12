@@ -1,0 +1,264 @@
+P16.7 launcher art packaging — evidence (2026-11-12, Bronzebeard launcher 0.3.5)
+Scratch paths below = the agent's temp scratchpad (outside the repo). Tokens never printed.
+
+=== 1. Local CI: launcher/ci.ps1 -SkipUi (ui-v3 mock dev server on :1422 holds node_modules, note 98) + UI checks without npm ci
+=== engine-ts: tsc
+--- engine-ts: tsc: exit 0
+=== engine-ts: tests
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+--- engine-ts: tests: exit 0
+=== ui: svelte-check
+--- ui: svelte-check: exit 0
+=== ui: build
+--- ui: build: exit 0
+=== ui-v2: svelte-check
+--- ui-v2: svelte-check: exit 0
+=== ui-v2: build
+--- ui-v2: build: exit 0
+=== ui-v3: svelte-check
+--- ui-v3: svelte-check: exit 0
+=== ui-v3: build (real engine, no client art)
+--- ui-v3: build (real engine, no client art): exit 0
+UI CHECKS: PASSED
+=== toolchain
+--- toolchain: exit 0 in 0 s
+=== cargo fmt --check
+--- cargo fmt --check: exit 0 in 0 s
+=== cargo clippy -D warnings
+--- cargo clippy -D warnings: exit 0 in 1 s
+=== cargo test
+     Running unittests src\lib.rs (target\debug\deps\bb_api_client-aafa88434ed30d55.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.05s
+     Running tests\live.rs (target\debug\deps\live-c1eea0de0d29925a.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (target\debug\deps\bb_client-4af9fb3abe23cd08.exe)
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.57s
+     Running unittests src\bin\bb-launch.rs (target\debug\deps\bb_launch-7a5d20ff11a73d41.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\foreign_mpqcli.rs (target\debug\deps\foreign_mpqcli-c376a207b9c839ff.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running unittests src\lib.rs (target\debug\deps\bb_e2e-96d8158bc107d7b3.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\e2e0.rs (target\debug\deps\e2e0-f698d66a0cabd210.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.82s
+     Running tests\launcher_art.rs (target\debug\deps\launcher_art-c7dedc28680f34ea.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running unittests src\lib.rs (target\debug\deps\bb_manifest-797acd37e3ce6a8a.exe)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running unittests src\lib.rs (target\debug\deps\bb_publish-d3d762b0d4212e82.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running unittests src\main.rs (target\debug\deps\bb_publish-35d5db8b31e38219.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\publish.rs (target\debug\deps\publish-441ebd0d9ecc6e93.exe)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.54s
+     Running unittests src\lib.rs (target\debug\deps\bb_sign-6f346f457318bbcb.exe)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src\lib.rs (target\debug\deps\bb_testkit-42b413370d8b666b.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (target\debug\deps\bb_update-7ea33711b591949a.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\apply.rs (target\debug\deps\apply-1d979fe174c0cb11.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+     Running tests\download.rs (target\debug\deps\download-b4af73df0f26e9df.exe)
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+     Running tests\plan.rs (target\debug\deps\plan-39f8f6bd4ac6352e.exe)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+     Running tests\trust.rs (target\debug\deps\trust-38b238c8756da85a.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src\lib.rs (target\debug\deps\bronzebeard_launcher_lib-5d1d5a20f92f1402.exe)
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running unittests src\main.rs (target\debug\deps\bronzebeard_launcher-e87fa21c0f6ed107.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+--- cargo test: exit 0 in 166 s
+=== cargo test: release bundle has no client art
+     Running unittests src\lib.rs (target\debug\deps\bronzebeard_launcher_lib-96669f5a4554a2a6.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.01s
+--- cargo test: release bundle has no client art: exit 0 in 29 s
+=== cargo deny
+advisories ok, bans ok, licenses ok, sources ok
+--- cargo deny: exit 0 in 2 s
+CI: PASSED in 198 s
+TOTAL Rust test passes in ci.ps1: 195 passed, 0 failed (incl. the release-config re-run of bundle_contains_no_client_art); engine-ts: 5/5
+
+=== 2. New tests (names)
+test art::tests::only_png_webm_names_and_the_manifest_are_served ... ok
+test art::tests::ranges ... ok
+test art::tests::respond_serves_ranges_from_both_folders ... ok
+test artlayer::tests::art_feed_sits_below_the_game_feed ... ok
+test artlayer::tests::only_flat_webm_and_png_files ... ok
+test clientart::tests::extract_stitches_a_zone_painting ... ok
+test clientart::tests::stitch_lays_tiles_out_row_by_row ... ok
+test clientart::tests::stitch_options_are_checked ... ok
+test clientart::tests::the_shipped_list_stitches_the_three_zone_paintings ... ok
+test launcher_art_sub_feed_end_to_end ... ok
+test tests::csp_allows_art_images_and_media_from_bbart_only ... ok   (src-tauri)
+test tests::launcher_art_product ... ok   (bb-manifest)
+
+=== 3. Stitched zone paintings: real extraction from the baseline client (read-only, mpqcli v0.12.0), bb-launch client-art
+OK       map-dunkazad.png  1002x668  <= Data/patch-A.MPQ:Interface\WorldMap\DunKazad\DunKazad1..12.blp
+OK       map-dunmorogh.png  1002x668  <= Data/enUS/locale-enUS.MPQ:Interface\WorldMap\DunMorogh\DunMorogh1..12.blp
+OK       map-ironforge.png  1002x668  <= Data/enUS/locale-enUS.MPQ:Interface\WorldMap\Ironforge\Ironforge1..12.blp
+68 written, 0 missing -> C:/Users/Dragic91/AppData/Local/Temp/claude/a9b5ab9df74105fb/07d4775f-6b3c-445f-98d0-031c80a7f727/scratchpad/art-real/client-art in 211.9 s
+exit 0
+(visually compared with E:\Bronzebeard\assets-private\maps\dunmorogh.jpg: identical stitching)
+
+=== 4. launcher-art 1.0.0 staged + published (private feed, sub-feed launcher-art/)
+> tools/publish/stage-launcher-art.ps1 -Version 1.0.0  -> E:\Bronzebeard\build\launcher-art\1.0.0
+hero-dunmorogh-ironforge-poster.png         1005211 bytes sha256 fbcecb93556b0ef501b72301eb14597ba7d5b6bf506815c2b8fe14ce88f757ba
+hero-dunmorogh-ironforge.webm               3394014 bytes sha256 5103d94bf2fd266ca54811a9e127a29c4f6d11aabde0acfc0029f4fb3dcd40e0
+hero-dwarf-hunter-poster.png                1167607 bytes sha256 18964a7cd2934b265b6cb068a418a85f475e3e7dc71e6f7541038c01621de4ed
+hero-dwarf-hunter.webm                      2671529 bytes sha256 56ed04724714c2232fcba5f6b465d494bfe86f1f9946358dc0b89e5c1adb2274
+hero-frostwyrm-icecrown-poster.png          1107436 bytes sha256 d347f42bd84d2cf13387b784318279037f778d69ebdecbc55b2c4d7b247cd0e3
+hero-frostwyrm-icecrown.webm                3119488 bytes sha256 ffdac9614908d67bd867566768acde6e77acb7c027bb948b65416e18723bac27
+hero-horde-fire-poster.png                  1463929 bytes sha256 16db03dd454bbd8637b62ff0bd970612ac79db1789e095ced4332f1daa773199
+hero-horde-fire.webm                        3390592 bytes sha256 2061d6e9300d5c81954b65837e6646d60d43bf8fc4609f6915c7b22340e47b61
+hero-lichking-throne-poster.png             1382095 bytes sha256 db63c3aba5b0e71c4e77e3c7284fb3a2091268eb4679d0781452292eed0f5e5a
+hero-lichking-throne.webm                   2129734 bytes sha256 bb78c99c615cb537bdd27306071356d14997c0eca74bb5b19953ff2eee0707d4
+> publish.ps1 build releases/launcher-art-1.0.0.toml --feed E:\Bronzebeard\feed\launcher-art --dry-run
+release 1.0.0 → stable (sequence 1) [dry run]
+  files: 10  total: 20831635 bytes
+  origin client          10 files       20831635 bytes
+  would upload 10 objects, 20831635 bytes
+> publish.ps1 build ... --key bb-feed-2026a
+release 1.0.0 → stable (sequence 1)
+  files: 10  total: 20831635 bytes
+  origin client          10 files       20831635 bytes
+  uploaded 10 objects, 20831635 bytes
+> publish.ps1 verify --feed E:\Bronzebeard\feed\launcher-art --deep
+verify: 3 manifests, 10 objects (deep)
+VERIFY FEED: OK
+> publish.ps1 verify --feed E:\Bronzebeard\feed (game feed untouched)
+verify: 7 manifests, 398 objects
+VERIFY FEED: OK
+
+=== 5. Through the live Caddy feed (server/feed, 127.0.0.1:8380)
+== Caddy feed 127.0.0.1:8380 (token redacted)
+no token  channels/stable.json -> 401
+bad token channels/stable.json -> 401
+token     channels/stable.json -> 200 2438 bytes
+token     objects/5103d94bf2fd266ca54811a9e127a29c4f6d11aabde0acfc0029f4fb3dcd40e0 Range 0-99 -> 206 100 bytes
+no token  objects/5103d94bf2fd266ca54811a9e127a29c4f6d11aabde0acfc0029f4fb3dcd40e0 -> 401
+  "product": "bronzebeard-launcher-art",
+  "version": "1.0.0",
+  "sequence": 1,
+      "path": "hero-dunmorogh-ironforge-poster.png",
+      "path": "hero-dunmorogh-ironforge.webm",
+      "path": "hero-dwarf-hunter-poster.png",
+      "path": "hero-dwarf-hunter.webm",
+      "path": "hero-frostwyrm-icecrown-poster.png",
+      "path": "hero-frostwyrm-icecrown.webm",
+      "path": "hero-horde-fire-poster.png",
+      "path": "hero-horde-fire.webm",
+      "path": "hero-lichking-throne-poster.png",
+      "path": "hero-lichking-throne.webm",
+
+== bb-launch launcher-art against the Caddy feed http://127.0.0.1:8380/ (static device token from env, never printed)
+-- run 1 (fresh, as launcher 0.3.5)
+launcher-art 1.0.0 (bronzebeard-launcher-art) from http://127.0.0.1:8380/launcher-art/: 10 files, 10 added, 0 replaced, 0 deleted, 20831635 bytes downloaded in 0.1 s -> C:/Users/Dragic91/AppData/Local/Temp/claude/a9b5ab9df74105fb/07d4775f-6b3c-445f-98d0-031c80a7f727/scratchpad/la/launcher-art
+exit 0
+-- run 2 (up to date)
+launcher-art 1.0.0 (bronzebeard-launcher-art) from http://127.0.0.1:8380/launcher-art/: 10 files, 0 added, 0 replaced, 0 deleted, 0 bytes downloaded in 0.0 s -> C:/Users/Dragic91/AppData/Local/Temp/claude/a9b5ab9df74105fb/07d4775f-6b3c-445f-98d0-031c80a7f727/scratchpad/la/launcher-art
+exit 0
+-- no token
+bb-launch: login_required: login required (HTTP 401)
+exit 1
+-- as launcher 0.3.4 (below minimumLauncherVersion 0.3.5)
+bb-launch: launcher_update_required: launcher art 1.0.0 needs launcher 0.3.5 (this is 0.3.4)
+exit 1
+-- tamper: one installed loop corrupted, run 3 repairs it
+launcher-art 1.0.0 (bronzebeard-launcher-art) from http://127.0.0.1:8380/launcher-art/: 10 files, 0 added, 1 replaced, 0 deleted, 3390592 bytes downloaded in 0.0 s -> C:/Users/Dragic91/AppData/Local/Temp/claude/a9b5ab9df74105fb/07d4775f-6b3c-445f-98d0-031c80a7f727/scratchpad/la/launcher-art
+exit 0
+-- installed files vs staged release
+10/10 installed files byte-identical to the staged release
+.bronzebeard hero-dunmorogh-ironforge-poster.png hero-dunmorogh-ironforge.webm hero-dwarf-hunter-poster.png hero-dwarf-hunter.webm hero-frostwyrm-icecrown-poster.png hero-frostwyrm-icecrown.webm hero-horde-fire-poster.png hero-horde-fire.webm hero-lichking-throne-poster.png hero-lichking-throne.webm 
+
+=== 6. Installer / preview exe (tools/publish/build-launcher.ps1, as P16.6)
+== Bronzebeard launcher 0.3.5
+mpqcli v0.12.0 sha256 20dc64097026a1535c8586f618f3acfb0f4a9e96270ad6f959ac5d2fa4db9179 = checksums.txt (staged as tools\mpqcli.exe)
+       Built application at: E:\Bronzebeard\repo\launcher\target\release\BronzebeardLauncher.exe
+SignTool Error: No signature found.
+installer E:\Bronzebeard\repo\launcher\target\installer\Bronzebeard-Launcher_0.3.5_x64-setup.exe (3.11 MB, sha256 9a96a0d5f74eac03968f46ce1ad3ba7cb5afa4b19e4053e8bfb064e37b6641d8)
+authenticode Bronzebeard-Launcher_0.3.5_x64-setup.exe: UnknownError (A certificate chain processed, but terminated in a root certificate which is not trusted by the trust provider) signer CN=Bronzebeard Code Signing 2026a, O=Bronzebeard (private use) timestamp CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1, O="DigiCert, Inc.", C=US
+== check-installer E:\Bronzebeard\repo\launcher\target\installer\Bronzebeard-Launcher_0.3.5_x64-setup.exe
+install exit 0 -> C:\Users\Dragic91\AppData\Local\Temp\bb-installer-check-d5e89a49
+  BronzebeardLauncher.exe         7,128,896 bytes ok
+  feed.json                              49 bytes ok
+  uninstall.exe                      94,840 bytes ok
+  tools\mpqcli.exe                1,060,864 bytes ok
+  tools\mpqcli.exe sha256 20dc64097026a1535c8586f618f3acfb0f4a9e96270ad6f959ac5d2fa4db9179
+  signature Bronzebeard-Launcher_0.3.5_x64-setup.exe: UnknownError signer=CN=Bronzebeard Code Signing 2026a, O=Bronzebeard (private use)
+  signature BronzebeardLauncher.exe: UnknownError signer=CN=Bronzebeard Code Signing 2026a, O=Bronzebeard (private use)
+  signature uninstall.exe: UnknownError signer=CN=Bronzebeard Code Signing 2026a, O=Bronzebeard (private use)
+uninstall exit 0; folder left: False; Add/Remove entry before True after False
+CHECK INSTALLER: PASSED
+BUILD LAUNCHER: OK 0.3.5 in 161 s
+installer packs: ["$TEMP/MicrosoftEdgeWebview2Setup.exe", "$TEMP/MicrosoftEdgeWebView2RuntimeInstaller.exe", "<main binary>", "feed.json", "tools/mpqcli.exe"]
+test tests::installer_contains_no_client_art ... ok
+test tests::bundle_contains_no_client_art ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.00s
+preview: E:\Bronzebeard\tools\launcher-preview\BronzebeardLauncher-new.exe sha256 b5cfff31a92d4776a7778e4377e92cadc00608e9133793b7f45735eb2e25c531 (= target\release\BronzebeardLauncher.exe; the owner's running BronzebeardLauncher.exe there was not touched)
+exe byte scan: no EBML/WebM header in the release exe (the hero loops are not bundled); 8 PNG signatures: 6 = the icon.ico
+resource (16-256 px, our favicon mark), 2 = bare signature constants in code (no valid IHDR), no client image
+
+=== 7. App icons regenerated from launcher/ui-v3/static/favicon.svg (pinned Tauri CLI 2.12.4: tauri icon)
+128x128.png                    2052 bytes
+128x128@2x.png                 4215 bytes
+32x32.png                       661 bytes
+64x64.png                      1115 bytes
+Square107x107Logo.png          1748 bytes
+Square142x142Logo.png          2330 bytes
+Square150x150Logo.png          2449 bytes
+Square284x284Logo.png          4689 bytes
+Square30x30Logo.png             585 bytes
+Square310x310Logo.png          4940 bytes
+Square44x44Logo.png             826 bytes
+Square71x71Logo.png            1191 bytes
+Square89x89Logo.png            1505 bytes
+StoreLogo.png                   905 bytes
+icon.icns                     50748 bytes
+icon.ico                       8729 bytes
+icon.png                       8447 bytes
+launcher/src-tauri/icons/icon.ico: MS Windows icon resource - 6 icons, 16x16 with  PNG image data, 16 x 16, 8-bit/color 
+
+=== 8. Packaged-app smoke: release exe 0.3.5 in a portable scratch home (portable.json, CDP 9339), feedUrl http://127.0.0.1:8380/
+client-art cache pre-seeded from section 3 (no game profile in the scratch home). At start-up, before a token:
+  layer: {"state":"failed","error":{"code":"login_required","message":"login required (HTTP 401)"}}
+after feed_token_set (static device token) + client_art_extract (re-checks the layer):
+  layer: {"bytes":20831635,"changed":10,"downloadBytes":20831635,"elapsedMs":115,"files":10,"state":"installed","version":"1.0.0"}
+media/image loads from http://bbart.localhost inside WebView2 (play 1.5 s, seek to end-0.5 s, play to the end):
+  hero-dwarf-hunter.webm               {"ok":true,"duration":11.417,"w":1280,"h":580,"playedTo":1.5,"afterSeekLoop":11.42,"readyState":4,"ms":2771}
+  hero-dwarf-hunter-poster.png         {"ok":true,"w":1280,"h":580}
+  hero-dunmorogh-ironforge.webm        {"ok":true,"duration":12.667,"w":1280,"h":580,"playedTo":1.5,"afterSeekLoop":12.67,"readyState":4,"ms":2785}
+  hero-dunmorogh-ironforge-poster.png  {"ok":true,"w":1280,"h":580}
+  hero-frostwyrm-icecrown.webm         {"ok":true,"duration":14.792,"w":1282,"h":546,"playedTo":1.5,"afterSeekLoop":14.79,"readyState":4,"ms":2813}
+  hero-frostwyrm-icecrown-poster.png   {"ok":true,"w":1280,"h":546}
+  hero-lichking-throne.webm            {"ok":true,"duration":16.917,"w":1282,"h":546,"playedTo":1.5,"afterSeekLoop":16.92,"readyState":4,"ms":2813}
+  hero-lichking-throne-poster.png      {"ok":true,"w":1280,"h":546}
+  hero-horde-fire.webm                 {"ok":true,"duration":11.5,"w":1280,"h":580,"playedTo":1.5,"afterSeekLoop":11.5,"readyState":4,"ms":2861}
+  hero-horde-fire-poster.png           {"ok":true,"w":1280,"h":580}
+  map-ironforge.png                    {"ok":true,"w":1002,"h":668}
+  map-dunmorogh.png                    {"ok":true,"w":1002,"h":668}
+  map-dunkazad.png                     {"ok":true,"w":1002,"h":668}
+  realm-title-mark.png                 {"ok":true,"w":88,"h":121}
+  ../settings.json (traversal)         {"ok":false}
+  missing.webm                         {"ok":false,"error":4}
+(no CSP violation: media-src 'self' http://bbart.localhost)
+WebView2's own request, seen over CDP Network (loop + seek to 9 s):
+  hero-horde-fire.webm?net=1  Range: bytes=0-  -> 206  Content-Range: bytes 0-3390591/3390592  Content-Length: 3390592
+Home page after "Play offline": 1 hero <video>, playing (readyState > 2); screenshot P16.7-home.png (scratch, gitignored
+category: shows client art) = the dwarf-hunter loop behind the realm title, story cards with the loop posters.
+Scratch instance closed afterwards (CloseMainWindow, exited); the owner's preview launcher (pid 19312) untouched.
+
+=== 9. Python tool parity (WSL python3 + Pillow 10.2.0): extract-client-art.py read_list + stitch
+python extract-client-art.py: list parses (68 entries, 3 stitch entries 4x3), stitch layout OK

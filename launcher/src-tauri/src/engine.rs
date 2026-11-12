@@ -76,7 +76,7 @@ impl Shell {
     }
 }
 
-fn err(e: bb_client::ClientError) -> CmdError {
+pub(crate) fn err(e: bb_client::ClientError) -> CmdError {
     CmdError {
         code: e.code,
         message: e.message,
@@ -155,7 +155,7 @@ pub fn feed_token_clear(app: AppHandle) -> Result<(), CmdError> {
     Ok(())
 }
 
-fn feed_cfg(app: &AppHandle, s: &Settings) -> Result<FeedConfig, CmdError> {
+pub(crate) fn feed_cfg(app: &AppHandle, s: &Settings) -> Result<FeedConfig, CmdError> {
     if s.feed_url.is_empty() {
         return Err(CmdError::new(
             "no_feed",

@@ -88,6 +88,17 @@ enum Cmd {
         #[arg(long)]
         json: Option<PathBuf>,
     },
+    /// Install / update the launcher-art layer (D-036: hero loops) from <feed>/launcher-art/ into --dir
+    /// (the app uses %LOCALAPPDATA%\Bronzebeard\Launcher\launcher-art). --channel/--pinned are ignored (stable).
+    LauncherArt {
+        #[command(flatten)]
+        feed: FeedArgs,
+        #[arg(long)]
+        dir: PathBuf,
+        /// Launcher version to check minimumLauncherVersion against.
+        #[arg(long, default_value = env!("CARGO_PKG_VERSION"))]
+        launcher_version: String,
+    },
     /// Build the launcher client-art cache (D-032) from a client folder, read-only (mpqcli).
     ClientArt {
         #[arg(long)]
@@ -339,6 +350,43 @@ async fn main() {
                 t0.elapsed().as_millis()
             );
             write_json(&json, &r);
+        }
+        Cmd::LauncherArt {
+            feed,
+            dir,
+            launcher_version,
+        } => {
+            let game = feed_cfg(&feed);
+            let art = bb_client::artlayer::feed(&game).unwrap_or_else(|e| die(e));
+            let eng = bb_client::artlayer::engine(bb_client::keys::feed_keys(), &cfg);
+            let t = std::time::Instant::now();
+            match bb_client::artlayer::sync(
+                &eng,
+                &art,
+                &dir,
+                &launcher_version,
+                &Transfer::default(),
+            )
+            .await
+            {
+                Ok(Some((rel, r))) => {
+                    println!(
+                        "launcher-art {} ({}) from {}: {} files, {} added, {} replaced, {} deleted, {} bytes downloaded in {:.1} s -> {}",
+                        rel.manifest.version,
+                        rel.manifest.product,
+                        art.url,
+                        rel.manifest.files.len(),
+                        r.plan.add.len(),
+                        r.plan.replace.len(),
+                        r.plan.delete.len(),
+                        r.download.as_ref().map(|d| d.bytes_received).unwrap_or(0),
+                        t.elapsed().as_secs_f64(),
+                        dir.display()
+                    );
+                }
+                Ok(None) => println!("launcher-art: the feed has no art release ({})", art.url),
+                Err(e) => die(format!("{}: {}", e.code, e.message)),
+            }
         }
         Cmd::ClientArt {
             client,

@@ -16,6 +16,12 @@ pub use path::{PathError, validate_path};
 
 pub const SCHEMA: u32 = 1;
 pub const PRODUCT: &str = "bronzebeard-client";
+/// The launcher-art layer (D-036): the launcher's own UI art that is in no MPQ (hero loops), published to the
+/// feed's `launcher-art/` sub-feed and installed into the launcher's local data folder, never into a game profile.
+/// Same schema, signature and engine; flat file names, no components / profiles / required game files.
+pub const ART_PRODUCT: &str = "bronzebeard-launcher-art";
+/// Every product a manifest may name.
+pub const PRODUCTS: [&str; 2] = [PRODUCT, ART_PRODUCT];
 /// Fetch / parse cap for any manifest body (§3.3 "Fetch limits").
 pub const MAX_BODY_BYTES: usize = 32 * 1024 * 1024;
 pub const MAX_FILES: usize = 200_000;
@@ -179,8 +185,10 @@ pub enum ManifestError {
     Json(String),
     #[error("manifest schema {0} is newer than this launcher understands (launcher too old)")]
     LauncherTooOld(u32),
-    #[error("manifest product is {0:?}, expected \"bronzebeard-client\"")]
+    #[error("manifest product is {0:?}, not the requested product")]
     Product(String),
+    #[error("launcher-art manifest: {0}")]
+    ArtLayer(String),
     #[error("manifest channel {0:?} is not stable/test")]
     UnknownChannel(String),
     #[error("manifest is for channel {found:?} but channel {expected:?} was requested")]
@@ -253,6 +261,19 @@ pub struct ValidateOptions {
     pub expected_channel: Option<String>,
     /// Current time for `expiresAt`; `None` skips the expiry check.
     pub now: Option<OffsetDateTime>,
+    /// Expected `product`; `None` = the game client ([`PRODUCT`]). A launcher fetching the art layer asks for
+    /// [`ART_PRODUCT`], so a game manifest can never be installed as art or the other way round.
+    pub product: Option<String>,
+}
+
+impl ValidateOptions {
+    /// Structure only, for a manifest of the product it names (publisher tools reading their own feed).
+    pub fn for_product_of(m: &Manifest) -> ValidateOptions {
+        ValidateOptions {
+            product: Some(m.product.clone()),
+            ..Default::default()
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -318,7 +339,8 @@ pub fn validate(m: &Manifest, opts: &ValidateOptions) -> Result<(), ManifestErro
     if m.schema != SCHEMA {
         return Err(ManifestError::LauncherTooOld(m.schema));
     }
-    if m.product != PRODUCT {
+    let expected = opts.product.as_deref().unwrap_or(PRODUCT);
+    if !PRODUCTS.contains(&m.product.as_str()) || m.product != expected {
         return Err(ManifestError::Product(m.product.clone()));
     }
     if !CHANNELS.contains(&m.channel.as_str()) {
@@ -505,9 +527,38 @@ fn validate_files(m: &Manifest) -> Result<(), ManifestError> {
             }
         }
     }
+    if m.product == ART_PRODUCT {
+        return validate_art(m);
+    }
     for req in REQUIRED_FILES {
         if !m.files.iter().any(|f| f.path.eq_ignore_ascii_case(req)) {
             return Err(ManifestError::MissingRequired(req));
+        }
+    }
+    Ok(())
+}
+
+/// Launcher-art layer: flat `[a-z0-9-]+.<ext>` files only, no components or profile-restricted files.
+fn validate_art(m: &Manifest) -> Result<(), ManifestError> {
+    if !m.components.is_empty() {
+        return Err(ManifestError::ArtLayer("components are not allowed".into()));
+    }
+    for f in &m.files {
+        let flat = f.path.split_once('.').is_some_and(|(stem, ext)| {
+            !stem.is_empty()
+                && stem
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+                && !ext.is_empty()
+                && ext
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+        });
+        if !flat || f.profile.is_some() || f.component.is_some() {
+            return Err(ManifestError::ArtLayer(format!(
+                "not a flat art file: {}",
+                f.path
+            )));
         }
     }
     Ok(())

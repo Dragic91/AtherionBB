@@ -439,6 +439,8 @@ run showed. Evidence: `launcher/ui-v3/screenshots/realapp-*.png` (gitignored), s
    `spec-<class>` ×9 (`CAOverhaul\2\BG\bg-<class>-<spec>.blp`, `crop=0,0,512,360`), `crest-<class>` ×9
    (`Interface\Icons\crest_<class>.blp`). `cargo test -p bb-client --lib clientart` passes on the new list (4/4). Existing
    caches need one re-extract (Tools & Diagnostics) to gain them; until then those slots show their fallbacks.
+   → **Done (P16.7)**: the 0.3.5 list also has the three stitched zone paintings (item 3); a real extract from the baseline
+   client wrote 68/68 entries, 0 missing (docs/evidence/P16.7-art-packaging.txt).
 2. **Hero loops (not in any MPQ).** `http://bbart.localhost/hero-<id>.webm` and `hero-<id>-poster.png`, ids
    `dwarf-hunter`, `dunmorogh-ironforge`, `frostwyrm-icecrown`, `lichking-throne`, `horde-fire` (the 1280 encodes from
    `tools/assets/make_hero_loops.py` / `hero-loops.list`, 2.1–3.4 MB each, ≈ 15 MB total). Shell work: (a) put them in the
@@ -446,13 +448,53 @@ run showed. Evidence: `launcher/ui-v3/screenshots/realapp-*.png` (gitignored), s
    files in the player's own client), (b) `src-tauri/src/art.rs` must also serve `[a-z0-9-]+\.webm` as `video/webm` **with
    HTTP Range support** (WebView2 seeks/loops with range requests), (c) `tauri.conf.json` CSP: `media-src 'self'
    http://bbart.localhost` (svelte.config.js already has it; the shell CSP still says `media-src 'self'`).
+   → **Done (P16.7, D-036)**: (a) a signed **launcher-art sub-feed**, not a game component and not ffmpeg on the player's PC:
+   `tools/publish/stage-launcher-art.ps1` (hero-loop lines of `client-art-pack.list` → flat folder outside the repo, posters
+   re-encoded JPG → PNG because the shell serves only .png images) → `bb-publish build releases/launcher-art-1.0.0.toml --feed
+   E:Bronzebeardeedlauncher-art` (product `bronzebeard-launcher-art`, origin client, 10 files, 20.8 MB, stable seq 1);
+   `bb_client::artlayer` installs it with the normal engine into `%LOCALAPPDATA%BronzebeardLauncherlauncher-art` (own trust
+   store, product check, `.webm`/`.png` only, `minimumLauncherVersion` 0.3.5), at start-up, after every engine op and on
+   re-extract; `bb-launch launcher-art` drives the same code. (b) `art.rs` serves `[a-z0-9-]+.webm` as `video/webm` from
+   `client-art` then `launcher-art`, with `Accept-Ranges`, 206 + `Content-Range` (one range; `a-b`, `a-`, `-n`; at most 4 MiB
+   per answer, read with seek, never the whole file), 416 + `bytes */len` for unsatisfiable/malformed/multi ranges; tests
+   `art::tests::{ranges, respond_serves_ranges_from_both_folders, only_png_webm_names_and_the_manifest_are_served}`.
+   (c) CSP `media-src 'self' http://bbart.localhost`, asserted by `tests::csp_allows_art_images_and_media_from_bbart_only`
+   (also checks svelte.config.js agrees). E2E: `tests/e2e/tests/launcher_art.rs` (bb-testkit HTTP feed) and the live Caddy
+   feed run in the evidence file.
 3. **Zone paintings (stitched, 12 tiles).** `map-ironforge`, `map-dunmorogh`, `map-dunkazad` (`Interface\WorldMap\<Zone>\<Zone>1..12.blp`,
    4×3 tiles of 256 → crop 1002×668) need a stitch option in the extractor (or ship them with the hero loops). Fallbacks:
    `ls-deeprun-tram`, `ls-snowgrave`, `ls-uldaman`.
+   → **Done (P16.7)**: list option `stitch=CxR [tile=N]` (MPQ path with one `*` = tile number 1..C·R, row by row, larger
+   square tiles box-downscaled, opaque canvas, then `crop`) in `bb_client::clientart` and `extract-client-art.py`; entries
+   `InterfaceWorldMap<Zone><Zone>*.blp | map-… | stitch=4x3 crop=0,0,1002,668`. Tests `stitch_lays_tiles_out_row_by_row`,
+   `stitch_options_are_checked`, `the_shipped_list_stitches_the_three_zone_paintings`, `extract_stitches_a_zone_painting`;
+   real client: all three 1002×668 (Ironforge/DunMorogh from locale-enUS, DunKazad from patch-A), visually identical to the
+   asset pack's stitched copies.
 4. **App icon / tray.** The vector fallback mark is `launcher/ui-v3/static/favicon.svg` (orange `#e8731c` tile, white geometric
    "B", r=7/32). The tray/installer icons (`src-tauri/icons/*`, still the older bronze anvil hexagon) should be regenerated from it so app, tray and favicon match; the
    in-app top-left mark is the client "B" (`realm-title-mark`) in private builds.
+   → **Done (P16.7)**: all 17 `src-tauri/icons/*` regenerated from `ui-v3/static/favicon.svg` with the pinned Tauri CLI
+   (`installer
+ode_modules.bin	auri icon`, android/ios outputs discarded); `icon.ico` = 6 sizes 16–256. The tray uses
+   the default window icon, the NSIS installer the bundle icon, so app, tray, installer and favicon now match.
 5. **Public builds** keep zero client art: `npm run build` strips `static/client-art` and now also refuses `.webm/.mp4` in
    `build/` (`scripts/strip-client-art.mjs`); the src-tauri `bundle_contains_no_client_art` test is unchanged.
+   → Still true in 0.3.5: the loops come from the feed at runtime; `bundle_contains_no_client_art` (and its release-config
+   variant in ci.ps1) and `installer_contains_no_client_art` pass; check-installer.ps1 scans the installed files.
 6. Dev copies: `node launcher/ui-v3/scripts/pack-art.mjs` (list: `launcher/tools/client-art-pack.list`, source: the private
    asset pack) next to the existing `extract-client-art.py` step.
+
+### P16.7 result (2026-11-12): launcher 0.3.5
+- Built like P16.6 (`tools/publish/build-launcher.ps1`): signed NSIS installer `target\installer\Bronzebeard-Launcher_0.3.5_x64-setup.exe`
+  (3.11 MB, CHECK INSTALLER: PASSED), release exe copied to `E:\Bronzebeard\tools\launcher-preview\BronzebeardLauncher-new.exe`
+  (the owner's running `BronzebeardLauncher.exe` there was left alone; swap it when that launcher is closed).
+- Packaged-app smoke (portable scratch home, CDP): the art layer installed from the live Caddy feed (10 files, 20.8 MB, 115 ms),
+  all five loops play and seek inside WebView2, WebView2 asks `Range: bytes=0-` and gets 206, posters + stitched maps load,
+  the Home hero shows the dwarf-hunter loop. Evidence: `docs/evidence/P16.7-art-packaging.txt`.
+- Version 0.3.5 because the art release says `minimumLauncherVersion = 0.3.5` (older launchers do not know the sub-feed anyway).
+- Open: (1) a hero `<video>` that already failed before the layer arrived recovers on the next loop change (Home carousel) but
+  the game page's fixed Ironforge loop only after navigating away/back or a restart (`HeroVideo.svelte` resets `broken` on loop
+  change only; UI untouched by this pass). (2) Reading `launcher-art/` with a bb-api session feed token is inferred from
+  `channel_of` (no channel in the path), live-tested only with a static device token. (3) `bb-publish sync` copies the game feed
+  only; sync `<feed>\launcher-art` as its own feed. (4) The code-signing root is still untrusted on this PC until the owner runs
+  `trust-codesign-cert.ps1` (unchanged from P16.6).

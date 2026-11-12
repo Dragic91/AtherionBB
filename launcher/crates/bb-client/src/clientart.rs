@@ -4,9 +4,13 @@
 //!
 //! Rust port of `launcher/tools/extract-client-art.py`: same list file (`tools/client-art.list`,
 //! compiled in), same archive load order (the last archive that contains a path wins), same crop /
-//! trim / `-sm` options. Archives are only read (mpqcli v0.12.0 `list` / `extract`). Output is PNG
+//! trim / `-sm` / `stitch` options. Archives are only read (mpqcli v0.12.0 `list` / `extract`). Output is PNG
 //! (`<name>.png`, `<name>-sm.png`) + `manifest.json` (every file `origin: client`). The folder is
 //! built beside the target and swapped in by rename, so a crash never leaves a half-written cache.
+//!
+//! `stitch=CxR` (zone paintings, P16.7): the MPQ path holds one `*`, replaced by `1..=C*R`; the tiles
+//! (`tile=N` px square, default 256; larger tiles are box-downscaled) are laid out row by row on a
+//! `C*N` x `R*N` canvas, then `crop` applies (world maps: `stitch=4x3 crop=0,0,1002,668`).
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -27,6 +31,62 @@ pub struct Entry {
     pub crop: Option<[u32; 4]>,
     pub trim: bool,
     pub sm: Option<u32>,
+    /// `stitch=CxR`: (columns, rows) of tiles; `mpq` then holds one `*` (tile number 1..=C*R).
+    pub stitch: Option<(u32, u32)>,
+    /// `tile=N`: tile edge in px (stitch only; default 256).
+    pub tile: u32,
+}
+
+impl Entry {
+    /// The archive paths this entry reads: the one BLP, or every tile of a stitched image (row by row).
+    pub fn sources(&self) -> Vec<String> {
+        match self.stitch {
+            None => vec![self.mpq.clone()],
+            Some((c, r)) => (1..=c * r)
+                .map(|i| self.mpq.replace('*', &i.to_string()))
+                .collect(),
+        }
+    }
+}
+
+/// Lay out decoded tiles (row by row) on a `cols*tile` x `rows*tile` opaque canvas.
+pub fn stitch(tiles: &[Rgba], cols: u32, rows: u32, tile: u32) -> Result<Rgba, String> {
+    if tiles.len() != (cols * rows) as usize {
+        return Err(format!("stitch: {} tiles for {cols}x{rows}", tiles.len()));
+    }
+    let (w, h) = (cols * tile, rows * tile);
+    let mut rgba = vec![0u8; (w * h * 4) as usize];
+    for (i, t) in tiles.iter().enumerate() {
+        if t.width != t.height || t.width < tile {
+            return Err(format!(
+                "stitch: tile {} is {}x{}, expected {tile}x{tile} or a larger square",
+                i + 1,
+                t.width,
+                t.height
+            ));
+        }
+        let t = if t.width > tile {
+            t.downscale(tile)
+        } else {
+            t.clone()
+        };
+        let (ox, oy) = ((i as u32 % cols) * tile, (i as u32 / cols) * tile);
+        for y in 0..tile {
+            let src = (y * tile * 4) as usize;
+            let dst = (((oy + y) * w + ox) * 4) as usize;
+            rgba[dst..dst + (tile * 4) as usize]
+                .copy_from_slice(&t.rgba[src..src + (tile * 4) as usize]);
+        }
+    }
+    // world-map paintings are opaque (the Python tool pastes them on an RGB canvas)
+    for p in rgba.as_chunks_mut::<4>().0 {
+        p[3] = 255;
+    }
+    Ok(Rgba {
+        width: w,
+        height: h,
+        rgba,
+    })
 }
 
 /// Output names are `[a-z0-9-]` only (the shell's protocol handler serves nothing else).
@@ -58,6 +118,8 @@ pub fn parse_list(text: &str) -> Result<Vec<Entry>, String> {
             crop: None,
             trim: false,
             sm: None,
+            stitch: None,
+            tile: 256,
         };
         for tok in cols
             .get(3)
@@ -75,8 +137,32 @@ pub fn parse_list(text: &str) -> Result<Vec<Entry>, String> {
                 }
                 "trim" => e.trim = true,
                 "sm" => e.sm = val.parse().ok(),
+                "stitch" => {
+                    let cr = val
+                        .split_once('x')
+                        .and_then(|(c, r)| Some((c.parse::<u32>().ok()?, r.parse::<u32>().ok()?)))
+                        .filter(|(c, r)| (1..=16).contains(c) && (1..=16).contains(r));
+                    if cr.is_none() {
+                        return Err(format!(
+                            "client-art.list:{}: stitch=CxR (1..16 each)",
+                            n + 1
+                        ));
+                    }
+                    e.stitch = cr;
+                }
+                "tile" => match val.parse::<u32>() {
+                    Ok(t) if (4..=2048).contains(&t) => e.tile = t,
+                    _ => return Err(format!("client-art.list:{}: tile=4..2048", n + 1)),
+                },
                 _ => {}
             }
+        }
+        if e.stitch.is_some() != (e.mpq.matches('*').count() == 1) || e.mpq.matches('*').count() > 1
+        {
+            return Err(format!(
+                "client-art.list:{}: a stitch entry needs exactly one '*' in its MPQ path (and only a stitch entry may have one)",
+                n + 1
+            ));
         }
         v.push(e);
     }
@@ -300,8 +386,11 @@ pub fn extract(
             client.join("Data").display()
         ));
     }
-    let wanted: std::collections::HashSet<String> =
-        entries.iter().map(|e| e.mpq.to_lowercase()).collect();
+    let wanted: std::collections::HashSet<String> = entries
+        .iter()
+        .flat_map(Entry::sources)
+        .map(|p| p.to_lowercase())
+        .collect();
     let mut winner: HashMap<String, (String, String)> = HashMap::new();
     for rel in &order {
         let names = src.list(&client.join("Data").join(rel))?;
@@ -339,15 +428,34 @@ pub fn extract(
                     let i = next.fetch_add(1, Ordering::SeqCst);
                     let Some(e) = entries.get(i) else { break };
                     let r = (|| {
-                        let (rel, inner) = winner
-                            .get(&e.mpq.to_lowercase())
-                            .ok_or("not in any archive")?;
-                        let w = work.join(format!("{t}-{i}"));
-                        let bytes = src.read(&client.join("Data").join(rel), inner, &w)?;
-                        let _ = std::fs::remove_dir_all(&w);
-                        let img = blp::decode(&bytes)?;
+                        let mut imgs = vec![];
+                        let mut first = None;
+                        for (k, path) in e.sources().iter().enumerate() {
+                            let (rel, inner) =
+                                winner.get(&path.to_lowercase()).ok_or_else(|| {
+                                    if e.stitch.is_some() {
+                                        format!("tile {path} not in any archive")
+                                    } else {
+                                        "not in any archive".to_string()
+                                    }
+                                })?;
+                            let w = work.join(format!("{t}-{i}-{k}"));
+                            let bytes = src.read(&client.join("Data").join(rel), inner, &w)?;
+                            let _ = std::fs::remove_dir_all(&w);
+                            imgs.push(blp::decode(&bytes)?);
+                            first.get_or_insert((rel.replace('\\', "/"), inner.clone()));
+                        }
+                        let (rel, mut inner) = first.ok_or("entry has no source")?;
+                        let img = match e.stitch {
+                            Some((c, r)) => {
+                                // source = tile 1's path with its number shown as the range
+                                inner = e.mpq.replace('*', &format!("1..{}", c * r));
+                                stitch(&imgs, c, r, e.tile)?
+                            }
+                            None => imgs.pop().ok_or("no image")?,
+                        };
                         let (wd, ht, sz) = convert(img, e, tmp)?;
-                        Ok::<_, String>((rel.replace('\\', "/"), inner.clone(), wd, ht, sz))
+                        Ok::<_, String>((rel, inner, wd, ht, sz))
                     })();
                     results.lock().expect("results lock").push((i, r));
                     progress(done.fetch_add(1, Ordering::SeqCst) + 1, entries.len());
@@ -487,6 +595,153 @@ mod tests {
             }
             Ok(b)
         }
+    }
+
+    /// `w`x`h` DXT1 BLP2 (multiples of 4), every pixel the RGB565 colour `c`.
+    fn solid_blp(w: u32, h: u32, c: u16) -> Vec<u8> {
+        let blocks = (w / 4) * (h / 4);
+        let mut b = vec![0u8; 148 + 1024];
+        b[..4].copy_from_slice(b"BLP2");
+        b[8] = 2;
+        b[12..16].copy_from_slice(&w.to_le_bytes());
+        b[16..20].copy_from_slice(&h.to_le_bytes());
+        b[20..24].copy_from_slice(&1172u32.to_le_bytes());
+        b[84..88].copy_from_slice(&(blocks * 8).to_le_bytes());
+        for _ in 0..blocks {
+            b.extend_from_slice(&c.to_le_bytes());
+            b.extend_from_slice(&[0, 0, 0, 0, 0, 0]);
+        }
+        b
+    }
+
+    #[test]
+    fn the_shipped_list_stitches_the_three_zone_paintings() {
+        let e = parse_list(ART_LIST).unwrap();
+        for (out, zone) in [
+            ("map-ironforge", "Ironforge"),
+            ("map-dunmorogh", "DunMorogh"),
+            ("map-dunkazad", "DunKazad"),
+        ] {
+            let m = e.iter().find(|x| x.out == out).expect(out);
+            assert_eq!(m.stitch, Some((4, 3)), "{out}");
+            assert_eq!(m.tile, 256);
+            assert_eq!(m.crop, Some([0, 0, 1002, 668]));
+            let s = m.sources();
+            assert_eq!(s.len(), 12);
+            assert_eq!(s[0], format!("Interface\\WorldMap\\{zone}\\{zone}1.blp"));
+            assert_eq!(s[11], format!("Interface\\WorldMap\\{zone}\\{zone}12.blp"));
+        }
+    }
+
+    #[test]
+    fn stitch_options_are_checked() {
+        let ok = parse_list("A\\B*.blp | m | x | stitch=2x2 tile=64 crop=0,0,100,90\n").unwrap();
+        assert_eq!(ok[0].stitch, Some((2, 2)));
+        assert_eq!(ok[0].tile, 64);
+        assert_eq!(
+            ok[0].sources(),
+            ["A\\B1.blp", "A\\B2.blp", "A\\B3.blp", "A\\B4.blp"]
+        );
+        for bad in [
+            "A\\B.blp | m | x | stitch=2x2",         // no '*'
+            "A\\B*.blp | m | x |",                   // '*' without stitch
+            "A\\B**.blp | m | x | stitch=2x2",       // two '*'
+            "A\\B*.blp | m | x | stitch=0x2",        // empty grid
+            "A\\B*.blp | m | x | stitch=4",          // not CxR
+            "A\\B*.blp | m | x | stitch=2x2 tile=3", // tile too small
+        ] {
+            assert!(parse_list(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn stitch_lays_tiles_out_row_by_row() {
+        let tile = |v: u8, n: u32| Rgba {
+            width: n,
+            height: n,
+            rgba: [v, v, v, 7].repeat((n * n) as usize),
+        };
+        // 3x2 grid of 4 px tiles; tile 6 is 8 px and gets downscaled
+        let tiles: Vec<Rgba> = (1..=6)
+            .map(|i| tile(i * 10, if i == 6 { 8 } else { 4 }))
+            .collect();
+        let img = stitch(&tiles, 3, 2, 4).unwrap();
+        assert_eq!((img.width, img.height), (12, 8));
+        let px = |x: u32, y: u32| img.rgba[((y * 12 + x) * 4) as usize];
+        assert_eq!(
+            [px(0, 0), px(4, 0), px(11, 3), px(0, 4), px(5, 7), px(11, 7)],
+            [10, 20, 30, 40, 50, 60]
+        );
+        assert!(img.opaque(), "world-map paintings are written as RGB");
+        assert!(stitch(&tiles[..5], 3, 2, 4).is_err(), "tile count");
+        assert!(
+            stitch(&[tile(1, 2)], 1, 1, 4).is_err(),
+            "tile smaller than tile="
+        );
+    }
+
+    struct Tiles;
+    impl ArtSource for Tiles {
+        fn list(&self, _a: &Path) -> Result<Vec<String>, String> {
+            Ok((1..=12)
+                .map(|i| format!("Interface\\WORLDMAP\\Zone\\Zone{i}.blp"))
+                .chain(["Interface\\WORLDMAP\\Gap\\Gap1.blp".to_string()])
+                .collect())
+        }
+        fn read(&self, _a: &Path, inner: &str, _w: &Path) -> Result<Vec<u8>, String> {
+            // tile n -> blue level n (RGB565 blue = low 5 bits)
+            let n: u16 = inner
+                .trim_start_matches("Interface\\WORLDMAP\\Zone\\Zone")
+                .trim_start_matches("Interface\\WORLDMAP\\Gap\\Gap")
+                .trim_end_matches(".blp")
+                .parse()
+                .unwrap();
+            Ok(solid_blp(8, 8, n))
+        }
+    }
+
+    #[test]
+    fn extract_stitches_a_zone_painting() {
+        let d = tempfile::tempdir().unwrap();
+        let client = d.path().join("client");
+        std::fs::create_dir_all(client.join("Data")).unwrap();
+        std::fs::write(client.join("Data").join("patch.MPQ"), b"x").unwrap();
+        // case differs from the listing (WorldMap vs WORLDMAP), as in the real client
+        let entries = parse_list(
+            "Interface\\WorldMap\\Zone\\Zone*.blp | map-zone | t | stitch=4x3 tile=8 crop=0,0,30,20\n\
+             Interface\\WorldMap\\Gap\\Gap*.blp | map-gap | t | stitch=4x3 tile=8\n",
+        )
+        .unwrap();
+        let out = d.path().join("client-art");
+        let r = extract(&client, &Tiles, &entries, &out, &|_, _| {}).unwrap();
+        assert_eq!(r.written, 1);
+        assert_eq!(
+            r.missing,
+            ["Interface\\WorldMap\\Gap\\Gap*.blp"],
+            "a missing tile fails the entry"
+        );
+        let f = &r.files["map-zone"];
+        assert_eq!((f.width, f.height), (30, 20));
+        assert_eq!(f.source, "Interface\\WorldMap\\Zone\\Zone1..12.blp");
+        assert_eq!(f.archive, "Data/patch.MPQ");
+        // decode the PNG back: tile k at column k%4, row k/4 has blue level k+1
+        let dec = png::Decoder::new(std::io::BufReader::new(
+            std::fs::File::open(out.join("map-zone.png")).unwrap(),
+        ));
+        let mut rd = dec.read_info().unwrap();
+        let mut buf = vec![0; rd.output_buffer_size().unwrap()];
+        let info = rd.next_frame(&mut buf).unwrap();
+        assert_eq!(
+            (info.width, info.height, info.color_type),
+            (30, 20, png::ColorType::Rgb)
+        );
+        let blue = |x: usize, y: usize| buf[(y * 30 + x) * 3 + 2];
+        let level = |n: u32| ((n * 527 + 23) >> 6) as u8; // 5-bit -> 8-bit, as blp::rgb565
+        assert_eq!(blue(0, 0), level(1));
+        assert_eq!(blue(29, 0), level(4));
+        assert_eq!(blue(9, 9), level(6));
+        assert_eq!(blue(0, 19), level(9));
+        assert_eq!(blue(29, 19), level(12));
     }
 
     #[test]

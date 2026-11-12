@@ -13,6 +13,8 @@ use crate::trust::{self, Request, TrustStore};
 pub struct FeedClient {
     pub base_url: url::Url,
     pub token: Option<String>,
+    /// Expected manifest product (`None` = the game client; `Some(ART_PRODUCT)` for the launcher-art sub-feed).
+    pub product: Option<String>,
     client: reqwest::Client,
     timeout: Duration,
 }
@@ -22,6 +24,7 @@ impl FeedClient {
         Ok(Self {
             base_url,
             token,
+            product: None,
             client: crate::download::http_client(Duration::from_secs(15))?,
             timeout: Duration::from_secs(30),
         })
@@ -96,7 +99,8 @@ impl FeedClient {
             }
             r => r?,
         };
-        let m = trust::accept(&bytes, &sig, keys, req, trust, now)?;
+        let m =
+            trust::accept_product(&bytes, &sig, keys, req, trust, now, self.product.as_deref())?;
         Ok((m, bytes))
     }
 }

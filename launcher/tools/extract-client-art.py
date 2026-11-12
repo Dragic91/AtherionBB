@@ -13,7 +13,10 @@ Usage (Linux/WSL or Windows Python with Pillow):
       --mpqcli E:/Bronzebeard/tools/mpqcli/v0.12.0/mpqcli-windows-x86_64.exe \
       --list launcher/tools/client-art.list --out launcher/ui-v3/static/client-art \
       [--listings E:/Bronzebeard/game/listings]   # optional cached `mpqcli list` output, Data_<rel>.txt
-List file: one entry per line, `MPQ path | output name | use`, `#` starts a comment.
+List file: one entry per line, `MPQ path | output name | use | options`, `#` starts a comment.
+Options: crop=x0,y0,x1,y1 · trim · sm=W · stitch=CxR [tile=N] (zone paintings: the MPQ path holds one `*`,
+replaced by 1..C*R; N px tiles, default 256, pasted row by row on an RGB canvas, then crop applies). Same rules
+as the app's Rust extractor (bb_client::clientart).
 """
 import argparse, json, os, shutil, struct, subprocess, sys, tempfile
 
@@ -95,8 +98,31 @@ def read_list(path):
             for tok in (cols[3].split() if len(cols) > 3 else []):
                 k, _, v = tok.partition("=")
                 opts[k] = v
-            entries.append({"mpq": cols[0], "out": cols[1], "use": cols[2] if len(cols) > 2 else "", "opts": opts})
+            e = {"mpq": cols[0], "out": cols[1], "use": cols[2] if len(cols) > 2 else "", "opts": opts}
+            if ("stitch" in opts) != (cols[0].count("*") == 1) or cols[0].count("*") > 1:
+                sys.exit(f"{path}:{n}: a stitch entry needs exactly one '*' in its MPQ path (and only a stitch entry may have one)")
+            e["sources"] = [cols[0]]
+            if "stitch" in opts:
+                c, _, r = opts["stitch"].partition("x")
+                if not (c.isdigit() and r.isdigit() and 1 <= int(c) <= 16 and 1 <= int(r) <= 16):
+                    sys.exit(f"{path}:{n}: stitch=CxR (1..16 each)")
+                e["grid"] = (int(c), int(r), int(opts.get("tile", 256)))
+                e["sources"] = [cols[0].replace("*", str(i)) for i in range(1, int(c) * int(r) + 1)]
+            entries.append(e)
     return entries
+
+
+def stitch(tiles, cols, rows, tile):
+    """Paste tiles (row by row) on a cols*tile x rows*tile RGB canvas; larger square tiles are downscaled."""
+    canvas = Image.new("RGB", (cols * tile, rows * tile))
+    for i, im in enumerate(tiles):
+        im = im.convert("RGB")
+        if im.size != (tile, tile):
+            if im.width != im.height or im.width < tile:
+                raise ValueError(f"tile {i + 1} is {im.width}x{im.height}, expected {tile}x{tile} or a larger square")
+            im = im.resize((tile, tile), Image.LANCZOS)
+        canvas.paste(im, ((i % cols) * tile, (i // cols) * tile))
+    return canvas
 
 
 def open_blp(blp):
@@ -113,11 +139,11 @@ def open_blp(blp):
     return im
 
 
-def convert(blp, dest, opts=None):
+def convert(blp, dest, opts=None, image=None):
     """Options (4th list column): crop=x0,y0,x1,y1 (cut away a frame/banner), trim (crop to the opaque
     area), sm=W (also write <name>-sm.webp, downscaled to width W for cards). Never upscales."""
     opts = opts or {}
-    im = open_blp(blp)
+    im = image if image is not None else open_blp(blp)
     has_alpha = im.mode in ("RGBA", "LA", "P") and im.convert("RGBA").getextrema()[3][0] < 255
     im = im.convert("RGBA" if has_alpha else "RGB")
     if opts.get("crop"):
@@ -147,7 +173,7 @@ def main():
     order = archives(args.client)
     if not order:
         sys.exit(f"no MPQ archives under {args.client}/Data")
-    wanted = {e["mpq"].lower() for e in entries}
+    wanted = {s.lower() for e in entries for s in e["sources"]}
     winner = {}
     for rel in order:  # low → high priority; later archives overwrite
         for p in listing(args.client, rel, args.mpqcli, args.listings):
@@ -159,25 +185,32 @@ def main():
     work = tempfile.mkdtemp(prefix="bb-client-art-")
     try:
         for e in entries:
-            hit = winner.get(e["mpq"].lower())
-            if not hit:
+            hits = [winner.get(s.lower()) for s in e["sources"]]
+            if not all(hits):
                 missing.append(e["mpq"])
                 print(f"MISSING  {e['mpq']}")
                 continue
-            rel, inner = hit
-            tmp = os.path.join(work, e["out"])
-            os.makedirs(tmp, exist_ok=True)
-            arc = os.path.join(args.client, "Data", rel)
-            subprocess.run([args.mpqcli, "extract", "-f", inner, "-o", native(tmp, args.mpqcli), native(arc, args.mpqcli)],
-                           capture_output=True, check=False)
-            blps = [os.path.join(r, f) for r, _, fs in os.walk(tmp) for f in fs]
-            if not blps:
+            blps = []
+            for k, (rel, inner) in enumerate(hits):
+                tmp = os.path.join(work, f"{e['out']}-{k}")
+                os.makedirs(tmp, exist_ok=True)
+                arc = os.path.join(args.client, "Data", rel)
+                subprocess.run([args.mpqcli, "extract", "-f", inner, "-o", native(tmp, args.mpqcli), native(arc, args.mpqcli)],
+                               capture_output=True, check=False)
+                got = [os.path.join(r, f) for r, _, fs in os.walk(tmp) for f in fs]
+                if got:
+                    blps.append(got[0])
+            rel, inner = hits[0]
+            if len(blps) != len(hits):
                 missing.append(e["mpq"])
                 print(f"FAILED   {e['mpq']} ({rel})")
                 continue
+            if "grid" in e:
+                inner = e["mpq"].replace("*", f"1..{len(hits)}")
             dest = os.path.join(args.out, e["out"] + ".webp")
             try:
-                w, h = convert(blps[0], dest, e["opts"])
+                image = stitch([open_blp(b) for b in blps], *e["grid"]) if "grid" in e else None
+                w, h = convert(blps[0], dest, e["opts"], image)
             except Exception as err:  # noqa: BLE001 - report and continue with the next entry
                 missing.append(e["mpq"])
                 print(f"FAILED   {e['mpq']} ({rel}): {err}")

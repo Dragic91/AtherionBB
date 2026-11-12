@@ -1,7 +1,9 @@
 # Bronzebeard launcher client art (D-032). Read by launcher/tools/extract-client-art.py.
 # Format: MPQ path | output name (-> static/client-art/<name>.webp) | use | options
 # Options: crop=x0,y0,x1,y1 (WIDE loading screens: drop the gold frame and the Ascension/Descension banner plate),
-#          trim (crop to opaque area), sm=W (extra <name>-sm.webp, W px wide, for cards).
+#          trim (crop to opaque area), sm=W (extra <name>-sm.webp, W px wide, for cards),
+#          stitch=CxR [tile=N] (the MPQ path holds one *, replaced by 1..C*R; N px square tiles, default 256, laid out
+#          row by row, then crop applies; world-map zone paintings: stitch=4x3 crop=0,0,1002,668).
 # The archive that wins the client's load order is used (see the script). Outputs are client-origin art:
 # never commit, never publish, private feed only.
 
@@ -43,10 +45,13 @@ Interface\Icons\crest_mage.blp | crest-mage | class badge in lists |
 Interface\Icons\crest_warlock.blp | crest-warlock | class badge in lists |
 Interface\Icons\crest_druid.blp | crest-druid | class badge in lists |
 
-# Not extractable by this tool (see launcher/IMPLEMENTATION-NOTES.md "ui-v3 premium pass: runtime art set"):
-# hero-<loop>.webm / hero-<loop>-poster (cinematic loops, tools/assets/make_hero_loops.py) and
-# map-ironforge / map-dunmorogh / map-dunkazad (zone paintings stitched from 12 tiles); dev copies come from the
-# private asset pack via launcher/tools/client-art-pack.list + launcher/ui-v3/scripts/pack-art.mjs.
+# --- zone paintings (world-map art stitched from 12 tiles of 256 px, Interface\WorldMap\<Zone>\<Zone>1..12.blp) ---
+Interface\WorldMap\Ironforge\Ironforge*.blp | map-ironforge | news/featured card art (Ironforge) | stitch=4x3 crop=0,0,1002,668
+Interface\WorldMap\DunMorogh\DunMorogh*.blp | map-dunmorogh | news/featured card art (Dun Morogh) | stitch=4x3 crop=0,0,1002,668
+Interface\WorldMap\DunKazad\DunKazad*.blp | map-dunkazad | news/featured card art (Dun Kazad, Ascension custom zone) | stitch=4x3 crop=0,0,1002,668
+
+# Not in any MPQ: hero-<loop>.webm / hero-<loop>-poster.png (cinematic loops, tools/assets/make_hero_loops.py from the
+# loose Interface\Cinematics AVIs). They come from the private feed's launcher-art sub-feed (D-036), not from this list.
 
 # --- class crests (Ascension character-card art), the nine classes ---
 Interface\AddOns\AwAddons\Textures\CardFrame\ClassIcons\warrior.blp | class-warrior | class crest on character cards and armory | trim

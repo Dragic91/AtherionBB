@@ -400,6 +400,25 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
     }
     report.dbc_set = requires.dbc_set.clone();
 
+    // D-036: the launcher-art layer lives in its own sub-feed folder `launcher-art`, the game never does.
+    let art = def.product.as_deref() == Some(bb_manifest::ART_PRODUCT);
+    let in_art_feed = feed
+        .root
+        .file_name()
+        .is_some_and(|n| n.eq_ignore_ascii_case("launcher-art"));
+    if art != in_art_feed {
+        return Err(PublishError::Validation(format!(
+            "product {} must be published to {} (feed folder {})",
+            def.product.as_deref().unwrap_or(bb_manifest::PRODUCT),
+            if art {
+                "<feed>\\launcher-art"
+            } else {
+                "the feed root, not launcher-art"
+            },
+            feed.root.display()
+        )));
+    }
+
     // 5. Version / sequence against the channel.
     let current = feed.channel(&def.channel)?;
     let sequence = feed.next_sequence(&def.channel)?;
@@ -429,7 +448,10 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
     };
     let manifest = Manifest {
         schema: bb_manifest::SCHEMA,
-        product: bb_manifest::PRODUCT.into(),
+        product: def
+            .product
+            .clone()
+            .unwrap_or_else(|| bb_manifest::PRODUCT.into()),
         channel: def.channel.clone(),
         version: def.version.clone(),
         sequence,
@@ -453,7 +475,10 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
             })
             .collect(),
     };
-    bb_manifest::validate(&manifest, &Default::default())?;
+    bb_manifest::validate(
+        &manifest,
+        &bb_manifest::ValidateOptions::for_product_of(&manifest),
+    )?;
 
     // 6. MPQ / DBC rules.
     for f in &manifest.files {

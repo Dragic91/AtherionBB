@@ -141,7 +141,7 @@ pub fn promote(
     m.previous_version = feed.channel(to)?.map(|c| c.version);
     m.rollback_of = None;
     m.created_at = now.unwrap_or_else(bb_update::now_rfc3339);
-    bb_manifest::validate(&m, &Default::default())?;
+    bb_manifest::validate(&m, &bb_manifest::ValidateOptions::for_product_of(&m))?;
     feed.publish_channel(&m, signer)?;
     Ok(m)
 }
@@ -165,7 +165,7 @@ pub fn rollback(
     m.previous_version = cur.map(|c| c.version);
     m.rollback_of = Some(to.into());
     m.created_at = now.unwrap_or_else(bb_update::now_rfc3339);
-    bb_manifest::validate(&m, &Default::default())?;
+    bb_manifest::validate(&m, &bb_manifest::ValidateOptions::for_product_of(&m))?;
     feed.publish_channel(&m, signer)?;
     Ok(m)
 }
@@ -231,7 +231,9 @@ pub fn verify(feed: &FeedDir, keys: &TrustedKeys, deep: bool) -> Result<VerifyRe
             r.bad_signatures.push(format!("{rel}: {e}"));
             continue;
         }
-        let m = match bb_manifest::parse_validated(&bytes, &Default::default()) {
+        let m = match bb_manifest::parse(&bytes).and_then(|m| {
+            bb_manifest::validate(&m, &bb_manifest::ValidateOptions::for_product_of(&m)).map(|_| m)
+        }) {
             Ok(m) => m,
             Err(e) => {
                 r.problems.push(format!("{rel}: {e}"));

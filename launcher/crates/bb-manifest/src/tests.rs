@@ -87,6 +87,7 @@ fn spec_example_shape_parses() {
         &ValidateOptions {
             expected_channel: Some("stable".into()),
             now: None,
+            product: None,
         },
     )
     .unwrap();
@@ -145,6 +146,7 @@ fn top_level_rules() {
         &ValidateOptions {
             expected_channel: Some("stable".into()),
             now: None,
+            product: None,
         },
     )
     .unwrap_err();
@@ -181,6 +183,7 @@ fn top_level_rules() {
         &ValidateOptions {
             expected_channel: None,
             now: Some(before),
+            product: None,
         },
     )
     .unwrap();
@@ -189,6 +192,7 @@ fn top_level_rules() {
         &ValidateOptions {
             expected_channel: None,
             now: Some(after),
+            product: None,
         },
     )
     .unwrap_err();
@@ -414,4 +418,54 @@ proptest! {
         b[i] = byte;
         let _ = parse_validated(&b, &ValidateOptions::default());
     }
+}
+
+/// D-036: the launcher-art product has its own rules, and each side refuses the other's manifest.
+#[test]
+fn launcher_art_product() {
+    let art = |paths: &[&str]| {
+        let mut m = base();
+        m.product = ART_PRODUCT.into();
+        m.files = paths.iter().map(|p| file(p)).collect();
+        m
+    };
+    let opts = ValidateOptions {
+        product: Some(ART_PRODUCT.into()),
+        ..Default::default()
+    };
+    let ok = art(&["hero-a-poster.png", "hero-a.webm"]);
+    validate(&ok, &opts).unwrap();
+    assert_eq!(validate(&ok, &ValidateOptions::for_product_of(&ok)), Ok(()));
+    // a game launcher (default options) refuses an art manifest, and the art layer refuses a game manifest
+    assert!(matches!(v(&ok), Err(ManifestError::Product(_))));
+    assert!(matches!(
+        validate(&base(), &opts),
+        Err(ManifestError::Product(_))
+    ));
+    // an unknown product is refused even when asked for
+    let mut odd = base();
+    odd.product = "other".into();
+    assert!(matches!(
+        validate(&odd, &ValidateOptions::for_product_of(&odd)),
+        Err(ManifestError::Product(_))
+    ));
+    for bad in [
+        &["Data/patch-Z.MPQ"][..],
+        &["Ascension.exe"],
+        &["hero.WEBM"],
+        &["sub/hero.webm"],
+        &["noext"],
+        &[".webm"],
+    ] {
+        assert!(
+            matches!(
+                validate(&art(bad), &opts),
+                Err(ManifestError::ArtLayer(_) | ManifestError::Path { .. })
+            ),
+            "{bad:?}"
+        );
+    }
+    let mut prof = art(&["hero-a.webm"]);
+    prof.files[0].profile = Some(vec!["hd".into()]);
+    assert!(validate(&prof, &opts).is_err());
 }

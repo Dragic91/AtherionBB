@@ -11,6 +11,9 @@ use crate::error::{PublishError, Result, io};
 #[serde(deny_unknown_fields)]
 pub struct ReleaseDef {
     pub schema: u32,
+    /// Manifest product: omitted = the game client; `"bronzebeard-launcher-art"` = the launcher-art layer (D-036),
+    /// published to the feed's `launcher-art/` sub-feed.
+    pub product: Option<String>,
     pub version: String,
     pub channel: String,
     #[serde(rename = "minimumLauncherVersion")]

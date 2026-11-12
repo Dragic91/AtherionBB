@@ -48,7 +48,7 @@ pub enum Request<'a> {
 }
 
 /// Verify signature, schema/rules, channel binding, expiry and sequence; on success raise
-/// `highestSequence[channel]` in `trust` (the caller persists it).
+/// `highestSequence[channel]` in `trust` (the caller persists it). Expects the game product.
 pub fn accept(
     bytes: &[u8],
     sig: &[u8],
@@ -56,6 +56,19 @@ pub fn accept(
     req: Request<'_>,
     trust: &mut TrustStore,
     now: OffsetDateTime,
+) -> Result<Manifest> {
+    accept_product(bytes, sig, keys, req, trust, now, None)
+}
+
+/// [`accept`] for a given manifest `product` (`None` = the game client; D-036 launcher art).
+pub fn accept_product(
+    bytes: &[u8],
+    sig: &[u8],
+    keys: &TrustedKeys,
+    req: Request<'_>,
+    trust: &mut TrustStore,
+    now: OffsetDateTime,
+    product: Option<&str>,
 ) -> Result<Manifest> {
     keys.verify(bytes, sig)?;
     let (channel, pinned) = match req {
@@ -65,6 +78,7 @@ pub fn accept(
     let opts = ValidateOptions {
         expected_channel: pinned.is_none().then(|| channel.to_string()),
         now: Some(now),
+        product: product.map(String::from),
     };
     let m = bb_manifest::parse_validated(bytes, &opts)?;
     let highest = trust.highest_sequence.get(channel).copied().unwrap_or(0);
