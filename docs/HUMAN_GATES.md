@@ -36,3 +36,7 @@ Answer: `__________`
       `C:\Users\Dragic91\Bronzebeard-backups\<timestamp>\` (2026-11-12 01:30). Owner: create two PRIVATE GitHub repos (e.g.
       `bronzebeard` and `bronzebeard-core`, GPL-2.0 for the core) and tell the agent their URLs + allow pushing; production
       (P17) and P14.4 reproduce-from-scratch clone from them. Answer: `__________`
+- [ ] **H10 — Launcher secrets backup + trust (P16.6).** (1) Back up offline: `E:\Bronzebeard\secrets\signing\bb-codesign-2026a.pfx` + its
+      password (`tools\publish\new-codesign-cert.ps1 -RevealPassword` prints it once), and `bb-publish key-export` for bb-feed-2026a and
+      bb-updater-2026a. (2) On each of your PCs, as admin: `tools\publish\trust-codesign-cert.ps1` (check the thumbprint in launcher\README.md).
+      (3) Installer: `launcher\target\installer\Bronzebeard-Launcher_0.3.4_x64-setup.exe`. Answer: `__________`
