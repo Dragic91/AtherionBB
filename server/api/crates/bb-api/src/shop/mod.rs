@@ -16,6 +16,7 @@ pub mod payments;
 pub mod pricing;
 pub mod provider;
 pub mod ulid;
+pub mod vote;
 pub mod wallet;
 
 use crate::auth::{gm_level, AnyAuth, Session, Via};
@@ -199,9 +200,15 @@ pub fn router() -> Router<AppState> {
         .route("/v1/shop/admin/rules", get(admin::rules).post(admin::add_rule))
         .route("/v1/shop/admin/promos/{id}", axum::routing::patch(admin::patch_promo))
         .route("/v1/shop/admin/wipe-test", post(admin::wipe_test))
+        .route("/v1/shop/vote", get(vote::status))
+        .route("/v1/shop/vote/{site}/start", post(vote::start))
+        .route("/v1/shop/admin/vote/sites", get(vote::admin_list).post(vote::admin_create))
+        .route("/v1/shop/admin/vote/sites/{id}", axum::routing::patch(vote::admin_patch))
 }
 
 /// The webhook route has its own (larger) body limit and no session/CSRF (spec §11: raw body, 64 KiB).
 pub fn webhook_router() -> Router<AppState> {
-    Router::new().route("/v1/shop/payments/webhook/{provider}", post(payments::webhook))
+    Router::new()
+        .route("/v1/shop/payments/webhook/{provider}", post(payments::webhook))
+        .route("/v1/shop/vote/callback/{site}", get(vote::callback).post(vote::callback))
 }

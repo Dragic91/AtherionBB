@@ -743,6 +743,8 @@ pub const SHOP_TABLES: &[&str] = &[
     "{web}.shop_mock_session",
     "{web}.shop_checkout_key",
     "{web}.shop_pref",
+    "{web}.shop_vote",
+    "{web}.shop_vote_site",
 ];
 
 fn tsv_rows(text: &str) -> impl Iterator<Item = Vec<&str>> {

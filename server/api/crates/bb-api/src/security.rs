@@ -44,6 +44,8 @@ pub struct Keys {
     pub csrf: [u8; 32],
     pub captcha: [u8; 32],
     pub ratelimit: [u8; 32],
+    /// Signs the per-account vote tokens (P20 §5.3).
+    pub vote: [u8; 32],
 }
 
 impl Keys {
@@ -52,6 +54,7 @@ impl Keys {
             csrf: hmac(master, b"bb-api/csrf/v1"),
             captcha: hmac(master, b"bb-api/captcha/v1"),
             ratelimit: hmac(master, b"bb-api/ratelimit/v1"),
+            vote: hmac(master, b"bb-api/shop-vote/v1"),
         }
     }
 
