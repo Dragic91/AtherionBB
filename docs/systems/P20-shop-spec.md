@@ -776,6 +776,23 @@ so bb-api may add fields freely; a rename needs a matching launcher change.
   `unknown_character`, `own_account`, `wallet_locked`, `limit_reached`, `cancel_window_closed`, `refund_window_closed`,
   `shop_disabled`, `payments_unavailable`.
 
+**CHANGED (api): what bb-api actually serves** (2026-11-12, after reading the launcher note above; bb-api adds fields freely, so
+both clients work). Offer: `priceDp` = what this buyer pays now (sale + bundle reduction applied), `listPriceDp` = struck-through
+list price, `sale:{label,pct,endsAt}|null`, `flags` = the raw `shop_offer.flags` array, `traits` = booleans for UIs
+(`giftable, refundable, accountUnlock, deliverToBags, new, featured, limited`), `categoryId`, `categorySlug`, `category` (slug),
+`categoryName`, `lockedReason` (`owned | bundle_owned | power`, more later), plus `salePriceDp, saleEndsAt, saleLabel, discountPct,
+bundlePriceDp, ownedLines, finalPriceDp (= priceDp), lineCount`. Category: `{id, slug, name, icon, parent (slug), parentId, sort,
+count}`. Catalog query accepts both `minDp/maxDp` and `min/max`, `owned=owned|unowned|1|0`. Suggest: `{type, kind ("offer" |
+"category"), sku?, slug?, name, categoryName?, offerKind?, icon?, quality?}`. Detail: `preview:{kind: "model"|"none", inGame,
+displayId}` and the endpoint **exists**: `POST /v1/shop/offers/{sku}/preview` (queues a `preview` notice for the worldserver).
+Config: `test` and `testMode`, `currencies:["DP","VP"]`, `currencyNames`, `urls:{shop, points, orders}`. Ledger/notices rows carry
+`createdAt` (and `at`); notices `seenAt`; `POST notices/seen` with `{ids}` or empty body (= all) answers `{unseen}`. Order adds
+`cancellableUntil` (= `cancelUntil`). **Error codes stay those of §10.3** (`owned`, `not_sold`, `not_eligible`, `limit_reached`,
+`gift_not_allowed`, `insufficient_funds`, `wallet_locked`, `shop_disabled`, `payments_unavailable`, `rate_limited`) plus
+`not_cancellable` and `invalid_input` (field `toCharacter` for an unknown recipient); the launcher's `already_owned`,
+`not_purchasable`, `unknown_character`, `own_account` (→ `gift_not_allowed`), `cancel_window_closed` (→ `not_cancellable`),
+`refund_window_closed` (→ `not_eligible`) are not sent — the launcher should map the §10.3 codes.
+
 ---
 
 ## 12. GM commands and admin (core agent; SEC_ADMINISTRATOR unless noted)
