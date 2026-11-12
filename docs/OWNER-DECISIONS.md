@@ -36,4 +36,3 @@ The owner can override any line: change the "Owner" column and the agent re-appl
 | A04-q | Undead Paladin mounts: the client says they come from "the custom epic quest chain for Undead Paladin"; no quest data survives anywhere | items 559202/559203, spells 364435/364436 (refs/client-evidence-P9.2.md) | taught by Horde paladin trainers at 20/40 (INFERRED route, live since 750669df9) | |
 | M05-a | Karazhan Crypts (map 1807): only a level-70 Mythic set is cached, no creatures/quests | docs/evidence/P10-batch7-M05-research.txt | closed (no entrance) | |
 | C05-k | Kaldros (maps 884/891): no spawn, shrine, entrance or fight data survives | same | maps load, no boss | |
-| M05-b | Twin Peaks / Temple of Kotmogu existed on Bronzebeard; they need battleground scripts written from scratch | alpha article, cached Orb of Kotmogu | not queueable | |

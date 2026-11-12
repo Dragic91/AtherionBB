@@ -153,6 +153,7 @@ data we authored, launcher updates).
 - [ ] P10.E04 Hybrid Risk: PvE, PvP and opt-in High-Risk on one realm
 - [ ] P10.E05 Cross-faction grouping, guilds, auction house, battlegrounds
 - [ ] P10.E06 Battlegrounds incl. Alterac Valley; arenas; War Games
+  - [ ] P10.E06a Twin Peaks + Temple of Kotmogu existed on Bronzebeard (alpha article, cached Orb of Kotmogu, P10-batch7-M05-research.txt): write their battleground scripts (maps, templates, objectives, scoring) — queued after batch 8
 - [ ] P10.E07 Blood Bowl event
 - [ ] P10.F01 Crafting overhaul: upgrade kits
 - [x] P10.F02 Woodcutting — AUTO-VERIFIED (inventory)
@@ -177,7 +178,7 @@ data we authored, launcher updates).
 - [x] P18.2b Visual pass: reuse the launcher ui-v2 licensed cinematic assets, ornate logo and fonts on the website (owner quality bar, D-027/D-029). Exit: screenshots side by side with the launcher. → website matches grimfallwow.com reference (D-033c); website/screenshots/compare-*.png (local); 151 e2e mock pass
 
 ### P10.X Verification hygiene (from fix batch 1, 2026-11-11)
-- [ ] P10.X1 Curate the gameplay catalog into a Bronzebeard-applicable set: every scenario whose fixture uses Hero/CoA classes (10–32), level > 60, Manastorm, Wildcard or other N/A-BB systems is listed in `docs/systems/P10-scenario-scope.md` with the reason (class gate D-015/A02, cap 60 D-022, N/A-BB D-020…) and excluded via a selection file; all remaining scenarios must pass. Exit: full gameplay run on the BB set = PASSED.
-- [ ] P10.X2 Fix the `prestige_realm_cap` harness (it compiles a function that now calls `HasFreepickBuild`, which the harness does not stub). Exit: `--stages harness --harness prestige_realm_cap` PASSED.
-- [ ] P10.X3 Scenarios for the boot-log-only fixes: Furious Howl / Call of the Wild party buff, Guarded by the Light; Shaman "Call of …" trainer levels. Exit: scenarios PASSED.
+- [ ] P10.X1 Curate the gameplay catalog into a Bronzebeard-applicable set: every scenario whose fixture uses Hero/CoA classes (10–32), level > 60, Manastorm, Wildcard or other N/A-BB systems is listed in `docs/systems/P10-scenario-scope.md` with the reason (class gate D-015/A02, cap 60 D-022, N/A-BB D-020…) and excluded via a selection file; all remaining scenarios must pass. Exit: full gameplay run on the BB set = PASSED. — scope file live (bronzebeard-scope.json, 784 in); remaining: 66 open-triage + 109 unclassified (fix batch 8)
+- [x] P10.X2 Fix the `prestige_realm_cap` harness (it compiles a function that now calls `HasFreepickBuild`, which the harness does not stub). Exit: `--stages harness --harness prestige_realm_cap` PASSED. — done (fix5, PASSED; live since 750669df9)
+- [x] P10.X3 Scenarios for the boot-log-only fixes: Furious Howl / Call of the Wild party buff, Guarded by the Light; Shaman "Call of …" trainer levels. Exit: scenarios PASSED. — done (fix5 scenarios PASSED; live since 750669df9)
 - [x] P10.G07 Audit: "Daily Login Reward: Bazaar Token x200" (Ethereal Bazaar) and "Path to Ascension: Epic/Apprentice Riding" achievements awarded at level 1 on login (seen in-game 2026-11-11, Z03-09) — live Bronzebeard or CoA-only? fix or remove. — AUTO-VERIFIED (inventory)
