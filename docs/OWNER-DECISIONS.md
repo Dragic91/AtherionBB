@@ -23,8 +23,17 @@ The owner can override any line: change the "Owner" column and the agent re-appl
 | C04 | Gear drops | **live wording: humanoids only, bosses included**, keep 5 % | live wording | |
 | D02 | Failed Hardcore character | **character kept, trial failed** (`BlockAllAfterFailure` stays 1) | news 527/531 = final live | |
 | D04 | Trial Architect | **N/A-BB for Stage 1** (code kept, flag 0) | no live evidence | |
-| D05 | Raid Trial values | **+10 % health and damage, −5 % healing per level; 3 levels per raid** (INFERRED) | never published; live had 3 at launch | |
+| D05 | Raid Trial values | **the client's own per-level aura spells (470xxx creatures, 475xxx bosses, 480xxx players); 3 levels per raid** — replaces the INFERRED +10 %/−5 % (fix batch 9) | Spell.dbc (refs/client-evidence-P9.2.md) | |
 | E02 | Release stage | **5 = ZG + MC + Onyxia** (D-024); BWL after its templates exist | live timeline | |
 | F01 | Upgrade steps | **3 (Masterwork)** | Bronzebeard caches contain Masterwork items | |
 | F05 | Realm Bank access | **granted once per account at first login**; `Social.AccountWideFriends = 1` | private realm, no shop | |
 | P17.6 | Operate publicly? | **not decided — nothing public until the owner records it** | legal risk is the owner's call | **owner only** |
+
+## Open questions only the owner can answer (no default possible without inventing content)
+
+| ID | Question | Facts | Interim state | Owner |
+|---|---|---|---|---|
+| A04-q | Undead Paladin mounts: the client says they come from "the custom epic quest chain for Undead Paladin"; no quest data survives anywhere | items 559202/559203, spells 364435/364436 (refs/client-evidence-P9.2.md) | taught by Horde paladin trainers at 20/40 (INFERRED route, live since 750669df9) | |
+| M05-a | Karazhan Crypts (map 1807): only a level-70 Mythic set is cached, no creatures/quests | docs/evidence/P10-batch7-M05-research.txt | closed (no entrance) | |
+| C05-k | Kaldros (maps 884/891): no spawn, shrine, entrance or fight data survives | same | maps load, no boss | |
+| M05-b | Twin Peaks / Temple of Kotmogu existed on Bronzebeard; they need battleground scripts written from scratch | alpha article, cached Orb of Kotmogu | not queueable | |
