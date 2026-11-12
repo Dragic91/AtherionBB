@@ -31,6 +31,19 @@
       v.pause();
     }
   });
+  // the art cache / launcher-art layer just arrived (first run): a loop that failed before gets one fresh try
+  let epoch = $state(0);
+  let seenArt: unknown = app.clientArt;
+  $effect(() => {
+    const a = app.clientArt;
+    if (a === seenArt) return;
+    seenArt = a;
+    if (broken && a?.ready) {
+      epoch += 1;
+      broken = false;
+      playing = false;
+    }
+  });
   // a new loop starts from its poster again
   $effect(() => {
     void loop.id;
@@ -40,12 +53,12 @@
 </script>
 
 <div class="hv" style:--pos={position ?? loop.pos} style:--zoom={zoom ?? 1}>
-  <img class="poster" src={heroPoster(loop.id)} use:artFallback={art(loop.still)} alt="" decoding="async" />
+  <img class="poster" src={epoch ? `${heroPoster(loop.id)}?r=${epoch}` : heroPoster(loop.id)} use:artFallback={art(loop.still)} alt="" decoding="async" />
   {#if motion && !broken}
     <video
       bind:this={video}
       class:on={playing}
-      src={heroVideo(loop.id)}
+      src={epoch ? `${heroVideo(loop.id)}?r=${epoch}` : heroVideo(loop.id)}
       muted
       loop
       playsinline
