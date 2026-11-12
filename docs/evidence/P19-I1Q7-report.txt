@@ -1,0 +1,214 @@
+P19 batch I1 + Q7 (worktree p19-i1q7, branch bb/p19-i1q7, base bb/bronzebeard/main 14b10be78) - 2026-11-12
+==========================================================================================================
+
+Scope: docs/PLAN.md P19.I1 (141 missing items, 2,092 stock-item drift, 699 Warcraft Reborn range drift) and P19.Q7
+(owner decision P19-Q7: quest reputation amounts as the cache shows them).
+Sources: ascension-data/cachedata/by-mode/warcraft-reborn/itemcache.tsv.gz and questcache.tsv.gz (what live
+Bronzebeard clients were sent in SMSG_ITEM_QUERY_SINGLE_RESPONSE / SMSG_QUEST_QUERY_RESPONSE), row per SQL statement
+and per done row. Status of every row: refs/parity/P19-I1-done.tsv (2,932 items) and refs/parity/P19-Q7-done.tsv
+(1,018 quests). No spawns are added, so the GUID ranges do not apply.
+
+Core commits (worktree ~/bb-runtime/wt/p19-i1q7, branch bb/p19-i1q7, not pushed):
+  d61c1f145 P19.I1/Q7: item templates and quest reputation amounts as live Bronzebeard sent them
+  8efe39a4e P19.I1: item query check without explanatory comments (source/check_comments)
+  74794236d P19.I1: item-scaling-white-loot expects Squealer's Belt 4951 at item level 7
+  data/sql/updates/pending_db_world/rev_20261118_60_bb_p19_i1_01_missing_items.sql        13 templates (DELETE+INSERT)
+  data/sql/updates/pending_db_world/rev_20261118_60_bb_p19_i1_02_identity.sql             399 items
+  data/sql/updates/pending_db_world/rev_20261118_60_bb_p19_i1_03_stats_armor.sql          107 items
+  data/sql/updates/pending_db_world/rev_20261118_60_bb_p19_i1_04_damage.sql               113 items
+  data/sql/updates/pending_db_world/rev_20261118_60_bb_p19_i1_05_spells.sql               104 items
+  data/sql/updates/pending_db_world/rev_20261118_60_bb_p19_i1_06_bonding.sql              430 items
+  data/sql/updates/pending_db_world/rev_20261118_60_bb_p19_i1_07_prices.sql               47 items
+  data/sql/updates/pending_db_world/rev_20261118_60_bb_p19_i1_08_set_durability_disenchant.sql  118 items
+  data/sql/updates/pending_db_world/rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql   1,017 quests
+  src/server/coa/CoAGameplayTest.cpp, apps/coa-gameplay-test/run.py + README.md: metric item_query_mismatches;
+    quest_template_mismatches reads RewardFactionOverride<i>
+  apps/coa-gameplay-test/scenarios/bb-P19-I1-item-query-matches-cache-1..4.json, bb-P19-I1-item-stats-in-game.json,
+    bb-P19-Q7-quest-reputation-matches-cache.json, bb-P19-Q7-quest-reputation-turn-in.json
+  apps/coa-gameplay-test/scenarios/item-scaling-white-loot.json (touched upstream)
+Items changed or restored: 1,135 (910 fixed, 212 fixed with a display id left open, 13 restored).
+
+Before / after (refs/parity/tools/parity.py; before = verify world of base-only run coa_test_a95e7a37e9fa_world,
+after = coa_test_b054077ba62f_world (final3) with the 9 SQL files; rows of P19-items.tsv in scope "ok", buckets stock/reborn)
+-------------------------------------------------------------------------------------------------------------------
+                                       before    after   what is left
+stock items that differ                 2,092    1,514   all explained below (display ids, out of scope, open)
+Reborn-range items that differ            699      367
+missing items (all buckets)               141      128   115 need live client display data, 11 CoA-only, 2 test
+quest reputation-override rows          1,151        0   (1,017 quests; 770 of them reputation-only in the audit,
+                                                          1,016 reputation-only on the current main)
+per field (stock+reborn rows)          before    after
+  displayid                             1,379    1,379   open: server enforces the client Item.dbc (see Open 1)
+  bonding                                 583      153   139 out of scope, 14 open (no in-scope source)
+  ItemLevel                               421       68   35 out of scope, 33 open
+  stats                                   292      255   244 out of scope, 11 open
+  armor                                   213      166   162 out of scope, 4 open
+  RequiredLevel                           170       43   35 out of scope, 8 open
+  damage                                  168       55   48 out of scope, 7 open
+  spells                                  165       62   31 out of scope, 28 open, 3 kept (Tough Scorpid patterns)
+  RequiredDisenchantSkill                 160       42   15 out of scope, 27 open
+  SellPrice / BuyPrice                  51/26     22/0   22 out of scope
+  requiredspell, Quality, Flags, ...        -        -   only out-of-scope rows left
+Every remaining in-scope row of an item this batch changed is a display id (211) or the one Item.dbc subclass (34955).
+
+I1 decisions
+------------
+Scope (refs/parity/tools/p19_i1q7_reach.py; an item is changed only when a Bronzebeard player can get it at stage 5):
+- obtainable from our own DB: loot of spawned creatures/chests/fishing, vendors, quest rewards (starter spawned),
+  containers, disenchant/prospect/mill, trainer- or recipe-taught crafting spells, CharStartOutfit.dbc, and the
+  Bronzebeard systems with their own item tables (Ethereal Bazaar, Callboard/Prestigious caches by released tier,
+  challenges, Crow's cache, MC caches, dungeon loot variants and Worldforged upgrades of in-scope bases).
+  Sources on BWL/AQ/Naxx maps or cache tiers 1615006+/1287308+ are phase-gated, Outland/Northrend and TBC/WotLK
+  instances are Classic-gated, item level > 92 is TBC; Signet Rings of the Bronze Dragonflight and Atiesh (needs
+  Naxxramas) are phase-gated by name. Warcraft Reborn range items without a DB source (Mystic Scrolls, Reborn
+  crafting, collections) are in scope; CoA-class collectibles (Blood Soaked Vellum, Beastmaster's, Sigil of, Skill
+  Cards) are N/A-BB.
+- result: stock 1,522 in / 415 out / 155 open (no source); Reborn 562 in / 137 out; missing 128 in / 11 out / 2 test.
+Fields (item_template = cache value, statement per item and file group):
+- set from the cache: quality, item level, required level, stats (all ten slots), armor, resistances, block, weapon
+  damage, delay, spells slot for slot with trigger/charges/cooldown/category (spellppmRate kept: the cache has none),
+  bonding, sell/buy price, required disenchant skill, item set, description, name, flags, random property/suffix,
+  requiredspell, item limit category, stackable, ScalingStatDistribution/Value, ...
+- a cached reference is used only if it resolves here (else open): every spell id in our Spell.dbc or spell_dbc,
+  requiredspell, display id in ItemDisplayInfo.dbc, item set in ItemSet.dbc, random property/suffix in
+  item_enchantment_template, page text, start quest, limit category, lock, faction.
+- weapon damage: the cache TSV holds damage rounded to whole numbers (17,171 of our 18,866 fractional damages are
+  exactly their rounding there), so ours counts as equal when it rounds to the cached value; 113 items whose damage
+  really differs get the cached whole numbers.
+- spells: AC sends raw cooldown fields unless both are -1, then the Spell.dbc values (ItemHandler.cpp); the cache
+  holds the raw fields live sent, so they are written raw. 73 items lose the CoA "PvE Power (+N)" equip spell
+  (101612-101696) live never sent (9 more get the live PvE Power value); 21 off-hands gain their live "Spell Mastery" spell; cooldowns as live (e.g.
+  Wushoolay's Charm of Spirits 180 s -> 120 s). Kept (open for review): Pattern: Tough Scorpid Breastplate/Shoulders/
+  Helm 8395/8400/8402 - the live rows teach the shoulders recipe or nothing; following them would break the patterns.
+- display/class fields: with DBC.EnforceItemAttributes = 1 the server replaces class, subclass, sound, material,
+  inventory type, display id and sheath with the client Item.dbc row (ObjectMgr.cpp LoadItemTemplates), so those are
+  compared with what is sent. Our template already equals Item.dbc for all 1,169 items; live sent another display id.
+- missing items: 13 templates built from the cache (DELETE + INSERT; columns the cache lacks keep table defaults):
+  Toxicant-Draped Shroud 12073/212073/312073/1312073 and Bloodforged variants 6012073/6312073, Bloodforged Murmuring
+  Ring 246997, Bloodforged Darkwater Bracers 6010800, Mystic Scroll: Glyph of Impact 554608 / Empowering Smite
+  1175921, Duskflutter Ardenmoth 499182, Raider's Provision Cache 1414508, Gauntlets of Stealth Tactics 2072155.
+
+Native item scaling (B05) and Worldforged (F01)
+-----------------------------------------------
+- CoA.ItemScaling.Native = 1 on Bronzebeard, so the estimated lifts of AscensionItemScaling.cpp are off. A scaled
+  copy is the base template with ItemLadder::ApplyRow on top (AscensionNativeItemScaling.cpp InstanceTemplate):
+  stats, damage, armor, resistances, block, required level and sell price come from the ItemStat.dbc ladder row of
+  its key (the live client's own scaling table); everything else (quality, item level, bonding, spells, set, delay,
+  name, flags) comes from the template this batch set. One template field feeds the ladder: when the template armor
+  equals the Reborn armor of the row at its item level the whole ladder uses Reborn armor (Ladder::Ladder).
+- At the cached item level the ladder rows of the 307 in-scope laddered items that differed give the cached stats 287x, armor
+  304x, damage 269x, block 307x; required level 103x and sell price 90x (the ladder's own values: live clients saw
+  the same rows). So a copy scaled to its own level shows the cache's stats and armor.
+- Worldforged upgrades store base/target/cost (worldforged_upgrade, cost computed offline); nothing is derived from
+  base stats at run time. Worldforged items are recognised by the "@Worldforged@" description marker, which this
+  batch never removes (rule in p19_i1q7_gen.py; no cached description dropped it).
+
+Q7 decisions (owner decision P19-Q7: use the cache amounts)
+-----------------------------------------------------------
+- How AC pays (Player::RewardReputation, Player.cpp:6517-6538): RewardFactionOverride<i> <> 0 pays override/100;
+  otherwise RewardFactionValue<i> picks the QuestFactionReward.dbc column (our DataDir DBC: 0 10 25 75 150 250 350 500
+  1000 5, row 2 negative). Both then go through CalculateReputationGain (Diplomacy, grey-quest and faction rates),
+  the same for either representation.
+- The live cache carries both fields as sent. Live sent a non-zero override on only 5 quests (26993-26997, not in
+  this set); on the 1,017 quests here it sent override 0 and a tier id. Representation chosen: override 0 + the cached
+  tier id (RewardFactionValue<i> differed on 2 of them), which pays exactly the tier live paid.
+- 1,151 slots on 1,017 quests: 770 quests were reputation-only in the audit (1,016 on the current main, after the
+  quest batches), the other 247 had their remaining fields fixed by Q0-Q6, which left the reputation rows to Q7.
+  Changes: 100 -> 250 (515 slots), 50 -> 75 (171), 75 -> 150 (151), 150 -> 350 (136), 200 -> 500 (52), others.
+  One slot drops: Leaders of the Fang 914, Thunder Bluff 150 -> 0 (live sent tier 0, override 0). 255057 Militia
+  Training already matched (equivalent). Faction ids were equal in every slot.
+
+Scenarios (core apps/coa-gameplay-test/scenarios)
+-------------------------------------------------
+New metric item_query_mismatches (CoAGameplayTest.cpp ItemQueryFields/ItemQueryMismatches, run.py, README): keeps
+each SMSG_ITEM_QUERY_SINGLE_RESPONSE, parses every field in SendItemQuerySingleResponse order and compares
+"field<US>value" pairs (numbers as 32-bit words, floats within 0.001, weapon damage also when it rounds to the
+cached whole number, text in the parity form); returns the count and logs each difference.
+quest_template_mismatches now also reads RewardFactionOverride<i>.
+- bb-P19-I1-item-query-matches-cache-1..4 (data check): all 1,135 changed or restored items, every field the cache
+  row carries except the open ones (display ids where the server sends Item.dbc, unresolvable references).
+- bb-P19-Q7-quest-reputation-matches-cache (data check): RewardFactionID/Value/Override of the 1,151 slots.
+- bb-P19-Q7-quest-reputation-turn-in: 8 reputation-only quests, non-human character at quest level, prepare + turn
+  in, standing rises by exactly the live amount: Gold Dust Exchange 47 (Stormwind +250, was 100), Return to Marleth
+  311 (Ironforge/Gnomeregan +250/+250, two slots), A Letter Undelivered 361 (Undercity +150), Seek Redemption! 489
+  (Darnassus +500), Rite of Vision 771 (Thunder Bluff +250), Vanquish the Betrayers 784 (Orgrimmar/Darkspear +250/+250),
+  Centaur Bracers 855 (Orgrimmar +350), Buzzbox 323 1002 (Gnomeregan +250).
+- bb-P19-I1-item-stats-in-game: weapon Nightfall 1153123 (Reborn range: damage, stats, item/required level), set armor
+  Cadaverous Walkers 14641 (set 121: stats, armor), use item Wushoolay's Charm of Spirits 19956 (equipped and used:
+  Spirit Totem cooldown 120 s as live, was 180 s), Mystic Scroll: Aegis 1175750 (quality/flags/bonding, sells for
+  800 as live, was 1), Reins of the Sanctum Gloomcharger 1179134 (bind on use: not bound on receipt, was bind on
+  pickup); each item query matches the cache. Scaled: Goat Fur Cloak 2905 from The Perfect Stout 315 with native
+  scaling on - a level 14 dwarf gets key 10 (QuestTemplateScaling.dbc curve) = the cached item level, armor 28 =
+  the cache armor from the ItemStat.dbc row, item level 10 as live (was 9); a level 30 dwarf gets key 26, armor 41
+  and required level 24 from that row, item level 10; both copies' item queries match the cache.
+Negative proof (same 4 scenarios without the 9 SQL files, run "neg"): all fail - e.g. Gold Dust Exchange pays 100,
+Bent Staff 35 answers item level 3 (live 2), Nightfall 3 mismatching fields, Sharptalon's Claw override 10000.
+
+Open (with reason; every row in refs/parity/P19-I1-done.tsv / P19-Q7-done.tsv)
+------------------------------------------------------------------------------
+1. Display ids, 1,169 in-scope items (957 differ only there). Live sent a different (higher, HD-era) display id than
+   the client Item.dbc holds; our template already equals Item.dbc and the server replaces the template value with
+   Item.dbc at load (DBC.EnforceItemAttributes = 1, ObjectMgr::LoadItemTemplates). 1,133 of the live displays exist
+   in our ItemDisplayInfo.dbc, 36 do not. Restoring them needs an owner decision: DBC.EnforceItemAttributes = 0 plus
+   template display ids (then the tooltip/icon follows the server, the model still follows Item.dbc, as on live) -
+   it also stops enforcing class/subclass/material/inventory type/sheath for every item, so it was not done here.
+   Same mechanism: subclass of Scorched Stone 34955 and Master Spellstone 41194.
+2. Missing items, 115 in scope: their cached display id is not in our client ItemDisplayInfo.dbc (newer live
+   displays, e.g. 2062xxx-2078650 quest-style gear 47xxxx displays, Mystic Scroll boxes 98558-98565 235056/139443,
+   Keystones 403341-403343 92327, Elemental Lodestones 6010xx 258331) - a template would be an invisible item; they
+   need the live client DBC. 11 CoA-only (Skill Cards, Talent Skill Cards), 2 test items.
+3. 155 stock items with no in-scope source in our DB (not obtainable at stage 5 here: e.g. PvP rank gear, healthstones
+   created by class spells outside trainer_spell, deprecated/test items) and 12 placeholders - left as they are.
+4. Kept for review: Pattern: Tough Scorpid Breastplate/Shoulders/Helm 8395/8400/8402 (live rows teach the shoulders
+   recipe or nothing). DisenchantID, BuyCount, ScriptName and spellppmRate are not in the cache and are kept.
+5. Out of scope (not touched): 257 phase-gated (BWL/AQ/Naxx sources, staged caches, Atiesh, Bronze Dragonflight
+   rings), 216 TBC/WotLK, 90 CoA-only collectibles.
+6. Native scaling ladder: at the cached item level 20 laddered items differ in stats, 38 in damage, 3 in armor from
+   the cache (ItemStat.dbc is the live client's table; a scaled copy follows it, not the template). Not changed.
+
+Upstream scenarios touched
+--------------------------
+p19_i1q7_touch.py lists every other scenario that names a changed item or quest (331); p19_i1q7_bbscope.py keeps the
+86 a Bronzebeard realm can run (the nine stock classes, level <= 60; the other 245 need a CoA class, the Hero class
+10 or a level above 60 and time out in setup on wcr). One needed an update:
+  item-scaling-white-loot: Squealer's Belt 4951 is item level 7 on live (cache row 2865, also stock 3.3.5; CoA had 4);
+  the scenario now expects 7 (its point, no lifted copy under native scaling, is unchanged).
+Six fail on the base branch without this batch's SQL too (run "basefail", same binary, the 9 SQL files held out) and
+are left out of the final selection - not caused by I1/Q7:
+  bb-P19-N45-new-creatures-in-game  expects Azuregos health with the old world curve 1.17 + 0.013 x level (1.989 at
+                                    63); main has C03-w max(1.207, 0.977 + 0.0115 x level) since 14b10be78 - needs an
+                                    update by the N45/C03-w owner
+  artisan-guild-xp-control-5264, lonely-artisan-craft-xp-5264, profession-xp   next_level_xp 20800 (Bronzebeard XP
+                                    curve, D-021) where the CoA case expects 23200
+  bazaar-tokens-hourly-cap          no "40 tokens left" whisper on this realm config
+  high-risk-fel-commutation-fallback-gear   server_packet_contains 0
+(hero-*/wildcard-* cases failed in setup in both runs: class 10 does not exist on Bronzebeard.)
+
+Final verify run
+----------------
+$ python3 -B tools/verify_all.py --settings conf/verify-all.json --gameplay-jobs 1 --gameplay-db-workers 4     --stages source,build,unit,harness,gameplay --base bb/bronzebeard/main --jobs 6     --harness prestige_realm_cap extension_packets warcraft_reborn --scenario <180 ids: every bb-* in the worktree
+    (incl. the 7 new) + the 86 touched upstream cases a Bronzebeard realm can run, minus the 6 base failures above
+    and bb-P19-Q01-tirisfal-nature-of-freedom>
+source PASSED 15/15 · build PASSED · unit PASSED · harness PASSED 3/3 · gameplay PASSED 180 passed, 0 failed
+VERIFY ALL: PASSED  (~/bb-runtime/run/verify-p19-i1q7/final4/report.json)
+$ same command with --scenario bb-P19-Q01-tirisfal-nature-of-freedom
+source PASSED · build PASSED · unit PASSED · harness PASSED · gameplay PASSED 1 passed
+VERIFY ALL: PASSED  (~/bb-runtime/run/verify-p19-i1q7/final3b/report.json)
+Why two runs: in the 181-case run final3 the Tirisfal case missed one Rod's Concoction credit (objective 0 of 1 after
+two doses; it uses no item or quest this batch changed - item 354655 is Ascension-range). It passed in the 200-case
+run final2 with the same SQL, and alone (final3b). Earlier runs: base (base-only DB), it3/it4 (new scenarios),
+neg (negative proof), final2 (200 cases, found the white-loot case), basefail (base classification).
+
+Re-run of the audit
+-------------------
+parity.py on the export of the final verify world (coa_test_b054077ba62f_world (final3)): P19-items.tsv rows 47,434 -> 45,960,
+P19-quests.tsv rows 3,594 -> 1,454 (2,605 on the base world) (quest rows before = parity on the base-only world; the audit's own TSV was
+taken from bb_world). Commands: refs/parity/tools/p19_i1q7_export.sh <db> <dir>; python3 -I parity.py <work> <out>.
+
+Config changes needed: none (SQL + test harness only). Owner decision proposed: DBC.EnforceItemAttributes for the
+1,169 live display ids (Open 1).
+
+Generators (repo refs/parity/tools, read-only on their inputs; reproduce the SQL byte for byte from the base world):
+  p19_i1q7_export.sh (SELECT-only export) · p19_i1q7_dbc.py · p19_i1q7_common.py · p19_i1q7_reach.py (obtainability)
+  p19_i1q7_gen.py (I1 decisions, SQL, done TSV, data-check expectations) · p19_i1q7_q7.py (Q7)
+  p19_i1q7_scenarios.py · p19_i1q7_samples.py · p19_i1q7_touch.py · p19_i1q7_bbscope.py

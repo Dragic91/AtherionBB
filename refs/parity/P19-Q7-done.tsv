@@ -1,0 +1,1019 @@
+id	status	name	fields	change_or_reason	sql	source_rows(P19-quests.tsv)
+2	fixed	Sharptalon's Claw	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	2
+6	fixed	Bounty on Garrick Padfoot	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	3
+7	fixed	Kobold Camp Cleanup	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	4
+9	fixed	The Killing Fields	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	5
+10	fixed	The Scrimshank Redemption	RewardFactionValue/Override	slot 1 faction 369: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	7
+11	fixed	Riverpaw Gnoll Bounty	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	8
+12	fixed	The People's Militia	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	9
+13	fixed	The People's Militia	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	11
+14	fixed	The People's Militia	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	12
+15	fixed	Investigate Echo Ridge	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	13
+17	fixed	Uldaman Reagent Run	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	15
+18	fixed	Brotherhood of Thieves	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	16
+19	fixed	Tharil'zun	RewardFactionValue/Override	slot 1 faction 72: 150 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	17
+20	fixed	Blackrock Menace	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	23
+21	fixed	Skirmish at Echo Ridge	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	25
+22	fixed	Goretusk Liver Pie	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	26
+23	fixed	Ursangous's Paw	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	28
+24	fixed	Shadumbra's Head	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	29
+25	fixed	Stonetalon Standstill	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	30
+30	fixed	Trial of the Sea Lion	RewardFactionValue/Override	slot 1 faction 609: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	31
+33	fixed	Wolves Across the Border	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	36
+34	fixed	An Unwelcome Guest	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	37
+35	fixed	Further Concerns	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	39
+36	fixed	Westfall Stew	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	40
+38	fixed	Westfall Stew	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	42
+39	fixed	Deliver Thomas' Report	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	44
+45	fixed	Discover Rolf's Fate	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	45
+46	fixed	Bounty on Murlocs	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	46
+47	fixed	Gold Dust Exchange	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	47
+52	fixed	Protect the Frontier	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	48
+54	fixed	Report to Goldshire	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	49
+56	fixed	The Night Watch	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	50
+57	fixed	The Night Watch	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	51
+58	fixed	The Night Watch	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	52
+60	fixed	Kobold Candles	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	53
+61	fixed	Shipment to Stormwind	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	54
+62	fixed	The Fargodeep Mine	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	55
+64	fixed	The Forgotten Heirloom	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	56
+65	fixed	The Defias Brotherhood	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	58
+67	fixed	The Legend of Stalvan	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	60
+68	fixed	The Legend of Stalvan	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	61
+70	fixed	The Legend of Stalvan	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	62
+74	fixed	The Legend of Stalvan	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	63
+76	fixed	The Jasperlode Mine	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	64
+82	fixed	Noxious Lair Investigation	RewardFactionValue/Override	slot 1 faction 369: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	65
+83	fixed	Red Linen Goods	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	66
+86	fixed	Pie for Billy	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	67
+87	fixed	Goldtooth	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	68
+88	fixed	Princess Must Die!	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	69
+89	fixed	The Everstill Bridge	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	70
+90	fixed	Seasoned Wolf Kabobs	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	72
+91	fixed	Solomon's Law	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	73
+92	fixed	Redridge Goulash	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	75
+93	fixed	Dusky Crab Cakes	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	77
+95	fixed	Sven's Revenge	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	79
+99	fixed	Arugal's Folly	RewardFactionValue/Override	slot 1 faction 68: 150 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	83
+101	fixed	The Totem of Infliction	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	85
+102	fixed	Patrolling Westfall	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	86
+105	fixed	Alas, Andorhal	RewardFactionValue/Override	slot 1 faction 67: 150 -> 350; slot 2 faction 529: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	87,88
+109	fixed	Report to Gryan Stoutmantle	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	89
+112	fixed	Collecting Kelp	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	90
+114	fixed	The Escape	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	91
+115	fixed	Shadow Magic	RewardFactionValue/Override	slot 1 faction 72: 150 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	92
+116	fixed	Dry Times	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	94
+119	fixed	Return to Verner	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	97
+120	fixed	Messenger to Stormwind	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	99
+122	fixed	Underbelly Scales	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	102
+124	fixed	A Baying of Gnolls	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	104
+125	fixed	The Lost Tools	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	106
+126	fixed	Howling in the Hills	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	107
+127	fixed	Selling Fish	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	109
+128	fixed	Blackrock Bounty	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	111
+132	fixed	The Defias Brotherhood	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	116
+135	fixed	The Defias Brotherhood	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	117
+142	fixed	The Defias Brotherhood	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	118
+143	fixed	Messenger to Westfall	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	119
+145	fixed	Messenger to Darkshire	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	121
+147	fixed	Manhunt	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	122
+150	fixed	Murloc Poachers	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	123
+151	fixed	Poor Old Blanchy	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	125
+153	fixed	Red Leather Bandanas	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	127
+162	fixed	Rise of the Silithid	RewardFactionValue/Override	slot 1 faction 369: 150 -> 350; slot 2 faction 469: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	129,130
+164	fixed	Deliveries to Sven	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	131
+165	fixed	The Hermit	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	132
+167	fixed	Oh Brother. . .	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	134
+168	fixed	Collecting Memories	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	136
+169	fixed	Wanted: Gath'Ilzogg	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	137
+170	fixed	A New Threat	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250; slot 2 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	138,139
+171	fixed	A Warden of the Alliance	RewardFactionValue/Override	slot 1 faction 469: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	140
+173	fixed	Worgen in the Woods	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	142
+174	fixed	Look To The Stars	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	144
+176	fixed	Wanted:  "Hogger"	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	147
+177	fixed	Look To The Stars	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	148
+178	fixed	Theocritus' Retrieval	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	149
+179	fixed	Dwarven Outfitters	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250; slot 2 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	151,152
+180	fixed	Wanted: Lieutenant Fangore	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	153
+181	fixed	Look To The Stars	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	155
+182	fixed	The Troll Cave	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250; slot 2 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	156,157
+183	fixed	The Boar Hunter	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250; slot 2 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	158,159
+184	fixed	Furlbrow's Deed	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	160
+189	fixed	Bloodscalp Ears	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	162,163
+198	fixed	Supplies to Private Thorsen	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	166
+199	fixed	A Dark Threat Looms	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	167
+201	fixed	Investigate the Camp	RewardFactionValue/Override	slot 1 faction 21: 50 -> 75; slot 2 faction 87: -250 -> -75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	168,169
+202	fixed	Colonel Kurzen	RewardFactionValue/Override	slot 1 faction 72: 100 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	171
+203	fixed	The Second Rebellion	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	176
+204	fixed	Bad Medicine	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	177
+205	fixed	Troll Witchery	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	178
+207	fixed	Kurzen's Mystery	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	179
+209	fixed	Skullsplitter Tusks	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	180,181
+210	fixed	Krazek's Cookery	RewardFactionValue/Override	slot 1 faction 21: 50 -> 75; slot 2 faction 87: -250 -> -75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	182,183
+211	fixed	Alas, Andorhal	RewardFactionValue/Override	slot 1 faction 469: 150 -> 350; slot 2 faction 529: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	184,185
+213	fixed	Hostile Takeover	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	186,187
+214	fixed	Red Silk Bandanas	RewardFactionValue/Override	slot 1 faction 72: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	188
+216	fixed	Between a Rock and a Thistlefur	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	190
+218	fixed	The Stolen Journal	RewardFactionValue/Override	slot 1 faction 47: 150 -> 350; slot 2 faction 54: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	191,192
+219	fixed	Missing In Action	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	193
+221	fixed	Worgen in the Woods	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	194
+222	fixed	Worgen in the Woods	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	195
+223	fixed	Worgen in the Woods	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	196
+224	fixed	In Defense of the King's Lands	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	197
+226	fixed	Wolves at Our Heels	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	198
+228	fixed	Mor'Ladim	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	199
+230	fixed	Sven's Camp	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	200
+233	fixed	Coldridge Valley Mail Delivery	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150; slot 2 faction 54: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	201,202
+234	fixed	Coldridge Valley Mail Delivery	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150; slot 2 faction 54: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	203,204
+237	fixed	In Defense of the King's Lands	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	205
+240	fixed	Return to Jitters	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	206
+243	fixed	Into the Field	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	207
+245	fixed	Eight-Legged Menaces	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	209
+246	fixed	Assessing the Threat	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	210
+247	fixed	The Hunt Completed	RewardFactionValue/Override	slot 1 faction 81: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	212
+248	fixed	Looking Further	RewardFactionValue/Override	slot 1 faction 72: 75 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	213
+253	fixed	Bride of the Embalmer	RewardFactionValue/Override	slot 1 faction 469: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	215
+255	fixed	Mercenaries	RewardFactionValue/Override	slot 1 faction 47: 150 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	219
+256	fixed	WANTED: Chok'sul	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	222
+263	fixed	In Defense of the King's Lands	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	223
+267	fixed	The Trogg Threat	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	224
+270	fixed	The Doomed Fleet	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	225
+279	fixed	Claws from the Deep	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	226
+282	fixed	Senir's Observations	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150; slot 2 faction 54: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	231,232
+285	fixed	Search More Hovels	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	233
+286	fixed	Return the Statuette	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	234
+287	fixed	Frostmane Hold	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150; slot 2 faction 54: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	236,237
+289	fixed	The Cursed Crew	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	238
+290	fixed	Lifting the Curse	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	243
+291	fixed	The Reports	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75; slot 2 faction 54: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	244,245
+292	fixed	The Eye of Paleth	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	246
+293	fixed	Cleansing the Eye	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	247
+294	fixed	Ormer's Revenge	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	248
+295	fixed	Ormer's Revenge	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	249
+296	fixed	Ormer's Revenge	RewardFactionValue/Override	slot 1 faction 47: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	250
+297	fixed	Gathering Idols	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	251
+299	fixed	Uncovering the Past	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	252
+301	fixed	Report to Ironforge	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	253
+303	fixed	The Dark Iron War	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	255
+304	fixed	A Grim Task	RewardFactionValue/Override	slot 1 faction 47: 150 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	256
+305	fixed	In Search of The Excavation Team	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	257
+307	fixed	Filthy Paws	RewardFactionValue/Override	slot 1 faction 47: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	258
+311	fixed	Return to Marleth	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250; slot 2 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	261,262
+312	fixed	Tundra MacGrann's Stolen Stash	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250; slot 2 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	264,265
+313	fixed	The Grizzled Den	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250; slot 2 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	266,267
+314	fixed	Protecting the Herd	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250; slot 2 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	269,270
+315	fixed	The Perfect Stout	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250; slot 2 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	271,272
+317	fixed	Stocking Jetsteam	RewardFactionValue/Override	slot 1 faction 47: 150 -> 350; slot 2 faction 54: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	274,275
+319	fixed	A Favor for Evershine	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150; slot 2 faction 54: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	276,277
+320	fixed	Return to Bellowfiz	RewardFactionValue/Override	slot 1 faction 47: 150 -> 350; slot 2 faction 54: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	278,279
+322	fixed	Blessed Arm	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	280
+323	fixed	Proving Your Worth	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	281
+324	fixed	The Lost Ingots	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	282
+328	fixed	The Hidden Key	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	283
+332	fixed	Wine Shop Advert	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	284
+333	fixed	Harlan Needs a Resupply	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	285
+334	fixed	Package for Thurman	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	286
+337	fixed	An Old History Book	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	287
+346	fixed	Return to Kristoff	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	288
+347	fixed	Rethban Ore	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	289
+348	fixed	Stranglethorn Fever	RewardFactionValue/Override	slot 1 faction 21: 200 -> 500; slot 2 faction 87: -1000 -> -500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	290,291
+353	fixed	Stormpike's Delivery	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	292
+354	fixed	Deaths in the Family	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	293
+356	fixed	Rear Guard Patrol	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	294
+357	fixed	The Lich's Identity	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	296
+358	fixed	Graverobbers	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	297
+360	fixed	Return to the Magistrate	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	298
+361	fixed	A Letter Undelivered	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	299
+362	fixed	The Haunted Mills	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	300
+364	fixed	The Mindless Ones	RewardFactionValue/Override	slot 1 faction 68: 100 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	301
+365	fixed	Fields of Grief	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	302
+366	fixed	Return the Book	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	303
+367	fixed	A New Plague	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	304
+368	fixed	A New Plague	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	305
+370	fixed	At War With The Scarlet Crusade	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	306
+371	fixed	At War With The Scarlet Crusade	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	307
+372	fixed	At War With The Scarlet Crusade	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	308
+373	fixed	The Unsent Letter	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	309
+374	fixed	Proof of Demise	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	310
+375	fixed	The Chill of Death	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	311
+376	fixed	The Damned	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	312
+377	fixed	Crime and Punishment	RewardFactionValue/Override	slot 1 faction 72: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	314
+378	fixed	The Fury Runs Deep	RewardFactionValue/Override	slot 1 faction 47: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	316
+380	fixed	Night Web's Hollow	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	317
+381	fixed	The Scarlet Crusade	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	318
+382	fixed	The Red Messenger	RewardFactionValue/Override	slot 1 faction 68: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	319
+383	fixed	Vital Intelligence	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	320
+384	fixed	Beer Basted Boar Ribs	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250; slot 2 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	321,322
+386	fixed	What Comes Around...	RewardFactionValue/Override	slot 1 faction 72: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	324
+387	fixed	Quell The Uprising	RewardFactionValue/Override	slot 1 faction 72: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	326
+388	fixed	The Color of Blood	RewardFactionValue/Override	slot 1 faction 72: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	328
+391	fixed	The Stockade Riots	RewardFactionValue/Override	slot 1 faction 72: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	330
+398	fixed	Wanted: Maggot Eye	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	331
+399	fixed	Humble Beginnings	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	332
+404	fixed	A Putrid Task	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	335
+408	fixed	The Family Crypt	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	336
+409	fixed	Proving Allegiance	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	341
+411	fixed	The Prodigal Lich Returns	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	342
+412	fixed	Operation Recombobulation	RewardFactionValue/Override	slot 1 faction 54: 100 -> 250; slot 2 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	343,344
+413	fixed	Shimmer Stout	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75; slot 2 faction 54: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	345,346
+414	fixed	Stout to Kadrell	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150; slot 2 faction 54: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	347,348
+416	fixed	Rat Catching	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	350
+417	fixed	A Pilot's Revenge	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150; slot 2 faction 54: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	351,352
+418	fixed	Thelsamar Blood Sausages	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	353
+419	fixed	The Lost Pilot	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75; slot 2 faction 54: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	354,355
+420	fixed	Senir's Observations	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150; slot 2 faction 54: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	356,357
+421	fixed	Prove Your Worth	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	358
+422	fixed	Arugal's Folly	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	359
+423	fixed	Arugal's Folly	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	360
+424	fixed	Arugal's Folly	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	361
+425	fixed	Ivar the Foul	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	362
+426	fixed	The Mills Overrun	RewardFactionValue/Override	slot 1 faction 68: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	363
+427	fixed	At War With The Scarlet Crusade	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	364
+429	fixed	Wild Hearts	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	365
+430	fixed	Return to Quinn	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	366
+432	fixed	Those Blasted Troggs!	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150; slot 2 faction 54: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	367,368
+433	fixed	The Public Servant	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150; slot 2 faction 54: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	369,370
+435	fixed	Escorting Erland	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	371
+437	fixed	The Dead Fields	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	372
+438	fixed	The Decrepit Ferry	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	373
+440	fixed	The Engraved Ring	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	374
+441	fixed	Raleigh and the Undercity	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	375
+442	fixed	Assault on Fenris Isle	RewardFactionValue/Override	slot 1 faction 68: 100 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	377
+443	fixed	Rot Hide Ichor	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	378
+445	fixed	Delivery to Silverpine Forest	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	379
+447	fixed	A Recipe For Death	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	380
+448	fixed	Report to Hadrec	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	381
+449	fixed	The Deathstalkers' Report	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	382
+450	fixed	A Recipe For Death	RewardFactionValue/Override	slot 1 faction 68: 150 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	384
+451	fixed	A Recipe For Death	RewardFactionValue/Override	slot 1 faction 68: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	385
+452	fixed	Pyrewood Ambush	RewardFactionValue/Override	slot 1 faction 68: 150 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	387
+453	fixed	Finding the Shadowy Figure	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	388
+455	fixed	The Algaz Gauntlet	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	389
+456	fixed	The Balance of Nature	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	390
+457	fixed	The Balance of Nature	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	391
+458	fixed	The Woodland Protector	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	392
+459	fixed	The Woodland Protector	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	393
+460	fixed	Resting in Pieces	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	394
+461	fixed	The Hidden Niche	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	395
+464	fixed	War Banners	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	396
+465	fixed	Nek'rosh's Gambit	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	397
+466	fixed	Search for Incendicite	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	398
+469	fixed	Daily Delivery	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	399
+470	fixed	Digging Through the Ooze	RewardFactionValue/Override	slot 1 faction 47: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	400
+471	fixed	Apprentice's Duties	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	401
+472	fixed	Fall of Dun Modr	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	402
+474	fixed	Defeat Nek'rosh	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	404
+475	fixed	A Troubling Breeze	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	405
+476	fixed	Gnarlpine Corruption	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	406
+477	fixed	Border Crossings	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	407
+478	fixed	Maps and Runes	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	408
+479	fixed	Ambermill Investigations	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	409
+480	fixed	The Weaver	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	411
+483	fixed	The Relics of Wakening	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	412
+484	fixed	Young Crocolisk Skins	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	413
+485	fixed	Find OOX-09/HL!	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	414,415
+486	fixed	Ursal the Mauler	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	416
+487	fixed	The Road to Darnassus	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	417
+489	fixed	Seek Redemption!	RewardFactionValue/Override	slot 1 faction 69: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	418
+491	fixed	Wand to Bethor	RewardFactionValue/Override	slot 1 faction 68: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	419
+492	fixed	A New Plague	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	420
+493	fixed	Journey to Hillsbrad Foothills	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	421
+498	fixed	The Rescue	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	422
+500	fixed	Crushridge Bounty	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	423
+501	fixed	Elixir of Pain	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	424
+503	fixed	Gol'dir	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	425
+504	fixed	Crushridge Warmongers	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	428
+505	fixed	Syndicate Assassins	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	429
+510	fixed	Foreboding Plans	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	430
+511	fixed	Encrypted Letter	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	431
+512	fixed	Noble Deaths	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	432
+514	fixed	Letter to Stormpike	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	433
+515	fixed	Elixir of Agony	RewardFactionValue/Override	slot 1 faction 68: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	434
+516	fixed	Beren's Peril	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	435
+519	fixed	The Crown of Will	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	437
+520	fixed	The Crown of Will	RewardFactionValue/Override	slot 1 faction 68: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	439
+525	fixed	Further Mysteries	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	440
+527	fixed	Battle of Hillsbrad	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	441
+530	fixed	A Husband's Revenge	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	442
+533	fixed	Infiltration	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	443
+537	fixed	Dark Council	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	444
+539	fixed	Battle of Hillsbrad	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	449
+540	fixed	Preserving Knowledge	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	450
+541	fixed	Battle of Hillsbrad	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	453
+544	fixed	Prison Break In	RewardFactionValue/Override	slot 1 faction 68: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	454
+545	fixed	Dalaran Patrols	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	455
+546	fixed	Souvenirs of Death	RewardFactionValue/Override	slot 1 faction 68: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	456
+547	fixed	Humbert's Sword	RewardFactionValue/Override	slot 1 faction 68: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	458
+549	fixed	WANTED: Syndicate Personnel	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	459
+552	fixed	Helcular's Revenge	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	460
+553	fixed	Helcular's Revenge	RewardFactionValue/Override	slot 1 faction 68: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	461
+556	fixed	Stone Tokens	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	466
+557	fixed	Bracers of Binding	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	467
+564	fixed	Costly Menace	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	468
+565	fixed	Bartolo's Yeti Fur Cloak	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	470
+566	fixed	WANTED: Baron Vardus	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	472
+567	fixed	Dangerous!	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	473
+568	fixed	The Defense of Grom'gol	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	474
+569	fixed	The Defense of Grom'gol	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	475
+570	fixed	Mok'thardin's Enchantment	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	476
+571	fixed	Mok'thardin's Enchantment	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	477
+572	fixed	Mok'thardin's Enchantment	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	478
+573	fixed	Mok'thardin's Enchantment	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	479
+574	fixed	Special Forces	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	480
+575	fixed	Supply and Demand	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	481,482
+576	fixed	Keep An Eye Out	RewardFactionValue/Override	slot 1 faction 21: 150 -> 350; slot 2 faction 87: -750 -> -350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	483,484
+577	fixed	Some Assembly Required	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	485,486
+578	fixed	The Stone of the Tides	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	487,488
+580	fixed	Whiskey Slim's Lost Grog	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	489,490
+581	fixed	Hunt for Yenniku	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	491
+582	fixed	Headhunting	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	492
+584	fixed	Bloodscalp Clan Heads	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	493
+585	fixed	Speaking with Nezzliok	RewardFactionValue/Override	slot 1 faction 530: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	494
+586	fixed	Speaking with Gan'zulah	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	495
+587	fixed	Up to Snuff	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	500,501
+589	fixed	The Singing Crystals	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	502
+590	fixed	A Rogue's Deal	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	503
+591	fixed	The Mind's Eye	RewardFactionValue/Override	slot 1 faction 530: 150 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	505
+592	fixed	Saving Yenniku	RewardFactionValue/Override	slot 1 faction 530: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	506
+595	fixed	The Bloodsail Buccaneers	RewardFactionValue/Override	slot 1 faction 21: 75 -> 150; slot 2 faction 87: -375 -> -150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	507,508
+596	fixed	Bloody Bone Necklaces	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	509
+597	fixed	The Bloodsail Buccaneers	RewardFactionValue/Override	slot 1 faction 21: 75 -> 150; slot 2 faction 87: -375 -> -150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	510,511
+598	fixed	Split Bone Necklace	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	512
+599	fixed	The Bloodsail Buccaneers	RewardFactionValue/Override	slot 2 faction 87: -125 -> -25	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	513
+600	fixed	Venture Company Mining	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	514,515
+601	fixed	Water Elementals	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	516,517
+602	fixed	Magical Analysis	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	518
+603	fixed	Ansirem's Key	RewardFactionValue/Override	slot 1 faction 21: 50 -> 75; slot 2 faction 87: -250 -> -75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	519,520
+604	fixed	The Bloodsail Buccaneers	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	521,522
+605	fixed	Singing Blue Shards	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	528,529
+606	fixed	Scaring Shaky	RewardFactionValue/Override	slot 2 faction 87: -125 -> -25	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	530
+607	fixed	Return to MacKinley	RewardFactionValue/Override	slot 1 faction 21: 75 -> 150; slot 2 faction 87: -375 -> -150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	531,532
+608	fixed	The Bloodsail Buccaneers	RewardFactionValue/Override	slot 1 faction 21: 150 -> 350; slot 2 faction 87: -750 -> -350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	533,534
+609	fixed	Voodoo Dues	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	535,536
+613	fixed	Cracking Maury's Foot	RewardFactionValue/Override	slot 1 faction 21: 150 -> 350; slot 2 faction 87: -750 -> -350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	538,539
+614	fixed	The Captain's Chest	RewardFactionValue/Override	slot 1 faction 21: 75 -> 250; slot 2 faction 87: -375 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	540,541
+617	fixed	Akiris by the Bundle	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	542,543
+621	fixed	Zanzil's Secret	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	544,545
+622	fixed	Return to Corporal Kaleb	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	546
+623	fixed	Akiris by the Bundle	RewardFactionValue/Override	slot 1 faction 21: 150 -> 350; slot 2 faction 87: -750 -> -350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	547,548
+627	fixed	Favor for Krazek	RewardFactionValue/Override	slot 1 faction 21: 75 -> 150; slot 2 faction 87: -375 -> -150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	549,550
+628	fixed	Excelsior	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	552,553
+629	fixed	The Vile Reef	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	555
+631	fixed	The Thandol Span	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	557
+644	fixed	Sigil of Trollbane	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	559
+648	fixed	Rescue OOX-17/TN!	RewardFactionValue/Override	slot 1 faction 21: 150 -> 350; slot 2 faction 87: -750 -> -350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	560,561
+650	fixed	Ripple Recovery	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	562
+658	fixed	Hints of a New Plague?	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	565
+659	fixed	Hints of a New Plague?	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	566
+671	fixed	Foul Magics	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	567
+672	fixed	Raising Spirits	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	568
+673	fixed	Foul Magics	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	570
+676	fixed	The Hammer May Fall	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	571
+677	fixed	Call to Arms	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	572
+678	fixed	Call to Arms	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	573
+701	fixed	Guile of the Raptor	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	574
+703	fixed	Barbecued Buzzard Wings	RewardFactionValue/Override	slot 1 faction 21: 75 -> 150; slot 2 faction 87: -375 -> -150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	575,576
+704	fixed	Agmond's Fate	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	577
+705	fixed	Pearl Diving	RewardFactionValue/Override	slot 1 faction 21: 150 -> 250; slot 2 faction 87: -750 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	579,580
+706	fixed	Fiery Blaze Enchantments	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	582
+717	fixed	Tremors of the Earth	RewardFactionValue/Override	slot 1 faction 72: 150 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	585
+718	fixed	Mirages	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	586
+719	fixed	A Dwarf and His Tools	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	587
+720	fixed	A Sign of Hope	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	588
+721	fixed	A Sign of Hope	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	589
+729	fixed	The Absent Minded Prospector	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	592
+731	fixed	The Absent Minded Prospector	RewardFactionValue/Override	slot 1 faction 47: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	595
+732	fixed	Tremors of the Earth	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	597
+733	fixed	Scrounging	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	598
+738	fixed	Find Agmond	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	599
+739	fixed	Murdaloc	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	600
+741	fixed	The Absent Minded Prospector	RewardFactionValue/Override	slot 1 faction 47: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	602
+743	fixed	Dangers of the Windfury	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	604
+744	fixed	Preparation for Ceremony	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	605
+745	fixed	Sharing the Land	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	606
+746	fixed	Dwarven Digging	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	607
+747	fixed	The Hunt Begins	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	608
+748	fixed	Poison Water	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	610
+749	fixed	The Ravaged Caravan	RewardFactionValue/Override	slot 1 faction 81: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	611
+750	fixed	The Hunt Continues	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	612
+751	fixed	The Ravaged Caravan	RewardFactionValue/Override	slot 1 faction 81: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	613
+752	fixed	A Humble Task	RewardFactionValue/Override	slot 1 faction 81: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	614
+753	fixed	A Humble Task	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	615
+754	fixed	Winterhoof Cleansing	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	616
+755	fixed	Rites of the Earthmother	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	617
+756	fixed	Thunderhorn Totem	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	619
+757	fixed	Rite of Strength	RewardFactionValue/Override	slot 1 faction 81: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	621
+758	fixed	Thunderhorn Cleansing	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	623
+759	fixed	Wildmane Totem	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	625
+760	fixed	Wildmane Cleansing	RewardFactionValue/Override	slot 1 faction 81: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	627
+761	fixed	Swoop Hunting	RewardFactionValue/Override	slot 1 faction 81: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	628
+763	fixed	Rites of the Earthmother	RewardFactionValue/Override	slot 1 faction 81: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	629
+764	fixed	The Venture Co.	RewardFactionValue/Override	slot 1 faction 81: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	630
+765	fixed	Supervisor Fizsprocket	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	631
+766	fixed	Mazzranache	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	632
+769	fixed	Kodo Hide Bag	RewardFactionValue/Override	slot 1 faction 81: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	633
+770	fixed	The Demon Scarred Cloak	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	634
+771	fixed	Rite of Vision	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	635
+772	fixed	Rite of Vision	RewardFactionValue/Override	slot 1 faction 81: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	636
+773	fixed	Rite of Wisdom	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	638
+780	fixed	The Battleboars	RewardFactionValue/Override	slot 1 faction 81: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	639
+783	fixed	A Threat Within	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	641
+784	fixed	Vanquish the Betrayers	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	642,643
+786	fixed	Thwarting Kolkar Aggression	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	644,645
+787	fixed	The New Horde	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75; slot 2 faction 530: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	646,647
+788	fixed	Cutting Teeth	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	648,649
+789	fixed	Sting of the Scorpid	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	650,651
+790	fixed	Sarkoth	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	652,653
+791	fixed	Carry Your Weight	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	654,655
+792	fixed	Vile Familiars	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350; slot 2 faction 530: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	656,657
+794	fixed	Burning Blade Medallion	RewardFactionValue/Override	slot 1 faction 76: 200 -> 500; slot 2 faction 530: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	658,659
+805	fixed	Report to Sen'jin Village	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75; slot 2 faction 530: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	660,661
+806	fixed	Dark Storms	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	662,663
+808	fixed	Minshina's Skull	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	664,665
+809	fixed	Ak'Zeloth	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75; slot 2 faction 530: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	666,667
+812	fixed	Need for a Cure	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350; slot 2 faction 530: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	668,669
+815	fixed	Break a Few Eggs	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	670,671
+816	fixed	Lost But Not Forgotten	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	672,673
+817	fixed	Practical Prey	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	674,675
+818	fixed	A Solvent Spirit	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	676,677
+819	fixed	Chen's Empty Keg	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	678
+821	fixed	Chen's Empty Keg	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	679
+823	fixed	Report to Orgnil	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75; slot 2 faction 530: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	680,681
+824	fixed	Je'neu of the Earthen Ring	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	682
+825	fixed	From The Wreckage....	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	683,684
+826	fixed	Zalazane	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	685,686
+827	fixed	Skull Rock	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	687,688
+829	fixed	Neeru Fireblade	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75; slot 2 faction 530: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	689,690
+830	fixed	The Admiral's Orders	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	691,692
+831	fixed	The Admiral's Orders	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	693,694
+832	fixed	Burning Shadows	RewardFactionValue/Override	slot 1 faction 76: 75 -> 150; slot 2 faction 530: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	695,696
+834	fixed	Winds in the Desert	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250; slot 3 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	697,698,699
+835	fixed	Securing the Lines	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250; slot 3 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	700,701,702
+836	fixed	Rescue OOX-09/HL!	RewardFactionValue/Override	slot 1 faction 21: 150 -> 350; slot 2 faction 87: -750 -> -350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	704,705
+837	fixed	Encroachment	RewardFactionValue/Override	slot 1 faction 76: 75 -> 150; slot 2 faction 530: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	706,707
+840	fixed	Conscript of the Horde	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75; slot 2 faction 530: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	708,709
+842	fixed	Crossroads Conscription	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250; slot 2 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	710,711
+843	fixed	Gann's Reclamation	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	712
+844	fixed	Plainstrider Menace	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	718
+845	fixed	The Zhevra	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	719
+846	fixed	Revenge of Gann	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	720
+847	fixed	Guile of the Raptor	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	721
+848	fixed	Fungal Spores	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	722
+849	fixed	Revenge of Gann	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	723
+850	fixed	Kolkar Leaders	RewardFactionValue/Override	slot 1 faction 76: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	724
+851	fixed	Verog the Dervish	RewardFactionValue/Override	slot 1 faction 76: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	725
+852	fixed	Hezrul Bloodmark	RewardFactionValue/Override	slot 1 faction 76: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	726
+853	fixed	Apothecary Zamah	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	727
+855	fixed	Centaur Bracers	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	728
+858	fixed	Ignition	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	730
+861	fixed	The Hunter's Way	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	731
+862	fixed	Dig Rat Stew	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	733
+863	fixed	The Escape	RewardFactionValue/Override	slot 1 faction 470: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	736
+865	fixed	Raptor Horns	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	738
+866	fixed	Root Samples	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	741
+867	fixed	Harpy Raiders	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	742
+868	fixed	Egg Hunt	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	743
+869	fixed	Raptor Thieves	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	744
+870	fixed	The Forgotten Pools	RewardFactionValue/Override	slot 1 faction 81: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	749
+871	fixed	Disrupt the Attacks	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	750
+872	fixed	The Disruption Ends	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	752
+873	fixed	Isha Awak	RewardFactionValue/Override	slot 1 faction 81: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	753
+875	fixed	Harpy Lieutenants	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	754
+876	fixed	Serena Bloodfeather	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	756
+877	fixed	The Stagnant Oasis	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	757
+878	fixed	Tribes at War	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	759
+879	fixed	Betrayal from Within	RewardFactionValue/Override	slot 1 faction 76: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	760
+880	fixed	Altered Beings	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	761
+881	fixed	Echeyakee	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	763
+882	fixed	Ishamuhale	RewardFactionValue/Override	slot 1 faction 81: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	765
+883	fixed	Lakota'mani	RewardFactionValue/Override	slot 1 faction 81: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	766
+884	fixed	Owatanka	RewardFactionValue/Override	slot 1 faction 81: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	767
+885	fixed	Washte Pawne	RewardFactionValue/Override	slot 1 faction 81: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	768
+887	fixed	Southsea Freebooters	RewardFactionValue/Override	slot 1 faction 470: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	770
+888	fixed	Stolen Booty	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	773
+891	fixed	The Guns of Northwatch	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250; slot 2 faction 67: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	777,778
+893	fixed	Weapons of Choice	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	781
+894	fixed	Samophlange	RewardFactionValue/Override	slot 1 faction 470: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	783
+895	fixed	WANTED: Baron Longshore	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	785
+896	fixed	Miner's Fortune	RewardFactionValue/Override	slot 1 faction 470: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	788
+897	fixed	The Harvester	RewardFactionValue/Override	slot 1 faction 81: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	789
+898	fixed	Free From the Hold	RewardFactionValue/Override	slot 1 faction 470: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	791
+899	fixed	Consumed by Hatred	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	792
+900	fixed	Samophlange	RewardFactionValue/Override	slot 1 faction 470: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	794
+901	fixed	Samophlange	RewardFactionValue/Override	slot 1 faction 470: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	796
+902	fixed	Samophlange	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	798
+903	fixed	Prowlers of the Barrens	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	799
+905	fixed	The Angry Scytheclaws	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	800
+907	fixed	Enraged Thunder Lizards	RewardFactionValue/Override	slot 1 faction 81: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	802
+913	fixed	Cry of the Thunderhawk	RewardFactionValue/Override	slot 1 faction 81: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	803
+914	fixed	Leaders of the Fang	RewardFactionValue/Override	slot 1 faction 81: 150 -> 0	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	804
+916	fixed	Webwood Venom	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	805
+917	fixed	Webwood Egg	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	806
+918	fixed	Timberling Seeds	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	807
+919	fixed	Timberling Sprouts	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	808
+921	fixed	Crown of the Earth	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	809
+922	fixed	Rellian Greenspyre	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	810
+923	fixed	Tumors	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	811
+924	fixed	The Demon Seed	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	812
+928	fixed	Crown of the Earth	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	813
+929	fixed	Crown of the Earth	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	814
+930	fixed	The Glowing Fruit	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	815
+932	fixed	Twisted Hatred	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	816
+933	fixed	Crown of the Earth	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	817
+942	fixed	The Absent Minded Prospector	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	819
+943	fixed	The Absent Minded Prospector	RewardFactionValue/Override	slot 1 faction 47: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	822
+944	fixed	The Master's Glaive	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	824
+945	fixed	Therylune's Escape	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	826
+947	fixed	Cave Mushrooms	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	827
+948	fixed	Onu	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	828
+949	fixed	The Twilight Camp	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	829
+950	fixed	Return to Onu	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	831
+951	fixed	Mathystra Relics	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	832
+952	fixed	Grove of the Ancients	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	833
+953	fixed	The Fall of Ameth'Aran	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	834
+954	fixed	Bashal'Aran	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	835
+955	fixed	Bashal'Aran	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	836
+956	fixed	Bashal'Aran	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	837
+957	fixed	Bashal'Aran	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	838
+958	fixed	Tools of the Highborne	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	839
+959	fixed	Trouble at the Docks	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	841
+962	fixed	Serpentbloom	RewardFactionValue/Override	slot 1 faction 68: 150 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	843
+963	fixed	For Love Eternal	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	844
+965	fixed	The Tower of Althalaxx	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	845
+966	fixed	The Tower of Althalaxx	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	846
+967	fixed	The Tower of Althalaxx	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	847
+968	fixed	The Powers Below	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	848
+969	fixed	Luck Be With You	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	849
+970	fixed	The Tower of Althalaxx	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	850
+971	fixed	Knowledge in the Deeps	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	852
+973	fixed	The Tower of Althalaxx	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	853
+976	fixed	Supplies to Auberdine	RewardFactionValue/Override	slot 1 faction 69: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	854
+978	fixed	Moontouched Wildkin	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	855
+982	fixed	Deep Ocean, Vast Sea	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	856
+983	fixed	Buzzbox 827	RewardFactionValue/Override	slot 1 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	857
+984	fixed	How Big a Threat?	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	858
+985	fixed	How Big a Threat?	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	859
+986	fixed	A Lost Master	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	860
+991	fixed	Raene's Cleansing	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	864
+992	fixed	Gadgetzan Water Survey	RewardFactionValue/Override	slot 1 faction 369: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	865
+997	fixed	Denalan's Earth	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	866
+1001	fixed	Buzzbox 411	RewardFactionValue/Override	slot 1 faction 54: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	867
+1002	fixed	Buzzbox 323	RewardFactionValue/Override	slot 1 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	868
+1003	fixed	Buzzbox 525	RewardFactionValue/Override	slot 1 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	869
+1007	fixed	The Ancient Statuette	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	870
+1008	fixed	The Zoram Strand	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	871
+1009	fixed	Ruuzel	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	872
+1010	fixed	Bathran's Hair	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	873
+1011	fixed	Forsaken Diseases	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	874
+1012	fixed	Insane Druids	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	875
+1013	fixed	The Book of Ur	RewardFactionValue/Override	slot 1 faction 68: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	878
+1014	fixed	Arugal Must Die	RewardFactionValue/Override	slot 1 faction 68: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	880
+1017	fixed	Mage Summoner	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	881
+1020	fixed	Orendil's Cure	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	882
+1021	fixed	Vile Satyr! Dryads in Danger!	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	883
+1022	fixed	The Howling Vale	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	884
+1023	fixed	Raene's Cleansing	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	885
+1024	fixed	Raene's Cleansing	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	886
+1025	fixed	An Aggressive Defense	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	887
+1026	fixed	Raene's Cleansing	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	888
+1027	fixed	Raene's Cleansing	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	889
+1028	fixed	Raene's Cleansing	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	890
+1030	fixed	Raene's Cleansing	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	891
+1031	fixed	The Branch of Cenarius	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	892
+1032	fixed	Satyr Slaying!	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	893
+1033	fixed	Elune's Tear	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	894
+1034	fixed	The Ruins of Stardust	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	895
+1035	fixed	Fallen Sky Lake	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	896
+1045	fixed	Raene's Cleansing	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	897
+1046	fixed	Raene's Cleansing	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	902
+1048	fixed	Into The Scarlet Monastery	RewardFactionValue/Override	slot 1 faction 68: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	904
+1049	fixed	Compendium of the Fallen	RewardFactionValue/Override	slot 1 faction 81: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	908
+1050	fixed	Mythology of the Titans	RewardFactionValue/Override	slot 1 faction 47: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	910
+1051	fixed	Vorrel's Revenge	RewardFactionValue/Override	slot 1 faction 68: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	912
+1052	fixed	Down the Scarlet Path	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	913
+1053	fixed	In the Name of the Light	RewardFactionValue/Override	slot 1 faction 72: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	915
+1054	fixed	Culling the Threat	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	916
+1056	fixed	Journey to Stonetalon Peak	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	917
+1057	fixed	Reclaiming the Charred Vale	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	918
+1058	fixed	Jin'Zil's Forest Magic	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	919
+1059	fixed	Reclaiming the Charred Vale	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	920
+1060	fixed	Letter to Jin'Zil	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	922
+1062	fixed	Goblin Invaders	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	924
+1065	fixed	Journey to Tarren Mill	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	925
+1066	fixed	Blood of Innocents	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	926
+1067	fixed	Return to Thunder Bluff	RewardFactionValue/Override	slot 1 faction 68: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	927
+1068	fixed	Shredding Machines	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	928
+1069	fixed	Deepmoss Spider Eggs	RewardFactionValue/Override	slot 1 faction 470: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	930
+1070	fixed	On Guard in Stonetalon	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	932
+1071	fixed	A Gnome's Respite	RewardFactionValue/Override	slot 1 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	933
+1072	fixed	An Old Colleague	RewardFactionValue/Override	slot 1 faction 54: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	934
+1073	fixed	Ineptitude + Chemicals = Fun	RewardFactionValue/Override	slot 1 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	936
+1075	fixed	A Scroll from Mauren	RewardFactionValue/Override	slot 1 faction 54: 50 -> 75; slot 2 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	937,938
+1076	fixed	Devils in Westfall	RewardFactionValue/Override	slot 1 faction 54: 100 -> 250; slot 2 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	939,940
+1078	fixed	Retrieval for Mauren	RewardFactionValue/Override	slot 1 faction 54: 100 -> 250; slot 2 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	941,942
+1086	fixed	The Flying Machine Airport	RewardFactionValue/Override	slot 1 faction 68: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	943
+1090	fixed	Gerenzo's Orders	RewardFactionValue/Override	slot 1 faction 470: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	945
+1092	fixed	Gerenzo's Orders	RewardFactionValue/Override	slot 1 faction 470: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	946
+1093	fixed	Super Reaper 6000	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	947
+1094	fixed	Further Instructions	RewardFactionValue/Override	slot 1 faction 470: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	948
+1095	fixed	Further Instructions	RewardFactionValue/Override	slot 1 faction 470: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	949
+1096	fixed	Gerenzo Wrenchwhistle	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	950
+1098	fixed	Deathstalkers in Shadowfang	RewardFactionValue/Override	slot 1 faction 68: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	953
+1102	fixed	A Vengeful Fate	RewardFactionValue/Override	slot 1 faction 81: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	958
+1109	fixed	Going, Going, Guano!	RewardFactionValue/Override	slot 1 faction 68: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	962
+1113	fixed	Hearts of Zeal	RewardFactionValue/Override	slot 1 faction 68: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	965
+1125	fixed	The Spirits of Southwind	RewardFactionValue/Override	slot 1 faction 609: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	966
+1131	fixed	Steelsnap	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	967
+1134	fixed	Pridewings of Stonetalon	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	968
+1136	fixed	Frostmaw	RewardFactionValue/Override	slot 1 faction 81: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	969
+1138	fixed	Fruit of the Sea	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	971
+1140	fixed	The Tower of Althalaxx	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	973
+1141	fixed	The Family and the Fishing Pole	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	974
+1145	fixed	The Swarm Grows	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	975
+1146	fixed	The Swarm Grows	RewardFactionValue/Override	slot 1 faction 76: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	976
+1147	fixed	The Swarm Grows	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	977
+1148	fixed	Parts of the Swarm	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	978
+1153	fixed	A New Ore Sample	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	979
+1164	fixed	To Steal From Thieves	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	980
+1176	fixed	Load Lightening	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	985
+1179	fixed	The Brassbolts Brothers	RewardFactionValue/Override	slot 1 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	986
+1180	fixed	Goblin Sponsorship	RewardFactionValue/Override	slot 3 faction 87: -125 -> -25	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	987
+1182	fixed	Goblin Sponsorship	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	988,989
+1184	fixed	Parts of the Swarm	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	990
+1187	fixed	Razzeric's Tweaking	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	991
+1190	fixed	Keeping Pace	RewardFactionValue/Override	slot 1 faction 470: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	993
+1194	fixed	Rizzle's Schematics	RewardFactionValue/Override	slot 1 faction 470: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	996
+1195	fixed	The Sacred Flame	RewardFactionValue/Override	slot 1 faction 81: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	998
+1197	fixed	The Sacred Flame	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1003
+1198	fixed	In Search of Thaelrid	RewardFactionValue/Override	slot 1 faction 529: 150 -> 500; slot 2 faction 69: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1007,1008
+1199	fixed	Twilight Falls	RewardFactionValue/Override	slot 1 faction 529: 150 -> 500; slot 2 faction 69: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1010,1011
+1200	fixed	Blackfathom Villainy	RewardFactionValue/Override	slot 1 faction 529: 200 -> 500; slot 2 faction 69: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1013,1014
+1201	fixed	Theramore Spies	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1015
+1202	fixed	The Theramore Docks	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1016
+1204	fixed	Mudrock Soup and Bugs	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1017
+1205	fixed	Deadmire	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1018
+1220	fixed	Captain Vimes	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1019
+1221	fixed	Blueleaf Tubers	RewardFactionValue/Override	slot 1 faction 470: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1021
+1222	fixed	Stinky's Escape	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1023
+1238	fixed	The Lost Report	RewardFactionValue/Override	slot 1 faction 76: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1025
+1239	fixed	The Severed Head	RewardFactionValue/Override	slot 1 faction 76: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1026
+1240	fixed	The Troll Witchdoctor	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1027
+1249	fixed	The Missing Diplomat	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1028
+1261	fixed	Marg Speaks	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1029
+1262	fixed	Report to Zor	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1030
+1264	fixed	The Missing Diplomat	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1031
+1267	fixed	The Missing Diplomat	RewardFactionValue/Override	slot 1 faction 469: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1032
+1275	fixed	Researching the Corruption	RewardFactionValue/Override	slot 1 faction 69: 150 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1034
+1324	fixed	The Missing Diplomat	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1037
+1338	fixed	Stormpike's Order	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1038
+1339	fixed	Mountaineer Stormpike's Task	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1039
+1358	fixed	Sample for Helbrim	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1042
+1360	fixed	Reclaimed Treasures	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1045
+1382	fixed	Strange Alliance	RewardFactionValue/Override	slot 2 faction 92: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1046
+1385	fixed	Brutal Politics	RewardFactionValue/Override	slot 1 faction 93: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1047
+1387	fixed	Centaur Bounty	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1048
+1395	fixed	Supplies for Nethergarde	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1049
+1398	fixed	Driftwood	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1050
+1418	fixed	Neeka Bloodscar	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1051
+1426	fixed	Threat From the Sea	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1052
+1432	fixed	Alliance Relations	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1053
+1437	fixed	Vahlarriel's Search	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1054
+1438	fixed	Vahlarriel's Search	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1055
+1439	fixed	Search for Tyranis	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1056
+1440	fixed	Return to Vahlarriel	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1057
+1447	fixed	The Missing Diplomat	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1060
+1453	fixed	Reclaimers' Business in Desolace	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1061
+1465	fixed	Vahlarriel's Search	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1062
+1491	fixed	Smart Drinks	RewardFactionValue/Override	slot 1 faction 470: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1069
+1492	fixed	Wharfmaster Dizzywig	RewardFactionValue/Override	slot 1 faction 470: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1071
+1579	fixed	Gaffer Jacks	RewardFactionValue/Override	slot 1 faction 54: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1080
+1690	fixed	Wastewander Justice	RewardFactionValue/Override	slot 1 faction 369: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1093
+1691	fixed	More Wastewander Justice	RewardFactionValue/Override	slot 1 faction 369: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1094
+1707	fixed	Water Pouch Bounty	RewardFactionValue/Override	slot 1 faction 369: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1095
+2040	fixed	Underground Assault	RewardFactionValue/Override	slot 1 faction 72: 100 -> 500; slot 2 faction 54: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1103,1104
+2118	fixed	Plagued Lands	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1107
+2138	fixed	Cleansing of the Infected	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1108
+2139	fixed	Tharnariun's Hope	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1111
+2178	fixed	Easy Strider Living	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1112
+2202	fixed	Uldaman Reagent Run	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1114
+2283	fixed	Necklace Recovery	RewardFactionValue/Override	slot 1 faction 76: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1116
+2318	fixed	Translating the Journal	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1118
+2342	fixed	Reclaimed Treasures	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1121
+2418	fixed	Power Stones	RewardFactionValue/Override	slot 1 faction 21: 150 -> 250; slot 2 faction 87: -750 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1125,1126
+2438	fixed	The Emerald Dreamcatcher	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1127
+2459	fixed	Ferocitas the Dream Eater	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1132
+2499	fixed	Oakenscowl	RewardFactionValue/Override	slot 1 faction 69: 150 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1135
+2541	fixed	The Sleeping Druid	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1136
+2561	fixed	Druid of the Claw	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1137
+2605	fixed	The Thirsty Goblin	RewardFactionValue/Override	slot 1 faction 369: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1138
+2641	fixed	Sprinkle's Secret Ingredient	RewardFactionValue/Override	slot 1 faction 369: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1139
+2742	fixed	Rin'ji is Trapped!	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1141
+2766	fixed	Find OOX-22/FE!	RewardFactionValue/Override	slot 1 faction 21: 100 -> 250; slot 2 faction 87: -500 -> -250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1142,1143
+2767	fixed	Rescue OOX-22/FE!	RewardFactionValue/Override	slot 1 faction 21: 150 -> 350; slot 2 faction 87: -750 -> -350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1144,1145
+2768	fixed	Divino-matic Rod	RewardFactionValue/Override	slot 1 faction 369: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1148
+2781	fixed	WANTED: Caliph Scorpidsting	RewardFactionValue/Override	slot 1 faction 369: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1153
+2782	fixed	Rin'ji's Secret	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1154
+2821	fixed	The Mark of Quality	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1155
+2841	fixed	Rig Wars	RewardFactionValue/Override	slot 1 faction 76: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1158
+2865	fixed	Scarab Shells	RewardFactionValue/Override	slot 1 faction 369: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1161
+2866	fixed	The Ruins of Solarsal	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1162
+2867	fixed	Return to Feathermoon Stronghold	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1163
+2869	fixed	Against the Hatecrest	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1164
+2870	fixed	Against Lord Shalzaru	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1165
+2871	fixed	Delivering the Relic	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1166
+2875	fixed	WANTED: Andre Firebeard	RewardFactionValue/Override	slot 1 faction 369: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1167
+2876	fixed	Ship Schedules	RewardFactionValue/Override	slot 1 faction 369: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1168
+2879	fixed	The Stave of Equinex	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1169
+2922	fixed	Save Techbot's Brain!	RewardFactionValue/Override	slot 1 faction 54: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1173
+2924	fixed	Essential Artificials	RewardFactionValue/Override	slot 1 faction 54: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1176
+2928	fixed	Gyrodrillmatic Excavationators	RewardFactionValue/Override	slot 1 faction 72: 100 -> 500; slot 2 faction 54: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1179,1180
+2929	fixed	The Grand Betrayal	RewardFactionValue/Override	slot 1 faction 54: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1183
+2930	fixed	Data Rescue	RewardFactionValue/Override	slot 1 faction 54: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1186
+2932	fixed	Grim Message	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1187
+2942	fixed	The Morrow Stone	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1188
+2943	fixed	Return to Troyas	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1189
+2944	fixed	The Super Snapper FX	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1191
+2982	fixed	The High Wilderness	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1192
+2990	fixed	Thadius Grimshade	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1193
+2991	fixed	Nekrum's Medallion	RewardFactionValue/Override	slot 1 faction 47: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1194
+2995	fixed	Lines of Communication	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1195
+3084	fixed	Rune-Inscribed Tablet	RewardFactionValue/Override	slot 1 faction 530: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1198
+3089	fixed	Rune-Inscribed Parchment	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1199
+3090	fixed	Tainted Parchment	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1201
+3098	fixed	Glyphic Scroll	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1202
+3099	fixed	Tainted Scroll	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1204
+3100	fixed	Simple Letter	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1206
+3103	fixed	Hallowed Letter	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1208
+3104	fixed	Glyphic Letter	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1210
+3107	fixed	Consecrated Rune	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1211
+3108	fixed	Etched Rune	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1212
+3115	fixed	Tainted Memorandum	RewardFactionValue/Override	slot 1 faction 54: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1214
+3118	fixed	Encrypted Sigil	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1215
+3119	fixed	Hallowed Sigil	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1216
+3120	fixed	Verdant Sigil	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1217
+3161	fixed	Gahz'ridian	RewardFactionValue/Override	slot 1 faction 369: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1218
+3281	fixed	Stolen Silver	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1220
+3301	fixed	Mura Runetotem	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1221
+3341	fixed	Bring the End	RewardFactionValue/Override	slot 1 faction 68: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1224
+3361	fixed	A Refugee's Quandary	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250; slot 2 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1225,1226
+3362	fixed	Thistleshrub Valley	RewardFactionValue/Override	slot 1 faction 369: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1227
+3364	fixed	Scalding Mornbrew Delivery	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75; slot 2 faction 54: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1228,1229
+3365	fixed	Bring Back the Mug	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250; slot 2 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1230,1231
+3369	fixed	In Nightmares	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1232
+3370	fixed	In Nightmares	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1233
+3372	fixed	Release Them	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1235
+3376	fixed	Break Sharptusk!	RewardFactionValue/Override	slot 1 faction 81: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1236
+3504	fixed	Betrayed	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1241
+3513	fixed	The Runed Scroll	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1243
+3514	fixed	Horde Presence	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1247
+3521	fixed	Iverron's Antidote	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1253
+3522	fixed	Iverron's Antidote	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1254
+3524	fixed	Washed Ashore	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1256
+3661	fixed	Favored of Elune?	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1258
+3721	fixed	An OOX of Your Own	RewardFactionValue/Override	slot 1 faction 21: 200 -> 500; slot 2 faction 87: -1000 -> -500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1259,1260
+3741	fixed	Hilary's Necklace	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1261
+3761	fixed	Un'Goro Soil	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1263
+3786	fixed	Morrowgrain Research	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1264
+3791	fixed	The Mystery of Morrowgrain	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1265
+3804	fixed	Morrowgrain to Thunder Bluff	RewardFactionValue/Override	slot 1 faction 81: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1268
+3825	fixed	Ogre Head On A Stick = Party	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1269
+3901	fixed	Rattling the Rattlecages	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1270
+3902	fixed	Scavenging Deathknell	RewardFactionValue/Override	slot 1 faction 68: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1271
+3904	fixed	Milly's Harvest	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1272
+3905	fixed	Grape Manifest	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1273
+3921	fixed	Wenikee Boltbucket	RewardFactionValue/Override	slot 1 faction 470: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1275
+3922	fixed	Nugget Slugs	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250; slot 2 faction 67: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1277,1278
+3924	fixed	Samophlange Manual	RewardFactionValue/Override	slot 1 faction 470: 150 -> 350; slot 2 faction 67: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1280,1281
+4021	fixed	Counterattack!	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1286
+4082	fixed	KILL ON SIGHT: High Ranking Dark Iron Officials	RewardFactionValue/Override	slot 1 faction 76: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1288
+4125	fixed	The Missing Courier	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1290
+4131	fixed	The Woodpaw Gnolls	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1292
+4135	fixed	The Writhing Deep	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1294
+4161	fixed	Recipe of the Kaldorei	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1296
+4182	fixed	Dragonkin Menace	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1299
+4183	fixed	The True Masters	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1303
+4184	fixed	The True Masters	RewardFactionValue/Override	slot 1 faction 72: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1310
+4186	fixed	The True Masters	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1319
+4241	fixed	Marshal Windsor	RewardFactionValue/Override	slot 1 faction 72: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1330
+4242	fixed	Abandoned Hope	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1334
+4262	fixed	Overmaster Pyron	RewardFactionValue/Override	slot 1 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1337
+4263	fixed	Incendius!	RewardFactionValue/Override	slot 1 faction 54: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1339
+4264	fixed	A Crumpled Up Note	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1340
+4265	fixed	Freed from the Hive	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1342
+4266	fixed	A Hero's Welcome	RewardFactionValue/Override	slot 1 faction 469: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1343
+4281	fixed	Thalanaar Delivery	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1344
+4282	fixed	A Shred of Hope	RewardFactionValue/Override	slot 1 faction 72: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1346
+4283	fixed	FIFTY! YEP!	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1349
+4286	fixed	The Good Stuff	RewardFactionValue/Override	slot 1 faction 47: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1351
+4300	fixed	Bone-Bladed Weapons	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1352
+4322	fixed	Jail Break!	RewardFactionValue/Override	slot 1 faction 72: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1354
+4402	fixed	Galgar's Cactus Apple Surprise	RewardFactionValue/Override	slot 1 faction 76: 200 -> 500; slot 2 faction 530: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1358,1359
+4495	fixed	A Good Friend	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1376
+4496	fixed	Bungle in the Jungle	RewardFactionValue/Override	slot 1 faction 369: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1377
+4504	fixed	Super Sticky	RewardFactionValue/Override	slot 1 faction 369: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1378
+4506	fixed	Corrupted Sabers	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1382
+4521	fixed	Wild Guardians	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1383
+4641	fixed	Your Place In The World	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75; slot 2 faction 530: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1384,1385
+4681	fixed	Washed Ashore	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1386
+4701	fixed	Put Her Down	RewardFactionValue/Override	slot 1 faction 69: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1388
+4722	fixed	Beached Sea Turtle	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1389
+4723	fixed	Beached Sea Creature	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1391
+4725	fixed	Beached Sea Turtle	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1393
+4728	fixed	Beached Sea Creature	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1395
+4734	fixed	Egg Freezing	RewardFactionValue/Override	slot 1 faction 169: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1399
+4740	fixed	WANTED: Murkdeep!	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1401
+4741	fixed	Wild Guardians	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1402
+4762	fixed	The Cliffspring River	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1411
+4763	fixed	The Blackwood Corrupted	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1413
+4764	fixed	Doomrigger's Clasp	RewardFactionValue/Override	slot 1 faction 72: 25 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1416
+4767	fixed	Wind Rider	RewardFactionValue/Override	slot 1 faction 81: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1417
+4768	fixed	The Darkstone Tablet	RewardFactionValue/Override	slot 1 faction 68: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1419
+4770	fixed	Homeward Bound	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1420
+4811	fixed	The Red Crystal	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1421
+4812	fixed	As Water Cascades	RewardFactionValue/Override	slot 1 faction 69: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1422
+4813	fixed	The Fragments Within	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1423
+4821	fixed	Alien Egg	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1424
+4841	fixed	Pacify the Centaur	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1426
+4842	fixed	Strange Sources	RewardFactionValue/Override	slot 1 faction 577: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1427
+4865	fixed	Serpent Wild	RewardFactionValue/Override	slot 1 faction 81: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1429
+4881	fixed	Assassination Plot	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1431
+4882	fixed	Guarding Secrets	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1432
+4883	fixed	Guarding Secrets	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1433
+4904	fixed	Free at Last	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1434
+4921	fixed	Lost in Battle	RewardFactionValue/Override	slot 1 faction 76: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1435
+4966	fixed	Protect Kanati Greycloud	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1437
+4974	fixed	For The Horde!	RewardFactionValue/Override	slot 1 faction 76: 200 -> 500; slot 2 faction 530: 200 -> 500; slot 3 faction 68: 200 -> 500; slot 4 faction 81: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1443,1444,1445,1446
+4981	fixed	Operative Bijou	RewardFactionValue/Override	slot 1 faction 21: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1448
+4986	fixed	Glyphed Oaken Branch	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1449
+4987	fixed	Glyphed Oaken Branch	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1450
+5041	fixed	Supplies for the Crossroads	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1452
+5052	fixed	Blood Shards of Agamaggan	RewardFactionValue/Override	slot 1 faction 76: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1456
+5064	fixed	Grimtotem Spying	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1459
+5082	fixed	Threat of the Winterfall	RewardFactionValue/Override	slot 1 faction 577: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1461
+5083	fixed	Winterfall Firewater	RewardFactionValue/Override	slot 1 faction 577: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1462
+5084	fixed	Falling to Corruption	RewardFactionValue/Override	slot 1 faction 577: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1463
+5085	fixed	Mystery Goo	RewardFactionValue/Override	slot 1 faction 577: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1464
+5086	fixed	Toxic Horrors	RewardFactionValue/Override	slot 1 faction 577: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1465
+5087	fixed	Winterfall Runners	RewardFactionValue/Override	slot 1 faction 577: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1466
+5088	fixed	Arikara	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1468
+5089	fixed	General Drakkisath's Command	RewardFactionValue/Override	slot 1 faction 72: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1469
+5102	fixed	General Drakkisath's Demise	RewardFactionValue/Override	slot 1 faction 469: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1471
+5141	fixed	Dragonscale Leatherworking	RewardFactionValue/Override	slot 1 faction 86: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1473
+5143	fixed	Tribal Leatherworking	RewardFactionValue/Override	slot 1 faction 549: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1474
+5147	fixed	Wanted - Arnak Grimtotem	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1475
+5163	fixed	Are We There, Yeti?	RewardFactionValue/Override	slot 1 faction 577: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1478
+5181	fixed	Villains of Darrowshire	RewardFactionValue/Override	slot 1 faction 529: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1484
+5206	fixed	Marauders of Darrowshire	RewardFactionValue/Override	slot 1 faction 529: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1485
+5212	fixed	The Flesh Does Not Lie	RewardFactionValue/Override	slot 1 faction 529: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1487
+5213	fixed	The Active Agent	RewardFactionValue/Override	slot 1 faction 529: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1489
+5219	fixed	Target: Dalson's Tears	RewardFactionValue/Override	slot 1 faction 72: 100 -> 250; slot 2 faction 529: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1491,1492
+5243	fixed	Houses of the Holy	RewardFactionValue/Override	slot 1 faction 529: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1494
+5251	fixed	The Archivist	RewardFactionValue/Override	slot 1 faction 529: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1496
+5261	fixed	Eagan Peltskinner	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1497
+5361	fixed	Family Tree	RewardFactionValue/Override	slot 1 faction 81: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1502
+5441	fixed	Lazy Peons	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350; slot 2 faction 530: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1506,1507
+5481	fixed	Gordo's Task	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1512
+5482	fixed	Doom Weed	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1513
+5501	fixed	Bone Collector	RewardFactionValue/Override	slot 1 faction 470: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1514
+5502	fixed	A Warden of the Horde	RewardFactionValue/Override	slot 1 faction 67: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1515
+5517	fixed	Chromatic Mantle of the Dawn	RewardFactionValue/Override	slot 1 faction 529: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1517
+5527	fixed	A Reliquary of Purity	RewardFactionValue/Override	slot 1 faction 609: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1518
+5529	fixed	Plagued Hatchlings	RewardFactionValue/Override	slot 1 faction 529: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1520
+5541	fixed	Ammo for Rumbleshot	RewardFactionValue/Override	slot 1 faction 47: 100 -> 250; slot 2 faction 54: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1521,1522
+5561	fixed	Kodo Roundup	RewardFactionValue/Override	slot 1 faction 470: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1523
+5723	fixed	Testing an Enemy's Strength	RewardFactionValue/Override	slot 1 faction 81: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1531
+5724	fixed	Returning the Lost Satchel	RewardFactionValue/Override	slot 1 faction 81: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1533
+5725	fixed	The Power to Destroy...	RewardFactionValue/Override	slot 1 faction 68: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1536
+5726	fixed	Hidden Enemies	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1539
+5727	fixed	Hidden Enemies	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1540
+5728	fixed	Hidden Enemies	RewardFactionValue/Override	slot 1 faction 76: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1542
+5741	fixed	Sceptre of Light	RewardFactionValue/Override	slot 1 faction 529: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1543
+5863	fixed	The Dunemaul Compound	RewardFactionValue/Override	slot 1 faction 369: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1546
+5881	fixed	Calling in the Reserves	RewardFactionValue/Override	slot 1 faction 81: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1547
+6002	fixed	Body and Heart	RewardFactionValue/Override	slot 1 faction 609: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1553
+6027	fixed	Book of the Ancients	RewardFactionValue/Override	slot 1 faction 529: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1557
+6028	fixed	The Everlook Report	RewardFactionValue/Override	slot 1 faction 529: 50 -> 75; slot 2 faction 577: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1558,1559
+6029	fixed	The Everlook Report	RewardFactionValue/Override	slot 1 faction 529: 50 -> 75; slot 2 faction 577: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1560,1561
+6030	fixed	Duke Nicholas Zverenhoff	RewardFactionValue/Override	slot 1 faction 529: 50 -> 75; slot 2 faction 577: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1562,1563
+6031	fixed	Runecloth	RewardFactionValue/Override	slot 1 faction 576: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1564
+6128	fixed	Gathering the Cure	RewardFactionValue/Override	slot 1 faction 609: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1565
+6187	fixed	Order Must Be Restored	RewardFactionValue/Override	slot 1 faction 72: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1567
+6281	fixed	Continue to Stormwind	RewardFactionValue/Override	slot 1 faction 72: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1568
+6282	fixed	Harpies Threaten	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1569
+6283	fixed	Bloodfury Bloodline	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1571
+6284	fixed	Arachnophobia	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1573
+6285	fixed	Return to Lewis	RewardFactionValue/Override	slot 1 faction 72: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1574
+6301	fixed	Cycle of Rebirth	RewardFactionValue/Override	slot 1 faction 81: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1575
+6323	fixed	Ride to the Undercity	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1576
+6324	fixed	Return to Podrig	RewardFactionValue/Override	slot 1 faction 68: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1577
+6362	fixed	Ride to Thunder Bluff	RewardFactionValue/Override	slot 1 faction 81: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1578
+6381	fixed	New Life	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1579
+6384	fixed	Ride to Orgrimmar	RewardFactionValue/Override	slot 1 faction 76: 50 -> 75; slot 2 faction 530: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1584,1585
+6386	fixed	Return to the Crossroads.	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350; slot 2 faction 530: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1586,1587
+6391	fixed	Ride to Ironforge	RewardFactionValue/Override	slot 1 faction 47: 50 -> 75; slot 2 faction 54: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1588,1589
+6392	fixed	Return to Brock	RewardFactionValue/Override	slot 1 faction 47: 150 -> 350; slot 2 faction 54: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1590,1591
+6394	fixed	Thazz'ril's Pick	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350; slot 2 faction 530: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1592,1593
+6395	fixed	Marla's Last Wish	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1594
+6401	fixed	Kaya's Alive	RewardFactionValue/Override	slot 1 faction 81: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1595
+6403	fixed	The Great Masquerade	RewardFactionValue/Override	slot 1 faction 72: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1599
+6421	fixed	Boulderslide Ravine	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1602
+6441	fixed	Satyr Horns	RewardFactionValue/Override	slot 1 faction 470: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1603
+6442	fixed	Naga at the Zoram Strand	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1604
+6461	fixed	Blood Feeders	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1605
+6462	fixed	Troll Charm	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1606
+6481	fixed	Earthen Arise	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1608
+6482	fixed	Freedom to Ruul	RewardFactionValue/Override	slot 1 faction 81: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1613
+6503	fixed	Ashenvale Outrunners	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1620
+6504	fixed	The Lost Pages	RewardFactionValue/Override	slot 1 faction 76: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1621
+6543	fixed	The Warsong Reports	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1629
+6544	fixed	Torek's Assault	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1630
+6548	fixed	Avenge My Village	RewardFactionValue/Override	slot 1 faction 81: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1631
+6561	fixed	Blackfathom Villainy	RewardFactionValue/Override	slot 1 faction 529: 200 -> 500; slot 2 faction 81: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1634,1635
+6563	fixed	The Essence of Aku'Mai	RewardFactionValue/Override	slot 1 faction 530: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1638
+6564	fixed	Allegiance to the Old Gods	RewardFactionValue/Override	slot 1 faction 530: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1640
+6565	fixed	Allegiance to the Old Gods	RewardFactionValue/Override	slot 1 faction 530: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1642
+6642	fixed	Favor Amongst the Brotherhood, Dark Iron Ore	RewardFactionValue/Override	slot 1 faction 59: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1647
+6643	fixed	Favor Amongst the Brotherhood, Fiery Core	RewardFactionValue/Override	slot 1 faction 59: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1648
+6644	fixed	Favor Amongst the Brotherhood, Lava Core	RewardFactionValue/Override	slot 1 faction 59: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1649
+6645	fixed	Favor Amongst the Brotherhood, Core Leather	RewardFactionValue/Override	slot 1 faction 59: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1650
+6646	fixed	Favor Amongst the Brotherhood, Blood of the Mountain	RewardFactionValue/Override	slot 1 faction 59: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1651
+6921	fixed	Amongst the Ruins	RewardFactionValue/Override	slot 1 faction 530: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1672
+6922	fixed	Baron Aquanis	RewardFactionValue/Override	slot 1 faction 530: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1673
+7003	fixed	Zapped Giants	RewardFactionValue/Override	slot 1 faction 169: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1690
+7065	fixed	Corruption of Earth and Seed	RewardFactionValue/Override	slot 1 faction 609: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1702
+7066	fixed	Seed of Life	RewardFactionValue/Override	slot 1 faction 609: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1704
+7068	fixed	Shadowshard Fragments	RewardFactionValue/Override	slot 1 faction 530: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1707
+7070	fixed	Shadowshard Fragments	RewardFactionValue/Override	slot 1 faction 72: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1709
+7321	fixed	Soothing Turtle Bisque	RewardFactionValue/Override	slot 1 faction 68: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1723
+7383	fixed	Crown of the Earth	RewardFactionValue/Override	slot 1 faction 69: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1730
+7488	fixed	Lethtendris's Web	RewardFactionValue/Override	slot 1 faction 469: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1740
+7541	fixed	Service to the Horde	RewardFactionValue/Override	slot 1 faction 76: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1742
+7637	fixed	Emphasis on Sacrifice	RewardFactionValue/Override	slot 1 faction 47: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1744
+7647	fixed	Judgment and Redemption	RewardFactionValue/Override	slot 1 faction 72: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1745
+7667	fixed	Material Assistance	RewardFactionValue/Override	slot 1 faction 67: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1753
+7721	fixed	Fuel for the Zapping	RewardFactionValue/Override	slot 1 faction 169: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1762
+7733	fixed	Improved Quality	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1763
+7735	fixed	Pristine Yeti Hide	RewardFactionValue/Override	slot 1 faction 69: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1764
+7799	fixed	A Donation of Mageweave	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1765
+7800	fixed	A Donation of Runecloth	RewardFactionValue/Override	slot 1 faction 69: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1766
+7807	fixed	A Donation of Wool	RewardFactionValue/Override	slot 1 faction 54: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1767
+7813	fixed	A Donation of Wool	RewardFactionValue/Override	slot 1 faction 68: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1768
+7820	fixed	A Donation of Wool	RewardFactionValue/Override	slot 1 faction 81: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1769
+7881	fixed	Carnival Boots	RewardFactionValue/Override	slot 1 faction 909: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1779
+7882	fixed	Carnival Jerkins	RewardFactionValue/Override	slot 1 faction 909: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1780
+7883	fixed	The World's Largest Gnome!	RewardFactionValue/Override	slot 1 faction 909: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1781
+7889	fixed	Coarse Weightstone	RewardFactionValue/Override	slot 1 faction 909: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1782
+7890	fixed	Heavy Grinding Stone	RewardFactionValue/Override	slot 1 faction 909: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1783
+7891	fixed	Green Iron Bracers	RewardFactionValue/Override	slot 1 faction 909: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1784
+7894	fixed	Copper Modulator	RewardFactionValue/Override	slot 1 faction 909: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1785
+7895	fixed	Whirring Bronze Gizmo	RewardFactionValue/Override	slot 1 faction 909: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1786
+7896	fixed	Green Fireworks	RewardFactionValue/Override	slot 1 faction 909: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1787
+7897	fixed	Mechanical Repair Kits	RewardFactionValue/Override	slot 1 faction 909: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1789
+7899	fixed	Small Furry Paws	RewardFactionValue/Override	slot 1 faction 909: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1790
+7900	fixed	Torn Bear Pelts	RewardFactionValue/Override	slot 1 faction 909: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1791
+7901	fixed	Soft Bushy Tails	RewardFactionValue/Override	slot 1 faction 909: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1792
+7926	fixed	The Darkmoon Faire	RewardFactionValue/Override	slot 1 faction 909: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1793
+8162	fixed	Cut Arathor Supply Lines	RewardFactionValue/Override	slot 1 faction 510: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1835
+8273	fixed	Oran's Gratitude	RewardFactionValue/Override	slot 1 faction 68: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1843
+8277	fixed	Deadly Desert Venom	RewardFactionValue/Override	slot 1 faction 609: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1844
+8283	fixed	Wanted - Deathclasp, Terror of the Sands	RewardFactionValue/Override	slot 1 faction 609: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1845
+8284	fixed	The Twilight Mystery	RewardFactionValue/Override	slot 1 faction 609: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1846
+8285	fixed	The Deserter	RewardFactionValue/Override	slot 1 faction 609: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1847
+8302	fixed	The Hand of the Righteous	RewardFactionValue/Override	slot 1 faction 910: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1848
+8306	fixed	Into The Maw of Madness	RewardFactionValue/Override	slot 1 faction 609: 200 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1850
+8308	fixed	Brann Bronzebeard's Lost Letter	RewardFactionValue/Override	slot 1 faction 609: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1851
+8309	fixed	Glyph Chasing	RewardFactionValue/Override	slot 1 faction 609: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1853
+8310	fixed	Breaking the Code	RewardFactionValue/Override	slot 1 faction 609: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1854
+8315	fixed	The Calling	RewardFactionValue/Override	slot 1 faction 609: 200 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1856
+8318	fixed	Secret Communication	RewardFactionValue/Override	slot 1 faction 609: 100 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1857,1858
+8320	fixed	Twilight Geolords	RewardFactionValue/Override	slot 1 faction 609: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1859
+8321	fixed	Vyral the Vile	RewardFactionValue/Override	slot 1 faction 609: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1860
+8332	fixed	Dukes of the Council	RewardFactionValue/Override	slot 1 faction 609: 75 -> 150	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1862
+8361	fixed	Abyssal Contacts	RewardFactionValue/Override	slot 1 faction 609: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1863
+8365	fixed	Pirate Hats Ahoy!	RewardFactionValue/Override	slot 1 faction 369: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1864
+8366	fixed	Southsea Shakedown	RewardFactionValue/Override	slot 1 faction 369: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1865
+8414	fixed	Dispelling Evil	RewardFactionValue/Override	slot 1 faction 529: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1866
+8418	fixed	Forging the Mightstone	RewardFactionValue/Override	slot 1 faction 529: 150 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1867
+8460	fixed	Timbermaw Ally	RewardFactionValue/Override	slot 1 faction 576: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1868
+8461	fixed	Deadwood of the North	RewardFactionValue/Override	slot 1 faction 576: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1869
+8464	fixed	Winterfall Activity	RewardFactionValue/Override	slot 1 faction 576: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1870
+8466	fixed	Feathers for Grazle	RewardFactionValue/Override	slot 1 faction 576: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1871
+8467	fixed	Feathers for Nafien	RewardFactionValue/Override	slot 1 faction 576: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1872
+8469	fixed	Beads for Salfa	RewardFactionValue/Override	slot 1 faction 576: 50 -> 75	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1873
+8470	fixed	Deadwood Ritual Totem	RewardFactionValue/Override	slot 1 faction 576: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1874
+8471	fixed	Winterfall Ritual Totem	RewardFactionValue/Override	slot 1 faction 576: 150 -> 350	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1875
+8554	fixed	Facing Negolash	RewardFactionValue/Override	slot 1 faction 21: 200 -> 500; slot 2 faction 87: -1000 -> -500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1876,1877
+9023	fixed	The Perfect Poison	RewardFactionValue/Override	slot 1 faction 609: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1885
+9124	fixed	Cryptstalker Armor Doesn't Make Itself...	RewardFactionValue/Override	slot 1 faction 529: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1886
+9126	fixed	Bonescythe Digs	RewardFactionValue/Override	slot 1 faction 529: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1887
+9128	fixed	The Elemental Equation	RewardFactionValue/Override	slot 1 faction 529: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1888
+9131	fixed	Binding the Dreadnaught	RewardFactionValue/Override	slot 1 faction 529: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1889
+9136	fixed	Savage Flora	RewardFactionValue/Override	slot 1 faction 529: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1890
+9141	fixed	They Call Me "The Rooster"	RewardFactionValue/Override	slot 1 faction 529: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1891
+9211	fixed	The Ice Guard	RewardFactionValue/Override	slot 1 faction 529: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1893
+9213	fixed	The Shadow Guard	RewardFactionValue/Override	slot 1 faction 529: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1894
+9221	fixed	Superior Armaments of Battle - Friend of the Dawn	RewardFactionValue/Override	slot 1 faction 529: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1895
+9222	fixed	Epic Armaments of Battle - Friend of the Dawn	RewardFactionValue/Override	slot 1 faction 529: 100 -> 250	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1896
+9248	fixed	A Humble Offering	RewardFactionValue/Override	slot 1 faction 609: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1897
+9338	fixed	Allegiance to Cenarion Circle	RewardFactionValue/Override	slot 1 faction 609: 200 -> 500	rev_20261118_61_bb_p19_q7_01_quest_reputation_amounts.sql	1900
+255057	equivalent	Militia Training	-	already as live		2507
