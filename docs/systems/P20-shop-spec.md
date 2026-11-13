@@ -874,7 +874,9 @@ only when no hero exists) → a captured mount render matched by name →
 the bundle promo art → the item icon in a quality frame over the category's loading-screen painting. When a render
 folder also holds `model.glb`, the offer page shows "View in 3D", which loads `website/src/islands/shop/ModelViewer.svelte`
 (props `src`, `poster`, `label`) on demand; until that component exists the button is not shown. The site CSP allows
-`blob:` in `img-src`/`connect-src` for the textures GLTFLoader unpacks from the same-origin .glb. Public builds show
+`blob:` in `img-src`/`connect-src` for the textures GLTFLoader unpacks from the same-origin .glb. Armor offers with a female
+variant (`variants.female` in `shop-renders/index.json`) get a Male/Female mannequin toggle on the offer page (picture and
+3D viewer), remembered per viewer and applied to all armor pictures. Public builds show
 neutral category colour fields with line glyphs.
 
 ### 13.4 Launcher (launcher agent)

@@ -12,7 +12,7 @@
   import OfferArt from './OfferArt.svelte';
   import ProductCard from './ProductCard.svelte';
   import SIcon from './SIcon.svelte';
-  import { addToCart, apiErr, boot, cancelOrder, clock, CLASS_NAMES, iconUrl, KIND, left, loginHref, ORIGIN, placeOrder, shop, takeEarly, tick, toggleWish, visual, type Offer, type Order, type ShopArt } from './shop.svelte.ts';
+  import { addToCart, apiErr, boot, cancelOrder, clock, CLASS_NAMES, iconUrl, KIND, left, loginHref, ORIGIN, placeOrder, shop, hasFemale, setGender, takeEarly, tick, toggleWish, visual, type Offer, type Order, type ShopArt } from './shop.svelte.ts';
 
   // 3D viewer slot: the P20 renders pipeline adds ./ModelViewer.svelte (three.js; props src = .glb URL, poster, label).
   // It loads only on demand (never part of this page's initial JS); until that file exists the button is not shown.
@@ -57,6 +57,9 @@
     tick();
     const sku = new URLSearchParams(location.search).get('sku') ?? '';
     if (!sku) { error = 'No offer selected.'; return; }
+    // let the server-rendered loading box paint once before the offer replaces it (a fast cached answer would otherwise
+    // swap it in the same frame, making the late, JS-dependent title the page's largest paint)
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
     await Promise.all([boot(), load(sku)]); // the offer request does not wait for the session/config boot
   });
   const price = $derived(o?.finalPriceDp ?? null);
@@ -104,13 +107,13 @@
 {#if error}<div class="notice notice--err" role="alert"><p>{error}</p><p><a href="/shop/browse/">Back to the shop</a></p></div>
 {:else if !o}<div class="pdetail pdetail--ghost" aria-busy="true"><div class="pmedia"><div class="pmedia__view"></div></div><div class="pbox"><p class="pbox__kind">Bronzebeard Shop</p><p class="pdetail__title">Loading the offer, its price and details…</p></div></div>
 {:else}
-  {@const v = visual(art, o, 'hero')}
+  {@const v = visual(art, o, 'hero', shop.gender)}
   <div class="pstage" data-cat={o.category} aria-hidden="true">{#if v.img ?? v.scene}<img src={v.img ?? v.scene} alt="" />{/if}</div>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/shop/">Shop</a> / <a href={`/shop/browse/?cat=${o.category}`}>{o.categoryName}</a> / <span aria-current="page">{o.name}</span></nav>
   <div class="pdetail" data-testid="offer-detail">
     <div class="pmedia">
       <div class="pmedia__view" class:pmedia__view--tip={!v.img && !view3d} data-cat={o.category}>
-        {#if view3d && Viewer && v.model}<Viewer src={v.model} poster={v.img} label={`3D model of ${o.name}`} />
+        {#if view3d && Viewer && v.model}{#key v.model}<Viewer src={v.model} poster={v.img} label={`3D model of ${o.name}${hasFemale(art, o.sku) ? ` on the ${shop.gender} mannequin` : ''}`} />{/key}
         {:else}<OfferArt offer={o} {art} size="hero" eager />{/if}
         {#if !v.img && !view3d}
           <!-- in-game style tooltip next to the framed icon (real offer data; decorative duplicate of the buy box) -->
@@ -122,6 +125,12 @@
             {#if o.kind === 'bundle'}<p class="g">{o.lineCount} items</p>{/if}
             {#if o.item?.description}<p class="y">“{o.item.description}”</p>{/if}
             <p class="g">{o.kind === 'vanity' ? 'Unlocked in your Vanity Collection at once.' : o.kind === 'service' ? 'Applied to the character you pick.' : 'Delivered to your bags or by mail.'}</p>
+          </div>
+        {/if}
+        {#if hasFemale(art, o.sku)}
+          <div class="pmedia__sex" role="group" aria-label="Mannequin">
+            <button type="button" aria-pressed={shop.gender === 'male'} onclick={() => setGender('male')}>Male</button>
+            <button type="button" aria-pressed={shop.gender === 'female'} onclick={() => setGender('female')}>Female</button>
           </div>
         {/if}
         {#if v.model && VIEWERS['./ModelViewer.svelte']}

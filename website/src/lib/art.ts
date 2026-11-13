@@ -59,11 +59,13 @@ export function shopArt(): ShopArt | null {
   if (!ART_ON) return null;
   const keys = Object.keys(manifest);
   const pick = (p: string) => keys.filter((k) => k.startsWith(p)).map((k) => k.slice(p.length));
-  // per-offer renders (assets-private/shop-renders/<sku>/, copied as shop-render-<sku>-card|hero|cut.webp + .glb): sku → "c" "h" "x" "m"
+  // per-offer renders (assets-private/shop-renders/<sku>/, copied as shop-render-<sku>-card|hero|cut[-f].webp + [-f].glb): sku → "c" "h" "x" "m", upper case = the female variant
   const renders: Record<string, string> = {};
   for (const k of pick('shop-render-')) {
-    const m = /^(.+?)(?:-(card|hero|cut)|\.glb)$/.exec(k);
-    if (m) renders[m[1]] = (renders[m[1]] ?? '') + (m[2] === 'card' ? 'c' : m[2] === 'hero' ? 'h' : m[2] === 'cut' ? 'x' : 'm');
+    const m = /^(.+?)(?:-(card|hero|cut)(-f)?|(-f)?\.glb)$/.exec(k);
+    if (!m) continue;
+    const flag = m[2] === 'card' ? 'c' : m[2] === 'hero' ? 'h' : m[2] === 'cut' ? 'x' : 'm';
+    renders[m[1]] = (renders[m[1]] ?? '') + (m[3] || m[4] ? flag.toUpperCase() : flag); // upper case = female variant
   }
   return {
     base: '/client-art/', dp: keys.includes('shop-dp'), vp: keys.includes('shop-vp'), promo: keys.includes('shop-promo'),

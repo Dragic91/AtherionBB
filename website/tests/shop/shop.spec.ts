@@ -130,7 +130,10 @@ test('double submit makes one order; insufficient balance is explained; CSRF and
   await page.getByTestId('offer-detail').getByRole('button', { name: 'Add to cart' }).click();
   await page.goto(`${SITE}/shop/cart/`);
   const btn = page.getByRole('button', { name: 'Complete order' });
-  await Promise.all([btn.click(), btn.click({ force: true }).catch(() => {})]);
+  await expect(btn).toBeEnabled(); // the cart is priced
+  // two clicks at once; whichever lands first places the order and the other must not make a second one (the button
+  // is then busy / gone, so neither click may wait for it: the assertions below decide)
+  await Promise.all([btn.click({ timeout: 5_000 }).catch(() => {}), btn.click({ force: true, timeout: 5_000 }).catch(() => {})]);
   await expect(page.getByTestId('order-done')).toBeVisible();
   const orders = await api<{ items: unknown[] }>(page, 'GET', '/shop/orders');
   expect(orders.body.items).toHaveLength(1);

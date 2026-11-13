@@ -36,6 +36,8 @@ export const shop = $state({
   known: {} as Record<string, Offer>,
   /** cart drawer: open + the sku just added */
   drawer: false,
+  /** mannequin of armor renders (male / female), remembered per viewer: setGender() */
+  gender: 'male' as 'male' | 'female',
   added: '',
 });
 
@@ -69,6 +71,7 @@ let booting: Promise<void> | null = null;
 export function boot(): Promise<void> {
   booting ??= (async () => {
     shop.cart = read();
+    loadGender();
     try {
       // only ask for a session when this browser has signed in before (site.ts hint): no 401 noise for visitors
       let hinted = false;
@@ -221,23 +224,40 @@ type Look = { sku: string; name: string; icon: string | null; category: string |
  * mount render matched by name, else its item icon large in a quality frame over the category's painting. Builds
  * without client art get { kind: 'icon', all null } and render the neutral category surface + glyph.
  */
-export function visual(art: ShopArt | null, o: Look, size: 'card' | 'hero' = 'card'): Visual {
+export function visual(art: ShopArt | null, o: Look, size: 'card' | 'hero' = 'card', variant: Variant = 'male'): Visual {
   const none: Visual = { kind: 'icon', img: null, scene: null, icon: null, model: null };
   if (!art) return none;
-  const r = art.renders[o.sku] ?? '';
-  const model = r.includes('m') ? `${art.base}shop-render-${o.sku}.glb` : null;
+  const all = art.renders[o.sku] ?? '';
+  // armor offers have a female variant (upper-case flags, files with -f); fall back to the default render per file kind
+  const fem = variant === 'female' && /[CH]/.test(all);
+  const r = fem ? all.replace(/[a-z]/g, '').toLowerCase() : all.replace(/[A-Z]/g, '');
+  const sfx = fem ? '-f' : '';
+  const model = r.includes('m') ? `${art.base}shop-render-${o.sku}${sfx}.glb` : null;
   const key = SCENE_WORD.find(([re]) => re.test(o.name))?.[1] ?? SCENE_CAT[o.category ?? ''] ?? 'ls-eastern-kingdoms';
   const scene = art.scenes.includes(key) ? `${art.base}${key}${size === 'card' ? '-sm' : ''}.webp` : null;
-  // the transparent cutout over the category painting only when there is no hero render (the cutouts of the first
-  // render batch carry dark alpha fringes, so the studio hero render is preferred)
-  if (size === 'hero' && !r.includes('h') && r.includes('x')) return { ...none, kind: 'render', img: `${art.base}shop-render-${o.sku}-cut.webp`, scene, model, cut: true };
+  // hero/card are the complete look (round 2: cutouts are clean but carry no additive glows), so the transparent cutout
+  // over the category painting is used only when an offer has no hero render
+  if (size === 'hero' && !r.includes('h') && r.includes('x')) return { ...none, kind: 'render', img: `${art.base}shop-render-${o.sku}-cut${sfx}.webp`, scene, model, cut: true };
   const want = size === 'hero' ? 'h' : 'c';
   const alt = size === 'hero' ? 'c' : 'h';
   const pick = r.includes(want) ? want : r.includes(alt) ? alt : '';
-  if (pick) return { ...none, kind: 'render', img: `${art.base}shop-render-${o.sku}-${pick === 'h' ? 'hero' : 'card'}.webp`, model };
+  if (pick) return { ...none, kind: 'render', img: `${art.base}shop-render-${o.sku}-${pick === 'h' ? 'hero' : 'card'}${sfx}.webp`, model };
   const b = bannerFor(art, o.name) ?? (o.kind === 'bundle' && art.promo ? `${art.base}shop-promo.webp` : null);
   if (b) return { ...none, kind: 'banner', img: size === 'card' ? b.replace(/\.webp$/, '-sm.webp') : b, model };
   return { ...none, scene, icon: iconUrl(art, o.icon), model };
+}
+/** True when the offer has renders on the female mannequin too (armor offers). */
+export const hasFemale = (art: ShopArt | null, sku: string) => !!art && /[CH]/.test(art.renders[sku] ?? '');
+
+export type Variant = 'male' | 'female';
+const GENDER = 'bb:shop:mannequin';
+/** Mannequin for armor pictures and the 3D try-on: the viewer's last choice on this device (localStorage). */
+export function setGender(g: Variant) {
+  shop.gender = g;
+  try { localStorage.setItem(GENDER, g); } catch { /* storage blocked: the choice lasts for this page */ }
+}
+export function loadGender() {
+  try { if (localStorage.getItem(GENDER) === 'female') shop.gender = 'female'; } catch { /* storage blocked */ }
 }
 export const sideUrl = (art: ShopArt | null, cat: string) => (art && SIDE_CAT[cat] && art.sides.includes(SIDE_CAT[cat]) ? `${art.base}shop-side-${SIDE_CAT[cat]}.webp` : null);
 

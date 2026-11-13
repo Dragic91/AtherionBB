@@ -171,9 +171,12 @@
 .pdetail{display:grid;gap:28px;align-items:start}
 .pmedia{display:grid;gap:14px}
 .pmedia__view{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:#101014;box-shadow:0 0 0 1px rgb(255 255 255 / .08),0 30px 60px rgb(0 0 0 / .5)}
-.pmedia__view>:not(.pmedia__3d){position:absolute;inset:0}
+.pmedia__view>:not(.pmedia__3d):not(.pmedia__sex):not(.ptip){position:absolute;inset:0}
 .pmedia__3d{position:absolute;z-index:3;left:16px;bottom:16px;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgb(255 255 255 / .3);background:rgb(8 8 11 / .7);color:#fff;font:600 14px var(--bb-font-ui);cursor:pointer;backdrop-filter:blur(8px)}
 .pmedia__3d:hover{border-color:#fff}
+.pmedia__sex{position:absolute;z-index:3;right:16px;top:16px;display:flex;padding:3px;border-radius:999px;background:rgb(8 8 11 / .72);box-shadow:0 0 0 1px rgb(255 255 255 / .2);backdrop-filter:blur(8px)}
+.pmedia__sex button{min-height:34px;min-width:64px;padding:0 14px;border:0;border-radius:999px;background:none;color:#e6e6ea;font:600 13.5px var(--bb-font-ui);cursor:pointer}
+.pmedia__sex button:hover{color:#fff}.pmedia__sex button[aria-pressed=true]{background:var(--bb-brand-gold-400);color:#1a1204}
 .pmedia__view--tip .oart{justify-items:start;padding-left:14%}
 .ptip{position:absolute;z-index:2;right:7%;top:50%;translate:0 -50%;display:grid;gap:4px;width:min(46%,320px);padding:14px 16px;border-radius:6px;background:linear-gradient(180deg,rgb(14 18 38 / .94),rgb(8 10 22 / .94));box-shadow:0 0 0 1px rgb(200 200 220 / .35),0 16px 36px rgb(0 0 0 / .6);font:400 14px/1.4 var(--bb-font-body);color:#fff}
 .ptip>*{margin:0}.ptip strong{font:700 16px/1.25 var(--bb-font-display)}.ptip .w{color:#fff}.ptip .y{color:#ffd100}.ptip .g{color:#3ddc3d}
@@ -273,6 +276,7 @@
   .shero__rail{grid-auto-columns:64px;overflow-x:auto}.shero__tab{min-height:64px;padding:6px}.shero__tabtext{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .shero__rail-wrap{bottom:20px}
   .pgrid{grid-template-columns:1fr}
+  .pmedia__sex{top:auto;bottom:16px}.pmedia__sex button{min-width:56px;padding:0 10px}
   .ptip{display:none}.pmedia__view--tip .oart{justify-items:center;padding-left:0}
   .clines li.cline{grid-template-columns:64px minmax(0,1fr) auto;row-gap:6px}.cline__art{width:64px}.cline .r{grid-column:2}.cline .iconbtn{grid-row:1;grid-column:3}
 }

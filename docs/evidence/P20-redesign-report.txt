@@ -121,3 +121,28 @@ Shop-suite review shots (shop-*-1440x900.png, shop-*-390x844.png) were regenerat
   restyled points page keeps their island below the packs. Their files are not in my commits.
 - The owner preview (:8799/:4350) was not touched; refresh it from dist-private (npm run art && npm run build:private).
 - Not done: launcher shop (other agent); the account security/sessions/privacy pages only got the new section tabs.
+
+== 7. Round 2 (2026-11-13, after the renders agent's d3f309b: 822 renders + 121 composites, female armor variants) ==
+- copy-client-art.ts reads shop-renders/index.json (offers[sku].files + variants.female; folder scan only without an
+  index): female files are copied as shop-render-<sku>-card-f.webp / -hero-f / -cut-f and shop-render-<sku>-f.glb.
+  art.ts flags them in upper case (e.g. v-499718 = "chxCHXmM"). 4 929 client-art files, 2.15 GB (1 096 GLBs).
+- Male/Female mannequin toggle on armor offer pages (272 offers with variants.female): segmented control on the
+  picture (top right; bottom right on phones next to "View in 3D"), switches the picture and the 3D viewer (re-mounted
+  with model-female.glb), remembered per viewer in localStorage (bb:shop:mannequin) and applied to every armor picture
+  on the shop (cards in browse/rows, hero, cart thumbnails). Offers without a female variant show no toggle.
+- Card/hero choices re-checked with the fixed cutouts: cards keep card.webp and the hero/stage keep hero.webp, because
+  the renders report states hero/card are the complete look (cutouts carry no additive glows); cutout.webp stays the
+  fallback when an offer has no hero render.
+- Offer page: the server-rendered loading box now paints once before a fast cached offer replaces it, so the largest
+  paint is the shell (Lighthouse shop-item 91-93, was 88-91 on reruns).
+- tests/shop/shop.spec.ts "double submit": waits for the priced cart, then fires both clicks with a 5 s cap and lets
+  the existing assertions decide (order done, exactly 1 order). Before, the non-forced click waited forever whenever the
+  forced one placed the order first (timing race, ~1 in 3 runs here). No assertion changed.
+- Tests after round 2: vitest 52/52; builds OK (item page JS 44.0 KB gz of 45); shop suite 21/21 twice in a row;
+  main e2e + axe 216 passed / 1 skipped; axe 0 violations on the private armor page (picture and 3D view open) and the
+  shapeshift page, 1280 and 390; Lighthouse shop-home 99, shop-browse 100, shop-item 91-93, shop-points 92.
+- Owner preview: dist-private rebuilt (npm run art && npm run build:private); :4350 serves it (checked: the armor
+  offer's render flags and shop-render-v-499718-f.glb answer 200).
+- Screenshots: after-shop-armor-{male,female}-{1440,390}.png, after-shop-armor-{male,female}-3d-{1440,390}.png,
+  after-shop-armor-browse-female-{1440,390}.png (cards follow the remembered choice), after-shop-shapeshift-{1440,390}.png
+  (v-218761 Incarnation: Snow Primal Dog, creature render, no toggle); contact sheet contact-sheet-p20-variants.png.

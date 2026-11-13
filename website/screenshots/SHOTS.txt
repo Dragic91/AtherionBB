@@ -77,3 +77,5 @@ compare-classic-wow.png  reference classic-desktop.png vs classes-1440x900.png
 # account, login, forgot (dist-private :4333), register, shop-home-public, shop-browse-public, login-public (dist-public
 # :4332), signed in as BBPLAYER against a private test bb-api (:8797, bb_shop_test); after-shop-home-slide2-*.png and
 # after-shop-item-3d-*.png (3D viewer open). Contact sheet: contact-sheet-p20-redesign.png.
+# Round 2: after-shop-armor-{male,female}[-3d]-<w>.png (v-499718), after-shop-armor-browse-female-<w>.png,
+# after-shop-shapeshift-<w>.png (v-218761); contact-sheet-p20-variants.png.

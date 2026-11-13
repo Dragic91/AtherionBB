@@ -3,7 +3,7 @@
 // Every file is selected by name below, converted/resized to WebP with sharp (videos and posters are copied as they are),
 // and recorded in public/client-art/manifest.json (key → pack path). Only `astro dev` and PRIVATE_ART=1 builds use it.
 // Usage: npm run art [-- <pack dir>]   (default: $BB_ASSET_PACK or ../../assets-private)
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CLASSES } from '../src/lib/classes.ts';
@@ -72,14 +72,28 @@ for (const f of ls(`${STORE}/image/shop/mounts`, /\.webp$/)) IMAGES[`shop-banner
 // from the client models (assets-private/shop-renders/<sku>/{card,hero}.webp + model.glb, written by the P20 renders
 // pipeline; optional: the shop falls back to mount renders / icon-over-painting until they exist).
 for (const f of ls(`${STORE}/image/shop/sidebar`, /\.(webp|png)$/)) IMAGES[`shop-side-${f.replace(/\.(webp|png)$/, '')}`] = [`${STORE}/image/shop/sidebar/${f}`, 480, { trim: true, quality: 86 }];
+// Files per offer come from shop-renders/index.json (offers[sku].files + variants.female, round 2: armor offers also on
+// the female mannequin); without an index the folders are scanned for the default names. Female files get an -f suffix:
+// shop-render-<sku>-card-f.webp, -hero-f, -cut-f, shop-render-<sku>-f.glb.
 const RENDERS = 'shop-renders';
 const MODELS: Array<[string, string]> = [];
-for (const sku of existsSync(join(pack, RENDERS)) ? readdirSync(join(pack, RENDERS)).filter((d) => /^[a-z0-9-]+$/.test(d) && statSync(join(pack, RENDERS, d)).isDirectory()) : []) {
-  const d = `${RENDERS}/${sku}`;
-  if (existsSync(join(pack, d, 'card.webp'))) IMAGES[`shop-render-${sku}-card`] = [`${d}/card.webp`, 720, { quality: 86 }];
-  if (existsSync(join(pack, d, 'hero.webp'))) IMAGES[`shop-render-${sku}-hero`] = [`${d}/hero.webp`, 1920, { quality: 84, small: 960 }];
-  if (existsSync(join(pack, d, 'cutout.webp'))) IMAGES[`shop-render-${sku}-cut`] = [`${d}/cutout.webp`, 1200, { quality: 86 }];
-  if (existsSync(join(pack, d, 'model.glb'))) MODELS.push([`${d}/model.glb`, `shop-render-${sku}.glb`]);
+type RenderFiles = { hero?: string; card?: string; cutout?: string; model?: string };
+const renderIndex: Record<string, { files?: RenderFiles; variants?: { female?: RenderFiles } }> | null = existsSync(join(pack, RENDERS, 'index.json'))
+  ? JSON.parse(readFileSync(join(pack, RENDERS, 'index.json'), 'utf8')).offers ?? null
+  : null;
+const addRender = (sku: string, f: RenderFiles, sfx: string) => {
+  const has = (p?: string) => !!p && existsSync(join(pack, RENDERS, p));
+  if (has(f.card)) IMAGES[`shop-render-${sku}-card${sfx}`] = [`${RENDERS}/${f.card}`, 720, { quality: 86 }];
+  if (has(f.hero)) IMAGES[`shop-render-${sku}-hero${sfx}`] = [`${RENDERS}/${f.hero}`, 1920, { quality: 84, small: 960 }];
+  if (has(f.cutout)) IMAGES[`shop-render-${sku}-cut${sfx}`] = [`${RENDERS}/${f.cutout}`, 1200, { quality: 86 }];
+  if (has(f.model)) MODELS.push([`${RENDERS}/${f.model}`, `shop-render-${sku}${sfx}.glb`]);
+};
+const renderSkus = renderIndex ? Object.keys(renderIndex) : existsSync(join(pack, RENDERS)) ? readdirSync(join(pack, RENDERS)).filter((d) => statSync(join(pack, RENDERS, d)).isDirectory()) : [];
+for (const sku of renderSkus.filter((d) => /^[a-z0-9-]+$/.test(d))) {
+  const e = renderIndex?.[sku];
+  addRender(sku, e?.files ?? { card: `${sku}/card.webp`, hero: `${sku}/hero.webp`, cutout: `${sku}/cutout.webp`, model: `${sku}/model.glb` }, '');
+  const fem = e?.variants?.female ?? (renderIndex ? undefined : { card: `${sku}/card-female.webp`, hero: `${sku}/hero-female.webp`, cutout: `${sku}/cutout-female.webp`, model: `${sku}/model-female.glb` });
+  if (fem) addRender(sku, fem, '-f');
 }
 for (const c of CLASSES) {
   IMAGES[`crest-${c.slug}`] = [`logos/class-crest-${c.slug}.webp`, 256, { trim: true, quality: 90 }];

@@ -3,10 +3,10 @@
   // in a quality-coloured frame over the category's painting with a rarity glow. Builds without client art draw the
   // category's colour field and a line glyph instead. Decorative (the name is always next to it).
   import SIcon from './SIcon.svelte';
-  import { GLYPH, visual, type ShopArt } from './shop.svelte.ts';
+  import { GLYPH, shop, visual, type ShopArt } from './shop.svelte.ts';
   type Look = { sku: string; name: string; icon: string | null; category: string | null; kind?: string; quality?: number | null };
   let { offer, art = null, size = 'card', eager = false }: { offer: Look; art?: ShopArt | null; size?: 'card' | 'hero' | 'thumb'; eager?: boolean } = $props();
-  const v = $derived(visual(art, offer, size === 'hero' ? 'hero' : 'card'));
+  const v = $derived(visual(art, offer, size === 'hero' ? 'hero' : 'card', shop.gender)); // armor: the viewer's mannequin choice
   const glyph = $derived(offer.kind === 'bundle' ? 'package' : GLYPH[offer.category ?? ''] ?? 'star');
   let broken = $state(false);
 </script>
