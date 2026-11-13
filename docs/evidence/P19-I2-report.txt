@@ -76,10 +76,10 @@ Core commits on bb/p19-i2 (pushed to remote bb, not merged): 852113cdf (8 SQL fi
 BUILD_TESTING=ON, make -j4): rc 0. Settings: conf/verify-all.json -> run/verify-etc-p19-i2 (= verify-etc-fix-gate4
 with SourceDirectory -> the worktree), run/modules-p19-i2 (= modules-fix-gate4).
 - source stage alone: VERIFY ALL: PASSED (9 passed) .cache/verify-all/20261113-043903/report.json
-- full run final1 (source,build,unit,harness,gameplay; 184 scenarios = 13 new + 62 upstream cases naming a changed
+- full run final2 (source,build,unit,harness,gameplay; 184 scenarios = 13 new + 62 upstream cases naming a changed
   item + 85 Bloodforged/Worldforged/Bazaar/vanity/shop/High Risk/Crow's Cache/challenge/cache system cases + the
   item/quest bb-P19-* cases; list ~/bb-runtime/run/p19-i2/list-final.txt): STARTED after the release gate ended,
-  RESULT PENDING at hand-back -> ~/bb-runtime/run/verify-p19-i2/final1(.log).
+  RESULT PENDING at hand-back -> ~/bb-runtime/run/verify-p19-i2/final2(.log); --gameplay-jobs 1 --gameplay-db-workers 2 (host memory limit). final1 (db-workers 4) was stopped in the build stage.
 - not yet done: negative run (data checks without the SQL = item_query_mismatches "before" count), parity re-run on
   the verify world (after count).
 Expected metric: item_query_mismatches before = every field listed in the 12 data checks (11,509 items) differs on
