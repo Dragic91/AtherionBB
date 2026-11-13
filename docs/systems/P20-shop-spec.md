@@ -711,6 +711,11 @@ On login (after `CMSG_EXTENSION_INITIALIZED`), on every wallet change and on del
 `shop_notice` rows → `BB_SHOP_NOTICE {kind, sku, item, from?, orderId}` → a toast (style `VanityItem` for unlocks, `Item` for
 items, a new `ShopNotice` style using `store-toast` for gifts/refunds) and a chat line.
 
+**CHANGED (core, gate 4 fix, bb/fix-gate4):** at login the core sends only the native DP counter (SMSG 0x0905); the
+`BB_SHOP_BALANCE` addon whisper is sent when the Bronzebeard_Shop addon says `hello` (it does on PLAYER_ENTERING_WORLD),
+after a purchase/wallet change, and with unseen notices. A player with nothing waiting gets no chat packet at login
+(the unsolicited whisper reached every character, addon or not, and broke the mulgore-nauchol "hears nothing" checks).
+
 ### 10.5 Core config (`server/conf/modules/…` overrides, CLAUDE.md rule 3)
 
 `Shop.Enable` (0) · `Shop.RealmId` · `Shop.Delivery.PollSeconds` (5) · `Shop.Delivery.MaxRetries` (10) ·

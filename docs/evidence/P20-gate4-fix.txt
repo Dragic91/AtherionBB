@@ -1,0 +1,76 @@
+== P20 gate 4 fix (gate 20261113-002350 at core 942b5e0c3), 2026-11-13
+Branch bb/fix-gate4 (worktree ~/bb-runtime/wt/fix-gate4, from 942b5e0c3), pushed to remote bb (E:\Bronzebeard\repo\core\azerothcore-wotlk-coa).
+NOT merged into bronzebeard/main, NOT deployed; live install and servers untouched.
+Build: ~/bb-runtime/build-fix-gate4 (clang 18, RelWithDebInfo, static scripts/modules, TOOLS_BUILD=all, BUILD_TESTING=ON, make -j6).
+Verify settings: conf/verify-all.json -> build-fix-gate4, run/verify-etc-fix-gate4/worldserver.conf (= gate verify-etc with
+SourceDirectory -> the worktree), run/modules-fix-gate4 (= copy of the gate's run/verify-modules, so Shop.Enable=1, TestMode=1 as in the gate).
+
+-- Commits (on 942b5e0c3)
+188ef77a3 vanity_purchase harness: extract the P20 seasonal/DP shop dispatch
+12e56135b P20 shop: no unsolicited BB_SHOP_BALANCE whisper at login
+4a8bf3e73 molten-core-magmadar-ancient-cycle: keep Divine Shield up through the first Ancient cast
+df98c24d9 bb-P20-concurrency-one-wallet: wait for the asynchronous purchase replies
+
+-- 1. Harness apps/coa-tests/vanity_purchase
+Cause: P20 added VANITY_CURRENCY_SEASONAL_POINTS and calls to BronzebeardShop::HandleSeasonalPointRequest /
+HandleDonationPointRequest in Cosmetics::HandlePointSpendRequest; the harness extracts that method into cases.cpp, which no
+longer compiled. Fix: extract the constant, stub both hooks following the real bodies (the harness asserts the real bodies in
+BronzebeardShop.cpp still have the Enable / entitled / SeasonalPoints guards, so the stub cannot drift). New cases: Shop.Enable=0
+keeps old behaviour (DP delivers, seasonal ignored); Shop.Enable=1 unowned DP request = shop purchase, not a free delivery;
+owned = DeliverVanityItem; seasonal answered once ("Seasonal Points are not used on Bronzebeard.") or ignored with
+Shop.SeasonalPoints=1; Bazaar Tokens and unknown currencies never reach the shop. All existing asserts unchanged.
+Mutation check: disabling the HandleDonationPointRequest short-circuit in AscensionCompat.cpp -> harness assertion fails (restored).
+Result: harness stage 163 passed, 0 failed (vanity_purchase PASS).
+
+-- 2. mulgore-nauchol-first-approach / mulgore-nauchol-disguise-return
+Cause (P20 core, real server behaviour): ShopPlayerScript::OnPlayerLogin queued SendBalance 3 s after every login. SendBalance
+sends the native DP counter (SMSG 0x0905) AND a BB_SHOP_BALANCE addon whisper (SMSG_MESSAGECHAT, LANG_ADDON) to every character,
+with or without the Bronzebeard_Shop addon and with nothing bought. The stranger snapshots system_messages 1 s after login, the
+whisper arrives during the 3 s wait -> +1 -> "Nauchol says nothing" failed. The metric was right: an unsolicited chat packet.
+Fix: login sends only the native counter (BalancePush::NativeCounterOnly); the Vanity Store reads 0x0905. The addon still gets
+BB_SHOP_BALANCE: it sends hello on PLAYER_ENTERING_WORLD (client/addons/Bronzebeard_Shop/Bronzebeard_Shop.lua:318-321) and hello
+answers CONFIG + BALANCE; purchases, wallet changes and unseen notices still push it (PushNotices only when a notice exists).
+Spec note added: docs/systems/P20-shop-spec.md 10.4 "CHANGED (core, gate 4 fix)" (Bronzebeard repo, uncommitted).
+Result: both scenarios pass; all 12 bb-P20-* pass (web-order-arrives-with-toast "balance was pushed" now proves the post-delivery push).
+
+-- 3. molten-core-magmadar-ancient-cycle ("Could not apply fixture aura", hero health 0)
+Cause: scenario fixture, NOT P19.G1/G3 and NOT P20. Divine Shield 642 lasts 12 s; the scenario applied it at the pull, waited
+25 s and refreshed it only at 39 s, so the hero was unshielded ~16-39 s = the whole 31.9-35.9 s first-cast window. The first
+Ancient spell is random (urand in boss_magmadar_coa). Ancient Hysteria 2105311 / Ancient Dread 2105312 carry
+SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE (all stats): UpdateMaxHealth recalculates max health from stats (2,000,000,000 -> 2609),
+then Magmadar's melee kills the hero and the 39 s refresh fails. Fury/Despair first -> pass.
+Evidence: probes snapshotting health/max_health/spell_go_count per pull:
+  this branch before the fix: 3 of 6 pulls died (Dread, Dread, Hysteria first; max_health 2609, health 0), Fury-first pulls passed
+  pre-merge build P19.I1Q7 (74794236d, before G1/G3 and P20): 8 of 12 pulls died, each Hysteria- or Dread-first
+  -> same behaviour before the merges; the earlier gates drew Fury/Despair first.
+Fix: refresh the shield at 10 s, 20 s and right after the 25 s no-cast asserts (cadence <12 s), so every Ancient lands on a
+shielded hero; spell_go_count still counts the SPELL_GO. Probe after the fix: 10 pulls, first spell Dread x2, Hysteria x1,
+Fury x6, Despair x1 -> all passed, max_health stays 2,000,000,000.
+
+-- 4. Found while running the P20 set: bb-P20-concurrency-one-wallet (also fails on unchanged P20 build 6e971b2f6 when run alone)
+Cause: purchase replies come from AsyncCommitTransaction + a follow-up async query; the scenario checked them once 3 s of
+simulated time after the buys (~50 ms real when run alone). With a 15 s wait both replies arrive (main SUCCESS, alt
+insufficient_funds). Fix: within_ms 5000 on the first checks, then the discriminating checks (1 purchase, 5 DP, 1 order) repeated
+after both answers. 4/4 runs alone passed.
+
+-- Final verification (worktree, commit df98c24d9, worldserver sha256 8087ee4b3608cd4b...)
+python3 -B tools/verify_all.py --stages source,build,unit,harness,gameplay --base bronzebeard/main --jobs 6 --gameplay-jobs 1
+  --gameplay-db-workers 4 --scenario <42 below>
+  source   PASSED  10 passed, 0 failed
+  build    PASSED
+  unit     PASSED
+  harness  PASSED  163 passed, 0 failed, 0 unavailable, 65 excluded (incl. vanity_purchase, extension_packets)
+  gameplay PASSED  42 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+  VERIFY ALL: PASSED  ~/bb-runtime/run/fix-gate4/final2/report.json
+Scenarios: mulgore-nauchol-first-approach, mulgore-nauchol-disguise-return, mulgore-nauchol-disguise-line,
+molten-core-magmadar-ancient-cycle, molten-core-magmadar-fierce-blow, molten-core-fierce-blow-windows,
+molten-core-geddon-heating-up, molten-core-ragnaros-super-nova, molten-core-ragnaros-survives-majordomo,
+molten-core-shazzrah-time-stop-mass-slow, bb-P19-G13-gameobject-query-matches-cache-1..10, bb-P19-G13-objects-work-in-game,
+gameobject-spawn-scale, all 12 bb-P20-*, vanity-deliver-binds-item, vanity-deliver-templated-items,
+feather-of-ancients-vanity-alt, feather-of-ancients-mailed-warchest-vanity-alt, starter-vanity-items,
+bb-G01-bazaar-prices-match-client, heirloom-vendor-hides-owned-vanity-9440, bb-B04-vanity-heirlooms-need-level-60.
+Not in the gate catalog (Bronzebeard scope excludes them, they time out / "Invalid player level" here too): barbarian-ancestral-keg-
+gameobject, stormbringer-thunderkeg-gameobject, starcaller-ground-molten-core, molten-core-geddon-living-bomb-explosion,
+molten-core-gehennas-flame-orb, molten-core-lucifron-encounter, molten-core-pull-knockback-immunity.
+Note: in one earlier 49-case run molten-core-magmadar-fierce-blow failed once ("repeats Fierce Blow inside the repeat window",
+actual 1) and passed alone and in the final run; not touched by this branch - watch it in the next gate.
