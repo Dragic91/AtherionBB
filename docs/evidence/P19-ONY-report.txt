@@ -1,0 +1,150 @@
+P19-ONY: the Alliance Onyxia attunement chain as live Bronzebeard ran it (worktree p19-ony, branch bb/p19-ony,
+base bb/bronzebeard/main 7987541b1) - 2026-11-13
+=================================================================================================================
+
+Scope: the Alliance attunement end to end (The True Masters 4185-4224 with Lady Katrana Prestor and Ragged John, Marshal
+Windsor 4241/4242, A Crumpled Up Note 4264, A Shred of Hope 4282, Jail Break! 4322, Stormwind Rendezvous 6402, The Great
+Masquerade 6403, The Dragon's Eye 6501, Drakefire Amulet 6502), plus a check of the Horde chain (4903 -> 6602).
+Rows: refs/parity/P19-quests.tsv giver/ender rows of these quests, P19-gameobjects.tsv Data1 of the BRD cell doors.
+Status of every row: refs/parity/P19-ONY-done.tsv.
+
+What was broken
+---------------
+Patch 3.2 removed the Onyxia attunement, and both the stock AzerothCore data and the CoA world followed. Live
+Bronzebeard (Classic+) still ran it: every Alliance quest of the chain is in the warcraft-reborn quest cache (rows
+1200-1452), and so are the event NPCs (Lady Katrana Prestor 1749, Marshal Windsor 9023, Marshal Reginald Windsor 9682,
+Reginald Windsor 12580, Squire Rowe 17804, Dughal 9022, Tobias 9679, Jaz, Ograbisi, Shill Dinger, Crest Killer), Lady
+Prestor's advice gossip (npc_text 2693-2696), Ragged John's story (2713-2723), Dughal's/Tobias' gossip (2846/2847) and
+Rowe's "champion" text (9066). Upstream AzerothCore (master 2948c203f, 2026-11-12) has no script for any of it either:
+no Windsor/Prestor/Masquerade C++, no SmartAI, no starters/enders for these quests.
+In our world DB (verify world = main):
+ - 21 missing quest relations: no giver for 4185 4186 4223 4224 4241 4242 4282 4322 6402 6403 6501, no ender for 4185 4186
+   4223 4224 4241 4242 4282 4322 6402 6403; 4185/4186/4223/4224 disabled as "Deprecated quest".
+ - Lady Katrana Prestor had no spawn and no gossip; Ragged John's story menus were gone (only the SmartAI credit for
+   4224 on menu 2725 was left); Squire Rowe had only an emote SmartAI.
+ - No escort script/paths for Jail Break! or The Great Masquerade.
+ - BRD prison Cell Doors 170562-170569 had no lock (Data1 0, live 699 = Prison Cell Key 11140 / Lockpicking 250).
+ - Quest fields of the chain already matched the cache (P19.Q2/Q3, Q7); only 6502 NextQuestInChain 79738 differs (no
+   such quest anywhere, kept 0).
+
+What was fixed (core bb/p19-ony, see Commits)
+--------------------------------------------
+SQL (data/sql/updates/pending_db_world/):
+  rev_20261119_20_bb_p19_ony_01_quest_chain.sql         10 givers + 10 enders (+6501 giver), 4 disables removed.
+      Ender = the NPC on the quest's own QuestSuperTrack.dbc turn-in node (all 0.0 yd); giver = ender of the previous
+      chain quest; 6403 giver Reginald Windsor = speaker of the cached Details text.
+  rev_20261119_20_bb_p19_ony_02_npcs_scripts_cells.sql  Lady Katrana Prestor spawn 12320001 on QST objective node 5424
+      (Z on the probed throne-room floor 115.25), gossip flag; ScriptNames for 1749 9023 9022 9679 17804 12580; Rowe's
+      emote SmartAI replaced; cell doors 170562-170569 Data1 = 699 (cache rows 5657-5664).
+  rev_20261119_20_bb_p19_ony_03_escort_paths.sql        script_waypoint 9023 (40 points) and 12580 (28 points).
+  rev_20261119_20_bb_p19_ony_04_ragged_john_story.sql   Ragged John's 12-page story menus (npc_text 2714-2725, options
+      = broadcast texts 5007-5038), shown only while 4224 is taken.
+C++:
+  src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/brd_jail_break.cpp
+      npc_marshal_windsor (escort 4322: stops at Dughal's cell until he is freed by gossip, opens the supply room,
+      takes his gear and becomes Marshal Reginald Windsor 9682 with Windsor's Frenzy, waits at the cells of Jaz +
+      Ograbisi, Shill Dinger and Crest Killer until the player opens them and the prisoners (they turn hostile) are dead,
+      waits at Tobias' cell for the gossip, grants the group quest event at the exit, leaves 15 s later; his death fails
+      the quest), npc_dughal_stormwing, npc_tobias_seecher.
+  src/server/scripts/EasternKingdoms/zone_stormwind_great_masquerade.cpp
+      npc_lady_katrana_prestor (4185 advice gossip -> quest event), npc_squire_rowe ("Let Marshal Windsor know that I am
+      ready." after 6402: blue firework, Reginald Windsor rides in on Mercutio, dismounts, greets, offers 6403; one
+      event at a time; an unaccepted Windsor leaves after 10 min), npc_reginald_windsor (6403: zone yells, General
+      Marcus Jonathan's gate scene with six royal guards that kneel, guards salute him on the way, "I am ready" gossip
+      before the keep, throne-room scene: the unmasking, Lady Prestor Transforms 20409 (Lady Onyxia 12756), four
+      royal guards become Onyxia's Elite Guards 12739 and attack Bolvar, Windsor Death 20465, Onyxia flees (despawn,
+      respawn 30 min); when the guards are dead Bolvar and the dying Windsor speak and the group gets the quest event;
+      Bolvar is reset; Windsor's death during the escort fails 6403).
+  eastern_kingdoms_script_loader.cpp: the two AddSC calls.
+  Every spoken line is the client's broadcast_text (no creature_text rows); order and timing reconstructed from the
+  classic emulator script (cmangos mangos-classic d3e2171 npc_marshal_windsor / npc_squire_rowe / npc_reginald_windsor).
+
+Sources and reconstruction
+--------------------------
+ - Live: quest cache (quest data, starter of 6403), creature cache (event NPC identities), npc cache (all gossip
+   pages), gameobject cache (cell lock 699), the client's QuestSuperTrack/SuperTrack.dbc (every turn-in node, Lady
+   Prestor's node 5424, Ragged John's 4043).
+ - Reconstruction (no Bronzebeard source holds it): escort paths and event positions (cmangos script_waypoint
+   9023/12580 and the script's Position constants), event order/timing, spell ids (all exist in our Spell.dbc).
+   Every path point was probed on our maps (refs/parity/tools/p19_ony_probe.py, point_ground_gap): BRD and the
+   Stormwind streets lie within 0.5 yd of the ground; the 3.3.5 keep stairs and throne room are ~6 yd off the classic
+   Z, so those points take the probed floor and the stairs got two points of their own (24/25).
+ - Invented, flagged: the four throne-room royal guards are placed by the script beside Lady Prestor (offsets probed
+   on the floor) because the 3.3.5 keep has no royal guard left there; Lady Prestor's facing (toward the door).
+
+Before / after (refs/parity/tools/parity.py; before = verify world coa_test_f99bafc81f58 (main), after = verify
+world of run t4 with this batch's SQL)
+-------------------------------------------------------------------------------------------------------------------
+                                                  before   after
+ chain quests with giver/ender rows                 21       1   (6403 giver Reginald Windsor "unspawned": summoned by
+                                                                    Squire Rowe's script - explained)
+ quests giver_or_ender_issue (all)                 263     253
+ BRD cell doors differs (Data1)                      8       0
+ gameobjects matched / differs                 10114/539  10122/531
+ chain quest field rows                              2       2   (4185 CompletedText "(NULL)" and 6502 79738: kept)
+
+Verification (scenarios in apps/coa-gameplay-test/scenarios, generator refs/parity/tools/p19_ony_scenarios.py)
+ - bb-P19-ONY-alliance-chain-quests: Alliance 60 takes and hands in 4185 (Lady Prestor's 4-page gossip completes it),
+   4186, 4223, 4224 (Ragged John's 12-page story completes it), 4241, 4242 (Windsor in his BRD cell), 4264, 4282,
+   6402 (Squire Rowe), 6501, 6502 through the native packets; Drakefire Amulet 16309 awarded. Katrana's spawn is on
+   the ground and visible. Escorts are fixtures here.
+ - bb-P19-ONY-jail-break-escort: prison cleared (setup), cell opened, 4322 taken; Windsor's whole escort with 13
+   checked broadcast lines, Dughal and Tobias freed by gossip, the gear change to 9682, the three prisoner fights
+   (prisoners turn attackable when their cell opens), quest event at the exit, Windsor leaves; Maxwell pays 12065.
+ - bb-P19-ONY-jail-break-windsor-dies-restart: Windsor dies -> 4322 failed (status 5); abandon, instance reset,
+   Windsor and his locked cell back, quest takeable and the escort starts again.
+ - bb-P19-ONY-great-masquerade: Rowe's gossip, Reginald rides in and greets, 6403 taken; Jonathan's gate scene, the
+   "I am ready" gossip, the keep scene: unmasking line, Prestor carries 20409, four Onyxia's Elite Guards 12739,
+   Onyxia's lines and flight, guards killed, Windsor's last words, quest complete, Lady Prestor's respawn timer 1800 s,
+   Bolvar takes 6403 and offers 6501.
+ - bb-P19-ONY-masquerade-windsor-dies-restart: Reginald dies -> 6403 failed; corpse despawn frees the event, Rowe
+   signals again, a new Windsor offers 6403 again.
+ - bb-P19-ONY-horde-chain-quests: 4903 -> 4941 -> 4974 -> 6566 -> 6567 -> 6568 -> 6569 -> 6570 (Amulet of Draconic
+   Subversion disguise) -> 6582/6583/6584 -> 6585 -> 6601 -> 6602, Drakefire Amulet 16309: passes unchanged.
+ - bb-P19-ONY-quest-data-matches-cache (data check): the 20 cached chain quests match the live quest cache (all fields
+   in the parity text form + the restored relations) and the 8 cell doors answer with lock 699.
+ - Negative run neg-1 (this batch's 4 SQL files held out, same binary): 6 of 7 fail where expected (4185 not
+   takeable, Rowe offers no option, 4322 not takeable twice, data check 4185 2 field mismatches = the relations);
+   the Horde chain passes (nothing of it was changed).
+ - Errors.log: final-1 (with this batch) 18,247 lines = main's count (P19.G2/P1 final-2: 18,247); vs neg-1: 0 new
+   lines; the 6 gone are neg-1's "Script named 'npc_...' is not assigned" for this batch's scripts without its SQL.
+
+Verify runs
+-----------
+ t1-t8: exploratory (scenario and script fixes: gossip option ids of DB menus, door use, Reginald must not despawn at
+   the escort end, cleanup steps so the shared world is ready for the next case).
+ final-1 (core 2c7ea332f): all bb-* scenarios + the 7 new ones (147; the only touched upstream scenario,
+   wisdomball-blackrock-depths-instant, is out of the Bronzebeard scope: bronzebeard_scope.py --excluded)
+   $ python3 -B tools/verify_all.py --settings conf/verify-all.json --gameplay-jobs 1 --gameplay-db-workers 4 \
+       --stages source,build,unit,harness,gameplay --base bb/bronzebeard/main --jobs 6 \
+       --harness prestige_realm_cap extension_packets warcraft_reborn --scenario <147 ids, ~/p19ony/final-scenarios-final-1.txt>
+   source 9/9, build, unit 1/1, harness 3/3 PASSED; gameplay 147 passed, 0 failed (3550 s)
+   -> VERIFY ALL: PASSED (/home/bronzebeard/bb-runtime/run/verify-p19-ony/final-1/report.json)
+
+Commits
+-------
+ core bb/p19-ony 2c7ea332f (pushed to bb; base 7987541b1): 4 SQL files, 2 new script files + loader, 7 scenarios.
+ repo main: GUID-RANGES reservation (92bafa6), then generators refs/parity/tools/p19_ony_{data,probe,sql,scenarios}.py,
+   refs/parity/P19-ONY-done.tsv, GUID-RANGES (12320001 used), this report.
+ Config changes needed: none. Live realm untouched, 95-gate.sh not run.
+
+Open items
+----------
+ - Horde chain: 10 of its 14 quests (4903 4941 6566 6567 6568 6569 6570 6585 6601 6602) are in no live cache, so no live
+   data exists for them; they keep the stock data and work. 4974's live completion text is "Return to your Capital."
+   and its QuestSuperTrack turn-in node 131 lies in Booty Bay (-14439, 483) - no NPC there; ender kept Thrall.
+ - Onyxia's Elite Guard 12739 and Lady Onyxia 12756 are in no live cache (the 3.3.5 transform is display-only, so the
+   cache would hold 12756 only if queried); whether live Bronzebeard turned guards into 12739 is unproven.
+ - Event paths/positions/timings are the classic reconstruction (no Bronzebeard source); the four throne-room guards
+   are script-placed.
+ - Lock 699 is enforced by the spell path (key/lockpick); GameObject::Use of a door does not check locks in AC (the
+   scenarios open the doors with the use request of a GM-flagged test account; a plain player's client casts the
+   key's Opening 3366 / Pick Lock). Not changed here (core behaviour).
+ - Onyxia's Lair entry still does not require the Drakefire Amulet (3.3.5 has no attunement; no live source says
+   Bronzebeard gated the lair) - owner question 1.
+
+Owner questions
+---------------
+ 1. Should Onyxia's Lair require the Drakefire Amulet 16309 (classic attunement)? Default: no gate (no live source).
+ 2. Lady Prestor respawn after the Masquerade: 30 minutes (classic). Keep?
+ 3. The four script-placed throne-room guards (no 3.3.5 royal guard stands in the old throne room). Keep?

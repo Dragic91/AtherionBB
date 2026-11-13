@@ -1,0 +1,34 @@
+id	kind	field	status	reason	source_row
+4185	giver_none_scripted?	creature_queststarter	fixed	Bolvar 1748 (ender of 4184; chain NextQuestInChain); disable removed	questcache 1203
+4185	ender_none_scripted?	creature_questender	fixed	Bolvar 1748 (QST turn-in node 1127); objective = Lady Katrana Prestor advice gossip (new spawn 12320001, QST node 5424, script npc_lady_katrana_prestor)	questcache 1203; npccache 153-156
+4185	differs	CompletedText->QuestCompletionLog	kept	cache value is the literal (NULL); ours empty (as P19.Q2/Q3)	questcache 1203
+4186	giver_none_scripted?	creature_queststarter	fixed	Bolvar 1748 (ender of 4185); disable removed	questcache 1204
+4186	ender_none_scripted?	creature_questender	fixed	Magistrate Solomon 344 (QST node 1200)	questcache 1204
+4223	giver_none_scripted?	creature_queststarter	fixed	Magistrate Solomon 344 (ender of 4186); disable removed	questcache 1205
+4223	ender_none_scripted?	creature_questender	fixed	Marshal Maxwell 9560 (QST node 175)	questcache 1205
+4224	giver_none_scripted?	creature_queststarter	fixed	Marshal Maxwell 9560 (ender of 4223); disable removed	questcache 1206
+4224	ender_none_scripted?	creature_questender	fixed	Marshal Maxwell 9560 (QST node 175); objective = Ragged John story gossip (menus 2714-2725 restored, npc_text 2713-2723 in the live npc cache)	questcache 1206; npccache 157-167
+4241	giver_none_scripted?	creature_queststarter	fixed	Marshal Maxwell 9560 (ender of 4224)	questcache 1207
+4241	ender_none_scripted?	creature_questender	fixed	Marshal Windsor 9023 (QST node 1605, map 230)	questcache 1207
+4242	giver_none_scripted?	creature_queststarter	fixed	Marshal Windsor 9023 (ender of 4241)	questcache 1208
+4242	ender_none_scripted?	creature_questender	fixed	Marshal Maxwell 9560 (QST node 175)	questcache 1208
+4282	giver_none_scripted?	creature_queststarter	fixed	Marshal Windsor 9023 (ender of 4264)	questcache 1217
+4282	ender_none_scripted?	creature_questender	fixed	Marshal Windsor 9023 (QST node 1605)	questcache 1217
+4322	giver_none_scripted?	creature_queststarter	fixed	Marshal Windsor 9023 (ender of 4282); escort script npc_marshal_windsor + script_waypoint 9023	questcache 1227
+4322	ender_none_scripted?	creature_questender	fixed	Marshal Maxwell 9560 (QST node 175)	questcache 1227
+6402	giver_none_scripted?	creature_queststarter	fixed	Marshal Maxwell 9560 (ender of 4322)	questcache 1442
+6402	ender_none_scripted?	creature_questender	fixed	Squire Rowe 17804 (QST node 718)	questcache 1442
+6403	giver_none_scripted?	creature_queststarter	fixed	Reginald Windsor 12580 (cached Details speaker), summoned by Squire Rowe's gossip (npc_squire_rowe); escort npc_reginald_windsor + script_waypoint 12580	questcache 1443
+6403	ender_none_scripted?	creature_questender	fixed	Bolvar 1748 (QST node 1127)	questcache 1443
+6501	giver_none_scripted?	creature_queststarter	fixed	Bolvar 1748 (ender of 6403)	questcache 1451
+6502	differs	NextQuestInChain->RewardNextQuest	kept	cache 79738 is in neither our DB nor the cache (P19.Q2/Q3 kept 0)	questcache 1452
+170562	differs	Data1	fixed	lock 699 (Prison Cell Key 11140 / Lockpicking 250)	gameobjectcache 5657
+170563	differs	Data1	fixed	lock 699	gameobjectcache 5658
+170564	differs	Data1	fixed	lock 699	gameobjectcache 5659
+170565	differs	Data1	fixed	lock 699	gameobjectcache 5660
+170566	differs	Data1	fixed	lock 699	gameobjectcache 5661
+170567	differs	Data1	fixed	lock 699	gameobjectcache 5662
+170568	differs	Data1	fixed	lock 699	gameobjectcache 5663
+170569	differs	Data1	fixed	lock 699	gameobjectcache 5664
+4903	horde_chain	cache	open	not in the live quest cache (also 4941 6566 6567 6568 6569 6570 6585 6601 6602): stock data kept; the chain works (bb-P19-ONY-horde-chain-quests)	-
+4974	horde_chain	CompletedText	kept	matches the cache ("Return to your Capital."); QST turn-in node 131 lies in Booty Bay, ender kept Thrall 4949 (no other source)	questcache 1289
