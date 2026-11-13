@@ -497,6 +497,7 @@ async fn main() {
                 clear_cache_on_launch: clear_cache,
                 fix_config_realmlist: true,
                 account_name: None,
+                launch_ticket: None,
                 extra_args: vec![],
                 window_mode: "default".into(),
                 resolution: String::new(),

@@ -7,6 +7,7 @@
 --   auth.account          read login data; INSERT new accounts (AccountMgr::CreateAccount columns only);
 --                         UPDATE salt/verifier (password change/reset) and email (email change)
 --   auth.realmcharacters  INSERT the init row for a new account; UPDATE numchars after a character delete/restore
+--   auth.account_launch_ticket  INSERT only (P21 one-time launch tickets; the authserver claims and deletes them)
 --   auth.account_access / account_banned / realmlist / uptime   read only
 --   characters.characters read the armory/list columns; UPDATE at_login (character services) and the CharDelete
 --                         columns (soft delete / restore)
@@ -26,6 +27,8 @@ GRANT SELECT (id, username, salt, verifier, email, reg_mail, joindate, last_logi
   ON `@DB_AUTH@`.`account` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
 GRANT SELECT (realmid, acctid, numchars), INSERT (realmid, acctid, numchars), UPDATE (numchars)
   ON `@DB_AUTH@`.`realmcharacters` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT INSERT (account_id, realm_id, salt, verifier, created_at, expires_at)
+  ON `@DB_AUTH@`.`account_launch_ticket` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
 GRANT SELECT (id, gmlevel, RealmID) ON `@DB_AUTH@`.`account_access` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
 GRANT SELECT (id, bandate, unbandate, active) ON `@DB_AUTH@`.`account_banned` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
 GRANT SELECT (id, name, flag, population, gamebuild) ON `@DB_AUTH@`.`realmlist` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';

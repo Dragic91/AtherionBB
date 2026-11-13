@@ -6,6 +6,7 @@
 //! client). Nothing in this crate writes a profile file in place; every write is tmp + rename.
 
 pub mod artlayer;
+pub mod autologin;
 pub mod blp;
 pub mod cache;
 pub mod clientart;

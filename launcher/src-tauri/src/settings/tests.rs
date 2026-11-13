@@ -74,6 +74,8 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
         ),
         ("fixConfigRealmlist", vec![json!(false)], vec![json!(null)]),
         ("prefillAccountName", vec![json!(true)], vec![json!("yes")]),
+        ("autoLogin", vec![json!(false)], vec![json!("on")]),
+        ("autoEnterWorld", vec![json!(true)], vec![json!(1)]),
         (
             "extraLaunchArgs",
             vec![

@@ -40,6 +40,8 @@ export const defaultSettings: FullSettings = {
   disableGraphicsEnhancements: false,
   fixConfigRealmlist: true,
   prefillAccountName: false,
+  autoLogin: true,
+  autoEnterWorld: false,
   extraLaunchArgs: [],
   reducedMotion: "system",
   sound: true,

@@ -1,0 +1,126 @@
+P21 — launcher automatic game login (one-time launch ticket) — evidence
+Generated 2026-11-13T07:50:17Z on the owner's main PC (Windows 11 + WSL2). Owner request 2026-11-13; design D-038,
+spec docs/systems/LAUNCHER.md §2.3.2, API contract server/api/README.md "Launch tickets". No ticket, password or credential
+appears in this file. Client probe used a dummy ticket (BBLT1:A×26) and an unused auth port.
+
+== 1. Code
+core  bb/autologin @ 80352c54c authserver: one-time launcher login tickets (Bronzebeard P21 auto-login) (pushed to remote bb, not merged)
+      AuthSession::ClaimLaunchTicket, LaunchTicket.h, LoginDatabase LOGIN_{UPD_LAUNCH_TICKET_CLAIM,SEL_LAUNCH_TICKET,DEL_LAUNCH_TICKETS,DEL_EXPIRED_LAUNCH_TICKETS},
+      pending_db_auth/rev_20261113_01_bb_launch_ticket.sql, authserver.conf.dist LaunchTicket.Enable, harness apps/test-framework/test_launch_ticket.py
+api   server/api: routes/launch.rs (POST /v1/launch/ticket), config [launch], migration 0004_launch_ticket.sql, grants (INSERT on auth.account_launch_ticket), tests/launch.rs
+launcher crates/bb-client/src/autologin.rs (write/scrub/wait_and_scrub), service::play step 'autologin', bb-api-client launch_ticket(), src-tauri engine (ticket fetch, scrub after glue load / 60 s / exit), settings autoLogin (default on) + autoEnterWorld (default off), ui-v3 Settings toggles
+client client/glue/Bronzebeard_AutoLogin.lua (our own glue file), client/patches/z03/build_stage.py step 7 (patch-ZYBB + GlueXML.toc line)
+
+== 2. bb-api tests (Windows cargo, -j 4, disposable schema bb_api_test; --test-threads=1)
+     Running unittests src\lib.rs (E:/Bronzebeard/build/bb-api-target-win\debug\deps\bb_api-d1ba03b32618fc32.exe)
+test auth::tests::cookie_and_origin_parsing ... ok
+test captcha::tests::solved_challenge_verifies_and_tampering_fails ... ok
+test config::tests::env_file_parser_handles_quotes_comments_and_expansions ... ok
+test config::tests::toml_overrides_env_and_validation_guards_dev_mode ... ok
+test dbc::tests::reads_names_and_rejects_foreign_layouts ... ok
+test ratelimit::tests::check_all_records_only_when_every_rule_passes ... ok
+test ratelimit::tests::failures_escalate_to_lockout_and_reset ... ok
+test ratelimit::tests::sliding_window_allows_limit_then_reports_retry_after ... ok
+test routes::launch::tests::base32_rfc4648_vectors ... ok
+test routes::launch::tests::tickets_are_26_upper_case_chars_and_random ... ok
+test routes::login::tests::feed_paths_map_to_channels ... ok
+test security::tests::csrf_token_depends_on_key_and_session ... ok
+test security::tests::ip_prefixes_and_forwarded_for ... ok
+test security::tests::masks_and_formats ... ok
+test security::tests::tokens_are_random_prefixed_and_hashed ... ok
+test shop::orders::tests::allocation_is_exact_and_proportional ... ok
+test shop::orders::tests::gift_messages_are_cleaned_and_capped ... ok
+test shop::pricing::tests::shared_vectors_bundle ... ok
+test shop::pricing::tests::shared_vectors_sale ... ok
+test shop::pricing::tests::shared_vectors_tiers_and_credit ... ok
+test shop::provider::tests::signature_format_roundtrip ... ok
+test shop::ulid::tests::encodes_known_value_and_sorts_by_time ... ok
+test validate::tests::account_names ... ok
+test validate::tests::emails ... ok
+test validate::tests::like_escaping_and_search ... ok
+test validate::tests::passwords ... ok
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests\api.rs (E:/Bronzebeard/build/bb-api-target-win\debug\deps\api-9ced37d25770c649.exe)
+test account_endpoints_rules_privacy_export_delete ... ok
+test armory_hides_gms_hidden_and_bots_and_is_injection_safe ... ok
+test characters_services_soft_delete_restore_stats_friends ... ok
+test csrf_and_cookie_flags ... ok
+test dev_endpoints_absent_unless_enabled ... ok
+test enumeration_safe_answers_are_byte_identical ... ok
+test health_headers_and_json_errors ... ok
+test launcher_login_session_feed_tokens_and_logout ... ok
+test login_rate_limit_and_captcha_after_three_failures ... ok
+test realm_status_history_world_db_and_content ... ok
+test register_validation_name_taken_email_reuse_and_captcha_replay ... ok
+test register_verify_login_and_core_srp6_byte_equality ... ok
+test reset_and_change_password_revoke_sessions_and_feed_tokens ... ok
+test rust_client_passes_the_cores_challenge_response ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.56s
+     Running tests\launch.rs (E:/Bronzebeard/build/bb-api-target-win\debug\deps\launch-3780f9b57108373b.exe)
+test expired_ticket_is_refused ... ok
+test newest_ticket_wins_and_one_claim_burns_all ... ok
+test ticket_issue_use_once_and_replay_refused ... ok
+test ticket_rate_limit_and_auth_required ... ok
+test tickets_disabled_answer_503 ... ok
+test wrong_realm_unknown_or_foreign_is_refused ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.14s
+     Running unittests src\lib.rs (E:/Bronzebeard/build/bb-api-target-win\debug\deps\bb_srp6-bcf3dcb1b2b4abdd.exe)
+test client::tests::parses_a_realm_list_body ... ok
+test tests::client_and_server_challenge_agree ... ok
+test tests::interleave_skips_leading_zero_bytes_like_the_core ... ok
+test tests::length_caps_count_code_points ... ok
+test tests::n_matches_the_core_constant ... ok
+test tests::registration_roundtrip_and_case_insensitivity ... ok
+test tests::upper_only_latin_matches_the_core_rules ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+fmt --check: clean; clippy --workspace --tests -D warnings: clean
+
+== 3. Launcher CI (launcher/ci.ps1, CARGO_BUILD_JOBS=4)
+--- toolchain: exit 0 in 0 s
+--- engine-ts: npm ci: exit 0 in 1 s
+--- engine-ts: tsc: exit 0 in 1 s
+--- engine-ts: tests: exit 0 in 0 s
+--- ui: npm ci: exit 0 in 2 s
+--- ui: svelte-check: exit 0 in 3 s
+--- ui: build: exit 0 in 3 s
+--- ui-v2: npm ci: exit 0 in 2 s
+--- ui-v2: svelte-check: exit 0 in 4 s
+--- ui-v2: build (real engine): exit 0 in 4 s
+--- ui-v3: npm ci: exit 0 in 4 s
+--- ui-v3: svelte-check: exit 0 in 4 s
+--- ui-v3: build:mock (shop tests + axe): exit 0 in 4 s
+--- ui-v3: shop UI tests (mock /v1/shop): exit 0 in 64 s
+--- ui-v3: axe (WCAG 2.x A/AA, every page + shop state): exit 0 in 80 s
+--- ui-v3: build (real engine, no client art): exit 0 in 4 s
+--- cargo fmt --check: exit 0 in 0 s
+--- cargo clippy -D warnings: exit 0 in 41 s
+--- cargo test: exit 0 in 170 s
+--- cargo test: release bundle has no client art: exit 0 in 23 s
+--- cargo deny: exit 0 in 10 s
+CI: PASSED in 427 s
+cargo test totals over the CI run: 221 passed, 0 failed
+new launcher tests: bb-client autologin::tests (6), service::tests::play_hands_the_ticket_only_to_config_wtf,
+  bb-api-client launch_ticket_is_requested_with_bearer_and_redacted, launch_ticket_errors_and_invalid_tickets,
+  settings table rows autoLogin / autoEnterWorld
+
+== 4. Client channel probe (Z03 test client copy E:\Bronzebeard\work\z03\client-test, not the owner's profile)
+probe MPQ Data\patch-ZYBC.MPQ = staged GlueXML.toc + Bronzebeard_AutoLogin.lua; realmlist 127.0.0.1:3999 (nothing listens);
+everything restored afterwards (log last line).
+[08:48:17] Config.wtf before start: SET accounttype "CL" | SET accountName "PROBE" | SET accountList "BBLT1:AAAAAAAAAAAAAAAAAAAAAAAAAA"
+[08:48:17] started pid 13796
+[08:48:54] saved C:\Users\Dragic91\AppData\Local\Temp\claude\a9b5ab9df74105fb\07d4775f-6b3c-445f-98d0-031c80a7f727\scratchpad\autologin\shots\P21-probe-1-failed-autologin.png (1280x800)
+[08:48:54] GlueXML.log tail: 11/13 08:48:28.714  ++ Loading file Interface\SharedXML\Settings\Options.xml | 11/13 08:48:28.714  ++ Loading file Interface\SharedXML\Settings\AudioOptionsVoice.xml | 11/13 08:48:28.714  Couldn't find inherited node: TextStatusBar
+[08:48:54] exited code 0
+[08:48:54] Config.wtf after exit: SET accounttype "CL" | SET accountName "PROBE"
+[08:48:56] restored Config.wtf and realmlist, removed probe MPQ
+screenshot (client window only): docs/evidence/P21-autologin-probe-failed.png — login frame hidden during the attempt, then the
+normal login screen with "Automatic login failed … Log in with your password."
+Result: accountList "BBLT1:…" survives client load, our glue reads it, logs in, falls back with the message, and the line is
+gone from Config.wtf after a normal exit (cleared in memory, not saved back). After the probe the message text was changed to
+drop the empty reason line ("Automatic login failed." when the client gives no reason); luac5.1 -p OK.
+
+== 5. Not run yet (resource rules / gate)
+- core build + python -B tools/verify_all.py (source,build,harness --harness test_launch_ticket): waiting for ~/bb-runtime/run/GATE-PENDING
+  (95-gate.sh pid 390171 still running at 08:50).
+- live e2e (launcher → Play → character select, DRAGICGM) on a separate test auth + worldserver: after the gate, only with >= 8 GB
+  available in WSL; not started.

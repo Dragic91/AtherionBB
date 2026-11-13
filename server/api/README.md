@@ -48,6 +48,7 @@ over a cookie.
 | meta | `GET /v1/health` · `GET /v1/captcha/challenge` (ALTCHA, 30/min/IP) |
 | launcher auth | `POST /v1/auth/login` {account,password,deviceId,deviceName} → session + feedToken + account · `POST /v1/auth/logout` (B) · `POST /v1/auth/refresh` (B, session rotation) · `GET /v1/auth/session` (B or W; csrfToken for W) |
 | feed | `POST /v1/feed/token` (B, rotate) · `GET|POST /v1/feed/authorize` (Caddy forward_auth: 204 / 401 / 403 for an ungranted `channels/<c>.json`) · `GET /v1/feed/channels` (Live=stable, PTR=test; staff get test) |
+| launch (P21) | `POST /v1/launch/ticket` (B only) {realmId?} → {account, ticket, realmId, realmName, expiresAt, ttlSecs}: one-time game login ticket, see "Launch tickets" below |
 | web auth | `POST /v1/auth/web/login` (captcha from the 3rd failure) · `POST /v1/auth/web/logout` (W) |
 | account | `POST /v1/account/register` · `/verify-email` · `/verify-email/resend` · `/password/forgot` · `/password/reset` · `/password/change` · `/email/change` · `/email/confirm` · `GET /v1/account` · `POST /v1/account/rules/accept` · `GET /v1/account/sessions` · `DELETE /v1/account/sessions/{id}` · `POST /v1/account/sessions/revoke-others` · `GET|PATCH /v1/account/privacy` · `GET /v1/account/export` · `POST /v1/account/delete` · `/delete/cancel` |
 | characters | `GET /v1/account/characters` (class/race/level/zone/guild/played/gold/pending services) · `GET /v1/account/characters/deleted` · `POST /v1/account/characters/{guid}/services` {rename\|customize\|faction\|race} · `POST …/{guid}/delete` {confirmName} · `POST …/{guid}/restore` · `GET /v1/account/stats` · `GET /v1/account/friends` (friend lists + presence) |
@@ -109,6 +110,21 @@ CSP `default-src 'none'; frame-ancestors 'none'`, nosniff, DENY, no-referrer, CO
 Body limit 16 KiB, 15 s request timeout, X-Forwarded-For honoured only from `trusted_proxies`, graceful shutdown on
 SIGINT/SIGTERM. Banned accounts can use the website (status page) but get `403 locked` for launcher logins, feed
 tokens and email change; `account.locked` (the core's IP lock) is enforced for launcher logins.
+
+## Launch tickets (P21 automatic game login)
+
+Contract: `docs/systems/LAUNCHER.md` §2.3.2. `POST /v1/launch/ticket` takes the launcher's bearer session (a cookie session
+gets 401) and returns a ticket of 128 random bits as 26 upper-case base32 characters, valid `launch.ticket_ttl_secs`
+(default 60, DB clock). Nothing stores the ticket: bb-api INSERTs a fresh salt + the SRP6 verifier of (ACCOUNT, TICKET)
+into the core's `account_launch_ticket` (INSERT-only grant, `sql/grants.sql.in`) and the ticket's SHA-256 into
+`bb_web.launch_ticket` (migration 0004, audit). The authserver (core branch `bb/autologin`) claims the newest valid row on
+the next logon challenge, uses it instead of the password verifier and deletes every ticket of the account, so a ticket
+works exactly once. Bound to the realm this API serves (`realm.id`; any other `realmId` → 400 `invalid_realm`) and the
+account of the session; banned → 403 `locked`. Rate limits: 6/min and 60/h per account, 20/min per IP (`[launch]`
+`per_account_per_min`, `per_account_per_hour`, `per_ip_per_min`). Audit events `launch_ticket` / `launch_ticket_refused`.
+`[launch] tickets_enabled = false`, or a core without the table, answers 503 `unavailable` and the launcher falls back to
+the client's login screen. Tests: `tests/launch.rs` (issue, use once with a full SRP6 logon through the core's statements,
+replay refused, newest wins, expiry, wrong realm, rate limit, auth required, disabled, never logged).
 
 ## Character services
 

@@ -515,6 +515,8 @@ pub struct LaunchOptions {
     pub clear_cache_on_launch: bool,
     pub fix_config_realmlist: bool,
     pub account_name: Option<String>,
+    /// P21 automatic login: the one-time ticket (and account) handed to the client through Config.wtf.
+    pub launch_ticket: Option<crate::autologin::TicketLaunch>,
     pub extra_args: Vec<String>,
     /// `default`, `windowed`, `fullscreen`, `windowed-fullscreen`.
     pub window_mode: String,
@@ -631,6 +633,30 @@ pub fn play(p: &ProfileSpec, o: &LaunchOptions) -> PlayResult {
             }
         })
     });
+    // A ticket left by a crashed run is useless (single use, 60 s) and must not stay on disk.
+    let stale = crate::autologin::scrub(root).unwrap_or(false);
+    if let Some(t) = &o.launch_ticket {
+        // Not fatal: without the ticket the client simply shows its login screen.
+        let detail = match crate::autologin::write(root, t) {
+            Ok(()) => format!(
+                "one-time login ticket written for {} (value not logged)",
+                t.account
+            ),
+            Err(e) => format!(
+                "skipped ({}): the client will show its login screen",
+                e.code
+            ),
+        };
+        steps.push(PlayStep {
+            step: "autologin",
+            detail,
+        });
+    } else if stale {
+        steps.push(PlayStep {
+            step: "autologin",
+            detail: "removed a stale login ticket".into(),
+        });
+    }
     let mut args: Vec<String> = vec![];
     if !o.ascension_hd_patches {
         args.extend(["-hd".to_string(), "0".to_string()]);
@@ -642,7 +668,12 @@ pub fn play(p: &ProfileSpec, o: &LaunchOptions) -> PlayResult {
     }
     let handle = match crate::process::spawn(root, &args) {
         Ok(h) => h,
-        Err(e) => return Err((steps, "spawn", e)),
+        Err(e) => {
+            if o.launch_ticket.is_some() {
+                let _ = crate::autologin::scrub(root);
+            }
+            return Err((steps, "spawn", e));
+        }
     };
     steps.push(PlayStep {
         step: "spawn",
@@ -716,6 +747,93 @@ pub fn uninstall(root: &Path, remove_user_data: bool) -> Result<UninstallReport>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// P21: Play writes the ticket for the client, never into a step, last-play.json or a backup; a failed spawn
+    /// removes it again; a stale ticket from a crashed run is removed before the next launch.
+    #[cfg(windows)]
+    #[test]
+    fn play_hands_the_ticket_only_to_config_wtf() {
+        const T: &str = "ABCDEFGHIJKLMNOPQRSTUVWX23";
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("profile");
+        std::fs::create_dir_all(root.join("WTF")).unwrap();
+        std::fs::write(
+            root.join("WTF").join("Config.wtf"),
+            "SET realmList \"10.0.0.9\"\r\n",
+        )
+        .unwrap();
+        let windir = std::env::var("WINDIR").unwrap_or_else(|_| "C:\\Windows".into());
+        std::fs::copy(
+            Path::new(&windir).join("System32").join("PING.EXE"),
+            root.join("Ascension.exe"),
+        )
+        .unwrap();
+        let spec = ProfileSpec::new("pristine", &root);
+        let mut o = LaunchOptions {
+            realm_host: "127.0.0.1".into(),
+            ascension_hd_patches: true,
+            clear_cache_on_launch: false,
+            fix_config_realmlist: true,
+            account_name: Some("DRAGICGM".into()),
+            launch_ticket: Some(crate::autologin::TicketLaunch::new("DRAGICGM", T, true)),
+            extra_args: vec![],
+            window_mode: "default".into(),
+            resolution: String::new(),
+        };
+        let (h, steps) = play(&spec, &o).unwrap();
+        let cfg = std::fs::read_to_string(root.join("WTF").join("Config.wtf")).unwrap();
+        assert!(
+            cfg.contains(&format!("SET accountList \"BBLT1:{T}:E\"")),
+            "{cfg}"
+        );
+        assert!(cfg.contains("SET accountName \"DRAGICGM\""));
+        let all = format!("{steps:?}{o:?}");
+        assert!(!all.contains(T), "ticket in steps/options: {all}");
+        assert!(steps.iter().any(|s| s.step == "autologin"));
+        let last =
+            std::fs::read_to_string(root.join(".bronzebeard").join("last-play.json")).unwrap();
+        assert!(!last.contains(T));
+        let backup = root
+            .join(".bronzebeard")
+            .join("config-backups")
+            .join("Config.wtf.orig");
+        assert!(
+            !std::fs::read_to_string(backup)
+                .unwrap_or_default()
+                .contains(T)
+        );
+        let exit = h.wait();
+        assert!(exit.exit_code.is_some());
+        // next Play without a ticket: the stale line goes first
+        o.launch_ticket = None;
+        std::fs::remove_file(root.join("Ascension.exe")).unwrap();
+        let err = play(&spec, &o).err().expect("no exe");
+        assert_eq!(err.1, "preflight");
+        assert!(
+            std::fs::read_to_string(root.join("WTF").join("Config.wtf"))
+                .unwrap()
+                .contains("BBLT1"),
+            "preflight failed before the scrub"
+        );
+        std::fs::copy(
+            Path::new(&windir).join("System32").join("PING.EXE"),
+            root.join("Ascension.exe"),
+        )
+        .unwrap();
+        let (h, steps) = play(&spec, &o).unwrap();
+        assert!(
+            steps
+                .iter()
+                .any(|s| s.step == "autologin" && s.detail.contains("stale")),
+            "{steps:?}"
+        );
+        assert!(
+            !std::fs::read_to_string(root.join("WTF").join("Config.wtf"))
+                .unwrap()
+                .contains("BBLT1")
+        );
+        h.wait();
+    }
 
     #[test]
     fn feed_url_rule() {

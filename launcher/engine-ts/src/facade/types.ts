@@ -172,6 +172,10 @@ export interface Settings {
   disableGraphicsEnhancements: boolean;
   fixConfigRealmlist: boolean;
   prefillAccountName: boolean;
+  /** P21: log the game in by itself with a one-time ticket (needs a signed-in launcher). */
+  autoLogin: boolean;
+  /** P21: after an automatic login, enter the last character. */
+  autoEnterWorld: boolean;
   extraLaunchArgs: string[];
   reducedMotion: "system" | "on" | "off";
   sound: boolean;

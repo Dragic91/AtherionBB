@@ -5,6 +5,7 @@ pub mod armory;
 pub mod characters;
 pub mod content;
 pub mod dev;
+pub mod launch;
 pub mod login;
 pub mod realm;
 pub mod worlddb;
@@ -33,6 +34,8 @@ pub fn v1(_st: &AppState) -> Router<AppState> {
         .route("/v1/feed/token", post(login::feed_token))
         .route("/v1/feed/authorize", get(login::feed_authorize).post(login::feed_authorize))
         .route("/v1/feed/channels", get(login::channels))
+        // P21 automatic game login (one-time launch ticket)
+        .route("/v1/launch/ticket", post(launch::issue))
         // website (cookie + CSRF)
         .route("/v1/auth/web/login", post(login::web_login))
         .route("/v1/auth/web/logout", post(login::web_logout))
@@ -270,6 +273,10 @@ pub async fn housekeeping(st: &AppState) -> ApiResult<()> {
         .await?;
     sqlx::query(&st.db.sql("DELETE FROM {web}.status_sample WHERE t < ?"))
         .bind(t - st.cfg.realm.history_keep_days * 86400)
+        .execute(p)
+        .await?;
+    sqlx::query(&st.db.sql("DELETE FROM {web}.launch_ticket WHERE expires_at < ?"))
+        .bind(t - 30 * 86400)
         .execute(p)
         .await?;
     sqlx::query(&st.db.sql("DELETE FROM {web}.audit_log WHERE at < ?")).bind(t - 365 * 86400).execute(p).await?;

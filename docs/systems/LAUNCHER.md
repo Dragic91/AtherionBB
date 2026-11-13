@@ -110,7 +110,35 @@ play session. Any file it writes gets `linkable:false` in the manifest.
 | GET | `/v1/realm/status` | → `{name, online, flags, population, uptimeSec, playersOnline, build, dbcSet}` | from `bb_auth.realmlist`, `uptime`, `bb_characters.characters.online` |
 | GET | `/v1/account/characters` | → `[{name, level, race, class, online}]` | optional panel |
 | GET | `/v1/health` | → `{ok, version}` | |
+| POST | `/v1/launch/ticket` | `{realmId?}` → `{account, ticket, realmId, realmName, expiresAt, ttlSecs}` | **P21**, bearer launcher session only (cookie → 401). One-time game login ticket, §2.3.2. Rate limit 6/min + 60/h per account, 20/min per IP; `invalid_realm` (400) for any realm but the API's; `locked` for banned accounts; 503 `unavailable` when `launch.tickets_enabled = false` or the core table is missing. |
 All responses JSON, `Cache-Control: no-store`, TLS only, no cookies (bearer tokens, so no CSRF surface).
+
+#### 2.3.2 Automatic game login (P21, owner 2026-11-13) — one-time launch ticket
+Owner request: Play logs the game in by itself, the account/password screen never shows, and no password is stored or
+visible. This **amends** §2.6 step 6 and the 2026-11-11 addendum ("never the password"): the password is still never
+written anywhere; what the client gets is a single-use ticket.
+
+| Part | Behaviour | Code / proof |
+|---|---|---|
+| Ticket | Play (setting `autoLogin`, default on; needs a signed-in launcher) calls `POST /v1/launch/ticket`. bb-api makes 128 random bits → 26 upper-case base32 chars (unchanged by the client's upper-casing), valid **60 s**, bound to the account (from the bearer session) and the realm (`realm.id`). bb-api keeps only its SHA-256 (`bb_web.launch_ticket`, audit) and writes a **fresh salt + the SRP6 verifier of (ACCOUNT, TICKET)** into the core table `account_launch_ticket` (INSERT-only grant). Audited (`launch_ticket`, `launch_ticket_refused`). | `server/api/crates/bb-api/src/routes/launch.rs`, `tests/launch.rs` |
+| Authserver | On a logon challenge the authserver claims the account's **newest valid** row (`UPDATE … SET claim=<random> WHERE claim IS NULL AND expires_at > now ORDER BY id DESC LIMIT 1`), uses that salt + verifier instead of the password's and deletes **every** ticket of the account. The client's **unmodified SRP6 exchange** proves the ticket. No pending ticket → the password verifier, exactly as before. A refused ticket is not counted by `WrongPass.MaxCount` (no lockout); accounts with an authenticator and the Ascension local login never use tickets; a ticket logon lists only its realm; expired rows are purged by the ban-expiry timer; `LaunchTicket.Enable` (default 1). | core `bb/autologin`: `AuthSession::ClaimLaunchTicket`, `LaunchTicket.h`, `pending_db_auth/rev_20261113_01_bb_launch_ticket.sql`; harness `apps/test-framework/test_launch_ticket.py` |
+| Client channel | The launcher writes `WTF\Config.wtf`: `SET accountName "<ACCOUNT>"` and `SET accountList "BBLT1:<TICKET>[:E]"`. `accountList` is the stock CVar of `GetSavedAccountList()` (remembered Battle.net game accounts), unused on a 3.3.5a realm. Our glue file `Interface\GlueXML\Bronzebeard_AutoLogin.lua` (patch-ZYBB, loaded last from GlueXML.toc) reads it once, clears it at once with `SetCVar` (never saved back), hides `AccountLoginUI` and calls the stock `DefaultServerLogin(account, ticket)`. No client binary is changed. | `client/glue/Bronzebeard_AutoLogin.lua`, `client/patches/z03/build_stage.py` step 7 |
+| Scrub | The launcher removes the `BBLT1:` line as soon as the client has loaded its glue (`Logs\GlueXML.log` written after the spawn, + 2 s), at the latest after 60 s, after a failed spawn, when the game exits (an older client patch would save the CVar back) and before every launch (crash left-overs). The ticket is never in a log, a Play step, `last-play.json` or the one-time `Config.wtf.orig` backup (no backup is made for the ticket write). | `launcher/crates/bb-client/src/autologin.rs`, `service.rs` test `play_hands_the_ticket_only_to_config_wtf` |
+| Failure | Expired/used ticket, authserver down, cancel: the glue shows the normal login screen with "Automatic login failed: <reason> … Log in with your password." (any non-CANCEL status dialog, an OKAY status update, 2 s without a status dialog or 45 s without reaching the realm list). No ticket (API down, not signed in, `autoLogin` off) → the client just shows its login screen (account name prefilled when known). | glue file; bb-api `unavailable`/`rate_limited` logged by code only |
+| Character select | The authserver lists only the ticket's realm, so the client goes to character select. `autoEnterWorld` (default off) appends `:E`: the glue presses Enter World once when the character list has arrived. | UNVERIFIED in game until the P21 e2e |
+
+Why this design (safest that works with the stock SRP6 client): the server must commit to a salt + verifier before it
+sees the client's proof, so the ticket must *be* the verifier for that one challenge; storing it as a salted verifier
+means a DB reader learns nothing usable, and a claim-then-delete makes it single use even under concurrent challenges.
+The password verifier is never touched, so password logins keep working. The only interaction window: a password typed
+by hand **while a ticket is pending** (≤ 60 s after Play) meets the ticket verifier once, fails without counting as a wrong
+password and burns the ticket; the next attempt uses the password. Alternatives refused: a stored password (forbidden),
+a command-line argument (visible to every process of the user), binary hooks (not needed: stock CVar + stock glue API).
+VERIFIED 2026-11-13 (probe on the Z03 test client copy, dummy ticket, unused auth port; docs/evidence/P21-autologin-report.txt,
+`P21-autologin-probe-failed.png`): `accountList "BBLT1:…"` survives client load, the glue reads it, hides the login frame,
+logs in, falls back to the login screen with the message, and after a normal exit Config.wtf no longer holds the line.
+UNVERIFIED until the live P21 e2e: a ticket login through the real authserver (26-character password through
+`DefaultServerLogin`) reaching character select, and `autoEnterWorld`.
 
 ### 2.4 Realm status
 - Primary: `/v1/realm/status` every 60 s while the window is visible (paused when minimised).
@@ -159,7 +187,7 @@ Launch sequence (all steps logged; any failure → `Error` with the step name):
    `.bronzebeard\realmlist-backups\`; read-only bit cleared and retried.
 6. `fixConfigRealmlist` (default on): if `WTF\Config.wtf` has a `SET realmList` / `SET realmlist` line with another
    value, remove that line (one-time backup to `.bronzebeard\config-backups\`). Reason: refs/client-facts.md "Remove
-   stale `SET realmList` from `WTF\Config.wtf`". `prefillAccountName` (default off) sets `SET accountName "<name>"`.
+   stale `SET realmList` from `WTF\Config.wtf`". `prefillAccountName` (default off) sets `SET accountName "<name>"`. P21: with `autoLogin` and a ticket (§2.3.2) the step also writes `accountName` + the one-time `accountList "BBLT1:…"` line, which is scrubbed again after start.
    No other Config.wtf edits except an explicit CVar preset (§2.8).
 7. Spawn `<profile>\Ascension.exe` with cwd = the exe folder, args = `[]`, or `["-hd","0"]` when `ascensionHdPatches`
    is false (CoA `hdPatches` semantics), plus validated `extraLaunchArgs`; `CreateProcessW` with
@@ -196,6 +224,8 @@ Secrets (tokens) are **never** in this file.
 | `disableGraphicsEnhancements` | bool | false | disableGraphicsEnhancements | `dxgi.dll` → `.DISABLED` |
 | `fixConfigRealmlist` | bool | true | — | §2.6 step 6 |
 | `prefillAccountName` | bool | false | — | write `SET accountName` |
+| `autoLogin` | bool | true | — | P21: Play logs the game in with a one-time ticket (§2.3.2); effective only while signed in |
+| `autoEnterWorld` | bool | false | — | P21: after an automatic login, enter the last character |
 | `extraLaunchArgs` | string[] from allow-list (`-console`, `-windowed`, `-d3d9`, …) | [] | — | extra args |
 | `reducedMotion` | `system`, `on`, `off` | `system` | reducedMotion (bool) | honours Windows "animation effects" |
 | `sound` | bool | true | sound | notification sounds |
@@ -799,7 +829,7 @@ Every item is in scope for P16.4–P16.6 and needs a test or a screenshot as pro
 |---|---|
 | Updates | background downloads; pause/resume; bandwidth limit + "limit while playing"; schedule updates (e.g. overnight); delta by hash; one-click **repair** and **verify**; **roll back to previous version**; disk-space check before download with exact need; resume after reboot; clear progress (speed, ETA, file, MB) |
 | Launch | Play from tray menu; remember last profile (Standard/Ultra-HD); launch options (windowed/fullscreen, resolution, `-hd 0`); DXVK/graphics toggles; clear WDB cache option; close/minimize/tray on Play (asked once); return to launcher when the game closes; refuse double launch; crash detection with "send logs" |
-| Accounts | sign in once, session kept (DPAPI); **multiple saved accounts, quick switch**; optional auto-fill of the account name in the client (`SET accountName`) — never the password |
+| Accounts | sign in once, session kept (DPAPI); **multiple saved accounts, quick switch**; optional auto-fill of the account name in the client (`SET accountName`) — never the password; **P21 (2026-11-13): automatic login with a one-time ticket instead, §2.3.2** |
 | Addons | catalog install/update/uninstall; enable/disable per profile; addon profiles; update-all; conflict/outdated warnings; keep user-installed addons untouched |
 | Settings sync | backup/restore of `WTF\` (keybinds, macros, UI layouts, SavedVariables) to a local archive; optional sync between the owner's PCs via the private feed |
 | Status & info | realm online/offline + players + uptime; maintenance banner + restart countdown; notifications (bell) for updates/news/maintenance; patch notes; development feed |

@@ -949,6 +949,33 @@ fn strip_colour(s: &str) -> String {
 
 // ------------------------------------------------------------------ play
 
+/// P21: ask bb-api for a one-time game login ticket. Any failure is logged by code only and means "no automatic
+/// login" (the client then shows its login screen).
+async fn launch_ticket_for(
+    app: &AppHandle,
+    enter_world: bool,
+) -> Option<bb_client::autologin::TicketLaunch> {
+    crate::account::active_session(app)?;
+    match crate::account::authed(app, |c| async move { c.launch_ticket(None).await }).await {
+        Ok(t) if bb_client::autologin::valid_account(&t.account) => {
+            tracing::info!(account = %t.account, realm = t.realm_id, "one-time login ticket received");
+            Some(bb_client::autologin::TicketLaunch::new(
+                &t.account,
+                t.secret(),
+                enter_world,
+            ))
+        }
+        Ok(_) => {
+            tracing::warn!("login ticket refused: unexpected account name");
+            None
+        }
+        Err(e) => {
+            tracing::warn!(code = %e.code, "no login ticket; the game will show its login screen");
+            None
+        }
+    }
+}
+
 #[tauri::command]
 pub async fn play(app: AppHandle, profile: Option<String>) -> Result<Value, CmdError> {
     let s = settings_of(&app);
@@ -1007,13 +1034,26 @@ pub async fn play(app: AppHandle, profile: Option<String>) -> Result<Value, CmdE
         &["127.0.0.1".to_string()],
     )
     .await;
+    // P21: one-time login ticket for the signed-in account (no session / API down / feature off → None, and the
+    // client shows its normal login screen).
+    let launch_ticket = if s.auto_login {
+        launch_ticket_for(&app, s.auto_enter_world).await
+    } else {
+        None
+    };
+    let account_name = match &launch_ticket {
+        Some(t) => Some(t.account.clone()),
+        None => (s.prefill_account_name && !s.last_account_name.is_empty())
+            .then(|| s.last_account_name.clone()),
+    };
+    let ticket_used = launch_ticket.is_some();
     let o = LaunchOptions {
         realm_host: host,
         ascension_hd_patches: s.ascension_hd_patches,
         clear_cache_on_launch: s.clear_cache_on_launch,
         fix_config_realmlist: s.fix_config_realmlist,
-        account_name: (s.prefill_account_name && !s.last_account_name.is_empty())
-            .then(|| s.last_account_name.clone()),
+        account_name,
+        launch_ticket,
         extra_args: s.extra_launch_args.clone(),
         window_mode: s.launch_window_mode.clone(),
         resolution: s.launch_resolution.clone(),
@@ -1030,7 +1070,35 @@ pub async fn play(app: AppHandle, profile: Option<String>) -> Result<Value, CmdE
         }
     };
     let pid = handle.pid;
-    tracing::info!(pid, profile, "game started");
+    tracing::info!(pid, profile, auto_login = ticket_used, "game started");
+    if ticket_used {
+        // Remove the ticket line once the client has loaded its glue (at the latest after 60 s).
+        let root = spec.root.clone();
+        let spawned = std::time::SystemTime::now() - Duration::from_secs(1);
+        std::thread::spawn(move || {
+            let (why, r) = bb_client::autologin::wait_and_scrub(
+                &root,
+                spawned,
+                bb_client::autologin::SCRUB_DEADLINE,
+                || {
+                    bb_client::process::running_in(&root)
+                        .iter()
+                        .any(|g| g.pid == pid)
+                },
+            );
+            match r {
+                Ok(removed) => {
+                    tracing::info!(pid, reason = ?why, removed, "login ticket removed from Config.wtf")
+                }
+                Err(e) => tracing::warn!(
+                    pid,
+                    code = e.code,
+                    "removing the login ticket failed: {}",
+                    e.message
+                ),
+            }
+        });
+    }
     let sh = app.state::<Shell>();
     *sh.game.lock().expect("game") = Some(GameInfo {
         profile: profile.clone(),
@@ -1047,10 +1115,18 @@ pub async fn play(app: AppHandle, profile: Option<String>) -> Result<Value, CmdE
     );
     // step 8: watch on a worker thread
     let app2 = app.clone();
+    let exit_root = spec.root.clone();
     let normal_bw = s.bandwidth_limit_kbps;
     std::thread::spawn(move || {
         let exit = handle.wait();
         tracing::info!(pid = exit.pid, code = ?exit.exit_code, crashed = exit.crashed, "game exited");
+        // The client saves its CVars on exit; an old client patch without the glue would save the ticket back.
+        if let Ok(true) = bb_client::autologin::scrub(&exit_root) {
+            tracing::info!(
+                pid = exit.pid,
+                "login ticket removed from Config.wtf after exit"
+            );
+        }
         let sh = app2.state::<Shell>();
         *sh.game.lock().expect("game") = None;
         sh.bandwidth.store(normal_bw, Ordering::Relaxed);

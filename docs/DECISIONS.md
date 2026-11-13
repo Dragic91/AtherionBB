@@ -329,3 +329,18 @@ of game releases. `bb-publish sync` copies the game feed only: sync the sub-feed
 - **Decision (D-025 default rule):** N/A-BB. The module stays in the core but is not enabled for Bronzebeard; its scenarios
   sit in the scope's `na-bb` group. The owner can reverse this in OWNER-DECISIONS.md.
 - **Consequences:** the Bronzebeard scope is 842 scenarios; any future Bronzebeard-only source that names it reopens this.
+
+## D-038 Automatic game login = one-time launch ticket through a stock CVar (P21, owner 2026-11-13)
+- **Context:** owner: Play must log the game in by itself, never show the account/password screen and never store or
+  show the password (amends LAUNCHER §2.6 step 6 and the 2026-11-11 "never the password" line, which still holds).
+- **Decision:** bb-api issues a 128-bit single-use ticket valid 60 s (`POST /v1/launch/ticket`, bearer session only),
+  stored only as SHA-256 (bb_web) and as a fresh salt + SRP6 verifier in the core table `account_launch_ticket`. The
+  authserver claims and deletes it on the next logon challenge and runs the stock SRP6 exchange against it (core branch
+  `bb/autologin`); password logins are untouched, a refused ticket never counts as a wrong password. Client channel: the
+  launcher writes `SET accountList "BBLT1:<ticket>"` (stock CVar of the unused Battle.net account list) plus
+  `accountName` into Config.wtf; our glue file in patch-ZYBB reads and clears it at glue load and calls
+  `DefaultServerLogin`; the launcher scrubs the line after glue load / 60 s / exit. Coordinator (2026-11-13): no further
+  reverse engineering of Extensions.dll / Ascension.exe and no binary channel; only our own code.
+- **Consequences:** no client binary change; needs a core deploy (gate), a bb-api deploy and a patch-ZYBB release before it
+  is live. A password typed by hand while a ticket is pending fails once (ticket burnt, no lockout). UNVERIFIED until the
+  live P21 e2e: CVar persistence until glue load and a 26-character password through `DefaultServerLogin`.

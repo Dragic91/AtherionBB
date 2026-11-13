@@ -29,6 +29,7 @@ pub struct Config {
     pub armory: ArmoryCfg,
     pub worlddb: WorldDbCfg,
     pub shop: ShopCfg,
+    pub launch: LaunchCfg,
     pub dev: DevCfg,
 }
 
@@ -249,6 +250,20 @@ pub struct WorldDbCfg {
     pub load_spells: bool,
 }
 
+/// One-time launch tickets (P21 auto-login, LAUNCHER §2.3.2): the launcher trades its bearer session for a
+/// single-use SRP6 verifier the authserver accepts once instead of the password.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct LaunchCfg {
+    /// Off → POST /v1/launch/ticket answers 503 `unavailable` and the launcher shows the normal login screen.
+    pub tickets_enabled: bool,
+    /// Validity of a ticket in seconds (10..=300; default 60).
+    pub ticket_ttl_secs: i64,
+    pub per_account_per_min: u32,
+    pub per_account_per_hour: u32,
+    pub per_ip_per_min: u32,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct DevCfg {
@@ -276,6 +291,7 @@ impl Default for Config {
             armory: ArmoryCfg::default(),
             worlddb: WorldDbCfg::default(),
             shop: ShopCfg::default(),
+            launch: LaunchCfg::default(),
             dev: DevCfg::default(),
         }
     }
@@ -491,6 +507,18 @@ impl Default for LimitsCfg {
             reads_per_min: 120,
             services_per_hour: 10,
             lockout_after_failures: 10,
+        }
+    }
+}
+
+impl Default for LaunchCfg {
+    fn default() -> Self {
+        Self {
+            tickets_enabled: true,
+            ticket_ttl_secs: 60,
+            per_account_per_min: 6,
+            per_account_per_hour: 60,
+            per_ip_per_min: 20,
         }
     }
 }
@@ -721,6 +749,12 @@ impl Config {
         }
         if self.worlddb.page_size == 0 || self.worlddb.page_size > 100 {
             return Err("worlddb.page_size must be 1..=100".into());
+        }
+        if !(10..=300).contains(&self.launch.ticket_ttl_secs) {
+            return Err("launch.ticket_ttl_secs must be 10..=300".into());
+        }
+        if self.launch.per_account_per_min == 0 || self.launch.per_account_per_hour == 0 || self.launch.per_ip_per_min == 0 {
+            return Err("launch.* rate limits must be > 0".into());
         }
         if self.captcha.maxnumber < 1000 {
             return Err("captcha.maxnumber must be ≥ 1000".into());

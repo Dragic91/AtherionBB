@@ -97,6 +97,10 @@ pub struct Settings {
     pub disable_graphics_enhancements: bool,
     pub fix_config_realmlist: bool,
     pub prefill_account_name: bool,
+    /// P21: on Play, trade the signed-in launcher session for a one-time ticket and log the game in by itself.
+    pub auto_login: bool,
+    /// P21: after an automatic login, press Enter World once at character select (last character).
+    pub auto_enter_world: bool,
     pub extra_launch_args: Vec<String>,
     pub reduced_motion: String,
     pub sound: bool,
@@ -172,6 +176,8 @@ impl Settings {
             disable_graphics_enhancements: false,
             fix_config_realmlist: true,
             prefill_account_name: false,
+            auto_login: true,
+            auto_enter_world: false,
             extra_launch_args: vec![],
             reduced_motion: "system".into(),
             sound: true,
@@ -431,6 +437,8 @@ pub fn sanitize(raw: &Value, d: &Defaults) -> (Settings, Vec<String>) {
                 .is_some(),
             "fixConfigRealmlist" => v.as_bool().map(|x| s.fix_config_realmlist = x).is_some(),
             "prefillAccountName" => v.as_bool().map(|x| s.prefill_account_name = x).is_some(),
+            "autoLogin" => v.as_bool().map(|x| s.auto_login = x).is_some(),
+            "autoEnterWorld" => v.as_bool().map(|x| s.auto_enter_world = x).is_some(),
             "extraLaunchArgs" => string_list(v, LAUNCH_ARGS.len(), |a| LAUNCH_ARGS.contains(&a))
                 .map(|x| s.extra_launch_args = x)
                 .is_some(),

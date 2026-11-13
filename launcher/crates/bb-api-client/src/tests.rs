@@ -361,3 +361,59 @@ fn expiry_helpers() {
     );
     assert!(ContentKind::parse("../x").is_none());
 }
+
+#[tokio::test]
+async fn launch_ticket_is_requested_with_bearer_and_redacted() {
+    let body = r#"{"account":"DRAGIC","ticket":"ABCDEFGHIJKLMNOPQRSTUVWX23","realmId":1,"realmName":"Bronzebeard - Warcraft Reborn","expiresAt":"2026-11-13T10:00:00Z","ttlSecs":60}"#;
+    let (base, h) = fake("200 OK", "", body).await;
+    let c = ApiClient::new(&base).unwrap().with_bearer("bbs_SESSION");
+    let t = c.launch_ticket(Some(1)).await.unwrap();
+    let req = String::from_utf8(h.await.unwrap()).unwrap();
+    assert!(req.starts_with("POST /v1/launch/ticket "), "{req}");
+    assert!(
+        req.contains("authorization: Bearer bbs_SESSION")
+            || req.contains("Authorization: Bearer bbs_SESSION")
+    );
+    assert!(req.ends_with(r#"{"realmId":1}"#), "{req}");
+    assert_eq!(t.account, "DRAGIC");
+    assert_eq!(t.realm_id, 1);
+    assert_eq!(t.secret(), "ABCDEFGHIJKLMNOPQRSTUVWX23");
+    let dbg = format!("{t:?}");
+    assert!(
+        !dbg.contains("ABCDEFGH") && dbg.contains("<redacted>"),
+        "{dbg}"
+    );
+}
+
+#[tokio::test]
+async fn launch_ticket_errors_and_invalid_tickets() {
+    let (base, h) = fake(
+        "503 Service Unavailable",
+        "",
+        r#"{"error":{"code":"unavailable","message":"Automatic login is not available"}}"#,
+    )
+    .await;
+    let c = ApiClient::new(&base).unwrap().with_bearer("bbs_x");
+    let e = c.launch_ticket(None).await.unwrap_err();
+    h.await.unwrap();
+    assert_eq!(e.code, "unavailable");
+    // lower case / wrong length is refused (the client upper-cases passwords; a ticket must survive that)
+    let (base, h) = fake(
+        "200 OK",
+        "",
+        r#"{"account":"A","ticket":"abcdefghijklmnopqrstuvwx23","realmId":1}"#,
+    )
+    .await;
+    let c = ApiClient::new(&base).unwrap().with_bearer("bbs_x");
+    let e = c.launch_ticket(None).await.unwrap_err();
+    h.await.unwrap();
+    assert_eq!(e.code, "bad_response");
+    assert!(!e.message.contains("abcdef"));
+    // no session: refused locally, nothing sent
+    let e = ApiClient::new("http://127.0.0.1:9/")
+        .unwrap()
+        .launch_ticket(None)
+        .await
+        .unwrap_err();
+    assert!(e.is_unauthorized() || e.code == "unauthorized");
+}

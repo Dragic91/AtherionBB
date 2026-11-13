@@ -81,6 +81,21 @@ CREATE TABLE `realmcharacters` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Realm Character Tracker';
 
 
+-- mirror of the core's pending_db_auth launch-ticket migration (bb/autologin)
+CREATE TABLE `account_launch_ticket` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `account_id` int unsigned NOT NULL,
+  `realm_id` int unsigned NOT NULL,
+  `salt` binary(32) NOT NULL,
+  `verifier` binary(32) NOT NULL,
+  `created_at` int unsigned NOT NULL,
+  `expires_at` int unsigned NOT NULL,
+  `claim` binary(16) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_claim` (`claim`),
+  KEY `idx_account` (`account_id`),
+  KEY `idx_expires` (`expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='One-time launcher login tickets (SRP6 verifier, single use)';
 CREATE TABLE `characters` (
   `guid` int unsigned NOT NULL DEFAULT '0' COMMENT 'Global Unique Identifier',
   `account` int unsigned NOT NULL DEFAULT '0' COMMENT 'Account Identifier',

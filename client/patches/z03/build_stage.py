@@ -119,6 +119,20 @@ for entry in toc.decode('utf-8').splitlines():
         put('Interface\\AddOns\\Bronzebeard_Shop\\' + entry, read(os.path.join(ADDON, entry)),
             'own: client/addons/Bronzebeard_Shop (git)', 'bronzebeard')
 
+# 7. P21 launcher auto-login (docs/systems/LAUNCHER.md 2.3.2): our own glue file client/glue/Bronzebeard_AutoLogin.lua
+#    (git), loaded last from GlueXML.toc (it wraps AccountLogin_OnShow/OnHide and GlueDialog_Show).
+put('Interface\\GlueXML\\Bronzebeard_AutoLogin.lua', read(os.path.join(REPO, 'client', 'glue', 'Bronzebeard_AutoLogin.lua')),
+    'own: client/glue/Bronzebeard_AutoLogin.lua (git)', 'bronzebeard')
+toc_i = next(i for i, r in enumerate(rows) if r[0] == 'Interface\\GlueXML\\GlueXML.toc')
+toc_path = os.path.join(STAGE, 'Interface/GlueXML/GlueXML.toc')
+glue_toc = read(toc_path)
+nl = b'\r\n' if b'\r\n' in glue_toc else b'\n'
+assert b'Bronzebeard_AutoLogin.lua' not in glue_toc
+glue_toc = glue_toc.rstrip(b'\r\n') + nl + b'Bronzebeard_AutoLogin.lua' + nl
+open(toc_path, 'wb').write(glue_toc)
+r = rows[toc_i]
+rows[toc_i] = (r[0], hashlib.sha256(glue_toc).hexdigest(), len(glue_toc), r[3] + '; plus Bronzebeard_AutoLogin.lua (P21)', r[4])
+
 with open(f'{Z}/stage-manifest.tsv', 'w', encoding='utf-8', newline='\n') as f:
     for r in rows:
         f.write('\t'.join(map(str, r)) + '\n')

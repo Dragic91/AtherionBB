@@ -207,6 +207,62 @@ impl fmt::Debug for Password {
     }
 }
 
+// ------------------------------------------------------------------ launch ticket
+
+/// A one-time game login ticket (P21, LAUNCHER §2.3.2, `POST /v1/launch/ticket`): 26 upper-case base32
+/// characters, single use, valid ~60 s. The secret is never printed (redacted `Debug`) and zeroed on drop.
+pub struct LaunchTicket {
+    pub account: String,
+    pub realm_id: u32,
+    pub realm_name: String,
+    pub expires_at: String,
+    ticket: String,
+}
+
+impl LaunchTicket {
+    /// Only for writing it into the client; never log it.
+    pub fn secret(&self) -> &str {
+        &self.ticket
+    }
+    /// For tests and the engine's own fixtures.
+    pub fn from_parts(account: &str, realm_id: u32, ticket: String) -> Self {
+        LaunchTicket {
+            account: account.into(),
+            realm_id,
+            realm_name: String::new(),
+            expires_at: String::new(),
+            ticket,
+        }
+    }
+}
+impl Drop for LaunchTicket {
+    fn drop(&mut self) {
+        self.ticket.zeroize();
+    }
+}
+impl fmt::Debug for LaunchTicket {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("LaunchTicket")
+            .field("account", &self.account)
+            .field("realm_id", &self.realm_id)
+            .field("expires_at", &self.expires_at)
+            .field("ticket", &"<redacted>")
+            .finish()
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct LaunchTicketWire {
+    account: String,
+    ticket: String,
+    realm_id: u32,
+    #[serde(default)]
+    realm_name: String,
+    #[serde(default)]
+    expires_at: String,
+}
+
 // ------------------------------------------------------------------ typed payloads
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -604,6 +660,44 @@ impl ApiClient {
             false,
         )
         .await
+    }
+    /// `POST /v1/launch/ticket` (bearer): a one-time game login ticket for `realm_id` (None = the API's realm).
+    /// The response bytes are wiped after decoding.
+    pub async fn launch_ticket(&self, realm_id: Option<u32>) -> Result<LaunchTicket, ApiError> {
+        let body = match realm_id {
+            Some(r) => format!("{{\"realmId\":{r}}}"),
+            None => "{}".to_string(),
+        };
+        let mut b = self
+            .send(
+                Method::POST,
+                self.url(&["v1", "launch", "ticket"], &[]),
+                Some(body.into_bytes()),
+                true,
+                None,
+            )
+            .await?;
+        let r: Result<LaunchTicketWire, ApiError> = decode(&b);
+        b.zeroize();
+        let mut w = r?;
+        let ok = w.ticket.len() == 26
+            && w.ticket
+                .bytes()
+                .all(|c| c.is_ascii_uppercase() || (b'2'..=b'7').contains(&c));
+        if !ok {
+            w.ticket.zeroize();
+            return Err(ApiError::new(
+                "bad_response",
+                "The account server sent an invalid login ticket.",
+            ));
+        }
+        Ok(LaunchTicket {
+            account: std::mem::take(&mut w.account),
+            realm_id: w.realm_id,
+            realm_name: std::mem::take(&mut w.realm_name),
+            expires_at: std::mem::take(&mut w.expires_at),
+            ticket: std::mem::take(&mut w.ticket),
+        })
     }
     /// `GET /v1/auth/session`
     pub async fn session(&self) -> Result<SessionInfo, ApiError> {

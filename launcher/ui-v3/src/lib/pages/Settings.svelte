@@ -145,6 +145,8 @@
           <Switch bind:checked={draft.disableGraphicsEnhancements} label="Disable graphics enhancements" hint="Disables dxgi.dll (ReShade and similar)" />
           <Switch bind:checked={draft.fixConfigRealmlist} label="Fix realmlist in Config.wtf" hint="Removes a stale SET realmList line that would point elsewhere" />
           <Switch bind:checked={draft.prefillAccountName} label="Fill in my account name in the game" hint="Writes SET accountName — never the password" />
+          <Switch bind:checked={draft.autoLogin} label="Log in automatically" hint="Play signs the game in with a one-time ticket from your launcher sign-in — no password is stored or shown" />
+          <Switch bind:checked={draft.autoEnterWorld} disabled={!draft.autoLogin} label="Enter the last character" hint="After an automatic login, go straight into the world with the character you played last" />
         </div>
       {:else if group === "updates"}
         <h2 class="h-section">Updates & downloads</h2>
