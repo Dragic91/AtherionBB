@@ -431,6 +431,13 @@ for e in sorted(targets, key=int):
     # spells, slot for slot
     cs, ds = norm_slots(slots_of(c)), norm_slots(slots_of(d))
     for k, (sl, ol) in enumerate(zip(cs, ds)):
+        # live sent charges 0 where ours is negative on the same spell: negative charges make the server consume the
+        # item when they run out (Item::SetSpellCharges / Player::DestroyItemCount), 0 would keep it forever
+        # (quest-1660064-razor-hill-pools-fill-pitcher-7548: the empty pitcher must be used up). Kept: P19-I2d
+        if sl[0] == ol[0] and sl[0] > 0 and sl[2] == 0 and ol[2] < 0:
+            cs[k] = sl = (sl[0], sl[1], ol[2], sl[3], sl[4], sl[5])
+            open_fields["spells"] += 1
+            notes["kept"].append(f"spells: slot {k + 1} live charges 0, ours {ol[2]} (consumed on use); kept (P19-I2d)")
         # live sent cooldown 0/0 where ours is -1/-1 (= the Spell.dbc cooldown) on a use spell that has a Spell.dbc
         # cooldown: written raw, 0/0 would remove the cooldown on the server too (Player::AddSpellAndCategoryCooldowns
         # uses the template value when >= 0). Kept: owner decision P19-I2c
