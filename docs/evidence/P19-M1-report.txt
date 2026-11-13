@@ -1,0 +1,119 @@
+P19.M1: maps with Bronzebeard content and no spawns - Kaldros 884/891 (C05), Twin Peaks 726 / Temple of Kotmogu 998
+(E06), Karazhan Crypts 1807 (owner decision). Worktree ~/bb-runtime/wt/p19-m1, branch bb/p19-m1, base bb/bronzebeard/main
+8db44b4e4 - 2026-11-13
+=================================================================================================================
+
+Research output (all sources, reproducible): docs/evidence/P19-M1-research.txt (refs/parity/tools/p19_m1_research.py).
+
+1. What live Bronzebeard had, per map
+-------------------------------------
+Kaldros Depthbreaker (maps 884 "Depthbreaker's Hollow" type 0, 891 "Kaldros Depthbreaker (PvE)" type 2)
+ - Live text (news 526, refs/bronzebeard-live/C05.md): released 2026-04-11 with Normal and Heroic, a sunken Highborne
+   temple off Feralas; the two modes of every world boss (open world: tag loot, no lockout, Heroic loot since news 525;
+   shrine: the group into his arena at the character's raid difficulty, 10-40 players, weekly lockout).
+ - Identity (warcraft-reborn caches): creature 81201 "Kaldros Depthbreaker <Defender of the Deep>", giant, rank 3,
+   display 80722, HealthModifier 3200 (= Azuregos and Lord Kazzak); 781513 his dummy; 81203 NPC_VISAGE_KALDROS;
+   gameobject 280150 "Shrine of Kaldros Depthbreaker" (ritual type 18: spell 91756 "Start" sends event 4884).
+   Already in bb_world as templates (fix2, rev_20261112_54).
+ - NEW: open-world spawn. The db.exil.es export (CoA public DB, secondary source, refs/external-data-sources.md #9)
+   creature_spawn 10001722: 81201 on map 1, Feralas 43.9/49.6 (zone-percent only). With the client's WorldMapArea 121
+   that is (-4664.5, 2390.4): inside Depthbreaker's Hollow (WorldMapArea 2039, area 10239), whose navmesh floor there
+   is the sea floor at z -82.2 under the water surface at 0.2 ("sink beneath the waves").
+ - NEW: the boss maps are copies of that hollow. Navmesh (server mmaps): 99% of map 884's vertices sit at the same
+   place in map 1 (884 = the four Feralas tiles 40-41/26-27); 91% of map 891's vertices match 884 with
+   x884 = -(y891 + 4266.67), y884 = x891 + 4266.67 (0% untransformed) - 891 is the hollow turned by 90 degrees,
+   same heights. CoA's GM points (rev_20261026_00, "checked in game") agree: FeralasPVE 884 (-4724.86, 2465.08, -81.9)
+   turns to (-1801.6, 458.2), next to their KaldrosPVE 891 (-1787.07, 427.74, -82.3).
+ - NEW: loot. The export's creature_loot 81201: 12 items at 2.083% each (Ocean Song 12140, Sea Speaker Amulet 18113,
+   Tideforged Sharpshooter 18573, Tide Bender Cord 18574, Corsair Cape 18575, Tempest Charm 18576, Mana Vein Boots
+   18613, Coral Cutter 18614, Deep Sea Oculus 18618, Sinister Council Staff 18907, Drowned Highborne Slicer 18908,
+   Ocean Kilt 18916) and the same 12 in three more tiers (2xxxxx, 3xxxxx, 13xxxxx), plus Treasures of Azeroth 1615011.
+   The base items (11 of 12; 18573 only as 318573) and the 3xxxxx "@Heroic Raid@" versions (item level 78) are in the
+   Bronzebeard item cache; 2xxxxx/13xxxxx are in none (Mythic/Ascended never opened). Bloodforged Tempest Charm /
+   Coral Cutter 6018576/6018614 are cached too (open-world Bloodforged, a CoA High-Risk feature: not built here).
+   Tempest Charm and Sinister Council Staff carry 700186/700182 (Electrical / Drowned Soul Conduit) from his spell block.
+ - NEW: kit. Spell.dbc 700120-700181 is his block, each spell in four tiers: Tidal Rupture, Waterlogged + Brine Burst,
+   Rockfall + Crushing Rocks, Seismic Smash, Drown + Drowned + Drowning, Cave In visuals, Not Soak visuals, Swelling
+   Anger, Tidal Crash, Kaldros Chain range indicators; and add spells (Carapace Crusher - a crab, Siren Synapse,
+   Chain Lightning, Fin Rot Fever, Eroding Armor). No add creature appears in any cache.
+ - Not in any source: his shrine's place, the arena spot, his timers, his adds. The CoA wiki walkthrough
+   (other realm) only lists phases "temple approach / submerged chamber / enrage", soak and drowning DoTs.
+
+Twin Peaks 726 / Temple of Kotmogu 998
+ - Built and verified in P10 batch 11 (bb/fix11-battlegrounds, merged into main): battleground_template 108/790,
+   BattlegroundTP / BattlegroundTK, the cached gates 206653-206655/208205-208207, orbs 80149-80152, buffs 80153/80154
+   (docs/systems/E06.md). All their spawns are runtime battleground objects (no creature/gameobject rows by design),
+   which is why P11 counted "0 spawns". No source holds more for these maps: the exiles export has no spawn on
+   726/998/1792, the caches no other object or creature of them. 1792 (a dungeon copy of Kotmogu) has no source.
+ - This batch adds only the data-parity guard for their cached objects (below).
+
+Karazhan Crypts 1807
+ - Map.dbc dungeon, 5 players, AreaTrigger 6000 (Deadwind Pass) / 6001 (exit), area 11440; no instance_template.
+ - Live evidence: only the alpha phase-3 line "Karazhan Crypts, 60 and 70" (privateserverhub, wiki snippet).
+   The warcraft-reborn caches hold the Attuned Crypt Keystone 254076 and 15 "@Karazhan Crypts Mythic@" items, all
+   required level 70, item level 125; no creature, quest or pin; Questie-X and the exiles export have nothing on 1807.
+   The client has the event spells only (Magna's Ward 354379, Kara Crypts Cynfael/Kurgoth Entry, Intro Shade Handler,
+   Altar Activate I/II, Hide Takan / Takan Credit, Fissure Telegraph).
+ - Not implemented (no clear live evidence): owner question P19-M1c, default N/A-BB, map stays closed.
+
+2. What was built (core bb/p19-m1)
+---------------------------------
+SQL data/sql/updates/pending_db_world/rev_20261121_10_bb_p19_m1_kaldros_depthbreaker.sql
+(generated: refs/parity/tools/p19_m1_sql.py from p19_m1_kaldros.sql.in):
+ - 81201 ScriptName boss_kaldros_bb, lootid 81201; coa_world_boss 81201 = 38,760,524 fixed (Azuregos/Kazzak's pool,
+   same HealthModifier: INFERRED).
+ - creature_loot_template 81201: the 12 items LootMode 1 and their Heroic 3xxxxx versions LootMode 2, one equal-chance
+   group (the exiles chances are equal), so the generic shrine death script's "one more per four players" works on
+   both difficulties.
+ - 280150 becomes a gossip shrine (type 10, Data cleared, go_kaldros_altar_bb) as 280142/280144 in fix2; new 9610005
+   leave-shrine (go_kaldros_leave_bb) and 9610028 "Portal to Feralas" (go_kaldros_exit_bb).
+ - Spawns (P19.M1 block): creature 12310001 Kaldros map 1 (-4664.5, 2390.4, ground) respawn 259200 (Kazzak's
+   open-world timer, INFERRED); 12310002 Kaldros map 891 at the same point turned (-1876.33, 397.83) respawn 604800;
+   gameobject 12310011 shrine 280150 on map 1 at the hollow's graveyard point (WorldSafeLocs 6084 -4751.12, 2466.51:
+   every world boss shrine stands at its boss map's graveyard, INFERRED); 12310012 leave-shrine at the 891 entrance.
+ - game_graveyard 12310900 (map 891 entrance = 6084 turned, -1800.16, 484.45) + graveyard_zone 10239: map 891 has no
+   WorldSafeLocs row, so a ghost there went to the default graveyard.
+C++ modules/mod-coa-raid-difficulty/src/boss_kaldros_bb.cpp (+ one AddSC call in boss_world_custom_coa.cpp):
+ - boss_kaldros_bb: the fixed pool (CoaApplyWorldHealth), his block's first tier on Normal and the open world, the
+   second on Heroic. Reconstructed rotation (INFERRED, no log exists; like Trut-K'hahn): Tidal Crash 8s/12s (tank),
+   Tidal Rupture 15s/25s, Waterlogged 20s/30s on two players -> Brine Burst 8s later (own hit + splash within 6 yd),
+   Rockfall 30s/40s (1.5s cast) -> Crushing Rocks 2s later on the spots of 3 (+1 per 10) players (8 yd, stun),
+   Drown 35s/45s (1s cast at a player: everyone within 10 yd takes the Drowned hit and is Drowned 60s; a Drowned
+   player struck again gets Drowning), Seismic Smash 45s/60s (30s after Swelling Anger), Swelling Anger below 30%.
+   Open world: Heroic loot mode (live rule since news 525).
+ - Shrine/portal/death/revive: the generic coa_world_boss_instance scripts (Normal + Heroic, never difficulty 3; per
+   four players one item; 250 runes, 100-150 Bazaar Tokens, Treasures of Azeroth; weekly lockout on the kill).
+
+Scenarios (apps/coa-gameplay-test/scenarios, generator refs/parity/tools/p19_m1_scenarios.py)
+ - bb-P19-M1-kaldros-open-world: shrine and open-world spawn on the ground, in the water, fixed pool; a killed
+   Kaldros drops one epic item, the Heroic one (ilvl 78), and no shrine rewards.
+ - bb-P19-M1-kaldros-shrine-heroic: difficulty 3 refused; Heroic raid into 891 at the entrance (zone 10239);
+   leave-shrine and boss on the ground; ghost released in 891 stays at its entrance (graveyard 12310900); kill ->
+   Heroic item, 250 runes, tokens, chest, Portal to Feralas -> back in front of the shrine.
+ - bb-P19-M1-kaldros-kit: Normal tier spells fire in order (Tidal Crash, Tidal Rupture, Waterlogged on/off,
+   Rockfall, Drowned, Seismic Smash), no Heroic tier, Swelling Anger below 30%.
+ - bb-P19-M1-maps-data-matches-cache (data parity): creature queries 81201/781513/81203, gameobject queries 280150
+   (display/name/size) and the 12 Twin Peaks/Kotmogu objects (all fields), item queries of the 23 cached loot items.
+ - Related existing: bb-C05-world-boss-shrines, bb-C05-setis-heroic-lockout, bb-m05-ascension-maps,
+   bb-e06-twin-peaks-flag-capture-win, bb-e06-temple-of-kotmogu-orbs-win, battleground-small-start.
+ - Exploratory (not committed): PROBE-bb-P19-M1-ground (point_ground_gap / zone / in_water at every point). The z
+   values in the SQL are the navmesh floors (-82.2 boss, -82.41 graveyard point = WorldSafeLocs 6084); the probe was
+   meant to confirm them.
+
+VERIFY ALL: NOT RUN. The build of ~/bb-runtime/build-p19-m1 never started: first the release gate (GATE-PENDING,
+95-gate.sh), then P19.I2's verify held the slot, and twice Claude Code stopped my background wait-then-build shell
+because the machine was low on memory. Nothing has been compiled: boss_kaldros_bb.cpp is unbuilt and every scenario is
+unrun. Ready to run when the slot is free (setup done: conf/verify-all.json, run/verify-etc-p19-m1,
+run/modules-p19-m1, ~/bb-runtime/run/p19-m1-waitbuild.sh then p19-m1-runverify.sh):
+  python3 -B tools/verify_all.py --settings conf/verify-all.json --gameplay-jobs 1 --gameplay-db-workers 2     --stages source,build,unit,gameplay --base bb/bronzebeard/main --jobs 4 --scenario bb-P19-M1-kaldros-open-world     bb-P19-M1-kaldros-shrine-heroic bb-P19-M1-kaldros-kit bb-P19-M1-maps-data-matches-cache bb-C05-world-boss-shrines     bb-C05-setis-heroic-lockout bb-m05-ascension-maps bb-e06-twin-peaks-flag-capture-win     bb-e06-temple-of-kotmogu-orbs-win battleground-small-start
+Risks to check in that run: the underwater placement of the spawns (spawn_placement may count them as submerged), the
+in_water assert, Drowned 700131/700174 carry an unknown custom effect 168 (we use 700181 only), first-cast timings
+under the simulated clock.
+
+Commits
+ - core bb/p19-m1 37333e92a (pushed to bb; base 8db44b4e4 = the live gate-5 core, so no rebase was needed).
+ - repo main: 5c4956c GUID-RANGES; this report, P19-M1-research.txt, refs/parity/tools/p19_m1_{research,sql,
+   scenarios}.py + p19_m1_kaldros.sql.in, OWNER-DECISIONS rows P19-M1a/b/c (M05-a, C05-k pointed at them).
+
+Owner questions: P19-M1a (accept the Kaldros reconstruction), P19-M1b (map 884 left GM-only), P19-M1c (Karazhan
+Crypts N/A-BB, map stays closed).

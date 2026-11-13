@@ -1,0 +1,222 @@
+
+== Map.dbc / AreaTable / WorldSafeLocs / AreaTrigger / WorldMapArea / LFGDungeons (server DataDir = client set)
+Map 726 CataclysmCTF 'Twin Peaks' type 3 corpse map 0 (0.0, 0.0) maxPlayers 0
+Map 884 Feralasbossmap 'Depthbreaker's Hollow' type 0 corpse map 0 (0.0, 0.0) maxPlayers 40
+Map 891 Kaldrosbossmap 'Kaldros Depthbreaker (PvE)' type 2 corpse map -1 (0.0, 0.0) maxPlayers 0
+Map 998 ValleyOfPower 'Temple of Kotmogu' type 3 corpse map 0 (0.0, 0.0) maxPlayers 0
+Map 1792 ValleyOfPower 'Temple of Kotmogu' type 1 corpse map 0 (0.0, 0.0) maxPlayers 0
+Map 1807 Karazhan_Crypts 'Karazhan Crypts' type 1 corpse map 0 (-11102.8, -1833.2) maxPlayers 5
+Area 5031 map 726 parent 0 'Twin Peaks'
+Area 5680 map 726 parent 5031 'Wildhammer Flag Room'
+Area 5681 map 726 parent 5031 'Dragonmaw Flag Room'
+Area 5775 map 726 parent 5031 'Dragonmaw Stronghold'
+Area 5776 map 726 parent 5031 'Wildhammer Stronghold'
+Area 6051 map 998 parent 0 'The Temple of Kotmogu'
+Area 6060 map 998 parent 6051 'The Temple of Kotmogu'
+Area 6061 map 998 parent 6051 'The Temple of Kotmogu'
+Area 6136 map 998 parent 6051 'The Temple of Kotmogu'
+Area 10239 map 1 parent 0 'Depthbreaker's Hollow'
+Area 10240 map 884 parent 0 'Depthbreaker's Hollow'
+Area 11440 map 1807 parent 0 'The Karazhan Crypts'
+WorldSafeLocs 1760 map 726 (2142.60, 175.92, 43.65) 'Twin Peaks - Alliance Entrance'
+WorldSafeLocs 1761 map 726 (1549.54, 346.95, 1.29) 'Twin Peaks - Horde Entrance'
+WorldSafeLocs 1762 map 726 (1561.16, 212.76, 13.86) 'Twin Peaks - Horde Graveyard (Base)'
+WorldSafeLocs 1763 map 726 (2168.10, 332.04, 34.70) 'Twin Peaks - Alliance Graveyard (Base)'
+WorldSafeLocs 1764 map 726 (1877.15, 439.11, -4.00) 'Twin Peaks - Alliance Graveyard (Center)'
+WorldSafeLocs 1768 map 726 (1816.87, 160.08, 1.81) 'Twin Peaks - Horde Graveyard (Center)'
+WorldSafeLocs 5978 map 998 (1784.61, 1070.56, 30.22) 'Temple of Kotmogu BG - Alliance Start'
+WorldSafeLocs 5979 map 998 (1780.49, 1599.40, 33.87) 'Temple of Kotmogu BG - Horde Start'
+WorldSafeLocs 6034 map 998 (1673.00, 1522.00, 16.70) 'Temple of Kotmogu BG - Graveyard (A)'
+WorldSafeLocs 6035 map 998 (1893.00, 1150.00, 14.60) 'Temple of Kotmogu BG - Graveyard (H)'
+WorldSafeLocs 6036 map 998 (1895.00, 1521.00, 15.90) 'Temple of Kotmogu BG - Graveyard (A)'
+WorldSafeLocs 6037 map 998 (1677.00, 1145.00, 17.40) 'Temple of Kotmogu BG - Graveyard (H)'
+WorldSafeLocs 6084 map 884 (-4751.12, 2466.51, -82.41) 'Depthbreaker's Hollow Boss map Graveyard'
+AreaTrigger 6000 map 0 (-11068.30, -1817.62, 56.09)
+AreaTrigger 6001 map 1807 (-11068.00, -1820.26, 57.66)
+WorldMapArea 2012 map 1807 area 4294967295 KarazhanCrypts L/R/T/B [-1933.34, -1266.73, -11366.7, -10927.5]
+WorldMapArea 121 map 1 area 357 Feralas L/R/T/B [5441.0, -1508.0, -2366.0, -7000.0]
+WorldMapArea 626 map 726 area 5031 TwinPeaks L/R/T/B [931.0, -283.0, 2266.0, 1456.0]
+WorldMapArea 856 map 998 area 6051 TempleofKotmogu L/R/T/B [1743.75, 904.17, 2083.33, 1522.92]
+WorldMapArea 2039 map 1 area 10239 DepthbreakerHollow L/R/T/B [2795.24, 2051.95, -4408.89, -4904.42]
+WorldMapArea 3039 map 891 area 10239 DepthbreakerHollow L/R/T/B [2795.24, 2051.95, -4408.89, -4904.42]
+WorldMapArea 2038 map 884 area 10240 DepthbreakerHollow L/R/T/B [2795.24, 2051.95, -4408.89, -4904.42]
+WorldMapArea 3043 map 891 area 10240 DepthbreakerHollow L/R/T/B [2795.24, 2051.95, -4408.89, -4904.42]
+LFGDungeons 911 'Kaldros Depthbreaker (PvE)' map 891 levels 81-81
+
+== Navmesh (server mmaps): map 884 = the Feralas tiles of map 1; map 891 = map 884 turned by 90 degrees
+884 vertices found in map 1 at the same place: (1042, 1055)
+891 vertices found in 884 with x884 = -(y891 + 4266.67), y884 = x891 + 4266.67: (932, 1025)
+control, 891 untransformed: (0, 1025)
+
+== Kaldros Depthbreaker: caches, the exiles export, Spell.dbc
+creaturecache 6109 'Azuregos' <> type 2 rank 3 model 11460 HealthModifier 3200.0
+creaturecache 12397 'Lord Kazzak' <> type 3 rank 3 model 12449 HealthModifier 3200.0
+creaturecache 81201 'Kaldros Depthbreaker' <Defender of the Deep> type 5 rank 3 model 80722 HealthModifier 3200.0
+creaturecache 81203 'NPC_VISAGE_KALDROS' <> type 12 rank 0 model 80722 HealthModifier 1.0
+creaturecache 781513 'Kaldros Depthbreaker' <DUMMY - DO NOT RENAME> type 10 rank 0 model 700003 HealthModifier 1000.0
+gameobjectcache 280150 'Shrine of Kaldros Depthbreaker' type 18 display 4076 Data0-6 ['1', '91756', '91752', '1', '0', '1', '1']
+exiles creature_spawn 10001722 entry 81201 map 1 area 357 zone% 43.9/49.6 xyz '' '' ''
+  -> Feralas WorldMapArea 121: (-4664.5, 2390.4); floors there (z, nav area) [(-82.2, 1), (0.2, 8)]
+  -> turned into 891: (-1876.28, 397.79)
+graveyard 6084 point on map 1, floors [(-82.0, 1), (-81.6, 1), (-81.5, 1), (-81.2, 1), (-80.5, 1), (-80.1, 1), (0.2, 8)]; turned into 891: (-1800.16, 484.45)
+CoA game_tele KaldrosPVE 891 (-1787.07, 427.74, -82.3) / FeralasPVE 884 (-4724.86, 2465.08, -81.9) (rev_20261026_00, 'checked in game with .gps'): turned 884 point = (-1801.59, 458.19)
+exiles creature_loot 81201: 49 rows
+  12140 chance 2.083: itemcache 'Ocean Song' ilvl 74 req 60 ''
+  18113 chance 2.083: itemcache 'Sea Speaker Amulet' ilvl 74 req 60 ''
+  18573 chance 2.083: not in the warcraft-reborn item cache
+  18574 chance 2.083: itemcache 'Tide Bender Cord' ilvl 74 req 60 ''
+  18575 chance 2.083: itemcache 'Corsair Cape' ilvl 74 req 60 ''
+  18576 chance 2.083: itemcache 'Tempest Charm' ilvl 74 req 60 ''
+  18613 chance 2.083: itemcache 'Mana Vein Boots' ilvl 74 req 60 ''
+  18614 chance 2.083: itemcache 'Coral Cutter' ilvl 74 req 60 ''
+  18618 chance 2.083: itemcache 'Deep Sea Oculus' ilvl 74 req 60 ''
+  18907 chance 2.083: itemcache 'Sinister Council Staff' ilvl 74 req 60 ''
+  18908 chance 2.083: itemcache 'Drowned Highborne Slicer' ilvl 74 req 60 ''
+  18916 chance 2.083: itemcache 'Ocean Kilt' ilvl 74 req 60 ''
+  212140 chance 2.083: not in the warcraft-reborn item cache
+  218113 chance 2.083: not in the warcraft-reborn item cache
+  218573 chance 2.083: not in the warcraft-reborn item cache
+  218574 chance 2.083: not in the warcraft-reborn item cache
+  218575 chance 2.083: not in the warcraft-reborn item cache
+  218576 chance 2.083: not in the warcraft-reborn item cache
+  218613 chance 2.083: not in the warcraft-reborn item cache
+  218614 chance 2.083: not in the warcraft-reborn item cache
+  218618 chance 2.083: not in the warcraft-reborn item cache
+  218907 chance 2.083: not in the warcraft-reborn item cache
+  218908 chance 2.083: not in the warcraft-reborn item cache
+  218916 chance 2.083: not in the warcraft-reborn item cache
+  312140 chance 2.083: itemcache 'Ocean Song' ilvl 78 req 60 '@Heroic Raid@'
+  318113 chance 2.083: itemcache 'Sea Speaker Amulet' ilvl 78 req 60 '@Heroic Raid@'
+  318573 chance 2.083: itemcache 'Tideforged Sharpshooter' ilvl 78 req 60 '@Heroic Raid@'
+  318574 chance 2.083: itemcache 'Tide Bender Cord' ilvl 78 req 60 '@Heroic Raid@'
+  318575 chance 2.083: itemcache 'Corsair Cape' ilvl 78 req 60 '@Heroic Raid@'
+  318576 chance 2.083: itemcache 'Tempest Charm' ilvl 78 req 60 '@Heroic Raid@'
+  318613 chance 2.083: itemcache 'Mana Vein Boots' ilvl 78 req 60 '@Heroic Raid@'
+  318614 chance 2.083: itemcache 'Coral Cutter' ilvl 78 req 60 '@Heroic Raid@'
+  318618 chance 2.083: itemcache 'Deep Sea Oculus' ilvl 78 req 60 '@Heroic Raid@'
+  318907 chance 2.083: itemcache 'Sinister Council Staff' ilvl 78 req 60 '@Heroic Raid@'
+  318908 chance 2.083: itemcache 'Drowned Highborne Slicer' ilvl 78 req 60 '@Heroic Raid@'
+  318916 chance 2.083: itemcache 'Ocean Kilt' ilvl 78 req 60 '@Heroic Raid@'
+  1312140 chance 2.083: not in the warcraft-reborn item cache
+  1318113 chance 2.083: not in the warcraft-reborn item cache
+  1318573 chance 2.083: not in the warcraft-reborn item cache
+  1318574 chance 2.083: not in the warcraft-reborn item cache
+  1318575 chance 2.083: not in the warcraft-reborn item cache
+  1318576 chance 2.083: not in the warcraft-reborn item cache
+  1318613 chance 2.083: not in the warcraft-reborn item cache
+  1318614 chance 2.083: not in the warcraft-reborn item cache
+  1318618 chance 2.083: not in the warcraft-reborn item cache
+  1318907 chance 2.083: not in the warcraft-reborn item cache
+  1318908 chance 2.083: not in the warcraft-reborn item cache
+  1318916 chance 2.083: not in the warcraft-reborn item cache
+  1615011 chance 100: not in the warcraft-reborn item cache
+Spell.dbc 700120-700181 (Kaldros' block; tiers = base, +1, +2, +3):
+  700120 Tidal Rupture | Inflicts $s1 Frost damage to nearby enemies and afflicts them for $d, dealing $o2 Frost damage over the duration.
+  700121 Waterlogged | Upon expiration, the energy detonates, triggering a Brine Burst.
+  700124 Not Soak Visual | 
+  700125 Not Soak Visual | 
+  700126 Rockfall | The cave crumbles around you dealing $s1 physical damage every second.
+  700127 Rockfall Impact Visual | 
+  700128 Crushing Rocks | Falling rocks crash down, dealing $s1 damage to all enemies within $a1 yards and stunning them for $d.
+  700129 Seismic Smash | Slams the ground causing the cave to collapse, dealing $s1 damage to all enemies
+  700130 Drown | Unleash the ocean's fury,  inflicting $s1 Frost damage to enemies within 10 yards.. Instantly killing Drowned targets.
+  700131 Drowned | If struck by Drown while afflicted with Drowned, you are instantly killed.
+  700132 Drowned | If struck by Drown while afflicted with Drowned, you are instantly killed.
+  700133 Cave In Visual Only | Sends out a blast wave of magic, inflicting Arcane damage to nearby enemies.
+  700134 Cave In Impact Visual | 
+  700135 Drowning | Failure to avoid taking damage from Drown while the Drowned debuff is active.
+  700136 Swelling Anger | Mighty Stomp occurs more frequently, and Frost damage dealt is increased by $s2%.
+  700137 Tidal Crash | 
+  700138 Fin Rot Fever | 
+  700139 Carapace Crusher | Sends a wave of force in front of the crab, causing $s2 damage all enemy targets within $a1 yards in a frontal cone for 
+  700140 Chain Lightning | Strikes an enemy with a lightning bolt for $s1 Nature damage that arcs to other nearby enemies. The spell affects up to 
+  700141 Dummy - I Have No Friend! | 
+  700142 Siren Synapse | You are linked to a nearby ally by a searing bolt of lightning.
+
+Every 1 second, you and your partner take $s1 Nature da
+  700143 Siren Synapse | 
+  700144 Waterlogged | Upon expiration, the energy detonates, triggering a Brine Burst.
+  700145 Eroding Armor | Increases damage taken by $s1%.
+  700146 Far Aura Indicator - Kaldros Chain | 
+  700147 Mid Aura Indicator - Kaldros Chain | 
+  700148 Near Aura Indicator - Kaldros Chain | 
+  700149 Close Aura Indicator - Kaldros Chain | 
+  700150 Tidal Rupture | Inflicts $s1 Frost damage to nearby enemies and afflicts them for $d, dealing $o2 Frost damage over the duration.
+  700151 Tidal Rupture | Inflicts $s1 Frost damage to nearby enemies and afflicts them for $d, dealing $o2 Frost damage over the duration.
+  700152 Tidal Rupture | Inflicts $s1 Frost damage to nearby enemies and afflicts them for $d, dealing $o2 Frost damage over the duration.
+  700153 Rockfall | The cave crumbles around you dealing $s1 physical damage every second.
+  700154 Rockfall | The cave crumbles around you dealing $s1 physical damage every second.
+  700155 Rockfall | The cave crumbles around you dealing $s1 physical damage every second.
+  700156 Crushing Rocks | Falling rocks crash down, dealing $s1 damage to all enemies within $a1 yards and stunning them for $d.
+  700157 Crushing Rocks | Falling rocks crash down, dealing $s1 damage to all enemies within $a1 yards and stunning them for $d.
+  700158 Crushing Rocks | Falling rocks crash down, dealing $s1 damage to all enemies within $a1 yards and stunning them for $d.
+  700159 Tidal Crash | 
+  700160 Tidal Crash | 
+  700161 Tidal Crash | 
+  700162 Carapace Crusher | Sends a wave of force in front of the crab, causing $s2 damage all enemy targets within $a1 yards in a frontal cone for 
+  700163 Carapace Crusher | Sends a wave of force in front of the crab, causing $s2 damage all enemy targets within $a1 yards in a frontal cone for 
+  700164 Carapace Crusher | Sends a wave of force in front of the crab, causing $s2 damage all enemy targets within $a1 yards in a frontal cone for 
+  700165 Chain Lightning | Strikes an enemy with a lightning bolt for $s1 Nature damage that arcs to other nearby enemies. The spell affects up to 
+  700166 Chain Lightning | Strikes an enemy with a lightning bolt for $s1 Nature damage that arcs to other nearby enemies. The spell affects up to 
+  700167 Chain Lightning | Strikes an enemy with a lightning bolt for $s1 Nature damage that arcs to other nearby enemies. The spell affects up to 
+  700168 Siren Synapse | 
+  700169 Siren Synapse | 
+  700170 Siren Synapse | 
+  700171 Seismic Smash | Slams the ground causing the cave to collapse, dealing $s1 damage to all enemies
+  700172 Seismic Smash | Slams the ground causing the cave to collapse, dealing $s1 damage to all enemies
+  700173 Seismic Smash | Slams the ground causing the cave to collapse, dealing $s1 damage to all enemies
+  700174 Drowned | If struck by Drown while afflicted with Drowned, you are instantly killed.
+  700175 Drowned | If struck by Drown while afflicted with Drowned, you are instantly killed.
+  700176 Drowned | If struck by Drown while afflicted with Drowned, you are instantly killed.
+  700177 Waterlogged | Upon expiration, the energy detonates, triggering a Brine Burst.
+  700178 Waterlogged | Upon expiration, the energy detonates, triggering a Brine Burst.
+  700179 Waterlogged | Upon expiration, the energy detonates, triggering a Brine Burst.
+  700180 Drowned Visual | 
+  700181 Drowned | If struck by Drown while afflicted with Drowned, you are instantly killed.
+
+== Twin Peaks 726 / Temple of Kotmogu 998: cache objects (fix11 battleground objects)
+gameobjectcache 80149 'Orb of Kotmogu' type 22 display 11533 size 2
+gameobjectcache 80150 'Orb of Kotmogu' type 22 display 11533 size 2
+gameobjectcache 80151 'Orb of Kotmogu' type 22 display 11533 size 2
+gameobjectcache 80152 'Orb of Kotmogu' type 22 display 11533 size 2
+gameobjectcache 80153 'Berserk Buff' type 6 display 5995 size 1
+gameobjectcache 80154 'Restoration Buff' type 6 display 5991 size 1
+gameobjectcache 206653 'Wildhammer Gate' type 0 display 10122 size 1
+gameobjectcache 206654 'Wildhammer Gate' type 0 display 10123 size 1
+gameobjectcache 206655 'Wildhammer Gate' type 0 display 10124 size 1
+gameobjectcache 208205 'Gate' type 0 display 10442 size 1
+gameobjectcache 208206 'Gate' type 0 display 10443 size 1
+gameobjectcache 208207 'Gate' type 0 display 10444 size 1
+exiles creature_spawn rows on 726/998/1792: 0
+
+== Karazhan Crypts 1807
+itemcache 254076 'Attuned Crypt Keystone' ilvl 1 req 0 'The Keystone to enter the Karazhan Crypts, infused with powe'
+itemcache 255171 'Twinglaive of the Vampire Council' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 255214 'Twinglaive of Eternal Slumber' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 255303 'Ghoul Spine Cleaver' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 255919 'Forgiveness' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 257137 'Drape of the Horse' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 257180 'Funeral Treads' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 257223 'Deathsworn Boots' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 257675 'Bonelink Greaves' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 259324 'Purified Vitae Chalice' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 259367 'Funeral Trousers' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 259410 'Deathsworn Pants' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 259496 'Soulsteel Legplates' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 259582 'Forgotten Aegis of Kings' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 259657 'Tombstone Cover' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+itemcache 259743 'Deathsworn Spaulders' ilvl 125 req 70 '@Karazhan Crypts Mythic@'
+creaturecache entries naming the Crypts: none
+questcache entries naming the Crypts: none
+exiles creature_spawn rows on 1807: 0
+Spell.dbc 354379 Magna's Ward | An ancient ward once put in place by Magna Aegwynn to contain the darkness beneath Karazhan Crypts is protecting you fro
+Spell.dbc 354867 Kara Crypts Cynfael Entry | 
+Spell.dbc 354870 Kara Crypts Kurgoth Entry | 
+Spell.dbc 354891 Kara Crypts Intro Shade Handler | Aura for handling the intro event of Karazhan Crypts
+Spell.dbc 354897 Kara Crypts Altar Activate I | Kara Crypts Altar Activate I
+Spell.dbc 354898 Kara Crypts Altar Activate I | Kara Crypts Altar Activate I
+Spell.dbc 354900 Kara Crypts Altar Activate II | Kara Crypts Altar Activate II
+Spell.dbc 354901 Kara Crypts Altar Activate II | Kara Crypts Altar Activate II
+Spell.dbc 354904 Kara Crypts Hide Takan | 
+Spell.dbc 354913 Kara Crypts Takan Credit | Kara Crypts Takan Credit
+Spell.dbc 354970 Kara Crypts Fissure Telegraph | 

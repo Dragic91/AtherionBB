@@ -1,0 +1,78 @@
+-- Bronzebeard P19.M1 (C05/M05): Kaldros Depthbreaker, the last live world boss (2026-04-11, Normal and Heroic), in
+-- the open world and in his boss map 891 (refs/parity/P19-areas.tsv rows 884/891 "map_known_bb_content spawns").
+-- Report: docs/evidence/P19-M1-report.txt (repo). Generator: refs/parity/tools/p19_m1_sql.py.
+--   open world  creature_spawn 10001722 of the db.exil.es export (CoA, secondary source; no Bronzebeard spawn source
+--     exists): map 1, Feralas 43.9/49.6 -> (-4664.5, 2390.4) with the client's WorldMapArea 121, the sea floor of
+--     Depthbreaker's Hollow (area 10239), "sink beneath the waves" (news 526); z = the measured ground.
+--     Respawn 259200 s as Lord Kazzak's open-world spawn (INFERRED).
+--   boss map 891 is the hollow turned by 90 degrees: x891 = y1 - 4266.67, y891 = -x1 - 4266.67, same z (its navmesh
+--     equals map 884's vertex for vertex, and 884 equals the Feralas tiles of map 1). His arena spot, the entrance and
+--     its leave-shrine are the open-world points turned (INFERRED).
+--   shrine  280150 "Shrine of Kaldros Depthbreaker" (warcraft-reborn gameobject cache) as a gossip shrine (type 10,
+--     like 280142/280144; the cache's ritual type 18 sends server event 4884, which has no handler), at the hollow's
+--     graveyard point (WorldSafeLocs 6084), as every world boss shrine stands at its boss map's graveyard (INFERRED).
+--   loot  the export's creature_loot of 81201: 12 items (all in the Bronzebeard item cache) and their Heroic
+--     3xxxxx versions (cache "@Heroic Raid@"); the export's 2xxxxx/13xxxxx tiers are in no Bronzebeard cache (Mythic,
+--     Ascended never opened) and the Treasures of Azeroth chest 1615011 comes from the shrine death script.
+--   health  HealthModifier 3200 as Azuregos and Lord Kazzak (cache), so their fixed Ascension pool (INFERRED).
+--   graveyard  map 891 has no WorldSafeLocs row; a ghost there is sent to its entrance (custom id 12310900, from the
+--     P19.M1 block in refs/parity/GUID-RANGES.md).
+-- Spawn guids 12310001-12310012 (P19.M1 block 12310001-12319999).
+
+UPDATE `creature_template` SET `ScriptName` = 'boss_kaldros_bb', `lootid` = 81201 WHERE `entry` = 81201;
+
+DELETE FROM `coa_world_boss` WHERE `entry` = 81201;
+INSERT INTO `coa_world_boss` (`entry`, `health`, `per_player`, `radius`, `min_players`, `max_players`, `comment`) VALUES
+(81201, 38760524, 0, 100, 10, 40, 'Kaldros Depthbreaker: HealthModifier 3200 as Azuregos and Lord Kazzak (cache), so their Ascension pool (INFERRED)');
+
+DELETE FROM `creature_loot_template` WHERE `Entry` = 81201;
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
+(81201, 12140, 0, 0, 0, 1, 1, 1, 1, 'Kaldros Depthbreaker - Ocean Song'),
+(81201, 18113, 0, 0, 0, 1, 1, 1, 1, 'Kaldros Depthbreaker - Sea Speaker Amulet'),
+(81201, 18573, 0, 0, 0, 1, 1, 1, 1, 'Kaldros Depthbreaker - Tideforged Sharpshooter'),
+(81201, 18574, 0, 0, 0, 1, 1, 1, 1, 'Kaldros Depthbreaker - Tide Bender Cord'),
+(81201, 18575, 0, 0, 0, 1, 1, 1, 1, 'Kaldros Depthbreaker - Corsair Cape'),
+(81201, 18576, 0, 0, 0, 1, 1, 1, 1, 'Kaldros Depthbreaker - Tempest Charm'),
+(81201, 18613, 0, 0, 0, 1, 1, 1, 1, 'Kaldros Depthbreaker - Mana Vein Boots'),
+(81201, 18614, 0, 0, 0, 1, 1, 1, 1, 'Kaldros Depthbreaker - Coral Cutter'),
+(81201, 18618, 0, 0, 0, 1, 1, 1, 1, 'Kaldros Depthbreaker - Deep Sea Oculus'),
+(81201, 18907, 0, 0, 0, 1, 1, 1, 1, 'Kaldros Depthbreaker - Sinister Council Staff'),
+(81201, 18908, 0, 0, 0, 1, 1, 1, 1, 'Kaldros Depthbreaker - Drowned Highborne Slicer'),
+(81201, 18916, 0, 0, 0, 1, 1, 1, 1, 'Kaldros Depthbreaker - Ocean Kilt'),
+(81201, 312140, 0, 0, 0, 2, 1, 1, 1, 'Kaldros Depthbreaker (Heroic) - Ocean Song'),
+(81201, 318113, 0, 0, 0, 2, 1, 1, 1, 'Kaldros Depthbreaker (Heroic) - Sea Speaker Amulet'),
+(81201, 318573, 0, 0, 0, 2, 1, 1, 1, 'Kaldros Depthbreaker (Heroic) - Tideforged Sharpshooter'),
+(81201, 318574, 0, 0, 0, 2, 1, 1, 1, 'Kaldros Depthbreaker (Heroic) - Tide Bender Cord'),
+(81201, 318575, 0, 0, 0, 2, 1, 1, 1, 'Kaldros Depthbreaker (Heroic) - Corsair Cape'),
+(81201, 318576, 0, 0, 0, 2, 1, 1, 1, 'Kaldros Depthbreaker (Heroic) - Tempest Charm'),
+(81201, 318613, 0, 0, 0, 2, 1, 1, 1, 'Kaldros Depthbreaker (Heroic) - Mana Vein Boots'),
+(81201, 318614, 0, 0, 0, 2, 1, 1, 1, 'Kaldros Depthbreaker (Heroic) - Coral Cutter'),
+(81201, 318618, 0, 0, 0, 2, 1, 1, 1, 'Kaldros Depthbreaker (Heroic) - Deep Sea Oculus'),
+(81201, 318907, 0, 0, 0, 2, 1, 1, 1, 'Kaldros Depthbreaker (Heroic) - Sinister Council Staff'),
+(81201, 318908, 0, 0, 0, 2, 1, 1, 1, 'Kaldros Depthbreaker (Heroic) - Drowned Highborne Slicer'),
+(81201, 318916, 0, 0, 0, 2, 1, 1, 1, 'Kaldros Depthbreaker (Heroic) - Ocean Kilt');
+
+UPDATE `gameobject_template` SET `type` = 10, `size` = 3, `Data0` = 0, `Data1` = 0, `Data2` = 0, `Data3` = 0,
+`Data5` = 0, `Data6` = 0, `AIName` = '', `ScriptName` = 'go_kaldros_altar_bb' WHERE `entry` = 280150;
+INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `size`, `ScriptName`) VALUES
+(9610005, 10, 4076, 'Shrine of Kaldros Depthbreaker', 3, 'go_kaldros_leave_bb'),
+(9610028, 10, 4396, 'Portal to Feralas', 1.5, 'go_kaldros_exit_bb')
+ON DUPLICATE KEY UPDATE `type` = VALUES(`type`), `displayId` = VALUES(`displayId`), `name` = VALUES(`name`),
+`size` = VALUES(`size`), `ScriptName` = VALUES(`ScriptName`);
+
+DELETE FROM `creature` WHERE `guid` BETWEEN 12310001 AND 12319999;
+INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
+(12310001, 81201, 1, 0, 0, 1, 1, 0, -4664.500, 2390.400, @KALDROS_Z_WORLD@, 2.4206, 259200, 0, 0, 1, 0, 0, 0, 0, 0, '', NULL, 0, 'Bronzebeard P19.M1: Kaldros Depthbreaker on the sea floor of Depthbreaker''s Hollow, Feralas (exiles creature_spawn 10001722)'),
+(12310002, 81201, 891, 0, 0, 15, 1, 0, -1876.330, 397.830, @KALDROS_Z_891@, 0.8498, 604800, 0, 0, 1, 0, 0, 0, 0, 0, '', NULL, 0, 'Bronzebeard P19.M1: Kaldros Depthbreaker in his boss map 891 (his open-world spot turned, INFERRED)');
+
+DELETE FROM `gameobject` WHERE `guid` BETWEEN 12310001 AND 12319999;
+INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`, `ScriptName`, `VerifiedBuild`, `Comment`) VALUES
+(12310011, 280150, 1, 0, 0, 1, 1, -4751.120, 2466.510, @SHRINE_Z_WORLD@, 2.4200, 0, 0, 0.935616, 0.353019, 300, 100, 1, '', NULL, 'Bronzebeard P19.M1: Shrine of Kaldros Depthbreaker at the hollow''s graveyard point (WorldSafeLocs 6084, INFERRED)'),
+(12310012, 9610005, 891, 0, 0, 15, 1, -1796.870, 488.210, @SHRINE_Z_891@, 3.9910, 0, 0, 0.911290, -0.411766, 300, 100, 1, '', NULL, 'Bronzebeard P19.M1: Shrine of Kaldros Depthbreaker at the entrance of map 891');
+
+DELETE FROM `game_graveyard` WHERE `ID` = 12310900;
+INSERT INTO `game_graveyard` (`ID`, `Map`, `x`, `y`, `z`, `Comment`) VALUES
+(12310900, 891, -1800.160, 484.450, @ENTRANCE_Z_891@, 'Kaldros Depthbreaker boss map entrance (P19.M1, INFERRED: map 891 has no WorldSafeLocs row)');
+DELETE FROM `graveyard_zone` WHERE `ID` = 12310900;
+INSERT INTO `graveyard_zone` (`ID`, `GhostZone`, `Faction`, `Comment`) VALUES
+(12310900, @ZONE_891@, 0, 'Kaldros Depthbreaker boss map 891');
