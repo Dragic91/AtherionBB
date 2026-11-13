@@ -17,6 +17,7 @@ const ELEM = {
   vec3: [12, (r, o) => [r.f(o), r.f(o + 4), r.f(o + 8)]],
   quat: [8, (r, o) => [r.i16(o), r.i16(o + 2), r.i16(o + 4), r.i16(o + 6)].map((s) => (s < 0 ? s + 32768 : s - 32767) / 32767)],
   fixed16: [2, (r, o) => r.i16(o) / 32767],
+  float: [4, (r, o) => r.f(o)],
   u8: [1, (r, o) => r.u8(o)],
 };
 
@@ -31,7 +32,7 @@ function readTrack(r, o, type, animFiles) {
     const ta = r.arr(ts.off + s * 8), va = r.arr(vs.off + s * 8);
     const src = animFiles && animFiles[s] !== undefined ? animFiles[s] : r; // external .anim data for this sequence
     if (!src) { per.push(null); continue; }
-    if (src !== r && (ta.off + ta.n * 4 > src.b.length)) { per.push(null); continue; }
+    if (ta.off + ta.n * 4 > src.b.length || va.off + va.n * size * stride > src.b.length) { per.push(null); continue; }
     const times = [], values = [];
     for (let k = 0; k < ta.n; k++) times.push(src.u32(ta.off + k * 4));
     const nv = Math.min(ta.n, va.n); // spline keys are {value, inTan, outTan} records (stride 3)
@@ -111,8 +112,41 @@ export function parseM2(buf, opts = {}) {
   m.attachLookup = lut(248);
   const pe = r.arr(296);
   m.particleCount = pe.n;
+  m.particles = [];
+  for (let i = 0; i < pe.n; i++) m.particles.push(readParticle(r, pe.off + i * 476, animFiles));
   m.ribbonCount = r.arr(288).n;
   return m;
+}
+
+// M2 particle emitter, WotLK record = 476 bytes (offsets verified against client models, see docs §3).
+// Fake tracks (colour/alpha/scale/cells over the particle's life): M2Array<fixed16 time> + M2Array<T>.
+function fakeTrack(r, o, kind) {
+  const ts = r.arr(o), vs = r.arr(o + 8);
+  const t = [], v = [];
+  for (let i = 0; i < ts.n; i++) t.push(r.u16(ts.off + i * 2) / 32767);
+  for (let i = 0; i < vs.n; i++) {
+    const p = vs.off;
+    if (kind === 'vec3') v.push([r.f(p + i * 12), r.f(p + i * 12 + 4), r.f(p + i * 12 + 8)]);
+    else if (kind === 'vec2') v.push([r.f(p + i * 8), r.f(p + i * 8 + 4)]);
+    else if (kind === 'fixed16') v.push(r.i16(p + i * 2) / 32767);
+    else v.push(r.u16(p + i * 2));
+  }
+  return { t, v };
+}
+
+function readParticle(r, o, animFiles) {
+  const tr = (x, type = 'f') => readTrack(r, o + x, type === 'f' ? 'float' : type, animFiles);
+  return {
+    id: r.i32(o), flags: r.u32(o + 4), pos: [r.f(o + 8), r.f(o + 12), r.f(o + 16)], bone: r.u16(o + 0x14), texture: r.u16(o + 0x16),
+    blend: r.u8(o + 0x28), emitterType: r.u8(o + 0x29), particleType: r.u8(o + 0x2c), headOrTail: r.u8(o + 0x2d),
+    rows: r.u16(o + 0x30) || 1, cols: r.u16(o + 0x32) || 1,
+    speed: tr(0x34), speedVar: tr(0x48), vRange: tr(0x5c), hRange: tr(0x70), gravity: tr(0x84), lifespan: tr(0x98),
+    lifespanVary: r.f(o + 0xac), rate: tr(0xb0), rateVary: r.f(o + 0xc4), areaL: tr(0xc8), areaW: tr(0xdc), zSource: tr(0xf0),
+    color: fakeTrack(r, o + 0x104, 'vec3'), alpha: fakeTrack(r, o + 0x114, 'fixed16'), scale: fakeTrack(r, o + 0x124, 'vec2'),
+    scaleVary: [r.f(o + 0x134), r.f(o + 0x138)], headCell: fakeTrack(r, o + 0x13c, 'u16'), tailLength: r.f(o + 0x15c),
+    burst: r.f(o + 0x170), drag: r.f(o + 0x174), spin: r.f(o + 0x180), spinVary: r.f(o + 0x184),
+    wind: [r.f(o + 0x1a0), r.f(o + 0x1a4), r.f(o + 0x1a8)], enabled: tr(0x1c8, 'u8'),
+  };
 }
 
 export function parseSkin(buf) {
@@ -144,7 +178,7 @@ export function sampleTrack(track, seq, t, globalLoops, kind, fallback) {
     per = track.per[0];
     const len = globalLoops[track.gseq] || 0;
     time = len ? t % len : 0;
-  } else per = track.per[seq];
+  } else per = perOf(track, seq);
   if (!per || !per.values.length) return fallback;
   const { times, values } = per;
   if (values.length === 1 || time <= times[0]) return values[0];
@@ -161,8 +195,15 @@ export function sampleTrack(track, seq, t, globalLoops, kind, fallback) {
   return v0 + (v1 - v0) * a;
 }
 
+// a track with a single sub-array holds one value set for every sequence (common in particle emitters)
+export function perOf(track, seq) {
+  if (!track) return null;
+  if (track.gseq >= 0) return track.per[0];
+  return track.per.length === 1 ? track.per[0] : track.per[seq];
+}
+
 export function trackAnimated(track, seq) {
-  const per = track.gseq >= 0 ? track.per[0] : track.per[seq];
+  const per = perOf(track, seq);
   return !!per && per.values.length > 1;
 }
 

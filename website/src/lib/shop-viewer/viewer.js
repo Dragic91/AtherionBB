@@ -1,8 +1,9 @@
 // Interactive try-on viewer for P20 shop models (model.glb from tools/shop-renders; client-origin, private builds only).
 // Framework-free: three.js modules are injected, so the website (ModelViewer.svelte), the launcher and the review demo
 // (tools/shop-renders/page/viewer.html) share one implementation. Rotate (drag), zoom (wheel/pinch), auto-turn while idle,
-// idle animation + the model's own M2 sequences (Stand/Walk/Run/Fly/MountSpecial/EmoteTalk) as glTF clips.
-import { applyWowMaterials, boxOf, frameCamera, pickIdle, robustPoints, samplePoints, studioLights } from './wow-model-core.js';
+// idle animation + the model's own M2 sequences (Stand/Walk/Run/Fly/MountSpecial/EmoteTalk) as glTF clips, and the M2
+// particle emitters (extras.wowParticle) through the shared particle pass.
+import { applyWowMaterials, boxOf, createParticles, frameCamera, pickIdle, robustPoints, samplePoints, studioBackground, studioLights } from './wow-model-core.js';
 
 export class ShopModelViewer {
   /**
@@ -28,6 +29,8 @@ export class ShopModelViewer {
     this.renderer.domElement.style.touchAction = 'none';
     container.appendChild(this.renderer.domElement);
     this.scene = new THREE.Scene();
+    // same studio backdrop as the product renders (glows add onto it exactly like hero.webp); background: null = transparent
+    if (opts.background === undefined) this.scene.background = studioBackground(THREE);
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.01, 1000);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
@@ -62,7 +65,10 @@ export class ShopModelViewer {
     if (idle) this.play(idle.name);
     this.mixer?.update(0);
     this.root.updateMatrixWorld(true);
-    const points = robustPoints(samplePoints(THREE, this.root, 3000));
+    this.particles = await createParticles(THREE, gltf, { seed: 7 });
+    if (this.particles) { this.scene.add(this.particles.group); this.particles.prewarm(2); }
+    let points = robustPoints(samplePoints(THREE, this.root, 3000));
+    if (!points.length && this.particles) points = robustPoints(this.particles.points());
     const box = boxOf(THREE, points);
     this.lights = studioLights(THREE, box);
     this.scene.add(this.lights);
@@ -101,7 +107,9 @@ export class ShopModelViewer {
     this._raf = requestAnimationFrame(this._loop);
     const dt = this.clock.getDelta();
     if (this.mixer && !this.paused && !this.reducedMotion) this.mixer.update(dt);
+    if (this.particles && !this.reducedMotion) this.particles.update(Math.min(dt, 0.1));
     this.controls.update();
+    this.particles?.draw(this.camera);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -115,6 +123,8 @@ export class ShopModelViewer {
       });
     }
     if (this.lights) this.scene.remove(this.lights);
+    this.particles?.dispose();
+    this.particles = null;
     this.mixer?.stopAllAction();
     this.root = null; this.mixer = null; this.action = null; this.clips = [];
   }

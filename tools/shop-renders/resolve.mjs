@@ -5,14 +5,16 @@
 //   (VanityCollection cols 18-26) -> worn by a neutral character; services / tokens / bundles / model-less items -> composite.
 // Output: <out>/_work/resolve.json (private: ids + client paths only).
 import path from 'node:path';
-import { args, dbc, mysql, parseCatalog, writeJSON, CATEGORY } from './lib/common.mjs';
+import { args, dbc, mysql, parseCatalog, writeJSON, CATEGORY, mdxToM2, clientFS } from './lib/common.mjs';
+import { refCreature } from './lib/refdata.mjs';
 
 const o = args();
 const { offers, lines } = parseCatalog(o.catalog);
 console.log('offers', offers.length, 'bundle lines', lines.length);
 
 const Spell = dbc('Spell'), IDI = dbc('ItemDisplayInfo'), CDI = dbc('CreatureDisplayInfo'), GODI = dbc('GameObjectDisplayInfo');
-const VC = dbc('VanityCollection');
+const VC = dbc('VanityCollection'), SSF = dbc('SpellShapeshiftForm'), CMD = dbc('CreatureModelData');
+const SV = dbc('SpellVisual'), SVK = dbc('SpellVisualKit'), SVKMA = dbc('SpellVisualKitModelAttach'), SVEN = dbc('SpellVisualEffectName');
 const vcRow = new Map();
 for (const r of VC.rows()) if (!vcRow.has(r.u(1))) vcRow.set(r.u(1), r);
 const VC_PREVIEW = 16, VC_SET = [18, 19, 20, 21, 22, 23, 24, 25, 26];
@@ -51,6 +53,12 @@ function spellTargets(id, depth = 0, seen = new Set()) {
     else if ((eff === 28 || eff === 56) && misc > 0) out.push({ ...tag, type: 'creature', role: eff === 56 ? 'hunter-pet' : 'summon', creature: misc });
     else if ([50, 76, 104, 105, 106, 107, 86].includes(eff) && misc > 0) out.push({ ...tag, type: 'gameobject', role: 'object', gameobject: misc });
     else if (eff === 24 && s.u(ITEMTYPE + e)) out.push({ ...tag, type: 'item', role: 'create-item', item: s.u(ITEMTYPE + e) });
+    else if (eff === 6 && aura === 36 && misc > 0) {
+      // shapeshift: SpellShapeshiftForm.dbc creatureDisplayID[4] (3.3.5 columns 23-26)
+      const f = SSF.row(misc);
+      const d = f && [23, 24, 25, 26].map((i) => f.u(i)).find((x) => x && CDI.has(x));
+      if (d) out.push({ ...tag, type: 'display', role: 'shapeshift', display: d, form: misc });
+    }
     if (trig) out.push(...spellTargets(trig, depth + 1, seen));
   }
   return out;
@@ -92,6 +100,34 @@ if (needCreatures.size) {
     creatureNames.set(+cid, name);
   }
 }
+// Ascension-custom creatures missing from bb_world: display ids from the client WDB cache dump / exiles DB export
+const creatureSource = new Map();
+for (const cid of creatureDisplays.keys()) creatureSource.set(cid, 'bb_world');
+function refFill(cid) {
+  if (creatureDisplays.has(cid) || creatureSource.has(cid)) return;
+  creatureSource.set(cid, null);
+  for (const r of refCreature(o.refs, cid)) {
+    const ds = r.displays.filter((d) => CDI.has(d) && visibleDisplay(d));
+    // exiles names some model-only creatures by their model path (e.g. Item\ObjectComponents\Ammo\ArrowIceFlight_01.mdx)
+    const pathName = /\.(mdx|m2)$/i.test(r.name) && clientFS().exists(mdxToM2(r.name)) ? mdxToM2(r.name) : null;
+    if (ds.length || pathName) {
+      creatureDisplays.set(cid, ds.map((d) => ({ display: d, scale: 1 })));
+      creatureNames.set(cid, r.name);
+      creatureSource.set(cid, r.source);
+      if (pathName) modelOnly.set(cid, pathName);
+      return;
+    }
+  }
+}
+const modelOnly = new Map();
+function modelPathOf(display) {
+  const r = CDI.row(display);
+  const m = r && CMD.row(r.u(1));
+  return m ? m.s(2) : '';
+}
+function visibleDisplay(display) {
+  return !/invisible|trigger|_camera|(^|\\)stalker|\\dummy/i.test(modelPathOf(display));
+}
 const goDisplays = new Map();
 if (needGOs.size) {
   for (const [e, d, name] of mysql(`SELECT entry, displayId, name FROM gameobject_template WHERE entry IN (${[...needGOs].join(',')});`, o)) goDisplays.set(+e, { display: +d, name });
@@ -108,10 +144,78 @@ const wearable = (it) => {
   return null;
 };
 const creaturePlan = (cid, role, extra = {}) => {
-  const ds = (creatureDisplays.get(cid) || []).filter((d) => CDI.has(d.display));
+  refFill(cid);
+  const src = creatureSource.get(cid) || 'bb_world';
+  if (modelOnly.has(cid)) return { render: 'model', role, creature: cid, creatureName: creatureNames.get(cid), model: modelOnly.get(cid), creatureSource: src, ...extra };
+  const ds = (creatureDisplays.get(cid) || []).filter((d) => CDI.has(d.display) && visibleDisplay(d.display));
   return ds.length ? { render: role === 'mount' ? 'mount' : 'creature', role, creature: cid, creatureName: creatureNames.get(cid), display: ds[0].display,
-    alt: ds.slice(1).map((d) => d.display), ...extra } : null;
+    alt: ds.slice(1).map((d) => d.display), creatureSource: src, ...extra } : null;
 };
+
+// Spells named exactly like the offer (the vanity items carry generic dummy spells; the real effect spell has the same
+// name, e.g. item "Demon Horns - Beast 1" -> spell 498541 "Demon Horns - Beast 1" -> SpellVisual -> kit -> model attach)
+const NAME_PREFIX = /^(Incarnation|Metamorphosis Incarnation|Illusion|Demon Scroll|Blood Soaked Vellum|Summoner's Stone|Grimoire|Tome|Beastmaster's Whistle):\s*/i;
+const wantNames = new Set();
+for (const r of rows) if (r.name) { wantNames.add(r.name.toLowerCase()); wantNames.add(r.name.replace(NAME_PREFIX, '').toLowerCase()); }
+const spellsByName = new Map();
+for (const s of Spell.rows()) {
+  const n = s.s(NAME).toLowerCase();
+  if (wantNames.has(n)) { if (!spellsByName.has(n)) spellsByName.set(n, []); spellsByName.get(n).push(s.u(0)); }
+}
+const namedSpells = (r) => [...new Set([...(spellsByName.get(r.name.toLowerCase()) || []), ...(spellsByName.get(r.name.replace(NAME_PREFIX, '').toLowerCase()) || [])])];
+
+// SpellVisual (3.3.5: 1-6 precast/cast/impact/state/statedone/channel kits, 8 missile model) -> SpellVisualKit
+// (3-14 head/chest/base/lhand/rhand/breath/lweapon/rweapon/special1-3/world effect) + SpellVisualKitModelAttach
+// (kit, effect, attachment id). Kit slot -> M2 attachment id on the character.
+const KIT_SLOT_ATTACH = { 3: 11, 4: 34, 5: 19, 6: 21, 7: 22, 8: 17, 9: 2, 10: 1, 11: 23, 12: 24, 13: 25, 14: null };
+const attachByKit = new Map();
+for (const a of SVKMA.rows()) { const k = a.u(1); if (!attachByKit.has(k)) attachByKit.set(k, []); attachByKit.get(k).push({ effect: a.u(2), attach: a.u(3) }); }
+function visualModels(spellIds) {
+  const out = [];
+  const seen = new Set();
+  for (const sid of spellIds) {
+    const s = Spell.row(sid);
+    if (!s) continue;
+    for (const vi of [s.u(131), s.u(132)]) {
+      const v = vi && SV.row(vi);
+      if (!v) continue;
+      const kits = [4, 6, 2, 3, 1, 5].map((i) => v.u(i)).filter(Boolean); // state / channel kits first (persistent looks)
+      for (const k of kits) {
+        for (const a of attachByKit.get(k) || []) {
+          const e = SVEN.row(a.effect);
+          if (e && e.s(2) && !seen.has(e.s(2).toLowerCase())) { seen.add(e.s(2).toLowerCase()); out.push({ spell: sid, kit: k, path: mdxToM2(e.s(2)), attach: a.attach, via: 'kit-model-attach' }); }
+        }
+        const kit = SVK.row(k);
+        if (!kit) continue;
+        for (const [slot, att] of Object.entries(KIT_SLOT_ATTACH)) {
+          const e = SVEN.row(kit.u(+slot));
+          if (e && e.s(2) && !seen.has(e.s(2).toLowerCase())) { seen.add(e.s(2).toLowerCase()); out.push({ spell: sid, kit: k, path: mdxToM2(e.s(2)), attach: att, via: 'kit-slot-' + slot }); }
+        }
+      }
+      const missile = SVEN.row(v.u(8));
+      if (missile && missile.s(2) && !seen.has(missile.s(2).toLowerCase())) { seen.add(missile.s(2).toLowerCase()); out.push({ spell: sid, path: mdxToM2(missile.s(2)), attach: null, via: 'missile' }); }
+    }
+  }
+  return out.filter((m) => clientFS().exists(m.path));
+}
+// weapon enchant illusions
+const SHOWCASE_SWORD = 65383; // ItemDisplayInfo 65383 = sword_1h_artifactnorgannon_d_01 (client HD sword, no own particles, visual attachments 0-4)
+const SIE = dbc('SpellItemEnchantment'), IV = dbc('ItemVisuals'), IVE = dbc('ItemVisualEffects');
+const enchantByName = new Map();
+for (const e of SIE.rows()) {
+  const n = e.s(14).replace(/\|c[0-9a-f]{8}/gi, '').replace(/\|r/gi, '').trim().toLowerCase();
+  if (n && e.u(31) && !enchantByName.has(n)) enchantByName.set(n, e);
+}
+function illusionVisual(name) {
+  const e = enchantByName.get(name.toLowerCase());
+  const v = e && IV.row(e.u(31));
+  if (!v) return null;
+  const effects = [1, 2, 3, 4, 5].map((i, slot) => ({ slot, path: IVE.row(v.u(i))?.s(1) })).filter((x) => x.path).map((x) => ({ ...x, path: mdxToM2(x.path) }))
+    .filter((x) => clientFS().exists(x.path));
+  return effects.length ? { enchant: e.u(0), visual: e.u(31), effects } : null;
+}
+// generic hand/cast flourishes say nothing about the product: skip them
+const GENERIC_FX = /(cast_hand|precast|_hand\.m2$|impact|_base\.m2$|spell_?cast|missile_(?!.*arrow)|nova|ground|_area|levelup|holy_precast|_cast_|_cast.m2$|ghost_state)/i;
 
 const counts = {};
 for (const r of rows) {
@@ -123,12 +227,12 @@ for (const r of rows) {
   for (const t of [first((t) => t.role === 'mount'), ...tg.filter((t) => t.type === 'creature' && t.role !== 'mount')].filter(Boolean)) {
     plan = creaturePlan(t.creature, t.role, { spell: t.spell });
     if (plan) break;
-    why.push(`creature ${t.creature} (spell ${t.spell}) has no display in creature_template_model`);
+    why.push(`creature ${t.creature} (spell ${t.spell}) has no display (bb_world / WDB cache / exiles)`);
   }
   // c) the client's vanity preview creature
   if (!plan && r.vanity?.preview) {
     plan = creaturePlan(r.vanity.preview, r.category === 'Mounts' ? 'mount' : 'preview', { source: 'VanityCollection.preview' });
-    if (!plan) why.push(`vanity preview creature ${r.vanity.preview} not in creature_template`);
+    if (!plan) why.push(`vanity preview creature ${r.vanity.preview} not in bb_world, the WDB cache dump or the exiles DB export`);
   }
   // d) summoned object
   if (!plan) for (const t of tg.filter((t) => t.type === 'gameobject')) {
@@ -161,6 +265,30 @@ for (const r of rows) {
   }
   // i) the item display carries a model of its own
   if (!plan && self && idiHas(self.displayid)?.model) plan = { render: 'item-model', display: self.displayid, inv: self.inv };
+  // j) shapeshift form of the item's own spells (SpellShapeshiftForm display)
+  if (!plan) { const t = tg.find((t) => t.type === 'display'); if (t) plan = { render: 'creature', role: 'shapeshift', display: t.display, form: t.form, spell: t.spell }; }
+  // j2) weapon illusions: "Illusion: <enchant>" -> SpellItemEnchantment (name col 14, colour codes stripped) -> ItemVisual
+  //     (col 31) -> ItemVisuals slots 1-5 -> ItemVisualEffects models, shown on a stock showcase sword
+  if (!plan && /^Illusion:\s*/i.test(r.name)) {
+    const iv = illusionVisual(r.name.replace(/^Illusion:\s*/i, ''));
+    if (iv) plan = { render: 'illusion', enchant: iv.enchant, itemVisual: iv.visual, effects: iv.effects, weaponDisplay: SHOWCASE_SWORD };
+  }
+  // k) the same-named effect spell: transform / summon / shapeshift creature, else its spell-visual models
+  if (!plan && r.itemId) {
+    const named = namedSpells(r);
+    const ntg = named.flatMap((s) => spellTargets(s));
+    for (const t of ntg) {
+      if (t.type === 'creature') plan = creaturePlan(t.creature, t.role === 'mount' ? 'mount' : t.role, { spell: t.spell, source: 'same-name spell' });
+      else if (t.type === 'display') plan = { render: 'creature', role: 'shapeshift', display: t.display, form: t.form, spell: t.spell, source: 'same-name spell' };
+      if (plan) break;
+    }
+    if (!plan) {
+      // world doodads only make sense as back-pack props (Traveler's Backpack crates), not as spell looks
+      const models = visualModels([...named, ...(self ? itemSpells(self) : [])])
+        .filter((m) => !GENERIC_FX.test(m.path) && (!/^world\\/i.test(m.path) || (m.attach === 12 && r.category !== 'Spells')));
+      if (models.length) plan = { render: 'spell-visual', models: models.slice(0, 3), spells: named, source: named.length ? 'same-name spell visual' : 'item spell visual' };
+    }
+  }
   if (!plan) {
     const reason = r.kind === 'service' ? 'service (no model by nature)' : r.kind === 'bundle' ? 'bundle (composite of its lines)'
       : !r.itemId ? 'no item' : !self ? 'no item_template row'

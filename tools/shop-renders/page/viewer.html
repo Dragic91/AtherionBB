@@ -32,6 +32,7 @@
   <span class="warn">Client-origin art: private review only, never publish.</span>
   <input id="q" type="search" placeholder="Filter by name or sku" aria-label="Filter offers">
   <select id="pick" aria-label="Offer"></select>
+  <select id="variant" aria-label="Mannequin"><option value="">Male / default</option><option value="female">Female</option></select>
 </header>
 <main>
   <section>
@@ -66,8 +67,10 @@ function fill() {
   }
 }
 async function show(sku) {
-  const e = index.offers[sku];
-  if (!e) return;
+  const base = index.offers[sku];
+  if (!base) return;
+  const v = document.getElementById('variant').value;
+  const e = v && base.variants?.[v] ? { ...base, files: base.variants[v] } : base;
   document.getElementById('hero').src = '/renders/' + e.files.hero;
   document.getElementById('card').src = '/renders/' + e.files.card;
   document.getElementById('meta').textContent = `${sku} · ${e.kind} · ${e.render}` + (e.reason ? ` · ${e.reason}` : '') + (e.source ? ` · ${JSON.stringify(e.source)}` : '');
@@ -85,6 +88,7 @@ async function show(sku) {
 }
 q.oninput = fill;
 pick.onchange = () => show(pick.value);
+document.getElementById('variant').onchange = () => show(pick.value);
 fill();
 const start = new URLSearchParams(location.search).get('sku') || entries.find(([, e]) => e.files.model)?.[0];
 if (start) { pick.value = start; await show(start); }

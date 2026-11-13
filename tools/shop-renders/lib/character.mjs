@@ -48,7 +48,7 @@ async function regionPng(path, w, h) {
 /**
  * items: [{ inv, display }] ; returns { parts, info } for buildGLB (part 0 = the character).
  */
-export async function characterParts(items, { race = 1, sex = 0, skin = 0, face = 0, hairStyle = 5, hairColor = 0 } = {}) {
+export async function characterParts(items, { race = 1, sex = 0, skin = 0, face = 0, hairStyle = sex ? 4 : 5, hairColor = 0, extra = [] } = {}) {
   const [raceName, code] = RACES[race];
   const sexName = sex ? 'Female' : 'Male';
   const body = loadModel(`Character\\${raceName}\\${sexName}\\${raceName}${sexName}.m2`);
@@ -71,7 +71,12 @@ export async function characterParts(items, { race = 1, sex = 0, skin = 0, face 
       case 6: geo[18] = 1 + g[0]; break;
       case 16: geo[15] = 2 + g[0]; break; // 1501 = no cape; capes start at 1502
       case 19: geo[12] = 1 + g[0] || 2; break;
-      case 1: hair = -1; break; // helm: hide hair (HelmetGeosetVisData approximated)
+      case 1: { // helm: HelmetGeosetVisData (per gender) hides hair / ears for races whose bit is set
+        const hv = dbc('HelmetGeosetVisData').row(IDI.row(it.display)?.u(13 + sex) || 0);
+        if (!hv || (hv.i(1) >> race) & 1) hair = -1;
+        if (hv && (hv.i(5) >> race) & 1) geo[7] = 1;
+        break;
+      }
       default: break;
     }
   }
@@ -145,5 +150,16 @@ export async function characterParts(items, { race = 1, sex = 0, skin = 0, face 
   if (oh) await attach(oh.display, 0, 'Weapon', 2);
   if (by[14]) await attach(by[14].display, 0, 'Shield', 0);
   if (by[15] || by[26]) await attach((by[15] || by[26]).display, 0, 'Weapon', 2);
+  // extra models on attachment points (spell-visual looks: horns, wings, back-packs, auras); unknown ids fall back
+  const has = (id) => body.m2.attachLookup[id] !== undefined && body.m2.attachLookup[id] >= 0;
+  const FALLBACK = { 66: 11, 67: 11, 20: 11, 34: 15, 23: 12, 24: 12, 25: 12 };
+  for (const x of extra) {
+    const id = has(x.attach) ? x.attach : has(FALLBACK[x.attach]) ? FALLBACK[x.attach] : 19;
+    try {
+      const m = loadModel(x.path);
+      const tx = await resolveTextures(m, {});
+      parts.push({ name: 'extra' + parts.length, ...m, texture: (i) => tx[i] || null, visible: null, attach: { part: 0, id } });
+    } catch (e) { missing.push(x.path + ': ' + e.message); }
+  }
   return { parts, info: { model: body.path, race: raceName, sex: sexName, geosets: geo, hair, missing } };
 }

@@ -14,7 +14,7 @@
 // { hero, card, cutout } PNG data URLs. The material rules (WoW blend modes) are shared with the website viewer.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { applyWowMaterials, frameCamera, studioLights, pickIdle, samplePoints, screenAxisAngle, robustPoints, boxOf } from '/viewer/wow-model-core.js';
+import { applyWowMaterials, frameCamera, studioLights, pickIdle, samplePoints, screenAxisAngle, robustPoints, boxOf, createParticles } from '/viewer/wow-model-core.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
@@ -25,6 +25,15 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 const loader = new GLTFLoader();
+const bgCache = new Map();
+async function bgTexture(url) {
+  if (!bgCache.has(url)) {
+    const t = await new THREE.TextureLoader().loadAsync(url);
+    t.colorSpace = THREE.SRGBColorSpace;
+    bgCache.set(url, t);
+  }
+  return bgCache.get(url);
+}
 
 window.renderModel = async (opts) => {
   const gltf = await loader.loadAsync(opts.url);
@@ -42,7 +51,11 @@ window.renderModel = async (opts) => {
   root.updateMatrixWorld(true);
   root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); });
   // framing + ground from the model's own vertices, stray far-away pieces ignored
-  let points = robustPoints(samplePoints(THREE, root));
+  const particles = opts.particles === false ? null : await createParticles(THREE, gltf, { seed: 7 });
+  if (particles) { scene.add(particles.group); particles.prewarm(3); }
+  // long thin items (weapons) keep every vertex: the outlier filter would cut their tips
+  let points = opts.diagonal ? samplePoints(THREE, root) : robustPoints(samplePoints(THREE, root));
+  if (!points.length && particles) points = robustPoints(particles.points());
   if (!points.length) throw new Error('empty model');
   const box = boxOf(THREE, points);
   const lights = studioLights(THREE, box, { shadows: true });
@@ -57,10 +70,12 @@ window.renderModel = async (opts) => {
   if (opts.ground !== false) scene.add(ground);
   root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   const out = {};
-  // optional focus: frame only the top fraction of the model (single helm / shoulder pieces on the character)
-  if (opts.focusTop) {
-    const cut = box.max.y - (box.max.y - box.min.y) * opts.focusTop;
-    points = points.filter((p) => p.y >= cut);
+  // optional focus: frame only a height band of the model (single small pieces on the character: helm, gloves, boots...)
+  if (opts.focusBand) {
+    const h = box.max.y - box.min.y;
+    const lo = box.min.y + h * opts.focusBand[0], hi = box.min.y + h * opts.focusBand[1];
+    const band = points.filter((p) => p.y >= lo && p.y <= hi);
+    if (band.length > 20) points = band;
   }
   for (const shot of opts.shots) {
     renderer.setSize(shot.w, shot.h, false);
@@ -75,11 +90,15 @@ window.renderModel = async (opts) => {
       while (roll < -90) roll += 180;
       frameCamera(THREE, cam, box, { ...view, roll });
     }
+    if (particles) particles.draw(cam);
     renderer.setClearColor(0x000000, 0);
+    // backdrop shots: the studio backdrop is the scene background; cutout shot: transparent (additive layers never write
+    // alpha, wow-model-core.js wowAdditive, so glows cannot leave black patches in the cutout)
+    scene.background = shot.bg ? await bgTexture(shot.bg) : null;
     renderer.render(scene, cam);
     out[shot.name] = renderer.domElement.toDataURL('image/png');
   }
-  return { ...out, box: { min: box.min.toArray(), max: box.max.toArray() }, clip: clip ? clip.name : null };
+  return { ...out, emitters: particles ? particles.count : 0, box: { min: box.min.toArray(), max: box.max.toArray() }, clip: clip ? clip.name : null };
 };
 window.ready = true;
 </script>

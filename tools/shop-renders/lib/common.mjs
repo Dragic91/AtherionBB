@@ -11,6 +11,7 @@ export const DEFAULTS = {
   out: 'E:/Bronzebeard/assets-private/shop-renders',
   catalog: 'E:/Bronzebeard/repo/core/azerothcore-wotlk-coa/data/sql/updates/pending_db_world/rev_20261120_02_bb_p20_catalog.sql',
   assets: 'E:/Bronzebeard/assets-private',
+  refs: 'E:/Bronzebeard/refs-data',
   wslDistro: 'Ubuntu-24.04',
   wslUser: 'bronzebeard',
   db: 'bb_world',

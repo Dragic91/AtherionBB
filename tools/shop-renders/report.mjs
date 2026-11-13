@@ -36,7 +36,11 @@ for (const x of R.offers) {
   if (kind === 'failed') continue;
   const e = { name: x.name, category: x.category, offerKind: x.kind, kind, render: kind === 'model' ? x.plan.render : 'composite',
     files: { hero: `${d}/hero.webp`, card: `${d}/card.webp`, cutout: `${d}/cutout.webp` } };
-  if (kind === 'model' && has('model.glb')) { e.files.model = `${d}/model.glb`; e.animations = glbAnims(path.join(o.out, d, 'model.glb')); e.source = st.source; }
+  if (kind === 'model' && has('model.glb')) {
+    e.files.model = `${d}/model.glb`; e.animations = glbAnims(path.join(o.out, d, 'model.glb')); e.source = st.source;
+    if (st.emitters) e.particles = st.emitters;
+    if (has('hero-female.webp')) e.variants = { female: { hero: `${d}/hero-female.webp`, card: `${d}/card-female.webp`, cutout: `${d}/cutout-female.webp`, model: `${d}/model-female.glb` } };
+  }
   else { e.style = st.style; e.reason = st.reason; if (st.modelError) e.modelError = st.modelError; }
   index.offers[x.sku] = e;
 }
@@ -44,7 +48,7 @@ writeJSON(path.join(o.out, 'index.json'), index);
 
 // manifest: every published file (not _work)
 const rows = [];
-for (const sku of Object.keys(index.offers)) for (const rel of Object.values(index.offers[sku].files)) {
+for (const sku of Object.keys(index.offers)) for (const rel of [...Object.values(index.offers[sku].files), ...Object.values(index.offers[sku].variants?.female || {})]) {
   const buf = fs.readFileSync(path.join(o.out, rel));
   rows.push([rel, buf.length, crypto.createHash('sha256').update(buf).digest('hex')]);
 }

@@ -1,89 +1,93 @@
-P20.21 Shop product renders + 3D try-on models - evidence (2026-11-13)
+P20.21 Shop product renders + 3D try-on models - evidence (round 2, 2026-11-13)
 =======================================================================
 Spec: docs/systems/P20-shop-renders.md. Code: tools/shop-renders/ (node), website/src/islands/shop/ModelViewer.svelte,
 website/src/lib/shop-viewer/{viewer.js,wow-model-core.js}. Output (client-origin, private, never git/public):
-E:\Bronzebeard\assets-private\shop-renders\ (1.2 GB: 943 offer folders, index.json, manifest.tsv, _work/).
+E:\Bronzebeard\assets-private\shop-renders\ (2.1 GB: 943 offer folders, index.json, manifest.tsv, _work/).
+Round 1 (commit 7c11bf1): 683 renders / 260 icon composites. Round 2 (owner: "only icons" rejected; web agent: dark
+patches): 822 renders / 121 premium composites, particles, female mannequin, black-patch fix + automatic QA.
 
 1. Inputs
-- Catalog: core pending_db_world/rev_20261120_02_bb_p20_catalog.sql (generator output): 943 offers, 18 bundles, 74 bundle lines.
-  (shop_offer is not yet created in the live bb_world: "Table 'bb_world.shop_offer' doesn't exist".)
-- bb_world (WSL Ubuntu-24.04, read-only `sudo mysql`): item_template, creature_template(+_model), gameobject_template.
-- Client E:\Bronzebeard\game\profiles\standard\Data (78 archives in load order, read-only): Spell.dbc (patch-T, 209510 rows),
-  ItemDisplayInfo (patch-ZG), CreatureDisplayInfo/ModelData/Extra, CharSections, CharHairGeosets, VanityCollection,
-  GameObjectDisplayInfo, AnimationData (patch-M); models/textures/anims from the same archives. WebGL renderer:
-  ANGLE (AMD Radeon RX 7800 XT, Direct3D11) in Playwright Chromium 1248 (headless).
+- Catalog: core pending_db_world/rev_20261120_02_bb_p20_catalog.sql: 943 offers, 18 bundles, 74 bundle lines
+  (shop_offer not yet in the live bb_world).
+- bb_world (WSL, read-only `sudo mysql`): item_template, creature_template(+_model), gameobject_template.
+- Client E:\Bronzebeard\game\profiles\standard\Data (78 archives, load order, read-only): Spell, ItemDisplayInfo,
+  CreatureDisplayInfo/ModelData/Extra, CharSections, CharHairGeosets, HelmetGeosetVisData, VanityCollection,
+  SpellShapeshiftForm, SpellVisual, SpellVisualKit, SpellVisualKitModelAttach, SpellVisualEffectName,
+  SpellItemEnchantment, ItemVisuals, ItemVisualEffects, GameObjectDisplayInfo, AnimationData; models/textures/anims.
+- Reference dumps (read-only, E:\Bronzebeard\refs-data): client WDB creature cache (warcraft-reborn creaturecache.tsv.gz,
+  13,137 entries) and the exiles DB export creature.csv.gz (display_ids) for Ascension-custom creatures missing from
+  bb_world. Creature displays used per source: bb_world 263, WDB cache 58, exiles 13.
+- WebGL: ANGLE (AMD Radeon RX 7800 XT, Direct3D11), Playwright Chromium 1248 headless.
 
 2. Commands (all exit 0)
-  cd tools\shop-renders && npm ci
-  node resolve.mjs           -> offers 943 bundle lines 74
-  node build.mjs --force     -> done=943 failed=2 skipped=0 in 736s   (the 2 = model step; both fell back to composites)
-  node report.mjs --sheets <scratch>\contact-sheets -> {offers: 943, model: 683, composite: 260, failed: 0, files: 3513}
-  sha256 index.json   e1112beb19876ef726891c2e98a1fe21c67d0b6a3a1b727948bb623435de7009
-  sha256 manifest.tsv f9aa5eabbf3269c1e430778e100a32720d8a47437611fccb2d8ff174573f7772 (3513 files + index.json, 1,176,268,596 bytes)
+  node resolve.mjs                    -> offers 943; plans: mount 145, creature 184, armor 272, weapon 136, spell-visual 62,
+                                         illusion 8, item-model 6, model 5, gameobject 4, composite 121
+  node build.mjs --force              -> done=943 failed=0 (988 s; armor offers also render the female variant)
+  node build.mjs --force --render weapon,model,spell-visual,illusion -> done=213 failed=0 (framing/whitelist fixes)
+  node build.mjs (incremental)        -> done=2 skipped=941
+  node report.mjs --sheets <scratch>\contact-sheets-r2 -> {offers: 943, model: 822, composite: 121, failed: 0}
+  sha256 index.json   9871204b5692e70a1a774494815d0c61f498ba56d8e56dd612da36aec162b52e
+  sha256 manifest.tsv d75ebcd56f976fdeff194adeb150bd3d2c294755432b456067d2095c2ae100da (4,740 files + index.json)
 
-3. Coverage: 943/943 offers have hero.webp (1200x900) + card.webp (600x600) + cutout.webp (1200x900, transparent)
-   model renders 683 (+ model.glb each)      composite 260      failed 0
-   by render: mount 145 | creature 118 | weapon 136 | armor 272 (sets + single pieces on Character\Human\Male\HumanMale.m2)
-              | gameobject 4 | item-model 8 | composite 260
-   by category (result):
-     Mounts      mount 145, composite 1          Pets        creature 66
-     TamedPets   creature 30, composite 14       Toys        creature 5, gameobject 1, item-model 1, composite 11
-     Convenience creature 8, gameobject 3, composite 16
-     Misc        armor 16, item-model 5, composite 46
-     Spells      creature 9, weapon 3, item-model 2, composite 126
-     Armor       armor 256, weapon 3, composite 10   Weapons     weapon 130
-     services 7, guild 2, tokens 9, bundles 18 -> composite (by nature)
-   composite reasons (build-status.json):
-     100  vanity preview creature (VanityCollection col 16) is not in our bb_world creature_template (Ascension-custom NPCs;
-          Spells 62, Misc 24, TamedPets 14) -> icon medallion
-      64  spell visual only (particle effect / server aura, e.g. Blink/Life Tap/Wind Shear recolours, Demon Horns): no mesh
-      52  item has no model (icon only) and no model-bearing spell or preview (tomes, scrolls, tokens, potions, illusions)
-      18  bundles -> group shot of their own line renders (style bundle-lines)
-      11  appearance-set items have no wearable display
-       9  summon/mount creature has no creature_template_model row
-       4  services (icon of the matching service potion)
-       2  model built but has no textured geometry (v-106951 Dark Rune of Retreat, v-505001 Light of Ascension: particle-only M2)
-   composite styles: icon-medallion 232, store-art+icon 10 (featured chest / hearthstone cutouts), bundle-lines 18.
+3. Coverage: 943/943 offers have hero.webp (1200x900) + card.webp (600x600) + cutout.webp; 0 failed
+   real renders 822 (model.glb each; 272 armor offers also *-female.* on the female mannequin -> 1,094 GLBs)
+     mount 145 | creature 184 (pets, tamed pets, shapeshift/incarnation forms, demon skins, toys, back-pack previews)
+     | armor 272 | weapon 136 | spell-visual 62 (horns, wings, capes, back-packs, auras worn by the mannequin; potions and
+     effects standalone) | illusion 8 (weapon enchant visuals on a client HD showcase sword) | item-model 6 | model 5
+     (arrow incarnations) | gameobject 4
+   premium composites 121: bundle-lines 18 (group shot of the bundle's own renders), premium-store-art 10 (warchest /
+     token chest art + icon), premium-icon 93 (large framed client icon over a category banner painting)
+   by category (render / composite):
+     Mounts 145/1  Pets 66/0  TamedPets 33/11  Toys 13/5  Convenience 17/10  Misc 66/1  Spells 90/50
+     Armor 259/10  Weapons 130/0  services 3/4  guild 0/2  tokens 0/9  bundles 0/18
+   composite reasons: 38 spell visual with no mesh (Blink / Life Tap / Wind Shear recolours, mana barriers: server-side
+     visuals with only generic particle kits); 23 vanity preview creature in no source (bb_world, WDB cache, exiles: e.g.
+     Blood Soaked Vellum hunter skins, three succubus scrolls); 23 icon-only items (tomes, permits, vouchers, tokens);
+     18 bundles; 11 "Hidden <slot>" / bow tie appearance items with no wearable display; 4 creature without display;
+     4 services.
+   Round-2 conversions from round-1 composites: 139 offers (260 -> 121).
 
 4. Model quality checks
-- Khronos glTF-Validator 2.0.0-dev.3.10 over all 683 model.glb: {"files":683,"errors":0,"warnings":0}
-  (first full pass found duplicate joint indices / non-normalised weights / zero normals / one non-unit quaternion; fixed in
-  lib/gltf.mjs, all models rebuilt and re-validated).
-- GLB size: total 1041 MB, median 1.52 MB, max 6.3 MB (textures embedded as PNG, <= 1024 px).
-- Animations exported: Stand 572, Walk 528, Run 525, EmoteTalk 305, MountSpecial 161, Fly 70 (models that have them).
-- 267 of the models carry particle emitters/ribbons that are not converted (glows, sparks, flames) - see gaps.
-- Median build time per model offer (convert + render 2 shots at 2x supersampling + encode): 834 ms.
+- Khronos glTF-Validator 2.0.0-dev.3.10 over all 1,096 GLBs (model.glb + model-female.glb):
+  {"files":1096,"errors":0,"warnings":0} (the first round-2 pass found 448 errors in 11 particle-only effect files:
+  zero-count vertex accessors; fixed in lib/gltf.mjs and re-validated).
+- Particles: 296 models carry M2 particle emitters exported as extras.wowParticle and drawn by the shared particle pass.
+- Black patches (web agent report, e.g. v-99484 Reins of the Valorous Charger): cause = three.js AdditiveBlending also
+  adds to the alpha channel, so additive glow cards with dark texels wrote black into every transparent target (old
+  cutouts, old hero = backdrop + cutout, the website viewer's transparent canvas). Fix in wow-model-core.js (wowAdditive:
+  colour additive, destination alpha untouched; modulate blends likewise), hero/card now rendered over the studio
+  backdrop, viewer draws the same backdrop. Affected population: 486 of the round-1 models have additive layers - all
+  re-rendered and re-exported. Measured: 24 cutouts lost >= 0.5 pt of near-black silhouette (v-1002087 39.5 % -> 5.0 %,
+  v-101262 24.5 % -> 5.3 %, v-499637 12.2 % -> 0 %, v-99484 3.3 % -> 1.7 %); automatic QA on every render since
+  (lib/qa.mjs backgroundMismatch: cutout over backdrop vs hero, flag > 1 % of silhouette off by > 48): 0 flagged of
+  822 + 272 female renders, max mismatch 0.05 %.
+- GLB size: 822 primary GLBs 1,256 MB, median 1.57 MB, max 6.4 MB.
 
 5. Review artefacts (scratch, not in git)
-- Contact sheets (all 943 offers, card art + sku + render kind, ordered Mounts..bundles):
-  C:\Users\Dragic91\AppData\Local\Temp\claude\a9b5ab9df74105fb\07d4775f-6b3c-445f-98d0-031c80a7f727\scratchpad\p20-renders\contact-sheets\contact-01.jpg .. contact-20.jpg
-  + coverage.tsv (sku, category, offer kind, result, render/style, reason, name) in the same folder.
-- Reviewed by eye: mounts/pets/creatures, weapons (diagonal, shields front-on), armor sets and single pieces (helm/shoulder
-  close-up, cloaks from behind), composites, bundles. Fixes made from the review: stray-geometry framing (index-aware vertex
-  sampling + outlier rejection), cape geoset (1502+), cloak-only offers seen from behind, weapon diagonal roll, bundle line order.
+- Contact sheets (all 943 offers, card art + sku + render kind):
+  C:\Users\Dragic91\AppData\Local\Temp\claude\a9b5ab9df74105fb\07d4775f-6b3c-445f-98d0-031c80a7f727\scratchpad\p20-renders\contact-sheets-r2\contact-01.jpg .. contact-20.jpg
+  + coverage.tsv in the same folder (round 1 sheets: ...\p20-renders\contact-sheets\).
+- Reviewed by eye; fixes made from the review: weapon tips cut by the outlier filter (diagonal renders keep all vertices),
+  shoulder pets / base auras floating off the mannequin (only head/back/chest looks are worn, others standalone),
+  generic cast/ghost effects dropped, illusion showcase sword switched to a client HD sword, eastern-kingdom/kalimdor
+  paintings (WoW logo) removed from composite banners.
 
 6. Viewer prototype
-- Review page: node tools/shop-renders/serve-viewer.mjs -> http://127.0.0.1:4377/page/viewer.html (localhost only).
-- Playwright run (scratch viewer-test.mjs): load, drag-rotate, wheel-zoom, switch animation, no page/console errors:
-  v-99477   clips Stand,Walk,Run,MountSpecial      after drag/zoom/play {"action":"Run","time":0.88}
-  v-278516  clips Stand,Walk,Run,EmoteTalk         after drag/zoom/play {"action":"Run","time":0.87}
-  v-1179209 clips Stand,Walk,Run,MountSpecial,Fly  after drag/zoom/play {"action":"Run","time":0.88}
-  errors []
-- website: `npx astro check` -> 0 errors in ModelViewer.svelte / src/lib/shop-viewer (the 2 errors reported are in the shop UI
-  agent's in-progress pages shop/admin and shop/checkout/return, not touched here). `three@0.170.0` added to website deps.
-  ShopOffer.svelte (shop UI agent) mounts ModelViewer on demand via import.meta.glob with props {src, poster, label}.
+- Review page: node tools/shop-renders/serve-viewer.mjs -> http://127.0.0.1:4377/page/viewer.html (localhost only;
+  offer picker, male/female mannequin switch, animation buttons, particles live).
+- Round-1 Playwright run (load, drag-rotate, wheel-zoom, switch animation): 3 models, no page/console errors.
+- website: `npx astro check` -> 0 errors in ModelViewer.svelte / src/lib/shop-viewer (2 errors remain in the shop UI agent's
+  in-progress pages shop/admin and shop/checkout/return, untouched here).
 
 7. Boundaries (D-010/D-011/D-032/D-036)
-- No client file, render, GLB or index is in git; tools/shop-renders/node_modules is gitignored. Website copies renders only for
-  astro dev / PRIVATE_ART=1 builds (scripts/copy-client-art.ts, shop UI agent); launcher gets card/hero only via the signed
-  launcher-art sub-feed (launcher agent: pack-art.mjs / stage-launcher-art.ps1), model.glb is not delivered there.
-- Live realm, bb-api, website preview (:8799/:4350) and launcher/ were not touched; DB access was read-only.
+- No client file, render, GLB, index or reference dump is in git; tools/shop-renders/node_modules is gitignored.
+- Live realm, bb-api, website preview (:8799/:4350) and launcher/ untouched; DB and refs-data access read-only.
 
-8. Gaps / not done
-- Particles, ribbons, UV-scroll texture animations and enchant item visuals are not rendered (mesh-only renders); 64 pure
-  spell-visual offers therefore have icon composites.
-- 100 offers whose vanity preview creature is an Ascension-custom NPC absent from our bb_world get icon composites; adding those
-  creature_template(+_model) rows (from the client cache or live data, if ever available) would turn them into renders.
-- Mannequin is always human male (hair style 5); race/gender variants and HelmetGeosetVisData per race are approximated
-  (a helm hides all hair). Single small pieces (bracers, belts, gloves, boots) are shown on the full body, not zoomed.
-- GLBs are ~1.5 MB median; for a public CDN they would want texture downscaling/KTX2 (not needed for private builds).
+8. Gaps
+- 121 composites remain (section 3 reasons). The 23 preview creatures could become renders if their creature rows ever
+  turn up in another cache dump.
+- Ribbons, UV-scrolling texture animations and tail particles are not drawn; particles use rest-pose parameters
+  (no per-animation emission curves). Enchant glows on the illusion sword are subtle (particle-based visuals).
+- cutout.webp carries no additive glows (by design, they need a background); hero/card are the complete look.
+- copy-client-art.ts (shop UI agent) copies card/hero/model.glb; the -female files and index.json variants are new and
+  need picking up there.

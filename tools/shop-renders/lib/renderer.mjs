@@ -42,15 +42,20 @@ export class Renderer {
   async render(glbFile, opts = {}) {
     const key = 'm' + this.models.size;
     this.models.set(key, glbFile);
+    // hero/card are rendered over the studio backdrop (additive glows and particles blend onto it exactly as in game);
+    // the cutout is a transparent pass with the hero framing (additive layers do not write alpha there)
+    const bg = async (w, h) => 'data:image/png;base64,' + (await backdrop(w, h)).toString('base64');
+    const [hw, hh] = [SIZES.hero[0] * SS, SIZES.hero[1] * SS], [cw, ch] = [SIZES.card[0] * SS, SIZES.card[1] * SS];
     const shots = [
-      { name: 'hero', w: SIZES.hero[0] * SS, h: SIZES.hero[1] * SS, margin: opts.heroMargin ?? 0.12, fov: 26 },
-      { name: 'card', w: SIZES.card[0] * SS, h: SIZES.card[1] * SS, margin: opts.cardMargin ?? 0.1, fov: 26 },
+      { name: 'hero', w: hw, h: hh, margin: opts.heroMargin ?? 0.12, fov: 26, bg: await bg(hw, hh) },
+      { name: 'cutout', w: hw, h: hh, margin: opts.heroMargin ?? 0.12, fov: 26 },
+      { name: 'card', w: cw, h: ch, margin: opts.cardMargin ?? 0.1, fov: 26, bg: await bg(cw, ch) },
     ];
     const r = await this.page.evaluate((o) => window.renderModel(o), { url: '/model/' + key, shots, anim: opts.anim || 'Stand', animTime: opts.animTime ?? 0,
-      azimuth: opts.azimuth, elevation: opts.elevation, ground: opts.ground, focusTop: opts.focusTop, diagonal: opts.diagonal });
+      azimuth: opts.azimuth, elevation: opts.elevation, ground: opts.ground, focusBand: opts.focusBand, diagonal: opts.diagonal });
     this.models.delete(key);
     const png = (d) => Buffer.from(d.split(',')[1], 'base64');
-    return { hero: png(r.hero), card: png(r.card), box: r.box, clip: r.clip };
+    return { hero: png(r.hero), card: png(r.card), cutout: png(r.cutout), box: r.box, clip: r.clip, emitters: r.emitters };
   }
 
   async close() { await this.browser?.close(); }
@@ -82,16 +87,20 @@ async function backdrop(w, h) {
   return bgCache.get(k);
 }
 
-// Downsample the supersampled renders and write hero.webp (studio backdrop), card.webp, cutout.webp (transparent).
-export async function writeImages(dir, shots) {
+// Downsample the supersampled renders and write hero.webp + card.webp (rendered over the backdrop) and cutout.webp.
+export async function writeImages(dir, shots, suffix = '') {
   const [hw, hh] = SIZES.hero, [cw, ch] = SIZES.card;
-  const hero = await sharp(shots.hero).resize(hw, hh, { kernel: 'lanczos3' }).png().toBuffer();
-  const card = await sharp(shots.card).resize(cw, ch, { kernel: 'lanczos3' }).png().toBuffer();
-  await sharp(await backdrop(hw, hh)).composite([{ input: hero }]).webp({ quality: 90 }).toFile(path.join(dir, 'hero.webp'));
-  await sharp(await backdrop(cw, ch)).composite([{ input: card }]).webp({ quality: 88 }).toFile(path.join(dir, 'card.webp'));
-  await sharp(hero).webp({ quality: 90, alphaQuality: 90 }).toFile(path.join(dir, 'cutout.webp'));
-  const st = await sharp(hero).stats();
-  return { alphaMean: st.channels[3]?.mean ?? 0 };
+  await sharp(shots.hero).resize(hw, hh, { kernel: 'lanczos3' }).flatten().webp({ quality: 90 }).toFile(path.join(dir, `hero${suffix}.webp`));
+  await sharp(shots.card).resize(cw, ch, { kernel: 'lanczos3' }).flatten().webp({ quality: 88 }).toFile(path.join(dir, `card${suffix}.webp`));
+  const cut = await sharp(shots.cutout).resize(hw, hh, { kernel: 'lanczos3' }).png().toBuffer();
+  await sharp(cut).webp({ quality: 90, alphaQuality: 90 }).toFile(path.join(dir, `cutout${suffix}.webp`));
+  // empty = the hero differs from the bare backdrop nowhere (additive-only models leave no alpha in the cutout)
+  const heroRaw = await sharp(shots.hero).resize(hw, hh).removeAlpha().raw().toBuffer();
+  const bgRaw = await sharp(await backdrop(hw, hh)).removeAlpha().raw().toBuffer();
+  let changed = 0;
+  for (let i = 0; i < heroRaw.length; i += 3) if (Math.abs(heroRaw[i] - bgRaw[i]) + Math.abs(heroRaw[i + 1] - bgRaw[i + 1]) + Math.abs(heroRaw[i + 2] - bgRaw[i + 2]) > 24) changed++;
+  const st = await sharp(cut).stats();
+  return { alphaMean: Math.max(st.channels[3]?.mean ?? 0, (changed / (hw * hh)) * 255) };
 }
 
 export { backdrop };

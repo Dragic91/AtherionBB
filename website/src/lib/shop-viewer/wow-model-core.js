@@ -4,6 +4,18 @@
 // Framework-free and import-free: every function takes the THREE namespace as its first argument.
 // This file is our code (may be in git); the .glb files it loads are client-origin (D-032) and never are.
 
+/**
+ * Additive (WoW blend 3/4, glows, fire cards, particle sprites): colour = src*srcAlpha + dst, destination alpha untouched.
+ * three.js' AdditiveBlending also adds to the alpha channel, so on a transparent canvas or a transparent render every
+ * dark additive card turned into a black patch (the 'dark wedges' on e.g. Reins of the Valorous Charger).
+ */
+export function wowAdditive(THREE, m) {
+  m.transparent = true; m.depthWrite = false;
+  m.blending = THREE.CustomBlending;
+  m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneFactor;
+  m.blendEquationAlpha = THREE.AddEquation; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor;
+}
+
 /** WoW M2 blend modes (glTF material extras.wowBlend, set by tools/shop-renders/lib/gltf.mjs) -> three.js state. */
 export function applyWowMaterials(THREE, root) {
   root.traverse((o) => {
@@ -14,11 +26,12 @@ export function applyWowMaterials(THREE, root) {
       const blend = x.wowBlend ?? 0;
       if (blend === 2) { m.transparent = true; m.depthWrite = false; }
       if (blend === 3 || blend === 4) {
-        m.transparent = true; m.depthWrite = false; m.blending = THREE.AdditiveBlending;
+        wowAdditive(THREE, m);
       }
       if (blend === 5 || blend === 6) {
         m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending;
         m.blendSrc = THREE.DstColorFactor; m.blendDst = blend === 6 ? THREE.SrcColorFactor : THREE.ZeroFactor;
+        m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; // modulate never changes coverage
       }
       if ((x.wowFlags ?? 0) & 0x10) m.depthWrite = false;
       if (m.map) { m.map.anisotropy = 8; }
@@ -126,6 +139,30 @@ export function screenAxisAngle(THREE, cam, points) {
   return (0.5 * Math.atan2(2 * sxy, sxx - syy) * 180) / Math.PI;
 }
 
+/**
+ * The studio backdrop of the product renders (tools/shop-renders/lib/renderer.mjs backdropSVG) as a canvas texture, so
+ * the interactive viewer composites glows on the same background as hero.webp / card.webp. Browser only.
+ */
+export function studioBackground(THREE, w = 1024, h = 768) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const r = Math.hypot(w, h) * 0.53;
+  let grd = g.createRadialGradient(w / 2, h * 0.44, 0, w / 2, h * 0.44, r);
+  grd.addColorStop(0, '#3a2b20'); grd.addColorStop(0.45, '#211a15'); grd.addColorStop(1, '#0d0b0a');
+  g.fillStyle = grd; g.fillRect(0, 0, w, h);
+  grd = g.createRadialGradient(w / 2, 0, 0, w / 2, 0, r);
+  grd.addColorStop(0, 'rgba(188,210,255,0.07)'); grd.addColorStop(1, 'rgba(188,210,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, w, h);
+  g.save(); g.translate(w / 2, h * 0.86); g.scale(1, (h * 0.13) / (w * 0.46));
+  grd = g.createRadialGradient(0, 0, 0, 0, 0, w * 0.46);
+  grd.addColorStop(0, 'rgba(232,115,28,0.16)'); grd.addColorStop(1, 'rgba(232,115,28,0)');
+  g.fillStyle = grd; g.beginPath(); g.arc(0, 0, w * 0.46, 0, Math.PI * 2); g.fill(); g.restore();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 /** Studio lighting: warm key, cool rim, soft fill + hemisphere; key casts the contact shadow. */
 export function studioLights(THREE, box, { shadows = false } = {}) {
   const g = new THREE.Group();
@@ -157,4 +194,153 @@ export function studioLights(THREE, box, { shadows = false } = {}) {
   front.target.position.copy(c);
   g.add(front, front.target);
   return g;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// M2 particle emitters (glows, sparks, flames). tools/shop-renders writes each emitter as a node under its bone with
+// extras.wowParticle (static rest-pose parameters + per-life colour/alpha/scale/cell keys) and a glTF texture. This is a
+// small CPU particle pass: camera-facing quads, world space, deterministic seed (identical renders on every run).
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+function lifeKey(track, t, dim, fallback) {
+  if (!track || !track.v || !track.v.length) return fallback;
+  const { t: ts, v } = track;
+  if (v.length === 1 || !ts.length) return v[0];
+  let k = 1;
+  while (k < ts.length - 1 && ts[k] < t) k++;
+  const t0 = ts[k - 1], t1 = ts[k];
+  const a = t1 > t0 ? Math.min(1, Math.max(0, (t - t0) / (t1 - t0))) : 0;
+  const v0 = v[k - 1], v1 = v[Math.min(k, v.length - 1)];
+  if (dim === 1) return v0 + (v1 - v0) * a;
+  return v0.map((x, i) => x + (v1[i] - x) * a);
+}
+
+/**
+ * Build the particle pass for a loaded glTF (needs gltf.parser for the textures). Returns null when the model has no
+ * emitters. Call update(dt) every frame (or prewarm(seconds) once for a still), then draw(camera) before rendering.
+ */
+export async function createParticles(THREE, gltf, { seed = 1, maxPerEmitter = 500 } = {}) {
+  const emitters = [];
+  const nodes = [];
+  gltf.scene.traverse((o) => { if (o.userData && o.userData.wowParticle) nodes.push(o); });
+  if (!nodes.length) return null;
+  const group = new THREE.Group();
+  group.name = 'wow-particles';
+  const rnd = mulberry32(seed);
+  for (const node of nodes) {
+    const p = node.userData.wowParticle;
+    const map = await gltf.parser.getDependency('texture', p.texture);
+    const additive = p.blend === 3 || p.blend === 4;
+    const mat = new THREE.MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      blending: THREE.NormalBlending, alphaTest: p.blend <= 1 ? 0.3 : 0, toneMapped: false });
+    if (additive) wowAdditive(THREE, mat);
+    const geo = new THREE.BufferGeometry();
+    const n = maxPerEmitter;
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 4 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 4 * 4), 4).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 4 * 2), 2).setUsage(THREE.DynamicDrawUsage));
+    const idx = new Uint32Array(n * 6);
+    for (let i = 0; i < n; i++) idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.setDrawRange(0, 0);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 1000;
+    group.add(mesh);
+    emitters.push({ node, p, mesh, list: [], acc: 0, n });
+  }
+  const tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3();
+
+  function spawn(e) {
+    const p = e.p;
+    e.node.updateWorldMatrix(true, false);
+    e.node.matrixWorld.decompose(tmpP, tmpQ, tmpS);
+    const s = tmpS.x || 1;
+    let pos, dir;
+    if (p.emitterType === 2) {
+      const r = (p.areaL + rnd() * Math.max(0, p.areaW - p.areaL));
+      dir = new THREE.Vector3(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize();
+      pos = dir.clone().multiplyScalar(r);
+    } else {
+      pos = new THREE.Vector3((rnd() - 0.5) * p.areaL, 0, (rnd() - 0.5) * p.areaW);
+      const polar = (rnd() * 2 - 1) * p.vRange;
+      const az = p.hRange ? (rnd() * 2 - 1) * p.hRange : rnd() * Math.PI * 2;
+      dir = new THREE.Vector3(Math.sin(polar) * Math.cos(az), Math.cos(polar), Math.sin(polar) * Math.sin(az));
+    }
+    const speed = p.speed * (1 + (rnd() * 2 - 1) * (p.speedVar || 0));
+    const world = pos.multiplyScalar(s).applyQuaternion(tmpQ).add(tmpP);
+    const vel = dir.applyQuaternion(tmpQ).multiplyScalar(speed * s);
+    const life = Math.max(0.05, p.lifespan + (rnd() * 2 - 1) * (p.lifespanVary || 0));
+    const sv = 1 + (rnd() * 2 - 1) * (p.scaleVary?.[0] || 0);
+    e.list.push({ pos: world, vel, age: 0, life, sv, rot: rnd() * Math.PI * 2, spin: (p.spin || 0) + (rnd() * 2 - 1) * (p.spinVary || 0), scale: s });
+  }
+
+  function update(dt) {
+    for (const e of emitters) {
+      const p = e.p;
+      for (const q of e.list) {
+        q.age += dt;
+        q.vel.y -= (p.gravity || 0) * q.scale * dt;
+        if (p.drag) q.vel.multiplyScalar(Math.max(0, 1 - p.drag * dt));
+        q.pos.addScaledVector(q.vel, dt);
+        q.rot += q.spin * dt;
+      }
+      e.list = e.list.filter((q) => q.age < q.life);
+      e.acc += p.rate * dt;
+      while (e.acc >= 1) { e.acc -= 1; if (e.list.length < e.n) spawn(e); }
+    }
+  }
+
+  function prewarm(seconds = 2, step = 1 / 30) {
+    const t = Math.min(seconds, Math.max(...emitters.map((e) => e.p.lifespan * 1.2), 0.5), 4);
+    for (let x = 0; x < t; x += step) update(step);
+  }
+
+  const right = new THREE.Vector3(), upv = new THREE.Vector3(), c = new THREE.Vector3();
+  function draw(camera) {
+    camera.updateMatrixWorld();
+    right.setFromMatrixColumn(camera.matrixWorld, 0);
+    upv.setFromMatrixColumn(camera.matrixWorld, 1);
+    for (const e of emitters) {
+      const p = e.p, geo = e.mesh.geometry;
+      const P = geo.attributes.position.array, C = geo.attributes.color.array, U = geo.attributes.uv.array;
+      let i = 0;
+      for (const q of e.list) {
+        if (i >= e.n) break;
+        const t = q.age / q.life;
+        const col = lifeKey(p.color, t, 3, [255, 255, 255]);
+        const alpha = lifeKey(p.alpha, t, 1, 1);
+        const sc = lifeKey(p.scale, t, 2, [1, 1]);
+        const half = Math.max(0.001, sc[0] * q.sv * q.scale * 0.5);
+        const cells = Math.max(1, p.rows * p.cols);
+        const cell = Math.min(cells - 1, Math.max(0, Math.floor(lifeKey(p.cell, t, 1, 0)))) || 0;
+        const cu = (cell % p.cols) / p.cols, cv = Math.floor(cell / p.cols) / p.rows, du = 1 / p.cols, dv = 1 / p.rows;
+        const cs = Math.cos(q.rot) * half, sn = Math.sin(q.rot) * half;
+        const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        corners.forEach(([x, y], k) => {
+          const rx = x * cs - y * sn, ry = x * sn + y * cs;
+          c.copy(q.pos).addScaledVector(right, rx).addScaledVector(upv, ry);
+          P.set([c.x, c.y, c.z], (i * 4 + k) * 3);
+          C.set([col[0] / 255, col[1] / 255, col[2] / 255, Math.max(0, Math.min(1, alpha))], (i * 4 + k) * 4);
+          U.set([cu + (x > 0 ? du : 0), cv + (y > 0 ? 0 : dv)], (i * 4 + k) * 2);
+        });
+        i++;
+      }
+      geo.setDrawRange(0, i * 6);
+      geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; geo.attributes.uv.needsUpdate = true;
+    }
+  }
+
+  /** World positions of live particles (framing of particle-only models). */
+  function points() { return emitters.flatMap((e) => e.list.map((q) => q.pos.clone())); }
+
+  function dispose() {
+    for (const e of emitters) { e.mesh.geometry.dispose(); e.mesh.material.dispose(); }
+    group.removeFromParent();
+  }
+  return { group, update, prewarm, draw, points, dispose, count: emitters.length };
 }

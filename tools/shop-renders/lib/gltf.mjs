@@ -1,7 +1,7 @@
 // M2 parts -> one skinned, animated glTF 2.0 binary (GLB). WoW model space (X fwd, Y left, Z up) -> glTF (Y up):
 // (x, y, z) -> (x, z, -y). Bones become joint nodes (translation = pivot - parentPivot + T(t), rotation R(t), scale S(t);
 // inverse bind = T(-pivot)), attached parts (helms, shoulders, weapons) hang under the parent's bone node.
-import { sampleTrack } from './m2.mjs';
+import { sampleTrack, perOf } from './m2.mjs';
 
 export const conv = (v) => [v[0], v[2], -v[1]];
 const convQ = (q) => [q[0], q[2], -q[1], q[3]];
@@ -116,14 +116,13 @@ export function buildGLB(parts, opts = {}) {
       w4[0] = 1 - (w4[1] + w4[2] + w4[3]);
       jnt.set(j4, li * 4); wts.set(w4, li * 4);
     });
-    const aPos = bin.accessor(pos, 'VEC3', FLOAT, { minmax: true, target: 34962 });
-    const aNor = bin.accessor(nor, 'VEC3', FLOAT, { target: 34962 });
-    const aUv = bin.accessor(uv, 'VEC2', FLOAT, { target: 34962 });
-    const aJ = bin.accessor(jnt, 'VEC4', U16, { target: 34962 });
-    const aW = bin.accessor(wts, 'VEC4', FLOAT, { target: 34962 });
+    // particle-only models (spell effects) have no vertices: no vertex accessors (glTF forbids count 0)
+    const acc = nv ? [bin.accessor(pos, 'VEC3', FLOAT, { minmax: true, target: 34962 }), bin.accessor(nor, 'VEC3', FLOAT, { target: 34962 }),
+      bin.accessor(uv, 'VEC2', FLOAT, { target: 34962 }), bin.accessor(jnt, 'VEC4', U16, { target: 34962 }), bin.accessor(wts, 'VEC4', FLOAT, { target: 34962 })] : [];
+    const [aPos, aNor, aUv, aJ, aW] = acc;
 
     const prims = [];
-    const sorted = skin.batches.map((b, i) => ({ b, i })).sort((x, y) => (x.b.priority - y.b.priority) || (x.b.layer - y.b.layer) || (x.i - y.i));
+    const sorted = (nv ? skin.batches : []).map((b, i) => ({ b, i })).sort((x, y) => (x.b.priority - y.b.priority) || (x.b.layer - y.b.layer) || (x.i - y.i));
     for (const { b } of sorted) {
       const sm = skin.submeshes[b.submesh];
       if (!sm || !sm.indexCount) continue;
@@ -150,8 +149,43 @@ export function buildGLB(parts, opts = {}) {
       const meshNode = gltf.nodes.push({ name: (p.name || 'part' + pi) + '_mesh', mesh, skin: skinIdx }) - 1;
       gltf.scenes[0].nodes.push(meshNode); // skinned meshes are placed by their joints
     }
-    partInfo.push({ rootNode, boneNodes, rest });
+    // particle emitters: a node under the emitter's bone carries the parameters (extras.wowParticle) for the shared
+    // three.js particle pass (website/src/lib/shop-viewer/wow-model-core.js); the texture is a glTF texture.
+    let emitters = 0;
+    for (const pe of m2.particles || []) {
+      if (opts.particles === false || emitters >= 24) break;
+      const at = (tr, fb = 0) => (tr ? sampleTrack(tr, rest, 0, m2.globalLoops, 'f', fb) : fb);
+      const maxOf = (tr) => { const per = perOf(tr, rest); return per && per.values.length ? Math.max(...per.values) : 0; };
+      if (perOf(pe.enabled, rest)?.values.length && !maxOf(pe.enabled)) continue;
+      const rate = at(pe.rate) || maxOf(pe.rate);
+      const life = at(pe.lifespan) || maxOf(pe.lifespan);
+      if (!(rate > 0) || !(life > 0) || pe.headOrTail === 1) continue;
+      const tex = p.texture(pe.texture);
+      if (!tex || !m2.bones[pe.bone]) continue;
+      const texture = particleTexture(tex);
+      const bp = m2.bones[pe.bone].pivot;
+      const node = gltf.nodes.push({ name: `${p.name || 'p' + pi}_particle${emitters}`, translation: conv([pe.pos[0] - bp[0], pe.pos[1] - bp[1], pe.pos[2] - bp[2]]),
+        extras: { wowParticle: { texture, blend: pe.blend, emitterType: pe.emitterType, flags: pe.flags, rows: pe.rows, cols: pe.cols,
+          speed: at(pe.speed), speedVar: at(pe.speedVar), vRange: at(pe.vRange), hRange: at(pe.hRange), gravity: at(pe.gravity), lifespan: life,
+          lifespanVary: pe.lifespanVary || 0, rate: Math.min(rate, 400), areaL: at(pe.areaL), areaW: at(pe.areaW), zSource: at(pe.zSource),
+          color: pe.color, alpha: pe.alpha, scale: pe.scale, scaleVary: pe.scaleVary, cell: pe.headCell, drag: pe.drag || 0,
+          spin: pe.spin || 0, spinVary: pe.spinVary || 0, wind: conv(pe.wind) } } }) - 1;
+      (gltf.nodes[boneNodes[pe.bone]].children ||= []).push(node);
+      emitters++;
+    }
+    partInfo.push({ rootNode, boneNodes, rest, emitters });
   });
+
+  function particleTexture(tex) {
+    let img = imageByKey.get(tex.key);
+    if (img === undefined) {
+      img = gltf.images.push({ mimeType: 'image/png', bufferView: bin.view(tex.png), name: tex.key }) - 1;
+      imageByKey.set(tex.key, img);
+    }
+    let smp = samplerByKey.get('00');
+    if (smp === undefined) { smp = gltf.samplers.push({ magFilter: 9729, minFilter: 9729, wrapS: 33071, wrapT: 33071 }) - 1; samplerByKey.set('00', smp); }
+    return gltf.textures.push({ source: img, sampler: smp }) - 1;
+  }
 
   function material(tex, mat, alpha, texFlags, order) {
     let img = imageByKey.get(tex.key);
@@ -238,5 +272,6 @@ export function buildGLB(parts, opts = {}) {
   header.write('glTF', 0, 'latin1'); header.writeUInt32LE(2, 4); header.writeUInt32LE(12 + 8 + json.length + 8 + padded.length, 8);
   const jh = Buffer.alloc(8); jh.writeUInt32LE(json.length, 0); jh.write('JSON', 4, 'latin1');
   const bh = Buffer.alloc(8); bh.writeUInt32LE(padded.length, 0); bh.write('BIN\0', 4, 'latin1');
-  return { glb: Buffer.concat([header, jh, json, bh, padded]), stats: { meshes: gltf.meshes?.length || 0, primitives: (gltf.meshes || []).reduce((a, m) => a + m.primitives.length, 0), animations: gltf.animations?.length || 0, images: gltf.images?.length || 0 } };
+  return { glb: Buffer.concat([header, jh, json, bh, padded]), stats: { meshes: gltf.meshes?.length || 0, primitives: (gltf.meshes || []).reduce((a, m) => a + m.primitives.length, 0), animations: gltf.animations?.length || 0, images: gltf.images?.length || 0,
+    emitters: partInfo.reduce((a, q) => a + q.emitters, 0) } };
 }
