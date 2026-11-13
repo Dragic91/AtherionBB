@@ -31,3 +31,7 @@ web_url = "http://127.0.0.1:4321"
 # TEST payments only, no real money (owner decision P20-O1). Real providers are added later.
 provider = "mock"
 mock_ack = "NO-REAL-MONEY"
+
+[launch]
+# P21 auto-login: off until the authserver that claims tickets (core bb/autologin) is deployed by a release gate.
+tickets_enabled = false
