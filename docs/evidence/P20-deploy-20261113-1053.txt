@@ -1,0 +1,58 @@
+== gate 20261113-065130 (core 8db44b4e4)
+[bb] source at 8db44b4e4 on bronzebeard/main (2026-11-13)
+[bb] world package: coa-world-20260912.zip
+[bb] snapshot: /home/bronzebeard/bb-runtime/install → /home/bronzebeard/bb-runtime/install.gate-prev
+[bb] build OK at 8db44b4e4 → /home/bronzebeard/bb-runtime/install
+[1/1] cd /home/bronzebeard/bb-runtime/core/azerothcore-wotlk-coa && /usr/bin/cmake -DBUILDDIR="/home/bronzebeard/bb-runtime/build-verify" -P /home/bronzebeard/bb-runtime/core/azerothcore-wotlk-coa/src/cmake/genrev.cmake /home/bronzebeard/bb-runtime/build-verify
+[bb] verification build OK at 8db44b4e4 → /home/bronzebeard/bb-runtime/build-verify (CONF_DIR /home/bronzebeard/bb-runtime/run/verify-etc)
+included	920
+excluded:class-gate	3468
+excluded:coa-xp-rates	13
+excluded:config-prerequisite	22
+excluded:creature-scaling-expectation	6
+excluded:level-cap	95
+excluded:na-bb	112
+excluded:not-bronzebeard-realm	4
+excluded:superseded-by-bb-variant	6
+[bb] core 8db44b4e4 merge: fix-gate4 — vanity_purchase harness follows P20, no login balance whisper, Magmadar shield fixture, P20 concurrency waits (verify 163 harness + 42 gameplay PASSED); Bronzebeard scope: 920 scenarios; log /home/bronzebeard/bb-runtime/run/logs/gate-20261113-075119.log
+source   PASSED           76.4 s  25 passed, 0 failed
+unit     PASSED            0.9 s  1 tests, 0 failed
+harness  PASSED           51.9 s  163 passed, 0 failed, 0 unavailable, 65 excluded
+gameplay FAILED        10890.4 s  910 passed, 10 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261113-065130/report.json
+[bb] gameplay failures: 10 — bazaar-tokens-grey-while-leveling bazaar-tokens-open-world-max-level bazaar-tokens-scaled-while-leveling eating-rest-buff lfg-classic-dungeon-list-queues-random-classic lfg-level-60-reward quest-5614-bfd-lfg-objective-akumai quest-6533-realm-first-pair trials-611-614-kill-targets-spawned westfall-restored-quests
+gameplay PASSED          114.4 s  10 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261113-095141/report.json
+GATE: PASSED
+[bb] backup + deploy
+== deploy 2026-11-13T10:53:51+01:00 at 8db44b4e4 merge: fix-gate4 — vanity_purchase harness follows P20, no login balance whisper, Magmadar shield fixture, P20 concurrency waits (verify 163 harness + 42 gameplay PASSED)
+[bb] worldserver: server shutdown 1
+[bb] worldserver stopped
+[bb] authserver stopped
+[bb] configs generated in /home/bronzebeard/bb-runtime/install/etc (worldserver, authserver, dbimport, 26 module configs)
+[bb] per-realm env overrides that 60-start.sh will export:
+[bb] starting worldserver (realm 1 'Bronzebeard - Warcraft Reborn', port 8085) with:
+[bb] World Initialized In 0 Minutes 16 Seconds
+[bb] now run: ./scripts/70-verify.sh
+== processes & ports
+== worldserver log (/home/bronzebeard/bb-runtime/run/logs/world.out)
+  WARN  18328 ERROR lines — compare with the last known-good run (world.out.prev)
+== configuration
+== databases
+== realm card (authserver.conf)
+VERIFY: PASSED (1 warnings)
+== database updates applied at this start:
+
+== deploy log
+
+== post-deploy checks 2026-11-13 ~12:57
+worldserver log: "Bronzebeard shop catalog 1: 943 offers, 18 categories, 0 price rules"
+                 "Bronzebeard shop enabled (realm 1, test mode on, delivery poll 5 s)"
+console `shop status`: enabled yes, test mode yes, realm 1, catalog 1 (943 offers), gifts on, poll 5 s, retries 10;
+                       queue paid 0, delivering 0, failed/partial 0; in flight 0
+world DB updates applied: rev_20261119_20_bb_p19_ony_01..04, rev_20261120_01..03_bb_p20_*
+bb-api: 85-api.sh build (release) → migrate (bb_web 0002 shop, 0003 vote, 0004 launch_ticket) → grant (+ shop grants) → restart
+        /health {"ok":true}; GET /v1/shop/config enabled:true, provider mock, test:true; /v1/shop/catalog + /v1/shop/packs answer;
+        POST /v1/launch/ticket unauthorized without a session; [launch] tickets_enabled = false until the P21 authserver ships
+        (auth.account_launch_ticket pre-created with the core migration's own CREATE TABLE IF NOT EXISTS so the grant applies).
+Not yet: client patch 0.3.0 on channel test, launcher-art 1.1.0 + launcher Shop release, website live build (P20.18 tail), P20.19 owner acceptance.
