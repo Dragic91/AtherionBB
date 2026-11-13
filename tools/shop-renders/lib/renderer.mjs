@@ -52,7 +52,7 @@ export class Renderer {
       { name: 'card', w: cw, h: ch, margin: opts.cardMargin ?? 0.1, fov: 26, bg: await bg(cw, ch) },
     ];
     const r = await this.page.evaluate((o) => window.renderModel(o), { url: '/model/' + key, shots, anim: opts.anim || 'Stand', animTime: opts.animTime ?? 0,
-      azimuth: opts.azimuth, elevation: opts.elevation, ground: opts.ground, focusBand: opts.focusBand, diagonal: opts.diagonal });
+      azimuth: opts.azimuth, elevation: opts.elevation, ground: opts.ground, focusBand: opts.focusBand, diagonal: opts.diagonal, hints: opts.hints });
     this.models.delete(key);
     const png = (d) => Buffer.from(d.split(',')[1], 'base64');
     return { hero: png(r.hero), card: png(r.card), cutout: png(r.cutout), box: r.box, clip: r.clip, emitters: r.emitters };

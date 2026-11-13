@@ -12,7 +12,42 @@ import { characterParts } from './lib/character.mjs';
 import { buildGLB } from './lib/gltf.mjs';
 import { Renderer, writeImages, backdrop, SIZES } from './lib/renderer.mjs';
 import { writeComposite } from './lib/composite.mjs';
-import { darkPatchScore, backgroundMismatch } from './lib/qa.mjs';
+import { darkPatchScore, backgroundMismatch, blowoutScore, blowoutFlag } from './lib/qa.mjs';
+
+// Blown-out stills (additive particles / cards piling up at rest, e.g. missile models): retry with dimmer particles, then
+// without particles, then with dimmer additive cards; the chosen hints are written into the GLB (asset.extras) so the
+// interactive viewer shows the same thing (wow-model-core.js renderHints).
+const BLOWOUT_LADDER = [{ particleIntensity: 0.35 }, { particleIntensity: 0 }, { particleIntensity: 0, additiveIntensity: 0.4 }];
+function patchGlbHints(file, hints) {
+  const b = fs.readFileSync(file);
+  const jlen = b.readUInt32LE(12);
+  const j = JSON.parse(b.toString('utf8', 20, 20 + jlen));
+  j.asset.extras = { ...(j.asset.extras || {}), ...hints };
+  let json = Buffer.from(JSON.stringify(j), 'utf8');
+  json = Buffer.concat([json, Buffer.alloc((4 - (json.length % 4)) % 4, 0x20)]);
+  const rest = b.subarray(20 + jlen);
+  const head = Buffer.alloc(20);
+  head.write('glTF', 0, 'latin1'); head.writeUInt32LE(2, 4); head.writeUInt32LE(20 + json.length + rest.length, 8);
+  head.writeUInt32LE(json.length, 12); head.write('JSON', 16, 'latin1');
+  fs.writeFileSync(file, Buffer.concat([head, json, rest]));
+}
+async function renderChecked(dir, glbName, view, suffix) {
+  let shots = await renderer.render(path.join(dir, glbName), view);
+  let img = await writeImages(dir, shots, suffix);
+  let bo = await blowoutScore(fs.readFileSync(path.join(dir, `hero${suffix}.webp`)));
+  let hints = null;
+  const first = bo;
+  for (const h of BLOWOUT_LADDER) {
+    if (!blowoutFlag(bo)) break;
+    hints = h;
+    shots = await renderer.render(path.join(dir, glbName), { ...view, hints: h });
+    img = await writeImages(dir, shots, suffix);
+    bo = await blowoutScore(fs.readFileSync(path.join(dir, `hero${suffix}.webp`)));
+  }
+  if (hints) patchGlbHints(path.join(dir, glbName), hints);
+  return { shots, img, blowout: { solidCells: bo.solidCells, whiteRatio: +bo.whiteRatio.toFixed(4), flag: blowoutFlag(bo) || undefined,
+    fixedFrom: hints ? first.solidCells : undefined, hints: hints || undefined } };
+}
 
 const o = args();
 const R = readJSON(path.join(o.out, '_work', 'resolve.json'));
@@ -145,19 +180,18 @@ for (const x of modelOffers) {
     const m = await buildModel(x);
     fs.writeFileSync(path.join(dir, 'model.glb'), m.glb);
     const view = viewFor(x);
-    const shots = await renderer.render(path.join(dir, 'model.glb'), view);
-    const img = await writeImages(dir, shots);
+    const { shots, img, blowout } = await renderChecked(dir, 'model.glb', view, '');
     if (img.alphaMean < 1) throw new Error('render is empty');
-    Object.assign(st, { ok: true, kind: 'model', source: m.source, stats: m.stats, particles: m.particles, emitters: m.stats.emitters, clip: shots.clip, qa: await qa(dir) });
+    Object.assign(st, { ok: true, kind: 'model', source: m.source, stats: m.stats, particles: m.particles, emitters: m.stats.emitters, clip: shots.clip, qa: { ...(await qa(dir)), blowout } });
     // armor: a female mannequin variant too (model-female.glb + hero/card/cutout-female.webp)
     if (x.plan.render === 'armor') {
       const f = await buildModel(x, 'female');
       fs.writeFileSync(path.join(dir, 'model-female.glb'), f.glb);
-      await writeImages(dir, await renderer.render(path.join(dir, 'model-female.glb'), view), '-female');
-      st.variants = { female: { missing: f.source.missing, qa: await qa(dir, '-female') } };
+      const fr = await renderChecked(dir, 'model-female.glb', view, '-female');
+      st.variants = { female: { missing: f.source.missing, qa: { ...(await qa(dir, '-female')), blowout: fr.blowout } } };
     }
     st.ms = Date.now() - t;
-    if (st.qa.flag) console.log('QA', x.sku, x.name, JSON.stringify(st.qa));
+    if (st.qa.flag || st.qa.blowout.flag || st.qa.blowout.hints) console.log('QA', x.sku, x.name, JSON.stringify(st.qa));
     done++;
   } catch (e) {
     st.ok = false; st.error = String(e.message || e);

@@ -26,8 +26,9 @@ patches): 822 renders / 121 premium composites, particles, female mannequin, bla
   node build.mjs --force --render weapon,model,spell-visual,illusion -> done=213 failed=0 (framing/whitelist fixes)
   node build.mjs (incremental)        -> done=2 skipped=941
   node report.mjs --sheets <scratch>\contact-sheets-r2 -> {offers: 943, model: 822, composite: 121, failed: 0}
-  sha256 index.json   9871204b5692e70a1a774494815d0c61f498ba56d8e56dd612da36aec162b52e
-  sha256 manifest.tsv d75ebcd56f976fdeff194adeb150bd3d2c294755432b456067d2095c2ae100da (4,740 files + index.json)
+  node build.mjs --force --only <15 blown-out offers> -> done=15 failed=0; node blowout-scan.mjs -> scanned 1094 flagged 0
+  sha256 index.json   69941f35a159172ccd6d61784f8f2aa1c660e5dfc2a3c98aa0a4d39320c45438
+  sha256 manifest.tsv 05bd91fc300e34c09d9b30ecc3900d4c6d0d6480337c10f5a7045a22d763e0a1 (4,740 files + index.json)
 
 3. Coverage: 943/943 offers have hero.webp (1200x900) + card.webp (600x600) + cutout.webp; 0 failed
    real renders 822 (model.glb each; 272 armor offers also *-female.* on the female mannequin -> 1,094 GLBs)
@@ -49,7 +50,8 @@ patches): 822 renders / 121 premium composites, particles, female mannequin, bla
 
 4. Model quality checks
 - Khronos glTF-Validator 2.0.0-dev.3.10 over all 1,096 GLBs (model.glb + model-female.glb):
-  {"files":1096,"errors":0,"warnings":0} (the first round-2 pass found 448 errors in 11 particle-only effect files:
+  {"files":1096,"errors":0,"warnings":0}; after the blow-out fixes (GLB hints patched): {"files":1094,"errors":0,"warnings":0}
+  (the first round-2 pass found 448 errors in 11 particle-only effect files:
   zero-count vertex accessors; fixed in lib/gltf.mjs and re-validated).
 - Particles: 296 models carry M2 particle emitters exported as extras.wowParticle and drawn by the shared particle pass.
 - Black patches (web agent report, e.g. v-99484 Reins of the Valorous Charger): cause = three.js AdditiveBlending also
@@ -61,6 +63,12 @@ patches): 822 renders / 121 premium composites, particles, female mannequin, bla
   v-101262 24.5 % -> 5.3 %, v-499637 12.2 % -> 0 %, v-99484 3.3 % -> 1.7 %); automatic QA on every render since
   (lib/qa.mjs backgroundMismatch: cutout over backdrop vs hero, flag > 1 % of silhouette off by > 48): 0 flagged of
   822 + 272 female renders, max mismatch 0.05 %.
+- Blown-out renders (coordinator: v-6300685 "Incarnation: Stars' Fury Arrow" was a white blob): new check lib/qa.mjs
+  blowoutScore (48 px cells >= 95 % clipped, two channels >= 250; >= 4 cells = flag), blowout-scan.mjs over all 1,094
+  hero renders: 17 renders on 15 offers flagged (v-6300685, v-941102 x2, v-673341, v-102124 x2, v-236815, v-6300683, v-101004, v-152094,
+  v-102079, v-102095, v-1777353, v-667312, v-499577, v-204823, v-121478) -> retry ladder (particles 35 % / off / additive
+  cards 40 %, hint written into the GLB for the viewer) -> rescan: 0 flagged of 1,094. 18 renders now carry hints.
+  Cause for the arrow: a missile model rendered at rest, its trail particles (rate 100/s, additive) pile up on one spot.
 - GLB size: 822 primary GLBs 1,256 MB, median 1.57 MB, max 6.4 MB.
 
 5. Review artefacts (scratch, not in git)

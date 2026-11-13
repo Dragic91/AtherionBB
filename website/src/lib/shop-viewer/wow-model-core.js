@@ -17,7 +17,7 @@ export function wowAdditive(THREE, m) {
 }
 
 /** WoW M2 blend modes (glTF material extras.wowBlend, set by tools/shop-renders/lib/gltf.mjs) -> three.js state. */
-export function applyWowMaterials(THREE, root) {
+export function applyWowMaterials(THREE, root, { additiveIntensity = 1 } = {}) {
   root.traverse((o) => {
     if (!o.isMesh) return;
     const mats = Array.isArray(o.material) ? o.material : [o.material];
@@ -27,6 +27,7 @@ export function applyWowMaterials(THREE, root) {
       if (blend === 2) { m.transparent = true; m.depthWrite = false; }
       if (blend === 3 || blend === 4) {
         wowAdditive(THREE, m);
+        if (additiveIntensity !== 1) m.opacity *= additiveIntensity;
       }
       if (blend === 5 || blend === 6) {
         m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending;
@@ -39,6 +40,16 @@ export function applyWowMaterials(THREE, root) {
       m.needsUpdate = true;
     }
   });
+}
+
+/**
+ * Per-model display hints written by tools/shop-renders into asset.extras when a render came out blown out (additive
+ * particles / cards piling up in a still): { particleIntensity, additiveIntensity } in 0..1, default 1. The viewer and
+ * the renderer both apply them, so the 3D view matches hero.webp.
+ */
+export function renderHints(gltf) {
+  const x = gltf?.parser?.json?.asset?.extras || {};
+  return { particleIntensity: x.particleIntensity ?? 1, additiveIntensity: x.additiveIntensity ?? 1 };
 }
 
 /** Animation to show while idle: the named one, else "Stand", else the first clip. */
@@ -223,7 +234,7 @@ function lifeKey(track, t, dim, fallback) {
  * Build the particle pass for a loaded glTF (needs gltf.parser for the textures). Returns null when the model has no
  * emitters. Call update(dt) every frame (or prewarm(seconds) once for a still), then draw(camera) before rendering.
  */
-export async function createParticles(THREE, gltf, { seed = 1, maxPerEmitter = 500 } = {}) {
+export async function createParticles(THREE, gltf, { seed = 1, maxPerEmitter = 500, alphaScale = 1 } = {}) {
   const emitters = [];
   const nodes = [];
   gltf.scene.traverse((o) => { if (o.userData && o.userData.wowParticle) nodes.push(o); });
@@ -325,7 +336,7 @@ export async function createParticles(THREE, gltf, { seed = 1, maxPerEmitter = 5
           const rx = x * cs - y * sn, ry = x * sn + y * cs;
           c.copy(q.pos).addScaledVector(right, rx).addScaledVector(upv, ry);
           P.set([c.x, c.y, c.z], (i * 4 + k) * 3);
-          C.set([col[0] / 255, col[1] / 255, col[2] / 255, Math.max(0, Math.min(1, alpha))], (i * 4 + k) * 4);
+          C.set([col[0] / 255, col[1] / 255, col[2] / 255, Math.max(0, Math.min(1, alpha * alphaScale))], (i * 4 + k) * 4);
           U.set([cu + (x > 0 ? du : 0), cv + (y > 0 ? 0 : dv)], (i * 4 + k) * 2);
         });
         i++;

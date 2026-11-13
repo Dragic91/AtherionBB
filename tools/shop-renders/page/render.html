@@ -14,7 +14,7 @@
 // { hero, card, cutout } PNG data URLs. The material rules (WoW blend modes) are shared with the website viewer.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { applyWowMaterials, frameCamera, studioLights, pickIdle, samplePoints, screenAxisAngle, robustPoints, boxOf, createParticles } from '/viewer/wow-model-core.js';
+import { applyWowMaterials, frameCamera, studioLights, pickIdle, samplePoints, screenAxisAngle, robustPoints, boxOf, createParticles, renderHints } from '/viewer/wow-model-core.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
@@ -39,7 +39,9 @@ window.renderModel = async (opts) => {
   const gltf = await loader.loadAsync(opts.url);
   const scene = new THREE.Scene();
   const root = gltf.scene;
-  applyWowMaterials(THREE, root);
+  // display hints: per-call overrides (blow-out retries in build.mjs) win over the hints stored in the GLB
+  const hints = { ...renderHints(gltf), ...(opts.hints || {}) };
+  applyWowMaterials(THREE, root, hints);
   scene.add(root);
   // pose: chosen animation at a fixed time (deterministic)
   const clip = pickIdle(gltf.animations, opts.anim);
@@ -51,7 +53,7 @@ window.renderModel = async (opts) => {
   root.updateMatrixWorld(true);
   root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); });
   // framing + ground from the model's own vertices, stray far-away pieces ignored
-  const particles = opts.particles === false ? null : await createParticles(THREE, gltf, { seed: 7 });
+  const particles = hints.particleIntensity > 0 ? await createParticles(THREE, gltf, { seed: 7, alphaScale: hints.particleIntensity }) : null;
   if (particles) { scene.add(particles.group); particles.prewarm(3); }
   // long thin items (weapons) keep every vertex: the outlier filter would cut their tips
   let points = opts.diagonal ? samplePoints(THREE, root) : robustPoints(samplePoints(THREE, root));

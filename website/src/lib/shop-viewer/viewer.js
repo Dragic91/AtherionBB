@@ -3,7 +3,7 @@
 // (tools/shop-renders/page/viewer.html) share one implementation. Rotate (drag), zoom (wheel/pinch), auto-turn while idle,
 // idle animation + the model's own M2 sequences (Stand/Walk/Run/Fly/MountSpecial/EmoteTalk) as glTF clips, and the M2
 // particle emitters (extras.wowParticle) through the shared particle pass.
-import { applyWowMaterials, boxOf, createParticles, frameCamera, pickIdle, robustPoints, samplePoints, studioBackground, studioLights } from './wow-model-core.js';
+import { applyWowMaterials, boxOf, createParticles, frameCamera, pickIdle, renderHints, robustPoints, samplePoints, studioBackground, studioLights } from './wow-model-core.js';
 
 export class ShopModelViewer {
   /**
@@ -56,7 +56,8 @@ export class ShopModelViewer {
     const gltf = await new GLTFLoader().loadAsync(url);
     this._clear();
     this.root = gltf.scene;
-    applyWowMaterials(THREE, this.root);
+    const hints = renderHints(gltf);
+    applyWowMaterials(THREE, this.root, hints);
     this.root.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
     this.scene.add(this.root);
     this.clips = gltf.animations || [];
@@ -65,7 +66,7 @@ export class ShopModelViewer {
     if (idle) this.play(idle.name);
     this.mixer?.update(0);
     this.root.updateMatrixWorld(true);
-    this.particles = await createParticles(THREE, gltf, { seed: 7 });
+    this.particles = hints.particleIntensity > 0 ? await createParticles(THREE, gltf, { seed: 7, alphaScale: hints.particleIntensity }) : null;
     if (this.particles) { this.scene.add(this.particles.group); this.particles.prewarm(2); }
     let points = robustPoints(samplePoints(THREE, this.root, 3000));
     if (!points.length && this.particles) points = robustPoints(this.particles.points());

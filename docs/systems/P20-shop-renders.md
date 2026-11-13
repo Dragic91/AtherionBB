@@ -102,6 +102,13 @@ viewer draws the same studio backdrop as the renders, and every render is checke
 the cutout over the backdrop and compares it with the hero inside the silhouette (> 1 % of pixels off by > 48 = flag),
 `darkPatchScore` records the near-black share of the silhouette; both are stored per offer in `build-status.json`.
 
+Blow-out check (round 2b): additive particles / cards that pile up in a still (missile models rendered at rest, flame
+crowns) clip to flat white or saturated colour. `qa.mjs blowoutScore` counts 48 px cells of hero.webp that are >= 95 %
+clipped (two channels >= 250); 4 or more = flag. A flagged render is retried with particles at 35 %, then without
+particles, then with additive cards at 40 %; the chosen setting is written into the GLB (`asset.extras.particleIntensity`
+/ `additiveIntensity`) and `wow-model-core.js renderHints` applies it in the viewer too. `node blowout-scan.mjs` rescans
+every hero.
+
 The camera, lights, WoW material rules and particles are the same code the interactive viewer uses
 (`website/src/lib/shop-viewer/wow-model-core.js`).
 
