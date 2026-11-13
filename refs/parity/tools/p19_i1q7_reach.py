@@ -18,8 +18,10 @@ def best(a, b):
     return a if ORDER[a] <= ORDER[b] else b
 
 
-def compute(DB, spells, items, prior=None, gated_quests=None):
+def compute(DB, spells, items, prior=None, gated_quests=None, seeds=None, derived_extra=None):
     """items: entry(str) -> item_template row (full rows). Returns entry -> (scope, why).
+    seeds: extra (item, scope, why) sources (P19.I2: shop, vanity, Bloodforged catalogue); derived_extra: extra
+    (base item, derived item, why) pairs whose derived item takes the base scope. Both default to none (I1 unchanged).
     prior: the reach of a first pass; a quest that needs an item only obtainable after stage 5 (or in TBC/WotLK) pays
     rewards of that scope (Atiesh needs Naxxramas splinters). gated_quests: quest id -> scope from the audit."""
     prior = prior or {}
@@ -187,6 +189,10 @@ def compute(DB, spells, items, prior=None, gated_quests=None):
                 for b in bs:
                     if r.get(b) not in (None, "", "0"):
                         derived.append((r[a], r[b], tbl))
+
+    for it, s, w in seeds or ():
+        give(it, s, w)
+    derived.extend(derived_extra or ())
 
     # fixpoint over quests, items and spells
     changed = True

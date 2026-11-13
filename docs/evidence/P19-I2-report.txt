@@ -1,0 +1,93 @@
+P19 batch I2 (worktree ~/bb-runtime/wt/p19-i2, branch bb/p19-i2, base bb/bronzebeard/main 8db44b4e4) - 2026-11-13
+=================================================================================================================
+
+Scope: docs/PLAN.md P19.I2 "26,222 Ascension-item drift: triage to Bronzebeard-obtainable items, then bonding /
+stats+spells / prices - SQL-only"; owner decision P19-I2 (only fix items obtainable on Bronzebeard). The audit
+(refs/parity/P19-items.tsv, zone ascension, kind differs) holds 26,232 item ids (43,524 rows; the P19-parity.md
+summary rounds the bucket to 26,222). Missing Ascension items (140) were P19.I1's.
+Source: ascension-data/cachedata/by-mode/warcraft-reborn/itemcache.tsv.gz (what live Bronzebeard clients were sent
+in SMSG_ITEM_QUERY_SINGLE_RESPONSE), row per SQL statement and per done row. Status of every id:
+refs/parity/P19-I2-done.tsv (26,232 rows: id, status, scope reason, fields, change/reason, sql, cache row, proof).
+Base world for the analysis: coa_test_64624e88a7c8_world (a verify world holding every pending_db_world file of
+8db44b4e4; checked against the `updates` table), exported SELECT-only with p19_i1q7_export.sh.
+
+Triage (refs/parity/tools/p19_i2_reach.py on top of p19_i1q7_reach.py)
+---------------------------------------------------------------------
+Obtainable = at least one source a Bronzebeard character has at release stage 5 (Classic gate):
+  P19.I1 sources: loot of spawned creatures/chests/fishing, vendors, quest rewards, containers, disenchant/prospect/
+  mill, trainer- or recipe-taught crafting, CharStartOutfit.dbc, Ethereal Bazaar pools/caches/set caches,
+  Callboard/Prestigious caches by released tier, challenges, Crow's Cache, MC caches, dungeon loot variants,
+  Worldforged upgrades of in-scope bases;
+  added for I2: the Bronzebeard shop (P20 shop_offer.item_id and bundle lines), recruit rewards (enabled rows),
+  Molten Core token loot (coa_mc_token_loot), High Risk Bloodforged world drops (coa_bloodforged_catalogue within
+  the stage-5 caps of AscensionBloodforged.cpp: blue <= 57, epic <= 70, required level <= 60, no reputation), and
+  Bloodforged copies (6000000 + base, name "Bloodforged <base>": rare-mob raid gear and Bloody Jar conversion with
+  the shop's Bloodforged Contract 977220) with their base item's scope.
+Name rules as P19.I1: test/placeholder names open; CoA-class collectibles (Sigil of, Beastmaster's, Blood Soaked
+Vellum, Skill Cards) N/A-BB; BWL/AQ/Naxx names and Atiesh phase-gated. Item level > 92 / required level > 60 counts
+as TBC only when no in-scope source exists (live Crow's Cache gives item level 95 Bloodforged gear).
+
+  26,232 ids
+  12,245 obtainable (in scope)      11,510 fixed (10,756 fully, 754 with a field left open), 714 only open fields
+                                   (display ids), 10 already equivalent, 1 kept for review (P19-I2c)
+   9,293 kept: not obtainable       no source in our DB - another Ascension realm's item (e.g. Mystic Scrolls of CoA
+                                   abilities, PvP rank sets, Demon Scrolls, raid tier sets of other realms)
+   4,668 out of scope               2,373 CoA-only collectibles (P19-I2a), 1,371 phase-gated (1,266 Bloodforged copies
+                                   of BWL/AQ/Naxx gear, 105 later Callboard tiers), 22 Atiesh, 902 TBC/WotLK
+      26 open                       test/placeholder items
+Fixed items by first source: Ethereal Bazaar pool 3,798, Worldforged upgrades 3,227, Bloodforged copies 1,181,
+Bloodforged catalogue 1,142, Bazaar cache pool 726, chests 510, creature loot 242, vendors 224, Bazaar set caches 200,
+Callboard caches 139, quests 36, crafting 27, Crow's Cache 19, challenges 10, MC caches 10, shop 10, others 9.
+
+Fields (refs/parity/tools/p19_i2_gen.py = the P19.I1 field model, p19_i1q7_gen.py)
+------------------------------------------------------------------------------------
+Items per field group (one UPDATE per item and file):
+  rev_20261121_70_bb_p19_i2_06_bonding.sql                 4,720  BoP -> BoE 2,773 (Bazaar weapons/armor), BoP -> BoU
+                                                                  1,946 (mounts, pets, cosmetic sets), BoP -> none 1
+  rev_20261121_70_bb_p19_i2_03_stats_armor.sql             4,323  stats 4,219 (Worldforged targets, Bloodforged gear),
+                                                                  armor 154, resistances, block, random properties
+  rev_20261121_70_bb_p19_i2_05_spells.sql                  2,381  mostly the live "PvP Power (+N)" equip spell
+                                                                  (1017xx) of Bloodforged gear; use/equip spells,
+                                                                  cooldowns as sent
+  rev_20261121_70_bb_p19_i2_07_prices.sql                    547  SellPrice 541, BuyPrice 526
+  rev_20261121_70_bb_p19_i2_02_identity.sql                  722  item level 320, Flags 194, name 87, required level
+                                                                  65, quality 63, description 15, ...
+  rev_20261121_70_bb_p19_i2_04_damage.sql                    247  damage 241, delay 39
+  rev_20261121_70_bb_p19_i2_08_set_durability_disenchant.sql 333  disenchant skill 295, durability 26, item set 12
+  rev_20261121_70_bb_p19_i2_09_bloodforged_catalogue.sql      52  coa_bloodforged_catalogue rows follow the template
+Rules beyond P19.I1:
+- coa_bloodforged_catalogue: AscensionBloodforged.cpp disables all Bloodforged drops when a catalogue row's quality /
+  required level / item level differs from its template ("template mismatch"), so the 52 rows whose template this
+  batch changed follow it.
+- text compares in the parity form (whitespace, quote style, $B): 236 descriptions/names that differ only in form are
+  equal and untouched.
+- a use-spell slot where live sent cooldown 0/0 and ours is -1/-1 (= Spell.dbc) with a Spell.dbc cooldown is kept:
+  0/0 would remove the server-side cooldown (Player::AddSpellAndCategoryCooldowns). Only Flight Master's Whistle 10
+  (30 min). P19-I2c.
+- checked: no change alters IsBloodforged/IsHeroicCopy (name prefix + description), the @Worldforged@ marker, or a
+  base/Bloodforged name pair (37,146 pairs before, 37,147 after: Battlemaster's Ruination 100528 gains its pair).
+- open: display ids (1,466 items; server enforces client Item.dbc, P19-I2b = P19-I1d), 8 spell slots whose live spell
+  is not in our Spell.dbc/spell_dbc, 12 Item.dbc-enforced class/subclass/material/inventory type/sheath fields.
+
+Verification (status at hand-back)
+-----------------------------------
+Core commits on bb/p19-i2 (pushed to remote bb, not merged): 852113cdf (8 SQL files, 13 scenarios), 2ea549f7d
+(scenario timeout 600 s). Build ~/bb-runtime/build-p19-i2 (clang 18, RelWithDebInfo, static, TOOLS_BUILD=all,
+BUILD_TESTING=ON, make -j4): rc 0. Settings: conf/verify-all.json -> run/verify-etc-p19-i2 (= verify-etc-fix-gate4
+with SourceDirectory -> the worktree), run/modules-p19-i2 (= modules-fix-gate4).
+- source stage alone: VERIFY ALL: PASSED (9 passed) .cache/verify-all/20261113-043903/report.json
+- full run final1 (source,build,unit,harness,gameplay; 184 scenarios = 13 new + 62 upstream cases naming a changed
+  item + 85 Bloodforged/Worldforged/Bazaar/vanity/shop/High Risk/Crow's Cache/challenge/cache system cases + the
+  item/quest bb-P19-* cases; list ~/bb-runtime/run/p19-i2/list-final.txt): STARTED after the release gate ended,
+  RESULT PENDING at hand-back -> ~/bb-runtime/run/verify-p19-i2/final1(.log).
+- not yet done: negative run (data checks without the SQL = item_query_mismatches "before" count), parity re-run on
+  the verify world (after count).
+Expected metric: item_query_mismatches before = every field listed in the 12 data checks (11,509 items) differs on
+the base world; after = 0 (UNVERIFIED until final1 reports).
+
+Generators (repo refs/parity/tools; read-only on their inputs): p19_i2_reach.py, p19_i2_gen.py, p19_i2_scenarios.py,
+p19_i2_touch.py; p19_i1q7_reach.py gained optional seeds/derived_extra (defaults keep P19.I1 output unchanged).
+Reproduce: p19_i1q7_export.sh coa_test_64624e88a7c8_world db-base <tables + shop_offer shop_bundle_line
+recruit_rewards recruit_milestone_rewards coa_mc_token_loot coa_bloodforged_catalogue>; p19_i2_gen.py db-base sql work;
+p19_i2_scenarios.py db-base work scen.
+
