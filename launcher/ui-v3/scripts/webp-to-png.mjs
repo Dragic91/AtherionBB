@@ -1,12 +1,16 @@
 // Re-encode WebP images as PNG in headless Chromium (no native image deps), for the launcher-art sub-feed (D-036): the
 // app serves only .png images, and Windows PowerShell's System.Drawing cannot read WebP.
 // Usage: node scripts/webp-to-png.mjs <out-dir> <source.webp>=<name>.png [...]
+//        node scripts/webp-to-png.mjs <out-dir> @<list file>   (one <source.webp>=<name>.png per line; avoids the
+//        Windows command-line limit with the ~1,600 shop renders)
 // Used by tools/publish/stage-launcher-art.ps1 for the shop-* lines of launcher/tools/client-art-pack.list.
 import { chromium } from "@playwright/test";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 
-const [out, ...pairs] = process.argv.slice(2);
+const [out, ...args] = process.argv.slice(2);
+const pairs = args.flatMap((a) =>
+  a.startsWith("@") ? readFileSync(a.slice(1), "utf8").split(/\r?\n/).map((l) => l.trim()).filter(Boolean) : [a]);
 if (!out || !pairs.length || !existsSync(out)) {
   console.error("usage: node scripts/webp-to-png.mjs <existing out-dir> <source.webp>=<name>.png ...");
   process.exit(2);

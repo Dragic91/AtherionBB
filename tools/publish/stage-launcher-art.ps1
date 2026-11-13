@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Stage the launcher-art layer (D-036): the cinematic hero loops the ui-v3 premium pass shows, which are in no MPQ.
 .DESCRIPTION
@@ -67,7 +67,9 @@ if ($shop.Count) {
   # P20.16 shop art (web-captured store art, spec §3.2): WebP -> PNG in headless Chromium (System.Drawing has no WebP)
   $ui = Join-Path $repo 'launcher\ui-v3'
   Push-Location $ui
-  try { & node scripts/webp-to-png.mjs $dest @shop; if ($LASTEXITCODE -ne 0) { throw "webp-to-png failed" } } finally { Pop-Location }
+  $listFile = Join-Path $env:TEMP ("bb-webp-list-{0}.txt" -f $Version)   # list file: ~1,600 pairs exceed the command-line limit
+  [System.IO.File]::WriteAllLines($listFile, [string[]]$shop)
+  try { & node scripts/webp-to-png.mjs $dest "@$listFile"; if ($LASTEXITCODE -ne 0) { throw "webp-to-png failed" } } finally { Pop-Location; Remove-Item $listFile -ErrorAction SilentlyContinue }
   $n += $shop.Count
 }
 if ($n -eq 0) { throw "no hero-loop lines in $list" }

@@ -1,0 +1,22 @@
+P20 shop client-side releases (2026-11-13, after the gate 20261113-065130 deploy; docs/evidence/P20-deploy-20261113-1053.txt)
+
+Client patch 0.3.0 (tools/publish/releases/0.3.0-p20.toml, Data/patch-ZYBB.MPQ sha256 c6def379...)
+  dry run: release 0.3.0 -> test (sequence 5) [dry run], 200 files, would upload 1 object, 231252556 bytes
+  build:   release 0.3.0 -> test (sequence 5), uploaded 1 object, 231252556 bytes   2026-11-13T11:58:38Z
+  verify:  11 manifests, 400 objects (deep) / VERIFY FEED: OK
+  channel: test seq 5 0.3.0 <- current (0.2.1 = seq 4 kept for rollback). Not promoted to stable.
+
+Launcher-art 1.1.0 (releases/launcher-art-1.1.0.toml, sub-feed E:\Bronzebeard\feed\launcher-art)
+  stage-launcher-art.ps1 -Version 1.1.0: first attempt failed ("filename or extension is too long": ~1,600 render pairs on
+  one node command line) -> webp-to-png.mjs now takes @<list file>; the unpublished partial stage folder was removed.
+  STAGED launcher-art 1.1.0: 1917 files, 807.0 MB (hero loops + posters + shop art + per-offer card/hero renders as PNG)
+  build:   release 1.1.0 -> stable (sequence 2), uploaded 1787 objects, 767294386 bytes
+  verify:  5 manifests, 1797 objects (deep) / VERIFY FEED: OK
+
+Launcher 0.4.0 (src-tauri 0.3.5 -> 0.4.0: P20.16 Shop tab + P21 auto-login settings; tickets stay off server-side)
+  build-launcher.ps1: BUILD LAUNCHER: OK 0.4.0 in 219 s; CHECK INSTALLER: PASSED (silent install, scan, uninstall clean);
+  Authenticode status UnknownError = self-signed 2026a certificate not trusted on this PC (as for 0.3.x).
+  launcher-publish: 0.4.0 on test, Bronzebeard-Launcher_0.4.0_x64-setup.exe 3440488 bytes,
+  sha256 432683754f2291b3908b0604fda2bbeac0be94c8ea7a6bf86a2b1215b9e34f1f, pointer launcher/test/update.json
+
+Not done: self-update 0.3.x -> 0.4.0 on a running launcher (owner PC), P20.19 in-game acceptance (owner).
