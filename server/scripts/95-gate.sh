@@ -25,6 +25,13 @@ SNAP="${INSTALL_DIR}.gate-prev"
 rsync -a --delete "$INSTALL_DIR/" "$SNAP/" && log "snapshot: $INSTALL_DIR → $SNAP"
 restore() { rsync -a --delete "$SNAP/" "$INSTALL_DIR/" && warn "restored $INSTALL_DIR from $SNAP (running servers keep their binaries)"; }
 
+# From the build on, $INSTALL_DIR holds an unverified build: a watchdog restart (62-watchdog.sh) would start it.
+# Hold the realm (no restarts; a server that dies meanwhile raises a crit alert) until the gate ends. The deploy's
+# 61-stop/60-start take the flag over; the trap only clears a flag that is still ours (a failed deploy start keeps its own).
+source "$LIB/ops.sh"
+maint_set hold 95-gate.sh "release gate $stamp: $INSTALL_DIR holds an unverified build"
+trap 'maint_clear 95-gate.sh' EXIT
+
 JOBS="${JOBS:-10}" "$SCRIPTS_DIR/20-build.sh" 2>&1 | tail -1
 "$SCRIPTS_DIR/40-configure.sh" > /dev/null 2>&1 || { "$SCRIPTS_DIR/40-configure.sh" 2>&1 | tail -3; restore; die "configure failed"; }
 JOBS="${JOBS:-10}" "$SCRIPTS_DIR/25-build-verify.sh" 2>&1 | tail -2

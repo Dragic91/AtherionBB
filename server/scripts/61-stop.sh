@@ -3,12 +3,21 @@
 #   ./61-stop.sh            worldserver + authserver
 #   ./61-stop.sh --world    worldserver only
 #   ./61-stop.sh --force    after the graceful attempt times out, kill (UNSAVED progress is lost)
+# Sets the maintenance flag (lib/ops.sh, mode "stop") first, so the watchdog (62-watchdog.sh) never restarts what this
+# stops. The flag stays until a successful 60-start.sh (or: 62-watchdog.sh maintenance off). BB_STOP_REASON names it.
 source "$(dirname "$0")/common.sh"
+source "$SCRIPTS_DIR/lib/ops.sh"
 need tmux
 guard_session "$TMUX_AUTH"; guard_session "$TMUX_WORLD"
 
 world_only=0; force=0
 for a in "$@"; do case "$a" in --world) world_only=1;; --force) force=1;; esac; done
+maint_set stop 61-stop.sh "${BB_STOP_REASON:-intended stop${*:+ ($*)}}"
+log "maintenance flag set: the watchdog will not restart the realm until 60-start.sh succeeds"
+# A start already in flight (a watchdog restart, or another 60-start.sh) finishes first; then this stops what it started.
+exec 9>"$RUN_DIR/start.lock"
+flock -w "${BB_START_LOCK_WAIT:-2700}" 9 || warn "a 60-start.sh still holds $RUN_DIR/start.lock — stopping anyway"
+exec 9>&-
 
 if running worldserver; then
   tmux has-session -t "=$TMUX_WORLD" 2>/dev/null || die "worldserver runs outside tmux session $TMUX_WORLD — stop it from its own console"

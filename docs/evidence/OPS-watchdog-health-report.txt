@@ -378,3 +378,8 @@ $ toast dry run from a systemd --user transient unit (interop works where the wa
 toast built (dry run): unit | dry run from a systemd --user unit
 rc=0
 (no toast was shown on the desktop: the owner can test with BB_ALERT_TOAST=1 ./scripts/62-watchdog.sh test-alert)
+
+Deferred apply
+--------------
+2026-11-13T10:55:42+01:00: 95-gate.sh no longer running; 60-start.sh, 61-stop.sh, 70-verify.sh, 95-gate.sh replaced by the staged
+versions the fake-install tests ran (byte-identical, cmp), after checking the repo copies were unchanged; bash -n OK.

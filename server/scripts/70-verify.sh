@@ -10,6 +10,11 @@ note() { printf '  %sWARN%s  %s\n' "$c_yel" "$c_off" "$*"; warns=$((warns + 1));
 check() { local msg="$1"; shift; if "$@" >/dev/null 2>&1; then pass "$msg"; else fail "$msg"; fi; }
 
 wlog="$LOGS_DIR/world.out"
+# After a log rotation (63-logrotate.sh, copytruncate) the boot lines of this run sit in world.out.1: check both.
+if [[ -f "$wlog" && -f "$wlog.1" ]] && ! grep -q "World Initialized In" "$wlog" && grep -q "World Initialized In" "$wlog.1"; then
+  wcat="$(mktemp)"; trap 'rm -f "$wcat"' EXIT
+  cat "$wlog.1" "$wlog" > "$wcat"; echo "(world.out was rotated: checking world.out.1 + world.out)"; wlog="$wcat"
+fi
 listening() { ss -ltn 2>/dev/null | awk '{print $4}' | grep -Eq "[:.]$1\$"; }
 q() { bb_mysql -e "$1" "${2:-$DB_AUTH}" 2>/dev/null || true; }
 

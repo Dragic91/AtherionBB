@@ -2,14 +2,39 @@
 # Start MySQL → authserver → worldserver, each in its own tmux session (consoles stay usable).
 #   tmux attach -t bb-world   (detach: Ctrl-b d)
 # The worldserver gets every realm.conf key as an AC_* environment variable.
+# Watchdog (62-watchdog.sh, lib/ops.sh): this script holds the maintenance flag while it starts and clears it once the
+# realm is up, so the watchdog never races a start; on success it forgets the watchdog's crash-loop state and starts
+# the watchdog the way BB_WATCHDOG says. A failed start leaves the flag set (the watchdog does not retry a broken start).
+# A "hold" flag (95-gate.sh running) is left alone. The watchdog itself calls this with BB_WATCHDOG_CHILD=1.
 source "$(dirname "$0")/common.sh"
-need tmux; need mysql
+source "$SCRIPTS_DIR/lib/ops.sh"
+need tmux; need mysql; need flock
 
 for f in worldserver.conf authserver.conf modules/coa.conf; do
   [[ -f "$ETC_DIR/$f" ]] || die "missing $ETC_DIR/$f — run 40-configure.sh"
 done
 [[ -f "$DATA_DIR/dbc/Spell.dbc" ]] || die "DataDir has no dbc/Spell.dbc — run 30-extract-data.sh"
 mkdir -p "$LOGS_DIR"
+
+# One start at a time (an operator start and a watchdog restart must not both create the tmux sessions).
+# fd 9 is closed for every tmux call below, so the tmux server never inherits (and keeps) the lock.
+exec 9>"$RUN_DIR/start.lock"
+flock -w "${BB_START_LOCK_WAIT:-2700}" 9 || die "another 60-start.sh holds $RUN_DIR/start.lock"
+
+child="${BB_WATCHDOG_CHILD:-}"
+if [[ -z "$child" ]]; then
+  if maint_active && [[ "$(maint_get mode)" == hold ]]; then
+    warn "maintenance HOLD is set ($(maint_describe)) — starting anyway, the flag is left as it is"
+  else
+    maint_set stop 60-start.sh "starting (cleared when the realm is up)"
+  fi
+fi
+started() {  # the realm is up: hand it to the watchdog
+  [[ -n "$child" ]] && return 0
+  maint_clear 60-start.sh
+  watchdog_reset_state
+  "$SCRIPTS_DIR/62-watchdog.sh" ensure 9>&- || warn "watchdog not started (BB_WATCHDOG=${BB_WATCHDOG:-off}) — see 62-watchdog.sh status"
+}
 
 # --- MySQL ------------------------------------------------------------------------------
 if ! bb_mysql -e "SELECT 1" >/dev/null 2>&1; then
@@ -20,7 +45,7 @@ if ! bb_mysql -e "SELECT 1" >/dev/null 2>&1; then
   bb_mysql -e "SELECT 1" >/dev/null || die "MySQL is not reachable as $DB_USER"
 fi
 
-session() { tmux has-session -t "=$1" 2>/dev/null; }
+session() { tmux has-session -t "=$1" 2>/dev/null 9>&-; }
 guard_session "$TMUX_AUTH"; guard_session "$TMUX_WORLD"
 
 # --- authserver -------------------------------------------------------------------------
@@ -31,7 +56,7 @@ else
   [[ -f "$LOGS_DIR/auth.out" ]] && mv -f "$LOGS_DIR/auth.out" "$LOGS_DIR/auth.out.prev"
   log "starting authserver (port $AUTH_PORT)"
   tmux new-session -d -s "$TMUX_AUTH" -c "$BIN_DIR" \
-    "./authserver -c $(printf %q "$ETC_DIR/authserver.conf") 2>&1 | tee -a $(printf %q "$LOGS_DIR/auth.out")"
+    "./authserver -c $(printf %q "$ETC_DIR/authserver.conf") 2>&1 | tee -a $(printf %q "$LOGS_DIR/auth.out")" 9>&-
   tmux set-option -t "=$TMUX_AUTH:" remain-on-exit on >/dev/null
   sleep 2; running authserver || die "authserver exited — see $LOGS_DIR/auth.out"
 fi
@@ -39,6 +64,7 @@ fi
 # --- worldserver ------------------------------------------------------------------------
 if running worldserver; then
   log "worldserver already running — use 61-stop.sh first to apply config changes"
+  started
   exit 0
 fi
 session "$TMUX_WORLD" && tmux kill-session -t "=$TMUX_WORLD"
@@ -50,7 +76,7 @@ cmd="env$envargs ./worldserver -c $(printf %q "$ETC_DIR/worldserver.conf") 2>&1 
 
 log "starting worldserver (realm $REALM_ID '$REALM_NAME', port $WORLD_PORT) with:"
 realm_env_pairs | sed 's/^/   /'
-tmux new-session -d -s "$TMUX_WORLD" -x 200 -y 50 -c "$BIN_DIR" "$cmd"
+tmux new-session -d -s "$TMUX_WORLD" -x 200 -y 50 -c "$BIN_DIR" "$cmd" 9>&-
 tmux set-option -t "=$TMUX_WORLD:" remain-on-exit on >/dev/null
 
 # First boot imports the world package and can take 5–30 minutes. Wait for readiness.
@@ -58,6 +84,7 @@ timeout_s="${BB_START_TIMEOUT:-2400}"; waited=0
 while (( waited < timeout_s )); do
   if grep -q "World Initialized In" "$LOGS_DIR/world.out" 2>/dev/null; then
     log "$(grep -m1 'World Initialized In' "$LOGS_DIR/world.out" | sed 's/^.*WORLD: //')"
+    started
     log "now run: ./scripts/70-verify.sh"
     exit 0
   fi
