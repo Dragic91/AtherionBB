@@ -48,4 +48,19 @@ the work list. Last updated 2026-11-12.
 | Quality / tests | — | 52 unit + 151 e2e, Lighthouse 98–100 | **WIN** | P18.3-tests.txt |
 | Visual quality | — | grimfallwow.com layout at official-WoW quality: real client art + realm-title logo, video hero, 9 class pages, database search, official WoW fonts; Lighthouse 94–100 | OPEN (owner review) | website/screenshots/SHOTS.txt |
 
+## Shop (P20: the live Ascension store vs ours; the live column is spec §1, evidence in docs/systems/P20-shop-spec.md)
+
+| Aspect | Ascension (live) | Bronzebeard | Result | Evidence |
+|---|---|---|---|---|
+| Surfaces | web shop + Store tab of the Vanity Collection; `/shop` opened the browser | web `/shop/*` + launcher Shop tab + Vanity Store tab + new in-game Shop window, one wallet and one purchase path | **WIN** (built) | P20-web-report, P20-launcher-report, P20-core-report |
+| Catalog | per-realm web catalog | 943 offers from the client's VanityCollection.dbc + evidenced store items + bundles; 0 power items (fail-closed) | EQUAL+ | P20-core-report (catalog counts) |
+| Product art | 48 px icons + in-game model preview | real product renders from the client's own models (822 renders + 121 composites), female variants, 3D viewer (1,094 GLBs pass glTF validation) | **WIN** | P20-renders-report, P20-redesign-report |
+| Purchase safety | popup → "Purchasing Item..." | one idempotent transaction, append-only ledger, double-submit/concurrency/forged-webhook tests | **WIN** | P20-web-report (19 integration tests), P20-gate4-fix (concurrency scenario) |
+| Delivery | collection unlock; PayPal DP "within 3 hours" | worker: unlock / bags / mail when offline, gifts by mail, services at login, retries + auto refund | **WIN** (scenarios) | bb-P20-* scenarios (P20-core-report) |
+| Gifts, wishlist + sale alerts, compare, undo, spending limit | wishlist heart only | all of them (spec §13.5 QoL 1–20) | **WIN** | spec §13.5, website shop suite 21/21, launcher UI tests 15/15 |
+| Honest shop | x4 DP events, $50/$100 spend-gated mounts | no fake scarcity, real sale prices, promos exist but default off, TEST labels | **WIN** | spec §13.6, shop-promos.tsv (all disabled) |
+| Payments | real money (PayPal etc.) | mock provider only (owner P20-O1), refused in production config | OPEN (owner adds a real provider) | P20-web-report §mock guards |
+| Accessibility | — | axe 0 violations (web + 34 launcher states), Lighthouse ≥ 90, keyboard-only tests | **WIN** | P20-web-report, P20-launcher-report |
+| Live on the realm | — | release gate pending (P20.18), in-game acceptance pending (P20.19, owner) | OPEN → P20.18/P20.19 | PLAN.md § P20 |
+
 Final scoring in P15: every OPEN row must become WIN or EQUAL with evidence.
