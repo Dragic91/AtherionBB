@@ -383,3 +383,12 @@ Deferred apply
 --------------
 2026-11-13T10:55:42+01:00: 95-gate.sh no longer running; 60-start.sh, 61-stop.sh, 70-verify.sh, 95-gate.sh replaced by the staged
 versions the fake-install tests ran (byte-identical, cmp), after checking the repo copies were unchanged; bash -n OK.
+
+== Enabled on live 2026-11-14 00:32 (owner: "everything accepted")
+sudo loginctl enable-linger bronzebeard -> Linger=yes
+62-watchdog.sh install-unit -> ~/.config/systemd/user/bb-watchdog.service active; BB_WATCHDOG="systemd" in bronzebeard.env
+63-logrotate.sh --install -> hourly cron block (17 * * * *)
+71-health.sh -> HEALTH: OK (ports 3724/8085, mysql, api, disk 619 GB free, memory 15 GB, World Initialized, realm online,
+                backup 13 h old, watchdog running); watchdog.log: started, authserver up, worldserver up
+Windows: install-autostart.ps1 registered task "Bronzebeard Realm" (at logon +30 s, conhost --headless wsl ... 62-watchdog.sh boot);
+         remove with server\windows\uninstall-autostart.ps1

@@ -31,6 +31,8 @@ The owner can override any line: change the "Owner" column and the agent re-appl
 | F05 | Realm Bank access | **granted once per account at first login**; `Social.AccountWideFriends = 1` | private realm, no shop | |
 | P17.6 | Operate publicly? | **not decided — nothing public until the owner records it** | legal risk is the owner's call | **owner only** |
 
+> **2026-11-14 — owner confirmation:** "everything accepted, continue again". Every row above marked "default applied" / "defaults applied" (P19-*, P20 D/Q rows, P19-ONY, P19-I2a-d, P19-M1a-c, A04-q, M05-a, C05-k, P19-N5b) is now **owner-confirmed** with its default. Also accepted: crash watchdog + health + log rotation on live, and the Windows logon autostart task.
+
 ## Open questions only the owner can answer (no default possible without inventing content)
 
 | ID | Question | Facts | Interim state | Owner |
