@@ -54,5 +54,21 @@ for db in "${dbs[@]}"; do
   ls -1t "$BACKUP_DIR"/*-"$db".sql.gz 2>/dev/null | tail -n +"$((keep + 1))" | xargs -r rm -f
 done
 log "backups:"; ls -lh "$BACKUP_DIR" | tail -n +2 | sed 's/^/   /'
+
+# Second copy on another physical disk (audit O1): BB_BACKUP_COPY_DIR, e.g. /mnt/c/BronzebeardBackups (the WSL disk is on
+# E:, disk 1; C: is disk 0). Mirrors the dumps (same retention) and, if BB_BACKUP_COPY_EXTRA lists paths, those too
+# (signing keys + secrets exist only on this PC). Each copied dump is re-checked with gzip -t.
+if [[ -n "${BB_BACKUP_COPY_DIR:-}" ]]; then
+  if mkdir -p "$BB_BACKUP_COPY_DIR/db" 2>/dev/null; then
+    if rsync -rt --delete "$BACKUP_DIR"/ "$BB_BACKUP_COPY_DIR/db/"; then
+      bad=0; for f in "$BB_BACKUP_COPY_DIR/db/$ts"-*.sql.gz; do [[ -e "$f" ]] && { gzip -t "$f" || bad=1; }; done
+      (( bad == 0 )) && log "copied dumps → $BB_BACKUP_COPY_DIR/db" || { warn "copy check failed in $BB_BACKUP_COPY_DIR/db"; rc=1; }
+    else warn "rsync to $BB_BACKUP_COPY_DIR failed"; rc=1; fi
+    for extra_src in ${BB_BACKUP_COPY_EXTRA:-}; do
+      [[ -e "$extra_src" ]] || { warn "BB_BACKUP_COPY_EXTRA: $extra_src missing"; continue; }
+      mkdir -p "$BB_BACKUP_COPY_DIR/extra" && rsync -rt "$extra_src" "$BB_BACKUP_COPY_DIR/extra/" && log "copied $extra_src → $BB_BACKUP_COPY_DIR/extra"
+    done
+  else warn "BB_BACKUP_COPY_DIR $BB_BACKUP_COPY_DIR not writable"; rc=1; fi
+fi
 (( rc == 0 )) || die "one or more dumps failed (see above)"
 log "backup $ts OK"

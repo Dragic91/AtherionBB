@@ -198,6 +198,13 @@ status|logs|test`; config `server/conf/api.overrides.toml`; secrets `server/api/
 | + world | weekly Sunday 04:15 (cron), and before every deploy / pin bump / schema change | `./scripts/80-backup.sh all` |
 | one DB | ad hoc | `./scripts/80-backup.sh auth\|characters\|web\|world` |
 
+**Second copy on another physical disk (audit O1, on since 2026-11-14).** WSL (and so `run/backups`) lives on E:, disk 1. With
+`BB_BACKUP_COPY_DIR` set in bronzebeard.env, every 80-backup.sh run mirrors the dumps to that folder (same retention,
+`gzip -t` re-check). This install uses `/mnt/c/Users/Dragic91/BronzebeardBackups` on C:, disk 0, inside the user profile so only
+the owner can read it. `BB_BACKUP_COPY_EXTRA` adds paths mirrored to `<copy>/extra`; this install adds `E:\Bronzebeard\secrets`
+(feed/updater signing keys, codesign cert, account list), which existed only on this disk. This is still the same PC: a
+copy off the machine (USB disk or cloud) remains an owner task (H9/H10).
+
 - Files: `~/bb-runtime/run/backups/<YYYYmmdd-HHMMSS>-<db>.sql.gz` (dir mode 700, files 600), newest
   `BB_BACKUP_KEEP` (14) per DB kept. A dump counts only if gzip is intact and it ends with `-- Dump completed`.
 - `bb_web` is dumped as `bb_api` (password from `server/api/api.env`; the `bb` user has no rights there, D-031).
