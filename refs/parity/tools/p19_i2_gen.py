@@ -147,6 +147,9 @@ def scope_of(e, b, c):
 
 
 # ------------------------------------------------------------------ field model
+# fields kept although live differs (owner decision rows in docs/OWNER-DECISIONS.md)
+KEEP_FIELDS = {("200001", "RequiredLevel"): "P19-I2e: P20 shop service potion usable below 60 (bb-P20-service-potions)",
+               ("910200", "RequiredLevel"): "P19-I2e: P20 shop service potion usable below 60 (bb-P20-service-potions)"}
 DBC_ENFORCED = {"class": 0, "subclass": 1, "SoundOverrideSubclass": 2, "Material": 3, "displayid": 4, "InventoryType": 5,
                 "sheath": 6}
 GROUP = {}
@@ -309,9 +312,8 @@ def server_spells(slots):
         out.update({f"spellid_{k}": sid, f"spelltrigger_{k}": trig, f"spellcharges_{k}": ch})
         if cd >= 0 or ccd >= 0:
             out.update({f"spellcooldown_{k}": cd, f"spellcategory_{k}": cat, f"spellcategorycooldown_{k}": ccd})
-        else:
-            out.update({f"spellcooldown_{k}": info["rec"], f"spellcategory_{k}": info["cat"],
-                        f"spellcategorycooldown_{k}": info["catrec"]})
+        # else: the server sends its SpellInfo cooldowns (Spell.dbc after spell_dbc and SpellInfo corrections),
+        # which the DataDir file alone does not give (Gatorbite Axe 1567730: file 0, server 15000/30000); not compared
     return out
 
 
@@ -406,6 +408,14 @@ for e in sorted(targets, key=int):
                 if not same(col, a, ours):
                     equiv_fields[col] += 1
             continue
+        if (e, col) in KEEP_FIELDS and not same(col, a, ours):
+            open_fields[col] += 1
+            notes["kept"].append(f"{col}: live {n(a)}, ours {n(ours)}; kept ({KEEP_FIELDS[(e, col)]})")
+            continue
+        if col == "Flags" and (int(n(ours)) & 4) and not (int(n(a)) & 4):
+            # ITEM_FLAG_HAS_LOOT is server-side: live clients never saw it, but AC opens containers only with it
+            # (Dungeon Spoils 2021814, Cache of the Blood God 1400023): keep the bit, take the rest from the cache
+            a = str((int(n(a)) & 0xFFFFFFFF) | 4)
         if col in ("AllowableClass", "AllowableRace"):
             if stock_bits_equal(col, a, ours):
                 continue
