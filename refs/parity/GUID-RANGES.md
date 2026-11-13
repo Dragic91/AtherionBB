@@ -16,6 +16,6 @@ Each batch uses ONLY its own range, for both `creature` and `gameobject`, idempo
 | 12250001–12259999 | P19.G1/G3 (bb/p19-g13), taken out of the G1/G2 block | used (12250001–009, gameobject) |
 | 12260000–12299999 | P19.G2 (objects) (bb/p19-g2p1) | assigned, none used (no doodad has a position source) |
 | 12300001–12309999 | P19.P1 (Worldforged pins) (bb/p19-g2p1) | used (12300001–017, gameobject) |
-| 12310001–12319999 | P19.M1 (maps) | reserved |
+| 12310001–12319999 | P19.M1 (maps) (bb/p19-m1) | used: creature 12310001–002 (Kaldros map 1 / 891), gameobject 12310011–012 (his shrines); game_graveyard ID 12310900 (map 891 entrance) |
 | 12320001–12320999 | P19-ONY Onyxia attunement chain (bb/p19-ony) | used (12320001, Lady Katrana Prestor) |
 New batches: take the next free block and add a row here in the same commit as the SQL.
