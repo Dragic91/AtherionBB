@@ -1,0 +1,32 @@
+# Bronzebeard log rotation (audit O5). Template: 63-logrotate.sh replaces @LOGS_DIR@ and writes $RUN_DIR/logrotate.conf.
+# Runs as the server user (no sudo): logrotate -s $RUN_DIR/logrotate.state, hourly from cron (63-logrotate.sh --install).
+#
+# copytruncate: the servers' consoles are piped through `tee -a` in tmux (60-start.sh, 85-api.sh), which keeps its file
+# open. copytruncate copies then truncates in place, and O_APPEND writers simply continue at the new end of the file.
+# NOT rotated here: the core's own Server.log / Errors.log / Auth.log / Playerbots.log. Their appenders open the file
+# in mode "w" (truncated at every server start, no O_APPEND), so a copytruncate would leave a sparse file.
+# Per-run files (gate-*.log, deploy-*.log, watchdog crash tails) are aged out by 63-logrotate.sh itself.
+
+# Server consoles + bb-api: daily, or as soon as one passes 256 MB (cron runs hourly)
+@LOGS_DIR@/world.out @LOGS_DIR@/auth.out @LOGS_DIR@/api.log {
+    daily
+    maxsize 256M
+    rotate 14
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}
+
+# Ops logs written with >> by the scripts
+@LOGS_DIR@/watchdog.log @LOGS_DIR@/alerts.log @LOGS_DIR@/health.log @LOGS_DIR@/backup.log @LOGS_DIR@/autostart.log @LOGS_DIR@/logrotate.log {
+    weekly
+    maxsize 64M
+    rotate 8
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}

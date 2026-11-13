@@ -1,0 +1,380 @@
+OPS — watchdog, health, alerts, log rotation, boot auto-start (audit 2026-11-13 §4 O3, O4, O5)
+=====================================================================================================
+Date: 2026-11-13. Host: WSL2 Ubuntu-24.04 (systemd=true, systemd --user running, linger OFF), user bronzebeard.
+Runbook: docs/RUNBOOK.md §1a. Host and Windows user names are redacted as <host> / <WINUSER>.
+
+What was built
+--------------
+server/scripts/lib/ops.sh        maintenance flag (run/maintenance, mode stop|hold), bb_alert (alerts.log + optional
+                                 webhook / Windows toast, off by default), watchdog state helpers
+server/scripts/62-watchdog.sh    crash auto-restart: run|once|boot|status|maintenance|reset|install-unit|remove-unit|
+                                 ensure|stop|test-alert; restarts only servers seen up this boot, never under a flag,
+                                 waits for MySQL, crash-loop give-up (N restarts / M min) + crit alert, logs everything
+server/scripts/71-health.sh      health check -> run/health.json, exit 0/1/2, --alert (debounced, re-alert hourly)
+server/scripts/63-logrotate.sh   user-level logrotate (copytruncate) + age-out of per-run logs + hourly cron block
+server/conf/logrotate.conf.in    the rotation rules
+server/windows/install-autostart.ps1 / uninstall-autostart.ps1   logon Scheduled Task (NOT registered)
+server/windows/bb-toast.ps1      Windows toast for alerts (WSLENV, no quoting across the boundary)
+60-start.sh   holds the flag while starting, clears it once up, start.lock (fd closed for tmux), resets give-up,
+              calls 62-watchdog.sh ensure; watchdog restarts call it with BB_WATCHDOG_CHILD=1
+61-stop.sh    sets the stop flag first, waits for an in-flight start (start.lock), then stops
+95-gate.sh    hold flag from the build on (install = unverified build), EXIT trap clears only its own flag
+70-verify.sh  reads world.out.1 + world.out after a rotation
+00-install-deps.sh  + logrotate cron shellcheck
+
+Lint: bash -n passes on every changed/new script. shellcheck is NOT installed on this host (not run);
+00-install-deps.sh now installs it (sudo apt-get install shellcheck).
+
+Test method
+-----------
+A disposable fake install at ~/bb-wdtest (removed afterwards): BB_TMUX_PREFIX=bbtest, its own tmux socket
+(TMUX_TMPDIR), ports 13724/18085, MySQL reached through a test TCP proxy 127.0.0.1:13306 -> 3306 (killing the proxy =
+"MySQL down"), a local webhook sink on 127.0.0.1:18999. authserver/worldserver = a 40-line C stand-in (fakeserver.c:
+listens on the conf port, prints "World Initialized In", exits on "server shutdown", Fake.CrashAfter = N aborts).
+The REAL 60-start.sh / 61-stop.sh / 62 / 63 / 71 scripts ran against it (the gate-locked ones as the staged versions
+that were later applied unchanged). Watchdog interval 2 s, restart delay 1 s, max 3 restarts / 5 min, health every 5 s.
+The live realm (tmux bb-auth/bb-world, ~/bb-runtime/install) was not touched: its pids were the same before and after,
+and the user crontab was byte-identical before/after (checked by the test).
+
+Test transcript (run 4, final scripts)
+--------------------------------------
+(note: live realm worldserver pid(s) 382904 394925  exist — never touched; wpid() only matches /home/bronzebeard/bb-wdtest/install/bin)
+
+=== T0 operator start (60-start.sh): fake realm up, flag cleared, watchdog started in tmux (08:28:17)
+PASS  60-start.sh rc=0
+PASS  fake authserver 422792 + worldserver 422825 running
+PASS  maintenance flag cleared after a successful start
+PASS  watchdog tmux session bbtest-watchdog started by 60-start.sh (BB_WATCHDOG=tmux)
+PASS  watchdog saw worldserver up
+PASS  watchdog lock held
+PASS  start.lock released after 60-start.sh (fd 9 not inherited by tmux)
+
+=== T1 kill -9 worldserver → restart (08:28:20)
+PASS  worldserver restarted: pid 422825 → 423211 in 4s
+PASS  restart logged (DOWN — unexpected exit)
+PASS  restart OK logged
+PASS  no extra health CRIT alert for a crash the watchdog fixed (debounce: 2 bad runs in a row)
+PASS  console tail saved: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082822.log
+
+=== T1b kill -9 authserver → restart (worldserver untouched) (08:28:29)
+PASS  authserver restarted: pid 422792 → 423600
+PASS  worldserver kept its pid 423211
+
+=== T2 intended stop (61-stop.sh) → maintenance flag → NO restart (08:28:31)
+PASS  61-stop.sh rc=0
+PASS  flag: mode=stop owner=61-stop.sh since=2026-11-13T08:28:31+01:00 pid=423628 reason=intended stop 
+PASS  graceful 'server shutdown 1' reached the fake console
+PASS  after 15 s (7 watchdog ticks) both still down
+PASS  watchdog logged 'down; maintenance flag set … not restarting'
+PASS  health under a stop flag: rc=0 (HEALTH: OK) — an intended stop is not a problem
+PASS  60-start.sh brought it back and cleared the flag
+
+=== T2b race: 61-stop.sh while a watchdog restart is in flight (08:28:50)
+PASS  61-stop.sh rc=0, waited 1.7s for the in-flight start (start.lock)
+PASS  end state: both down, stop flag set — the operator wins, nothing fights
+PASS  no failed/half restart in the race (authserver: restart OK)
+
+=== T3 maintenance HOLD (what 95-gate.sh sets) → no restart + crit alert (08:29:06)
+PASS  worldserver stays down under hold
+PASS  crit alert: 2026-11-13T08:29:06+01:00 crit worldserver is DOWN under a maintenance HOLD (mode=hold owner=95-gate.sh since=2026-11-13T08:29:06+01:00 reas
+PASS  gate trap cleared its flag → watchdog restarted the crashed worldserver (426681)
+PASS  maint_clear 95-gate.sh leaves a flag owned by 60-start.sh (failed deploy start stays held)
+
+=== T4 crash loop → backoff → give up + crit alert (webhook) (08:29:21)
+PASS  watchdog gave up after 3 restarts (2026-11-13T08:29:43+01:00)
+      2026-11-13T08:29:23+01:00 worldserver: restart 1/3 in this 5-min window, after 1s
+      2026-11-13T08:29:29+01:00 worldserver: restart 2/3 in this 5-min window, after 2s
+      2026-11-13T08:29:36+01:00 worldserver: restart 3/3 in this 5-min window, after 3s
+PASS  backoff grows: 1s 2s 3s
+PASS  crit alert in alerts.log
+PASS  webhook received it: {"content": "[Bronzebeard bbtest <host>] CRIT: worldserver crash loop: 3 restarts in 5 min \u2014 watchdog gave up. Fix it, then: 60-start.sh (or 62-w
+PASS  no further restarts after giving up
+PASS  health CRIT (rc=2) names the give-up
+PASS  operator 60-start.sh after the fix cleared give-up + history
+
+=== T5 MySQL down → watchdog waits, restarts only after MySQL is back (08:29:54)
+PASS  health CRIT on MySQL down
+PASS  worldserver NOT restarted while MySQL is down (20 s)
+PASS  logged: waiting for MySQL
+PASS  crit alert after BB_WATCHDOG_MYSQL_ALERT_S: 2026-11-13T08:30:06+01:00 crit MySQL down for 10s — realm restart is waiting for it
+PASS  MySQL back → worldserver restarted 2s later (428913)
+PASS  logged: MySQL is up again after 20s
+
+=== T6 health.json (08:30:18)
+        OK    process.authserver           pid 425824, up 01:18
+        OK    process.worldserver          pid 428913, up 00:03
+        OK    port.auth                    listening
+        OK    port.world                   listening
+        OK    mysql                        127.0.0.1:13306 as bb
+        OK    disk./                       623 GB free (35% used) on / (for /home/bronzebeard/bb-wdtest/run)
+        OK    memory                       10646 MB available
+        OK    world_initialized            2026-11-13 00:00:00 INFO WORLD: World Initialized In 0 Minutes 1 Seconds
+        INFO  players_online               0 characters online (from bb_characters.characters)
+        INFO  uptime                       worldserver uptime 7235s by bb_auth.uptime (peak players this run: 0)
+        OK    realm_flag                   realm online in realmlist
+        OK    backup_age_h                 newest characters dump 20261113-000000-bb_characters.sql.gz is 0 h old (limit 999999 h)
+        INFO  watchdog                     watchdog running (BB_WATCHDOG=tmux)
+        maintenance: off
+      
+      HEALTH: OK  (/home/bronzebeard/bb-wdtest/run/health.json)
+      players_online 0 | world_initialized 2026-11-13 00:00:00 INFO WORLD: World Initialized In 0 Minutes 1 Seconds
+PASS  health.json valid, status ok, has every check
+PASS  71-health.sh rc=0 when healthy
+PASS  recovery alert: 2026-11-13T08:30:17+01:00 info health OK again (was: CRIT)
+
+=== T7 log rotation with copytruncate while tee keeps writing (08:30:21)
+PASS  63-logrotate.sh --force rc=0
+PASS  world.out.1 holds the old content (160 bytes)
+PASS  tee still writes to world.out after copytruncate
+PASS  world.out has no NUL hole (28 bytes; O_APPEND writer)
+      world_initialized after rotation: 2026-11-13 00:00:00 INFO WORLD: World Initialized In 0 Minutes 1 Seconds
+PASS  health still finds 'World Initialized' (world.out.1)
+PASS  cron block installed
+PASS  the existing backup cron block is kept
+PASS  test cron block removed, backup block intact
+
+=== T8 systemd --user unit (KillMode=process, restart by the unit) (08:30:24)
+      Created symlink /home/bronzebeard/.config/systemd/user/default.target.wants/bbtest-watchdog.service → /home/bronzebeard/.config/systemd/user/bbtest-watchdog.service.
+      [bb] installed /home/bronzebeard/.config/systemd/user/bbtest-watchdog.service: active
+      [bb] WARN: linger is OFF: the unit runs only while a WSL session of bronzebeard is open. For start at WSL boot: sudo loginctl enable-linger bronzebeard
+      [bb] set BB_WATCHDOG="systemd" in /home/bronzebeard/bb-wdtest/server/bronzebeard.env so 60-start.sh keeps it running
+PASS  bbtest-watchdog.service active
+PASS  unit watchdog restarted worldserver (428913 → 429840)
+PASS  restarting the unit leaves the realm processes alone (KillMode=process)
+      Nov 13 08:30:27 <host> systemd[492]: Stopping bbtest-watchdog.service - Bronzebeard realm watchdog (bbtest): restart authserver/worldserver after a crash, health every minute...
+      Nov 13 08:30:27 <host> systemd[492]: Stopped bbtest-watchdog.service - Bronzebeard realm watchdog (bbtest): restart authserver/worldserver after a crash, health every minute.
+      Nov 13 08:30:27 <host> systemd[492]: Started bbtest-watchdog.service - Bronzebeard realm watchdog (bbtest): restart authserver/worldserver after a crash, health every minute.
+PASS  unit restart left no stray process (sleep is killed on SIGTERM)
+
+=== T10 alert channels (08:30:30)
+PASS  test-alert reached the webhook
+PASS  info alert: alerts.log only (BB_ALERT_MIN_LEVEL=warn keeps it off the webhook)
+
+=== T9 boot mode: a HOLD flag blocks the autostart (08:30:32)
+PASS  boot refused to start under a hold + crit alert
+PASS  boot (Windows task path) started the realm over a stop flag
+
+=== teardown (08:31:05)
+PASS  test unit removed
+live realm pids (exe under ~/bb-runtime/install/bin) before: 382873 382904   after: 382873 382904 
+PASS  live realm processes untouched
+PASS  user crontab identical to before the tests
+PASS  no fake server left running
+
+=== alerts.log (test install; .1 = before the T7 rotation)
+      2026-11-13T08:28:23+01:00 warn worldserver died unexpectedly — watchdog restart 1/3 (window 5 min). Console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082822.log
+      2026-11-13T08:28:23+01:00 info worldserver restarted by the watchdog (pid 423211)
+      2026-11-13T08:28:30+01:00 warn authserver died unexpectedly — watchdog restart 1/3 (window 5 min). Console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/authserver-20261113-082829.log
+      2026-11-13T08:28:33+01:00 info authserver restarted by the watchdog (pid 423600)
+      2026-11-13T08:28:54+01:00 warn authserver died unexpectedly — watchdog restart 1/3 (window 5 min). Console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/authserver-20261113-082853.log
+      2026-11-13T08:28:56+01:00 info authserver restarted by the watchdog (pid 425141)
+      2026-11-13T08:29:06+01:00 crit worldserver is DOWN under a maintenance HOLD (mode=hold owner=95-gate.sh since=2026-11-13T08:29:06+01:00 reason=test gate: unverified build) — not restarted (the install may hold an unverified build)
+      2026-11-13T08:29:13+01:00 crit health CRIT: process.worldserver: not running; port.world: nothing listening on 18085
+      2026-11-13T08:29:20+01:00 warn worldserver died unexpectedly — watchdog restart 1/3 (window 5 min). Console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082919.log
+      2026-11-13T08:29:21+01:00 info worldserver restarted by the watchdog (pid 426681)
+      2026-11-13T08:29:24+01:00 warn worldserver died unexpectedly — watchdog restart 1/3 (window 5 min). Console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082923.log
+      2026-11-13T08:29:24+01:00 info worldserver restarted by the watchdog (pid 427029)
+      2026-11-13T08:29:27+01:00 info health OK again (was: CRIT)
+      2026-11-13T08:29:31+01:00 warn worldserver died unexpectedly — watchdog restart 2/3 (window 5 min). Console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082929.log
+      2026-11-13T08:29:31+01:00 info worldserver restarted by the watchdog (pid 427380)
+      2026-11-13T08:29:39+01:00 warn worldserver died unexpectedly — watchdog restart 3/3 (window 5 min). Console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082936.log
+      2026-11-13T08:29:39+01:00 info worldserver restarted by the watchdog (pid 427744)
+      2026-11-13T08:29:43+01:00 crit worldserver crash loop: 3 restarts in 5 min — watchdog gave up. Fix it, then: 60-start.sh (or 62-watchdog.sh reset). Last console: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082943.log
+      2026-11-13T08:29:52+01:00 crit health CRIT: process.worldserver: not running; port.world: nothing listening on 18085; watchdog.worldserver: watchdog gave up restarting worldserver at 2026-11-13T08:29:43+01:00 (crash loop)
+      2026-11-13T08:30:06+01:00 crit MySQL down for 10s — realm restart is waiting for it
+      2026-11-13T08:30:16+01:00 info MySQL is up again after 20s
+      2026-11-13T08:30:17+01:00 warn worldserver died unexpectedly — watchdog restart 1/3 (window 5 min). Console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082956.log
+      2026-11-13T08:30:17+01:00 info worldserver restarted by the watchdog (pid 428913)
+      2026-11-13T08:30:17+01:00 info health OK again (was: CRIT)
+      2026-11-13T08:30:26+01:00 warn worldserver died unexpectedly — watchdog restart 2/3 (window 5 min). Console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-083024.log
+      2026-11-13T08:30:26+01:00 info worldserver restarted by the watchdog (pid 429840)
+      2026-11-13T08:30:30+01:00 warn test alert from 62-watchdog.sh (ignore)
+      2026-11-13T08:30:31+01:00 info info-level only
+      2026-11-13T08:30:32+01:00 crit autostart: maintenance HOLD is set (mode=hold owner=95-gate.sh since=2026-11-13T08:30:32+01:00 reason=interrupted gate) — NOT starting the realm (gate interrupted?). Check the install, then: 62-watchdog.sh maintenance off && 60-start.sh
+      2026-11-13T08:30:34+01:00 crit authserver is DOWN under a maintenance HOLD (mode=hold owner=95-gate.sh since=2026-11-13T08:30:32+01:00 reason=interrupted gate) — not restarted (the install may hold an unverified build)
+      2026-11-13T08:30:34+01:00 crit worldserver is DOWN under a maintenance HOLD (mode=hold owner=95-gate.sh since=2026-11-13T08:30:32+01:00 reason=interrupted gate) — not restarted (the install may hold an unverified build)
+
+=== watchdog.log (test install; .1 = before the T7 rotation)
+      2026-11-13T08:28:20+01:00 watchdog started (pid 422851, boot 5bf28e97-2223-47fe-9ebd-6ae9e2571e40, interval 2s, max 3 restarts / 5 min, health every 5s)
+      2026-11-13T08:28:20+01:00 authserver up (pid 422792)
+      2026-11-13T08:28:20+01:00 worldserver up (pid 422825)
+      2026-11-13T08:28:22+01:00 worldserver DOWN — unexpected exit (last: pid 422825, up since 2026-11-13T08:28:20+01:00); console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082822.log
+      2026-11-13T08:28:22+01:00 worldserver: restart 1/3 in this 5-min window, after 1s
+      [bb] authserver already running
+      [bb] starting worldserver (realm 1 'watchdog test', port 18085) with:
+      [bb] World Initialized In 0 Minutes 1 Seconds
+      [bb] now run: ./scripts/70-verify.sh
+      2026-11-13T08:28:23+01:00 worldserver up (pid 423211)
+      2026-11-13T08:28:23+01:00 worldserver: restart OK
+      2026-11-13T08:28:29+01:00 authserver DOWN — unexpected exit (last: pid 422792, up since 2026-11-13T08:28:20+01:00); console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/authserver-20261113-082829.log
+      2026-11-13T08:28:29+01:00 authserver: restart 1/3 in this 5-min window, after 1s
+      [bb] starting authserver (port 13724)
+      [bb] worldserver already running — use 61-stop.sh first to apply config changes
+      2026-11-13T08:28:33+01:00 authserver up (pid 423600)
+      2026-11-13T08:28:33+01:00 authserver: restart OK
+      2026-11-13T08:28:33+01:00 worldserver is down; maintenance flag set (mode=stop owner=61-stop.sh since=2026-11-13T08:28:31+01:00 reason=intended stop) — not restarting
+      2026-11-13T08:28:35+01:00 authserver is down; maintenance flag set (mode=stop owner=61-stop.sh since=2026-11-13T08:28:31+01:00 reason=intended stop) — not restarting
+      2026-11-13T08:28:48+01:00 authserver is down; maintenance flag set (mode=stop owner=60-start.sh since=2026-11-13T08:28:48+01:00 reason=starting (cleared when the realm is up)) — not restarting
+      2026-11-13T08:28:48+01:00 worldserver is down; maintenance flag set (mode=stop owner=60-start.sh since=2026-11-13T08:28:48+01:00 reason=starting (cleared when the realm is up)) — not restarting
+      2026-11-13T08:28:50+01:00 authserver up (pid 424787)
+      2026-11-13T08:28:50+01:00 crash-loop history and give-up state cleared by hand
+      2026-11-13T08:28:53+01:00 authserver DOWN — unexpected exit (last: pid 424787, up since 2026-11-13T08:28:50+01:00); console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/authserver-20261113-082853.log
+      2026-11-13T08:28:53+01:00 authserver: restart 1/3 in this 5-min window, after 1s
+      [bb] starting authserver (port 13724)
+      [bb] worldserver already running — use 61-stop.sh first to apply config changes
+      2026-11-13T08:28:56+01:00 authserver up (pid 425141)
+      2026-11-13T08:28:56+01:00 authserver: restart OK
+      2026-11-13T08:28:56+01:00 worldserver is down; maintenance flag set (mode=stop owner=61-stop.sh since=2026-11-13T08:28:54+01:00 reason=intended stop) — not restarting
+      2026-11-13T08:28:58+01:00 authserver is down; maintenance flag set (mode=stop owner=61-stop.sh since=2026-11-13T08:28:54+01:00 reason=intended stop) — not restarting
+      2026-11-13T08:29:04+01:00 authserver up (pid 425824)
+      2026-11-13T08:29:04+01:00 worldserver is down; maintenance flag set (mode=stop owner=60-start.sh since=2026-11-13T08:29:03+01:00 reason=starting (cleared when the realm is up)) — not restarting
+      2026-11-13T08:29:06+01:00 worldserver is DOWN under a maintenance HOLD (mode=hold owner=95-gate.sh since=2026-11-13T08:29:06+01:00 reason=test gate: unverified build) — not restarted (the install may hold an unverified build)
+      2026-11-13T08:29:19+01:00 worldserver DOWN — unexpected exit (last: pid 423211, up since 2026-11-13T08:28:23+01:00); console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082919.log
+      2026-11-13T08:29:19+01:00 worldserver: restart 1/3 in this 5-min window, after 1s
+      [bb] authserver already running
+      [bb] starting worldserver (realm 1 'watchdog test', port 18085) with:
+      [bb] World Initialized In 0 Minutes 1 Seconds
+      [bb] now run: ./scripts/70-verify.sh
+      2026-11-13T08:29:21+01:00 worldserver up (pid 426681)
+      2026-11-13T08:29:21+01:00 worldserver: restart OK
+      2026-11-13T08:29:21+01:00 crash-loop history and give-up state cleared by hand
+      2026-11-13T08:29:23+01:00 worldserver DOWN — unexpected exit (last: pid 426681, up since 2026-11-13T08:29:21+01:00); console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082923.log
+      2026-11-13T08:29:23+01:00 worldserver: restart 1/3 in this 5-min window, after 1s
+      [bb] authserver already running
+      [bb] starting worldserver (realm 1 'watchdog test', port 18085) with:
+      [bb] World Initialized In 0 Minutes 1 Seconds
+      [bb] now run: ./scripts/70-verify.sh
+      2026-11-13T08:29:24+01:00 worldserver up (pid 427029)
+      2026-11-13T08:29:24+01:00 worldserver: restart OK
+      2026-11-13T08:29:29+01:00 worldserver DOWN — unexpected exit (last: pid 427029, up since 2026-11-13T08:29:24+01:00); console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082929.log
+      2026-11-13T08:29:29+01:00 worldserver: restart 2/3 in this 5-min window, after 2s
+      [bb] authserver already running
+      [bb] starting worldserver (realm 1 'watchdog test', port 18085) with:
+      [bb] World Initialized In 0 Minutes 1 Seconds
+      [bb] now run: ./scripts/70-verify.sh
+      2026-11-13T08:29:31+01:00 worldserver up (pid 427380)
+      2026-11-13T08:29:31+01:00 worldserver: restart OK
+      2026-11-13T08:29:36+01:00 worldserver DOWN — unexpected exit (last: pid 427380, up since 2026-11-13T08:29:31+01:00); console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082936.log
+      2026-11-13T08:29:36+01:00 worldserver: restart 3/3 in this 5-min window, after 3s
+      [bb] authserver already running
+      [bb] starting worldserver (realm 1 'watchdog test', port 18085) with:
+      [bb] World Initialized In 0 Minutes 1 Seconds
+      [bb] now run: ./scripts/70-verify.sh
+      2026-11-13T08:29:39+01:00 worldserver up (pid 427744)
+      2026-11-13T08:29:39+01:00 worldserver: restart OK
+      2026-11-13T08:29:43+01:00 worldserver DOWN — unexpected exit (last: pid 427744, up since 2026-11-13T08:29:39+01:00); console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082943.log
+      2026-11-13T08:29:43+01:00 worldserver: crash loop — 3 restarts in 5 min, GIVING UP
+      2026-11-13T08:29:45+01:00 worldserver is down and the watchdog gave up at 2026-11-13T08:29:43+01:00 — waiting for an operator
+      2026-11-13T08:29:54+01:00 worldserver is down; maintenance flag set (mode=stop owner=60-start.sh since=2026-11-13T08:29:53+01:00 reason=starting (cleared when the realm is up)) — not restarting
+      2026-11-13T08:29:56+01:00 worldserver DOWN — unexpected exit (last: pid 427744, up since 2026-11-13T08:29:39+01:00); console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-082956.log
+      2026-11-13T08:29:56+01:00 MySQL (127.0.0.1:13306) is down — waiting before restarting (0 s)
+      2026-11-13T08:30:16+01:00 MySQL is up again after 20s
+      2026-11-13T08:30:16+01:00 worldserver: restart 1/3 in this 5-min window, after 1s
+      [bb] authserver already running
+      [bb] starting worldserver (realm 1 'watchdog test', port 18085) with:
+      [bb] World Initialized In 0 Minutes 1 Seconds
+      [bb] now run: ./scripts/70-verify.sh
+      2026-11-13T08:30:17+01:00 worldserver up (pid 428913)
+      2026-11-13T08:30:17+01:00 worldserver: restart OK
+      2026-11-13T08:30:24+01:00 watchdog stopping (pid 422851, signal)
+      2026-11-13T08:30:24+01:00 watchdog started (pid 429649, boot 5bf28e97-2223-47fe-9ebd-6ae9e2571e40, interval 2s, max 3 restarts / 5 min, health every 5s)
+      2026-11-13T08:30:24+01:00 worldserver DOWN — unexpected exit (last: pid 428913, up since 2026-11-13T08:30:17+01:00); console tail: /home/bronzebeard/bb-wdtest/run/watchdog/crash/worldserver-20261113-083024.log
+      2026-11-13T08:30:24+01:00 worldserver: restart 2/3 in this 5-min window, after 2s
+      [bb] authserver already running
+      [bb] starting worldserver (realm 1 'watchdog test', port 18085) with:
+      [bb] World Initialized In 0 Minutes 1 Seconds
+      [bb] now run: ./scripts/70-verify.sh
+      2026-11-13T08:30:26+01:00 worldserver up (pid 429840)
+      2026-11-13T08:30:26+01:00 worldserver: restart OK
+      2026-11-13T08:30:27+01:00 watchdog stopping (pid 429649, signal)
+      2026-11-13T08:30:27+01:00 watchdog started (pid 430043, boot 5bf28e97-2223-47fe-9ebd-6ae9e2571e40, interval 2s, max 3 restarts / 5 min, health every 5s)
+      2026-11-13T08:30:32+01:00 watchdog: another instance holds /home/bronzebeard/bb-wdtest/run/watchdog/watchdog.lock — standing by (pid 430524)
+      2026-11-13T08:30:34+01:00 authserver is DOWN under a maintenance HOLD (mode=hold owner=95-gate.sh since=2026-11-13T08:30:32+01:00 reason=interrupted gate) — not restarted (the install may hold an unverified build)
+      2026-11-13T08:30:34+01:00 worldserver is DOWN under a maintenance HOLD (mode=hold owner=95-gate.sh since=2026-11-13T08:30:32+01:00 reason=interrupted gate) — not restarted (the install may hold an unverified build)
+      2026-11-13T08:30:40+01:00 watchdog stopping (pid 430524, signal)
+      2026-11-13T08:30:40+01:00 autostart: running 60-start.sh
+      2026-11-13T08:30:40+01:00 authserver is down; maintenance flag set (mode=stop owner=60-start.sh since=2026-11-13T08:30:40+01:00 reason=starting (cleared when the realm is up)) — not restarting
+      2026-11-13T08:30:41+01:00 worldserver is down; maintenance flag set (mode=stop owner=60-start.sh since=2026-11-13T08:30:40+01:00 reason=starting (cleared when the realm is up)) — not restarting
+      2026-11-13T08:30:43+01:00 authserver up (pid 431000)
+      2026-11-13T08:30:43+01:00 autostart: realm up
+      2026-11-13T08:30:43+01:00 watchdog: another instance holds /home/bronzebeard/bb-wdtest/run/watchdog/watchdog.lock — standing by (pid 430945)
+      2026-11-13T08:30:43+01:00 watchdog: another instance holds /home/bronzebeard/bb-wdtest/run/watchdog/watchdog.lock — standing by (pid 431148)
+      2026-11-13T08:30:43+01:00 worldserver up (pid 431099)
+      2026-11-13T08:31:05+01:00 watchdog stopping (pid 430945, signal)
+      2026-11-13T08:31:05+01:00 watchdog stopping (pid 430043, signal)
+      2026-11-13T08:31:05+01:00 watchdog started (pid 431148, boot 5bf28e97-2223-47fe-9ebd-6ae9e2571e40, interval 2s, max 3 restarts / 5 min, health every 5s)
+      2026-11-13T08:31:06+01:00 watchdog stopping (pid 431148, signal)
+
+TESTS: 64 passed, 0 failed
+
+Windows side
+------------
+$ install-autostart.ps1 -DryRun   (task built and printed, NOT registered; Get-ScheduledTask "Bronzebeard Realm" -> 0 tasks)
+Task 'Bronzebeard Realm' for <WINUSER>
+  action : C:\WINDOWS\System32\conhost.exe --headless "C:\WINDOWS\System32\wsl.exe" -d Ubuntu-24.04 -u bronzebeard --cd /mnt/e/Bronzebeard/repo/server --exec /bin/bash -lc "exec ./scripts/62-watchdog.sh boot"
+  trigger: at logon of <WINUSER>, delay PT30S; no time limit; restart 3x on failure
+--- task XML (dry run, NOT registered) ---
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.3" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>Bronzebeard realm autostart: WSL Ubuntu-24.04, /mnt/e/Bronzebeard/repo/server/scripts/62-watchdog.sh boot (60-start.sh + watchdog). Installed by server/windows/install-autostart.ps1.</Description>
+    <SecurityDescriptor></SecurityDescriptor>
+  </RegistrationInfo>
+  <Triggers>
+    <LogonTrigger>
+      <Enabled>true</Enabled>
+      <UserId><WINUSER></UserId>
+      <Delay>PT30S</Delay>
+    </LogonTrigger>
+  </Triggers>
+  <Principals>
+    <Principal>
+      <UserId><WINUSER></UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <IdleSettings>
+      <Duration>PT10M</Duration>
+      <WaitTimeout>PT1H</WaitTimeout>
+      <StopOnIdleEnd>true</StopOnIdleEnd>
+      <RestartOnIdle>false</RestartOnIdle>
+    </IdleSettings>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <DisallowStartOnRemoteAppSession>false</DisallowStartOnRemoteAppSession>
+    <UseUnifiedSchedulingEngine>true</UseUnifiedSchedulingEngine>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Priority>7</Priority>
+    <RestartOnFailure>
+      <Interval>PT1M</Interval>
+      <Count>3</Count>
+    </RestartOnFailure>
+  </Settings>
+  <Actions>
+    <Exec>
+      <Command>C:\WINDOWS\System32\conhost.exe</Command>
+      <Arguments>--headless "C:\WINDOWS\System32\wsl.exe" -d Ubuntu-24.04 -u bronzebeard --cd /mnt/e/Bronzebeard/repo/server --exec /bin/bash -lc "exec ./scripts/62-watchdog.sh boot"</Arguments>
+    </Exec>
+  </Actions>
+</Task>
+registered tasks named 'Bronzebeard Realm': 0
+
+$ conhost.exe --headless wsl.exe -d Ubuntu-24.04 -u bronzebeard --cd /mnt/e/Bronzebeard/repo/server --exec /bin/bash -lc "echo headless-ok ..."   (the task's launch path, harmless probe)
+exit=0 -> headless-ok /mnt/e/Bronzebeard/repo/server
+$ toast dry run from a WSL shell (WSLENV carries title/text, quotes survive)
+toast built (dry run): Bronzebeard WARN | dry run: quotes " and ; ok
+$ toast dry run from a systemd --user transient unit (interop works where the watchdog unit runs)
+toast built (dry run): unit | dry run from a systemd --user unit
+rc=0
+(no toast was shown on the desktop: the owner can test with BB_ALERT_TOAST=1 ./scripts/62-watchdog.sh test-alert)

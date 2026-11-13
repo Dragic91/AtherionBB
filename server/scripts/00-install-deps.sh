@@ -13,7 +13,9 @@ sudo apt-get install -y \
   libmysqlclient-dev libssl-dev libbz2-dev libreadline-dev libncurses-dev \
   libboost-all-dev zlib1g-dev \
   mysql-server mysql-client \
-  python3 python3-venv python3-pip tmux curl unzip p7zip-full ripgrep
+  python3 python3-venv python3-pip tmux curl unzip p7zip-full ripgrep \
+  logrotate cron shellcheck
+# logrotate: 63-logrotate.sh runs it as the server user (no sudo at run time); cron: 81/63 schedule blocks; shellcheck: lint
 
 # verify_all harness: the client Lua tests import lupa.lua51. Ubuntu's python3-lupa (1.14) lacks it, so use pip (P10 batch 10).
 python3 -m pip install --user --break-system-packages 'lupa>=2.8'
