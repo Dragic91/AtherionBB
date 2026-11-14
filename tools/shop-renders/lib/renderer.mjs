@@ -42,6 +42,7 @@ export class Renderer {
   async render(glbFile, opts = {}) {
     const key = 'm' + this.models.size;
     this.models.set(key, glbFile);
+    if (opts.itemMask) this.models.set(key + 'i', opts.itemMask);
     // hero/card are rendered over the studio backdrop (additive glows and particles blend onto it exactly as in game);
     // the cutout is a transparent pass with the hero framing (additive layers do not write alpha there)
     const bg = async (w, h) => 'data:image/png;base64,' + (await backdrop(w, h)).toString('base64');
@@ -56,11 +57,12 @@ export class Renderer {
         { name: 'mask', w: hw / SS, h: hh / SS, margin: opts.heroMargin ?? 0.18, fov: 26, mask: true },
       ];
     const r = await this.page.evaluate((o) => window.renderModel(o), { url: '/model/' + key, shots, anim: opts.anim || 'Stand', animTime: opts.animTime ?? 0,
-      azimuth: opts.azimuth, elevation: opts.elevation, ground: opts.ground, focusBand: opts.focusBand, diagonal: opts.diagonal, allPoints: opts.allPoints, pan: opts.pan, hints: opts.hints });
-    this.models.delete(key);
+      azimuth: opts.azimuth, elevation: opts.elevation, ground: opts.ground, focusBand: opts.focusBand, diagonal: opts.diagonal, allPoints: opts.allPoints, pan: opts.pan, crop: opts.crop, hints: opts.hints,
+      itemMaskUrl: opts.itemMask ? '/model/' + key + 'i' : undefined });
+    this.models.delete(key); this.models.delete(key + 'i');
     const png = (d) => Buffer.from(d.split(',')[1], 'base64');
     if (opts.tiles) return Object.fromEntries(opts.tiles.map((t) => [t.name, png(r[t.name])]));
-    return { hero: png(r.hero), card: png(r.card), cutout: png(r.cutout), mask: png(r.mask), box: r.box, clip: r.clip, emitters: r.emitters };
+    return { hero: png(r.hero), card: png(r.card), cutout: png(r.cutout), mask: png(r.mask), itemHero: r.item_hero ? png(r.item_hero) : null, itemCard: r.item_card ? png(r.item_card) : null, box: r.box, clip: r.clip, emitters: r.emitters };
   }
 
   async close() { await this.browser?.close(); }

@@ -62,7 +62,7 @@ export function outfitFor(items) {
 /**
  * items: [{ inv, display }] ; returns { parts, info } for buildGLB (part 0 = the character).
  */
-export async function characterParts(items, { race = 1, sex = 0, skin = 0, face = 0, hairStyle = sex ? 4 : 5, hairColor = 0, extra = [] } = {}) {
+export async function characterParts(items, { race = 1, sex = 0, skin = 0, face = 0, hairStyle = sex ? 4 : 5, hairColor = 0, extra = [], filler = 'charcoal' } = {}) {
   const [raceName, code] = RACES[race];
   const sexName = sex ? 'Female' : 'Male';
   const body = loadModel(`Character\\${raceName}\\${sexName}\\${raceName}${sexName}.m2`);
@@ -111,13 +111,27 @@ export async function characterParts(items, { race = 1, sex = 0, skin = 0, face 
   const layers = [];
   const hits = {}; // item display -> textures/models it actually contributed (an item that shows nothing = 0)
   const hit = (d) => { hits[d] = (hits[d] || 0) + 1; };
+  const maskLayers = []; // the offered items' texture coverage, white on black (item-only mask pass, QA item coverage)
   const put = async (region, path, display, base = false) => {
     if (!path) return;
     const [x, y, w, h] = REGION[region];
     let png = await regionPng(path, w * k, h * k);
-    // the base outfit is drawn as a plain, dark, desaturated charcoal so the offered item stays the subject
-    if (png && base) png = await sharp(png).modulate({ saturation: 0.12, brightness: 0.72 }).png().toBuffer();
-    if (png) { layers.push({ input: png, left: x * k, top: y * k }); if (display) hit(display); } else missing.push(path);
+    // the base outfit is a plain neutral so the offered item stays the subject: charcoal under light items, a warm
+    // light grey under dark ones (filler 'light', chosen by build.mjs from the measured item / filler contrast)
+    if (png && base) {
+      png = filler === 'light'
+        ? await sharp(png).greyscale().linear(0.45, 92).tint({ r: 214, g: 200, b: 182 }).png().toBuffer()
+        : await sharp(png).modulate({ saturation: 0.12, brightness: 0.72 }).png().toBuffer();
+    }
+    if (!png) { missing.push(path); return; }
+    layers.push({ input: png, left: x * k, top: y * k });
+    if (display) hit(display);
+    if (display) {
+      // item mask: offered item white, base outfit grey (QA measures the item against the filler), all else black
+      const a = await sharp(png).ensureAlpha().extractChannel(3).png().toBuffer();
+      const fill = await sharp({ create: { width: w * k, height: h * k, channels: 3, background: base ? '#808080' : '#ffffff' } }).joinChannel(a).png().toBuffer();
+      maskLayers.push({ input: fill, left: x * k, top: y * k });
+    }
   };
   const faceTex = charSection(race, sex, 1, face, skin);
   if (faceTex) { await put('faceLower', faceTex[0]); await put('faceUpper', faceTex[1]); }
@@ -138,6 +152,7 @@ export async function characterParts(items, { race = 1, sex = 0, skin = 0, face 
   }
   const bodyPng = await sharp(Buffer.from(baseImg.rgba.buffer, baseImg.rgba.byteOffset, baseImg.rgba.byteLength), { raw: { width: S, height: S, channels: 4 } })
     .composite(layers).png().toBuffer();
+  const maskBody = await sharp({ create: { width: S, height: S, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 1 } } }).composite(maskLayers).png().toBuffer();
   const replace = { 1: { png: bodyPng, key: 'body' } };
   const hairTex = charSection(race, sex, 3, hairStyle, hairColor);
   if (hairTex && hairTex[0]) replace[6] = hairTex[0];
@@ -147,7 +162,7 @@ export async function characterParts(items, { race = 1, sex = 0, skin = 0, face 
     if (t) { replace[2] = `Item\\ObjectComponents\\Cape\\${t}`; hit(by[16].display); }
   }
   const textures = await resolveTextures(body, replace);
-  const parts = [{ name: 'character', ...body, texture: (i) => textures[i] || null, visible }];
+  const parts = [{ name: 'character', ...body, texture: (i) => textures[i] || null, visible, maskBody, capeOffered: !!by[16] && !by[16].base }];
 
   // attached models
   const attach = async (display, slot, dirName, attachId, suffix) => {
@@ -183,4 +198,25 @@ export async function characterParts(items, { race = 1, sex = 0, skin = 0, face 
     } catch (e) { missing.push(x.path + ': ' + e.message); }
   }
   return { parts, info: { model: body.path, race: raceName, sex: sexName, geosets: geo, hair, missing, hits } };
+}
+
+const flat = (hex) => sharp({ create: { width: 8, height: 8, channels: 4, background: hex } }).png().toBuffer();
+/**
+ * Item-only mask parts (v3.1): the same geometry with the offered items white and everything else (skin, hair, base
+ * outfit) black, for the renderer's item mask pass (build.mjs -> page/render.html itemMask). Body texture: the white
+ * coverage of the offered items' texture components; attached item models (helm, shoulders, weapons): white.
+ */
+export async function maskParts(parts) {
+  const white = { png: await flat('#ffffff'), key: 'mask-white' }, black = { png: await flat('#000000'), key: 'mask-black' };
+  return parts.map((p, n) => {
+    if (n === 0) {
+      return { ...p, texture: (i) => {
+        const type = p.m2.textures[i]?.type;
+        if (type === 1) return { png: p.maskBody, key: 'mask-body' };
+        if (type === 2) return p.capeOffered ? white : black;
+        return black;
+      } };
+    }
+    return { ...p, texture: () => white };
+  });
 }

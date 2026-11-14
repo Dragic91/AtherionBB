@@ -241,3 +241,22 @@ client-origin art).
   Pearlescent Monarch's Treasure Trove Bundle; one Archmage's Reliquary Bundle with all four contents (44 DP), the
   duplicate offer hidden. SKUs unchanged (orders, wishlists and art key on them). `tools/shop/build_catalog.py` now
   extracts the same names and keeps those SKUs.
+
+### 7.3 v3.2: single-slot armor measured on the item itself
+
+- **Item-only mask pass**: `lib/character.mjs maskParts` builds the same character with the offered item white, the
+  base outfit grey and everything else black; `page/render.html itemMaskUrl` renders it flat with the product's own
+  cameras (`item_hero`, `item_card`). Masks: `_work/qa-masks/<sku>[-female]-item-{hero,card}.png`.
+- **Crop on the item**: the item is located on a full-body view, then the shot is a view-offset crop of its mask
+  bounding box (6 % padding, never tighter than 20 % of the full-body frame height so some anatomy stays), rendered at
+  full resolution; the blow-out ladder runs again on the cropped shot.
+- **Contrast-adaptive filler**: charcoal by default; when the item / outfit luminance delta is < 30 the warm light grey
+  filler is tried and the better of the two kept (`characterParts({ filler })`).
+- **Rule** (build and qa-v3 'item' framing): the item's bounding box covers >= 25 % of the card and >= 20 % of the
+  hero, its own pixels >= 12 % of the card, it touches no edge, sits near the centre, and differs from the outfit around
+  it by >= 30 (judged when the outfit is in view; a helm bust or knee boots fill the picture alone). A pure 25 %
+  pixel area is out of reach for tall / open pieces (tabards, cloaks, leggings, shoulder pairs: 15-23 % of a square
+  frame even cropped tight) without cutting the item, hence box + pixel floor. Items that still miss it get icon art:
+  four pairs of glasses, Eternal Crimson Rose, Tusks of Mannoroth, Savage Blood Troll wraps, Loa-Speaker Tattoos,
+  Bladesworn Tactician's Bracers and Girdle (at the 20 % anatomy floor a bracer is ~11 %, the girdle ~24 % box).
+  Effect-only pieces with no solid surface (the six Gaze of ... Control eye glows) keep their bust framing.

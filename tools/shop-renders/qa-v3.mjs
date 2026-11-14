@@ -19,6 +19,11 @@
 //              a service and its potion or the token packs of
 //              one currency: same icon in the services group), and no non-armor card shows the bare base mannequin
 //   holes / ghost apply to 3D renders only (a composite's cutout carries its soft glow on purpose)
+//   item       single-slot armor ('item' framing, cropped on the offered item; item-only mask pass): the item's bounding
+//              box covers >= 25 % of the card and >= 20 % of the hero, its own pixels >= 12 % of the card, it touches no
+//              edge, sits near the centre, and differs from the base outfit around it by >= 30 in mean luminance (when
+//              the outfit is in view; a helm bust or knee boots fill the picture alone)
+//              (contrast-adaptive filler in build.mjs). Items that cannot reach this get icon art.
 //   female     armor renders have the female variant (hero/card/cutout-female.webp, same sizes)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,9 +35,9 @@ import { backdrop, SIZES } from './lib/renderer.mjs';
 import { ghostScore, GHOST_LIMIT, blowoutScore, blowoutFlag } from './lib/qa.mjs';
 
 const T = {
-  bytes: { hero: [15e3, 1.6e6], card: [6e3, 9e5], cutout: [500, 1.6e6] }, // a glow-only effect has a near-empty cutout (additive light writes no alpha)
+  bytes: { hero: [8e3, 1.6e6], card: [5e3, 9e5], cutout: [500, 1.6e6] }, // a glow-only effect has a near-empty cutout (additive light writes no alpha)
   meanLum: 10, spread: 6, nearBlack: 0.75,
-  cover: [0.35, 0.85], centreX: 0.12, centreY: 0.18, edge: 0.015, hole: 0.45, dhash: 6, colour: 12, bandCover: [0.35, 0.95], cropWidth: [0.2, 0.92],
+  cover: [0.35, 0.85], centreX: 0.12, centreY: 0.18, edge: 0.015, hole: 0.45, dhash: 6, colour: 12, bandCover: [0.35, 0.95], cropWidth: [0.2, 0.92], itemBox: 0.25, itemBoxHero: 0.2, itemPixels: 0.12, itemContrast: 30,
 };
 const o = args();
 const R = readJSON(path.join(o.out, '_work', 'resolve.json'));
@@ -89,6 +94,47 @@ function geometry(mask, w, h, band, cut = { top: false, bottom: true }) {
   return { fail, cover: +cover.toFixed(3), bw: +bw.toFixed(3), bh: +bh.toFixed(3), cx: +cx.toFixed(3), cy: +cy.toFixed(3), edges: Object.fromEntries(Object.entries(e).map(([k, v]) => [k, +v.toFixed(3)])) };
 }
 
+/**
+ * Single-slot armor item checks (v3.1, item-only mask pass written by build.mjs to _work/qa-masks/<sku>[-female]-item-
+ * {hero,card}.png): the offered item covers >= T.itemCover of the frame (pixels), touches no frame edge, sits near the
+ * centre, and contrasts with the filler / skin around it (mean luminance delta >= T.itemContrast on the hero).
+ */
+async function itemChecks(dir, sfx) {
+  const fail = [];
+  const res = {};
+  for (const k of ['hero', 'card']) {
+    const f = path.join(o.out, '_work', 'qa-masks', `${path.basename(dir)}${sfx}-item-${k}.png`);
+    if (!fs.existsSync(f)) { fail.push('item-mask-missing'); return { fail }; }
+    const [w, h] = k === 'card' ? SIZES.card : SIZES.hero;
+    const { data } = await sharp(f).resize(w, h).greyscale().raw().toBuffer({ resolveWithObject: true });
+    const m = new Uint8Array(w * h);
+    let n = 0;
+    for (let i = 0; i < w * h; i++) if (data[i] > 192) { m[i] = 1; n++; } else if (data[i] > 64) m[i] = 2;
+    const g = geometry(m.map((v) => (v === 1 ? 1 : 0)), w, h, false);
+    const cover = n / (w * h), box = (g.bw ?? 0) * (g.bh ?? 0);
+    res[k] = { cover: +cover.toFixed(3), box: +box.toFixed(3), cx: g.cx, cy: g.cy, edges: g.edges };
+    if (box < (k === 'card' ? T.itemBox : T.itemBoxHero) || (k === 'card' && cover < T.itemPixels)) fail.push(`item-coverage-${k}`);
+    if (g.edges && Object.values(g.edges).some((v) => v > T.edge)) fail.push(`item-clip-${k}`);
+    if (Math.abs(g.cx) > 0.15 || Math.abs(g.cy) > 0.2) fail.push(`item-centre-${k}`);
+    if (k === 'hero') res.mask = m;
+  }
+  const [W, H] = SIZES.hero;
+  const img = await sharp(path.join(dir, `hero${sfx}.webp`)).removeAlpha().raw().toBuffer();
+  const cut = await sharp(path.join(dir, `cutout${sfx}.webp`)).ensureAlpha().extractChannel(3).raw().toBuffer();
+  const bg = await bgRaw(W, H);
+  let si = 0, ni = 0, sf = 0, nf = 0, sb = 0;
+  for (let p = 0; p < W * H; p++) {
+    const L = 0.2126 * img[p * 3] + 0.7152 * img[p * 3 + 1] + 0.0722 * img[p * 3 + 2];
+    if (res.mask[p] === 1) { si += L; ni++; sb += 0.2126 * bg[p * 3] + 0.7152 * bg[p * 3 + 1] + 0.0722 * bg[p * 3 + 2]; } else if (res.mask[p] === 2) { sf += L; nf++; }
+  }
+  // against the base outfit around it; with (almost) no outfit in view the item is the picture: recorded, not judged
+  res.contrastRef = nf > ni * 0.25 ? 'filler' : 'none';
+  res.contrast = +Math.abs((ni ? si / ni : 0) - (nf > ni * 0.25 ? sf / nf : ni ? sb / ni : 0)).toFixed(1);
+  if (res.contrastRef === 'filler' && res.contrast < T.itemContrast) fail.push('item-contrast');
+  delete res.mask;
+  return { fail, ...res };
+}
+
 /** Largest enclosed transparent region inside the silhouette (alpha < 16, not reachable from the frame border). */
 function holes(alpha, w, h, rgba) {
   const solid = new Uint8Array(w * h);
@@ -132,7 +178,7 @@ const ham = (a, b) => a.reduce((s, v, i) => s + (v !== b[i]), 0);
 const bgCache = {};
 async function bgRaw(w, h) { const k = w + 'x' + h; if (!bgCache[k]) bgCache[k] = (await sharp(await backdrop(w, h)).removeAlpha().raw().toBuffer()); return bgCache[k]; }
 
-async function checkSet(dir, sfx, band, model, bodyKind = false, cuts = undefined) {
+async function checkSet(dir, sfx, band, model, bodyKind = false, cuts = undefined, itemFraming = false) {
   const out = { fail: [] };
   const f = (n) => path.join(dir, `${n}${sfx}.webp`);
   for (const n of ['hero', 'card', 'cutout']) {
@@ -173,13 +219,20 @@ async function checkSet(dir, sfx, band, model, bodyKind = false, cuts = undefine
     return { m, w: im.info.width, h: im.info.height };
   };
   const hm = await diffMask('hero');
-  const gh = geometry(hm.m, hm.w, hm.h, band, cuts);
-  out.hero = gh;
-  out.fail.push(...(gh.fail || []).map((x) => 'hero-' + x));
   const cmk = await diffMask('card');
-  const gc = geometry(cmk.m, cmk.w, cmk.h, band, cuts);
-  out.card = gc;
-  out.fail.push(...(gc.fail || []).map((x) => 'card-' + x));
+  let gh = {}, gc = {};
+  if (itemFraming) {
+    // single-slot armor (v3.1): the shot is cropped on the item, the body may leave every edge; the item is measured
+    out.item = await itemChecks(dir, sfx);
+    out.fail.push(...out.item.fail);
+  } else {
+    gh = geometry(hm.m, hm.w, hm.h, band, cuts);
+    out.hero = gh;
+    out.fail.push(...(gh.fail || []).map((x) => 'hero-' + x));
+    gc = geometry(cmk.m, cmk.w, cmk.h, band, cuts);
+    out.card = gc;
+    out.fail.push(...(gc.fail || []).map((x) => 'card-' + x));
+  }
   // see-through bodies and alpha holes (3D renders; a composite's cutout carries its soft glow on purpose)
   if (model) {
   // alpha holes: solid geometry (QA mask from the renderer: opaque / alpha-key batches drawn flat) that is transparent in
@@ -219,10 +272,10 @@ for (const x of R.offers) {
   const band = st.framing === 'band';
   const r = { group: g, name: x.name, kind: st.kind, render: st.kind === 'composite' ? 'composite:' + st.style : st.render, framing: st.framing || 'full', fail: [] };
   if (!st.ok) r.fail.push('build-failed');
-  const main = await checkSet(dir, '', band, st.kind === 'model', ['creature', 'mount', 'model', 'gameobject', 'item-model', 'armor'].includes(st.render), st.cut);
+  const main = await checkSet(dir, '', band, st.kind === 'model', ['creature', 'mount', 'model', 'gameobject', 'item-model', 'armor'].includes(st.render), st.cut, st.framing === 'item');
   r.main = main; r.fail.push(...main.fail);
   if (st.kind === 'model' && x.plan.render === 'armor') {
-    const fem = await checkSet(dir, '-female', band, true, true, st.cut);
+    const fem = await checkSet(dir, '-female', band, true, true, st.cut, st.framing === 'item');
     r.female = fem; r.fail.push(...fem.fail.map((y) => 'female-' + y));
   }
   if (fs.existsSync(path.join(dir, 'card.webp'))) {

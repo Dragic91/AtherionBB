@@ -183,3 +183,28 @@ ROUND 3.1 (v3.1, 2026-11-14, coordinator review of the v3 sheets) - docs/systems
   0 uneven rows, no dev banner, no horizontal scroll.
 - Launcher art 1.2.1: STAGED 1917 files, 659.5 MB; build -> stable sequence 4 (previous 1.2.0), uploaded 303 objects,
   102026507 bytes; verify --deep: 9 manifests, 3954 objects / VERIFY FEED: OK.
+
+ROUND 3.2 (v3.2, 2026-11-14, coordinator: small dark pieces) - docs/systems/P20-shop-renders.md section 7.3
+- Item-only mask pass (offered item white / base outfit grey / rest black, same cameras), crop on the item's mask
+  bounding box (6 % padding, >= 20 % of the full-body frame height for anatomy), contrast-adaptive filler (charcoal /
+  warm light grey, the better of the two by item-vs-outfit luminance), blow-out ladder on the cropped shot.
+- Rule (build + qa-v3 'item'): item box >= 25 % of the card and >= 20 % of the hero, item pixels >= 12 % of the card, no
+  edge contact, centred, luminance delta to the outfit >= 30 where the outfit is in view. Deviation from "25 % pixel
+  coverage": tall / open pieces (tabards, cloaks, leggings, shoulder pairs) reach only 15-23 % pixel area in a square
+  frame even cropped tight, so the 25 % applies to the item's bounding box with a 12 % pixel floor.
+- Single-slot runs: 73 offers; 19 fall back to icon art: Black / Silver Eyeglasses, Golden / Silver Spectacles,
+  Rhinestone Sunglasses, Bladesworn Tactician's Bracers (box 11 %) and Girdle (24 %), Crown of the Loved (22 %),
+  Fabulous Feline Fluff / Tufts, Jewel of the Firelord, Eternal Crimson Rose, Tusks of Mannoroth, Savage Blood Troll
+  Chest / Leg Wraps, Loa-Speaker Tattoos (contrast), Adaptive Tabard, Gothic / Rosy Corsage (no texture). The six Gaze of
+  ... Control eye glows (no solid surface) keep their bust framing.
+- QA: TOTAL offers 943 PASS 943 FAIL 0 (armor 282: 253 renders with a passing female variant, 29 icon art).
+  Sheets regenerated (website/screenshots/shop-v3/v3-*.jpg, 23); armor-01..06 reviewed.
+- Tests: shop suite 32 passed (incl. tests/shop/cards.spec.ts 5/5 and axe 0 violations on every shop page; private
+  bb-api :8798, schema bb_shop_test, vote spec excluded); Lighthouse: every site page >= 90 (home 95, register 94,
+  private-home 91 ...), shop-browse 100, shop-points 91, shop-home 86 then 96 / 99 on re-runs, shop-item 88 on three
+  runs (LCP = the offer title after the API answer, 3.9 s simulated slow 4G; CPU at 100 % from other agents' WSL load;
+  the v3 round measured 88 / 90 / 99) - below 90, not fixed in this pass.
+- dist / dist-public / dist-private rebuilt (art 4813 files, 0 skipped); :4321 stays on node dev/serve.mjs --dir
+  dist-private (200).
+- Launcher art 1.2.2: STAGED 1917 files, 665.8 MB; build -> stable sequence 5 (previous 1.2.1), uploaded 138 objects,
+  58409756 bytes; verify --deep: 11 manifests, 4092 objects / VERIFY FEED: OK.

@@ -89,6 +89,7 @@ window.renderModel = async (opts) => {
     const band = points.filter((p) => p.y >= lo && p.y <= hi);
     if (band.length > 20) points = band;
   }
+  const cams = {};
   for (const shot of opts.shots) {
     renderer.setSize(shot.w, shot.h, false);
     const cam = new THREE.PerspectiveCamera(shot.fov || 28, shot.w / shot.h, 0.01, 10000);
@@ -103,8 +104,12 @@ window.renderModel = async (opts) => {
       frameCamera(THREE, cam, box, { ...view, roll });
     }
     // centring pan (build.mjs auto-fit): shift the view by a fraction of the frame, perspective unchanged
-    const pan = opts.pan?.[shot.name === 'card' ? 'card' : 'hero'];
-    if (pan && (pan[0] || pan[1])) cam.setViewOffset(shot.w, shot.h, pan[0] * shot.w, pan[1] * shot.h, shot.w, shot.h);
+    // pan (centring) and crop (zoom on the offered item: a sub-rectangle of the framed view, same aspect) as a view
+    // offset: perspective unchanged, rendered at full output resolution
+    const kind = shot.name === 'card' ? 'card' : 'hero';
+    const pan = opts.pan?.[kind] || [0, 0], crop = opts.crop?.[kind] || [0, 0, 1, 1];
+    if (pan[0] || pan[1] || crop[2] < 1) cam.setViewOffset(shot.w, shot.h, (pan[0] + crop[0]) * shot.w, (pan[1] + crop[1]) * shot.h, crop[2] * shot.w, crop[3] * shot.h);
+    cams[kind] = cam;
     if (particles) particles.draw(cam);
     renderer.setClearColor(0x000000, 0);
     // backdrop shots: the studio backdrop is the scene background; cutout shot: transparent (additive layers never write
@@ -129,6 +134,35 @@ window.renderModel = async (opts) => {
     renderer.render(scene, cam);
     for (const [o, k, v] of swapped) { if (k === 'm') o.material = v; else o.visible = v; }
     out[shot.name] = renderer.domElement.toDataURL('image/png');
+  }
+  // item-only mask pass (single armor pieces): the mask model (offered items white, everything else black) in the same
+  // pose with the same cameras, flat, solid surfaces only -> QA item coverage and the item crop
+  if (opts.itemMaskUrl) {
+    const g2 = await loader.loadAsync(opts.itemMaskUrl);
+    const r2 = g2.scene;
+    const clip2 = pickIdle(g2.animations, opts.anim);
+    if (clip2) { const mx = new THREE.AnimationMixer(r2); mx.clipAction(clip2).play(); mx.setTime(Math.min(opts.animTime ?? 0, clip2.duration)); }
+    r2.updateMatrixWorld(true);
+    r2.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); });
+    r2.traverse((o) => {
+      if (!o.isMesh) return;
+      const m = Array.isArray(o.material) ? o.material[0] : o.material;
+      const blend = m.userData?.wowBlend ?? 0;
+      if (blend >= 2) { o.visible = false; return; }
+      o.material = new THREE.MeshBasicMaterial({ map: m.map, toneMapped: false, side: THREE.DoubleSide, alphaTest: blend === 1 ? 0.5 : 0 });
+      o.frustumCulled = false;
+    });
+    const s2 = new THREE.Scene();
+    s2.add(r2);
+    s2.background = new THREE.Color(0x000000);
+    const tm = renderer.toneMapping;
+    renderer.toneMapping = THREE.NoToneMapping;
+    for (const shot of opts.shots.filter((x) => x.name === 'hero' || x.name === 'card')) {
+      renderer.setSize(shot.w, shot.h, false);
+      renderer.render(s2, cams[shot.name]);
+      out['item_' + shot.name] = renderer.domElement.toDataURL('image/png');
+    }
+    renderer.toneMapping = tm;
   }
   return { ...out, emitters: particles ? particles.count : 0, box: { min: box.min.toArray(), max: box.max.toArray() }, clip: clip ? clip.name : null };
 };

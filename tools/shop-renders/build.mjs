@@ -12,7 +12,7 @@ import crypto from 'node:crypto';
 import { args, readJSON, writeJSON, mkdirp } from './lib/common.mjs';
 import { applyCatalogFixes } from './lib/catalog-fixes.mjs';
 import { creaturePart, gameObjectPart, itemPart, loadModel, resolveTextures, EXPORT_ANIMS } from './lib/model.mjs';
-import { characterParts, outfitFor } from './lib/character.mjs';
+import { characterParts, outfitFor, maskParts } from './lib/character.mjs';
 import { groupOf } from './lib/groups.mjs';
 import { buildGLB } from './lib/gltf.mjs';
 import { Renderer, writeImages, backdrop, SIZES } from './lib/renderer.mjs';
@@ -82,6 +82,114 @@ async function diffFromMannequin(cardPng, view, refName = 'mannequin', make = as
   let n = 0;
   for (let i = 0; i < cur.length; i += 3) if (Math.max(Math.abs(cur[i] - ref[i]), Math.abs(cur[i + 1] - ref[i + 1]), Math.abs(cur[i + 2] - ref[i + 2])) > 40) n++;
   return n / (cur.length / 3);
+}
+
+// ---- single-slot armor (v3.1 item pass) ---------------------------------------------------------------------------
+// An item-only mask (lib/character.mjs maskParts: the offered item white, all else black) is rendered with the same
+// cameras; the shot is then cropped on the item's mask bounding box with a consistent padding (a view offset, rendered
+// at full resolution), so the item fills the frame and some anatomy stays for context. The filler adapts to the item:
+// charcoal under light items, warm light grey under dark ones (luminance contrast measured on the render). An item
+// that still covers < 25 % of the frame (a tiny piece) gets the designed icon art instead (thrown -> emblem fallback).
+// Item size rule (qa-v3 'item'): the item's bounding box covers >= 25 % of the card (and >= 20 % of the 4:3 hero) and its
+// own pixels >= 12 % of the card. A pure pixel-area 25 % is out of reach for tall / open pieces (a tabard, a cloak,
+// leggings, a pair of shoulders fill 15-23 % of a square frame even when cropped tight) without cutting the item.
+const ITEM_BOX = 0.25, ITEM_BOX_HERO = 0.2, ITEM_PIXELS = 0.12, ITEM_CONTRAST = 30, ITEM_PAD = 0.06;
+// the crop never gets tighter than 20 % of the full-body frame height: bracers / belts keep the forearm / hips around them
+const CROP_MIN = 0.2;
+const single = (x) => x.plan.render === 'armor' && x.plan.items.length === 1;
+async function maskStats(maskPng, w, h) {
+  const { data } = await sharp(maskPng).resize(w, h).greyscale().raw().toBuffer({ resolveWithObject: true });
+  let n = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (data[y * w + x] > 192) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return { cover: n / (w * h), box: n ? [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h] : null };
+}
+function cropOn(box, w, h) {
+  const a = w / h;
+  const bw = (box[2] - box[0]) * w, bh = (box[3] - box[1]) * h;
+  let rw = Math.max(bw * (1 + 2 * ITEM_PAD), bh * (1 + 2 * ITEM_PAD) * a);
+  rw = Math.min(Math.max(rw, CROP_MIN * h * a), w);
+  const rh = rw / a;
+  const cx = ((box[0] + box[2]) / 2) * w, cy = ((box[1] + box[3]) / 2) * h;
+  const x = Math.min(Math.max(cx - rw / 2, 0), w - rw), y = Math.min(Math.max(cy - rh / 2, 0), h - rh);
+  return [x / w, y / h, rw / w, rh / h];
+}
+// mean luminance of the offered item (mask white) vs the base outfit (mask grey) on the hero render; with no filler in
+// view (a helm bust shows mostly skin) the rest of the subject is the reference
+async function itemContrast(heroPng, cutPng, maskPng) {
+  const [W, H] = SIZES.hero;
+  const img = await sharp(heroPng).resize(W, H).removeAlpha().raw().toBuffer();
+  const cut = await sharp(cutPng).resize(W, H).ensureAlpha().extractChannel(3).raw().toBuffer();
+  const mk = await sharp(maskPng).resize(W, H).greyscale().raw().toBuffer();
+  const bg = await sharp(await backdrop(W, H)).removeAlpha().raw().toBuffer();
+  let si = 0, ni = 0, sf = 0, nf = 0, sb = 0;
+  for (let p = 0; p < W * H; p++) {
+    const L = 0.2126 * img[p * 3] + 0.7152 * img[p * 3 + 1] + 0.0722 * img[p * 3 + 2];
+    if (mk[p] > 192) { si += L; ni++; sb += 0.2126 * bg[p * 3] + 0.7152 * bg[p * 3 + 1] + 0.0722 * bg[p * 3 + 2]; } else if (mk[p] > 64) { sf += L; nf++; }
+  }
+  // the item is measured against the base outfit around it; a piece that is nearly the whole picture (a helm bust, knee
+  // boots) has no outfit to contrast with: 'backdrop' (recorded, not judged)
+  const useFiller = nf > ni * 0.25;
+  return { item: ni ? si / ni : 0, other: useFiller ? sf / nf : ni ? sb / ni : 0, ref: useFiller ? 'filler' : 'backdrop' };
+}
+async function itemPass(x, variant, dir, sfx, view, model) {
+  const qd = mkdirp(path.join(o.out, '_work', 'qa-masks'));
+  const glbName = sfx ? 'model-female.glb' : 'model.glb';
+  // the item is located on a full-body view (nothing cut yet), then the shot is cropped on it
+  const base = { ...view, focusBand: undefined, pan: undefined, heroMargin: 0.08, cardMargin: 0.08 };
+  let m = model, filler = 'charcoal', best = null;
+  for (let round = 0; round < 2; round++) {
+    const maskGlb = path.join(qd, `${safe(x.sku)}${sfx}-item.glb`);
+    fs.writeFileSync(maskGlb, buildGLB(await maskParts(m.parts), { animations: EXPORT_ANIMS }).glb);
+    const first = await renderer.render(path.join(dir, glbName), { ...base, itemMask: maskGlb });
+    const crop = {};
+    for (const k of ['hero', 'card']) {
+      const st = await maskStats(first[k === 'hero' ? 'itemHero' : 'itemCard'], ...SIZES[k]);
+      // an effect-only piece (Gaze of ... Control: glowing eyes, no solid surface) has an empty item mask: it keeps its
+      // slot (band) framing and is judged by the general framing rules
+      if (!st.box) { fs.rmSync(maskGlb, { force: true }); return null; }
+      crop[k] = cropOn(st.box, ...SIZES[k]);
+    }
+    let shots = await renderer.render(path.join(dir, glbName), { ...base, crop, itemMask: maskGlb });
+    // the zoom can turn a small glow into a frame-filling one: the blow-out ladder again on the cropped shot
+    for (const h of BLOWOUT_LADDER) {
+      if (!blowoutFlag(await blowoutScore(await sharp(shots.hero).resize(...SIZES.hero).png().toBuffer())) && !blowoutFlag(await blowoutScore(await sharp(shots.card).resize(...SIZES.card).png().toBuffer()))) break;
+      base.hints = { ...(base.hints || {}), ...h };
+      shots = await renderer.render(path.join(dir, glbName), { ...base, crop, itemMask: maskGlb });
+      patchGlbHints(path.join(dir, glbName), h);
+    }
+    const mh = await maskStats(shots.itemHero, ...SIZES.hero), mc = await maskStats(shots.itemCard, ...SIZES.card);
+    const boxArea = (b) => (b ? (b[2] - b[0]) * (b[3] - b[1]) : 0);
+    const cover = mc.cover, box = boxArea(mc.box), boxHero = boxArea(mh.box);
+    const lum = await itemContrast(shots.hero, shots.cutout, shots.itemHero);
+    const contrast = Math.abs(lum.item - lum.other);
+    if (process.env.ITEM_DEBUG) console.log("round", round, filler, JSON.stringify(lum));
+    if (lum.ref === 'filler' && contrast < ITEM_CONTRAST && round === 0) {
+      // too little contrast on the charcoal filler: try the warm light filler and keep the better of the two
+      best = { contrast, m };
+      filler = 'light';
+      m = await buildModel(x, variant, filler);
+      fs.writeFileSync(path.join(dir, glbName), m.glb);
+      continue;
+    }
+    if (round === 1 && best && best.contrast > contrast) {
+      filler = 'charcoal'; m = best.m; best = null;
+      fs.writeFileSync(path.join(dir, glbName), m.glb);
+      // re-render the charcoal version (its images were not kept); it is the better one
+      const again = await renderer.render(path.join(dir, glbName), { ...base, crop, itemMask: maskGlb });
+      Object.assign(shots, again);
+      Object.assign(lum, await itemContrast(shots.hero, shots.cutout, shots.itemHero));
+    }
+    await writeImages(dir, shots, sfx);
+    await sharp(shots.itemHero).resize(...SIZES.hero).greyscale().png().toFile(path.join(qd, `${safe(x.sku)}${sfx}-item-hero.png`));
+    await sharp(shots.itemCard).resize(...SIZES.card).greyscale().png().toFile(path.join(qd, `${safe(x.sku)}${sfx}-item-card.png`));
+    fs.rmSync(maskGlb, { force: true });
+    const finalContrast = Math.abs(lum.item - lum.other);
+    if (process.env.ITEM_DEBUG) console.log("item", x.sku, sfx, filler, JSON.stringify(lum), best && best.contrast);
+    if (lum.ref === 'filler' && finalContrast < ITEM_CONTRAST) throw new Error(`the item does not stand out from the outfit / backdrop on either filler (luminance delta ${finalContrast.toFixed(1)} < ${ITEM_CONTRAST}): icon art instead`);
+    const res = { cover: +cover.toFixed(3), box: +box.toFixed(3), boxHero: +boxHero.toFixed(3), coverHero: +mh.cover.toFixed(3), contrast: +finalContrast.toFixed(1), ref: lum.ref, item: +lum.item.toFixed(1), filler: +lum.other.toFixed(1), fillerKind: filler, crop };
+    if (box < ITEM_BOX || boxHero < ITEM_BOX_HERO || cover < ITEM_PIXELS) throw new Error(`the item is too small after the item crop (card box ${(box * 100).toFixed(1)} %, hero box ${(boxHero * 100).toFixed(1)} %, card pixels ${(cover * 100).toFixed(1)} %): icon art instead`);
+    return res;
+  }
 }
 
 async function renderChecked(dir, glbName, view, suffix, ghostCheck = false) {
@@ -255,7 +363,7 @@ async function standalone(file, name) {
   return { name, ...m, texture: (i) => tx[i] || null, visible: null };
 }
 
-async function buildModel(x, variant = null) {
+async function buildModel(x, variant = null, filler = 'charcoal') {
   const p = x.plan;
   let parts, source = {};
   if (p.render === 'mount' || p.render === 'creature') {
@@ -273,7 +381,7 @@ async function buildModel(x, variant = null) {
   } else if (p.render === 'armor') {
     const items = p.items.map((i) => ({ inv: i.inv, display: i.display }));
     const outfit = outfitFor(items);
-    const c = await characterParts([...outfit, ...items], { sex: variant === 'female' ? 1 : 0 });
+    const c = await characterParts([...outfit, ...items], { sex: variant === 'female' ? 1 : 0, filler });
     // an offer whose own textures / models are all missing (e.g. 'tabard_' templates the client fills in at run time)
     // would show only the base outfit: fail, so it gets designed art instead of a picture of something else
     if (!p.items.some((i) => c.info.hits[i.display])) throw new Error('the item shows nothing on the character (its textures/models are not in the client)');
@@ -307,7 +415,7 @@ async function buildModel(x, variant = null) {
   if (p.creatureSource) source.creatureSource = p.creatureSource;
   const { glb, stats } = buildGLB(parts, { animations: EXPORT_ANIMS });
   if (!stats.primitives && !stats.emitters) throw new Error('model has no textured geometry and no particle emitter');
-  return { glb, stats, source, particles: parts.reduce((a, q) => a + (q.m2.particleCount || 0), 0) };
+  return { glb, stats, source, parts, particles: parts.reduce((a, q) => a + (q.m2.particleCount || 0), 0) };
 }
 
 async function qa(dir, suffix = '') {
@@ -355,13 +463,16 @@ for (const x of modelOffers) {
       if (changed < 0.01) throw new Error(`the illusion glow is barely visible on the showcase sword (${(changed * 100).toFixed(2)} % of the card differs)`);
     }
     st.fit = { heroMargin: used.heroMargin, cardMargin: used.cardMargin, pan: used.pan, hints: used.hints };
+    if (single(x)) st.item = await itemPass(x, null, dir, '', used, m);
+    if (st.item) { st.framing = 'item'; st.cut = undefined; } // QA: the item (not the body) is measured
     Object.assign(st, { ok: true, kind: 'model', source: m.source, stats: m.stats, particles: m.particles, emitters: m.stats.emitters, clip: shots.clip, qa: { ...(await qa(dir)), blowout, ghost } });
     // armor: a female mannequin variant too (model-female.glb + hero/card/cutout-female.webp)
     if (x.plan.render === 'armor') {
       const f = await buildModel(x, 'female');
       fs.writeFileSync(path.join(dir, 'model-female.glb'), f.glb);
       const fr = await renderChecked(dir, 'model-female.glb', view, '-female');
-      st.variants = { female: { missing: f.source.missing, qa: { ...(await qa(dir, '-female')), blowout: fr.blowout } } };
+      const fItem = single(x) ? await itemPass(x, 'female', dir, '-female', fr.view, f) : undefined;
+      st.variants = { female: { missing: f.source.missing, item: fItem, qa: { ...(await qa(dir, '-female')), blowout: fr.blowout } } };
     }
     st.ms = Date.now() - t;
     if (st.qa.flag || st.qa.blowout.flag || st.qa.blowout.hints) console.log('QA', x.sku, x.name, JSON.stringify(st.qa));
