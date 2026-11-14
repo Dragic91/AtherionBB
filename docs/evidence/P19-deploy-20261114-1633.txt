@@ -1,0 +1,47 @@
+[bb] source at 1c80dfb9b on bronzebeard/main (2026-11-14)
+[bb] world package: coa-world-20260912.zip
+[bb] snapshot: /home/bronzebeard/bb-runtime/install → /home/bronzebeard/bb-runtime/install.gate-prev
+[bb] build OK at 1c80dfb9b → /home/bronzebeard/bb-runtime/install
+[bb] verification build OK at 1c80dfb9b → /home/bronzebeard/bb-runtime/build-verify (CONF_DIR /home/bronzebeard/bb-runtime/run/verify-etc)
+included	932
+excluded:class-gate	3468
+excluded:coa-xp-rates	13
+excluded:config-prerequisite	22
+excluded:creature-scaling-expectation	6
+excluded:level-cap	95
+excluded:na-bb	112
+excluded:not-bronzebeard-realm	4
+excluded:superseded-by-bb-variant	6
+[bb] core 1c80dfb9b merge: P20 bundle display names (5 'Webstore as part of…' names fixed, Archmage's Reliquary duplicate merged; idempotent SQL, source verify PASSED); Bronzebeard scope: 932 scenarios; log /home/bronzebeard/bb-runtime/run/logs/gate-20261114-134156.log
+source   PASSED           78.2 s  25 passed, 0 failed
+unit     PASSED            0.9 s  1 tests, 0 failed
+harness  PASSED           49.8 s  163 passed, 0 failed, 0 unavailable, 65 excluded
+gameplay FAILED        10427.0 s  924 passed, 8 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261114-124219/report.json
+[bb] gameplay failures: 8 — adventure-mode-combat-lock bazaar-tokens-scaled-while-leveling gutspill-drops-gutspill-cloak-10810 lfg-final-boss-reward quest-6533-realm-first-pair skinpeeler-nytharos-damage-spell trials-611-614-kill-targets-spawned westfall-militia-recruit-full-health-after-spar-11306
+gameplay PASSED          100.9 s  8 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261114-153119/report.json
+GATE: PASSED
+[bb] backup + deploy
+[bb] dumping bb_auth → /home/bronzebeard/bb-runtime/run/backups/20261114-163256-bb_auth.sql.gz
+[bb] dumping bb_characters → /home/bronzebeard/bb-runtime/run/backups/20261114-163256-bb_characters.sql.gz
+[bb] dumping bb_web → /home/bronzebeard/bb-runtime/run/backups/20261114-163256-bb_web.sql.gz
+[bb] dumping bb_world → /home/bronzebeard/bb-runtime/run/backups/20261114-163256-bb_world.sql.gz
+== deploy 2026-11-14T16:33:15+01:00 at 1c80dfb9b merge: P20 bundle display names (5 'Webstore as part of…' names fixed, Archmage's Reliquary duplicate merged; idempotent SQL, source verify PASSED)
+[bb] worldserver: server shutdown 1
+[bb] worldserver stopped
+[bb] authserver stopped
+[bb] configs generated in /home/bronzebeard/bb-runtime/install/etc (worldserver, authserver, dbimport, 26 module configs)
+[bb] per-realm env overrides that 60-start.sh will export:
+[bb] World Initialized In 0 Minutes 13 Seconds
+[bb] watchdog: active (bb-watchdog.service)
+[bb] now run: ./scripts/70-verify.sh
+== processes & ports
+== worldserver log (/home/bronzebeard/bb-runtime/run/logs/world.out)
+  WARN  19284 ERROR lines — compare with the last known-good run (world.out.prev)
+== configuration
+== databases
+== realm card (authserver.conf)
+VERIFY: PASSED (1 warnings)
+== database updates applied at this start:
+[bb] deployed; log /home/bronzebeard/bb-runtime/run/logs/deploy-20261114-134156.log

@@ -450,3 +450,11 @@ Branch `bb/fix2-world` (worktree `~/bb-runtime/wt/fix2`, base `bronzebeard/main`
 
 **Remaining**: Nightmare Mode boss achievements (409 + 98×3), types 28/29 feats, TBC/WotLK categories (not Bronzebeard
 Stage 1).
+
+### §5 addendum 2026-11-14 (gate 6b, P19.N5r)
+The 2,613 creature templates restored from the Bronzebeard cache add 984 lines of #6 (891 display IDs, 895 entries). Checked against
+`run/client-dbc/CreatureDisplayInfo.dbc`: 587 displays (554 entries) are unknown to the owner's client too (the live server used newer
+display rows than this client build); **none of those 554 entries has a spawn** (template only: quest credit / summon references).
+The other 304 displays exist in the client and lack only `creature_model_info`; 5 of their entries are spawned (Auron Dawnbreak 12584,
+Zael'etrae 254791, Lifarion 254894, Enocia 254896, Cracklewise the Eccentric 764705), all humanoid, loading with the default player
+reach/radius. Only 50 of the 304 have a same-model donor row, so no values are copied or invented. Impact: none visible; left as-is.
