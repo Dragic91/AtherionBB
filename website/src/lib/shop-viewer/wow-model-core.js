@@ -17,7 +17,7 @@ export function wowAdditive(THREE, m) {
 }
 
 /** WoW M2 blend modes (glTF material extras.wowBlend, set by tools/shop-renders/lib/gltf.mjs) -> three.js state. */
-export function applyWowMaterials(THREE, root, { additiveIntensity = 1, solidBlend = false, solidAdditive = false, hide = [] } = {}) {
+export function applyWowMaterials(THREE, root, { additiveIntensity = 1, solidBlend = false, solidAdditive = false, hide = [], outline = null } = {}) {
   root.traverse((o) => {
     if (!o.isMesh) return;
     const mats = Array.isArray(o.material) ? o.material : [o.material];
@@ -69,6 +69,34 @@ export function applyWowMaterials(THREE, root, { additiveIntensity = 1, solidBle
       m.needsUpdate = true;
     }
   });
+  if (outline) addOutline(THREE, root, outline);
+}
+
+/**
+ * outline (per-model hint, e.g. the celestial pets): a thin lit contour around the solid body (an inverted hull pushed
+ * out along the skinned normals), so a starry, glowing body reads as a deliberate look and not as a render fault.
+ * { color: '#rrggbb', width: fraction of the model height }.
+ */
+function addOutline(THREE, root, { color = '#9fd8ff', width = 0.006 } = {}) {
+  const box = new THREE.Box3().setFromObject(root);
+  const t = (box.max.y - box.min.y) * width;
+  const hulls = [];
+  root.traverse((o) => {
+    if (!o.isSkinnedMesh || !o.visible) return;
+    const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (m.transparent || (o.geometry?.index?.count ?? 0) < 300) return; // the solid body only, not glow cards
+    const mat = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide });
+    mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>
+	transformed += normalize(objectNormal) * ${t.toFixed(6)};`); };
+    mat.customProgramCacheKey = () => 'wow-outline-' + t.toFixed(6);
+    const hull = new THREE.SkinnedMesh(o.geometry, mat);
+    hull.bind(o.skeleton, o.bindMatrix);
+    hull.position.copy(o.position); hull.quaternion.copy(o.quaternion); hull.scale.copy(o.scale);
+    hull.frustumCulled = false;
+    hull.renderOrder = (o.renderOrder || 0) - 1;
+    hulls.push([o.parent, hull]);
+  });
+  for (const [p, h] of hulls) p.add(h);
 }
 
 /**
@@ -78,7 +106,7 @@ export function applyWowMaterials(THREE, root, { additiveIntensity = 1, solidBle
  */
 export function renderHints(gltf) {
   const x = gltf?.parser?.json?.asset?.extras || {};
-  return { particleIntensity: x.particleIntensity ?? 1, additiveIntensity: x.additiveIntensity ?? 1, solidBlend: x.solidBlend ?? false, solidAdditive: x.solidAdditive ?? false, hide: x.hide ?? [] };
+  return { particleIntensity: x.particleIntensity ?? 1, additiveIntensity: x.additiveIntensity ?? 1, solidBlend: x.solidBlend ?? false, solidAdditive: x.solidAdditive ?? false, hide: x.hide ?? [], outline: x.outline ?? null };
 }
 
 /** Animation to show while idle: the named one, else "Stand", else the first clip. */

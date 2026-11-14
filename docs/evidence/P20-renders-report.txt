@@ -160,3 +160,26 @@ website/src/lib/shop-viewer/wow-model-core.js (solidBlend / solidAdditive / hide
 
 UNVERIFIED: exact Ascension skins of the vanity creatures resolved by client model name (OVERRIDES in build.mjs).
 Not done: owner's in-launcher look at the 1.2.0 art; Lighthouse on dist-private shop pages (run.ts serves shop from dist).
+
+ROUND 3.1 (v3.1, 2026-11-14, coordinator review of the v3 sheets) - docs/systems/P20-shop-renders.md section 7.2
+- Single-slot armor framed on the slot (bust / upper body / torso / forearm + hand in near-profile / mid-body / legs /
+  lower legs / 3/4 back for cloaks); base outfit painted first and turned plain charcoal; multi-piece sets full body.
+- Services: Rename = scroll + quill, Customization = barber comb, Race Change = four race portraits, Faction Change =
+  Alliance / Horde crests on a gold seam (client icons). Celestial Treasure Keeper / Celestial Dragon / Incarnation:
+  Celestial Observer: solid lit body + outline hint + softer halo.
+- Bundle names: core branch bb/p20-names, commit a9bb4d655 "fix(shop): Bronzebeard P20 bundle display names and the split
+  Archmage's Reliquary Bundle" = data/sql/updates/pending_db_world/rev_20261125_01_bb_p20_bundle_names.sql (5 names,
+  Archmage's Reliquary Bundle = 4 lines / 44 DP, duplicate hidden; SKUs unchanged). Tested twice on a scratch copy of
+  bb_world.shop_offer / shop_bundle_line (idempotent), codestyle-sql OK, verify_all --stages source --base
+  bronzebeard/main: VERIFY ALL: PASSED. Pushed to the WSL build clone (~/bb-runtime/core/azerothcore-wotlk-coa, branch
+  bb/p20-names); not merged, so the live bb_world (bb-api :8095) still serves the old names until it is deployed.
+  tools/shop/build_catalog.py extracts the fixed names and keeps the SKUs; the render tools apply
+  tools/shop-renders/lib/catalog-fixes.mjs.
+- QA: node qa-v3.mjs -> TOTAL offers 943 PASS 943 FAIL 0 (armor 282: 268 renders with a passing female variant, 14
+  emblems). Sheets regenerated: website/screenshots/shop-v3/v3-*.jpg (23), armor / services / bundles reviewed.
+- dist-private rebuilt (art 4893 files, 0 skipped; postbuild OK). :4321 now serves the production private build:
+  astro dev (pid 14076 + cmd 12544) stopped; node dev/serve.mjs --dir dist-private --port 4321 --api
+  http://127.0.0.1:8095 started detached (Start-Process, pid 14500). Live check 1440 / 1024 / 390: 0 broken pictures,
+  0 uneven rows, no dev banner, no horizontal scroll.
+- Launcher art 1.2.1: STAGED 1917 files, 659.5 MB; build -> stable sequence 4 (previous 1.2.0), uploaded 303 objects,
+  102026507 bytes; verify --deep: 9 manifests, 3954 objects / VERIFY FEED: OK.

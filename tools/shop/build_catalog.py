@@ -34,7 +34,23 @@ MYSTIC_ALTAR_ITEMS = {406, 203954, 203955, 503515, 1903513, 2903513, 8210192, 82
                       8210199, 8210200, 8210201, 8210202, 8210203, 8210250}
 WEBSTORE = re.compile(r'[Ww]eb ?[Ss](?:tore|hop)')
 NA_BB = re.compile(r'Manastorm|Wildcard|Draft|Felforged|[Ss]easonal [Rr]ealm|Hero Class|Conquest of Azeroth|Wrath of the Lich King',)
-BUNDLE = re.compile(r'(?:part of (?:the )?|from (?:the )?|on )"?((?:[A-Z0-9][\w\'’:/\- ]*?)?(?:Bundle|Warchest|War Cache|Battle Cache|Coffer Bundle|Treasure Trove Bundle|Party Pack))')
+BUNDLE = re.compile(r'(?:part of (?:the )?|from (?:the )?|on )"?((?:[A-Z0-9][\w\'’:/\- ]*?)?(?:Bundle(?: of [A-Z][\w\'’]+)?|Warchest|War Cache|Battle Cache|Coffer Bundle|Treasure Trove Bundle|Party Pack))')
+
+# Bundle names (P20 renders v3, core rev_20261125_01_bb_p20_bundle_names.sql): "...from the Webstore as part of the X
+# Bundle" matched the 'from the' alternative, so five names kept "Webstore as part of the"; "from the / The Archmage's
+# Reliquary Bundle" split one bundle by its article. The SKUs generated then stay (orders, wishlists, art).
+LEGACY_BUNDLE_SKU = {"Bundle of Ren'dorei": 'b-webstore-as-part-of-the-bundle',
+                     'Gleaming Hoard of Unrelenting Justice Bundle': 'b-webstore-as-part-of-the-gleaming-hoard-of-un',
+                     "Golden Gryphon Rider's Bundle": 'b-webstore-as-part-of-the-golden-gryphon-rider',
+                     'Moonlit Hoard of Unrelenting Justice Bundle': 'b-webstore-as-part-of-the-moonlit-hoard-of-unr',
+                     "Pearlescent Monarch's Treasure Trove Bundle": 'b-webstore-as-part-of-the-pearlescent-monarch-'}
+
+
+def bundle_name(raw):
+    name = raw.strip().strip('"')
+    name = re.sub(r'^[Ww]eb ?[Ss](?:tore|hop) as part of (?:the )?', '', name)
+    return re.sub(r'^[Tt]he (?=Archmage)', '', name)
+
 
 # Evidenced non-vanity store items (spec 6.2 step 1, 1.2, 1.6). kind, category key, power class.
 SERVICE_POTIONS = {200001: ('race', 'services'), 910200: ('faction', 'services'), 910201: ('customize', 'services'),
@@ -248,7 +264,7 @@ def main():
         decide(sku, offer, 'item carries stats, scaling, an equip spell or is an heirloom (fail closed, spec 6.4)'
                if offer['power_class'] == 'power' else '')
         if m and sku in offers:
-            bundles[m.group(1).strip().strip('"')].append(sku)
+            bundles[bundle_name(m.group(1))].append(sku)
 
     # 2. service potions, Bazaar Token bundles, named store items
     for entry, (service, cat) in sorted(SERVICE_POTIONS.items()):
@@ -307,7 +323,7 @@ def main():
         if len(skus) < 2:
             continue
         slug = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')[:44]
-        sku = f'b-{slug}'
+        sku = LEGACY_BUNDLE_SKU.get(name, f'b-{slug}')
         total = sum(offers[s]['price_dp'] or 0 for s in skus)
         decide(sku, {'kind': 'bundle', 'category_id': CATEGORY_ID['bundles'], 'name': name, 'item_id': None,
                      'item_count': 1, 'service': None, 'power_class': 'cosmetic', 'origin': 'ascension-custom',

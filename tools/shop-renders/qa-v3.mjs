@@ -5,9 +5,10 @@
 //   empty      luminance histogram: not black / flat (mean, spread, near-black share), subject present
 //   coverage   subject bounding box (difference from the studio backdrop, > 40 on a channel; glows count, the soft
 //              contact shadow does not) spans 35-85 % of the frame on its larger axis; 'band' framings (bust / knees-up
-//              armor shots) cut the subject at the bottom edge on purpose: 35-95 %, top margin >= 2 %
+//              armor shots) cut the subject on purpose where the slot band ends: a bust only at the bottom
+//              (35-95 %, top margin >= 2 %), a mid-body / leg / foot crop also at the top (width 20-92 %)
 //   centre     bounding-box centre within 12 % (x) / 18 % (y) of the frame centre ('band' framings: x only)
-//   clipping   the subject touches no frame edge (> 1.5 % of an edge), except the bottom edge of 'band' framings
+//   clipping   the subject touches no frame edge (> 1.5 % of an edge), except the edges a 'band' framing cuts
 //   holes      cutout: no see-through body (semi-transparent share <= 0.5, lib/qa.mjs ghostScore) and no alpha holes:
 //              <= 45 % of the solid geometry (renderer QA mask: opaque / alpha-key batches drawn flat white) may be
 //              transparent in the textured cutout (hair / leaf cards are alpha-keyed by design)
@@ -23,6 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { args, readJSON, writeJSON } from './lib/common.mjs';
+import { applyCatalogFixes } from './lib/catalog-fixes.mjs';
 import { groupOf, GROUP_ORDER } from './lib/groups.mjs';
 import { backdrop, SIZES } from './lib/renderer.mjs';
 import { ghostScore, GHOST_LIMIT, blowoutScore, blowoutFlag } from './lib/qa.mjs';
@@ -30,10 +32,11 @@ import { ghostScore, GHOST_LIMIT, blowoutScore, blowoutFlag } from './lib/qa.mjs
 const T = {
   bytes: { hero: [15e3, 1.6e6], card: [6e3, 9e5], cutout: [500, 1.6e6] }, // a glow-only effect has a near-empty cutout (additive light writes no alpha)
   meanLum: 10, spread: 6, nearBlack: 0.75,
-  cover: [0.35, 0.85], centreX: 0.12, centreY: 0.18, edge: 0.015, hole: 0.45, dhash: 6, colour: 12, bandCover: [0.35, 0.95],
+  cover: [0.35, 0.85], centreX: 0.12, centreY: 0.18, edge: 0.015, hole: 0.45, dhash: 6, colour: 12, bandCover: [0.35, 0.95], cropWidth: [0.2, 0.92],
 };
 const o = args();
 const R = readJSON(path.join(o.out, '_work', 'resolve.json'));
+applyCatalogFixes(R.offers); // lib/catalog-fixes.mjs (core rev_20261125_01)
 const status = readJSON(path.join(o.out, '_work', 'build-status.json'));
 const safe = (sku) => sku.replace(/[^a-z0-9._-]/gi, '_');
 const only = o.only ? new Set(String(o.only).split(',')) : null;
@@ -60,16 +63,18 @@ function bbox(mask, w, h) {
   return { x0, y0, x1, y1, n, rows, cols };
 }
 
-function geometry(mask, w, h, band) {
+function geometry(mask, w, h, band, cut = { top: false, bottom: true }) {
   const b = bbox(mask, w, h);
   if (!b) return { fail: ['empty-subject'] };
   const fail = [];
   const bw = (b.x1 - b.x0 + 1) / w, bh = (b.y1 - b.y0 + 1) / h;
   const cx = (b.x0 + b.x1 + 1) / 2 / w - 0.5, cy = (b.y0 + b.y1 + 1) / 2 / h - 0.5;
-  // band framings (bust / knees-up armor shots) cut the body at the bottom on purpose: the subject runs from its top
-  // margin to the bottom edge, so their height may reach T.bandCover[1]; everything else 35-85 % on the larger axis
-  const cover = Math.max(bw, bh);
-  const lim = band ? T.bandCover : T.cover;
+  // band framings (single armor pieces framed on their slot) cut the body on purpose where the slot band ends: a bust
+  // only at the bottom (height up to T.bandCover[1]); a crop that cuts top and bottom is measured on its width
+  // (T.cropWidth); everything else 35-85 % on the larger axis
+  const both = band && cut.top && cut.bottom;
+  const cover = both ? bw : Math.max(bw, bh);
+  const lim = !band ? T.cover : both ? T.cropWidth : T.bandCover;
   if (cover < lim[0] || cover > lim[1]) fail.push('coverage');
   if (Math.abs(cx) > T.centreX || (!band && Math.abs(cy) > T.centreY)) fail.push('centre');
   // edge contact: subject pixels on the outermost 2 px lines
@@ -79,8 +84,8 @@ function geometry(mask, w, h, band) {
     top: edge((x) => on(x, 0) || on(x, 1), w), bottom: edge((x) => on(x, h - 1) || on(x, h - 2), w),
     left: edge((y) => on(0, y) || on(1, y), h), right: edge((y) => on(w - 1, y) || on(w - 2, y), h),
   };
-  for (const [k, v] of Object.entries(e)) if (v > T.edge && !(band && k === 'bottom')) fail.push('clip-' + k);
-  if (band && b.y0 / h < 0.02) fail.push('clip-top');
+  for (const [k, v] of Object.entries(e)) if (v > T.edge && !(band && cut[k])) fail.push('clip-' + k);
+  if (band && !cut.top && b.y0 / h < 0.02) fail.push('clip-top');
   return { fail, cover: +cover.toFixed(3), bw: +bw.toFixed(3), bh: +bh.toFixed(3), cx: +cx.toFixed(3), cy: +cy.toFixed(3), edges: Object.fromEntries(Object.entries(e).map(([k, v]) => [k, +v.toFixed(3)])) };
 }
 
@@ -127,7 +132,7 @@ const ham = (a, b) => a.reduce((s, v, i) => s + (v !== b[i]), 0);
 const bgCache = {};
 async function bgRaw(w, h) { const k = w + 'x' + h; if (!bgCache[k]) bgCache[k] = (await sharp(await backdrop(w, h)).removeAlpha().raw().toBuffer()); return bgCache[k]; }
 
-async function checkSet(dir, sfx, band, model, bodyKind = false) {
+async function checkSet(dir, sfx, band, model, bodyKind = false, cuts = undefined) {
   const out = { fail: [] };
   const f = (n) => path.join(dir, `${n}${sfx}.webp`);
   for (const n of ['hero', 'card', 'cutout']) {
@@ -168,11 +173,11 @@ async function checkSet(dir, sfx, band, model, bodyKind = false) {
     return { m, w: im.info.width, h: im.info.height };
   };
   const hm = await diffMask('hero');
-  const gh = geometry(hm.m, hm.w, hm.h, band);
+  const gh = geometry(hm.m, hm.w, hm.h, band, cuts);
   out.hero = gh;
   out.fail.push(...(gh.fail || []).map((x) => 'hero-' + x));
   const cmk = await diffMask('card');
-  const gc = geometry(cmk.m, cmk.w, cmk.h, band);
+  const gc = geometry(cmk.m, cmk.w, cmk.h, band, cuts);
   out.card = gc;
   out.fail.push(...(gc.fail || []).map((x) => 'card-' + x));
   // see-through bodies and alpha holes (3D renders; a composite's cutout carries its soft glow on purpose)
@@ -214,10 +219,10 @@ for (const x of R.offers) {
   const band = st.framing === 'band';
   const r = { group: g, name: x.name, kind: st.kind, render: st.kind === 'composite' ? 'composite:' + st.style : st.render, framing: st.framing || 'full', fail: [] };
   if (!st.ok) r.fail.push('build-failed');
-  const main = await checkSet(dir, '', band, st.kind === 'model', ['creature', 'mount', 'model', 'gameobject', 'item-model', 'armor'].includes(st.render));
+  const main = await checkSet(dir, '', band, st.kind === 'model', ['creature', 'mount', 'model', 'gameobject', 'item-model', 'armor'].includes(st.render), st.cut);
   r.main = main; r.fail.push(...main.fail);
   if (st.kind === 'model' && x.plan.render === 'armor') {
-    const fem = await checkSet(dir, '-female', band, true, true);
+    const fem = await checkSet(dir, '-female', band, true, true, st.cut);
     r.female = fem; r.fail.push(...fem.fail.map((y) => 'female-' + y));
   }
   if (fs.existsSync(path.join(dir, 'card.webp'))) {

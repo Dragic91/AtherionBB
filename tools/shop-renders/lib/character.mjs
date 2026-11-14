@@ -111,17 +111,21 @@ export async function characterParts(items, { race = 1, sex = 0, skin = 0, face 
   const layers = [];
   const hits = {}; // item display -> textures/models it actually contributed (an item that shows nothing = 0)
   const hit = (d) => { hits[d] = (hits[d] || 0) + 1; };
-  const put = async (region, path, display) => {
+  const put = async (region, path, display, base = false) => {
     if (!path) return;
     const [x, y, w, h] = REGION[region];
-    const png = await regionPng(path, w * k, h * k);
+    let png = await regionPng(path, w * k, h * k);
+    // the base outfit is drawn as a plain, dark, desaturated charcoal so the offered item stays the subject
+    if (png && base) png = await sharp(png).modulate({ saturation: 0.12, brightness: 0.72 }).png().toBuffer();
     if (png) { layers.push({ input: png, left: x * k, top: y * k }); if (display) hit(display); } else missing.push(path);
   };
   const faceTex = charSection(race, sex, 1, face, skin);
   if (faceTex) { await put('faceLower', faceTex[0]); await put('faceUpper', faceTex[1]); }
   const under = charSection(race, sex, 4, 0, skin);
   if (under) { await put('legUpper', under[0]); if (under[1]) await put('torsoUpper', under[1]); }
-  for (const it of [...items].sort((a, b) => (LAYER[a.inv] || 0) - (LAYER[b.inv] || 0))) {
+  // the base outfit is painted first, so an offered piece (bracers over the outfit's glove cuffs, a belt) always shows
+  const layerOf = (it) => (it.base ? -10 : 0) + (LAYER[it.inv] || 0);
+  for (const it of [...items].sort((a, b) => layerOf(a) - layerOf(b))) {
     const r = IDI.row(it.display);
     if (!r) { missing.push('IDI ' + it.display); continue; }
     for (let i = 0; i < 8; i++) {
@@ -129,7 +133,7 @@ export async function characterParts(items, { race = 1, sex = 0, skin = 0, face 
       if (!name) continue;
       const [region, dir] = IDI_REGIONS[i];
       const p = componentPath(dir, name, sex);
-      if (p) await put(region, p, it.display); else missing.push(`${dir}\\${name}`);
+      if (p) await put(region, p, it.display, it.base); else missing.push(`${dir}\\${name}`);
     }
   }
   const bodyPng = await sharp(Buffer.from(baseImg.rgba.buffer, baseImg.rgba.byteOffset, baseImg.rgba.byteLength), { raw: { width: S, height: S, channels: 4 } })

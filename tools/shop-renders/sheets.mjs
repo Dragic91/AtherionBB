@@ -5,10 +5,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { args, readJSON, mkdirp } from './lib/common.mjs';
+import { applyCatalogFixes } from './lib/catalog-fixes.mjs';
 import { groupOf, GROUP_ORDER } from './lib/groups.mjs';
 
 const o = args();
 const R = readJSON(path.join(o.out, '_work', 'resolve.json'));
+applyCatalogFixes(R.offers); // lib/catalog-fixes.mjs (core rev_20261125_01)
 const status = readJSON(path.join(o.out, '_work', 'build-status.json'));
 const qa = o.qa && fs.existsSync(o.qa) ? readJSON(o.qa) : null;
 const dir = mkdirp(o.sheets);

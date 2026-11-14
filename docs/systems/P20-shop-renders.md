@@ -218,3 +218,26 @@ client-origin art).
   UNVERIFIED against live screenshots: the exact Ascension skin of those vanity creatures may differ.
 - **QA geometry mask**: every model render also writes `_work/qa-masks/<sku>[-female].png` (solid batches flat white);
   qa-v3 counts alpha holes as solid geometry that is transparent in the textured cutout.
+
+### 7.2 v3.1 (coordinator review of the v3 sheets)
+
+- **Single-slot armor framed on the slot** (`build.mjs BAND / ANGLE`): head / face / hats = head-and-shoulders bust,
+  shoulders = upper body, chest / shirt / robe / tabard = torso, hands and wrists = the near forearm and hand in
+  near-profile (azimuth 70), waist = mid-body, legs = hip to feet, feet = lower legs, cloaks = 3/4 back view knees-up.
+  Multi-piece sets stay full body. A band that stops short of the head / feet cuts the frame there on purpose
+  (`build-status.cut`; qa-v3 allows exactly those edges and measures such crops on their width, 20-92 %).
+- **Neutral base outfit**: the filler slots are painted first (under the offered pieces, so bracers show over the
+  outfit's glove cuffs) and desaturated / darkened to plain charcoal (`character.mjs put(..., base)`).
+- **Services**: each its own client-icon art (`composite.mjs SERVICE_ART`): Rename = scroll + quill, Customization =
+  the barber comb, Race Change = four race portraits, Faction Change = Alliance / Horde crests split on a gold seam.
+- **Celestial pets / form** (Celestial Treasure Keeper, Celestial Dragon, Incarnation: Celestial Observer): solid lit
+  starfield body plus an `outline` hint (`wow-model-core.js addOutline`: an inverted hull along the skinned normals)
+  and a softer halo, so the look reads as intended.
+- **Bundle names** (`lib/catalog-fixes.mjs`, mirrors core `rev_20261125_01_bb_p20_bundle_names.sql` on branch
+  `bb/p20-names`): the generator's bundle regex took "...from the Webstore as part of the X Bundle" through its
+  `from the` alternative, so five names kept "Webstore as part of the"; "from the / The Archmage's Reliquary Bundle"
+  split one bundle (Tabard of the Arcane, Kirin Tor Familiar, Arcane Spheres, Mystic Runesaber) in two. Fixed names:
+  Bundle of Ren'dorei, Gleaming / Moonlit Hoard of Unrelenting Justice Bundle, Golden Gryphon Rider's Bundle,
+  Pearlescent Monarch's Treasure Trove Bundle; one Archmage's Reliquary Bundle with all four contents (44 DP), the
+  duplicate offer hidden. SKUs unchanged (orders, wishlists and art key on them). `tools/shop/build_catalog.py` now
+  extracts the same names and keeps those SKUs.

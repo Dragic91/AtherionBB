@@ -129,6 +129,7 @@ export async function frameFit(img, backdropPng) {
   const edge = (f, n) => { let c = 0; for (let i = 0; i < n; i++) if (f(i)) c++; return c / n; };
   return {
     cx: (x0 + x1 + 1) / 2 / w - 0.5, cy: (y0 + y1 + 1) / 2 / h - 0.5,
+    bw: (x1 - x0 + 1) / w, bh: (y1 - y0 + 1) / h,
     cover: Math.max((x1 - x0 + 1) / w, (y1 - y0 + 1) / h),
     edges: { top: edge((x) => m[x], w), bottom: edge((x) => m[(h - 1) * w + x], w), left: edge((y) => m[y * w], h), right: edge((y) => m[y * w + w - 1], h) },
   };

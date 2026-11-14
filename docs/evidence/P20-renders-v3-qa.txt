@@ -1,6 +1,6 @@
-P20 shop renders v3 - automated image QA (tools/shop-renders/qa-v3.mjs), 2026-11-14T11:32:18.193Z
+P20 shop renders v3 - automated image QA (tools/shop-renders/qa-v3.mjs), 2026-11-14T12:30:30.176Z
 Output: E:/Bronzebeard/assets-private/shop-renders  (client-origin, private: D-010/D-011/D-032)
-Thresholds: {"bytes":{"hero":[15000,1600000],"card":[6000,900000],"cutout":[500,1600000]},"meanLum":10,"spread":6,"nearBlack":0.75,"cover":[0.35,0.85],"centreX":0.12,"centreY":0.18,"edge":0.015,"hole":0.45,"dhash":6,"colour":12,"bandCover":[0.35,0.95]}
+Thresholds: {"bytes":{"hero":[15000,1600000],"card":[6000,900000],"cutout":[500,1600000]},"meanLum":10,"spread":6,"nearBlack":0.75,"cover":[0.35,0.85],"centreX":0.12,"centreY":0.18,"edge":0.015,"hole":0.45,"dhash":6,"colour":12,"bandCover":[0.35,0.95],"cropWidth":[0.2,0.92]}
 
 TOTAL offers 943  PASS 943  FAIL 0
 

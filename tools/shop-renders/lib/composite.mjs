@@ -104,12 +104,37 @@ const SHARED = [{ r: 90, g: 200, b: 255 }, { r: 190, g: 110, b: 255 }, { r: 110,
 const hashName = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 const themeOf = (name, shared = false, index = null) => THEMES.find(([re]) => re.test(name))?.[1] ?? (shared ? SHARED[(index ?? hashName(name)) % SHARED.length] : null);
 
+// Character services (v3.1): each service its own picture from the client's icons, so Rename, Customization, Race Change
+// and Faction Change are told apart at a glance: scroll + quill, the barber comb, four race portraits, the two crests.
+const SERVICE_ART = {
+  'svc-rename': { icons: ['INV_Inscription_Tradeskill01'], glow: { r: 245, g: 200, b: 110 } },
+  'svc-customize': { icons: ['INV_Misc_Comb_02'], glow: { r: 215, g: 120, b: 235 } },
+  'svc-race': { icons: ['Achievement_Character_Dwarf_Male', 'Achievement_Character_Bloodelf_Female', 'Achievement_Character_Human_Female', 'Achievement_Character_Orc_Male'], layout: 'grid', glow: { r: 120, g: 210, b: 150 } },
+  'svc-faction': { icons: ['Achievement_PVP_A_A', 'Achievement_PVP_H_H'], layout: 'split', glow: { r: 200, g: 120, b: 210 } },
+};
+async function servicePng(spec, S) {
+  const one = async (name, size) => (await iconPng(name, size, null, null))?.png;
+  if (!spec.layout) return one(spec.icons[0], S);
+  if (spec.layout === 'grid') {
+    const g = Math.round(S * 0.03), q = Math.floor((S - g) / 2);
+    const tiles = await Promise.all(spec.icons.map((n) => one(n, q)));
+    return blank(S, S).composite(tiles.map((t, i) => ({ input: t, left: (i % 2) * (q + g), top: Math.floor(i / 2) * (q + g) }))).png().toBuffer();
+  }
+  // split: first icon on the upper-left half, second on the lower-right, a gold seam on the diagonal
+  const [a, b] = await Promise.all(spec.icons.map((n) => one(n, S)));
+  const tri = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}"><path d="M${S},0 L${S},${S} L0,${S} Z" fill="#fff"/></svg>`);
+  const lower = await sharp(b).composite([{ input: tri, blend: 'dest-in' }]).png().toBuffer();
+  const seam = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}"><path d="M${S},0 L0,${S}" stroke="#f3d38a" stroke-width="${Math.max(3, S * 0.022)}"/></svg>`);
+  return sharp(a).composite([{ input: lower }, { input: seam }]).png().toBuffer();
+}
+
 async function emblemLayer(offer, w, h, assets) {
   const S = Math.round(Math.min(w, h) * 0.46);
-  const ic = await iconPng(offer.icon, S, offer.category, assets);
-  if (!ic) return null;
-  const theme = themeOf(offer.name, offer.sharedIcon, offer.variantIndex);
-  const col = theme ?? glowColour((await sharp(ic.png).stats()).dominant);
+  const svc = SERVICE_ART[offer.sku];
+  const ic = svc ? { png: await servicePng(svc, S), used: svc.icons.map((n) => `Interface/Icons/${n}.blp`).join(' + ') } : await iconPng(offer.icon, S, offer.category, assets);
+  if (!ic?.png) return null;
+  const theme = svc ? null : themeOf(offer.name, offer.sharedIcon, offer.variantIndex);
+  const col = svc?.glow ?? theme ?? glowColour((await sharp(ic.png).stats()).dominant);
   const r = Math.round(S * 0.13);
   // tint: the icon in greyscale-ish luminance, coloured by the theme (soft light keeps the icon's detail)
   let base = ic.png;

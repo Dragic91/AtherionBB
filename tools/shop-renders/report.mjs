@@ -5,10 +5,12 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
 import { args, readJSON, writeJSON, mkdirp } from './lib/common.mjs';
+import { applyCatalogFixes } from './lib/catalog-fixes.mjs';
 import { SIZES } from './lib/renderer.mjs';
 
 const o = args();
 const R = readJSON(path.join(o.out, '_work', 'resolve.json'));
+applyCatalogFixes(R.offers); // lib/catalog-fixes.mjs (core rev_20261125_01)
 const status = readJSON(path.join(o.out, '_work', 'build-status.json'));
 const safe = (sku) => sku.replace(/[^a-z0-9._-]/gi, '_');
 const glbAnims = (file) => {

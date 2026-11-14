@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { args, readJSON, writeJSON, mkdirp } from './lib/common.mjs';
+import { applyCatalogFixes } from './lib/catalog-fixes.mjs';
 import { creaturePart, gameObjectPart, itemPart, loadModel, resolveTextures, EXPORT_ANIMS } from './lib/model.mjs';
 import { characterParts, outfitFor } from './lib/character.mjs';
 import { groupOf } from './lib/groups.mjs';
@@ -48,8 +49,10 @@ async function fitted(file, view) {
       const [w, h] = SIZES[k];
       const f = await frameFit(shots[k], await backdrop(w, h));
       const e = f.edges;
-      const clip = e.top > 0.01 || e.left > 0.01 || e.right > 0.01 || (!v.focusBand && e.bottom > 0.01);
-      if (clip || f.cover > (v.focusBand ? 0.93 : 0.84)) ok = false;
+      // a focus band may cut the body where the band ends (cutTop: the band stops below the head; cutBottom: above the feet)
+      const cutTop = v.focusBand && v.focusBand[1] < 0.99, cutBottom = v.focusBand && v.focusBand[0] > 0.01;
+      const clip = (e.top > 0.01 && !cutTop) || (e.bottom > 0.01 && !cutBottom) || e.left > 0.01 || e.right > 0.01;
+      if (clip || (v.focusBand ? f.bw > 0.9 || (!cutTop && f.bh > 0.93) : f.cover > 0.84)) ok = false;
       // off-centre subjects (a kite's string, a long tail): pan the view so the subject's box is centred
       const prev = v.pan?.[k] || [0, 0];
       if (Math.abs(f.cx) > 0.06 || (!v.focusBand && Math.abs(f.cy) > 0.1)) { ok = false; pan[k] = [prev[0] + f.cx, v.focusBand ? prev[1] : prev[1] + f.cy]; } else pan[k] = prev;
@@ -110,7 +113,7 @@ async function renderChecked(dir, glbName, view, suffix, ghostCheck = false) {
     img = await writeImages(dir, shots, suffix);
     bo = await blowoutScore(fs.readFileSync(path.join(dir, `hero${suffix}.webp`)));
   }
-  const keep = { ...(view.hints?.hide ? { hide: view.hints.hide } : {}), ...(view.hints?.additiveIntensity !== undefined ? { additiveIntensity: view.hints.additiveIntensity } : {}) };
+  const keep = { ...(view.hints?.hide ? { hide: view.hints.hide } : {}), ...(view.hints?.outline ? { outline: view.hints.outline } : {}), ...(view.hints?.additiveIntensity !== undefined ? { additiveIntensity: view.hints.additiveIntensity } : {}) };
   if (hints || solid || Object.keys(keep).length) { const { from: _f, ...sh } = solid || {}; patchGlbHints(path.join(dir, glbName), { ...keep, ...(hints || {}), ...sh }); }
   return { shots, img, view, ghost: { score: +ghost.toFixed(3), solidFrom: solid?.from }, blowout: { solidCells: bo.solidCells, whiteRatio: +bo.whiteRatio.toFixed(4), flag: blowoutFlag(bo) || undefined,
     fixedFrom: hints ? first.solidCells : undefined, hints: hints || undefined } };
@@ -118,6 +121,7 @@ async function renderChecked(dir, glbName, view, suffix, ghostCheck = false) {
 
 const o = args();
 const R = readJSON(path.join(o.out, '_work', 'resolve.json'));
+applyCatalogFixes(R.offers); // lib/catalog-fixes.mjs (core rev_20261125_01)
 // v3: services, guild services and currency packs always get designed art (the potion bottles of the service items are
 // generic and read as a random model)
 for (const x of R.offers) if (groupOf(x) === 'services' && x.plan.render !== 'composite') x.plan = { render: 'composite', reason: 'service / currency: designed art (v3)', was: x.plan.render };
@@ -152,6 +156,11 @@ for (const x of R.offers) if (OVERRIDES[x.sku]) x.plan = { ...OVERRIDES[x.sku], 
 const HINTS = {
   'v-181261': { hide: ['ElectricEelViciousMount_6404134', 'electriceelviciousmount_red_3#b2', 'electriceelviciousmount_red_2#b4', 'electriceelviciousmount_red_1#b2'] }, // Horde Electro Eel: frozen lightning band
   'v-400018': { hide: ['t_vfx_borderfeathers'] }, // Seraph's Charger: frozen feather-light wing cards (white sheets)
+  // celestial pets / form (alpha-blended starfield bodies, drawn solid by the ghost ladder): a lit contour and a softer
+  // halo, so the starry body reads as the intended look rather than a ghosted render
+  'v-98073': { outline: { color: '#a9dcff', width: 0.006 }, additiveIntensity: 0.7 },
+  'v-54810': { outline: { color: '#a9dcff', width: 0.004 } },
+  'v-97774': { outline: { color: '#a9dcff', width: 0.006 }, additiveIntensity: 0.7 },
   'v-680133': { hide: ['FX_cloth_dragonpvp_d_01_robe_blue'] }, // Set of the Azure Wing: frozen additive robe FX = a flat blue square
 };
 for (const x of R.offers) if (HINTS[x.sku]) x.plan = { ...x.plan, hints: HINTS[x.sku] };
@@ -207,7 +216,14 @@ const VIEW = {
 // single armor pieces: frame the body band the piece covers (fractions of the character's height, bottom = 0)
 // v3: never crop the head; head / shoulder pieces = bust, torso / hand / waist pieces = knees-up three-quarter shot, legs and
 // feet = full body (the frame may cut the body only at the bottom edge)
-const BAND = { 1: [0.55, 1], 3: [0.5, 1], 10: [0.28, 1], 9: [0.28, 1], 6: [0.25, 1], 4: [0.3, 1], 5: [0.3, 1], 20: [0.3, 1], 19: [0.25, 1] };
+// v3.1 (coordinator review): a single-slot offer is framed on its slot so the item, not the base outfit, is the subject:
+// head = head-and-shoulders bust, shoulders = upper body, chest / shirt / robe = torso, tabard = torso to the hem,
+// hands / wrists = forearms and hands, waist = mid-body, legs = hip to feet, feet = lower legs; cloaks: 3/4 back view.
+// Fractions of the character's height (feet = 0); a band that stops short of the head or the feet cuts the frame there.
+const BAND = { 1: [0.72, 1], 3: [0.56, 1], 5: [0.42, 0.9], 4: [0.42, 0.9], 20: [0.3, 0.9], 19: [0.3, 0.9],
+  10: [0.36, 0.56], 9: [0.4, 0.6], 6: [0.44, 0.68], 7: [0, 0.6], 8: [0, 0.26] };
+// hands / wrists: near-profile, so the near forearm and hand fill the crop instead of two small hands at the frame edges
+const ANGLE = { 1: { azimuth: 35, elevation: 6 }, 10: { azimuth: 70, elevation: 4 }, 9: { azimuth: 70, elevation: 4 }, 8: { azimuth: 30, elevation: 10 } };
 const HEAD_ATTACH = new Set([11, 20, 66, 67]);
 const HAND_ATTACH = new Set([1, 2, 21, 22]);
 // looks that read well worn by the mannequin (head, back, chest); anything else (shoulder pets, base auras, hand props)
@@ -222,8 +238,8 @@ function viewFor(x) {
   if (p.render === 'weapon' && p.inv === 14) v.azimuth = -90;
   if (p.render === 'armor' && p.items.length === 1) {
     const inv = p.items[0].inv;
-    if (inv === 16) v.azimuth = 215;
-    else if (BAND[inv]) Object.assign(v, { focusBand: BAND[inv] }, inv === 1 ? { azimuth: 35, elevation: 6 } : {});
+    if (inv === 16) Object.assign(v, { azimuth: 215, focusBand: [0.3, 1] }); // cloak: 3/4 back view, knees up
+    else if (BAND[inv]) Object.assign(v, { focusBand: BAND[inv] }, ANGLE[inv] || {});
   }
   if (p.render === 'spell-visual') {
     if (!p.models.some(worn)) Object.assign(v, { azimuth: 38, elevation: 14 });
@@ -319,7 +335,9 @@ for (const x of modelOffers) {
     const m = await buildModel(x);
     fs.writeFileSync(path.join(dir, 'model.glb'), m.glb);
     const view = viewFor(x);
-    st.framing = view.focusBand ? "band" : "full"; // band: the frame cuts the body at the bottom on purpose (QA)
+    // framing for QA: 'full', or 'band' with the edges the slot crop cuts on purpose
+    st.framing = view.focusBand ? 'band' : 'full';
+    st.cut = view.focusBand ? { top: view.focusBand[1] < 0.99, bottom: view.focusBand[0] > 0.01 } : undefined;
     // ghost bodies (> 0.5 see-through): creatures, objects and mounts (mounts: only the alpha-blend body is made solid)
     const ghostCheck = ['creature', 'mount', 'model', 'gameobject', 'item-model'].includes(x.plan.render) && x.plan.render;
     const { shots, img, blowout, ghost, view: used } = await renderChecked(dir, 'model.glb', view, '', ghostCheck);
