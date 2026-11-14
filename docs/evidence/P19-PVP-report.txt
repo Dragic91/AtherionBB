@@ -1,0 +1,157 @@
+P19 PvP / battlegrounds parity (E06, with E05/E07 context) - 2026-11-14
+=======================================================================
+
+Branch  bb/p19-pvp (core worktree ~/bb-runtime/wt/p19-pvp, base bb/bronzebeard/main 8db44b4e4)
+Tools   tools/p19-pvp/gen_pvp_sql.py (pending SQL from the client DBCs), tools/p19-pvp/gen_pvp_scenarios.py (scenarios)
+Rule    final live Bronzebeard wins; realm data (client DBCs, Bronzebeard caches) over snippets; nothing dropped without
+        evidence; every reconstruction marked INFERRED with an owner row (docs/OWNER-DECISIONS.md P19-PVP-*).
+
+Sources read
+- refs/bronzebeard-live/E05.md, E06.md (alpha article 484, news 511/520/525/526 full AV text, gamer-guides 2026-10-26)
+- docs/systems/E05.md, E06.md (P10 audit + fix4 + batch 11), docs/evidence/P10-batch11-E06-research.txt
+- Client DBCs ~/bb-runtime/run/data/dbc (read-only): BattlemasterList, Map, WorldSafeLocs, AreaTrigger, AreaTable,
+  PvpDifficulty, WorldStateUI, Holidays, Achievement, Achievement_Criteria, Lock
+- E:\Bronzebeard\refs-data\hertigservices__ascension-data: by-mode/warcraft-reborn creaturecache/questcache/itemcache,
+  lua/harvest/battlegrounds.json (GetBattlegroundInfo captures, sibling realms Darkmoon/Dawnrise 2026-09),
+  lua/harvest/vendors.tsv, mapdata/maps.tsv (terrain exists for 1681/1682 and every arena map)
+- bb_world (SELECT only): battleground_template, game_graveyard, graveyard_zone, game_event (CTA), disables,
+  outdoorpvp_template, PvP vendor spawns/stock
+
+-----------------------------------------------------------------------------------------------------------------------
+1. Winter Warsong Gulch (BattlemasterList 35, map 1682 "WSGWinter") and Winter Arathi Basin (34, map 1681 "ABWinter")
+-----------------------------------------------------------------------------------------------------------------------
+Live:  alpha article 484 lists "Winter Warsong Gulch" and "Winter Arathi Basin" (terrain variants) as Bronzebeard
+       battlegrounds. Client: BML 35 lvl 10-80 / BML 34 lvl 20-80, HolidayWorldState 0 (not holiday-bound);
+       WorldSafeLocs 5974-5977 = the WSG points 769-772, 5821/5822 + 5967-5973 = the AB points 889/890 + 893-899
+       (identical coordinates); WorldStateUI 315-323 = the WSG/AB score frames; PvpDifficulty 150-157 / 158-164,677;
+       no AreaTrigger.dbc row on either map. Ascension's own BG list capture (battlegrounds.json, sibling realms)
+       shows both with canEnter=1 and no isHoliday flag. Terrain present (maps.tsv; our run/data/maps 16 + 16 tiles).
+       No source says they were limited to Winter Veil or any season.
+Ours before: no template, no script - not queueable (E06 gap 1, "Winter WSG/AB stay open").
+Built:
+- BattlegroundTypeId 34 BATTLEGROUND_ABW / 35 BATTLEGROUND_WSW, queue types 14/15.
+- BattlegroundWSW (BattlegroundWS on map 1682): flag captures checked by position against the original capture points
+  3646/3647 (same coordinates, no client trigger exists on 1682), graveyards 5974-5977; dropped flags 179785/179786 and
+  the flag auras 23333/23335 allowed on map 1682.
+- BattlegroundABW (BattlegroundAB on map 1681): node graveyards 5967-5973 through a new virtual
+  BattlegroundAB::GetNodeGraveyardId (stock AB unchanged).
+- Both share their original's Call to Arms bonus (BGTypeToWeekendHolidayId), XP kill rates and low-level overrides;
+  world states filled for the map whatever zone id the terrain reports (Player::SendInitWorldStates).
+- SQL: battleground_template 34 (1-15, lvl 20-80) and 35 (1-10, lvl 10-80) as AB/WSG here; game_graveyard rows for
+  every WorldSafeLocs point of both maps.
+INFERRED (owner row P19-PVP-a): available all year in their own queues (no seasonal gate - no source has one);
+  same rules, honor and reputation as the originals; not in the Random Battleground pool (client BML 32 does not list
+  1681/1682).
+
+-----------------------------------------------------------------------------------------------------------------------
+2. Alterac Valley, Bronzebeard rules
+-----------------------------------------------------------------------------------------------------------------------
+Live (news 526, full text, 2026-04-03): first time AV was playable on Ascension; "re-mastered for Cross-Faction Play";
+       20v20 minimum to 40v40 maximum; only during weekend Call to Arms events when AV is the chosen BG; quests and
+       objectives reworked (bunkers, bosses, graveyards, materials, avatars); new achievements.
+       Bronzebeard questcache: every AV quest MinLevel 60 (applied in P19.Q3).
+       Client Holidays.dbc 283 (CTA: Alterac Valley): looping, 96 h on / 912 h off (6-week cycle), anchor Friday
+       2007-10-26 00:00 - the CTA weekends (Fri 00:00 - Tue 00:00) rotate AB, EotS, AV, WSG, SotA, IoC weekly.
+       Achievement 6752 "Call To Arms: Alterac Valley" (and 6608/6609 WSG/AB) = complete callboard quest 77918
+       (77888/77889) - those quests are in no Bronzebeard cache and not in our DB.
+Ours before: AV queued any time, 1-40 a side, levels 51-80, stock objectives.
+Built:
+- CMSG_BATTLEMASTER_JOIN for AV refused outside the active CTA: AV holiday (game event 18, timed from Holidays.dbc
+  283) with the system message "Alterac Valley is only available during the Call to Arms: Alterac Valley weekend."
+- battleground_template 1: 20-40 a side, level 60-80 (60 on this realm).
+- Cross-faction teams: unchanged, mod-cfbg already balances AV like every BG (E05).
+INFERRED (P19-PVP-b): refusal text; the CTA week order is the client's fixed rotation (news says "randomly chosen");
+  a match running when the weekend ends finishes; queued players are not flushed at the end.
+NOT BUILT, owner question (P19-PVP-q1): the reworked AV quests/objectives/avatars and the new achievements - no
+  Bronzebeard data of the rework survives (the AV quests in the cache are the stock ones; achievement 6752 needs the
+  uncaptured callboard quest 77918). AV runs the stock AzerothCore objectives.
+
+-----------------------------------------------------------------------------------------------------------------------
+3. Twin Peaks / Temple of Kotmogu
+-----------------------------------------------------------------------------------------------------------------------
+Live: alpha article 484; Bronzebeard cache holds their gates/orbs/buffs. Ours: built and AUTO-VERIFIED in P10 batch 11
+(e934264bf, 6cbaa83ef, 4f20dab4a; live since). The "PARTIAL" on E06 was the row status, not these scripts. Re-run here
+in the battleground regression set. Remaining known limits (unchanged): no client score frame for map 998 (no
+WorldStateUI row), "Wrong area flag 16384" log line in Kotmogu (client AreaTable 6051).
+
+-----------------------------------------------------------------------------------------------------------------------
+4. Arenas (2v2 / 3v3, Solo Queue, maps)
+-----------------------------------------------------------------------------------------------------------------------
+Live (alpha 484): 2v2 and 3v3 with Solo Queue; "all TBC and WotLK arena maps, maps from later expansions, and new
+       original arena maps". Client BattlemasterList: 4/5/8/10/11 stock + 13-17, 757, 825-834 (16 Ascension arenas, all
+       with WorldSafeLocs start points, PvpDifficulty brackets and terrain); BML 6 "All Arenas" lists only 559/562/572.
+       War Games' original destination list (mod-war-games) names 11 of the 16.
+Ours before: rated/skirmish pool = NA, BE, RL only (BML 6); DS/RV templates loaded but never drawn; 16 maps unused;
+       rated solo 1v1/2v2/3v3 (AscensionArenaQueue, unchanged).
+Built:
+- BattlegroundAscensionArena (one arena class for the 16 maps): standard arena rules, preparation keeps each team at its
+  start (StartMaxDist 20, no gate objects exist in any source), fall-through recovery to the arena middle.
+- Arena random pool: every loaded arena template with Weight > 0 (NA, BE, RL, DS, RV + the 16), not just BML 6.
+- SQL: 16 battleground_template rows (0-5, lvl 10-80, orientations face the other start), 32 game_graveyard rows.
+INFERRED (P19-PVP-d): no gates (start-distance hold instead); Weight 1 for every map; DS/RV included ("all WotLK
+  arena maps"). 1v1 rated solo (CoA) kept - nothing says Bronzebeard lacked it.
+
+-----------------------------------------------------------------------------------------------------------------------
+5. War Games (Teri Glozilk 9990001)
+-----------------------------------------------------------------------------------------------------------------------
+Live: Ascension's Path-to-Ascension tutorial: "locate Teri Glozilk in any Capital City" (no Bronzebeard-specific source).
+Ours before: Teri in Orgrimmar + Stormwind; 3 of 15 destinations playable, Random Arena refused.
+Built: all 15 destinations playable (11 Ascension arenas + Random Arena drawing one of the 14); Teri also in Ironforge,
+  Darnassus, Undercity, Thunder Bluff (GUIDs 12321001-004, next to each city's arena battlemaster).
+INFERRED (P19-PVP-e): the four new positions; "Random Arena" = uniform draw over the loaded destinations.
+
+-----------------------------------------------------------------------------------------------------------------------
+6. PvP Progressions (seasons, vendors)
+-----------------------------------------------------------------------------------------------------------------------
+Live: news 511/520/525 - Progression 1 (Nov 2025), 2 (Dec 2025, Conquest Points), Season 3 by Feb 2026; gear for Honor
+       or Arena Points. Bronzebeard caches: Lieutenant Thorne 48051/48053/48056, Captain Korgash 49051/49053/49056,
+       Vik "Angry" Smalls 48061/48063/48066/49061/49063/49066, and two Bronzebeard-only quartermasters: Lieutenant
+       Biggins 48050 and Brave Stonehide 49050 (captured 2025-12-21, mode warcraft-reborn only).
+Ours before: Ascension.PvPVendors.ReleaseStage 1 (phase 1 vendors only); 48053/48066/49053/49066 stock exists
+       (rev_20261008_02/03) but hidden.
+Built: server/conf/coa.overrides.conf Ascension.PvPVendors.ReleaseStage = 2 (phase 2 vendors on; the Bronzebeard cache
+       has all four and every item they sell at level 60). Scenario coverage: existing pvp-vendors-* (stage switching).
+NOT BUILT, owner question (P19-PVP-q2): Biggins 48050 / Brave Stonehide 49050 (Bronzebeard names; our 49050 is CoA's
+       Korgash) and the 48056/49056/48061/48063/49061/49063 variants: no vendor capture exists, so their stock and the
+       Progression-3 gear list cannot be rebuilt from data; Conquest Points currency not identified in any cache.
+
+-----------------------------------------------------------------------------------------------------------------------
+7. Other PvP systems checked
+-----------------------------------------------------------------------------------------------------------------------
+- Cross-faction BGs/arenas (E05): mod-cfbg on, unchanged.
+- World PvP: High-Risk / Mercenary / No-Risk (E04, separate row); outdoor PvP Silithus + Eastern Plaguelands objectives
+  are enabled (outdoorpvp_template 5/6) - stock Vanilla world PvP, no Bronzebeard source against them.
+- Blood Bowl (E07): built in fix4, unchanged.
+- EotS/SotA/IoC stay disabled (level-60 realm); their CTA weekends (Holidays 353/400/420) stay in the client rotation
+  as weekends without a bonus battleground (P19-PVP-g).
+
+-----------------------------------------------------------------------------------------------------------------------
+Harness additions (apps/coa-gameplay-test)
+-----------------------------------------------------------------------------------------------------------------------
+- action battleground_testing {enabled}: sets `.debug bg` test mode to a known state and restores it at case end
+  (the console toggle is order-dependent across cases); runs exclusively.
+- metrics honor_points, arena_points.
+- unit test src/test/server/game/Battlegrounds/BronzebeardPvPTest.cpp (CTA mapping, winter graveyards, arena ids).
+
+Scenarios (new)
+- bb-p19-pvp-winter-warsong-gulch-capture-win   queue 35 -> map 1682, flag take/drop/return, release stays on 1682,
+                                               3 captures (world state 1581), Alliance win scoreboard, honor, leave
+- bb-p19-pvp-winter-arathi-basin-assault        queue 34 -> map 1681, assault 5 banners, 5 bases held (1779),
+                                               resources (1776), ghost at the winter Gold Mine graveyard, 1600 win,
+                                               honor, leave
+- bb-p19-pvp-alterac-valley-call-to-arms        refused outside CTA (WSG not), no start below 20 a side, enters with
+                                               the minimum waived, level 59 kept out
+- bb-p19-pvp-ascension-arenas-war-games-1/-2    32 arena start points on ground; Random Arena + 11 named arenas each
+                                               host a War Games match that ends, credits, and lets both leave
+Scenarios adapted: bb-m03-battleground-maps (AV now needs CTA + waived minimum), war-games-private-arena (level 60
+fixtures, Random Arena is no longer refused).
+
+Verify
+- NOT RUN. Commit 6c40d7bd9 on bb/p19-pvp (pushed to bb). The build was queued for the shared slot behind other agents'
+  verify runs (verify-slot.lock) and the queued build command was then stopped by the session because the machine ran
+  low on memory; it never started compiling. Not restarted, per the memory rule.
+- Pending, to run once the slot and >= 8 GB are free (scripts in ~/bb-runtime/tools/p19-pvp/):
+  build.sh (configure + build build-p19-pvp, -j4), then
+  verify.sh final  -> verify_all --stages source,build,unit,gameplay --gameplay-jobs 1 --gameplay-db-workers 2, the 5 new
+  scenarios + 25 existing battleground/arena/PvP-vendor/War Games/Blood Bowl scenarios;
+  negative run: the same with the change held out (revert 6c40d7bd9 in a scratch commit) - the 5 new scenarios must fail.

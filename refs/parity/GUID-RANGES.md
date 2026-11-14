@@ -18,4 +18,5 @@ Each batch uses ONLY its own range, for both `creature` and `gameobject`, idempo
 | 12300001–12309999 | P19.P1 (Worldforged pins) (bb/p19-g2p1) | used (12300001–017, gameobject) |
 | 12310001–12319999 | P19.M1 (maps) (bb/p19-m1) | used: creature 12310001–002 (Kaldros map 1 / 891), gameobject 12310011–012 (his shrines); game_graveyard ID 12310900 (map 891 entrance) |
 | 12320001–12320999 | P19-ONY Onyxia attunement chain (bb/p19-ony) | used (12320001, Lady Katrana Prestor) |
+| 12321001–12321999 | P19 PvP (bb/p19-pvp) | used (creature 12321001–004, Teri Glozilk in Ironforge/Darnassus/Undercity/Thunder Bluff) |
 New batches: take the next free block and add a row here in the same commit as the SQL.
