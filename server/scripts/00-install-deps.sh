@@ -28,7 +28,9 @@ python3 --version   # verify_all.py and the CoA data tools need Python 3.11+
 # The gameplay harness (verify_all.py) opens many prepared statements per simulated server; the default 16382 runs out
 # when several test servers and the live server share MySQL (seen 2026-11-11, fix batch 2).
 # innodb_redo_log_capacity: the 100 MB default stalls writers under parallel verify runs ("log_checkpointer lagging", 2026-11-12).
-printf '[mysqld]\nmax_prepared_stmt_count = 65528\ninnodb_redo_log_capacity = 2147483648\n' | sudo tee /etc/mysql/mysql.conf.d/zz-bronzebeard.cnf >/dev/null
+# binlog_expire_logs_seconds: no replication here (backups are mysqldumps), so keep 1 day of binlogs, not MySQL's 30 days
+# (582 binlogs = 92 GB by 2026-11-14 from the verify test schemas).
+printf '[mysqld]\nmax_prepared_stmt_count = 65528\ninnodb_redo_log_capacity = 2147483648\nbinlog_expire_logs_seconds = 86400\n' | sudo tee /etc/mysql/mysql.conf.d/zz-bronzebeard.cnf >/dev/null
 
 # MySQL inside WSL: make sure it runs. WSL2 with systemd uses systemctl; without it, use service.
 if command -v systemctl >/dev/null && systemctl is-system-running >/dev/null 2>&1; then
