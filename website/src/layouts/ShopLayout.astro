@@ -13,10 +13,11 @@ import ShopBar from '../islands/shop/ShopBar.svelte';
 import { shopArt } from '../lib/art.ts';
 // `early`: the page's first API GET (shop home: the catalog; offer page: the offer), started by a tiny inline script in
 // parallel with the island JS instead of after hydration (the islands take it over via takeEarly() in shop.svelte.ts;
-// a failed early request just falls back to the normal one). 'offer' reads ?sku= from the address.
+// a failed early request just falls back to the normal one). 'offer' reads ?sku= from the address and also writes the offer
+// name into the loading box ([data-early-title]) the moment the answer arrives, before the island JS hydrates (LCP).
 interface Props { title: string; description: string; lead?: string; current: string; heroArt?: string; noindex?: boolean; head?: 'page' | 'hero' | 'stage'; early?: string }
 const { title, description, lead, current, heroArt = 'ls-zulgurub', noindex = true, head = 'page', early } = Astro.props;
-const earlyJs = early && `(function(){var p=${early === 'offer' ? `'/shop/offers/'+encodeURIComponent(new URLSearchParams(location.search).get('sku')||'')` : JSON.stringify(early)};(window.__bbEarly=window.__bbEarly||{})[p]=fetch('/api/v1'+p,{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})()`;
+const earlyJs = early && `(function(){var p=${early === 'offer' ? `'/shop/offers/'+encodeURIComponent(new URLSearchParams(location.search).get('sku')||'')` : JSON.stringify(early)};(window.__bbEarly=window.__bbEarly||{})[p]=fetch('/api/v1'+p,{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():null}).then(function(d){${early === 'offer' ? 'paint(d);' : ''}return d}).catch(function(){return null})${early === 'offer' ? ";function paint(d){if(!d||!d.name)return;var f=function(){var t=document.querySelector('[data-early-title]');if(t){t.textContent=d.name;t.className='pdetail__title q-'+(d.quality|0);document.title=d.name+' · Bronzebeard Shop'}};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}" : ''}})()`;
 const art = shopArt();
 ---
 <BaseLayout title={title} description={description} noindex={noindex} bodyClass={`shop-page shop-page--${head}`}>

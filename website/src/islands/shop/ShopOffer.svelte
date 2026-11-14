@@ -106,7 +106,7 @@
 </script>
 
 {#if error}<div class="notice notice--err" role="alert"><p>{error}</p><p><a href="/shop/browse/">Back to the shop</a></p></div>
-{:else if !o}<div class="pdetail pdetail--ghost" aria-busy="true"><div class="pmedia"><div class="pmedia__view"></div></div><div class="pbox"><p class="pbox__kind">Bronzebeard Shop</p><p class="pdetail__title">Loading the offer, its price and details…</p></div></div>
+{:else if !o}<div class="pdetail pdetail--ghost" aria-busy="true"><div class="pmedia"><div class="pmedia__view"></div></div><div class="pbox"><p class="pbox__kind">Bronzebeard Shop</p><p class="pdetail__title" data-early-title>Loading the offer, its price and details…</p></div></div>
 {:else}
   {@const v = visual(art, o, 'hero', shop.gender)}
   <div class="pstage" data-cat={o.category} aria-hidden="true">{#if v.img ?? v.scene}<img src={v.img ?? v.scene} alt="" />{/if}</div>

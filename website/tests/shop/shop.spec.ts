@@ -32,9 +32,9 @@ test('browse: category, filters, sort, search suggestions and compare', async ({
   await page.getByLabel('On sale').check();
   await expect(page.locator('.results-meta')).toContainText('9 offers');
   await page.getByLabel('Sort by').selectOption('price_asc');
-  const prices = await page.locator('.pcard__price .coin:not(.coin--strike) .coin__n').allTextContents();
-  const n = prices.map((p) => Number(p.replace(/,/g, '')));
-  expect(n).toEqual([...n].sort((a, b) => a - b));
+  // the list re-renders after the sort change: poll until it is sorted (reading once raced the re-render)
+  const prices = async () => (await page.locator('.pcard__price .coin:not(.coin--strike) .coin__n').allTextContents()).map((p) => Number(p.replace(/,/g, '')));
+  await expect.poll(async () => { const n = await prices(); return n.length === 9 && n.every((v, i) => i === 0 || n[i - 1] <= v); }).toBe(true);
   await page.getByRole('button', { name: 'Clear filters' }).first().click();
   await page.getByLabel('Not owned yet').check();
   await expect(page.locator('.results-meta')).toContainText('40 offers');

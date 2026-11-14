@@ -11,6 +11,9 @@ test.beforeEach(async ({ request }) => reset(request));
 const SECRET = 'fake-site-shared-secret-0123456789';
 
 async function axe(page: Page) {
+  // page.reload() restores the scroll position (near the Vote section), which leaves the point-pack buttons under the sticky
+  // site header, and axe's target-size counts covered targets. Check the page from the top, like the a11y suite.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }
