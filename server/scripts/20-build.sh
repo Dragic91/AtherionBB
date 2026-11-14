@@ -23,6 +23,7 @@ cmake -S "$SRC_DIR" -B "$BUILD_DIR" "${gen[@]}" \
 # Tests are built separately by 25-build-verify.sh: module configs are read from the compiled-in CONF_DIR
 # (Config.cpp GetConfigPath), and verify_all.py's gameplay runner needs a CONF_DIR/modules of its own (D-023).
 
+drop_stale_pch "$BUILD_DIR"
 cmake --build "$BUILD_DIR" --parallel "$JOBS"
 cmake --install "$BUILD_DIR"
 

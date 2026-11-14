@@ -24,6 +24,7 @@ cmake -S "$SRC_DIR" -B "$VERIFY_BUILD_DIR" "${gen[@]}" \
   -DBUILD_TESTING=ON \
   -DWITH_WARNINGS=0
 
+drop_stale_pch "$VERIFY_BUILD_DIR"
 cmake --build "$VERIFY_BUILD_DIR" --parallel "$JOBS"
 grep -q "^CONF_DIR:.*=$VERIFY_ETC_DIR\$" "$VERIFY_BUILD_DIR/CMakeCache.txt" || die "CONF_DIR in $VERIFY_BUILD_DIR is not $VERIFY_ETC_DIR"
 [[ -x "$VERIFY_BUILD_DIR/src/server/apps/worldserver" ]] || die "no worldserver in $VERIFY_BUILD_DIR"
