@@ -121,14 +121,14 @@ describe('proof gate', () => {
   });
 });
 
-describe('today (2026-11-12, after the batch 5/6/P11 deploy): the real inventory clears 10 candidate pages', () => {
+describe('today (2026-11-14): the real inventory clears 17 candidate pages (10 + G02, G07 and the five proven map rows)', () => {
   const md = readFileSync(join(repo, 'docs/feature-inventory.md'), 'utf8');
   const { rows } = parseInventory(md);
   const env: GateEnv = { rows: new Map(rows.map((r) => [r.id, r])), evidenceExists: (p) => existsSync(join(repo, 'docs/evidence', p)), decisionExists: () => true };
-  it('42 candidates; 10 pass the row gate', () => {
-    expect(CANDIDATES.length).toBe(42);
+  it('49 candidates; 17 pass the row gate', () => {
+    expect(CANDIDATES.length).toBe(49);
     const results = CANDIDATES.map((c) => ({ slug: c.slug, ...classifyCandidate(c.inventory, env) }));
-    expect(results.filter((r) => r.publish).map((r) => r.slug)).toEqual(['original-nine-classes', 'talents-from-level-10', 'leveling-unlocks', 'experience-rates', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'hardcore-mode', 'woodcutting-and-woodworking']);
+    expect(results.filter((r) => r.publish).map((r) => r.slug)).toEqual(['original-nine-classes', 'talents-from-level-10', 'leveling-unlocks', 'experience-rates', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'hardcore-mode', 'woodcutting-and-woodworking', 'hide-custom-appearances', 'no-solo-server-shortcuts', 'eastern-kingdoms-and-kalimdor', 'dungeons-and-raids', 'battleground-maps', 'outland-and-northrend', 'pathing']);
   });
 });
 
@@ -138,12 +138,12 @@ describe('scripts/inventory.ts end to end', () => {
     const r = spawnSync(process.execPath, ['scripts/inventory.ts'], { cwd: site, env: { ...process.env, BB_REPO_ROOT: repoRoot, BB_FEATURES_DIR: featuresDir, BB_GENERATED_DIR: out, BB_BUILD: mode }, encoding: 'utf8' });
     return { status: r.status, stderr: r.stderr, out, gate: r.status === 0 ? JSON.parse(readFileSync(join(out, 'gate.json'), 'utf8')) : null, report: r.status === 0 ? readFileSync(join(out, 'build-report.txt'), 'utf8') : '' };
   };
-  // The 10 pages whose rows clear the gate today, all with a content file (2026-11-12).
-  const PROVEN = ['original-nine-classes', 'talents-from-level-10', 'leveling-unlocks', 'experience-rates', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'hardcore-mode', 'woodcutting-and-woodworking'];
-  it('real repo: the 10 proven pages publish (A01/A02/A08 verified, the rest AUTO-VERIFIED), 32 pages blocked', () => {
+  // The 17 pages whose rows clear the gate today, all with a content file (2026-11-14).
+  const PROVEN = ['original-nine-classes', 'talents-from-level-10', 'leveling-unlocks', 'experience-rates', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'hardcore-mode', 'woodcutting-and-woodworking', 'hide-custom-appearances', 'no-solo-server-shortcuts', 'eastern-kingdoms-and-kalimdor', 'dungeons-and-raids', 'battleground-maps', 'outland-and-northrend', 'pathing'];
+  it('real repo: the 17 proven pages publish (A01/A02/A08 verified, the rest AUTO-VERIFIED), 32 pages blocked', () => {
     const r = run(repo, join(site, 'content/features'));
     expect(r.status).toBe(0);
-    expect(r.report).toMatch(/candidate pages: 42; published: 10; blocked: 32/);
+    expect(r.report).toMatch(/candidate pages: 49; published: 17; blocked: 32/);
     expect(r.report).toContain('PUBLISH original-nine-classes [A01,A02,A08]');
     expect(r.report).toContain('PUBLISH woodcutting-and-woodworking [F02]');
     const disp = Object.fromEntries(r.gate.content.map((c: { slug: string; disposition: string }) => [c.slug, c.disposition]));
@@ -163,7 +163,7 @@ describe('scripts/inventory.ts end to end', () => {
     const r = run(fake, join(site, 'content/features'));
     expect(r.status).toBe(0);
     expect(r.gate.content.find((c: { slug: string }) => c.slug === 'mystic-enchantments').disposition).toBe('publish');
-    expect(r.report).toMatch(/published: 1; blocked: 41/);
+    expect(r.report).toMatch(/published: 1; blocked: 48/);
   });
   it('a content file referencing a N/A-BB row fails the build', () => {
     const dir = mkdtempSync(join(tmpdir(), 'bb-feat-'));

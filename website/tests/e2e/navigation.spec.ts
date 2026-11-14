@@ -56,9 +56,9 @@ test('footer links resolve', async ({ page, request }) => {
 
 test('news list filter, post prev/next and breadcrumb', async ({ page }) => {
   await page.goto(DEFAULT + '/news/');
-  await expect(page.locator('[data-news-grid] > div:visible')).toHaveCount(5);
+  await expect(page.locator('[data-news-grid] > div:visible')).toHaveCount(9);
   await page.getByRole('button', { name: 'release' }).click();
-  await expect(page.locator('[data-news-grid] > div:visible')).toHaveCount(2);
+  await expect(page.locator('[data-news-grid] > div:visible')).toHaveCount(4);
   await page.locator('[data-news-grid]').getByRole('link', { name: 'The nine original classes are back' }).click();
   await expect(page.locator('h1')).toHaveText('The nine original classes are back');
   await page.getByRole('link', { name: /How to connect during the test phase/ }).click();

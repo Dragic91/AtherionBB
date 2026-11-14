@@ -1,4 +1,4 @@
-// Planned page ↔ inventory mapping, WEBSITE §4.3 (42 candidate pages). Content files may only use these slugs.
+// Planned page ↔ inventory mapping, WEBSITE §4.3 (49 candidate pages; 2026-11-14: the-world split per map row, G02/G07 own pages). Content files may only use these slugs.
 export const CATEGORIES = ['classes', 'power', 'world', 'challenge', 'dungeons-pvp', 'professions', 'cosmetics', 'world-map'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -55,11 +55,18 @@ export const CANDIDATES: Candidate[] = [
   m('professions', 'book-of-artisans', 'F03'),
   m('professions', 'item-recovery', 'F04'),
   m('professions', 'realm-wide-bank', 'F05'),
-  m('cosmetics', 'transmog-and-vanity', 'G01', 'G02'),
+  m('cosmetics', 'transmog-and-vanity', 'G01'),
+  m('cosmetics', 'hide-custom-appearances', 'G02'),
   m('cosmetics', 'tutorial-book', 'G03'),
   m('cosmetics', 'travel-and-convenience', 'G04'),
   m('cosmetics', 'rotation-assist', 'G05'),
-  m('world-map', 'the-world', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06'),
+  m('cosmetics', 'no-solo-server-shortcuts', 'G07'),
+  m('world-map', 'eastern-kingdoms-and-kalimdor', 'M01'),
+  m('world-map', 'dungeons-and-raids', 'M02'),
+  m('world-map', 'battleground-maps', 'M03'),
+  m('world-map', 'outland-and-northrend', 'M04'),
+  m('world-map', 'ascension-maps', 'M05'),
+  m('world-map', 'pathing', 'M06'),
 ];
 
 /** Home "three pillars": each links to its first published slug; a pillar with none published is hidden (§2.3.1). */

@@ -1,0 +1,40 @@
+---
+title: "Restoring the world, row by row"
+slug: content-restoration-progress
+date: "2026-11-14T10:00:00+01:00"
+author: bronzebeard-team
+category: dev-diary
+summary: "We compare every quest, creature, object and item with what live Bronzebeard sent to its players. Thousands of differences are already fixed on the realm."
+tags: [restoration, quests, creatures]
+features: [eastern-kingdoms-and-kalimdor]
+launcher: true
+draft: false
+---
+
+The server code we restore from carries a world that is close to Bronzebeard's, but not the same. Players' game clients
+kept a record of what live Bronzebeard sent them: quests, creatures, objects and items. We compare our world with that
+record, row by row, and fix what differs.
+
+## Already on the realm
+
+| Area | Fixed |
+|---|---|
+| Quests, levels 1 to 20 | 166 fixed, 8 restored |
+| Quests, levels 21 to 60 | 471 |
+| Hero's Call Board, dungeon finder and Path to Ascension quests | 389 |
+| Creature identity, health and mana | 3,051 |
+| Missing creatures | 164 |
+| NPC spawns and gossip text | 118 |
+| Game objects: chests, doors and their fields | 4,230 |
+| Doodads and Worldforged pins | 1,527 |
+| Items | 910 |
+
+One of the larger pieces was the <NewsLink href="/news/2026/onyxia-attunement-returns/">Onyxia attunement</NewsLink>, which the
+server data had dropped.
+
+## What is left
+
+Not everything can be restored from data alone. Many missing creatures have no surviving level or faction, and some
+quests point at NPCs whose position nobody recorded. The rule we work by is simple: we do not drop anything Bronzebeard
+had. Where the data runs out, we list the row with the reason, and where we rebuild something from other sources, we
+mark it as a reconstruction.

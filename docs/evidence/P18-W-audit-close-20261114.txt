@@ -1,0 +1,53 @@
+P18 website: audit 2026-11-13 §3 items W2/W3/W5/W7 + W4 marking + staging build (2026-11-14)
+==========================================================================================
+Machine: owner PC (Windows), node 22, website/ at repo main + this change. API for e2e: in-process mock (API_TARGET=mock,
+the live bb-api on 8095 was not used). Ports moved off the running astro dev server on :4321 (E2E_PORT_DEFAULT=4341,
+_PUBLIC=4342, _STAGING=4343); that dev server was left running. Free RAM before each heavy run >= 6 GB (6.3-7.1 GB).
+
+What changed
+------------
+W3 feature pages for every proven inventory row that had none (7 new; the proof gate in website/src/lib/gate.ts decides):
+   hide-custom-appearances (G02)  no-solo-server-shortcuts (G07)  eastern-kingdoms-and-kalimdor (M01)
+   dungeons-and-raids (M02)  battleground-maps (M03)  outland-and-northrend (M04)  pathing (M06)
+   Mapping change (website/src/lib/feature-map.ts, docs/systems/WEBSITE.md §4.3): the-world (M01-M06) is split per map row
+   (+ ascension-maps for M05, still PARTIAL, no page); transmog-and-vanity keeps G01; G02 and G07 have their own slugs.
+   49 candidate pages; published 17 (was 10); blocked 32. Text from docs/systems/<ID>.md, refs/bronzebeard-live/<ID>.md and
+   the cited evidence; unproven parts are said as such in a Callout (NEEDS-HUMAN on-screen checks, scoring/arenas not proven).
+W3 news posts (4): shop-opens-in-test-mode (P20.18 deploy 2026-11-13: 943 offers, 18 categories, test mode, placeholder prices),
+   onyxia-attunement-returns (P19-ONY report: Alliance chain, escorts, Horde chain re-tested; reconstruction stated),
+   content-restoration-progress (PLAN P19 live batch counts only), pvp-additions-in-testing (P19-PVP report: built, verify
+   NOT passed yet -> the post says "not on the realm yet"; nothing claimed as live except WSG/AB/AV through the queue = M03).
+W2 rule kept as the gate already enforces it: PARTIAL pages (mystic-enchantments, hardcore-trials, mythic-plus) are omitted
+   from production/public builds (gates.spec 'production: only the 17 proven pages are built'), banner+noindex in staging.
+W5 feature template: the "In-game screenshots wait for the owner's decision" placeholder card is gone; the Screenshots section
+   renders only when screenshots[] has entries (src/pages/features/[slug].astro; WEBSITE §2.3.2 updated).
+W4 site.yaml: every remaining *.example value is marked OWNER-ONLY (discordInviteUrl = audit W4; siteUrl, realmHost,
+   securityContact = domain, P17.1/P17.6; bugTrackerUrl = P18.2 decision). A unit test fails on any new placeholder.
+W7 tests/shop/checkout-return.spec.ts: /shop/checkout/return/ opened directly by URL (6 cases): paid id -> receipt, state,
+   balance, only GET requests to the API, 3 reloads credit nothing; failed id; no/empty/unknown/path-like id -> error, no
+   receipt; signed out -> "Please log in.", no payment data; another account -> API 404 + error, no receipt; noindex + h1.
+T-NUMBERS automated: tests/unit/content.test.ts — every numbers[].value of every feature page appears in its cited source
+   file; no TODO/FIXME/TBD/lorem/"coming soon" in content/; no screenshot placeholder in the template; site.yaml placeholders
+   = exactly the OWNER-ONLY set.
+
+Results
+-------
+npm run build:all (dist, dist-public, dist-staging = `npm run build:staging` prepared):
+  [postbuild] 184 files, 72 HTML pages (default) / 186, 74 (public) / 187, 75 (staging); client files: 0; launcher news items: 9
+  candidate pages: 49; published: 17; blocked: 32; parse errors: 0; [postbuild] OK x3
+vitest (npx vitest run): Test Files 3 passed (3), Tests 76 passed (76)
+Playwright e2e + axe (npx playwright test, API_TARGET=mock): 238 passed, 1 skipped (navigation.spec.ts:24 '@mobile' drawer
+  test is skipped by design in the desktop project), 0 failed (1.9 min). a11y/axe.spec.ts included (0 violations).
+Lighthouse (npm run test:lighthouse, mobile preset): LIGHTHOUSE: all pages >= 90 in all four categories
+  home 95/100/100/100 · features 100/100/100/100 · news-post 100x4 · status 100x4 · timeline 100x4 · register 94/100/100/100 ·
+  classes 100x4 · class 100x4 · database 100x4 · private-home 91 (SEO not asserted, noindex) · private-class 96
+Shop suite (npx playwright test -c playwright.shop.config.ts) against a PRIVATE bb-api (release binary ~/bb-api-target,
+  127.0.0.1:8797, own disposable schema bb_shopret_test created by `85-api.sh test-db`, [shop.payments] provider = "mock",
+  mock_ack, environment dev; stopped and the schema + user dropped afterwards): 29 passed, 1 failed.
+  checkout-return.spec.ts: 6/6 passed.
+  The 1 failure is NOT in this change: tests/shop/vote.spec.ts axe "target-size: .pack--best > .btn--primary.btn" on the
+  shop points page (shop islands/CSS, owned by the shop art/layout agent, uncommitted shop CSS edits were in the tree).
+
+Left for the owner: Discord invite (W4), real domain/realm host/security mailbox/bug tracker, in-game screenshots (W5,
+P17.6), staging hosting + TLS + public Lighthouse/security scan (W1/W10, P17.2/P17.6), real mail provider + captcha keys (W8),
+real payment provider (W6), visual sign-off (W9).

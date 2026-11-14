@@ -4,11 +4,11 @@ import { DEFAULT, PUBLIC, STAGING, resetMock, solveCaptcha } from './helpers.ts'
 
 test.beforeEach(async ({ request }) => resetMock(request));
 
-// Feature pages whose inventory rows clear the proof gate today (2026-11-12) and have a content file.
-const PROVEN = ['original-nine-classes', 'talents-from-level-10', 'leveling-unlocks', 'experience-rates', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'hardcore-mode', 'woodcutting-and-woodworking'];
+// Feature pages whose inventory rows clear the proof gate today (2026-11-14) and have a content file.
+const PROVEN = ['original-nine-classes', 'talents-from-level-10', 'leveling-unlocks', 'experience-rates', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'hardcore-mode', 'woodcutting-and-woodworking', 'hide-custom-appearances', 'no-solo-server-shortcuts', 'eastern-kingdoms-and-kalimdor', 'dungeons-and-raids', 'battleground-maps', 'outland-and-northrend', 'pathing'];
 
 test.describe('proof gate', () => {
-  test('production: only the 10 proven pages are built (original nine classes VERIFIED, 9 more AUTO-VERIFIED); unproven pages do not exist', async ({ page, request }) => {
+  test('production: only the 17 proven pages are built (original nine classes VERIFIED, 16 more AUTO-VERIFIED); unproven pages do not exist', async ({ page, request }) => {
     await page.goto(DEFAULT + '/features/');
     await expect(page.getByTestId('features-empty')).toHaveCount(0);
     await expect(page.locator('.feature-card')).toHaveCount(PROVEN.length);

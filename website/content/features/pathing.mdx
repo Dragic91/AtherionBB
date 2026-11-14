@@ -1,0 +1,31 @@
+---
+title: "Creatures that find their way"
+slug: pathing
+category: world-map
+summary: "Navigation meshes for the whole world: creatures walk around walls and through doorways instead of through them."
+inventory: [M06]
+numbers:
+  - { label: "Navigation mesh files", value: "8,472", source: "docs/evidence/P11.2-pathing.txt" }
+  - { label: "Towns tested", value: "10", source: "docs/systems/M06.md" }
+  - { label: "Mesh paths in 100 samples", value: "99", source: "docs/systems/M06.md" }
+screenshots: []
+related: [eastern-kingdoms-and-kalimdor, dungeons-and-raids, battleground-maps]
+sources: ["refs/bronzebeard-live/M06.md", "docs/systems/M06.md", "docs/evidence/P11.2-pathing.txt"]
+order: 50
+draft: false
+updated: "2026-11-14"
+---
+
+## What it is
+
+A monster that chases you should run around a building, not straight through it. The server does that with navigation
+meshes: a walkable map of every area, built from the same world data as the ground itself.
+
+## How it works on our realm
+
+- **Built for the whole world.** The meshes are generated from an unmodified client, for every map that has terrain.
+- **Tested in ten towns.** Stormwind, Ironforge, Orgrimmar, Thunder Bluff, Undercity, Darnassus, Goldshire, Booty Bay,
+  Kharanos and Razor Hill. In the open a creature's path runs almost straight; inside the cities it bends around walls,
+  in Orgrimmar to more than three times the straight-line distance.
+- **99 of 100 sample paths** used the mesh from start to end. The one other case, in Kharanos, was a path the mesh
+  could only partly complete.

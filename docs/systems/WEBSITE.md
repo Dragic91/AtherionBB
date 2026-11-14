@@ -142,7 +142,7 @@ Account and Armory routes use a single shell per route family; Caddy rewrites `/
 | What it is | 1–3 paragraphs, player language | MDX body `## What it is` |
 | How it works on Bronzebeard | concrete rules as experienced on our realm (NPCs, levels, toggles, commands) | MDX body `## How it works` |
 | Numbers | fact table (e.g. "Trials: 50+", "Raid difficulties: 4", "Unlock level: 20") — each value must appear in the evidence or the live research | front-matter `numbers[]` |
-| Screenshots | gallery slot; placeholder card "Screenshots coming" until owner allows in-game shots (P17.6) | front-matter `screenshots[]` |
+| Screenshots | gallery, shown only when `screenshots[]` has entries (2026-11-14: no placeholder card; in-game shots wait for the owner, P17.6) | front-matter `screenshots[]` |
 | Differences from live | what we fixed or changed vs live (GOAL §1 "better than Ascension"), optional | MDX `## Changes from live` |
 | Proven by | inventory IDs, status chip (`VERIFIED`/`AUTO-VERIFIED`), date, test name, short evidence summary; link to the evidence file if the repo is public, else the evidence ID only | generated from the inventory snapshot (§4.3) |
 | Related | 3 related features (same category or `related[]`) | front-matter |
@@ -492,11 +492,11 @@ milestone), body (≤ 280 chars, Markdown inline), confidence (high|med|low), so
    PROGRESS.md where available. Evidence files may contain IPs/hostnames, so the link to the file is rendered only when
    `site.yaml: evidenceBaseUrl` is set (public repo); otherwise the evidence path is shown as text.
 4. Text review: P18.4 checks each published page against its evidence (each `numbers[].value` string must appear in the
-   referenced research or evidence file — automated grep, T-NUMBERS).
+   referenced research or evidence file — automated grep, T-NUMBERS: `website/tests/unit/content.test.ts`).
 5. Status regression: if a row drops from VERIFIED back (re-test failed after a pin bump), the next production build
    drops the page automatically. The deploy job posts the build report.
 
-**Planned page ↔ inventory mapping** (42 candidate pages; G06 is `N/A-BB` (D-020), Z rows are client tooling):
+**Planned page ↔ inventory mapping** (49 candidate pages since 2026-11-14 — `the-world` split into one page per map row so the proven M rows publish without M05, and G02/G07 got their own pages; G06 is `N/A-BB` (D-020), Z rows are client tooling):
 | Category | Slug → inventory IDs |
 |---|---|
 | classes | `original-nine-classes` → A01, A02, A08 · `warcraft-reborn-spells` → A03 · `new-race-class-combos` → A04 · `talents-from-level-10` → A05 · `class-trainers-and-quests` → A06 · `leveling-unlocks` → A07 · `experience-rates` → A09 · `progression` → A10 · `prestige-mode` → A11 |
@@ -505,8 +505,8 @@ milestone), body (≤ 280 chars, Markdown inline), confidence (high|med|low), so
 | challenge | `hardcore-trials` → D01 · `hardcore-mode` → D02 · `adventure-mode` → D03 · `trial-architect` → D04 · `raid-trials` → D05 |
 | dungeons-pvp | `mythic-plus` → E01 · `ascended-raids` → E02 · `dungeon-difficulties` → E03 · `hybrid-risk` → E04 · `cross-faction-play` → E05 · `battlegrounds-arenas-war-games` → E06 · `blood-bowl` → E07 (currently MISSING → no page until restored) |
 | professions | `crafting-overhaul` → F01 · `woodcutting-and-woodworking` → F02 · `book-of-artisans` → F03 · `item-recovery` → F04 · `realm-wide-bank` → F05 |
-| cosmetics | `transmog-and-vanity` → G01, G02 · `tutorial-book` → G03 · `travel-and-convenience` → G04 · `rotation-assist` → G05 |
-| world-map | `the-world` → M01–M06 |
+| cosmetics | `transmog-and-vanity` → G01 · `hide-custom-appearances` → G02 · `tutorial-book` → G03 · `travel-and-convenience` → G04 · `rotation-assist` → G05 · `no-solo-server-shortcuts` → G07 |
+| world-map | `eastern-kingdoms-and-kalimdor` → M01 · `dungeons-and-raids` → M02 · `battleground-maps` → M03 · `outland-and-northrend` → M04 · `ascension-maps` → M05 · `pathing` → M06 |
 
 Today (2026-11-11) every row is `UNTESTED`/`MISSING`/`N/A-BB`, so a production build would publish **zero** feature pages.
 That is intended: the catalog fills as P10/P11 prove rows. The Home "Proven, not promised" counter shows the real number.

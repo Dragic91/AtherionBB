@@ -45,12 +45,12 @@ const jsonLd = [{
   <div class="container fbody" id="details">
     <div class="fbody__main">
       <article class="read prose"><Content components={mdxComponents} /></article>
-      <section aria-labelledby="shots-h">
-        <h2 id="shots-h" class="fbody__h">Screenshots</h2>
-        {d.screenshots.length === 0 ? <div class="card shot-placeholder"><p class="muted">In-game screenshots wait for the owner's decision on public operation.</p></div> : (
+      {d.screenshots.length > 0 && (
+        <section aria-labelledby="shots-h">
+          <h2 id="shots-h" class="fbody__h">Screenshots</h2>
           <div class="grid grid--2">{d.screenshots.map((s) => <figure><img src={s.src} alt={s.alt} loading="lazy" />{s.caption && <figcaption class="meta">{s.caption}</figcaption>}</figure>)}</div>
-        )}
-      </section>
+        </section>
+      )}
       <ProofBlock proof={entry.gate.proof} />
     </div>
     <aside class="fpanel" aria-labelledby="facts-h">
@@ -96,7 +96,6 @@ const jsonLd = [{
   @media (min-width: 1024px) { .fbody { grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; } }
   .fbody__main { display: grid; gap: 32px; min-width: 0; }
   .fbody__h { font-size: var(--bb-size-h3); }
-  .shot-placeholder { text-align: center; padding: var(--bb-space-8); }
   .fpanel { position: sticky; top: calc(var(--bb-nav-total) + 24px); display: grid; gap: 12px; padding: 24px; border: 1px solid var(--bb-surface-border); border-top: 3px solid var(--bb-brand-gold-400); border-radius: var(--bb-radius-md); background: var(--bb-surface-card); }
   .fpanel__head { font-size: 18px; margin: 0; }
   .fpanel__nums { margin: 0; display: grid; }
