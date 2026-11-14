@@ -1,0 +1,27 @@
+# B01 Mystic Enchantments for the 9 classes: live behaviour -> proof (2026-11-14, inventory batch inv-ab)
+
+Run: verify_all.py --stages source,build,unit,gameplay, 49 scenarios, VERIFY ALL: PASSED; harness stage (11 suites incl. warcraft_reborn, prestige_realm_cap, reborn_*_tooltips) VERIFY ALL: PASSED (~/bb-runtime/run/verify-inv-ab/final2/report.json; full listing docs/evidence/INV-AB-verify-run.txt).
+Core branch bb/inv-ab: d643d680a, 462b4ffd6 (base bb/bronzebeard/main 4183cfb9c).
+
+## Live behaviour, source, passing proof
+1. 1 Legendary / 3 Epic / 6 Rare / 1 Artifact active, unlocked by level
+   source: Bronzebeard Tutorial.dbc; owner default B01
+   proof:  bb-b01-mystic-slot-unlocks
+2. Artifact (Bronzebeard-exclusive) grants one utility spell
+   source: gamer-guides; MysticEnchant.dbc + Spell.dbc
+   proof:  bb-B01-artifact-enchants-teach-utility-spell (Smoke Bomb -> Rogue learns 2304501; Mass Invisibility -> Mage learns 2110052; a Mage cannot apply the Rogue Artifact)
+3. Rare enchants sold by class trainers
+   source: gamer-guides
+   proof:  warcraft-reborn-trainer-mystic-scroll-shop; warcraft-reborn-guardian-mystic-scrolls
+4. Enchant procs work
+   source: audit test plan
+   proof:  reborn-mystic-murder-rush-10890, reborn-mystic-rush-of-blood-10890 and level-60 copies bb-B01-reborn-mystic-{heavy-thunder,shadow-mastery-crit,shield-masters-resolve,glyph-of-life-tap-dark-pact}-60
+
+## Owner checks (client UI only a human in the real client can see)
+- Mystic Enchanting / altar UI on screen (H5).
+
+## Left as is, with the reason
+- "Extra slots unlock at altars": the client takes unlock levels from server config only (P9.2 B01-1); levels used (INFERRED mapping, owner default B01).
+- Not copied to 60: reborn-mystic-seed-of-life (driver Regrowth 1148443 is a level-77 rank) and reborn-mystic-cauterize (survival window tuned to level-80 health; the level-60 copy failed 1 of 2 runs).
+- 1181667 and 1567452 are not in the client MysticEnchant.dbc (gap 3): no client row, cannot be added without a DBC change.
+- Specific world sources (hidden scrolls): no drop chances or object placements survive (B02 gap 3).

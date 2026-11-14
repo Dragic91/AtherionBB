@@ -1,0 +1,84 @@
+# Inventory rows A03 A04 A06 A10 A11 B01 B02 B03 B06: verify_all.py run (2026-11-14, core branch bb/inv-ab)
+
+Worktree ~/bb-runtime/wt/inv-ab, base bb/bronzebeard/main 4183cfb9c; commits d643d680a, 462b4ffd6 (pushed to bb).
+Settings conf/verify-all.json: build ~/bb-runtime/build-inv-ab, worldserver.conf ~/bb-runtime/run/verify-etc-inv-ab (MaxPlayerLevel 60, Expansion 2, Account.DefaultExpansion 0), modules ~/bb-runtime/run/modules-inv-ab (copy of the fix-gate4 set; prestige conf identical to live install).
+
+Command: python3 -B tools/verify_all.py --settings conf/verify-all.json --gameplay-jobs 1 --gameplay-db-workers 2 --stages source,build,unit,gameplay --base bb/bronzebeard/main --jobs 4 --output ~/bb-runtime/run/verify-inv-ab/final2 --scenario <49 scenarios below>
+
+source   PASSED           70.9 s  9 passed, 0 failed
+build    PASSED           10.4 s  build
+unit     PASSED            0.9 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED          101.8 s  49 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-inv-ab/final2/report.json
+
+## Gameplay cases (status, scenario, assertions)
+passed aura-of-experience-realm-level-60 5
+passed bb-A03-reborn-improved-spell-reflection-party 6
+passed bb-A03-reborn-pet-party-buffs 8
+passed bb-A03-reborn-rank-chains 7
+passed bb-A03-reborn-spell-ids-part-1 18
+passed bb-A03-reborn-spell-ids-part-2 16
+passed bb-A04-paladin-class-mounts 23
+passed bb-A04-race-class-combos-part-1 18
+passed bb-A04-race-class-combos-part-2 18
+passed bb-A05-reborn-guarded-by-the-light 3
+passed bb-A06-class-quest-rewards-item-only 11
+passed bb-A06-reborn-trainer-levels 16
+passed bb-A06-reborn-trainer-lists-part-1 1202
+passed bb-A06-reborn-trainer-lists-part-2 1144
+passed bb-A06-shaman-calls-trainer-levels 8
+passed bb-A10-classic-session-gates-outland 3
+passed bb-A10-level-cap-60-and-closed-expansions 7
+passed bb-A11-reborn-prestige-keeps-progress 25
+passed bb-B01-artifact-enchants-teach-utility-spell 11
+passed bb-B01-reborn-mystic-glyph-of-life-tap-dark-pact-60 3
+passed bb-B01-reborn-mystic-heavy-thunder-60 10
+passed bb-B01-reborn-mystic-shadow-mastery-crit-60 3
+passed bb-B01-reborn-mystic-shield-masters-resolve-60 3
+passed bb-B02-reforge-at-altar-and-cross-class-extract 10
+passed bb-B03-mystic-altars-four-and-portable 15
+passed bb-B06-creation-choice-and-xp-toggle-message 12
+passed bb-B06-destiny-weaver-gossip-toggle 15
+passed bb-b01-mystic-slot-unlocks 48
+passed bb-b02-ascension-item-names 8
+passed bb-b02-realm-mystic-collection 8
+passed challenges-level-scaling-rules 12
+passed class-trainers-no-stock-dual-spec 4
+passed coa-creature-scaling 9
+passed coa-prestige-chromie-spawns 2
+passed coa-prestige-experience 7
+passed destiny-weaver-hostile-questgiver-rare-7487 2
+passed destiny-weaver-scaling 15
+passed dungeon-level-scaling-max-level-leader 2
+passed dungeon-level-scaling-target-floor 4
+passed dungeon-scaling-walk-in-stays-authored-11184 9
+passed profession-rank-expansion 44
+passed reborn-mystic-murder-rush-10890 17
+passed reborn-mystic-rush-of-blood-10890 9
+passed ruleset-keeps-level-scaling 18
+passed warcraft-reborn-guardian-mystic-scrolls 6
+passed warcraft-reborn-hunter-dual-wield-11323 6
+passed warcraft-reborn-prestige-8326 23
+passed warcraft-reborn-rank-chain-scripted-ranks 22
+passed warcraft-reborn-trainer-mystic-scroll-shop 11
+
+## Boot log of the gameplay worldserver (servers/slot-0-1/worldserver.log)
+>> Loaded 8103 spell twins
+>> Loaded 8180 spell twins
+Loaded 7841 mystic enchants
+Warcraft Reborn: 314 rank ladders, 13081 trainer spells
+Warcraft Reborn: 34 class trainers teach Reborn spells
+"Warcraft Reborn class spells are unavailable" lines: 0
+
+## Earlier runs of this batch
+- probe1 (build,gameplay, 15 new cases): 5 passed, 10 failed -> fixes: level-1 abilities are known from creation, not trainer rows; druid trainer 5504 (4217 menu option 0 is the Primalist trainer); stock-twin checks only where the stock id exists; prestige mails worn gear; level-60 copies need level-60 gear.
+- probe2 (snapshot-only A06 probes): 20 + 51 mismatches -> the Tame Beast 1101579 lesson teaches the four pet spells; an Alliance shaman gets Heroism not Bloodlust; druid feral rows need Bear/Cat Form and Nature's Grasp needs Entangling Roots (learned first). Seed of Life copy dropped (driver Regrowth 1148443 is a level-77 rank).
+- final1 (50 cases): 48 passed; failed bb-B01-reborn-mystic-cauterize-60 (copy dropped: the 4 s survival window is tuned to level-80 health) and coa-prestige-experience (one-off: the level-20 warrior left its 20-health target at 15 for 45 s; it passed in final2 and in 8 earlier recorded runs: p19-i2 final3/final4/b2, fix10, fix5 x2, fix8, c03w).
+- final2 (49 cases): VERIFY ALL: PASSED.
+
+## Harness run (same branch, same day)
+Command: python3 -B tools/verify_all.py --settings conf/verify-all.json --stages harness --base bb/bronzebeard/main --jobs 4 --output ~/bb-runtime/run/verify-inv-ab/harn1 --harness warcraft_reborn prestige_realm_cap warcraft_reborn_summons reborn_druid_tooltips reborn_hunter_tooltips reborn_mage_tooltips reborn_paladin_tooltips reborn_priest_tooltips reborn_rogue_tooltips reborn_shaman_tooltips reborn_warlock_tooltips
+harness  PASSED           20.4 s  11 passed, 0 failed, 0 unavailable
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-inv-ab/harn1/report.json
+(prestige_realm_cap, which failed on a harness drift in P10 fix1 (A11), passes.)

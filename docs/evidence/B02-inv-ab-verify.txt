@@ -1,0 +1,31 @@
+# B02 Mystic scrolls, reforging, extraction into the collection: live behaviour -> proof (2026-11-14, inventory batch inv-ab)
+
+Run: verify_all.py --stages source,build,unit,gameplay, 49 scenarios, VERIFY ALL: PASSED; harness stage (11 suites incl. warcraft_reborn, prestige_realm_cap, reborn_*_tooltips) VERIFY ALL: PASSED (~/bb-runtime/run/verify-inv-ab/final2/report.json; full listing docs/evidence/INV-AB-verify-run.txt).
+Core branch bb/inv-ab: d643d680a, 462b4ffd6 (base bb/bronzebeard/main 4183cfb9c).
+
+## Live behaviour, source, passing proof
+1. Reforge needs an altar and costs 250 Runes
+   source: news 433; fandom Enchant Collection; owner default B02-b
+   proof:  bb-B02-reforge-at-altar-and-cross-class-extract (refused without an altar, runes and scroll kept; at an altar exactly 250 Runes taken, scroll rerolled)
+2. Applying a scroll needs no altar
+   source: news 433
+   proof:  bb-B01-artifact-enchants-teach-utility-spell; warcraft-reborn-prestige-8326
+3. Another class's enchant can be extracted into the realm collection
+   source: gamer-guides bronzebeard
+   proof:  bb-B02-reforge-at-altar-and-cross-class-extract (a Mage extracts a Warrior scroll; a Warrior alt of the account activates it)
+4. Collection realm-wide (account), persists after relog
+   source: Bronzebeard TutorialKeywords.dbc; owner default B02-a
+   proof:  bb-b02-realm-mystic-collection
+5. Ascension item names (Runes of Ascension)
+   source: WCR item cache
+   proof:  bb-b02-ascension-item-names
+6. Extracting needs an altar
+   source: news 433
+   proof:  bb-B03-mystic-altars-four-and-portable
+
+## Owner checks (client UI only a human in the real client can see)
+- Enchant Collection window on screen (H5).
+
+## Left as is, with the reason
+- Costs: sources conflict (Orbs vs Runes); owner default B02-b keeps the code's costs (owner-confirmed 2026-11-14).
+- World scroll pickups (87 % of LootCollector pins): no drop chance or object survives in any source (audit gap 3).

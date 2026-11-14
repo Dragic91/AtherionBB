@@ -59,3 +59,9 @@ Update the Standard profile in the launcher from the **test** channel to client 
 4. **G02 transmog toggle:** two clients; client B unticks the wardrobe toggle; screenshot A's chest as B sees it and as A sees it → `H5-G02-a.png`, `H5-G02-b.png`.
 5. **G07:** new character, wait 30 s: no mail in the mailbox, no riding in the spellbook, no riding achievement → `H5-G07.png`.
 6. **Onyxia (E02/M02, optional):** a level-60 character at the lair entrance enters; Onyxia shows level 63 → `H5-E02-onyxia.png`.
+7. **Inventory batch inv-ab (server side AUTO-VERIFIED 2026-11-14; UI only):**
+   A03 tooltips of Frostbolt 1100116, Life Tap 1101454, Crusader Strike 1135395, Quick Shot 1121004, Bladestorm 1146924 → `H5-A03-tooltips-*.png`;
+   A04 chargen with Troll Druid / Gnome Priest / Dwarf Shaman / Tauren Paladin selectable → `H5-A04-chargen.png`;
+   A06 a class trainer window at level 10 → `H5-A06-trainer.png`; A10 character select shows Classic, talent/CA UI max level 60 → `H5-A10.png`;
+   A11 the Prestige window from Chromie's gossip → `H5-A11-prestige.png`; B01 the Mystic Enchanting window with an Artifact slot → `H5-B01.png`;
+   B02 the Enchant Collection window after a relog → `H5-B02.png`. (B03 markers and B06 creation choice: items 2 and 3.)

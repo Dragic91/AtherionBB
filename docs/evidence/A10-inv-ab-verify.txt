@@ -1,0 +1,24 @@
+# A10 Progressive Vanilla -> TBC -> WotLK, level cap 60: live behaviour -> proof (2026-11-14, inventory batch inv-ab)
+
+Run: verify_all.py --stages source,build,unit,gameplay, 49 scenarios, VERIFY ALL: PASSED; harness stage (11 suites incl. warcraft_reborn, prestige_realm_cap, reborn_*_tooltips) VERIFY ALL: PASSED (~/bb-runtime/run/verify-inv-ab/final2/report.json; full listing docs/evidence/INV-AB-verify-run.txt).
+Core branch bb/inv-ab: d643d680a, 462b4ffd6 (base bb/bronzebeard/main 4183cfb9c).
+
+## Live behaviour, source, passing proof
+1. Level cap 60 (Phase 3 to shutdown)
+   source: x.com Ascensionfeed; privateserverhub; D-022
+   proof:  bb-A10-level-cap-60-and-closed-expansions (59 -> 60 with 5M XP; further XP gains nothing)
+2. Outland and Northrend never opened
+   source: all sources; D-022; owner default A10
+   proof:  bb-A10-level-cap-60-and-closed-expansions (expansion-0 .go to Shattrath 530 and Dalaran 571 refused; expansion-2 control arrives); bb-A10-classic-session-gates-outland (Dark Portal trigger; new accounts at expansion 0); profession-rank-expansion
+3. Blood Elf/Draenei playable anyway
+   source: gamer-guides
+   proof:  bb-A04-race-class-combos-part-1/2
+4. Post-launch content at 60
+   source: news 517-526
+   proof:  aura-of-experience-realm-level-60 and the E/C rows
+
+## Owner checks (client UI only a human in the real client can see)
+- Character select / talent UI show Classic and cap 60 (H5).
+
+## Left as is, with the reason
+- The progression switch to TBC/WotLK was never used on live (the realm shut down at 60); opening Outland later is Stage 2 (a config change: account expansion), not live behaviour.

@@ -1,0 +1,22 @@
+# A04 New race/class combos: live behaviour -> proof (2026-11-14, inventory batch inv-ab)
+
+Run: verify_all.py --stages source,build,unit,gameplay, 49 scenarios, VERIFY ALL: PASSED; harness stage (11 suites incl. warcraft_reborn, prestige_realm_cap, reborn_*_tooltips) VERIFY ALL: PASSED (~/bb-runtime/run/verify-inv-ab/final2/report.json; full listing docs/evidence/INV-AB-verify-run.txt).
+Core branch bb/inv-ab: d643d680a, 462b4ffd6 (base bb/bronzebeard/main 4183cfb9c).
+
+## Live behaviour, source, passing proof
+1. 12 extra combos selectable at creation, no unlock (64 total, = Ascension CharBaseInfo.dbc)
+   source: gamer-guides; news 497; CharBaseInfo diff
+   proof:  bb-A04-race-class-combos-part-1/2 (all 64 created on expansion-0 security-0 accounts and logged in; 4 non-combos refused)
+2. Blood Elf/Draenei playable on a Vanilla+ realm
+   source: gamer-guides (BE Warrior)
+   proof:  bb-A04-race-class-combos-part-1/2 (expansion-0 sessions)
+3. Undead Paladin Warhorse/Charger mount
+   source: news 497; VanityCollection.dbc 11125531/2
+   proof:  bb-A04-paladin-class-mounts (Undead buys 364435 at 20, 364436 at 40; other races see their own mounts). Route = Horde paladin trainer, INFERRED; owner-confirmed default A04-q (OWNER-DECISIONS, 2026-11-14)
+
+## Owner checks (client UI only a human in the real client can see)
+- Character creation screen shows the 12 combos (Z03-06 screenshot already shows Undead Paladin and Hunter; others: H5).
+
+## Left as is, with the reason
+- Undead Paladin class quests: no quest data in any cache (WCR quest cache, Questie-X); not reconstructed (would be invented content). Owner-confirmed default A04-q keeps the trainer route.
+- Tauren paladin class mount: no Tauren row in SkillLineAbility/VanityCollection; Tauren paladins use ordinary riding mounts (listed, no data).

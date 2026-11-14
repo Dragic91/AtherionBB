@@ -82,3 +82,10 @@ Format: `YYYY-MM-DD HH:MM | phase.step | what was done | evidence (path) | resul
 - 2026-11-14 P20 renders v3.2: single-slot armor cropped on an item-only mask with a contrast-adaptive filler, item QA rule, tiny pieces as icon art; qa-v3 943/943 PASS; shop suite 32/32; launcher-art 1.2.2 published.
 - 2026-11-14 Release gate 6b PASSED and deployed core 1c80dfb9b at 16:33 (P19.N5r 2,613 creature templates + 162 spawns + 254 kill credits, P19-REST 603 rows, P20 bundle display names): Bronzebeard scope 932 scenarios, 924 + 8 isolated reruns PASSED, harness 163, 70-verify PASSED. Boot ERROR lines 18,328 → 19,284: +984 "No model data" for the restored cache creatures, triaged in P7-boot-errors.md §5 (0 spawned creatures with a display unknown to the client; 5 spawned humanoids load with default reach). Evidence docs/evidence/P19-deploy-20261114-1633.txt.
 - 2026-11-14 P20 shop item page LCP: the early offer fetch now writes the offer name into the loading box before the island hydrates; Lighthouse shop-item perf 88 → 90 (all pages PASS). Shop e2e suite 35/35 twice after two test fixes (vote: axe from the page top, since reload restored a scroll that put the pack buttons under the sticky header; browse: poll the sort instead of reading once). One payments test failed once in a full run and passed 4/4 alone + both later full runs (watch).
+
+## 2026-11-14 — inventory batch inv-ab: A03 A04 A06 A10 A11 B01 B02 B03 B06 → AUTO-VERIFIED
+Core `bb/inv-ab` d643d680a + 462b4ffd6 (pushed, not merged): 14 new scenarios (A03 spell ids ×2, A06 generated trainer lists ×2,
+A10 cap/expansions, A11 prestige, B01 artifact + 4 level-60 proc copies, B02 reforge/cross-class extract, B06 creation choice + XP line)
+and the Destiny Weaver Experience Bonuses message. `verify_all.py --stages source,build,unit,gameplay` 49 scenarios → VERIFY ALL: PASSED
+(docs/evidence/INV-AB-verify-run.txt; per row docs/evidence/<ID>-inv-ab-verify.txt). Generators: tools/inv-ab/. Owner checks (client UI) per row.
+

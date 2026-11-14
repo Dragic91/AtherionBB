@@ -142,3 +142,9 @@ Fix list (next fix batch):
 | `quest_template` + `quest_template_addon` (new, `pending_db_world`) | an Undead Paladin quest chain (no data: owner decision) | `RewardItem1` | 559202 at level 20 and 559203 at level 40 |
 
 Until the owner decides on the quest content, the trainer rows can stay as a recorded stand-in (keep the INFERRED note).
+
+## Inventory batch inv-ab (2026-11-14): AUTO-VERIFIED
+Core branch `bb/inv-ab` (d643d680a, 462b4ffd6). No new content: the 64 combos and the paladin/Undead Paladin mounts re-pass. The Undead Paladin class quests and a Tauren paladin mount have no data in any source and stay unbuilt (owner-confirmed default A04-q keeps the INFERRED trainer route).
+Every live behaviour of this row, its source and its passing scenario: `docs/evidence/A04-inv-ab-verify.txt`;
+run `verify_all.py --stages source,build,unit,gameplay` (49 scenarios) → **VERIFY ALL: PASSED** (`docs/evidence/INV-AB-verify-run.txt`).
+Owner check (client UI) listed in that file and the inventory row.

@@ -1,0 +1,415 @@
+class	spell	name	ca_level	stock_twin
+warrior	1100078	Heroic Strike	1	78
+warrior	1100772	Rend	1	772
+warrior	1102457	Battle Stance	1	2457
+warrior	1106673	Battle Shout	1	6673
+warrior	1100100	Charge	4	100
+warrior	1106343	Thunder Clap	4	6343
+warrior	1134428	Victory Rush	6	34428
+warrior	1101715	Hamstring	8	1715
+warrior	1102687	Bloodrage	8	2687
+warrior	1100071	Defensive Stance	10	71
+warrior	1107386	Sunder Armor	10	7386
+warrior	1100072	Shield Bash	12	72
+warrior	1107384	Overpower	12	7384
+warrior	1101160	Demoralizing Shout	14	1160
+warrior	1106572	Revenge	14	6572
+warrior	1100694	Mocking Blow	16	694
+warrior	1102565	Shield Block	16	2565
+warrior	1100676	Disarm	18	676
+warrior	1100845	Cleave	20	845
+warrior	1101464	Slam	20	1464
+warrior	1120230	Retaliation	20	20230
+warrior	1105246	Intimidating Shout	22	5246
+warrior	1105308	Execute	24	5308
+warrior	1101161	Challenging Shout	26	1161
+warrior	1100871	Shield Wall	28	871
+warrior	1101680	Whirlwind	30	1680
+warrior	1102458	Berserker Stance	30	2458
+warrior	1120252	Intercept	30	20252
+warrior	1118499	Berserker Rage	32	18499
+warrior	1106552	Pummel	38	6552
+warrior	1103411	Intervene	40	3411
+warrior	1123922	Shield Slam	40	23922
+warrior	1155694	Enraged Regeneration	44	55694
+warrior	1157755	Heroic Throw	46	57755
+warrior	1101719	Recklessness	50	1719
+warrior	1123920	Spell Reflection	50	23920
+warrior	1100469	Commanding Shout	56	469
+warrior	1164382	Shattering Throw	60	64382
+paladin	1100465	Devotion Aura	1	465
+paladin	1100635	Holy Light	1	635
+paladin	1121084	Seal of Righteousness	1	21084
+paladin	1135395	Crusader Strike	1	35395
+paladin	1119740	Blessing of Might	4	19740
+paladin	1100498	Divine Protection	6	498
+paladin	1100853	Hammer of Justice	8	853
+paladin	1101152	Purify	8	1152
+paladin	1100633	Lay on Hands	10	633
+paladin	1101022	Hand of Protection	10	1022
+paladin	1125780	Righteous Fury	10	25780
+paladin	1126573	Consecration	10	26573
+paladin	1107328	Redemption	12	7328
+paladin	1162124	Hand of Reckoning	12	62124
+paladin	1119742	Blessing of Wisdom	14	19742
+paladin	1131789	Righteous Defense	14	31789
+paladin	1107294	Retribution Aura	16	7294
+paladin	1154428	Divine Plea	16	54428
+paladin	1101044	Hand of Freedom	18	1044
+paladin	1100879	Exorcism	20	879
+paladin	1119750	Flash of Light	20	19750
+paladin	1120217	Blessing of Kings	20	20217
+paladin	1119746	Concentration Aura	22	19746
+paladin	1120164	Seal of Justice	22	20164
+paladin	1110326	Turn Evil	24	10326
+paladin	1101038	Hand of Salvation	26	1038
+paladin	1119876	Shadow Resistance Aura	28	19876
+paladin	1119752	Divine Intervention	30	19752
+paladin	1120165	Seal of Light	30	20165
+paladin	1132223	Crusader Aura	30	32223
+paladin	1119888	Frost Resistance Aura	32	19888
+paladin	1100642	Divine Shield	34	642
+paladin	1119891	Fire Resistance Aura	36	19891
+paladin	1120166	Seal of Wisdom	38	20166
+paladin	1131801	Seal of Vengeance	40	31801
+paladin	1153600	Shield of Righteousness	40	53600
+paladin	1104987	Cleanse	42	4987
+paladin	1124275	Hammer of Wrath	44	24275
+paladin	1106940	Hand of Sacrifice	46	6940
+paladin	1131884	Avenging Wrath	48	31884
+paladin	1102812	Holy Wrath	50	2812
+paladin	1153601	Sacred Shield	60	53601
+hunter	75	Auto Shot	1	
+hunter	1102973	Raptor Strike	1	2973
+hunter	1121004	Quick Shot	1	
+hunter	1101494	Track Beasts	2	1494
+hunter	1101978	Serpent Sting	4	1978
+hunter	1113163	Aspect of the Monkey	4	13163
+hunter	1101130	Hunter's Mark	6	1130
+hunter	1103044	Arcane Shot	6	3044
+hunter	1105116	Concussive Shot	8	5116
+hunter	1100136	Mend Pet	10	136
+hunter	1100883	Call Pet	10	883
+hunter	1100982	Revive Pet	10	982
+hunter	1101515	Tame Beast	10	1515
+hunter	1102641	Dismiss Pet	10	2641
+hunter	1113165	Aspect of the Hawk	10	13165
+hunter	1119883	Track Humanoids	10	19883
+hunter	1102974	Wing Clip	12	2974
+hunter	1120736	Distracting Shot	12	20736
+hunter	1101002	Eyes of the Beast	14	1002
+hunter	1101513	Scare Beast	14	1513
+hunter	1106197	Eagle Eye	14	6197
+hunter	1113795	Immolation Trap	14	13795
+hunter	1101495	Mongoose Bite	16	1495
+hunter	1105118	Aspect of the Cheetah	16	5118
+hunter	1102643	Multi-Shot	18	2643
+hunter	1119884	Track Undead	18	19884
+hunter	674	Dual Wield	20	
+hunter	1100781	Disengage	20	781
+hunter	1101499	Freezing Trap	20	1499
+hunter	1134074	Aspect of the Viper	20	34074
+hunter	1103043	Scorpid Sting	22	3043
+hunter	1101462	Beast Lore	24	1462
+hunter	1119885	Track Hidden	24	19885
+hunter	1103045	Rapid Fire	26	3045
+hunter	1119880	Track Elementals	26	19880
+hunter	1113809	Frost Trap	28	13809
+hunter	1105384	Feign Death	30	5384
+hunter	1113161	Aspect of the Beast	30	13161
+hunter	1156641	Steady Shot	30	56641
+hunter	1101543	Flare	32	1543
+hunter	1119878	Track Demons	32	19878
+hunter	1113813	Explosive Trap	34	13813
+hunter	1134026	Kill Command	34	34026
+hunter	1103034	Viper Sting	36	3034
+hunter	1153351	Kill Shot	36	53351
+hunter	1101510	Volley	40	1510
+hunter	1113159	Aspect of the Pack	40	13159
+hunter	1119882	Track Giants	40	19882
+hunter	1120043	Aspect of the Wild	46	20043
+hunter	1160192	Freezing Arrow	46	60192
+hunter	1119879	Track Dragonkin	50	19879
+hunter	1134600	Snake Trap	52	34600
+hunter	1119263	Deterrence	60	19263
+hunter	1119801	Tranquilizing Shot	60	19801
+hunter	1134477	Misdirection	60	34477
+hunter	1153271	Master's Call	60	53271
+hunter	1162757	Call Stabled Pet	60	62757
+hunter	1161846	Aspect of the Dragonhawk	74	61846
+rogue	1101752	Sinister Strike	1	1752
+rogue	1101784	Stealth	1	1784
+rogue	1102098	Eviscerate	1	2098
+rogue	1100053	Backstab	4	53
+rogue	1100921	Pick Pocket	4	921
+rogue	1101776	Gouge	6	1776
+rogue	1105277	Evasion	8	5277
+rogue	1102983	Sprint	10	2983
+rogue	1105171	Slice and Dice	10	5171
+rogue	1106770	Sap	10	6770
+rogue	1101766	Kick	12	1766
+rogue	1100703	Garrote	14	703
+rogue	1108647	Expose Armor	14	8647
+rogue	1101804	Pick Lock	16	1804
+rogue	1101966	Feint	16	1966
+rogue	1108676	Ambush	18	8676
+rogue	1101943	Rupture	20	1943
+rogue	1151722	Dismantle	20	51722
+rogue	2060001	Instant Poison	20	
+rogue	2060031	Crippling Poison	20	
+rogue	1101725	Distract	22	1725
+rogue	1101856	Vanish	22	1856
+rogue	1102836	Detect Traps	24	2836
+rogue	2060032	Mind-numbing Poison	24	
+rogue	1101833	Cheap Shot	26	1833
+rogue	1100408	Kidney Shot	30	408
+rogue	1101842	Disarm Trap	30	1842
+rogue	2060011	Deadly Poison	30	
+rogue	2304883	Crimson Tempest	30	1204883
+rogue	2060021	Wound Poison	32	
+rogue	1102094	Blind	34	2094
+rogue	1151723	Fan of Knives	36	51723
+rogue	1101860	Safe Fall	40	1860
+rogue	1132645	Envenom	40	32645
+rogue	1105938	Shiv	50	5938
+rogue	1126679	Deadly Throw	60	26679
+rogue	1131224	Cloak of Shadows	60	31224
+rogue	1157934	Tricks of the Trade	60	57934
+rogue	2060033	Anesthetic Poison	68	
+priest	1100585	Smite	1	585
+priest	1101243	Power Word: Fortitude	1	1243
+priest	1102050	Lesser Heal	1	2050
+priest	1100589	Shadow Word: Pain	4	589
+priest	1100017	Power Word: Shield	6	17
+priest	1100139	Renew	8	139
+priest	1100586	Fade	8	586
+priest	1102006	Resurrection	10	2006
+priest	1108092	Mind Blast	10	8092
+priest	1100588	Inner Fire	12	588
+priest	1114914	Holy Fire	12	14914
+priest	1100528	Cure Disease	14	528
+priest	1108122	Psychic Scream	14	8122
+priest	1100527	Dispel Magic	18	527
+priest	1100453	Mind Soothe	20	453
+priest	1102061	Flash Heal	20	2061
+priest	1102944	Devouring Plague	20	2944
+priest	1106346	Fear Ward	20	6346
+priest	1109484	Shackle Undead	20	9484
+priest	1115237	Holy Nova	20	15237
+priest	1102096	Mind Vision	22	2096
+priest	1108129	Mana Burn	24	8129
+priest	1100596	Prayer of Healing	30	596
+priest	1100605	Mind Control	30	605
+priest	1100976	Shadow Protection	30	976
+priest	1114752	Divine Spirit	30	14752
+priest	1134433	Shadowfiend	30	34433
+priest	1100552	Abolish Disease	32	552
+priest	1101706	Levitate	34	1706
+priest	1148045	Mind Sear	38	48045
+priest	1102060	Greater Heal	40	2060
+priest	1133076	Prayer of Mending	44	33076
+priest	1132379	Shadow Word: Death	46	32379
+priest	1132546	Binding Heal	54	32546
+priest	1132375	Mass Dispel	60	32375
+priest	1164843	Divine Hymn	60	64843
+priest	1164901	Hymn of Hope	60	64901
+shaman	1100331	Healing Wave	1	331
+shaman	1100403	Lightning Bolt	1	403
+shaman	1108017	Rockbiter Weapon	1	8017
+shaman	1108042	Earth Shock	4	8042
+shaman	1108071	Stoneskin Totem	4	8071
+shaman	1102484	Earthbind Totem	6	2484
+shaman	1100324	Lightning Shield	8	324
+shaman	1105730	Stoneclaw Totem	8	5730
+shaman	1103599	Searing Totem	10	3599
+shaman	1108024	Flametongue Weapon	10	8024
+shaman	1108050	Flame Shock	10	8050
+shaman	1108075	Strength of Earth Totem	10	8075
+shaman	1182001	Earthen Guardian	10	82001
+shaman	1100370	Purge	12	370
+shaman	1101535	Fire Nova	12	1535
+shaman	1102008	Ancestral Spirit	12	2008
+shaman	1100526	Cure Toxins	16	526
+shaman	1102645	Ghost Wolf	16	2645
+shaman	1157994	Wind Shear	16	57994
+shaman	1108143	Tremor Totem	18	8143
+shaman	1105394	Healing Stream Totem	20	5394
+shaman	1108004	Lesser Healing Wave	20	8004
+shaman	1108033	Frostbrand Weapon	20	8033
+shaman	1108056	Frost Shock	20	8056
+shaman	1152127	Water Shield	20	52127
+shaman	1100131	Water Breathing	22	131
+shaman	1100421	Chain Lightning	24	421
+shaman	1108181	Frost Resistance Totem	24	8181
+shaman	1105675	Mana Spring Totem	26	5675
+shaman	1106196	Far Sight	26	6196
+shaman	1108190	Magma Totem	26	8190
+shaman	2304520	Bind Elemental	26	
+shaman	1100546	Water Walking	28	546
+shaman	1108184	Fire Resistance Totem	28	8184
+shaman	1108227	Flametongue Totem	28	8227
+shaman	66842	Call of the Elements	30	
+shaman	1100556	Astral Recall	30	556
+shaman	1103738	Wrath of Air Totem	30	3738
+shaman	1108177	Grounding Totem	30	8177
+shaman	1108232	Windfury Weapon	30	8232
+shaman	1110595	Nature Resistance Totem	30	10595
+shaman	1120608	Reincarnation	30	20608
+shaman	1136936	Totemic Recall	30	36936
+shaman	1151730	Earthliving Weapon	30	51730
+shaman	1108512	Windfury Totem	32	8512
+shaman	1108170	Cleansing Totem	38	8170
+shaman	66843	Call of the Ancestors	40	
+shaman	1101064	Chain Heal	40	1064
+shaman	1151505	Lava Burst	46	51505
+shaman	66844	Call of the Spirits	50	
+shaman	1102062	Earth Elemental Totem	60	2062
+shaman	1102825	Bloodlust	60	2825
+shaman	1102894	Fire Elemental Totem	60	2894
+shaman	1132182	Heroism	60	32182
+shaman	1136937	Totemic Projection	60	36937
+shaman	1151514	Hex	60	51514
+mage	1100133	Fireball	1	133
+mage	1100168	Frost Armor	1	168
+mage	1101459	Arcane Intellect	1	1459
+mage	1100116	Frostbolt	4	116
+mage	1105504	Conjure Water	4	5504
+mage	1100587	Conjure Food	6	587
+mage	1102136	Fire Blast	6	2136
+mage	1100118	Polymorph	8	118
+mage	1105143	Arcane Missiles	8	5143
+mage	1100122	Frost Nova	10	122
+mage	1106117	Mage Armor	10	6117
+mage	1122520	Mindshift	10	22520
+mage	1100130	Slow Fall	12	130
+mage	1100604	Dampen Magic	12	604
+mage	1101449	Arcane Explosion	14	1449
+mage	1102120	Flamestrike	16	2120
+mage	1100475	Remove Curse	18	475
+mage	1101008	Amplify Magic	18	1008
+mage	1100010	Blizzard	20	10
+mage	1100543	Fire Ward	20	543
+mage	1101463	Mana Shield	20	1463
+mage	1101953	Blink	20	1953
+mage	1112051	Evocation	20	12051
+mage	1102948	Scorch	22	2948
+mage	1106143	Frost Ward	22	6143
+mage	1102139	Counterspell	24	2139
+mage	1130451	Arcane Blast	24	30451
+mage	1100120	Cone of Cold	26	120
+mage	1100759	Conjure Mana Gem	28	759
+mage	1130455	Ice Lance	30	30455
+mage	1145438	Ice Block	30	45438
+mage	1100066	Invisibility	48	66
+mage	1130482	Molten Armor	50	30482
+mage	1130449	Spellsteal	60	30449
+mage	1143987	Ritual of Refreshment	60	43987
+mage	1144614	Frostfire Bolt	60	44614
+mage	1155342	Mirror Image	60	55342
+mage	1142955	Conjure Refreshment	75	42955
+warlock	1100686	Shadow Bolt	1	686
+warlock	1100687	Demon Skin	1	687
+warlock	1100688	Summon Imp	1	688
+warlock	1100348	Immolate	3	348
+warlock	1100172	Corruption	4	172
+warlock	1100702	Curse of Weakness	4	702
+warlock	1101454	Life Tap	6	1454
+warlock	1100980	Curse of Agony	8	980
+warlock	1105782	Fear	8	5782
+warlock	1100697	Summon Voidwalker	10	697
+warlock	1101120	Drain Soul	10	1120
+warlock	1106201	Create Healthstone	10	6201
+warlock	1154321	Dark Apotheosis	10	54321
+warlock	1100755	Health Funnel	12	755
+warlock	1100689	Drain Life	14	689
+warlock	1105676	Searing Pain	14	5676
+warlock	1105697	Unending Breath	16	5697
+warlock	1100693	Create Soulstone	18	693
+warlock	1100698	Ritual of Summoning	20	698
+warlock	1100712	Summon Succubus	20	712
+warlock	1105740	Rain of Fire	20	5740
+warlock	1100126	Eye of Kilrogg	22	126
+warlock	1105138	Drain Mana	24	5138
+warlock	1100132	Detect Invisibility	26	132
+warlock	1101714	Curse of Tongues	26	1714
+warlock	1100710	Banish	28	710
+warlock	1106366	Create Firestone	28	6366
+warlock	1100691	Summon Felhunter	30	691
+warlock	1101098	Temporary Enslave Demon	30	1098
+warlock	1101949	Hellfire	30	1949
+warlock	1129722	Incinerate	30	29722
+warlock	1101490	Curse of the Elements	32	1490
+warlock	1106229	Shadow Ward	32	6229
+warlock	1102362	Create Spellstone	36	2362
+warlock	1701521	Summoner's Armor	36	
+warlock	1147897	Shadowflame	38	47897
+warlock	1105484	Howl of Terror	40	5484
+warlock	1106789	Death Coil	42	6789
+warlock	1129858	Soulshatter	46	29858
+warlock	1106353	Soul Fire	48	6353
+warlock	1101122	Inferno	50	1122
+warlock	1128176	Fel Armor	50	28176
+warlock	1148018	Demonic Circle: Summon	54	48018
+warlock	1100603	Curse of Doom	60	603
+warlock	1118540	Ritual of Doom	60	18540
+warlock	1127243	Seed of Corruption	60	27243
+druid	1101126	Mark of the Wild	1	1126
+druid	1105176	Wrath	1	5176
+druid	1105185	Healing Touch	1	5185
+druid	1100774	Rejuvenation	4	774
+druid	1108921	Moonfire	4	8921
+druid	1100467	Thorns	6	467
+druid	1100339	Entangling Roots	8	339
+druid	1100099	Demoralizing Roar	10	99
+druid	1100779	Swipe (Bear)	10	779
+druid	1105487	Bear Form	10	5487
+druid	1106795	Growl	10	6795
+druid	1106807	Maul	10	6807
+druid	1116689	Nature's Grasp	10	16689
+druid	1118960	Teleport: Moonglade	10	18960
+druid	1105229	Enrage	12	5229
+druid	1108936	Regrowth	12	8936
+druid	1150769	Revive	12	50769
+druid	1100770	Faerie Fire	14	770
+druid	1105211	Bash	14	5211
+druid	1108946	Cure Poison	14	8946
+druid	1116857	Faerie Fire (Feral)	14	16857
+druid	1100783	Travel Form	16	783
+druid	1101066	Aquatic Form	16	1066
+druid	1102637	Hibernate	18	2637
+druid	1100768	Cat Form	20	768
+druid	1101079	Rip	20	1079
+druid	1101082	Claw	20	1082
+druid	1102912	Starfire	20	2912
+druid	1105215	Prowl	20	5215
+druid	1120484	Rebirth	20	20484
+druid	1102908	Soothe Animal	22	2908
+druid	1105221	Shred	22	5221
+druid	1101822	Rake	24	1822
+druid	1102782	Remove Curse	24	2782
+druid	1105217	Tiger's Fury	24	5217
+druid	1101850	Dash	26	1850
+druid	1102893	Abolish Poison	26	2893
+druid	1105209	Challenging Roar	28	5209
+druid	1108998	Cower	28	8998
+druid	1100740	Tranquility	30	740
+druid	1133745	Lacerate	30	33745
+druid	1105225	Track Humanoids	32	5225
+druid	1106785	Ravage	32	6785
+druid	1122568	Ferocious Bite	32	22568
+druid	2304800	Starsurge	32	
+druid	1109005	Pounce	36	9005
+druid	1122842	Frenzied Regeneration	36	22842
+druid	1162078	Swipe (Cat)	36	62078
+druid	1100790	Thrash	40	
+druid	1116914	Hurricane	40	16914
+druid	1120719	Feline Grace	40	20719
+druid	1129166	Innervate	40	29166
+druid	1162600	Savage Defense	40	62600
+druid	1122812	Barkskin	44	22812
+druid	1133763	Lifebloom	50	33763
+druid	1152610	Savage Roar	54	52610
+druid	1150464	Nourish	58	50464
+druid	1122570	Maim	60	22570
+druid	1133786	Cyclone	60	33786
+druid	1133943	Flight Form	70	33943

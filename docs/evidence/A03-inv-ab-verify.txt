@@ -1,0 +1,27 @@
+# A03 Reborn class spells/tooltips (stock ID + 1,100,000) loaded from client DBCs: live behaviour -> proof (2026-11-14, inventory batch inv-ab)
+
+Run: verify_all.py --stages source,build,unit,gameplay, 49 scenarios, VERIFY ALL: PASSED; harness stage (11 suites incl. warcraft_reborn, prestige_realm_cap, reborn_*_tooltips) VERIFY ALL: PASSED (~/bb-runtime/run/verify-inv-ab/final2/report.json; full listing docs/evidence/INV-AB-verify-run.txt).
+Core branch bb/inv-ab: d643d680a, 462b4ffd6 (base bb/bronzebeard/main 4183cfb9c).
+
+## Live behaviour, source, passing proof
+1. WotLK-era kits and new baseline spells exist as Reborn rows (Bladestorm 1146924 ... Quick Shot 1121004, Crusader Strike 1135395, Heroic Throw 1157755, Cloak of Shadows 1131224)
+   source: gamer-guides bronzebeard; client CharacterAdvancement.dbc
+   proof:  bb-A03-reborn-spell-ids-part-1/2 (Heroic Throw, Righteous Fury, Quick Shot, Cloak of Shadows, Frostbolt, Life Tap, Hymn of Hope, Hex, Cyclone: Reborn id known, stock id not); bb-A06-reborn-trainer-lists-part-1/2 (every trained CA ability of the 9 classes with its Reborn id, stock twin never listed)
+2. Reborn spells load from the client DBCs; no fallback to stock classes
+   source: CLAUDE.md 3.3; boot log
+   proof:  gameplay worldserver boot: 8103/8180 spell twins, 314 rank ladders, 13081 trainer spells, 34 class trainers, 0 "class spells are unavailable" lines (docs/evidence/INV-AB-verify-run.txt)
+3. Defensive Stance/Taunt/Sunder Armor/Righteous Fury at 10
+   source: news 497
+   proof:  bb-A06-reborn-trainer-levels; bb-A06-reborn-trainer-lists-part-1
+4. Reborn script binds and rank chains (P7 fixes)
+   source: audit gaps 1-2
+   proof:  bb-A03-reborn-rank-chains, bb-A03-reborn-improved-spell-reflection-party, bb-A03-reborn-pet-party-buffs, bb-A05-reborn-guarded-by-the-light, warcraft-reborn-rank-chain-scripted-ranks
+
+## Owner checks (client UI only a human in the real client can see)
+- Tooltip text on screen (Frostbolt 1100116, Life Tap 1101454, Crusader Strike 1135395, Quick Shot 1121004, Bladestorm 1146924): the client draws it from its own Spell.dbc, the same file the server loads; screenshot in H5.
+
+## Left as is, with the reason
+- Gap 3 (server-side live tuning) accepted: only client data survives; the server uses the CoA reconstruction (audit "Decision needed: none").
+- Gap 4 (Area 52 patch-D DBC set) unchanged: the root set is the Bronzebeard set (manifest).
+- Gap 5 (no warrior tooltip harness suite): no warrior tooltip SQL fix exists to guard; the warrior spells are covered by the gameplay cases above.
+- Three native load lines (Master of Subtlety 1131666, Savage Roar 1152610, Glyph of Starfire 1154845) stay by design (audit fix 2026-11-11; Savage Roar proven by bb-A05-reborn-savage-roar-native-buff).

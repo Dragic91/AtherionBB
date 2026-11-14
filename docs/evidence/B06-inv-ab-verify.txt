@@ -1,0 +1,24 @@
+# B06 Level scaling / adjustable difficulty (Destiny Weaver): live behaviour -> proof (2026-11-14, inventory batch inv-ab)
+
+Run: verify_all.py --stages source,build,unit,gameplay, 49 scenarios, VERIFY ALL: PASSED; harness stage (11 suites incl. warcraft_reborn, prestige_realm_cap, reborn_*_tooltips) VERIFY ALL: PASSED (~/bb-runtime/run/verify-inv-ab/final2/report.json; full listing docs/evidence/INV-AB-verify-run.txt).
+Core branch bb/inv-ab: d643d680a, 462b4ffd6 (base bb/bronzebeard/main 4183cfb9c).
+
+## Live behaviour, source, passing proof
+1. Open-world mobs scale to the player and trail behind (Offset 4, owner default B06)
+   source: gamer-guides scaling
+   proof:  bb-B06-destiny-weaver-gossip-toggle; destiny-weaver-scaling; coa-creature-scaling; dungeon-level-scaling-*
+2. Choice at character creation
+   source: gamer-guides scaling
+   proof:  bb-B06-creation-choice-and-xp-toggle-message (CMSG_SET_LEVEL_SCALING 0x0667 from a new character: off stored 2, told in the Weaver's words, creature at its own level, survives relog; on stored 1)
+3. Destiny Weaver NPCs toggle scaling and Experience Bonuses
+   source: gamer-guides scaling
+   proof:  bb-B06-destiny-weaver-gossip-toggle (Galrin Olemar; both toggles survive relog); docs/evidence/P10-B06-verify-sql.txt (Galrin Olemar, Tav'ral, Thrain Galewin spawned)
+4. "Experience Bonuses are now <Disabled/Enabled> for you, don't worry, ..."
+   source: gamer-guides scaling (re-read 2026-11-14)
+   proof:  NEW: destiny_weaver.cpp sends the line; bb-B06-creation-choice-and-xp-toggle-message asserts both texts. Joining comma INFERRED
+
+## Owner checks (client UI only a human in the real client can see)
+- Creation-screen Level Scaling page on screen (client UI; H5).
+
+## Left as is, with the reason
+- Erratum: the research note said turning scaling off disables the XP bonuses; the guide says that of the Experience Bonuses toggle (refs/bronzebeard-live/B06.md corrected).

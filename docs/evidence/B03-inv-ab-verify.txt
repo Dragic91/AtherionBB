@@ -1,0 +1,21 @@
+# B03 Mystic/Ancient Enchanting Altars + map markers: live behaviour -> proof (2026-11-14, inventory batch inv-ab)
+
+Run: verify_all.py --stages source,build,unit,gameplay, 49 scenarios, VERIFY ALL: PASSED; harness stage (11 suites incl. warcraft_reborn, prestige_realm_cap, reborn_*_tooltips) VERIFY ALL: PASSED (~/bb-runtime/run/verify-inv-ab/final2/report.json; full listing docs/evidence/INV-AB-verify-run.txt).
+Core branch bb/inv-ab: d643d680a, 462b4ffd6 (base bb/bronzebeard/main 4183cfb9c).
+
+## Live behaviour, source, passing proof
+1. Four permanent world altars (Karazhan Crypts, Azshara, Dalaran crater, Silithus)
+   source: FoH post 203; kami-labs
+   proof:  bb-B03-mystic-altars-four-and-portable (each serves an extract at 5 yd; refused at 15 yd and without an altar); docs/evidence/P10-B03-verify-sql.txt
+2. Player-summoned portable altar usable nearby
+   source: fandom
+   proof:  bb-B03-mystic-altars-four-and-portable (item 1903513 places altar 1903512, which serves); bb-b02-realm-mystic-collection
+3. Altars cost Runes to use (reforge)
+   source: FoH post 203
+   proof:  bb-B02-reforge-at-altar-and-cross-class-extract
+
+## Owner checks (client UI only a human in the real client can see)
+- World map: purple altar figurine at Azshara, Silithus, Deadwind Pass and Alterac (client UI; H5).
+
+## Left as is, with the reason
+- Outland altars 8001333-35 stay (Outland gated, D-022).

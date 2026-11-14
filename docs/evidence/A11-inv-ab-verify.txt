@@ -1,0 +1,31 @@
+# A11 Prestige Mode: live behaviour -> proof (2026-11-14, inventory batch inv-ab)
+
+Run: verify_all.py --stages source,build,unit,gameplay, 49 scenarios, VERIFY ALL: PASSED; harness stage (11 suites incl. warcraft_reborn, prestige_realm_cap, reborn_*_tooltips) VERIFY ALL: PASSED (~/bb-runtime/run/verify-inv-ab/final2/report.json; full listing docs/evidence/INV-AB-verify-run.txt).
+Core branch bb/inv-ab: d643d680a, 462b4ffd6 (base bb/bronzebeard/main 4183cfb9c).
+
+## Live behaviour, source, passing proof
+1. Talk to Chromie in a capital at the cap 60
+   source: news 480/491; gamer-guides
+   proof:  coa-prestige-chromie-spawns (Stormwind, Orgrimmar); bb-A11-reborn-prestige-keeps-progress (refused at 59 with the level-60 reason)
+2. Reset to 1, keep items, gear, professions, reputation; back to the race start
+   source: gamer-guides bronzebeard
+   proof:  bb-A11-reborn-prestige-keeps-progress (level 1, XP 0; worn shirt mailed back by Chromie; Cooking 100/150 kept; Undercity 12000 kept; Deathknell, hearthstone bound); warcraft-reborn-prestige-8326 (talents, enchant preset, spells above 1 forgotten)
+3. Rewards and Prestige items vendor
+   source: CoA prestige guide; owner default A11
+   proof:  bb-A11-reborn-prestige-keeps-progress (Prestigious Cache, 100 Tokens of Prestige, 100,000 Runes of Ascension; Chromie sells the 104 Prestige offers)
+4. Spec lock until the cap
+   source: prestige guide
+   proof:  warcraft-reborn-prestige-8326 ("prestige locked until you reach level 60")
+5. Prestige characters use the Aura of Experience
+   source: news 525
+   proof:  bb-A11-reborn-prestige-keeps-progress (the prestiged level-1 character consumes 818059)
+6. 300 % prestige XP bonus
+   source: client tooltip; owner default A11
+   proof:  coa-prestige-experience
+
+## Owner checks (client UI only a human in the real client can see)
+- Prestige window (PrestigeMode.lua) opening from Chromie (H5).
+
+## Left as is, with the reason
+- Worn gear: the CoA prestige guide says "to the bags"; the kept CoA code mails it back (owner default A11: keep CoA mechanics). Kept either way.
+- Bank contents: prestige code does not touch the bank; no harness metric for the own bank, so not asserted.
