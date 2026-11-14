@@ -174,6 +174,7 @@ pub(crate) fn feed_cfg(app: &AppHandle, s: &Settings) -> Result<FeedConfig, CmdE
         token: crate::account::active_feed_token(app).or_else(|| token_load(app)),
         channel: s.channel.clone(),
         pinned: s.pinned_version.clone(),
+        ca_pin: s.feed_ca_pin.clone(),
     })
 }
 

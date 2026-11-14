@@ -350,6 +350,37 @@ publisher refuses DBC overrides in HD/third-party MPQs and an `own` MPQ whose DB
 server DBCs ship together). Serving: `server/feed/start-feed.ps1 -Background` (Caddy, 127.0.0.1 + LAN, port 8380,
 tokens via bb-api `forward_auth`). Linux side: `server/scripts/90-publish.sh list|verify|sync …` (same binary; refuses
 signing commands unless `BB_PUBLISH_ALLOW_SIGNING=1`). Details: `docs/systems/LAUNCHER.md` §4, `server/feed/README.md`.
+`sync` also carries the `launcher-art/` sub-feed (verified with the same feed keys, sent before the game feed; audit L6).
+
+**https feed with `feedCaPin`** (audit L3): Caddy `tls internal` needs `tls { issuer internal { sign_with_root } }` on the
+site (chain = leaf + root; the default sends leaf + a 7-day intermediate, so a root pin would never match).
+`server/feed/ca-pin.ps1 [-RootCert <caddy storage>\pki\authorities\local\root.crt]` prints the pin for `feed.json`
+(`feedCaPin`) / the launcher settings; `bb-launch ... --ca-pin <hex>` for the CLI. Evidence `docs/evidence/P16-L3-feed-ca-pin.txt`.
+
+## 9a. Signing keys: offline backup, drill, restore (H10, audit L2)
+
+Keys in `E:\Bronzebeard\secrets\signing\`: `bb-feed-2026a.key.json` (feed manifests / news / realm), `bb-updater-2026a.key.json`
+(launcher self-update), both DPAPI for this Windows user (useless on another PC or account), and `bb-codesign-2026a.pfx`
+(Authenticode) with its DPAPI `.pfx.pass`. Losing them = no more releases the installed launchers accept (new keys need a new
+launcher build and a manual reinstall everywhere).
+```powershell
+cd E:\Bronzebeard\repo
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish\backup-signing-keys.ps1 -Target F:\        # USB stick; passphrase asked twice
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish\backup-signing-keys.ps1 -Drill -From F:\bronzebeard-signing-backup-<ts>
+```
+Backup = `<id>.backup.key.json` (scrypt + XChaCha20-Poly1305 via `bb-publish key-export`), `<id>.backup.pfx` (same passphrase),
+`<id>.cer`, `SHA256SUMS.txt`, `README.txt`. Every export is re-opened and signs a probe that `bb-publish verify-file` accepts
+against `launcher\keys\*.pub.json` (PFX: same thumbprint + RSA sign/verify). Must end `BACKUP: PASSED` / `RESTORE DRILL: PASSED`.
+The script never prints a secret and writes only the target folder (drill: a %TEMP% scratch folder it deletes again). The
+passphrase never goes on the stick.
+
+**Real restore** (PC lost / new Windows account): the `.backup.key.json` files work directly with every signing command
+(`$env:BB_KEY_PASSPHRASE = '<passphrase>'; .\publish.ps1 build ... --key F:\bronzebeard-signing-backup-<ts>\bb-feed-2026a.backup.key.json`,
+clear the variable afterwards), or copy them into the new `secrets\signing\`. PFX (`sign-authenticode.ps1` reads
+`<pfx>.pass`, DPAPI): copy `bb-codesign-2026a.backup.pfx` to `secrets\signing\bb-codesign-2026a.pfx`, then
+`Read-Host -AsSecureString | ConvertFrom-SecureString | Set-Content -Encoding ascii secrets\signing\bb-codesign-2026a.pfx.pass`
+(type the backup passphrase; it is now the PFX password). Do NOT re-run `new-codesign-cert.ps1` (it makes a new certificate
+that no PC trusts yet).
 
 ## 10. Reproduce from scratch (P14.4)
 

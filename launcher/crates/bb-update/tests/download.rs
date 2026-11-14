@@ -345,6 +345,36 @@ async fn bandwidth_cap_is_respected() {
     assert!(el >= 1.1, "elapsed {el}");
 }
 
+/// QoL "limit while playing" (audit L8): the shell swaps `bandwidth_live` on Play/exit; a running download
+/// follows the new limit chunk by chunk (here: unlimited -> 128 KiB/s -> unlimited again).
+#[tokio::test]
+async fn live_bandwidth_limit_changes_a_running_download() {
+    use std::sync::atomic::AtomicU32;
+    let fx = fixture(&[1_000_000]).await;
+    fx.server.set_chunk_delay(Some(Duration::from_millis(2)));
+    let live = Arc::new(AtomicU32::new(0));
+    let mut o = fx.opts();
+    o.bandwidth_live = Some(live.clone());
+    o.bandwidth_kbps = 0;
+    let reqs = fx.reqs();
+    let dir = fx.dl.path().to_path_buf();
+    let t = Instant::now();
+    let h = tokio::spawn(async move { download_objects(&dir, &reqs, o).await });
+    tokio::time::sleep(Duration::from_millis(30)).await;
+    live.store(128, Ordering::SeqCst); // "game started"
+    tokio::time::sleep(Duration::from_millis(1200)).await;
+    let mid = std::fs::metadata(fx.part(0))
+        .map(|m| m.len())
+        .unwrap_or(1_000_000);
+    live.store(0, Ordering::SeqCst); // "game closed"
+    h.await.unwrap().unwrap();
+    let el = t.elapsed().as_secs_f64();
+    fx.assert_all_present();
+    // 1.2 s at 131 072 B/s (+ the bucket burst) cannot have finished 1 000 000 B; after the limit is lifted it does at once
+    assert!(mid < 1_000_000, "limited part {mid}");
+    assert!(el < 5.0, "finished after the limit was lifted ({el} s)");
+}
+
 #[tokio::test]
 async fn pause_keeps_part_and_resume_finishes() {
     let fx = fixture(&[400_000]).await;
@@ -374,17 +404,30 @@ async fn progress_events_are_emitted() {
     fx.server.set_chunk_delay(Some(Duration::from_millis(5)));
     let n = Arc::new(AtomicUsize::new(0));
     let last = Arc::new(std::sync::Mutex::new(0u64));
+    // QoL "clear progress (speed, ETA, file, MB)", audit L8: some event mid-download carries all of them
+    let full = Arc::new(AtomicUsize::new(0));
     let mut o = fx.opts();
     o.progress_interval = Duration::from_millis(20);
-    let (n2, last2) = (n.clone(), last.clone());
+    let (n2, last2, full2) = (n.clone(), last.clone(), full.clone());
     o.progress = Some(Arc::new(move |p| {
         n2.fetch_add(1, Ordering::SeqCst);
         assert_eq!(p.bytes_total, 150_000);
         assert_eq!(p.files_total, 2);
+        if p.bytes_done < p.bytes_total
+            && p.rate_bps > 0.0
+            && p.eta_sec.is_some()
+            && !p.current.is_empty()
+        {
+            full2.fetch_add(1, Ordering::SeqCst);
+        }
         *last2.lock().unwrap() = p.bytes_done;
     }));
     download_objects(fx.dl.path(), &fx.reqs(), o).await.unwrap();
     assert!(n.load(Ordering::SeqCst) >= 2);
+    assert!(
+        full.load(Ordering::SeqCst) >= 1,
+        "speed + ETA + current file reported mid-download"
+    );
     assert_eq!(*last.lock().unwrap(), 150_000);
 }
 

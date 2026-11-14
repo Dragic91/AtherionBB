@@ -36,9 +36,17 @@ Answer: `__________`
       `C:\Users\Dragic91\Bronzebeard-backups\<timestamp>\` (2026-11-12 01:30). Owner: create two PRIVATE GitHub repos (e.g.
       `bronzebeard` and `bronzebeard-core`, GPL-2.0 for the core) and tell the agent their URLs + allow pushing; production
       (P17) and P14.4 reproduce-from-scratch clone from them. Answer: `__________`
-- [ ] **H10 — Launcher secrets backup + trust (P16.6).** (1) Back up offline: `E:\Bronzebeard\secrets\signing\bb-codesign-2026a.pfx` + its
-      password (`tools\publish\new-codesign-cert.ps1 -RevealPassword` prints it once), and `bb-publish key-export` for bb-feed-2026a and
-      bb-updater-2026a. (2) On each of your PCs, as admin: `tools\publish\trust-codesign-cert.ps1` (check the thumbprint in launcher\README.md).
+- [ ] **H10 — Launcher secrets backup + trust (P16.6).** (1) Back up offline (about 5 min, one script, audit L2; tested 2026-11-14 on a
+      scratch target, `docs/evidence/P16-L2-signing-key-backup.txt`, details `docs/RUNBOOK.md` §9a):
+      a. Plug in a USB stick (say `F:`). Pick a NEW backup passphrase (≥ 12 characters) and write it on paper / in your password
+         manager — **not** on the stick.
+      b. PowerShell in `E:\Bronzebeard\repo`: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish\backup-signing-keys.ps1 -Target F:\`
+         → type the passphrase twice (hidden). It exports bb-feed-2026a and bb-updater-2026a (`bb-publish key-export`) and the code-signing
+         PFX (re-protected with the same passphrase), re-opens each, signs a probe, and must end with `BACKUP: PASSED -> F:\bronzebeard-signing-backup-<ts>`.
+      c. Drill: `... backup-signing-keys.ps1 -Drill -From F:\bronzebeard-signing-backup-<ts>` → passphrase once → must end with
+         `RESTORE DRILL: PASSED` (restores into %TEMP% only and deletes it again).
+      d. Unplug the stick and store it away from this PC. Repeat b–d after any key rotation; run c once a year.
+      (2) On each of your PCs, as admin: `tools\publish\trust-codesign-cert.ps1` (check the thumbprint in launcher\README.md).
       (3) Installer: `launcher\target\installer\Bronzebeard-Launcher_0.3.4_x64-setup.exe`. Answer: `__________`
 
 ### H5.2 — In-game checks queued by P10 batches 6 and Z03 (one session, ~20 min)

@@ -47,8 +47,12 @@ Launcher setting `feedUrl`: `http://127.0.0.1:8380/` on this PC, `http://<LAN IP
 2. **Run as a service** (survives logoff/reboot): e.g. a Task Scheduler task "At startup" running
    `powershell -NoProfile -ExecutionPolicy Bypass -File E:\Bronzebeard\repo\server\feed\start-feed.ps1` (foreground mode).
 3. **TLS** (spec §5 wants TLS on every non-loopback hop): install Tailscale and serve the feed with the tailnet
-   certificate (`https://<host>.<tailnet>.ts.net`), or `tls internal` with the launcher's `feedCaPin`. Neither is wired
-   yet (P16.6); until then device and feed tokens travel in clear text on the home LAN.
+   certificate (`https://<host>.<tailnet>.ts.net`), or `tls internal` with the launcher's `feedCaPin`. The launcher side of
+   `feedCaPin` is done and tested live against a scratch Caddy (audit L3, `docs/evidence/P16-L3-feed-ca-pin.txt`): give the
+   https site `tls { issuer internal { sign_with_root } }` (Caddy's default chain never includes the root), then
+   `.\ca-pin.ps1` prints the pin (Caddy root, `%APPDATA%\Caddy\pki\authorities\local\root.crt` by default) for `feed.json` /
+   the launcher settings. This Caddyfile still serves http; until the owner switches it, device and feed tokens travel in
+   clear text on the home LAN.
 4. **Stop / start order**: bb-api (WSL, `85-api.sh start`) should run before signed-in launchers update; without it only   static device tokens work.
 
 ## Publishing elsewhere (P17)

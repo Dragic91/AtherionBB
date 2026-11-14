@@ -68,6 +68,14 @@ fn set_status(app: &AppHandle, v: Value) {
     let _ = app.emit("launcher-update", v);
 }
 
+/// The rustls config of a pinned feed (`None` = no `feedCaPin`, the updater's normal roots).
+fn pinned_tls(s: &Settings) -> bb_update::Result<Option<bb_update::tlspin::ClientConfig>> {
+    s.feed_ca_pin
+        .as_deref()
+        .map(|p| bb_update::tlspin::CaPin::parse(p).and_then(bb_update::tlspin::client_config))
+        .transpose()
+}
+
 fn cmd_err(e: impl std::fmt::Display) -> CmdError {
     CmdError::new("launcher_update", e.to_string())
 }
@@ -82,6 +90,10 @@ pub async fn check(app: &AppHandle) -> Result<Value, CmdError> {
         );
     };
     let mut ub = app.updater_builder();
+    // feedCaPin (§2.8 / §5): update.json and the installer come from the same feed host
+    if let Some(cfg) = pinned_tls(&s).map_err(cmd_err)? {
+        ub = ub.configure_client(move |b| b.tls_backend_preconfigured(cfg.clone()));
+    }
     // update in place: NSIS otherwise takes the folder from the registry (a portable/scratch install, or a
     // registry entry another install overwrote, would get the update somewhere else). /D= must come last.
     if let Some(dir) = std::env::current_exe()
@@ -266,6 +278,26 @@ mod tests {
         assert_eq!(u["pubkey"], bb_sign::minisign::tauri_pubkey(&vk));
         assert_eq!(u["requireSignedVersion"], true, "signed version binding on");
         assert_eq!(u["windows"]["installMode"], "passive");
+    }
+
+    #[test]
+    fn feed_ca_pin_reaches_the_updater_client() {
+        let mut s = Settings::defaults(&crate::settings::Defaults::default());
+        assert!(
+            pinned_tls(&s).unwrap().is_none(),
+            "no pin: updater keeps its normal roots"
+        );
+        s.feed_ca_pin = Some("ab".repeat(32));
+        let cfg = pinned_tls(&s).unwrap().expect("pinned config");
+        assert_eq!(
+            cfg.alpn_protocols,
+            vec![b"h2".to_vec(), b"http/1.1".to_vec()]
+        );
+        s.feed_ca_pin = Some("not-a-pin".into());
+        assert!(
+            pinned_tls(&s).is_err(),
+            "a malformed pin is refused, never ignored"
+        );
     }
 
     #[test]

@@ -151,7 +151,16 @@ enum Cmd {
         #[command(flatten)]
         key: KeyArgs,
     },
+    /// Check `<file>.sig` against pinned public keys (key backups' restore drill, signed aux files).
+    VerifyFile {
+        #[arg(long)]
+        file: PathBuf,
+        /// feed-keys.pub.json / updater-keys.pub.json
+        #[arg(long)]
+        keys: PathBuf,
+    },
     /// Copy the feed to another root: objects → releases → history → aux → channels (last).
+    /// Sub-feeds below it (`launcher-art/`) are verified and sent first, each in the same order.
     /// `--to` is a directory (local/UNC) or an rsync destination (`user@host:/srv/feed`).
     Sync {
         #[arg(long)]
@@ -428,6 +437,14 @@ fn run(cli: Cli) -> Result<()> {
             let out = ops::sign_file(&file, &key.signer()?)?;
             println!("wrote {}", out.display());
         }
+        Cmd::VerifyFile { file, keys } => {
+            let kb = std::fs::read(&keys)
+                .map_err(|e| PublishError::Io(format!("{}: {e}", keys.display())))?;
+            let tk = bb_sign::TrustedKeys::from_pub_json(&kb)
+                .map_err(|e| PublishError::Signing(e.to_string()))?;
+            let key_id = ops::verify_file(&file, &tk)?;
+            println!("signature OK: {} signed by {key_id}", file.display());
+        }
         Cmd::Sync {
             feed,
             to,
@@ -440,6 +457,11 @@ fn run(cli: Cli) -> Result<()> {
                 .map_err(|e| PublishError::Signing(e.to_string()))?;
             let fd = FeedDir::new(&feed);
             ops::verify(&fd, &tk, false)?.result()?;
+            // the launcher-art sub-feed is signed with the same feed keys (D-036) and is sent too
+            for (name, sub) in sync::sub_feeds(&fd) {
+                println!("sub-feed {name}: verifying");
+                ops::verify(&sub, &tk, false)?.result()?;
+            }
             let r = sync::sync(&fd, &sync::SyncTarget::parse(&to), dry_run)?;
             r.print();
         }

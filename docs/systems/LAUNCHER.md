@@ -82,9 +82,10 @@ the content of releases, not the launcher mechanics). GOAL.md §2 and §3 set th
 6. **Plan preview** — "N files from source, M files (X GB) to download, Y GB free, ~ETA" → Install.
 
 Hard-link safety rule: a hard-linked file shares data with the source, so it must never be written in place. The engine
-only ever *renames* into place (§3.7) and protected files (realmlist, WTF, …) are never linked. UNVERIFIED: whether
-`Ascension.exe` writes into any manifest file at runtime; P16.4 test T-RUNTIME-WRITES hashes all files before/after a
-play session. Any file it writes gets `linkable:false` in the manifest.
+only ever *renames* into place (§3.7) and protected files (realmlist, WTF, …) are never linked. Runtime writes: closed
+by P16.4 T-RUNTIME-WRITES (all files hashed before/after two sessions of 94 s and 474 s: `Ascension.exe` wrote **no**
+manifest file, so no `linkable:false` entry is needed; `docs/evidence/P16.4-tests.txt`, IMPLEMENTATION-NOTES note 51).
+Any file a later client writes gets `linkable:false` in the manifest; re-run T-RUNTIME-WRITES when the client changes.
 
 ### 2.3 Login
 - Our own HTTPS API (§2.3.1), not CoA's paths or headers. The password goes over TLS once, is checked **server side**
@@ -237,7 +238,7 @@ Secrets (tokens) are **never** in this file.
 | `profiles` | `{pristine:{path, components[]}, hd:{path, components[]}}` | `{}` | installPath | absolute normalised paths, optional components per profile |
 | `libraryRoot` | path | `<drive>:\Games\Bronzebeard` | — | default parent for new profiles |
 | `feedUrl` | https URL | from installer `feed.json` | (manifestUrl in config) | feed root |
-| `feedCaPin` | sha256 or null | from `feed.json` | — | pinned CA for `tls internal` LAN feeds (§5) |
+| `feedCaPin` | sha256 or null | from `feed.json` | — | SHA-256 (hex) of a certificate the https feed **presents**; set = only that chain is accepted (leaf validated by rustls-webpki anchored at the matched certificate: name, validity, signatures; system roots not used), for every feed fetch, object download, the launcher-art sub-feed and the self-updater; null = system roots. For Caddy `tls internal` = the Caddy root, with `sign_with_root` (§5). `server/feed/ca-pin.ps1` prints it. |
 | `realmEndpointOverride` | host or null | null | (realmlist in config) | bypass `realm.json` selection |
 | `autoCheckUpdates` | bool | true | — | check on start + interval |
 | `checkIntervalMinutes` | 15–1440 | 60 | (4 h, launcher only) | client + launcher check interval |
@@ -637,7 +638,7 @@ channel's current version (unless `rollback`/`promote`).
 
 | Stage | Host | Reachability | TLS | Auth |
 |---|---|---|---|---|
-| Now (P16.3–P16.6) | Caddy 2 (Windows binary, run as a service) on the owner's main PC, root `E:\Bronzebeard\feed\` (outside repo) | LAN + Tailscale | Preferred: Tailscale MagicDNS name `https://<host>.<tailnet>.ts.net` with Caddy's built-in Tailscale certificate support (real certificate, same URL on LAN and away). Fallback: `tls internal`, launcher pins the CA via `feedCaPin`. UNVERIFIED: Caddy ↔ Tailscale cert integration on Windows — test in P16.3. | static per-device bearer tokens (from `E:\Bronzebeard\secrets\feed-tokens.env`) checked by a Caddy `header` matcher on everything except `/launcher/*`, `/news/*`, `/keys/*`; revoke by removing a line |
+| Now (P16.3–P16.6) | Caddy 2 (Windows binary, run as a service) on the owner's main PC, root `E:\Bronzebeard\feed\` (outside repo) | LAN + Tailscale | Preferred: Tailscale MagicDNS name `https://<host>.<tailnet>.ts.net` with Caddy's built-in Tailscale certificate support (real certificate, same URL on LAN and away). Fallback (implemented + tested 2026-11-14, `docs/evidence/P16-L3-feed-ca-pin.txt`): `tls internal` with `tls { issuer internal { sign_with_root } }` (Caddy's default chain is leaf + a 7-day intermediate and never shows the root; with `sign_with_root` it is leaf + 10-year root), launcher pins that root via `feedCaPin` (`server/feed/ca-pin.ps1`). Tailscale certificate: not tested — Tailscale is not installed on the owner PC and needs the tailnet's "HTTPS certificates" switch (owner); the pinned `tls internal` path covers LAN + tailnet without it. Today's Caddyfile still serves plain http on loopback/LAN (§2.8 http rule); switching the site to https is an owner step (RUNBOOK §9). | static per-device bearer tokens (from `E:\Bronzebeard\secrets\feed-tokens.env`) checked by a Caddy `header` matcher on everything except `/launcher/*`, `/news/*`, `/keys/*`; revoke by removing a line |
 | P16.5 | same | same | same | Caddy `forward_auth` to `bb-api` `/v1/feed/authorize`, which validates feed tokens issued at login |
 | P17 | production Linux server; Caddy + `bb-api` as systemd units | tailnet only while the feed holds client files (D-011); 443 public only for `own`-only feeds after P17.6 | Let's Encrypt or tailnet cert | forward_auth |
 
@@ -711,9 +712,9 @@ content loaded into the WebView (news is data rendered by our components).
 ### 6.5 CI
 - Build matrix: Windows (launcher + publisher + tests), Linux (engine crates + publisher + tests). `cargo fmt --check`,
   `clippy -D warnings`, `cargo deny` (licences/advisories), `npm ci && npm run check && npm test`.
-- Where the repo is hosted is open (UNVERIFIED: this working copy is not a git repository right now). If GitHub:
-  Actions on `windows-latest` / `ubuntu-latest`. Otherwise `launcher/ci.ps1` runs the same steps locally; the
-  P16.6 evidence includes its output.
+- Hosting: the working copy is a git repository (since P16.2) with **no remote**; where it is hosted is owner gate H9
+  (HUMAN_GATES.md). Until then `launcher/ci.ps1` runs the CI steps locally (evidence `docs/evidence/P16.2-ci.txt`,
+  `P16.6-ci.txt`, `P16.6-ci-completion.txt`); with GitHub: Actions on `windows-latest` / `ubuntu-latest`.
 - Release job (manual trigger): build NSIS installer → Authenticode sign → Tauri updater sign → `bb-publish` writes
   `launcher/<channel>/update.json` → sync.
 
@@ -796,9 +797,14 @@ data, three themes) for the owner to pick; the choice is recorded as a D-entry.
 | **P16.5** Accounts + realm + news | `server/api/` (`bb-api`) per §2.3.1; login/logout/session in UI; DPAPI session; feed tokens + Caddy `forward_auth`; realm status + `realm.json` endpoint selection; signed news | T-AUTH: correct password → session; wrong → 401; 6 fast wrong tries → 429; password absent from logs and disk (grep of logs, `session.bin` is DPAPI blob). T-SESSION: restart keeps login; revoke on server → next call 401 → login screen. T-REALMSTAT: stop worldserver (`61-stop.sh`) → status "Login server only/Offline" within 60 s; start → "Online". T-NEWS: tampered `news.json` → rejected, cached copy shown. SRP6 check proven against an account made by `65-account.sh`. |
 | **P16.6** Build, sign, E2E | NSIS installer, Authenticode + updater signatures, launcher self-update via the feed, diagnostics export, final UI in the chosen direction | E2E-1: fresh Windows user profile (or VM) on another owner PC over Tailscale: install launcher → login → full install from feed → Play → in game; time and bytes recorded. E2E-2: on the main PC adopt `E:\Bronzebeard\game\client` → update to a new test release → Play. E2E-3: publish launcher vN+1 → running vN updates itself and relaunches; publish client release needing `minimumLauncherVersion` vN+1 → vN blocks Play until updated. E2E-4: pull the network cable mid-download → resume on reconnect with no re-download of finished objects; kill the launcher mid-apply → next start recovers. E2E-5: `stable` rollback to the previous release reaches the PC as an update. Installer < 15 MB; `signtool verify /pa` passes on the installer and exe. Results feed P15 `docs/COMPARISON.md` rows (integrity, speed, repair, rollback, UX). |
 
-Open items to settle during the milestones (each an `UNVERIFIED:` until tested): runtime-written client files (P16.4);
-Caddy + Tailscale certificate on Windows (P16.3); whether `Ascension.exe` honours `SET realmList` in `Config.wtf` over
-`realmlist.wtf` (P16.4, decides whether `fixConfigRealmlist` stays default-on); repo hosting for CI (P16.2).
+Open items from the milestones, closed 2026-11-14 (audit L7, `docs/evidence/P16-L7-unverified-items.txt`):
+runtime-written client files — tested, none (P16.4 T-RUNTIME-WRITES, §2.2); feed TLS — `tls internal` + `feedCaPin`
+tested live against Caddy v2.11.7, the Tailscale certificate variant is optional and owner-side (§5); `SET realmList` in
+`Config.wtf` vs `realmlist.wtf` — decided without needing the precedence: the launcher never writes `SET realmList`,
+writes `set realmlist <host>` into every realmlist.wtf and `fixConfigRealmlist` (default on) only removes a `SET realmList`
+whose value differs from the host, so whichever source the client prefers it connects to the host (T-REALM / T-LAUNCH reached
+realm select through realmlist.wtf alone; the precedence itself was not measured — the live-client e2e owns the client now);
+repo hosting for CI — owner gate H9, local `ci.ps1` meanwhile (§6.5).
 
 ---
 

@@ -310,4 +310,23 @@ mod tests {
         assert_eq!(super::channel_of("/objects/abc"), None);
         assert_eq!(super::channel_of("/releases/1.0.0/manifest.json"), None);
     }
+
+    /// Audit L6: the launcher-art sub-feed (D-036, `<feed>/launcher-art/`, always its own `stable`) names no
+    /// game channel, so any valid session feed token may read all of it (Live and PTR players get the same
+    /// art); the token itself is still checked first (401 for none / expired / revoked).
+    #[test]
+    fn launcher_art_paths_need_a_token_but_no_channel_grant() {
+        for p in [
+            "/launcher-art/channels/stable.json",
+            "/launcher-art/channels/stable.json.sig",
+            "/launcher-art/releases/1.0.0/manifest.json",
+            "/launcher-art/history/stable/00000001.json",
+            "/launcher-art/objects/0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+            "/launcher-art/channels/test.json?x=1",
+        ] {
+            assert_eq!(super::channel_of(p), None, "{p}");
+        }
+        // the game feed's pointers keep their channel check
+        assert_eq!(super::channel_of("/channels/test.json"), Some("test"));
+    }
 }

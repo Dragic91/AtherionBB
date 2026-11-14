@@ -2,7 +2,7 @@
 // Runs under plain Node (type stripping): `npm test` in engine-ts (ci.ps1 step).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ARGS_ALLOWED, changedKeys, toFull } from "../src/facade/settings-map.ts";
+import { ARGS_ALLOWED, changedKeys, toFull, toRaw } from "../src/facade/settings-map.ts";
 import { EXTRA_ARGS_ALLOWED } from "../src/facade/types.ts";
 
 // a stored settings.json as the shell returns it (only the keys the mapping touches matter here)
@@ -63,4 +63,36 @@ test("profiles created by the shell after the editor opened are kept", () => {
   const now = stored(); // the wizard created the Standard profile meanwhile
   const patch = changedKeys(now, { ...base, sound: false } as never, base);
   assert.ok(!("profiles" in patch) && !("activeProfile" in patch), JSON.stringify(patch));
+});
+
+// QoL (audit L8): schedule updates overnight, "limit while playing", window mode / resolution, launch arguments
+test("QoL settings map to the shell keys (schedule, limit while playing, window mode, args)", () => {
+  const ui = toFull(stored());
+  assert.deepEqual(ui.updateSchedule, { enabled: false, from: "02:00", to: "06:00" });
+  const raw = toRaw({
+    ...ui,
+    updateSchedule: { enabled: true, from: "23:00", to: "06:30" },
+    limitWhilePlayingKbps: 512,
+    windowMode: "borderless",
+    resolution: "2560x1440",
+    returnToLauncherOnExit: false,
+    extraLaunchArgs: ["-windowed", "-evil", "-console"] as never,
+  });
+  assert.deepEqual(raw.updateWindow, { enabled: true, startHour: 23, endHour: 6 }, "overnight window wraps midnight");
+  assert.equal(raw.bandwidthLimitWhilePlayingKbps, 512);
+  assert.equal(raw.launchWindowMode, "windowed-fullscreen");
+  assert.equal(raw.launchResolution, "2560x1440");
+  assert.equal(raw.returnOnGameExit, false);
+  assert.deepEqual(raw.extraLaunchArgs, ["-windowed", "-console"], "only allow-listed arguments are sent");
+  // malformed hours fall back to the defaults instead of sending garbage
+  const bad = toRaw({ ...ui, updateSchedule: { enabled: true, from: "25:00", to: "x" } });
+  assert.deepEqual(bad.updateWindow, { enabled: true, startHour: 2, endHour: 6 });
+  // stubs never reach the shell
+  for (const k of ["syncWtfBetweenPcs", "autoUpdateAddons", "feedAutoDetect", "limitWhilePlayingKbps", "updateSchedule"]) {
+    assert.ok(!(k in raw), k);
+  }
+  // round trip of every mapped mode
+  for (const m of ["default", "windowed", "fullscreen", "borderless"] as const) {
+    assert.equal(toFull({ ...stored(), ...toRaw({ ...ui, windowMode: m }) } as never).windowMode, m);
+  }
 });

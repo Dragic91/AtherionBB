@@ -35,6 +35,8 @@ pub struct DownloadOptions {
     /// Feed root URL (with trailing slash); objects are at `<base>objects/<sha256>`.
     pub base_url: url::Url,
     pub token: Option<String>,
+    /// `feedCaPin` (SHA-256 hex of a certificate the feed presents, §5); `None` = system roots.
+    pub ca_pin: Option<String>,
     pub parallel: usize,
     /// 0 = unlimited (KiB/s = 1024 bytes per second).
     pub bandwidth_kbps: u32,
@@ -57,6 +59,7 @@ impl DownloadOptions {
         Self {
             base_url,
             token: None,
+            ca_pin: None,
             parallel: 4,
             bandwidth_kbps: 0,
             bandwidth_live: None,
@@ -83,15 +86,18 @@ pub struct DownloadReport {
     pub elapsed_ms: u128,
 }
 
-/// HTTP client shared by feed fetches and downloads: rustls (ring), no redirects, no proxy env.
+/// HTTP client shared by feed fetches and downloads: rustls (ring), no redirects, no proxy env,
+/// system roots. With a `feedCaPin` use [`crate::tlspin::http_client`].
 pub fn http_client(connect_timeout: Duration) -> Result<reqwest::Client> {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    crate::tlspin::http_client(connect_timeout, None)
+}
+
+/// The builder every feed / download client starts from.
+pub(crate) fn base_builder(connect_timeout: Duration) -> reqwest::ClientBuilder {
     reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(connect_timeout)
         .no_proxy()
-        .build()
-        .map_err(|e| Error::Internal(format!("http client: {e}")))
 }
 
 /// Shared token bucket (`bandwidthLimitKbps`).
@@ -160,7 +166,7 @@ pub async fn download_objects(
         })
     });
     let sh = Arc::new(Shared {
-        client: http_client(opts.connect_timeout)?,
+        client: crate::tlspin::http_client(opts.connect_timeout, opts.ca_pin.as_deref())?,
         opts: opts.clone(),
         dir: dir.to_path_buf(),
         bytes_done: AtomicU64::new(0),
@@ -354,7 +360,12 @@ async fn try_once(sh: &Shared, o: &ObjectReq) -> std::result::Result<(), Attempt
     }
     let resp = match tokio::time::timeout(sh.opts.first_byte_timeout, req.send()).await {
         Err(_) => return Err(Attempt::Retry("no response (first-byte timeout)".into())),
-        Ok(Err(e)) => return Err(Attempt::Retry(format!("request: {e}"))),
+        Ok(Err(e)) => {
+            return Err(Attempt::Retry(format!(
+                "request: {}",
+                crate::tlspin::error_chain(&e)
+            )));
+        }
         Ok(Ok(r)) => r,
     };
     let status = resp.status();

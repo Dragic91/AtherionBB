@@ -45,6 +45,7 @@ pub fn feed(game: &FeedConfig) -> Result<FeedConfig> {
         token: game.token.clone(),
         channel: CHANNEL.into(),
         pinned: None,
+        ca_pin: game.ca_pin.clone(),
     })
 }
 
@@ -149,11 +150,16 @@ mod tests {
             token: Some("t".into()),
             channel: "test".into(),
             pinned: Some("0.2.0".into()),
+            ca_pin: Some("ab".repeat(32)),
         };
         let f = feed(&game).unwrap();
         assert_eq!(f.url.as_str(), "http://127.0.0.1:8380/launcher-art/");
         assert_eq!((f.channel.as_str(), f.pinned.as_deref()), ("stable", None));
         assert_eq!(f.token.as_deref(), Some("t"));
+        assert_eq!(
+            f.ca_pin, game.ca_pin,
+            "the art sub-feed is on the same host: same feedCaPin"
+        );
         let e = engine(TrustedKeys::new(), Path::new("C:\\cfg"));
         assert_eq!(
             e.trust_file,

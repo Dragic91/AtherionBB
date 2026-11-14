@@ -1,0 +1,86 @@
+P16-L3 — feedCaPin TLS pinning wired (audit 2026-11-13 row L3), 2026-11-14
+==========================================================================
+Design (launcher/crates/bb-update/src/tlspin.rs): feedCaPin = SHA-256(DER) of one certificate, 64 hex.
+No pin  -> unchanged client (reqwest rustls-platform-verifier = Windows/system roots).
+Pin set -> rustls PinnedVerifier: accept only if a certificate of the chain the server PRESENTS (leaf, intermediates,
+           root if sent) has SHA-256(DER) == pin; then rustls-webpki WebPkiServerVerifier with that certificate as the ONLY
+           trust anchor validates the leaf (DNS/IP name, validity, EKU, chain signatures). Malformed pin = refused.
+Threaded to: Settings.feed_ca_pin -> engine::feed_cfg -> FeedConfig.ca_pin -> Engine::fetch (FeedClient::with_ca_pin),
+DownloadOptions.ca_pin (all object downloads), artlayer::feed (launcher-art sub-feed copies the pin), selfupdate.rs
+(tauri-plugin-updater configure_client, check + installer download), bb-launch --ca-pin. Not bb-api account calls (other host).
+
+Caddy finding (scratch Caddy v2.11.7 = E:\Bronzebeard\tools\caddy\v2.11.7\caddy.exe, own Caddyfile, `admin off`,
+`skip_install_trust`, storage + www under the session scratchpad, port 18443; the owner's feed Caddy pid 14252 on
+E:\Bronzebeard\repo\server\feed\Caddyfile was never touched and was still running afterwards, E:\Bronzebeard\feed not read):
+  * default `tls internal`        : served chain = leaf <- "Caddy Local Authority - ECC Intermediate" (root NOT sent);
+                                    intermediate valid 2026-11-14 .. 2026-11-21 (7 days, rotates), leaf 12 h.
+  * `tls { issuer internal { sign_with_root } }` : served chain = leaf <- "Caddy Local Authority - 2026 ECC Root" (root sent),
+                                    root valid 2026-11-14 .. 2036-09-22.
+  => pin semantics that work with Caddy: pin the ROOT and configure the feed site with `sign_with_root`. (A pin on the default
+     intermediate works too - run B below - but breaks within 7 days.) Helper: server/feed/ca-pin.ps1 prints the pin from
+     Caddy's root.crt (matched `openssl x509 -outform DER | sha256sum`: 7b41ee18…6def58).
+
+Unit tests: cargo test -j 4 -p bb-update --test tlspin   (fixtures: crates/bb-update/tests/fixtures/tls/gen.sh, openssl)
+test expired_leaf_is_refused ... ok
+test live_caddy ... ignored, needs a scratch Caddy, see docs/evidence/P16-L3-feed-ca-pin.txt
+test pinned_intermediate_is_accepted ... ok
+test root_pin_is_refused_when_the_server_does_not_send_the_root ... ok
+test self_signed_leaf_can_be_pinned_directly ... ok
+test pin_parsing ... ok
+test wrong_pin_is_refused ... ok
+test wrong_hostname_is_refused ... ok
+test pinned_cert_in_the_chain_does_not_vouch_for_a_leaf_it_did_not_sign ... ok
+test pinned_root_sent_by_the_server_is_accepted ... ok
+test feed_client_with_the_pin_reaches_the_pinned_server ... ok
+test feed_client_with_a_wrong_pin_refuses ... ok
+test feed_client_without_a_pin_uses_the_normal_roots_and_refuses_the_private_ca ... ok
+test downloader_uses_the_pin ... ok
+test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test artlayer::tests::art_feed_sits_below_the_game_feed ... ok
+test artlayer::tests::only_flat_webm_and_png_files ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+Shell: cargo test -j 4 -p bronzebeard-launcher feed_ca_pin
+test selfupdate::tests::feed_ca_pin_reaches_the_updater_client ... ok  (no pin = updater's own roots; pin -> rustls config with ALPN h2/http1.1; malformed pin refused)
+Full runs after the change: bb-update (download 22, plan 19, tlspin 13 + 1 ignored live, trust 7), bb-client 43, bronzebeard-launcher 38 — all ok.
+
+LIVE (cargo test -p bb-update --test tlspin live_caddy -- --ignored --nocapture; BB_PIN_LIVE_* env = URL, pins, a 300000-byte object)
+== A: Caddy 'issuer internal { sign_with_root }' (served chain: leaf <- Root, root sent)
+ 0 s:
+   i:CN=Caddy Local Authority - 2026 ECC Root
+ 1 s:CN=Caddy Local Authority - 2026 ECC Root
+   i:CN=Caddy Local Authority - 2026 ECC Root
+-- https://127.0.0.1:18443/ pin=root
+no pin -> feed_unreachable (feed unreachable: error sending request for url (https://127.0.0.1:18443/hello.txt): client error (Connect): invalid peer certificate: UnknownIssuer)
+pin 7b41ee18a71b33ec177f8846c8eb24e97fa2f122eab33df5fa53df107e6def58 -> 200, 10 bytes
+pin 23177b97ed9fa106ec95f79c64efeb6278f8a25f8e8b3de0808e44d16c950688 -> refused: feed_unreachable (feed unreachable: error sending request for url (https://127.0.0.1:18443/hello.txt): client error (Connect): unexpected error: feed certificate chain does not contain the pinned certificate (feedCaPin))
+download through the pin: 1 object, 300000 bytes, hash verified
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.02s
+-- https://localhost:18443/ pin=root
+no pin -> feed_unreachable (feed unreachable: error sending request for url (https://localhost:18443/hello.txt): client error (Connect): invalid peer certificate: UnknownIssuer)
+pin 7b41ee18a71b33ec177f8846c8eb24e97fa2f122eab33df5fa53df107e6def58 -> 200, 10 bytes
+pin 23177b97ed9fa106ec95f79c64efeb6278f8a25f8e8b3de0808e44d16c950688 -> refused: feed_unreachable (feed unreachable: error sending request for url (https://localhost:18443/hello.txt): client error (Connect): unexpected error: feed certificate chain does not contain the pinned certificate (feedCaPin))
+download through the pin: 1 object, 300000 bytes, hash verified
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.03s
+
+== B: Caddy default 'tls internal' (served chain: leaf <- Intermediate, root NOT sent)
+ 0 s:
+   i:CN=Caddy Local Authority - ECC Intermediate
+ 1 s:CN=Caddy Local Authority - ECC Intermediate
+   i:CN=Caddy Local Authority - 2026 ECC Root
+-- https://127.0.0.1:18443/ pin=intermediate works, pin=root refused (root never presented)
+no pin -> feed_unreachable (feed unreachable: error sending request for url (https://127.0.0.1:18443/hello.txt): client error (Connect): invalid peer certificate: UnknownIssuer)
+pin 23177b97ed9fa106ec95f79c64efeb6278f8a25f8e8b3de0808e44d16c950688 -> 200, 10 bytes
+pin 7b41ee18a71b33ec177f8846c8eb24e97fa2f122eab33df5fa53df107e6def58 -> refused: feed_unreachable (feed unreachable: error sending request for url (https://127.0.0.1:18443/hello.txt): client error (Connect): unexpected error: feed certificate chain does not contain the pinned certificate (feedCaPin))
+download through the pin: 1 object, 300000 bytes, hash verified
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.05s
+
+Pins used: root 7b41ee18a71b33ec177f8846c8eb24e97fa2f122eab33df5fa53df107e6def58, intermediate
+23177b97ed9fa106ec95f79c64efeb6278f8a25f8e8b3de0808e44d16c950688 (scratch CA, deleted with the scratchpad).
+Scratch Caddy stopped after the runs (Stop-Process by command line *Caddyfile.root* / *Caddyfile.default* only).
+
+Owner step left (not done here, the running feed was not to be touched): give the feed an https site with
+`tls { issuer internal { sign_with_root } }`, run server/feed/ca-pin.ps1, put feedCaPin into the installer's feed.json /
+settings and switch feedUrl to https (RUNBOOK §9, server/feed/README.md owner task 3).

@@ -11,7 +11,7 @@ time. Each is a candidate for a spec or D-entry update by the lead.
    (not 4.x), TypeScript 6.0.3 (not 7.x), ed25519-dalek 2.2.0 + sha2 0.10.9 (not the July 2026
    3.0.0 / 0.11 majors). Tauri 2.12.5, tauri-build 2.7.4, Svelte 5.57.3, Vite 8.3.5.
 2. **TLS.** reqwest 0.13 with `rustls-no-provider` + rustls 0.23 `ring` provider (no aws-lc: avoids
-   cmake/NASM on Windows). `feedCaPin` is not wired into the client yet (P16.4/P16.5).
+   cmake/NASM on Windows). `feedCaPin` pinning: `bb_update::tlspin` (audit L3, section at the end of this file).
 3. **cargo deny**: see the end of this file.
 
 ## Feed layout and publisher (§3.2, §4)
@@ -69,7 +69,7 @@ time. Each is a candidate for a spec or D-entry update by the lead.
     `rb-restored:n`, `rb-removed:n`, `rb-cleaned`, `rb-journal-deleted`.
 23. **Verify/plan hashing** runs `min(4, cores)` readers (`fsx::sha256_files_parallel`), P16.4.
 24. **P16.4 added** the foreign-MPQ scan, unknown files in `Data\`, adoption/seeding and the stand-in game exe test
-    (notes 45-60); `feedCaPin` is still open (P16.5/P16.6).
+    (notes 45-60); `feedCaPin` was wired later (audit L3, end of this file).
 
 ## Shell and settings (§2.8, §2.12, §6)
 25. **Settings sanitiser:** invalid → default **per key** (an invalid entry inside `profiles` resets the
@@ -118,7 +118,7 @@ time. Each is a candidate for a spec or D-entry update by the lead.
     against the release checksums file; the cosign signature was not checked (no cosign here). The exe SHA-256 is
     pinned in `server/feed/start-feed.ps1`.
 38. **Plain http on the LAN for now.** `server/feed/Caddyfile` serves `http://` on 127.0.0.1 + the private LAN address
-    only; TLS (Tailscale certificate or `tls internal` + `feedCaPin`) is not wired. So the shell's `feedUrl` sanitiser
+    only; the launcher side of TLS (`tls internal` + `feedCaPin`) exists since audit L3, the Caddyfile is still http. So the shell's `feedUrl` sanitiser
     now accepts `http://` only for loopback, RFC 1918 and 100.64/10 (tailnet) addresses
     (`bb_client::service::feed_url_ok`); https stays allowed everywhere.
 39. **Token check in Caddy:** `start-feed.ps1` turns `secrets\feed-tokens.env` into a generated `@needs_token` matcher
@@ -492,12 +492,11 @@ ode_modules.bin	auri icon`, android/ios outputs discarded); `icon.ico` = 6 sizes
   all five loops play and seek inside WebView2, WebView2 asks `Range: bytes=0-` and gets 206, posters + stitched maps load,
   the Home hero shows the dwarf-hunter loop. Evidence: `docs/evidence/P16.7-art-packaging.txt`.
 - Version 0.3.5 because the art release says `minimumLauncherVersion = 0.3.5` (older launchers do not know the sub-feed anyway).
-- Open: (1) a hero `<video>` that already failed before the layer arrived recovers on the next loop change (Home carousel) but
-  the game page's fixed Ironforge loop only after navigating away/back or a restart (`HeroVideo.svelte` resets `broken` on loop
-  change only; UI untouched by this pass). (2) Reading `launcher-art/` with a bb-api session feed token is inferred from
-  `channel_of` (no channel in the path), live-tested only with a static device token. (3) `bb-publish sync` copies the game feed
-  only; sync `<feed>\launcher-art` as its own feed. (4) The code-signing root is still untrusted on this PC until the owner runs
-  `trust-codesign-cert.ps1` (unchanged from P16.6).
+- Open: (1) ~~hero `<video>` recovery~~ closed (audit L5, end of this file). (2) Reading `launcher-art/` with a bb-api session
+  feed token: `channel_of` returns no channel for every `/launcher-art/…` path, now a bb-api unit test
+  (`launcher_art_paths_need_a_token_but_no_channel_grant`); still no live run with a real session token. (3) ~~`bb-publish sync`
+  copies the game feed only~~ closed (audit L6). (4) The code-signing root is still untrusted on this PC until the owner runs
+  `trust-codesign-cert.ps1` (unchanged from P16.6, H10).
 
 ## P20.16: launcher Shop page, badge, toasts (2026-11-12)
 
@@ -569,3 +568,25 @@ toast / preview details). bb-api's shop is built in parallel (P20.11/P20.12): ev
   `pack-art.mjs` and `stage-launcher-art.ps1` take every `assets-private/shop-renders/<sku>/{card,hero}.webp` as
   `shoprender-<sku slug>-<kind>` (none exist yet: the slot falls back). Found on the way: the global `.chip` class (filter chips)
   styled the art's icon chip → renamed `pa-chip` / `pa-big`.
+
+## Audit 2026-11-13 launcher gaps L2/L3/L5/L6/L7/L8 (2026-11-14)
+- **L3 `feedCaPin`** (`crates/bb-update/src/tlspin.rs`): pin = SHA-256 of one certificate's DER (64 hex; upper case and
+  `:`/space separators accepted; malformed = refused, never "no pin"). With a pin the rustls client uses `PinnedVerifier`: some
+  certificate of the chain the server **presents** (leaf, intermediates, a root if sent) must match, then the leaf is validated by
+  rustls-webpki (`WebPkiServerVerifier`) with that certificate as the only trust anchor (name/IP, validity, EKU, signatures); the
+  system roots are not used. No pin = the old client (rustls-platform-verifier). Threaded through `FeedConfig.ca_pin` (from
+  `Settings.feed_ca_pin`; `bb-launch --ca-pin`) into `Engine::fetch` (`FeedClient::with_ca_pin`), `DownloadOptions.ca_pin`, the
+  launcher-art sub-feed (`artlayer::feed` copies it) and the self-updater (`selfupdate.rs` `configure_client` with the same rustls
+  config, check + download). bb-api account calls are not pinned (other host/port). reqwest's error text now carries its source
+  chain (`tlspin::error_chain`), so a pin mismatch reads "…does not contain the pinned certificate (feedCaPin)". Caddy finding:
+  `tls internal` sends leaf + intermediate (intermediate valid 7 days, root never sent) → the pin is the Caddy root and the site
+  needs `tls { issuer internal { sign_with_root } }` (chain leaf + root). `server/feed/ca-pin.ps1` prints the pin. Fixtures:
+  `crates/bb-update/tests/fixtures/tls/gen.sh` (openssl, throwaway test keys). Evidence `docs/evidence/P16-L3-feed-ca-pin.txt`.
+- **L5 hero video**: `HeroVideo.svelte` already retried once on a `client-art` ready event (c1b6bcf); it now also retries when
+  the window becomes visible again, on `online`, and on a 4 s / 15 s / 60 s backoff (reset when a loop plays). `data-epoch` on
+  the `<video>` and `window.__bbMockEmit` (mock builds only) exist for `scripts/video-check.mjs` (`npm run videotest`).
+- **L6 sync**: `bb_publish::sync::SUB_FEEDS = ["launcher-art"]`: every present sub-feed is verified (same feed keys) and sent
+  first, in the same order, its own `channels` last (`sync_carries_the_launcher_art_sub_feed`).
+- **L2 key backup**: `tools/publish/backup-signing-keys.ps1` (+ `-Drill`), new `bb-publish verify-file` (checks `<file>.sig`
+  against a `*.pub.json`, used by the drill). RUNBOOK §9a, HUMAN_GATES H10.
+- **L8**: QoL evidence matrix `docs/evidence/P16-L8-qol-matrix.txt`.

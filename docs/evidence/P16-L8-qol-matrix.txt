@@ -1,0 +1,89 @@
+P16-L8 — Quality-of-life evidence matrix (LAUNCHER.md "Addendum 2026-11-11 (2)", audit row L8), 2026-11-14
+=====================================================================================================
+One row per checklist item (61). Status: PROVEN = a test, a UI-script check or a live evidence line shows it works;
+PARTIAL = part of the item is proven (named); NO-TEST = implemented, no test or screenshot; MISSING = not implemented.
+NEW = test added for L8 in this pass (all pass, see the end). Paths: Rust tests are `<crate or file>::<fn>` under
+launcher/crates, launcher/src-tauri/src, launcher/tests/e2e; TS tests launcher/engine-ts/test; UI scripts
+launcher/ui-v3/scripts (shots.mjs = mock-build screenshots in launcher/ui-v3/screenshots, UI state only); evidence =
+docs/evidence/. "T-SET <key>" = row of src-tauri/src/settings/tests.rs table() checked by every_key_valid_kept_invalid_default
+(sanitiser only). Every cited test fn was confirmed to exist by grep. Mapping researched by a read-only sub-agent, spot-checked.
+
+Totals: PROVEN 38 · PARTIAL 11 · NO-TEST 7 · MISSING 5 (61 items).
+
+| Area | Item | Proof | Status |
+|---|---|---|---|
+| Updates | background downloads | T-SET backgroundDownloads; P16.6-e2e1.txt l.26 (scheduler resumed the install in the background); P16.6-selfupdate.txt l.57-61 | PROVEN (live) — scheduler loop `engine.rs start_scheduler` has no unit test |
+| Updates | pause/resume | bb-update/tests/download.rs::pause_keeps_part_and_resume_finishes; shots `game-paused` | PROVEN |
+| Updates | bandwidth limit | download.rs::bandwidth_cap_is_respected; T-SET bandwidthLimitKbps | PROVEN |
+| Updates | "limit while playing" | NEW download.rs::live_bandwidth_limit_changes_a_running_download (live limit unlimited → 128 KiB/s → unlimited on a running download); NEW engine-ts settings-map "QoL settings map…" (limitWhilePlayingKbps → bandwidthLimitWhilePlayingKbps); T-SET bandwidthLimitWhilePlayingKbps | PROVEN — the Play/exit swap itself (`engine.rs` ~l.1109/1133) is shell code without a test |
+| Updates | schedule updates (overnight) | src-tauri settings/tests.rs::update_window_wraps_midnight; NEW settings-map "QoL settings map…" (23:00–06:30 → 23..6, malformed → defaults); T-SET updateWindow | PROVEN — scheduler decision in `engine.rs` not unit-tested |
+| Updates | delta by hash | plan.rs::fast_path_then_slow_path, same_size_different_content_is_replaced, renamed_file_reuses_local_bytes, already_downloaded_object_is_reused; download.rs::complete_objects_are_not_downloaded_again; bb-publish publish.rs::second_release_uploads_only_new_hashes_and_diff_shows_changes; e2e0::e2e0_publish_install_update_repair_rollback_crash_recover | PROVEN |
+| Updates | one-click repair | e2e0 (step 4); plan.rs::mpq_toggle_kept_on_update_restored_on_repair, player_dll_kept_required_dll_restored; P16.4-tests.txt "T-REPAIR — PASS"; shots `game-repair`, `dialog-repair` | PROVEN |
+| Updates | one-click verify | plan.rs::verify_mode_reports_without_changing; P16.4-tests.txt T-REPAIR verify lines; P16.6-e2e1.txt l.27 (199 files OK) | PROVEN |
+| Updates | roll back to previous version | e2e0 (step 5); bb-publish publish.rs::promote_and_rollback_t_roll; bb-update trust.rs::lower_sequence_refused_unless_pinned; P16.6-e2e1.txt l.19 (pinned 0.1.0 installed); shots `dialog-rollback` | PROVEN — shell commands rollback_previous/rollback_to untested |
+| Updates | disk-space check with exact need | plan.rs::space_check_refuses_before_download; P16.6-e2e1.txt l.21 ("needs 86.8 GB") | PROVEN |
+| Updates | resume after reboot | download.rs::resume_uses_range_and_rehashes_prefix, truncated_body_resumes, complete_objects_are_not_downloaded_again; apply.rs::crash_after_every_apply_step_recovers_to_exact_old_or_new; P16.6-e2e1.txt l.25-26 (128 objects kept across a relaunch) | PARTIAL — process restart proven; a real OS reboot not tested (follow-up: E2E-4 on the owner PC) |
+| Updates | clear progress (speed, ETA, file, MB) | download.rs::progress_events_are_emitted (NEW asserts: rate_bps > 0, eta_sec, current file, bytes/files totals); shots `game-downloading`; private/P16.6-e2e1-07-downloading.png | PROVEN |
+| Launch | Play from tray menu | engine.rs::tray_menu_preview_matches_native_menu (menu contents) | PARTIAL — the "play" handler is not exercised (needs the running app) |
+| Launch | remember last profile | T-SET activeProfile; settings/tests.rs::save_sanitises_roundtrips_and_is_atomic | PROVEN (persistence) |
+| Launch | launch option windowed/fullscreen | NEW bb-client wtf.rs::launch_cvars_map_window_modes_and_resolution; wtf.rs::config_edits, edit_config_backs_up_once; NEW settings-map "QoL…" (borderless ↔ windowed-fullscreen round trip) | PROVEN |
+| Launch | launch option resolution | NEW wtf.rs::launch_cvars_map_window_modes_and_resolution (valid_resolution bounds); T-SET launchResolution | PROVEN |
+| Launch | launch option `-hd 0` | NEW bb-client service.rs::launch_args_hd_off_and_allow_list (`launch_args`, extracted from `play`); T-SET ascensionHdPatches | PROVEN |
+| Launch | DXVK/graphics toggles | toggles.rs::toggle_both_ways_and_twins_error; plan.rs::graphics_toggles_follow_settings_in_repair | PROVEN |
+| Launch | clear WDB cache option | cache.rs::clears_and_refuses_links; T-SET clearCacheOnLaunch | PROVEN |
+| Launch | close/minimize/tray on Play (asked once) | T-SET launchBehavior, launchBehaviorAsked, closeBehavior; P16.4b-ui-v2-tlaunch.txt + P16.4b-ui-v2-launch-prompt.png; P16.4-tests.txt l.62; private/P16.6-e2e1-12-launch-prompt.png; shots `dialog-launch-prompt`, `dialog-close-prompt` | PROVEN |
+| Launch | return to launcher when the game closes | P16.4-tests.txt l.66 ("returnOnGameExit restored it"); P16.6-ui-v3-shots.txt row 16; T-SET returnOnGameExit | PROVEN (live) |
+| Launch | refuse double launch | process.rs::spawn_watch_and_double_launch_refusal | PROVEN |
+| Launch | crash detection | NEW process.rs::crash_rule_exit_code_or_new_error_file (exit ≠ 0 → crash; exit 0 + new Errors\ file → crash; old error files ignored); P16.4-tests.txt l.67 (live `"crashed":true`); shots `dialog-crash` | PROVEN |
+| Launch | "send logs" | diag.rs::export_contains_expected_entries_and_no_secret; shots `dialog-crash` ("Export crash logs") | PROVEN (local export; no upload by design) |
+| Accounts | sign in once, session kept (DPAPI) | bb-api-client tests.rs::store_round_trip_and_tamper, memory_only_session; bb-sign dpapi.rs::roundtrip_and_entropy_bound; P16.5-launcher-api-tests.txt; P16.6-ui-v3-shots.txt rows 03, 17 | PROVEN |
+| Accounts | multiple saved accounts, quick switch | account.rs::saved_account_names_are_file_safe (file-name rule) | PARTIAL — accounts_saved/account_switch need an AppHandle + live API (follow-up: app-drive.mjs scenario) |
+| Accounts | auto-fill `SET accountName`, never the password | wtf.rs::config_edits; service.rs::play_hands_the_ticket_only_to_config_wtf; T-SET prefillAccountName | PROVEN |
+| Accounts | P21 one-time ticket auto-login | autologin.rs (6 tests, e.g. write_then_scrub_keeps_everything_else); bb-api-client launch_ticket_* tests; service.rs::play_hands_the_ticket_only_to_config_wtf; P21-autologin-report.txt + P21-autologin-probe-failed.png | PARTIAL — the live run to character select belongs to the P21 e2e (running now, other agent) |
+| Addons | catalog install/update/uninstall | plan.rs::components_on_off; bb-publish publish.rs::addon_rules_and_component_cycles; shots `addons` | PARTIAL — engine proven; no live run against a feed with components |
+| Addons | enable/disable per profile | plan.rs::components_on_off, profile_filter_and_sibling_reuse; T-SET profiles | PROVEN (engine) |
+| Addons | addon profiles | T-SET addonSets | NO-TEST — `engine.rs addon_set_apply` needs the app (follow-up: app-drive scenario) |
+| Addons | update-all | — | NO-TEST — facade `addonsUpdateAll` = engineUpdate(); `addonUpdatesGet` returns [] (no per-addon versions yet) |
+| Addons | conflict warnings | — | NO-TEST — UI only (`Addons.svelte conflict()`); follow-up: shots scenario with a conflicting user addon |
+| Addons | outdated warnings | — | MISSING — no addon version data (`addonUpdatesGet` = []); Settings shows "Not connected yet". Follow-up: per-component version in the manifest |
+| Addons | keep user-installed addons untouched | plan.rs::components_on_off ("player file untouched"), user_editable_rules, obsolete_unmodified_deleted_modified_preserved_custom_dll_kept | PROVEN |
+| Settings sync | backup/restore of WTF\ | wtf.rs::wtf_backup_restore_round_trip | PROVEN (crate). Fixed in this pass: the Settings text claimed "A backup is also made before every update", which the code never did (only manual backups) — sentence removed |
+| Settings sync | sync between the owner's PCs via the private feed | — | MISSING — `connected.wtfSync: false`, `syncWtfBetweenPcs` dropped on save. Follow-up: needs a writable per-account store (bb-api) |
+| Status & info | realm online/offline | P16.5-launcher-api-tests.txt l.21; private/P16.6-ui-v3-06-realm-status.png; shots `game-realm-offline` | PARTIAL — online proven live; T-REALMSTAT (stop worldserver → offline in 60 s) has no evidence file (needs a server stop: owner window) |
+| Status & info | players + uptime | P16.5-launcher-api-tests.txt l.21; P16.6-ui-v3-shots.txt rows 06, 11 | PROVEN |
+| Status & info | maintenance banner | shots `home-maintenance` (mock only) | MISSING (real engine: `maintenanceGet()` = null, no endpoint). Follow-up: bb-api maintenance endpoint |
+| Status & info | restart countdown | mock only | MISSING — same endpoint |
+| Status & info | notifications (bell) | shots `panel-notifications`; shop-test.mjs "delivery badge … toast" | PARTIAL — shop notices proven; engine notices list (`noticesGet`) untested |
+| Status & info | patch notes | P16.5-launcher-api-tests.txt l.25 (endpoint answers); shots `patchnotes` | PARTIAL — merge `patchNotesGet` untested |
+| Status & info | development feed | P16.5-launcher-api-tests.txt l.25 ("dev-feed 2"); shots `home-ready` | PROVEN (live endpoint + UI) |
+| System | start with Windows (optional, minimised) | system.rs::autostart_round_trip_on_a_test_value; T-SET startWithWindows, startMinimized | PARTIAL — registry part proven; `--minimized` start not tested |
+| System | single instance | — | NO-TEST — tauri-plugin-single-instance (`lib.rs`) + portable instance.lock; follow-up: start the release exe twice in a scratch portable home |
+| System | tray icon with menu | engine.rs::tray_menu_preview_matches_native_menu | PROVEN (menu definition) |
+| System | launcher self-update | selfupdate.rs::tauri_conf_pubkey_is_the_pinned_updater_key, endpoint_and_rebase, rollback_needs_flag_and_signed_comment, feed_ca_pin_reaches_the_updater_client; bb-publish launcher.rs::publish_then_refuse_downgrade_unless_rollback; bb-sign minisign.rs::verifies_with_the_updater_plugins_verifier; P16.6-selfupdate.txt l.21-36 | PROVEN |
+| System | …with release notes | P16.6-selfupdate.txt l.31 + private/P16.6-selfupdate-03-v030-install-dialog.png; shots `dialog-launcher-update` | PROVEN (live screenshot) |
+| System | language picker | T-SET language (only "en"); P16.4b-ui-v2-wizard-1-language.png | PARTIAL — picker exists, English only ("More languages with 1.3") |
+| System | UI scale / font size | T-SET uiScale, fontScale | NO-TEST beyond the sanitiser — follow-up: shots.mjs scenario at uiScale 1.25 |
+| System | reduced motion | video-check.mjs "reduced motion: poster only"; T-SET reducedMotion | PROVEN ("system" path) |
+| System | keyboard navigation | shop-test.mjs "keyboard only: find, open, buy"; app-drive.mjs Ctrl+8 steps; axe.mjs (every page) | PARTIAL — only the Shop has a full keyboard-only flow |
+| Support | diagnostics export (no secrets) | diag.rs::redaction, export_contains_expected_entries_and_no_secret; logging.rs::redacts_bearer_and_key_values, writes_json_lines_and_redacts_fields; zip.rs::windows_tar_reads_it; shots `diagnostics` | PROVEN |
+| Support | copy error codes with plain-language fixes | shots `game-error-dialog` | NO-TEST — `ERROR_CODES` lives in facade/index.ts, which imports the Tauri API (not loadable under plain Node); follow-up: move the table into a pure module + test |
+| Support | open logs/client/screenshots folders | — | NO-TEST — `engine.rs open_folder` needs the AppHandle |
+| Support | first-run wizard detects existing clients | P16.4b-ui-v2-tlaunch.txt l.7 + P16.4b-ui-v2-wizard-3-source.png; private/P16.6-e2e1-03..06; shots `wizard-source` | PROVEN (live screenshot) — `folder.rs detect_clients` has no unit test (scans fixed drives) |
+| Safety | never touch the baseline client copy | plan.rs::adopted_baseline_files_are_copies_not_links, seed_folder_supplies_matching_files_and_is_never_written; folder.rs::forbidden_locations_table; P16.4-tests.txt T-ADOPT; P16.4b-D030-standard-copy.txt; P16.6-d030-reseed.txt | PROVEN |
+| Safety | clean uninstall (keeps game files unless asked) | NEW service.rs::uninstall_removes_owned_files_keeps_user_data_and_refuses_the_baseline; P16.6-e2e1.txt l.33-34; lib.rs::installer_contains_no_client_art | PROVEN |
+| Safety | signed updates only | bb-update trust.rs (7, e.g. flipped_byte_and_wrong_key_refused, wrong_channel_refused); bb-sign (7); NEW-in-L3 tlspin.rs (13 + live); selfupdate.rs tests; e2e0 (replay refused) | PROVEN |
+| Safety | LAN/Tailscale feed auto-detection | — | MISSING — `feedAutoDetect` is dropped on save; Play resolves the realm with ["127.0.0.1"] only; the Settings switch "Find the feed automatically on LAN and Tailscale" and the placeholder "(automatic: LAN, then Tailscale)" promise more than the code does. Follow-up: implement (realm.json endpoints already exist) or hide the switch |
+
+New tests added for L8 (all passed 2026-11-14):
+  cargo test -j 4 -p bb-update --test download     -> 23 passed (live_bandwidth_limit_changes_a_running_download ×3 runs stable;
+                                                      progress_events_are_emitted with the new speed/ETA/file asserts)
+  cargo test -j 4 -p bb-client --lib               -> 47 passed (service::tests::launch_args_hd_off_and_allow_list,
+                                                      service::tests::uninstall_removes_owned_files_keeps_user_data_and_refuses_the_baseline,
+                                                      wtf::tests::launch_cvars_map_window_modes_and_resolution,
+                                                      process::tests::crash_rule_exit_code_or_new_error_file)
+  engine-ts: npm test                              -> 18 passed, 1 skipped (live-gated) incl. "QoL settings map to the shell keys
+                                                      (schedule, limit while playing, window mode, args)"; npm run check (tsc) ok
+  ui-v3: video-check.mjs (reduced motion + L5 recovery), npm run check 0 errors / 0 warnings
+Follow-ups (not cheap, listed above): OS-reboot resume (E2E-4), quick account switch / addon profiles / single instance /
+open folders in the running app (app-drive.mjs), T-REALMSTAT (server stop), maintenance + countdown endpoint, outdated-addon
+data, WTF sync between PCs, feed auto-detection (or hide its switch), more languages, ERROR_CODES pure module.

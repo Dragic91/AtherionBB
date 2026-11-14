@@ -896,3 +896,100 @@ fn key_export_round_trips_with_passphrase() {
     assert!(Signer::from_key_file(&out, Some(b"wrong passphrase!!")).is_err());
     assert!(ops::key_export(&e.signer, &out, b"correct horse battery").is_err());
 }
+
+/// Audit L6: `sync` carries the launcher-art sub-feed (D-036) along, complete and before the game feed.
+#[test]
+fn sync_carries_the_launcher_art_sub_feed() {
+    let e = env();
+    let t = e.toml("r1.toml", &release_toml("1.0.0", "test", "", ""));
+    e.build(&t).unwrap();
+    let art_feed = e.feed.join("launcher-art");
+    write_tree(
+        &e.root.join("art"),
+        &[
+            ("hero-a.webm", det_bytes(40, 5000)),
+            ("hero-a-poster.png", det_bytes(41, 900)),
+        ],
+    );
+    let art = e.toml(
+        "art.toml",
+        "schema = 1\nproduct = \"bronzebeard-launcher-art\"\nversion = \"1.0.0\"\nchannel = \"stable\"\n\
+         minimumLauncherVersion = \"0.3.5\"\n\n[[layer]]\nsource = \"art\"\norigin = \"client\"\n",
+    );
+    let mut o = e.opts(false);
+    o.feed = &art_feed;
+    build(&art, &o).unwrap();
+    let fd = e.fd();
+    let subs: Vec<_> = bb_publish::sync::sub_feeds(&fd)
+        .into_iter()
+        .map(|s| s.0)
+        .collect();
+    assert_eq!(subs, ["launcher-art"]);
+
+    let to = e.root.join("mirror");
+    let target = bb_publish::sync::SyncTarget::Dir(to.clone());
+    let r = bb_publish::sync::sync(&fd, &target, false).unwrap();
+    let names: Vec<&str> = r.sections.iter().map(|s| s.0.as_str()).collect();
+    let mut want: Vec<String> = bb_publish::sync::ORDER
+        .iter()
+        .map(|s| format!("launcher-art/{s}"))
+        .collect();
+    want.extend(bb_publish::sync::ORDER.iter().map(|s| s.to_string()));
+    assert_eq!(names, want, "sub-feed first, each feed's channels last");
+    let art_objs = r
+        .sections
+        .iter()
+        .find(|s| s.0 == "launcher-art/objects")
+        .unwrap();
+    assert_eq!(art_objs.1, 2, "{:?}", r.sections);
+    // both mirrors are complete, valid feeds
+    ops::verify(&FeedDir::new(&to), &e.keys(), true)
+        .unwrap()
+        .result()
+        .unwrap();
+    ops::verify(&FeedDir::new(&to.join("launcher-art")), &e.keys(), true)
+        .unwrap()
+        .result()
+        .unwrap();
+    assert_eq!(
+        FeedDir::new(&to.join("launcher-art"))
+            .channel("stable")
+            .unwrap()
+            .unwrap()
+            .version,
+        "1.0.0"
+    );
+    assert!(!to.join("launcher-art").join(".publish-cache.json").exists());
+    // idempotent
+    let again = bb_publish::sync::sync(&fd, &target, false).unwrap();
+    assert!(
+        again.sections.iter().all(|s| s.1 == 0),
+        "{:?}",
+        again.sections
+    );
+    // rsync targets get the same layout
+    assert_eq!(
+        bb_publish::sync::SyncTarget::parse("bb@prod:/srv/feed").join("launcher-art"),
+        bb_publish::sync::SyncTarget::Rsync("bb@prod:/srv/feed/launcher-art".into())
+    );
+}
+
+/// Audit L2: the restore drill signs a probe file with the restored key and checks it with `verify-file`.
+#[test]
+fn verify_file_checks_a_detached_signature() {
+    let e = env();
+    let f = e.root.join("probe.json");
+    std::fs::write(&f, br#"{"drill":"2026-11-14"}"#).unwrap();
+    // sign with a key restored from a passphrase backup
+    let out = e.root.join("backup.key.json");
+    ops::key_export(&e.signer, &out, b"correct horse battery").unwrap();
+    let restored = Signer::from_key_file(&out, Some(b"correct horse battery")).unwrap();
+    ops::sign_file(&f, &restored).unwrap();
+    assert_eq!(ops::verify_file(&f, &e.keys()).unwrap(), e.signer.key_id);
+    // other keys / tampered data / no signature are refused
+    assert!(ops::verify_file(&f, &bb_sign::TrustedKeys::new()).is_err());
+    std::fs::write(&f, br#"{"drill":"tampered"}"#).unwrap();
+    assert!(ops::verify_file(&f, &e.keys()).is_err());
+    std::fs::remove_file(e.root.join("probe.json.sig")).unwrap();
+    assert!(ops::verify_file(&f, &e.keys()).is_err());
+}

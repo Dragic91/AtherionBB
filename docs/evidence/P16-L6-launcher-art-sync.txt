@@ -1,0 +1,27 @@
+P16-L6 — bb-publish sync carries the launcher-art sub-feed; channel_of on launcher-art paths (audit row L6), 2026-11-14
+====================================================================================================================
+Change: launcher/crates/bb-publish/src/sync.rs — SUB_FEEDS = ["launcher-art"]; every sub-feed present below the feed root
+(a dir with channels/) is synced FIRST, complete, in the same order (objects, releases, history, realm, news, keys,
+launcher, channels last), then the game feed. Works for directory and rsync targets (SyncTarget::join). The CLI
+(`bb-publish sync`) now also verifies each sub-feed with the same feed keys before sending (D-036: the art release is signed
+with bb-feed-2026a). Reports show sections as `launcher-art/objects` etc.
+
+cargo test -j 4 -p bb-publish  -> unit 3 ok, tests/publish.rs 21 ok (incl. the new ones), 0 failed
+  test sync::tests::target_parse ... ok
+  test sync_copies_in_order_skips_hidden_and_existing_objects ... ok   (unchanged, no sub-feed)
+  test sync_carries_the_launcher_art_sub_feed ... ok
+       builds a game release + a bronzebeard-launcher-art release into <feed>/launcher-art, syncs: section order =
+       launcher-art/{8 sections}, then {8 sections}; 2 art objects sent; both mirrors pass `verify --deep`; mirror
+       launcher-art stable = 1.0.0; no .publish-cache.json sent; second sync sends 0 files; rsync target joins to
+       <dest>/launcher-art.
+
+Session-token access (bb-api, server/api/crates/bb-api/src/routes/login.rs, `channel_of`):
+WSL: CARGO_TARGET_DIR=~/bb-api-target cargo test -j 4 --locked -p bb-api --lib -- routes::login::tests
+  test routes::login::tests::feed_paths_map_to_channels ... ok
+  test routes::login::tests::launcher_art_paths_need_a_token_but_no_channel_grant ... ok
+  test result: ok. 2 passed; 0 failed
+=> every /launcher-art/... path (channels, .sig, releases, history, objects, even launcher-art/channels/test.json) maps to
+   no channel, so feed_authorize lets any VALID session feed token read the art layer (the token, expiry and ban checks run
+   before channel_of); the game feed's /channels/<c>.json keeps its grant check.
+Not done: a live run with a real bb-api session token against the live Caddy forward_auth (would need the live API + feed;
+both belong to the owner's running services, not touched here). The real feed was not synced or read (dry runs included).

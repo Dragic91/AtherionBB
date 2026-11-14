@@ -21,11 +21,20 @@ pub struct FeedClient {
 
 impl FeedClient {
     pub fn new(base_url: url::Url, token: Option<String>) -> Result<Self> {
+        Self::with_ca_pin(base_url, token, None)
+    }
+
+    /// `ca_pin` = `feedCaPin` (see [`crate::tlspin`]); `None` = system roots.
+    pub fn with_ca_pin(
+        base_url: url::Url,
+        token: Option<String>,
+        ca_pin: Option<&str>,
+    ) -> Result<Self> {
         Ok(Self {
             base_url,
             token,
             product: None,
-            client: crate::download::http_client(Duration::from_secs(15))?,
+            client: crate::tlspin::http_client(Duration::from_secs(15), ca_pin)?,
             timeout: Duration::from_secs(30),
         })
     }
@@ -44,7 +53,7 @@ impl FeedClient {
             let mut resp = req
                 .send()
                 .await
-                .map_err(|e| Error::Network(e.to_string()))?;
+                .map_err(|e| Error::Network(crate::tlspin::error_chain(&e)))?;
             let st = resp.status().as_u16();
             match st {
                 200 => {}

@@ -175,7 +175,7 @@
         </div>
       {:else if group === "backup"}
         <h2 class="h-section">Settings backup</h2>
-        <p class="lead">Your keybinds, macros, UI layouts and SavedVariables (the <span class="mono">WTF</span> folder), backed up to a local archive. A backup is also made before every update.</p>
+        <p class="lead">Your keybinds, macros, UI layouts and SavedVariables (the <span class="mono">WTF</span> folder), backed up to a local archive.</p>
         <form class="bk-new" onsubmit={async (e) => { e.preventDefault(); backups = await engine.wtfBackupCreate(backupLabel); backupLabel = ""; app.toast("success", "Backup created"); }}>
           <label class="sr-only" for="bl">Backup name</label>
           <input id="bl" class="input" placeholder="Name this backup (optional)" bind:value={backupLabel} />

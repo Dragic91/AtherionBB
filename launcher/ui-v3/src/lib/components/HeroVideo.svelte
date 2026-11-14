@@ -16,9 +16,17 @@
   const want = $derived(active && visible && motion && !broken);
 
   onMount(() => {
-    const vis = () => (visible = document.visibilityState === "visible");
+    const vis = () => {
+      visible = document.visibilityState === "visible";
+      if (visible) retry("visible");
+    };
+    const online = () => retry("online");
     document.addEventListener("visibilitychange", vis);
-    return () => document.removeEventListener("visibilitychange", vis);
+    window.addEventListener("online", online);
+    return () => {
+      document.removeEventListener("visibilitychange", vis);
+      window.removeEventListener("online", online);
+    };
   });
 
   $effect(() => {
@@ -31,24 +39,40 @@
       v.pause();
     }
   });
-  // the art cache / launcher-art layer just arrived (first run): a loop that failed before gets one fresh try
+  // Recovery (audit L5): a loop that failed (art cache / launcher-art layer not there yet on first run, a
+  // transient read error) gets a fresh, cache-busted try when the art layer reports ready, when the window
+  // becomes visible again, when the network comes back, and on a short backoff (RETRY_MS) without any event.
+  // It used to stay on the poster until the loop changed (Home carousel) or the page was left (game page).
+  const RETRY_MS = [4000, 15000, 60000];
   let epoch = $state(0);
+  let tries = 0;
+  function retry(_why: string) {
+    if (!broken) return;
+    epoch += 1;
+    broken = false;
+    playing = false;
+  }
   let seenArt: unknown = app.clientArt;
   $effect(() => {
     const a = app.clientArt;
     if (a === seenArt) return;
     seenArt = a;
-    if (broken && a?.ready) {
-      epoch += 1;
-      broken = false;
-      playing = false;
-    }
+    if (a?.ready) retry("art-ready");
+  });
+  $effect(() => {
+    if (!broken || !motion || tries >= RETRY_MS.length) return;
+    const t = setTimeout(() => {
+      tries += 1;
+      retry("backoff");
+    }, RETRY_MS[tries]);
+    return () => clearTimeout(t);
   });
   // a new loop starts from its poster again
   $effect(() => {
     void loop.id;
     playing = false;
     broken = false;
+    tries = 0;
   });
 </script>
 
@@ -58,6 +82,7 @@
     <video
       bind:this={video}
       class:on={playing}
+      data-epoch={epoch}
       src={epoch ? `${heroVideo(loop.id)}?r=${epoch}` : heroVideo(loop.id)}
       muted
       loop
@@ -67,7 +92,10 @@
       disableremoteplayback
       aria-hidden="true"
       tabindex="-1"
-      onplaying={() => (playing = true)}
+      onplaying={() => {
+        playing = true;
+        tries = 0;
+      }}
       onerror={() => (broken = true)}
     ></video>
   {/if}

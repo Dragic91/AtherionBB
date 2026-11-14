@@ -38,6 +38,9 @@ struct FeedArgs {
     channel: String,
     #[arg(long)]
     pinned: Option<String>,
+    /// `feedCaPin`: SHA-256 hex of the certificate the https feed must present (`server/feed/ca-pin.ps1`).
+    #[arg(long)]
+    ca_pin: Option<String>,
 }
 
 #[derive(clap::Args, Clone)]
@@ -185,6 +188,7 @@ fn feed_cfg(f: &FeedArgs) -> FeedConfig {
         token: std::env::var(&f.token_env).ok().filter(|t| !t.is_empty()),
         channel: f.channel.clone(),
         pinned: f.pinned.clone(),
+        ca_pin: f.ca_pin.clone(),
     }
 }
 

@@ -278,6 +278,42 @@ pub fn restore(root: &Path, archive: &Path) -> Result<PathBuf> {
 mod tests {
     use super::*;
 
+    /// QoL "launch options (windowed/fullscreen, resolution)", audit L8.
+    #[test]
+    fn launch_cvars_map_window_modes_and_resolution() {
+        let c = |m, r| {
+            launch_cvars(m, r)
+                .into_iter()
+                .map(|(k, v)| format!("{k}={v}"))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(c("windowed", ""), ["gxWindow=1", "gxMaximize=0"]);
+        assert_eq!(
+            c("fullscreen", "1920x1080"),
+            ["gxWindow=0", "gxResolution=1920x1080"]
+        );
+        assert_eq!(c("windowed-fullscreen", ""), ["gxWindow=1", "gxMaximize=1"]);
+        assert!(
+            c("default", "").is_empty(),
+            "default leaves Config.wtf alone"
+        );
+        for ok in ["", "640x480", "1920x1080", "15360x8640"] {
+            assert!(valid_resolution(ok), "{ok}");
+        }
+        for bad in [
+            "639x480",
+            "1920x479",
+            "1920",
+            "x1080",
+            "1920x1080x2",
+            "abcxdef",
+            "-1x-1",
+            "15361x8640",
+        ] {
+            assert!(!valid_resolution(bad), "{bad}");
+        }
+    }
+
     #[test]
     fn config_edits() {
         let old = "SET locale \"enUS\"\r\nSET realmList \"logon.coa-development.org\"\r\nSET accountName \"OLD\"\r\n";

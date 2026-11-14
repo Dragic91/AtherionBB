@@ -15,7 +15,8 @@
     "shots": "node scripts/shots.mjs",
     "axe": "node scripts/axe.mjs",
     "shoptest": "node scripts/shop-test.mjs",
-    "perf": "node scripts/perf.mjs"
+    "perf": "node scripts/perf.mjs",
+    "videotest": "node scripts/video-check.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {

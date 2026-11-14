@@ -6,6 +6,10 @@
 //! the target (`gc` is a separate, explicit step), dot-files (e.g. `.publish-cache.json`, which
 //! holds local source paths) and `*.tmp` files are never sent, and an existing object of the right
 //! size is never re-sent (objects are immutable, content-addressed).
+//!
+//! Sub-feeds (`SUB_FEEDS`, today `launcher-art/`, D-036) are complete feeds of their own below the
+//! game feed root. A sync sends each one present (same order, its own `channels` last) **before** the
+//! game feed, so `bb-publish sync` mirrors everything a launcher reads from that host.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -20,6 +24,18 @@ pub const ORDER: [&str; 8] = [
     "objects", "releases", "history", "realm", "news", "keys", "launcher", "channels",
 ];
 
+/// Feeds below the game feed root that a sync carries along (launcher-art sub-feed, D-036).
+pub const SUB_FEEDS: [&str; 1] = ["launcher-art"];
+
+/// The sub-feeds present in `feed` (a directory with `channels/`).
+pub fn sub_feeds(feed: &FeedDir) -> Vec<(&'static str, FeedDir)> {
+    SUB_FEEDS
+        .iter()
+        .filter(|s| feed.root.join(s).join("channels").is_dir())
+        .map(|s| (*s, FeedDir::new(&feed.root.join(s))))
+        .collect()
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SyncTarget {
     Dir(PathBuf),
@@ -27,6 +43,14 @@ pub enum SyncTarget {
 }
 
 impl SyncTarget {
+    /// The same target one directory down (`<to>/<sub>`).
+    pub fn join(&self, sub: &str) -> SyncTarget {
+        match self {
+            SyncTarget::Dir(p) => SyncTarget::Dir(p.join(sub)),
+            SyncTarget::Rsync(d) => SyncTarget::Rsync(format!("{d}/{sub}")),
+        }
+    }
+
     pub fn parse(s: &str) -> SyncTarget {
         let is_drive =
             s.len() >= 2 && s.as_bytes()[1] == b':' && s.as_bytes()[0].is_ascii_alphabetic();
@@ -138,6 +162,28 @@ pub fn sync(feed: &FeedDir, target: &SyncTarget, dry_run: bool) -> Result<SyncRe
             feed.root.display()
         )));
     }
+    let mut rep = SyncReport {
+        dry_run,
+        ..Default::default()
+    };
+    // sub-feeds first (each complete with its own pointers), then the game feed
+    for (name, sub) in sub_feeds(feed) {
+        let r = sync_one(&sub, &target.join(name), dry_run)?;
+        rep.sections.extend(
+            r.sections
+                .into_iter()
+                .map(|(s, n, b)| (format!("{name}/{s}"), n, b)),
+        );
+        rep.skipped_existing_objects += r.skipped_existing_objects;
+    }
+    let r = sync_one(feed, target, dry_run)?;
+    rep.sections.extend(r.sections);
+    rep.skipped_existing_objects += r.skipped_existing_objects;
+    Ok(rep)
+}
+
+/// One feed (no sub-feeds): `ORDER`, channels last.
+fn sync_one(feed: &FeedDir, target: &SyncTarget, dry_run: bool) -> Result<SyncReport> {
     let mut rep = SyncReport {
         dry_run,
         ..Default::default()

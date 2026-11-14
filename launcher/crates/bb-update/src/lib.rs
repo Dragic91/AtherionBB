@@ -10,6 +10,7 @@ pub mod feed;
 pub mod fsx;
 pub mod plan;
 pub mod state;
+pub mod tlspin;
 pub mod trust;
 
 pub use error::{Error, Result};

@@ -435,6 +435,15 @@ pub fn sign_file(file: &Path, signer: &Signer) -> Result<PathBuf> {
     Ok(out)
 }
 
+/// Checks `<file>.sig` (written by [`sign_file`]) against `keys`; returns the signing key id.
+pub fn verify_file(file: &Path, keys: &bb_sign::TrustedKeys) -> Result<String> {
+    let bytes = std::fs::read(file).map_err(io(file.display()))?;
+    let sig_path = PathBuf::from(format!("{}.sig", file.display()));
+    let sig = std::fs::read(&sig_path).map_err(io(sig_path.display()))?;
+    keys.verify(&bytes, &sig)
+        .map_err(|e| PublishError::Signing(format!("{}: {e}", file.display())))
+}
+
 /// Offline backup: re-seal a loaded key with a passphrase (scrypt + XChaCha20-Poly1305).
 pub fn key_export(signer: &Signer, out: &Path, pass: &[u8]) -> Result<()> {
     if out.exists() {

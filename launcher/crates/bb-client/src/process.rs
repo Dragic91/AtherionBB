@@ -219,4 +219,38 @@ mod tests {
         assert!(exit.exit_code.is_some());
         assert!(running_in(&root).is_empty());
     }
+
+    /// QoL "crash detection" (audit L8): exit code != 0, or exit 0 with a new file in `Errors\`, is a crash;
+    /// a clean exit with only old error files is not.
+    #[test]
+    fn crash_rule_exit_code_or_new_error_file() {
+        let t = tempfile::tempdir().unwrap();
+        let root = t.path().join("profile");
+        std::fs::create_dir_all(root.join("Errors")).unwrap();
+        std::fs::write(root.join("Errors").join("old.txt"), "earlier crash").unwrap();
+        let windir = std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into());
+        std::fs::copy(
+            Path::new(&windir).join("System32").join("PING.EXE"),
+            root.join("Ascension.exe"),
+        )
+        .unwrap();
+        // clean exit, only the old error file: not a crash
+        let ok = spawn(&root, &["-n".into(), "1".into(), "127.0.0.1".into()])
+            .unwrap()
+            .wait();
+        assert_eq!(ok.exit_code, Some(0));
+        assert!(!ok.crashed && ok.new_error_files.is_empty(), "{ok:?}");
+        // non-zero exit (PING with an unknown option): crash
+        let bad = spawn(&root, &["-badoption".into()]).unwrap().wait();
+        assert_ne!(bad.exit_code, Some(0));
+        assert!(bad.crashed, "{bad:?}");
+        // exit 0 but the client's crash reporter wrote a new file: crash, and the file is named
+        let h = spawn(&root, &["-n".into(), "2".into(), "127.0.0.1".into()]).unwrap();
+        std::fs::write(root.join("Errors").join("new.txt"), "crash dump").unwrap();
+        let e = h.wait();
+        assert_eq!(e.exit_code, Some(0));
+        assert!(e.crashed, "{e:?}");
+        assert_eq!(e.new_error_files.len(), 1);
+        assert!(e.new_error_files[0].ends_with("new.txt"));
+    }
 }

@@ -1,0 +1,42 @@
+P16-L5 — game-page hero <video> recovers after a failure without navigation (audit row L5), 2026-11-14
+=====================================================================================================
+Change: launcher/ui-v3/src/lib/components/HeroVideo.svelte. A failed loop (`broken`) gets a fresh, cache-busted try
+(`?r=<epoch>`) when (a) the art layer reports ready (engine event `client-art`; this path already existed since c1b6bcf),
+(b) the window becomes visible again (visibilitychange), (c) the network comes back (`online`), (d) on its own backoff
+4 s / 15 s / 60 s (reset once a loop plays). Before: (b)-(d) did not exist, so the game page's fixed Ironforge loop stayed on
+the poster until the page was left or the loop changed. Test hooks: `data-epoch` on the <video>; `window.__bbMockEmit`
+in mock builds only (src/lib/engine/mock.ts is swapped in by `--mode mock`, never in the app bundle).
+
+Test: launcher/ui-v3/scripts/video-check.mjs (npm run videotest), Playwright Chromium against `vite dev --mode mock`
+(scratch port 1432). The L5 cases answer the loop file with 404 first (poster fallback), then let it through and fire one trigger.
+`npm run check` (svelte-check --fail-on-warnings): 258 files, 0 errors, 0 warnings.
+
+Run with the fix:
+PASS  home: loop plays muted and is faded in [{"src":"hero-dwarf-hunter.webm","t":3.09,"paused":false,"muted":true,"shown":"1"}]
+PASS  home: paused while hidden [{"src":"hero-dwarf-hunter.webm","t":3.09,"paused":true,"muted":true,"shown":"1"}]
+PASS  home: resumes when visible again [{"src":"hero-dwarf-hunter.webm","t":3.89,"paused":false,"muted":true,"shown":"1"}]
+PASS  game: loop plays muted and is faded in [{"src":"hero-dunmorogh-ironforge.webm","t":3.12,"paused":false,"muted":true,"shown":"1"}]
+PASS  game: paused while hidden [{"src":"hero-dunmorogh-ironforge.webm","t":3.13,"paused":true,"muted":true,"shown":"1"}]
+PASS  game: resumes when visible again [{"src":"hero-dunmorogh-ironforge.webm","t":3.94,"paused":false,"muted":true,"shown":"1"}]
+PASS  reduced motion: poster only {"videos":0,"poster":{"src":"hero-dwarf-hunter-poster.webp","w":1280}}
+PASS  art-ready event: failed loop falls back to the poster []
+PASS  art-ready event: loop recovers on the same page in 790 ms (epoch 1) [{"src":"hero-dunmorogh-ironforge.webm?r=1","t":0.77,"paused":false,"muted":true,"shown":"1"}]
+PASS  art-ready recovery is immediate, not the 4 s backoff (790 ms)
+PASS  visible again: failed loop falls back to the poster []
+PASS  visible again: loop recovers on the same page in 785 ms (epoch 1) [{"src":"hero-dunmorogh-ironforge.webm?r=1","t":0.76,"paused":false,"muted":true,"shown":"1"}]
+PASS  visibility recovery is immediate (785 ms)
+PASS  backoff, no event: failed loop falls back to the poster []
+PASS  backoff, no event: loop recovers on the same page in 3856 ms (epoch 1) [{"src":"hero-dunmorogh-ironforge.webm?r=1","t":0.68,"paused":false,"muted":true,"shown":"1"}]
+
+Negative control: the same script against the previous HeroVideo.svelte (git HEAD, put back afterwards):
+PASS  home: resumes when visible again [{"src":"hero-dwarf-hunter.webm","t":3.93,"paused":false,"muted":true,"shown":"1"}]
+PASS  game: resumes when visible again [{"src":"hero-dunmorogh-ironforge.webm","t":3.95,"paused":false,"muted":true,"shown":"1"}]
+PASS  art-ready event: failed loop falls back to the poster []
+FAIL  art-ready event: loop recovers on the same page in 779 ms (epoch null) [{"src":"hero-dunmorogh-ironforge.webm?r=1","t":0.76,"paused":false,"muted":true,"shown":"1"}]
+PASS  art-ready recovery is immediate, not the 4 s backoff (779 ms)
+PASS  visible again: failed loop falls back to the poster []
+FAIL  visible again: loop recovers on the same page in 2586 ms (epoch null) []
+PASS  backoff, no event: failed loop falls back to the poster []
+FAIL  backoff, no event: loop recovers on the same page in 9224 ms (epoch null) []
+(the old art-ready line fails only because the old markup has no data-epoch; its loop did recover, which is the c1b6bcf path.
+"visible again" and "backoff, no event" never recover with the old component.)

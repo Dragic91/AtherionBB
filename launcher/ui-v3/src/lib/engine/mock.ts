@@ -65,6 +65,8 @@ function emit<K extends keyof EngineEvents>(event: K, payload: EngineEvents[K]) 
   handlers.get(event)?.forEach((h) => h(payload));
 }
 setShopEmitter(emit);
+// mock builds only (this file is swapped in by `--mode mock`): UI tests push engine events (scripts/video-check.mjs)
+if (typeof window !== "undefined") (window as unknown as { __bbMockEmit?: typeof emit }).__bbMockEmit = emit;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const clone = <T>(v: T): T => structuredClone(v);

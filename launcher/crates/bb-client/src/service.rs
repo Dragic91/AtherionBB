@@ -26,6 +26,9 @@ pub struct FeedConfig {
     pub token: Option<String>,
     pub channel: String,
     pub pinned: Option<String>,
+    /// `feedCaPin` (LAUNCHER.md §2.8 / §5, `bb_update::tlspin`): every feed fetch and object download of
+    /// this feed (and of its launcher-art sub-feed) accepts only a TLS chain holding this certificate.
+    pub ca_pin: Option<String>,
 }
 
 /// Feed URL rule: https anywhere; plain http only for loopback or a private LAN / tailnet
@@ -98,7 +101,11 @@ impl Engine {
 
     /// Fetch, verify signature + anti-rollback, persist `trust.json`, cache for offline use.
     pub async fn fetch(&self, feed: &FeedConfig) -> Result<Release> {
-        let mut client = bb_update::feed::FeedClient::new(feed.url.clone(), feed.token.clone())?;
+        let mut client = bb_update::feed::FeedClient::with_ca_pin(
+            feed.url.clone(),
+            feed.token.clone(),
+            feed.ca_pin.as_deref(),
+        )?;
         client.product = self.product.clone();
         let mut trust = TrustStore::load(&self.trust_file)?;
         let req = match &feed.pinned {
@@ -331,6 +338,7 @@ pub async fn run(
         })?;
         let mut o = DownloadOptions::new(f.url.clone());
         o.token = f.token.clone();
+        o.ca_pin = f.ca_pin.clone();
         o.parallel = t.parallel.clamp(1, 8);
         o.bandwidth_live = Some(t.bandwidth_kbps.clone());
         o.cancel = t.cancel.clone();
@@ -526,6 +534,21 @@ pub struct LaunchOptions {
 
 pub const LAUNCH_ARGS: [&str; 3] = ["-console", "-windowed", "-d3d9"];
 
+/// `Ascension.exe` arguments: `-hd 0` when the Ascension HD patches are off, then the allowed extra
+/// arguments ([`LAUNCH_ARGS`]) once each, in the given order; anything else is dropped.
+pub fn launch_args(ascension_hd_patches: bool, extra: &[String]) -> Vec<String> {
+    let mut args: Vec<String> = vec![];
+    if !ascension_hd_patches {
+        args.extend(["-hd".to_string(), "0".to_string()]);
+    }
+    for a in extra {
+        if LAUNCH_ARGS.contains(&a.as_str()) && !args.contains(a) {
+            args.push(a.clone());
+        }
+    }
+    args
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayStep {
@@ -657,15 +680,7 @@ pub fn play(p: &ProfileSpec, o: &LaunchOptions) -> PlayResult {
             detail: "removed a stale login ticket".into(),
         });
     }
-    let mut args: Vec<String> = vec![];
-    if !o.ascension_hd_patches {
-        args.extend(["-hd".to_string(), "0".to_string()]);
-    }
-    for a in &o.extra_args {
-        if LAUNCH_ARGS.contains(&a.as_str()) && !args.contains(a) {
-            args.push(a.clone());
-        }
-    }
+    let args = launch_args(o.ascension_hd_patches, &o.extra_args);
     let handle = match crate::process::spawn(root, &args) {
         Ok(h) => h,
         Err(e) => {
@@ -747,6 +762,99 @@ pub fn uninstall(root: &Path, remove_user_data: bool) -> Result<UninstallReport>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// QoL "launch options" (`-hd 0`, allow-listed extra arguments), audit L8.
+    #[test]
+    fn launch_args_hd_off_and_allow_list() {
+        let v = |x: &[&str]| x.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert!(launch_args(true, &[]).is_empty());
+        assert_eq!(launch_args(false, &[]), v(&["-hd", "0"]));
+        assert_eq!(
+            launch_args(
+                false,
+                &v(&["-windowed", "-evil", "-d3d9", "-windowed", "-console"])
+            ),
+            v(&["-hd", "0", "-windowed", "-d3d9", "-console"])
+        );
+        assert_eq!(
+            launch_args(true, &v(&["-hd", "0", "-console=x.dll"])),
+            Vec::<String>::new()
+        );
+    }
+
+    /// QoL "clean uninstall (keeps game files unless asked)", audit L8.
+    #[test]
+    fn uninstall_removes_owned_files_keeps_user_data_and_refuses_the_baseline() {
+        use bb_update::state::{State, StateFile};
+        let mk = |root: &Path| {
+            for (rel, body) in [
+                ("Ascension.exe", "exe"),
+                ("Data/common.MPQ", "mpq"),
+                ("WTF/Config.wtf", "SET x"),
+                ("Interface/AddOns/Mine/Mine.toc", "toc"),
+                ("Screenshots/a.jpg", "jpg"),
+                ("realmlist.wtf", "set realmlist 127.0.0.1"),
+            ] {
+                let p = root.join(rel);
+                std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+                std::fs::write(p, body).unwrap();
+            }
+            let meta = Meta::new(root);
+            std::fs::create_dir_all(&meta.dir).unwrap();
+            let f = |n: u64| StateFile {
+                sha256: "0".repeat(64),
+                size: n,
+                mode: Default::default(),
+                fingerprint: None,
+                component: None,
+            };
+            State {
+                schema: 1,
+                channel: "stable".into(),
+                version: "1.0.0".into(),
+                sequence: 1,
+                profile: "pristine".into(),
+                components: Default::default(),
+                pending_clear_cache: false,
+                updated_at: "2026-11-14T00:00:00Z".into(),
+                files: [
+                    ("Ascension.exe".to_string(), f(3)),
+                    ("Data/common.MPQ".to_string(), f(3)),
+                ]
+                .into_iter()
+                .collect(),
+            }
+            .save_to(&meta.state())
+            .unwrap();
+        };
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("p");
+        mk(&root);
+        let r = uninstall(&root, false).unwrap();
+        assert_eq!(r.removed_files, 2);
+        assert!(!root.join("Ascension.exe").exists() && !root.join("Data").exists());
+        assert!(!root.join(bb_update::state::META_DIR).exists());
+        assert!(!root.join("realmlist.wtf").exists());
+        for u in [
+            "WTF/Config.wtf",
+            "Interface/AddOns/Mine/Mine.toc",
+            "Screenshots/a.jpg",
+        ] {
+            assert!(root.join(u).exists(), "{u} kept");
+        }
+        assert_eq!(r.kept_user_dirs, ["WTF", "Screenshots", "Interface"]);
+        // asked to remove user data too: nothing left
+        let root2 = d.path().join("q");
+        mk(&root2);
+        uninstall(&root2, true).unwrap();
+        assert!(!root2.exists() || std::fs::read_dir(&root2).unwrap().next().is_none());
+        // the baseline snapshot is refused and untouched
+        let base = d.path().join("base");
+        mk(&base);
+        std::fs::write(base.join(crate::folder::BASELINE_MARKER), "").unwrap();
+        assert_eq!(uninstall(&base, false).unwrap_err().code, "baseline");
+        assert!(base.join("Ascension.exe").exists());
+    }
 
     /// P21: Play writes the ticket for the client, never into a step, last-play.json or a backup; a failed spawn
     /// removes it again; a stale ticket from a crashed run is removed before the next launch.

@@ -1,0 +1,62 @@
+P16-L2 (agent part) — signing-key offline backup + restore drill (audit row L2, human gate H10), 2026-11-14
+========================================================================================================
+Script: tools/publish/backup-signing-keys.ps1 (backup: -Target <folder>; drill: -Drill -From <backup folder>).
+New CLI: bb-publish verify-file --file <f> --keys <pub.json> (checks <f>.sig; tests/publish.rs
+verify_file_checks_a_detached_signature ... ok, key_export_round_trips_with_passphrase ... ok).
+Owner steps: docs/HUMAN_GATES.md H10 (1) a-d, docs/RUNBOOK.md §9a (incl. the real restore).
+
+Test run on a SCRATCH target (session scratchpad\keybackup-target on C:, not a USB stick -> the script's warning below),
+passphrase = 18 random bytes base64 in BB_BACKUP_PASSPHRASE for this process only (never printed, not stored).
+E:\Bronzebeard\secrets\signing hashes before == after (unchanged). Keys were copied nowhere else.
+
+--- backup ---
+WARNING: C: is not a removable drive: an OFFLINE backup belongs on a USB stick kept away from this PC
+[backup] E:\Bronzebeard\secrets\signing -> <scratchpad>\keybackup-target\bronzebeard-signing-backup-20261114-103317
+  PASS  key-export bb-feed-2026a (re-opened by bb-publish)
+  PASS  bb-feed-2026a.backup.key.json signs a probe accepted by the pinned key (ok: feed-keys.pub.json)
+  PASS  key-export bb-updater-2026a (re-opened by bb-publish)
+  PASS  bb-updater-2026a.backup.key.json signs a probe accepted by the pinned key (ok: updater-keys.pub.json)
+  PASS  bb-codesign-2026a.backup.pfx opens with the backup passphrase, same thumbprint, signs + verifies (ok: 503DF7C57F07FB3FEC8A956EB9914845A27AEB0C)
+  5cc5e2fac4d5158a6874e4181f7cc47fa7a13e087d7eb4bfb5ae7ad075f44277  bb-codesign-2026a.backup.pfx
+  6449115a892b0aaa33eadc7ea4098eaaf6d55437780a84418755a39d044db965  bb-codesign-2026a.cer
+  f65c7aff10dd928cccd62077459e72f3356b590683a8bd086a60ad40bd908a7e  bb-feed-2026a.backup.key.json
+  56f5c0a8cbe80ec299ada9475c847e33fddae14b7ac4e81b59e19121cf6cbd59  bb-updater-2026a.backup.key.json
+  b267198e40297b35392c6d1c587c069bb5ea091aa61142d22087d17558b72bce  README.txt
+BACKUP: PASSED -> <scratchpad>\keybackup-target\bronzebeard-signing-backup-20261114-103317
+Next: run the drill (-Drill -From "<scratchpad>\keybackup-target\bronzebeard-signing-backup-20261114-103317"), then unplug the stick and store it away from this PC.
+backup exit=0
+
+--- drill (right passphrase) ---
+[drill] restored <scratchpad>\keybackup-target\bronzebeard-signing-backup-20261114-103317 -> <scratchpad>\keydrill-scratch
+  PASS  sha256 bb-codesign-2026a.backup.pfx
+  PASS  sha256 bb-codesign-2026a.cer
+  PASS  sha256 bb-feed-2026a.backup.key.json
+  PASS  sha256 bb-updater-2026a.backup.key.json
+  PASS  sha256 README.txt
+  PASS  bb-feed-2026a.backup.key.json: restored key signs, signature verified (ok: feed-keys.pub.json)
+  PASS  bb-updater-2026a.backup.key.json: restored key signs, signature verified (ok: updater-keys.pub.json)
+  PASS  bb-codesign-2026a.backup.pfx: opens, thumbprint = pinned bb-codesign-2026a.cer, signs + verifies (ok: 503DF7C57F07FB3FEC8A956EB9914845A27AEB0C)
+  PASS  backup holds 3 key(s)
+[drill] scratch deleted
+RESTORE DRILL: PASSED
+drill exit=0
+
+--- drill (wrong passphrase: must fail) ---
+[drill] restored <scratchpad>\keybackup-target\bronzebeard-signing-backup-20261114-103317 -> <scratchpad>\keydrill-scratch2
+  PASS  sha256 bb-codesign-2026a.backup.pfx
+  PASS  sha256 bb-codesign-2026a.cer
+  PASS  sha256 bb-feed-2026a.backup.key.json
+  PASS  sha256 bb-updater-2026a.backup.key.json
+  PASS  sha256 README.txt
+  FAIL  bb-feed-2026a.backup.key.json: restored key signs, signature verified (sign failed: bb-publish: signing: wrong passphrase or damaged key file)
+  FAIL  bb-updater-2026a.backup.key.json: restored key signs, signature verified (sign failed: bb-publish: signing: wrong passphrase or damaged key file)
+  FAIL  bb-codesign-2026a.backup.pfx: opens, thumbprint = pinned bb-codesign-2026a.cer, signs + verifies (cannot open: The specified network password is not correct.
+)
+  PASS  backup holds 3 key(s)
+[drill] scratch deleted
+RESTORE DRILL: FAILED (3)
+wrong-pass drill exit=1
+
+Cleanup: scratch export <scratchpad>\keybackup-target deleted after the runs ("export deleted: True"); both drill scratch
+folders deleted by the script ("scratch left: False False"); no *.pfx / *.backup.key.json left in the scratchpad.
+Left for the owner (H10): run it with a real USB stick + a passphrase only they know, then the drill, store the stick offline.
