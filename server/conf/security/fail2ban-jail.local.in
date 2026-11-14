@@ -1,0 +1,47 @@
+# Bronzebeard fail2ban jails (P17.3) — rendered by server/scripts/76-security.sh render, NOT installed by it.
+# Install on the dedicated server: /etc/fail2ban/jail.d/bronzebeard.local + filter.d/bronzebeard-authserver.conf
+# (docs/SECURITY-HARDENING.md §3). Ban action = nftables (the table of nftables.conf.in).
+[DEFAULT]
+banaction = nftables-multiport
+banaction_allports = nftables-allports
+# never ban the operator's admin addresses or the tailnet
+ignoreip = 127.0.0.1/8 ::1 100.64.0.0/10 @SSH_ALLOW_SPACE@
+
+# authserver: wrong passwords. AzerothCore logs "'<ip>:<port>' [AuthChallenge] account X tried to login with invalid
+# password!" (AuthSession.cpp, logger server.authserver.hack, INFO) to Auth.log. The Auth appender writes no timestamp
+# (flags 0), so the filter uses the time fail2ban reads the line.
+[bronzebeard-authserver]
+enabled  = true
+port     = @AUTH_PORT@
+filter   = bronzebeard-authserver
+logpath  = @LOGS_DIR@/Auth.log
+backend  = auto
+maxretry = 8
+findtime = 10m
+bantime  = 1h
+bantime.increment = true
+bantime.maxtime   = 1w
+
+# banned/locked accounts hammering the login (same log, lower threshold is not useful: one line per attempt)
+[bronzebeard-authserver-banned]
+enabled  = true
+port     = @AUTH_PORT@
+filter   = bronzebeard-authserver[mode=banned]
+logpath  = @LOGS_DIR@/Auth.log
+maxretry = 20
+findtime = 10m
+bantime  = 6h
+
+# the operator's SSH (the server is the only "ssh-equivalent" login surface besides the game and the website)
+[sshd]
+enabled  = true
+port     = @SSH_PORT@
+mode     = aggressive
+backend  = systemd
+maxretry = 5
+findtime = 10m
+bantime  = 1h
+bantime.increment = true
+
+# Website/bb-api logins are NOT jailed here: bb-api already rate-limits per IP and asks for an ALTCHA proof-of-work
+# from the 3rd failure (WEBSITE §5.5/§5.8). Add a Caddy access-log jail only if abuse shows up in practice.

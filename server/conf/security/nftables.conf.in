@@ -1,0 +1,39 @@
+# Bronzebeard production firewall (P17.3) — rendered by server/scripts/76-security.sh render, NOT applied by it.
+# Applying it is the owner's step on the dedicated server, after the P17.6 decision (docs/SECURITY-HARDENING.md §2).
+# Default deny inbound; only what players and the operator need is open. MySQL (3306/33060) and bb-api (@API_PORT@)
+# stay on loopback and are never opened here. The update feed is reachable only over the tailnet interface (D-011).
+flush ruleset
+
+table inet bronzebeard {
+  set ssh_admin { type ipv4_addr; flags interval; elements = { @SSH_ALLOW@ } }
+
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    ct state invalid drop
+    iif lo accept
+    ip protocol icmp icmp type { echo-request, destination-unreachable, time-exceeded } limit rate 10/second accept
+    ip6 nexthdr icmpv6 accept
+
+    # operator: SSH only from the admin set or the tailnet, rate-limited (fail2ban adds bans on top)
+    tcp dport @SSH_PORT@ ip saddr @ssh_admin ct state new limit rate 10/minute accept
+    iifname "@TAILNET_IF@" tcp dport @SSH_PORT@ accept
+
+    # players: authserver + worldserver; new-connection rate limit per source against connection floods
+    tcp dport @AUTH_PORT@ ct state new meter auth_flood { ip saddr limit rate 30/minute burst 20 packets } accept
+    tcp dport @WORLD_PORT@ ct state new meter world_flood { ip saddr limit rate 30/minute burst 20 packets } accept
+
+    # website + bb-api behind Caddy (TLS); plain :80 only for the ACME challenge / redirect
+    tcp dport { 80, 443 } accept
+    udp dport 443 accept
+
+    # update feed: tailnet only (private while it carries client files, D-011)
+    iifname "@TAILNET_IF@" tcp dport @FEED_PORT@ accept
+
+    # everything else: dropped and counted
+    counter drop
+  }
+
+  chain forward { type filter hook forward priority 0; policy drop; }
+  chain output  { type filter hook output priority 0; policy accept; }
+}

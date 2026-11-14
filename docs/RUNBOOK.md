@@ -127,6 +127,25 @@ echo 'BB_WATCHDOG="systemd"' >> bronzebeard.env         # 60-start.sh keeps it r
 ```
 To turn it off: `62-watchdog.sh remove-unit` (or `stop`), and set `BB_WATCHDOG="off"`.
 
+## 1b. Soak test (GOAL §1 24 h, audit O6) — read-only
+```bash
+./scripts/72-soak.sh start --hours 24     # systemd --user timer <prefix>-soak.timer: one sample a minute, then the report
+./scripts/72-soak.sh status               # samples so far, minutes left, last sample
+./scripts/72-soak.sh report [--id ID]     # (re)write the report any time; verdict RUNNING until the end
+./scripts/72-soak.sh stop                 # end early (the samples stay)
+./scripts/72-soak.sh selftest             # verdict logic on synthetic samples
+```
+Per sample: `71-health.sh` JSON (into the soak's own health file, not `run/health.json`), authserver/worldserver pid +
+RSS + CPU % from /proc, MemAvailable, swap, load. The soak never starts, stops or restarts anything and never alerts.
+Data: `$RUN_DIR/soak/<id>/`; the report is copied to `docs/evidence/O6-soak-<id>.txt`. PASS = the full duration covered,
+≥ 95 % of the minute samples, no unplanned restart (a pid change without a maintenance flag), no CRIT sample outside
+maintenance, no new watchdog crash tail. Restarts under a maintenance flag (e.g. a 95-gate.sh deploy) are listed as
+planned and split the run into segments (the longest crash-free segment is reported).
+
+## 1c. Security hardening (P17.3) — prepared, not applied
+`./scripts/76-security.sh audit` (read-only) · `render` (configs for review) · `selftest` · `apply` (owner, on the
+dedicated server, after P17.6). Procedure and findings: `docs/SECURITY-HARDENING.md`.
+
 ## 2. Deploy a core change (the verify-then-deploy flow)
 
 Precondition: the change is merged into `bronzebeard/main` (§7). Then one command:
