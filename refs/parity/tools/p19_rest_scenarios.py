@@ -139,6 +139,7 @@ for q, giver, ender, t in ((11222, JAINA, VARIAN, 'Proof of Treachery'), (11223,
           {'action': 'assert', 'label': f'{q} {t} rewarded', 'actor': 'ally', 'metric': 'quest_rewarded', 'quest': q, 'equals': 1, 'within_ms': 5000}]
 # objective drops: kill and loot summoned copies of each creature the drop was added to; at least one drop must arrive
 R.append({'action': 'teleport', 'label': 'SETUP: drop checks on GM Island, away from guards and other creatures', 'actor': 'ally', 'map': 1, 'x': 16222.1, 'y': 16252.1, 'z': 12.5873})
+R.append({'action': 'learn', 'label': 'SETUP: Death Touch Copy 24080 kills outright', 'actor': 'ally', 'spell': 24080})
 DROPS = (('100584', 'Ghost Dust', 50, ['7068', '7069', '7070', '7071', '7072', '7075'] * 2),
          ('100585', 'Large Hydra Scale', 80, ['4374'] * 6),
          ('100586', 'Shard of Nevermelting Ice', 50, ['7428', '7429'] * 6))
@@ -148,11 +149,13 @@ for item, name, ch, ents in DROPS:
     for e in ents:
         k += 1
         a = f'mob{k}'
-        R += [{'action': 'summon', 'label': f'SETUP: a {e} (one of the creatures {name} {item} drops from at {ch}%)', 'actor': 'ally', 'as': a, 'entry': int(e), 'distance': 4, 'unowned': True},
-              {'action': 'set_health', 'label': f'SETUP: {a} at 1 health', 'actor': a, 'value': 1},
-              {'action': 'attack', 'actor': 'ally', 'target': a},
-              {'action': 'assert', 'label': f'{a} ({e}) is killed', 'actor': a, 'metric': 'alive', 'equals': 0, 'within_ms': 15000},
-              {'action': 'stop_attack', 'actor': 'ally'},
+        R += [{'action': 'set_aura', 'label': 'SETUP: clear Divine Shield (it lasts 12 s)', 'actor': 'ally', 'spell': SHIELD, 'stacks': 0},
+              {'action': 'set_aura', 'label': 'SETUP: clear Forbearance 25771', 'actor': 'ally', 'spell': 25771, 'stacks': 0},
+              {'action': 'set_aura', 'label': f'SETUP: fresh Divine Shield {SHIELD} for this fight', 'actor': 'ally', 'spell': SHIELD, 'stacks': 1},
+              {'action': 'assert', 'label': 'SETUP: ally is alive', 'actor': 'ally', 'metric': 'alive', 'equals': 1},
+              {'action': 'summon', 'label': f'SETUP: a {e} (one of the creatures {name} {item} drops from at {ch}%)', 'actor': 'ally', 'as': a, 'entry': int(e), 'distance': 4, 'unowned': True},
+              {'action': 'cast', 'label': f'kill {a} with Death Touch Copy 24080 (the player tags it)', 'actor': 'ally', 'spell': 24080, 'target': a},
+              {'action': 'assert', 'label': f'{a} ({e}) is killed', 'actor': a, 'metric': 'alive', 'equals': 0, 'within_ms': 5000},
               {'action': 'loot_creature', 'label': f'open the corpse of {a}', 'actor': 'ally', 'target': a}]
         R += [{'action': 'loot_slot', 'label': f'take loot slot {s}', 'actor': 'ally', 'slot': s} for s in range(8)]
         R.append({'action': 'close_loot', 'actor': 'ally'})
