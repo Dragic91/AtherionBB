@@ -77,9 +77,24 @@ Closed or prepared on 2026-11-14:
   placeholder removed, direct `/shop/checkout/return` tests; vitest 76/76, e2e+axe 238 passed (1 skipped by design),
   Lighthouse all ≥ 90, shop suite 29/30 (the failure is `vote.spec` axe target-size in shop CSS, owned by the shop agent).
   Staging build `npm run build:staging` → `website/dist-staging` ready. Evidence `P18-W-audit-close-20261114.txt`.
-- **Launcher L2/L3/L5/L6/L7/L8**: in progress in a separate agent at the time of this draft (feedCaPin TLS pinning, hero
-  video recovery, launcher-art sync, spec UNVERIFIED items, QoL evidence matrix, signing-key offline backup script). Their
-  results replace this line.
+- **Launcher L2/L3/L5/L6/L7/L8** (launcher commit `6ae628f`; workspace clippy -D warnings, 236 tests incl. failpoints,
+  cargo deny, svelte-check, engine-ts all pass):
+  - L3 `feedCaPin` wired (`crates/bb-update/src/tlspin.rs`): the presented chain must contain the pinned certificate;
+    the leaf is validated against it only. Feed, downloads, launcher-art, self-updater, `bb-launch --ca-pin`. 13 tests.
+    Live check against a scratch Caddy: default `tls internal` never sends the root, so the feed needs
+    `issuer internal { sign_with_root }`; with that, a root pin works. Helper `server/feed/ca-pin.ps1`.
+    Evidence `P16-L3-feed-ca-pin.txt`.
+  - L5 hero video retries when the window becomes visible again, when the network comes back, and after 4/15/60 s.
+    `npm run videotest`; evidence `P16-L5-hero-video-recovery.txt`.
+  - L6 `bb-publish sync` carries the signed `launcher-art/` sub-feed; bb-api test proves any valid session token can read it.
+    Evidence `P16-L6-launcher-art-sync.txt`.
+  - L7 the spec's UNVERIFIED items were closed or reasoned; only the two P21 auto-login items remain (live e2e).
+    Evidence `P16-L7-unverified-items.txt`.
+  - L8 QoL evidence matrix: 61 items (38 proven, 11 partial, 7 untested, 5 missing). 7 new tests. A false Settings
+    claim about automatic WTF backups was removed. Evidence `P16-L8-qol-matrix.txt`.
+  - L2 `tools/publish/backup-signing-keys.ps1` (export, re-open, test signature, SHA-256 list, `-Drill` restore);
+    `bb-publish verify-file`. Scratch run: backup PASSED, drill PASSED, wrong passphrase refused.
+    Evidence `P16-L2-signing-key-backup.txt`.
 
 ## 5. Open items
 
@@ -92,11 +107,20 @@ Closed or prepared on 2026-11-14:
 - 24 h soak with the gameplay harness driving load (the read-only soak covers stability of the idle/real-player realm only).
 - P15.1/P15.2 final verification runs, then the final version of this file.
 - L1 in-world proof of the launcher E2E: owned by the P21 autologin agent (live client e2e).
+- Launcher QoL gaps from the L8 matrix:
+  - missing: LAN/Tailscale feed auto-detect (its Settings switch currently does nothing), WTF sync, maintenance
+    banner, restart countdown, outdated-addon warning
+  - not cheap to test yet: account switch, addon profiles, single instance, open-folder buttons, realm-offline check,
+    resume after reboot
+- Shop CSS: `vote.spec` axe target-size on `.pack--best` (shop agent's paths).
 
 **Owner (O):**
 - P17.6 public operation decision → unblocks P17, P18.5 (staging hosting, TLS, security scan), real payments (P20-O1),
   vote sites, public screenshots (W5), public code signing (L11), applying P17.3 (`76-security.sh apply`).
-- H9 private git remotes for both repos (O2). H10 signing-key offline media + code-signing root trust on each PC (L2).
+- H9 private git remotes for both repos (O2). H10: run `backup-signing-keys.ps1` to a USB stick with your own
+  passphrase, run `-Drill`, store the stick offline, and trust the code-signing root on each PC (L2).
+- Feed https (L3): add the `sign_with_root` https site to the feed Caddy, run `ca-pin.ps1`, and set the pin plus the
+  https URL in `feed.json`.
 - H4 Ultra-HD pack (Z02, P13). H7 IDA licence (P9.3, P20.2). H5.2 in-game session (Z03, B03, B06, G02, G07, Onyxia, shop).
 - L1 second physical PC over Tailscale. Discord invite, domain, realm host, security mailbox, bug tracker (W4, site.yaml
   OWNER-ONLY lines). Real SMTP + captcha keys (W8). Visual sign-off of launcher and website (L10, W9).
