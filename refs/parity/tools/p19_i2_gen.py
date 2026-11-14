@@ -23,8 +23,11 @@ from p19_i1q7_common import (ITEM_SRC, LATER_WORDS, Spells, audit_rows, item_dbc
                              read_tsv)
 
 DB, SQLDIR, WORK = sys.argv[1], sys.argv[2], sys.argv[3]
+# mode i2b (owner rule 2026-11-14 "restore everything Ascension had"): the items I2 left alone (not obtainable,
+# out of scope, open test items) get the Bronzebeard cache values too, in their own file set; I2's items are skipped
+MODE = sys.argv[4] if len(sys.argv) > 4 else "i2"
 os.makedirs(WORK, exist_ok=True)
-PREFIX = "rev_20261121_70_bb_p19_i2"
+PREFIX = "rev_20261121_71_bb_p19_i2b" if MODE == "i2b" else "rev_20261121_70_bb_p19_i2"
 
 # ------------------------------------------------------------------ inputs
 audit = audit_rows("P19-items.tsv")
@@ -41,6 +44,24 @@ spells = Spells(read_tsv(f"{DB}/spell_dbc.tsv"))
 GATED_Q = {r["id"]: r["kind"].split("_")[0] for r in audit_rows("P19-quests.tsv") if r["kind"] in ("phase_gated", "classic_gated", "na_gated")}
 reach, why = reach_mod.compute(DB, spells, items, gated_quests=GATED_Q)
 BF_CAT = {r["entry"]: r for r in read_tsv(f"{DB}/coa_bloodforged_catalogue.tsv")}
+
+
+def bf_pairs(name_of):
+    """(base, Bloodforged copy) pairs as AscensionBloodforged.cpp RaidMapOf matches them: entry 6000000 + base or
+    + base % 100000, name "Bloodforged <base name>"."""
+    out = set()
+    for e2, nm in name_of.items():
+        v = int(e2) - 6000000
+        if v > 0 and nm.startswith("Bloodforged "):
+            for b2 in {v, v % 100000}:
+                if str(b2) in name_of and nm == "Bloodforged " + name_of[str(b2)]:
+                    out.add((str(b2), e2))
+    return out
+
+
+OUR_NAMES = {e2: r["name"] for e2, r in items.items()}
+PAIRS = bf_pairs(OUR_NAMES)
+PAIRED = {x for p_ in PAIRS for x in p_}
 IDBC = item_dbc()
 
 
@@ -149,7 +170,8 @@ def scope_of(e, b, c):
 # ------------------------------------------------------------------ field model
 # fields kept although live differs (owner decision rows in docs/OWNER-DECISIONS.md)
 KEEP_FIELDS = {("200001", "RequiredLevel"): "P19-I2e: P20 shop service potion usable below 60 (bb-P20-service-potions)",
-               ("910200", "RequiredLevel"): "P19-I2e: P20 shop service potion usable below 60 (bb-P20-service-potions)"}
+               ("910200", "RequiredLevel"): "P19-I2e: P20 shop service potion usable below 60 (bb-P20-service-potions)",
+               ("2021814", "RequiredLevel"): "P19-I2g: Dungeon Spoils open below level 15 (dungeon-spoils-below-pool-level-8541)"}
 DBC_ENFORCED = {"class": 0, "subclass": 1, "SoundOverrideSubclass": 2, "Material": 3, "displayid": 4, "InventoryType": 5,
                 "sheath": 6}
 GROUP = {}
@@ -349,10 +371,21 @@ for e in sorted(targets, key=int):
     b = targets[e]
     c = cache.get(e)
     if not c:
+        if MODE == "i2b":
+            done.append(dict(id=e, status="kept (not in cache)", name=items.get(e, {}).get("name", ""), fields="*",
+                             change_or_reason="not in the Bronzebeard cache", sql="", source="", proof=""))
         continue
     st, reason = scope_of(e, b, c)
     scope_counts[(b, st)] += 1
     src = f"itemcache.tsv.gz row {c['_row']}"
+    if MODE == "i2b":
+        if st == "in":
+            done.append(dict(id=e, status="in I2", name=c["name"], fields="*", change_or_reason=reason,
+                             sql="rev_20261121_70_bb_p19_i2_*", source=src, proof="bb-P19-I2-item-query-matches-cache"))
+            continue
+        # values as live sent them; availability (loot, vendors, phase gates) is not touched
+        reason = f"I2b ({st}): {reason}"
+        st = "in"
     if st != "in":
         done.append(dict(id=e, status={"out": "out-of-scope", "kept": "kept (not obtainable)"}.get(st, "open"),
                          name=c["name"], fields="*",
@@ -420,6 +453,23 @@ for e in sorted(targets, key=int):
             if stock_bits_equal(col, a, ours):
                 continue
         if col == "RequiredLevel" and d.get("ScriptName") == "item_ascension_prestigious_cache":
+            continue
+        if col == "name" and not same(col, a, ours) and (
+                (ours.startswith("Bloodforged ") and not (a or "").startswith("Bloodforged ")) or e in PAIRED):
+            # IsBloodforged (name prefix) and the base/copy name pairs drive Bloodforged drops and conversion:
+            # a rename is taken only when the cache keeps every pair of this item
+            names = dict(OUR_NAMES)
+            for x in {y for p_ in PAIRS if e in p_ for y in p_} | {e}:
+                if x in cache:
+                    names[x] = cache[x]["name"]
+            mine = {p_ for p_ in PAIRS if e in p_}
+            if (ours.startswith("Bloodforged ") and not (a or "").startswith("Bloodforged ")) or                     not mine <= bf_pairs({x: names[x] for x in {y for p_ in mine for y in p_} | {e}}):
+                open_fields[col] += 1
+                notes["kept"].append(f"name: live {a!r} would break the Bloodforged name marker/pair; kept")
+                continue
+        if col == "description" and "Bloodforged" in (ours or "") and "Bloodforged" not in (a or ""):
+            open_fields[col] += 1
+            notes["kept"].append("description: our Bloodforged marker drives IsBloodforged, kept")
             continue
         if col == "description" and (ours or "").startswith("@Worldforged@") and not (a or "").startswith("@Worldforged@"):
             open_fields[col] += 1
@@ -527,7 +577,7 @@ for e in sorted(targets, key=int):
                      fields=",".join(sorted({AUDIT_FIELD.get(x, x) for cols in per_group.values() for x in cols})),
                      change_or_reason=reason or ("set to the cache values" if files else
                                                  "server already sends the cache value (Item.dbc enforced / cooldown -1)"),
-                     sql=",".join(files), source=src, proof="bb-P19-I2-item-query-matches-cache" if files else ""))
+                     sql=",".join(files), source=src, proof=("bb-P19-I2b-item-query-matches-cache" if MODE == "i2b" else "bb-P19-I2-item-query-matches-cache") if files else ""))
 
 # ------------------------------------------------------------------ write SQL
 HEAD = ("-- Bronzebeard P19.I2: {title} of other-Ascension items as live Bronzebeard sent them\n"
@@ -537,6 +587,14 @@ HEAD = ("-- Bronzebeard P19.I2: {title} of other-Ascension items as live Bronzeb
         "-- CoA-only): loot, vendors, quests, crafting, Bronzebeard caches/bazaar/challenges, shop, Bloodforged, Worldforged;\n"
         "-- every other row is listed with its reason in refs/parity/P19-I2-done.tsv.\n"
         "-- Idempotent: {idem}.\n")
+if MODE == "i2b":
+    HEAD = ("-- Bronzebeard P19.I2b: {title} of other-Ascension items as live Bronzebeard sent them\n"
+            "-- Source: " + ITEM_SRC + " (what live Bronzebeard clients were sent,\n"
+            "-- SMSG_ITEM_QUERY_SINGLE_RESPONSE), row per statement. Fixes refs/parity/P19-items.tsv rows (line per statement).\n"
+            "-- Owner rule 2026-11-14 (restore everything Ascension had): the items P19.I2 left alone - not obtainable here,\n"
+            "-- out of scope (CoA collectibles, phase-gated, TBC/WotLK) and test items - take the cache values too. Only item\n"
+            "-- fields change; no loot, vendor or phase gate does (D-022). Status per item: refs/parity/P19-I2b-done.tsv.\n"
+            "-- Idempotent: {idem}.\n")
 os.makedirs(SQLDIR, exist_ok=True)
 for g, rows in sorted(changes.items()):
     with open(f"{SQLDIR}/{PREFIX}_{g}.sql", "w", encoding="utf-8", newline="\n") as fh:
@@ -565,14 +623,14 @@ if inserts:
             fh.write("INSERT INTO `item_template` (`entry`, " + ", ".join(f"`{k}`" for k in ks) + ") VALUES ("
                      + e + ", " + ", ".join(sql_val(k, cols[k]) for k in ks) + ");\n")
 
-with open(f"{WORK}/i2-done.tsv", "w", encoding="utf-8", newline="\n") as fh:
+with open(f"{WORK}/{MODE}-done.tsv", "w", encoding="utf-8", newline="\n") as fh:
     keys = ["id", "status", "name", "scope", "fields", "change_or_reason", "sql", "source", "proof"]
     fh.write("\t".join(keys) + "\n")
     for r in done:
         fh.write("\t".join(str(r.get(k, r["change_or_reason"] if k == "scope" else "")).replace("\t", " ")
                            for k in keys) + "\n")
-json.dump(expect, open(f"{WORK}/i2-expect.json", "w"))
-json.dump({"ladder": ladder_rows}, open(f"{WORK}/i2-ladder.json", "w"))
+json.dump(expect, open(f"{WORK}/{MODE}-expect.json", "w"))
+json.dump({"ladder": ladder_rows}, open(f"{WORK}/{MODE}-ladder.json", "w"))
 print("scope", sorted(scope_counts.items()))
 print("status", collections.Counter(r["status"] for r in done).most_common())
 print("fixed fields", fixed_fields.most_common())

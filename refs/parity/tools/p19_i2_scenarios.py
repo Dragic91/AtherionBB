@@ -15,13 +15,15 @@ import json  # noqa: E402
 from p19_i1q7_common import n, read_cache, read_tsv  # noqa: E402
 
 DB, WORK, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+MODE = sys.argv[4] if len(sys.argv) > 4 else "i2"  # i2b: the P19.I2b data checks only
+TAG = "I2b" if MODE == "i2b" else "I2"
 US, RS = "\x1f", "\x1e"
-expect = json.load(open(f"{WORK}/i2-expect.json"))
-done = list(csv.DictReader(open(f"{WORK}/i2-done.tsv", encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE))
+expect = json.load(open(f"{WORK}/{MODE}-expect.json"))
+done = list(csv.DictReader(open(f"{WORK}/{MODE}-done.tsv", encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE))
 changed = [r for r in done if r["status"] in ("fixed", "fixed (part open)")]
 cache = read_cache("itemcache.tsv.gz")
 items = read_tsv(f"{DB}/item_template.tsv", "entry")
-laddered = {e for e, _, _ in json.load(open(f"{WORK}/i2-ladder.json"))["ladder"]}
+laddered = {e for e, _, _ in json.load(open(f"{WORK}/{MODE}-ladder.json"))["ladder"]}
 
 FIELD_KEYS = {"stats": ["stats"], "damage": [f"dmg_{k}{i}" for i in (1, 2) for k in ("min", "max", "type")],
               "spells": [f"{f}_{k}" for k in range(1, 6) for f in ("spellid", "spelltrigger", "spellcharges",
@@ -63,11 +65,11 @@ for p, part in enumerate(parts, start=1):
         steps.append({"action": "assert", "label": f"{e} {r['fields'][:40]} as itemcache row {cache[e]['_row']}",
                       "actor": "p", "metric": "item_query_mismatches", "item": int(e),
                       "text": text_of(changed_expect(r)), "equals": 0, "within_ms": 5000})
-    write(f"bb-P19-I2-item-query-matches-cache-{p}", {
+    write(f"bb-P19-{TAG}-item-query-matches-cache-{p}", {
         "schema": 1,
-        "name": f"Bronzebeard P19.I2 data check {p}/{len(parts)}: obtainable Ascension items answer as live Bronzebeard did",
+        "name": f"Bronzebeard P19.{TAG} data check {p}/{len(parts)}: obtainable Ascension items answer as live Bronzebeard did",
         "contract": [
-            "Drift guard for refs/parity/P19-items.tsv zone ascension (batch I2, refs/parity/P19-I2-done.tsv). For every",
+            f"Drift guard for refs/parity/P19-items.tsv zone ascension (batch {TAG}, refs/parity/P19-{TAG}-done.tsv). For every",
             f"item the batch changed (entries {part[0]['id']}-{part[-1]['id']}, {len(part)} of {len(rows)}) the client",
             "sends CMSG_ITEM_QUERY_SINGLE and the SMSG_ITEM_QUERY_SINGLE_RESPONSE must carry the warcraft-reborn item",
             "cache value of each field the batch set (bonding, stats as the sent type:value list, spell slots as",
@@ -77,6 +79,9 @@ for p, part in enumerate(parts, start=1):
         "players": [{"id": "p", "race": 1, "class": 1, "level": 60}],
         "steps": steps})
 
+if MODE == "i2b":
+    print("data-check parts", len(parts), "items", len(rows))
+    sys.exit(0)
 # ------------------------------------------------------------------ in-game samples
 by_id = {r["id"]: r for r in changed}
 

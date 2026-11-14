@@ -28,8 +28,9 @@ Vellum, Skill Cards) N/A-BB; BWL/AQ/Naxx names and Atiesh phase-gated. Item leve
 as TBC only when no in-scope source exists (live Crow's Cache gives item level 95 Bloodforged gear).
 
   26,232 ids
-  12,245 obtainable (in scope)      11,510 fixed (10,756 fully, 754 with a field left open), 714 only open fields
-                                   (display ids), 10 already equivalent, 1 kept for review (P19-I2c)
+  12,245 obtainable (in scope)      11,503 fixed (10,750 fully, 753 with a field left open), 725 only open fields
+                                   (display ids, 1 spell), 14 already equivalent, 3 kept for review (P19-I2c/e)
+                                   (final state, after the fixes below; first pass: 11,510)
    9,293 kept: not obtainable       no source in our DB - another Ascension realm's item (e.g. Mystic Scrolls of CoA
                                    abilities, PvP rank sets, Demon Scrolls, raid tier sets of other realms)
    4,668 out of scope               2,373 CoA-only collectibles (P19-I2a), 1,371 phase-gated (1,266 Bloodforged copies
@@ -69,21 +70,46 @@ Rules beyond P19.I1:
 - open: display ids (1,466 items; server enforces client Item.dbc, P19-I2b = P19-I1d), 8 spell slots whose live spell
   is not in our Spell.dbc/spell_dbc, 12 Item.dbc-enforced class/subclass/material/inventory type/sheath fields.
 
-Verification (status at hand-back)
------------------------------------
-Core commits on bb/p19-i2 (pushed to remote bb, not merged): 852113cdf (8 SQL files, 13 scenarios), 2ea549f7d
-(scenario timeout 600 s). Build ~/bb-runtime/build-p19-i2 (clang 18, RelWithDebInfo, static, TOOLS_BUILD=all,
-BUILD_TESTING=ON, make -j4): rc 0. Settings: conf/verify-all.json -> run/verify-etc-p19-i2 (= verify-etc-fix-gate4
-with SourceDirectory -> the worktree), run/modules-p19-i2 (= modules-fix-gate4).
-- source stage alone: VERIFY ALL: PASSED (9 passed) .cache/verify-all/20261113-043903/report.json
-- full run final2 (source,build,unit,harness,gameplay; 184 scenarios = 13 new + 62 upstream cases naming a changed
-  item + 85 Bloodforged/Worldforged/Bazaar/vanity/shop/High Risk/Crow's Cache/challenge/cache system cases + the
-  item/quest bb-P19-* cases; list ~/bb-runtime/run/p19-i2/list-final.txt): STARTED after the release gate ended,
-  RESULT PENDING at hand-back -> ~/bb-runtime/run/verify-p19-i2/final2(.log); --gameplay-jobs 1 --gameplay-db-workers 2 (host memory limit). final1 (db-workers 4) was stopped in the build stage.
-- not yet done: negative run (data checks without the SQL = item_query_mismatches "before" count), parity re-run on
-  the verify world (after count).
-Expected metric: item_query_mismatches before = every field listed in the 12 data checks (11,509 items) differs on
-the base world; after = 0 (UNVERIFIED until final1 reports).
+Fixes after the first full verify (final3, 32 failures)
+--------------------------------------------------------
+- 17 of the 32 are outside the Bronzebeard scope (apps/coa-gameplay-test/bronzebeard_scope.py; the release gate never
+  runs them) and fail on the base too (run base1, I2 SQL held out): local-crows-cache, 6 bloodforged-rare/elite/
+  high-risk cases, hero-call-board-dungeon-diving-caches, bazaar-tokens-hourly-cap, callboard-dailies-bazaar-tokens,
+  callboard-cache-progress, high-risk-bloodforged-conversion, no-mail-challenge-takes-store-items-8966,
+  trainer-mystic-scroll-shop-not-outside-reborn, challenge-no-high-risk-loot, high-risk-fel-commutation-fallback-gear,
+  vanity-heirlooms-realm-level-60. Dropped from the selection (same rule as the gate).
+- caused by I2 and fixed in the generator (core cfd08e798, 72fef455c):
+  * Empty Dirgran's Pitcher 558973: live charges 0, ours -1 (used up on use) -> kept (P19-I2d)
+  * ITEM_FLAG_HAS_LOOT 0x4 on 7 containers (Dungeon Spoils, Cache of the Blood God, Adventurer's Cache, ...): live
+    clients never saw the server-side bit, AC opens a container only with it -> kept (P19-I2f)
+  * Race/Faction Change Potion 200001/910200 required level 60 on live -> kept 0 for the P20 shop (P19-I2e)
+  * Dungeon Spoils 2021814 required level 15 on live -> kept 0 (dungeon-spoils-below-pool-level-8541, P19-I2g)
+  * data checks no longer compare cooldowns the server takes from its SpellInfo (Gatorbite Axe 1567730)
+  * upstream scenarios follow live: item-chance-on-hit-without-ppm-10794 (Flamefist Claw 2.6 s), item-scaling-chest-
+    loot (Defias Turncoat's Jerkin 500815 armor 58)
+- Bloodforged: every server log shows "Bloodforged world drops ready: 1515 catalogue entries" (no template mismatch).
+
+Verification
+------------
+Core bb/p19-i2 (pushed to remote bb, not merged): 852113cdf, 2ea549f7d, cfd08e798, 72fef455c. Build
+~/bb-runtime/build-p19-i2 (make -j4, rc 0); settings conf/verify-all.json -> run/verify-etc-p19-i2 (= gate verify-etc
+with SourceDirectory -> the worktree), run/modules-p19-i2 (= gate run/verify-modules, identical), empty
+install-p19-i2-unused/etc/modules (server_modules_dir).
+- final4 (source,build,unit,harness,gameplay; 163 scenarios = the Bronzebeard-scope part of the touched/system list
+  + the item/quest bb-P19-* cases + the 13 new): source 9/9, build, unit, harness 163/0 PASSED; gameplay 161 passed,
+  2 failed -> dungeon-spoils-below-pool-level-8541 (fixed: P19-I2g) and bazaar-tokens-scaled-while-leveling
+  ("no matching nearby creature", timing under load; passes alone)
+- fix2 (source,gameplay; the 13 I2 cases, both failures and the spoils family, 19 cases):
+  VERIFY ALL: PASSED  ~/bb-runtime/run/verify-p19-i2/fix2/report.json
+Negative proof: base1 (same build, I2 SQL held out): all 13 bb-P19-I2-* cases FAIL (e.g. 410 ItemLevel/damage
+3 mismatching fields, Frostwolf Frostbiter still bound on receipt).
+item_query_mismatches / parity (refs/parity/tools/parity.py on SELECT-only exports):
+                                          before (base world)   after (fix2 world coa_test_a1390c57e612)
+  P19-items.tsv rows (all)                    45,960                 32,017
+  ascension differs rows / ids             43,524 / 26,232        29,581 / 15,486
+  p19_i2_gen.py on the world: items to fix    11,503                      0  (10,763 equivalent, 1,504 open, 4 kept)
+  data checks bb-P19-I2-item-query-matches-cache-1..12 (11,502 items): fail on base, 0 mismatches after.
+  What is left in the ascension bucket: the I2b items (below) and display ids.
 
 Generators (repo refs/parity/tools; read-only on their inputs): p19_i2_reach.py, p19_i2_gen.py, p19_i2_scenarios.py,
 p19_i2_touch.py; p19_i1q7_reach.py gained optional seeds/derived_extra (defaults keep P19.I1 output unchanged).
