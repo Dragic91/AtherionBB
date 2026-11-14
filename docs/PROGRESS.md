@@ -90,3 +90,12 @@ and the Destiny Weaver Experience Bonuses message. `verify_all.py --stages sourc
 (docs/evidence/INV-AB-verify-run.txt; per row docs/evidence/<ID>-inv-ab-verify.txt). Generators: tools/inv-ab/. Owner checks (client UI) per row.
 
 - 2026-11-14 P20 fix (owner report): launcher purchase → "Not found." on the website receipt (the browser's website login was another account than the launcher's; the API correctly hid the payment). Return links now carry a signed receipt token r (HMAC, 128 bit): the receipt shows status to any browser, never the wallet, with an 'other account' note; without r nothing changes. bb-api tests all PASS (shop.rs: anon+r OK, wrong r 404, no r 401); shop e2e 36/36 incl. the new cross-account test; live bb-api restarted. Client crash triage: 3 login-screen crashes = Discord overlay / AMD Adrenalin overlay injecting D3D11 into DXVK (amdxc32.dll AV); workaround: overlays off or launcher Graphics compatibility mode.
+
+- 2026-11-14 inv-efg (inventory rows E01-E05, E07, F01, F03, F05, G01-G04, G07 → AUTO-VERIFIED; E06 left to bb/p19-pvp). Core branch
+bb/inv-efg (base bronzebeard/main 4183cfb9c, head 1de8ade2c, pushed to bb): Mythic+ caches +13..+15 and recycle exclusion (E01), Heroic rows for
+SFK/Stockade/Deadmines + level-60 Heroic/Mythic walk-in from the client LFGDungeons rows (E03), per-boss raid loot lockout + commendation on
+every boss (E02), Spoils of Blood pool (E07), realm-wide achievements/titles at login (F05), Beginner's Book of Artisans in six towns + ring
+affixes from the cache (F01/F03), Onyxia raid tutorials (G03), harness capture/metric additions; 92 new bb-* scenarios. verify_all run 2
+(252 scenarios incl. regression sweep; source/build/unit PASSED, gameplay 248/252) + run 3a VERIFY ALL: PASSED (the 4 scenarios fixed after
+run 2). Evidence docs/evidence/<ID>-inventory-closure.txt; closure sections in docs/systems/<ID>.md; new defaults under OWNER-DECISIONS
+"Inventory closure defaults"; owner checks (client UI) per row.

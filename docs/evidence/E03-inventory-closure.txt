@@ -1,0 +1,72 @@
+# E03 inventory closure verification (branch bb/inv-efg), 2026-11-14
+HEAD: 1de8ade2c E02/F01 scenarios: lockout proven by taking the token, release gate without the area-trigger packet, Basalthane raiders on the threat list, Plate Mail fixture for the buckle
+Commits on bb/inv-efg since bronzebeard/main 4183cfb9c:
+1de8ade2c E02/F01 scenarios: lockout proven by taking the token, release gate without the area-trigger packet, Basalthane raiders on the threat list, Plate Mail fixture for the buckle
+4ff4fb7ba G03 Path to Ascension: Onyxia's Lair raid tutorials offered and verified (level 60 raid), Naxxramas still hidden; G01/G04 Bronzebeard-config scenarios
+23255dac6 F05 realm-wide achievements and titles shared at login; F01/F03/F05 scenarios (LW/Engineering kits, buckles and linings, XP colours, town books, shop companion, Codex price, secondaries, reputation, friends)
+a0fa6ca17 E04/E05/E07: High-Risk loss, Fel Commutation, gates, XP, Bloodforged, Crow's Cache, Hidden Cache scenarios; cross-faction party/raid/LFG/guild/AH/BG/arena/chat scenarios; Spoils of Blood from the observed Bloodforged pool
+d1b1f2292 E02 raids: loot lockout per boss instead of per raid, Raider's Commendation from every boss, scenarios for difficulties, flex, Basalthane, tokens, Hydraxian rep, arcanums, release gate
+69bb605ea E03 dungeon difficulties: Heroic rows for SFK/Stockade/Deadmines restored, Heroic/Mythic walk-in at level 60 (client LFGDungeons), Eye of Naxxramas elite as cached
+18c344cd3 E01 Mythic+: caches for +13 to +15, recycled chains left out of the recycler's caches, scenarios for first key, timed rewards and caps, champions, cache pools
+b4b96f751 test harness: auction list and contact list capture, Bloodforged count on object loot, chat_language metric
+
+Verify setup: WSL ~/bb-runtime/wt/inv-efg, conf/verify-all.json -> build ~/bb-runtime/build-inv-efg,
+worldserver ~/bb-runtime/run/verify-etc-inv-efg/worldserver.conf, modules ~/bb-runtime/run/modules-inv-efg
+(Bronzebeard realm config), run under the verify-slot flock with --gameplay-jobs 1 --gameplay-db-workers 2,
+--jobs 4, --base bb/bronzebeard/main.
+
+## run 2: full final selection (252 scenarios: every row scenario of E01-E05, E07, F01, F03, F05,
+## G01-G04, G07 plus an in-scope regression sweep) (/home/bronzebeard/bb-runtime/run/verify-inv-efg/run2/report.json)
+source   PASSED           77.4 s  15 passed, 0 failed
+build    PASSED            3.2 s  build
+unit     PASSED            0.9 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay FAILED         3606.3 s  248 passed, 4 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/run/verify-inv-efg/run2/report.json
+Run 2 failed only bb-E02-basalthane-custom-boss, bb-E02-boss-loot-lockout-per-boss, bb-E02-raid-release-stage-gate,
+bb-F01-belt-buckle-and-cloak-lining-craftables (scenario defects). Fixed in 1de8ade2c (those four JSON files only;
+no code, SQL or other scenario changed after run 2), then rerun in isolation:
+
+## run 3a: the four fixed scenarios (/home/bronzebeard/bb-runtime/run/verify-inv-efg/run3a/report.json)
+source   SKIPPED           0.0 s
+build    SKIPPED           0.0 s
+unit     SKIPPED           0.0 s
+harness  SKIPPED           0.0 s
+gameplay PASSED           94.2 s  4 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-inv-efg/run3a/report.json
+
+## E03 scenarios (final result per scenario: run 3a for the four fixed ones, else run 2)
+bb-E03-heroic-mythic-level-60-access :: passed :: run2
+bb-E03-eye-of-naxxramas-elite :: passed :: run2
+vanilla-dungeons-normal :: passed :: run2
+vanilla-dungeons-heroic :: passed :: run2
+vanilla-dungeons-mythic :: passed :: run2
+dungeon-boss-mythic-loot-and-marks :: passed :: run2
+stockade-mythic-boss-loot :: passed :: run2
+lfg-random-classic-heroic-queue :: passed :: run2
+lfg-random-classic-mythic-queue :: passed :: run2
+lfg-random-classic-heroic-reward :: passed :: run2
+lfg-random-classic-mythic-reward :: passed :: run2
+lfg-random-classic-heroic-spoils :: passed :: run2
+lfg-random-classic-mythic-spoils :: passed :: run2
+lfg-random-dungeon-requirements :: passed :: run2
+lfg-random-classic-mythic-listed-when-undergeared :: passed :: run2
+lfg-heroic-mythic-events-released :: passed :: run2
+lfg-custom-dungeons-open :: passed :: run2
+custom-dungeons-heroic-mythic-melee :: passed :: run2
+coa-creature-scaling :: passed :: run2
+dungeon-normal-boss-kit-damage :: passed :: run2
+dungeon-release-corpse-runner :: passed :: run2
+boss-leash-heroic-evade-11389 :: passed :: run2
+lfg-classic-dungeon-list-queues-random-classic :: passed :: run2
+dungeon-level-scaling-max-level-leader :: passed :: run2
+dungeon-level-scaling-target-floor :: passed :: run2
+dungeon-loot-scaling-max-level-leader :: passed :: run2
+dungeon-scaling-walk-in-stays-authored-11184 :: passed :: run2
+bb-A09-lfg-completion-xp-on-bosses :: passed :: run2
+vaults-creatures-stay-on-floor :: passed :: run2
+vaults-deceiver-emerge-and-tentacle-combat :: passed :: run2
+road-creatures-stay-on-floor :: passed :: run2
+road-embryo-lifts-fallen-player-10968 :: passed :: run2
+
+ROW RESULT: 32/32 passed -> every scenario of the row passed
