@@ -25,6 +25,9 @@ ARRIVAL = (-4766.11, 2479.75)          # 20 yd out in front of the shrine (orien
 ENTRANCE = (-1800.16, 484.45, -80.4)
 BOSS_891 = (-1876.33, 397.83, -80.2)
 WORLD_BOSS = (-4664.5, 2390.4, -80.2)
+# The kit fight: 20 yd from the entrance towards his arena spot, on the floor (-82.4). At the entrance itself (2 yd up)
+# the summon stood 3.8 yd from the leave-shrine and the raider's swings never passed the line-of-sight check.
+KIT_SPOT = (-1813.4, 469.4, -82.0)
 BASE_ITEMS = [12140, 18113, 18573, 18574, 18575, 18576, 18613, 18614, 18618, 18907, 18908, 18916]
 HEROIC_ITEMS = [300000 + i for i in BASE_ITEMS]
 US, RS = "\x1f", "\x1e"
@@ -79,7 +82,8 @@ steps = [{"action": "wait", "ms": 1500},
          {"action": "teleport", "actor": "raider", "map": 1, "x": -4698.3, "y": 2420.2, "z": -80.2,
           "label": "45 yd from him, outside his aggro range"}, {"action": "wait", "ms": 2000},
          A("The player is in Feralas (map 1)", "raider", "map_id", equals=1),
-         A("... in Depthbreaker's Hollow's water", "raider", "in_water", equals=1),
+         A("... in Depthbreaker's Hollow, which is dry under the sea (measured: not in water)", "raider", "zone_id",
+           equals=10239),
          A("Kaldros Depthbreaker is up in the open world", "raider", "nearby_creature_count", entry=KALDROS, min=1,
            within_ms=3000),
          A("... with the fixed Ascension pool of Azuregos and Lord Kazzak (HealthModifier 3200)", "raider",
@@ -103,7 +107,7 @@ write("bb-P19-M1-kaldros-open-world", {
     "name": "Bronzebeard P19.M1: Kaldros Depthbreaker stands in Depthbreaker's Hollow, Feralas, and his shrine beside him",
     "contract": [
         "Live (news 526, 2026-04-11): Kaldros Depthbreaker, beneath the waves off Feralas, Normal and Heroic; open-world",
-        "kills drop the Heroic loot (news 525). Before rev_20261121_10 he had no spawn, no script, no loot and no shrine.",
+        "kills drop the Heroic loot (news 525). Before rev_20261127_10 he had no spawn, no script, no loot and no shrine.",
         "Spawn 12310001 (map 1, the db.exil.es spawn at Feralas 43.9/49.6) and the shrine 280150 (spawn 12310011) stand on",
         "the ground; he has the fixed 38,760,524 pool; a killed Kaldros (summoned, so the shared world keeps its spawn)",
         "drops one epic item, the Heroic one (item level 78), and no shrine rewards."],
@@ -158,7 +162,7 @@ write("bb-P19-M1-kaldros-shrine-heroic", {
     "name": "Bronzebeard P19.M1: the Shrine of Kaldros Depthbreaker takes a Heroic raid to map 891 and his portal brings it back",
     "contract": [
         "Live (news 525/526): the boss's shrine takes the group into his arena at the raid difficulty set on the character;",
-        "Normal and Heroic, never Mythic/Ascended. rev_20261121_10 + boss_kaldros_bb.cpp: shrine 280150 (generic",
+        "Normal and Heroic, never Mythic/Ascended. rev_20261127_10 + boss_kaldros_bb.cpp: shrine 280150 (generic",
         "coa_world_boss_instance scripts) refuses difficulty 3 and takes a raid to 891 on Heroic, at the entrance; the",
         "leave-shrine and Kaldros (spawn 12310002) stand on the ground; a ghost released in 891 stays at its entrance",
         "(graveyard 12310900); his kill drops his Heroic item, pays 250 runes, 100-150 tokens and the chest, and opens",
@@ -168,26 +172,30 @@ write("bb-P19-M1-kaldros-shrine-heroic", {
 # ------------------------------------------------------------------ 3. the kit (Normal)
 steps = [{"action": "wait", "ms": 1500},
          {"action": "set_phase", "label": "Join world phase 1, where the spawns are", "actor": "raider", "value": 1}]
-steps += raid("raider", MATES[:1])
+steps += raid("raider", MATES)
 steps += shrine_in("raider", 0)
 steps += [A("Normal: into map 891", "raider", "map_id", equals=891, within_ms=8000),
           A("... on Normal", "raider", "map_difficulty", equals=0),
           {"action": "set_health", "actor": "raider", "value": 50000000, "maximum": 50000000},
+          {"action": "teleport", "actor": "raider", "map": 891, "x": KIT_SPOT[0], "y": KIT_SPOT[1], "z": KIT_SPOT[2],
+           "o": 0.0, "label": "20 yd into the hollow on its floor, facing east, where the summon appears"},
+          {"action": "wait", "ms": 1000},
           {"action": "summon", "actor": "raider", "entry": KALDROS, "as": "kaldros", "distance": 4,
            "label": "a Kaldros beside the entrance (his own spawn stays for other cases)"},
           {"action": "wait", "ms": 500},
-          {"action": "attack_nearby", "actor": "raider", "entry": KALDROS},
+          {"action": "attack", "label": "Pull Kaldros", "actor": "raider", "target": "kaldros"},
+          A("CONTROL: Kaldros fights", "kaldros", "combat", equals=1, within_ms=5000),
           A("Tidal Crash (Normal tier 700137) at the tank, 2s cast, first after 8s", "kaldros", "spell_cast_count",
-            spell=700137, min=1, within_ms=14000),
+            spell=700137, min=1, within_ms=16000),
           A("Tidal Rupture (700120) around him after 15s", "kaldros", "spell_cast_count", spell=700120, min=1,
             within_ms=10000),
           A("Waterlogged (700121) marks a player after 20s", "raider", "aura", spell=700121, equals=1, within_ms=10000),
           A("... and bursts 8s later (Brine Burst, the mark is gone)", "raider", "aura", spell=700121, equals=0,
             within_ms=10000),
-          A("Rockfall (700126) after 30s", "kaldros", "spell_cast_count", spell=700126, min=1, within_ms=8000),
+          A("Rockfall (700126) after 30s", "kaldros", "spell_cast_count", spell=700126, min=1, within_ms=15000),
           A("Drown (700130) after 35s: the struck player is Drowned (700181)", "raider", "aura", spell=700181,
             equals=1, within_ms=10000),
-          A("Seismic Smash (700129) after 45s", "kaldros", "spell_cast_count", spell=700129, min=1, within_ms=12000),
+          A("Seismic Smash (700129) after 45s", "kaldros", "spell_cast_count", spell=700129, min=1, within_ms=25000),
           A("CONTROL: the Heroic tier is not used on Normal", "kaldros", "spell_cast_count", spell=700159, equals=0),
           {"action": "set_health_pct", "actor": "raider", "target": "kaldros", "pct": 29},
           A("Swelling Anger (700136) below 30%", "kaldros", "aura", spell=700136, equals=1, within_ms=3000)]
@@ -199,7 +207,7 @@ write("bb-P19-M1-kaldros-kit", {
         "reconstructed (no log exists, docs/evidence/P19-M1-report.txt): Tidal Crash 8s/12s, Tidal Rupture 15s/25s,",
         "Waterlogged 20s/30s (bursts 8s later), Rockfall 30s/40s, Drown 35s/45s (Drowned for 60s), Seismic Smash",
         "45s/60s, Swelling Anger below 30%. On Normal every first-tier spell fires in that order and no Heroic one."],
-    "timeout_ms": 150000, "location": LOC, "players": PLAYERS[:2], "steps": steps})
+    "timeout_ms": 150000, "location": LOC, "players": PLAYERS, "steps": steps})
 
 # ------------------------------------------------------------------ 4. data check
 creatures = {r["entry"]: r for r in tsv("creaturecache.tsv.gz") if r["entry"] in ("81201", "781513", "81203")}

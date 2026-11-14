@@ -1,6 +1,6 @@
 P19.M1: maps with Bronzebeard content and no spawns - Kaldros 884/891 (C05), Twin Peaks 726 / Temple of Kotmogu 998
 (E06), Karazhan Crypts 1807 (owner decision). Worktree ~/bb-runtime/wt/p19-m1, branch bb/p19-m1, base bb/bronzebeard/main
-8db44b4e4 - 2026-11-13
+8db44b4e4 - 2026-11-13; merged with bronzebeard/main 1c80dfb9b and verified 2026-11-15 (section 3)
 =================================================================================================================
 
 Research output (all sources, reproducible): docs/evidence/P19-M1-research.txt (refs/parity/tools/p19_m1_research.py).
@@ -18,7 +18,7 @@ Kaldros Depthbreaker (maps 884 "Depthbreaker's Hollow" type 0, 891 "Kaldros Dept
  - NEW: open-world spawn. The db.exil.es export (CoA public DB, secondary source, refs/external-data-sources.md #9)
    creature_spawn 10001722: 81201 on map 1, Feralas 43.9/49.6 (zone-percent only). With the client's WorldMapArea 121
    that is (-4664.5, 2390.4): inside Depthbreaker's Hollow (WorldMapArea 2039, area 10239), whose navmesh floor there
-   is the sea floor at z -82.2 under the water surface at 0.2 ("sink beneath the waves").
+   is the sea floor (measured z -82.43, point_ground_gap; the server reports the hollow dry there: in_water 0, zone 10239).
  - NEW: the boss maps are copies of that hollow. Navmesh (server mmaps): 99% of map 884's vertices sit at the same
    place in map 1 (884 = the four Feralas tiles 40-41/26-27); 91% of map 891's vertices match 884 with
    x884 = -(y891 + 4266.67), y884 = x891 + 4266.67 (0% untransformed) - 891 is the hollow turned by 90 degrees,
@@ -58,9 +58,11 @@ Karazhan Crypts 1807
 
 2. What was built (core bb/p19-m1)
 ---------------------------------
-SQL data/sql/updates/pending_db_world/rev_20261121_10_bb_p19_m1_kaldros_depthbreaker.sql
+SQL data/sql/updates/pending_db_world/rev_20261127_10_bb_p19_m1_kaldros_depthbreaker.sql (was rev_20261121_10; renamed
+to sort after main's newest rev_20261125_01 and P19.I2's rev_20261126_70/71)
 (generated: refs/parity/tools/p19_m1_sql.py from p19_m1_kaldros.sql.in):
- - 81201 ScriptName boss_kaldros_bb, lootid 81201; coa_world_boss 81201 = 38,760,524 fixed (Azuregos/Kazzak's pool,
+ - 81201 ScriptName boss_kaldros_bb, lootid 81201, BaseAttackTime/RangeAttackTime 2000 (the cached template had 0, so
+   he never swung: 2000 as Azuregos, whose pool he shares - INFERRED, owner row P19-M1d); coa_world_boss 81201 = 38,760,524 fixed (Azuregos/Kazzak's pool,
    same HealthModifier: INFERRED).
  - creature_loot_template 81201: the 12 items LootMode 1 and their Heroic 3xxxxx versions LootMode 2, one equal-chance
    group (the exiles chances are equal), so the generic shrine death script's "one more per four players" works on
@@ -85,35 +87,56 @@ C++ modules/mod-coa-raid-difficulty/src/boss_kaldros_bb.cpp (+ one AddSC call in
    four players one item; 250 runes, 100-150 Bazaar Tokens, Treasures of Azeroth; weekly lockout on the kill).
 
 Scenarios (apps/coa-gameplay-test/scenarios, generator refs/parity/tools/p19_m1_scenarios.py)
- - bb-P19-M1-kaldros-open-world: shrine and open-world spawn on the ground, in the water, fixed pool; a killed
-   Kaldros drops one epic item, the Heroic one (ilvl 78), and no shrine rewards.
+ - bb-P19-M1-kaldros-open-world: shrine and open-world spawn on the ground, in zone 10239 (the hollow is dry under the
+   sea: in_water measured 0, so the zone is checked instead), fixed pool; a killed Kaldros drops one epic item, the
+   Heroic one (ilvl 78), and no shrine rewards.
  - bb-P19-M1-kaldros-shrine-heroic: difficulty 3 refused; Heroic raid into 891 at the entrance (zone 10239);
    leave-shrine and boss on the ground; ghost released in 891 stays at its entrance (graveyard 12310900); kill ->
    Heroic item, 250 runes, tokens, chest, Portal to Feralas -> back in front of the shrine.
- - bb-P19-M1-kaldros-kit: Normal tier spells fire in order (Tidal Crash, Tidal Rupture, Waterlogged on/off,
-   Rockfall, Drowned, Seismic Smash), no Heroic tier, Swelling Anger below 30%.
+ - bb-P19-M1-kaldros-kit: a 6-player raid on Normal; a Kaldros summoned 20 yd into the hollow on its floor
+   (-1813.4, 469.4); CONTROL he fights; Normal tier spells fire in order (Tidal Crash, Tidal Rupture, Waterlogged
+   on/off, Rockfall, Drowned, Seismic Smash), no Heroic tier, Swelling Anger below 30%.
  - bb-P19-M1-maps-data-matches-cache (data parity): creature queries 81201/781513/81203, gameobject queries 280150
-   (display/name/size) and the 12 Twin Peaks/Kotmogu objects (all fields), item queries of the 23 cached loot items.
+   (display/name/size) and the 12 Twin Peaks/Kotmogu objects (all fields), item queries of the 23 cached loot items
+   (18573 is cached only as 318573).
  - Related existing: bb-C05-world-boss-shrines, bb-C05-setis-heroic-lockout, bb-m05-ascension-maps,
    bb-e06-twin-peaks-flag-capture-win, bb-e06-temple-of-kotmogu-orbs-win, battleground-small-start.
- - Exploratory (not committed): PROBE-bb-P19-M1-ground (point_ground_gap / zone / in_water at every point). The z
-   values in the SQL are the navmesh floors (-82.2 boss, -82.41 graveyard point = WorldSafeLocs 6084); the probe was
-   meant to confirm them.
+ - Heights: the SQL z values are measured (PROBE-bb-P19-M1-ground, verify run t1, not committed): point_ground_gap
+   from -75 = 7.43 / 7.41 / 7.31 yd -> Kaldros -82.43 (both maps), shrine -82.41 (map 1), leave-shrine -82.31 (891).
 
-VERIFY ALL: NOT RUN. The build of ~/bb-runtime/build-p19-m1 never started: first the release gate (GATE-PENDING,
-95-gate.sh), then P19.I2's verify held the slot, and twice Claude Code stopped my background wait-then-build shell
-because the machine was low on memory. Nothing has been compiled: boss_kaldros_bb.cpp is unbuilt and every scenario is
-unrun. Ready to run when the slot is free (setup done: conf/verify-all.json, run/verify-etc-p19-m1,
-run/modules-p19-m1, ~/bb-runtime/run/p19-m1-waitbuild.sh then p19-m1-runverify.sh):
-  python3 -B tools/verify_all.py --settings conf/verify-all.json --gameplay-jobs 1 --gameplay-db-workers 2     --stages source,build,unit,gameplay --base bb/bronzebeard/main --jobs 4 --scenario bb-P19-M1-kaldros-open-world     bb-P19-M1-kaldros-shrine-heroic bb-P19-M1-kaldros-kit bb-P19-M1-maps-data-matches-cache bb-C05-world-boss-shrines     bb-C05-setis-heroic-lockout bb-m05-ascension-maps bb-e06-twin-peaks-flag-capture-win     bb-e06-temple-of-kotmogu-orbs-win battleground-small-start
-Risks to check in that run: the underwater placement of the spawns (spawn_placement may count them as submerged), the
-in_water assert, Drowned 700131/700174 carry an unknown custom effect 168 (we use 700181 only), first-cast timings
-under the simulated clock.
+3. Verification (2026-11-14/15)
+-------------------------------
+Runs in ~/bb-runtime/run/verify-p19-m1/ (all under the shared verify-slot lock, build ~/bb-runtime/build-p19-m1).
+ - t1-t4 (before this pass): t1 open-world failed its in_water assert (the hollow is dry) and the kit failed (no
+   fight); fixes then: in_water -> zone 10239, measured heights, BaseAttackTime 0 -> 2000. t2-t4: only
+   bb-P19-M1-kaldros-kit failed (Tidal Crash never cast / "CONTROL: Kaldros fights" = 0).
+ - Merge: bronzebeard/main 1c80dfb9b merged into bb/p19-m1 without conflicts (13 commits; no C++ changes, SQL only);
+   P19.M1 SQL renamed to rev_20261127_10 (after main's rev_20261125_01 and P19.I2's 20261126_70/71).
+ - The kit failure is not a flake: it failed alone (x2) and in the M1 batch (m2, x1, x3), every time the same way.
+   Diagnostics (x1-x3): the raider is at the entrance facing him 4 yd away, has him as victim, is not casting,
+   stunned, rooted, pacified or moving, his swing timer runs out and resets (334 -> 289 -> 2897 ms), but no swing
+   ever lands (melee_attack_count 0) and Kaldros (level 63, reach 1.5, faction 14) never enters combat. In
+   Unit::AttackerStateUpdate the remaining early return that fits is the line-of-sight check (most likely cause;
+   no LOS metric exists to read it directly): at the entrance spot the
+   summon stood 2 yd above the floor 3.8 yd from the leave-shrine 9610005. The earlier pass of the kit-diag probe
+   (diag1) was the exception, not the rule.
+ - Fix (scenario only, the boss is unchanged): the kit fight moved 20 yd into the hollow on its floor (z -82.0;
+   ground gap 7.43 there). x4 (kit alone): every assertion passed, swings land, every spell in order.
+ - A libc6 upgrade on the WSL host (2026-11-14 06:07) made the build's precompiled headers stale (m1: build FAILED
+   "stdint.h has been modified since the precompiled header"); the 6 cmake_pch*.pch files were deleted and rebuilt.
+ - FINAL final1 (source,build,unit,gameplay, base bb/bronzebeard/main, core 07fe6e02c): source 15 passed, build,
+   unit 1 test, gameplay 10 passed 0 failed (the 4 P19.M1 scenarios + the 6 related ones) -> VERIFY ALL: PASSED
+   (~/bb-runtime/run/verify-p19-m1/final1/report.json).
+ - Not verified: in-game by a person; his kit timers and fight layout remain a reconstruction (P19-M1a).
+   Drowned 700131/700174 carry an unknown custom effect 168 (we use 700181 only).
 
 Commits
- - core bb/p19-m1 37333e92a (pushed to bb; base 8db44b4e4 = the live gate-5 core, so no rebase was needed).
- - repo main: 5c4956c GUID-RANGES; this report, P19-M1-research.txt, refs/parity/tools/p19_m1_{research,sql,
-   scenarios}.py + p19_m1_kaldros.sql.in, OWNER-DECISIONS rows P19-M1a/b/c (M05-a, C05-k pointed at them).
+ - core bb/p19-m1 07fe6e02c (pushed to the Windows clone branch bb/p19-m1; NOT merged into bronzebeard/main):
+   37333e92a build, cc78af4c5 fixes (attack time, heights, raid kit, zone check), d163c7f7e merge of main 1c80dfb9b,
+   9522858d5 rename to rev_20261127_10, 07fe6e02c kit on the hollow floor.
+ - repo: 5c4956c GUID-RANGES; this report, P19-M1-research.txt, refs/parity/tools/p19_m1_{research,sql,
+   scenarios}.py + p19_m1_kaldros.sql.in, OWNER-DECISIONS rows P19-M1a/b/c/d (M05-a, C05-k pointed at them).
 
 Owner questions: P19-M1a (accept the Kaldros reconstruction), P19-M1b (map 884 left GM-only), P19-M1c (Karazhan
-Crypts N/A-BB, map stays closed).
+Crypts N/A-BB, map stays closed) - all owner-confirmed 2026-11-14; new P19-M1d (his 2000 ms swing time, default
+applied).
