@@ -117,3 +117,52 @@ Reproduce: p19_i1q7_export.sh coa_test_64624e88a7c8_world db-base <tables + shop
 recruit_rewards recruit_milestone_rewards coa_mc_token_loot coa_bloodforged_catalogue>; p19_i2_gen.py db-base sql work;
 p19_i2_scenarios.py db-base work scen.
 
+
+P19.I2b (owner rule 2026-11-14 "restore everything Ascension had") and the merge with main - 2026-11-14
+------------------------------------------------------------------------------------------------------
+Scope: the 13,987 ids I2 left alone (not obtainable 9,293, out of scope 4,668, open 26) take the warcraft-reborn cache
+values with the same field model (p19_i2_gen.py mode i2b); availability (loot, vendors, phase gates) is untouched.
+Status per item: refs/parity/P19-I2b-done.tsv: 11,241 fixed, 1,703 fixed with a field left open (display ids 2,708
+fields, 17 spell slots whose live spell is not in our Spell.dbc, Item.dbc-enforced class/subclass/material/...),
+1,039 open (only such fields), 2 equivalent, 2 kept for review (P19-I2h below; Aetherial Reliquary 8263512 charges -1, P19-I2d rule).
+Files (UPDATE count): rev_20261126_71_bb_p19_i2b_02_identity 1,055, _03_stats_armor 7,034, _04_damage 803,
+_05_spells 2,846, _06_bonding 2,878, _07_prices 4,403, _08_set_durability_disenchant 159. Data checks:
+bb-P19-I2b-item-query-matches-cache-1..13 (12,942 items).
+
+Migration names: I2 and I2b were rev_20261121_70/71; main now carries rev_20261124_10 (P19-REST) and rev_20261125_01
+(P20 bundle names), so both sets are renamed rev_20261126_70 / rev_20261126_71 to sort after them (regenerated
+byte-identical except the file names in the catalogue comments; nothing of them is applied live yet). Main's new files
+(P19.N5r, P19-REST, P20 bundle names) touch no item_template/item_dbc row; the merge had no conflicts.
+
+First full run b2 (I2 + I2b, 196 scenarios): harness 163/0, gameplay 191 passed, 5 failed. Rerun alone (rerun5):
+- bazaar-tokens-scaled-while-leveling: flake ("No matching nearby creature among 15", timing under load; also seen in
+  final4) - passes alone. No change.
+- bloody-jar-conversion, bloody-jar-confirmation (casting = 0): I2b set Bloody Jar 777999 spellid_1 to the live 200168
+  "Use Item Dummy!"; the server implements the jar through its own item-targeting Bloodforge 9977999
+  (AscensionBloodforging.cpp BloodyJarSpell, spell_ascension_bloody_jar, rev_20261014_01_bloody_jar_bloodforging.sql).
+  Fixed in the generator: KEEP_SPELLS 777999 keeps 9977999 (owner-decision row P19-I2h, default applied).
+- infused-infernos-infernal-strike ("Equipping applies the normal 30 s on-use cooldown", 0): the live cache row of
+  Infused, Infernos of Elemental Fury 998102 (row 51946, modes warcraft-reborn only, 3 captures) has spell 1 =
+  Subzero 910010 (chance on hit), spell 4 = PvE Power 101696 and no on-use spell, so I2b clears CoA's Infernal Strike
+  909834 slot as live sent it. The scenario tests a CoA addition live Bronzebeard did not have: moved to na-bb in
+  apps/coa-gameplay-test/bronzebeard-scope.json (owner-decision row P19-I2i, default applied: follow live). Infernal
+  Strike stays on Infernos, the Ignited (live 218129: 909837 on use, 3 min).
+- bb-P19-I2-items-in-game: its "not obtainable, kept as it was" control (Demon Scroll: Squadron Commander Vishax 404,
+  bonding 1, live 3) is now set by I2b; p19_i2_scenarios.py (mode i2 + the I2b done TSV) asserts the live bonding 3.
+
+Verification after the merge (core bb/p19-i2 746ccf4dc = df085bb84 + merge 13233d448 of bronzebeard/main 1c80dfb9b +
+the fixes above; pushed to the Windows clone as bb/p19-i2, not merged into bronzebeard/main):
+- c1 (source,build,unit,harness,gameplay; 197 = b2's list - infused-infernos-infernal-strike + the main scenarios that
+  name a changed item, bb-P19-N5r-kill-credits-match-cache and bb-P19-REST-quest-and-object-data-match-cache; list
+  ~/bb-runtime/run/p19-i2/list-c.txt): source 9/9, harness 163/0, gameplay 196 passed, 1 failed =
+  bazaar-tokens-scaled-while-leveling again ("No matching nearby creature among 14"). It fails in every full selection
+  (final4, b2, c1) and passes alone: its sibling normal-phase cases (bazaar-tokens-grey-while-leveling,
+  bazaar-tokens-scaled-max-level) kill the same Northshire Kobold Vermin spawns (guids 79992-80002) before it runs.
+  Upstream scenario-order dependency, not item data (the case only counts Bazaar Tokens 975001). Left open.
+- c3 (source,gameplay: bazaar-tokens-scaled-while-leveling alone): VERIFY ALL: PASSED
+  ~/bb-runtime/run/verify-p19-i2/c3/report.json
+- c2 (source,build,unit,harness,gameplay; the other 196): source 9/9, build, unit, harness 163/0, gameplay 196/0:
+  VERIFY ALL: PASSED  ~/bb-runtime/run/verify-p19-i2/c2/report.json
+Reproduce (WSL, ~/bb-runtime/run/p19-i2): p19_i2_gen.py db-base sql-c1 work-c1; p19_i2_gen.py db-base sql-c1b work-c1b
+i2b; p19_i2_scenarios.py db-base work-c1 scen-c1 i2 work-c1b/i2b-done.tsv; p19_i2_scenarios.py db-base work-c1b scen-c1b
+i2b. Runs: run/p19-i2/slotrun.sh under the verify-slot flock.

@@ -27,7 +27,7 @@ DB, SQLDIR, WORK = sys.argv[1], sys.argv[2], sys.argv[3]
 # out of scope, open test items) get the Bronzebeard cache values too, in their own file set; I2's items are skipped
 MODE = sys.argv[4] if len(sys.argv) > 4 else "i2"
 os.makedirs(WORK, exist_ok=True)
-PREFIX = "rev_20261121_71_bb_p19_i2b" if MODE == "i2b" else "rev_20261121_70_bb_p19_i2"
+PREFIX = "rev_20261126_71_bb_p19_i2b" if MODE == "i2b" else "rev_20261126_70_bb_p19_i2"
 
 # ------------------------------------------------------------------ inputs
 audit = audit_rows("P19-items.tsv")
@@ -172,6 +172,11 @@ def scope_of(e, b, c):
 KEEP_FIELDS = {("200001", "RequiredLevel"): "P19-I2e: P20 shop service potion usable below 60 (bb-P20-service-potions)",
                ("910200", "RequiredLevel"): "P19-I2e: P20 shop service potion usable below 60 (bb-P20-service-potions)",
                ("2021814", "RequiredLevel"): "P19-I2g: Dungeon Spoils open below level 15 (dungeon-spoils-below-pool-level-8541)"}
+# spell slots kept although live differs: the server implements the item through its own spell. Bloody Jar 777999:
+# live sent 200168 ("Use Item Dummy!", the server did the work); ours is the item-targeting Bloodforge 9977999 that
+# AscensionBloodforging.cpp (BloodyJarSpell) and spell_ascension_bloody_jar need (bloody-jar-conversion,
+# bloody-jar-confirmation). P19-I2h
+KEEP_SPELLS = {"777999": "P19-I2h: Bloody Jar casts the server's item-targeting Bloodforge 9977999 (AscensionBloodforging.cpp)"}
 DBC_ENFORCED = {"class": 0, "subclass": 1, "SoundOverrideSubclass": 2, "Material": 3, "displayid": 4, "InventoryType": 5,
                 "sheath": 6}
 GROUP = {}
@@ -381,7 +386,7 @@ for e in sorted(targets, key=int):
     if MODE == "i2b":
         if st == "in":
             done.append(dict(id=e, status="in I2", name=c["name"], fields="*", change_or_reason=reason,
-                             sql="rev_20261121_70_bb_p19_i2_*", source=src, proof="bb-P19-I2-item-query-matches-cache"))
+                             sql="rev_20261126_70_bb_p19_i2_*", source=src, proof="bb-P19-I2-item-query-matches-cache"))
             continue
         # values as live sent them; availability (loot, vendors, phase gates) is not touched
         reason = f"I2b ({st}): {reason}"
@@ -490,6 +495,11 @@ for e in sorted(targets, key=int):
         fixed_fields[fld] += 1
     # spells, slot for slot
     cs, ds = norm_slots(slots_of(c)), norm_slots(slots_of(d))
+    if e in KEEP_SPELLS and cs != ds:
+        cs = list(ds)
+        open_fields["spells"] += 1
+        notes["kept"].append(f"spells: live {[s[0] for s in norm_slots(slots_of(c)) if s[0] > 0]}, ours "
+                             f"{[s[0] for s in ds if s[0] > 0]}; kept ({KEEP_SPELLS[e]})")
     for k, (sl, ol) in enumerate(zip(cs, ds)):
         # live sent charges 0 where ours is negative on the same spell: negative charges make the server consume the
         # item when they run out (Item::SetSpellCharges / Player::DestroyItemCount), 0 would keep it forever

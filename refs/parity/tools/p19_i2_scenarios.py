@@ -3,7 +3,8 @@
 scenarios do not carry whole cache rows), and in-game samples for bonding, stats + spells, prices and one item that
 stays untouched because it is not obtainable on Bronzebeard.
 
-usage: p19_i2_scenarios.py <db export dir> <work dir> <scenario out dir>
+usage: p19_i2_scenarios.py <db export dir> <work dir> <scenario out dir> [i2|i2b] [i2b-done.tsv]
+(mode i2 with the P19.I2b done TSV: the not-obtainable control takes the live bonding P19.I2b gave it)
 """
 import os
 import sys
@@ -156,19 +157,31 @@ steps.append({"action": "assert", "actor": "p", "metric": "item_sell_price", "it
               "equals": C(price, "SellPrice"),
               "label": f"{nm(price)} {price} sells for {C(price, 'SellPrice')} as live (was {ours(price, 'SellPrice')})"})
 kb = ours(kept, "bonding")
-steps += query("p", kept, {"bonding": str(kb)},
-               f"{nm(kept)} {kept}: not obtainable on Bronzebeard, kept as it was (bonding {kb}; live {C(kept, 'bonding')})")
+# P19.I2b (owner rule 2026-11-14, restore everything): the not-obtainable control got the live bonding as well
+I2B = {r["id"]: r for r in csv.DictReader(open(sys.argv[5], encoding="utf-8"), delimiter="	", quoting=csv.QUOTE_NONE)}     if len(sys.argv) > 5 else {}
+kept_b = I2B.get(kept, {})
+if kept_b.get("status") in ("fixed", "fixed (part open)") and "bonding" in kept_b["fields"].split(","):
+    kb = C(kept, "bonding")
+    steps += query("p", kept, {"bonding": str(kb)},
+                   f"{nm(kept)} {kept}: not obtainable on Bronzebeard, bonding {kb} as live (P19.I2b; was {ours(kept, 'bonding')})")
+    control = (f"Control: {nm(kept)} {kept} has no Bronzebeard source; I2 left it alone and P19.I2b (owner rule: restore "
+               f"everything) gave it the live bonding {kb}.")
+else:
+    steps += query("p", kept, {"bonding": str(kb)},
+                   f"{nm(kept)} {kept}: not obtainable on Bronzebeard, kept as it was (bonding {kb}; live {C(kept, 'bonding')})")
+    control = f"Control: {nm(kept)} {kept} has no Bronzebeard source, so it keeps its CoA bonding although live differs."
 steps.append({"action": "assert", "actor": "p", "metric": "item_soulbound", "item": int(kept), "equals": 1 if kb == 1 else 0,
-              "label": f"{nm(kept)}: untouched bonding {kb}"})
+              "label": f"{nm(kept)}: bonding {kb}"})
 write("bb-P19-I2-items-in-game", {
     "schema": 1,
-    "name": "Bronzebeard P19.I2: obtainable Ascension items bind, carry stats and sell as live Bronzebeard; others untouched",
+    "name": "Bronzebeard P19.I2: obtainable Ascension items bind, carry stats and sell as live Bronzebeard; "
+            + ("a not-obtainable one as P19.I2b set it" if kept_b else "others untouched"),
     "contract": [
         "Batch I2 set the obtainable Ascension-range items to the warcraft-reborn item cache (refs/parity/P19-I2-done.tsv).",
         f"Samples (not on the native scaling ladder): {nm(boe)} {boe} (Ethereal Bazaar, bind on equip: not bound on",
         f"receipt), {nm(bou)} {bou} (bind on use mount), {nm(stat)} {stat} (High Risk Bloodforged drop: stats and",
         f"its PvP Power equip spell), {nm(wf)} {wf} (Worldforged upgrade: stats and armor), {nm(price)} {price} (sell",
-        f"price). Control: {nm(kept)} {kept} has no Bronzebeard source, so it keeps its CoA bonding although live differs.",
+        f"price). {control}",
         "Each item query matches the cache for the fields the batch set, and the server-side item carries the values."],
     "timeout_ms": 120000,
     "players": [{"id": "p", "race": 1, "class": 1, "level": 60}],
