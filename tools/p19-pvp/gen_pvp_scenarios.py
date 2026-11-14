@@ -129,11 +129,15 @@ def winter_arathi_basin(root):
                   {'action': 'wait', 'label': 'Let the teleport land', 'ms': 1000},
                   {'action': 'cast', 'label': f'and assaults the {name} banner', 'actor': 'alliance', 'spell': 21651,
                    'target_gameobject': entry},
-                  {'action': 'wait', 'label': 'The banner opening finishes', 'ms': 4000}]
-    steps += [check('alliance', 'server_packet_u32', 'The Stables show as assaulted by the Alliance (world state 1767)',
-                    opcode=707, row=1767, index=1, equals=1, within_ms=5000),
+                  # Opening 21651 casts for 8 s (Spell.dbc CastingTimeIndex 170 = 8000 ms); the next teleport would
+                  # interrupt a shorter wait
+                  {'action': 'wait', 'label': 'The 8-second banner opening finishes', 'ms': 9000}]
+    # SendNodeUpdate sends _iconCapture (1767) + state - 1: 1767 Alliance-held, 1768 Horde-held,
+    # 1769 Alliance-contested (BG_AB_NODE_STATE_ALLY_CONTESTED = 3), 1770 Horde-contested
+    steps += [check('alliance', 'server_packet_u32', 'The Stables show as assaulted by the Alliance (world state 1769)',
+                    opcode=707, row=1769, index=1, equals=1, within_ms=5000),
               check('alliance', 'server_packet_u32', 'All five bases become Alliance-held after the capture time '
-                    '(world state 1779 occupied bases = 5)', opcode=707, row=1779, index=1, equals=5, within_ms=70000),
+                    '(world state 1779 occupied bases = 5)', opcode=707, row=1779, index=1, equals=5, within_ms=90000),
               check('alliance', 'server_packet_u32', 'Alliance resources climb (world state 1776)', opcode=707, row=1776,
                     index=1, min=100, within_ms=20000),
               {'action': 'die', 'label': 'The Alliance player is killed at the Gold Mine', 'actor': 'alliance'},
@@ -158,7 +162,7 @@ def winter_arathi_basin(root):
             'Winter Arathi Basin (BattlemasterList 34, map 1681 "ABWinter") was a Bronzebeard battleground next to the',
             'original (alpha article 484; the client gives it the Arathi Basin WorldSafeLocs coordinates as 5821/5822 and',
             '5967-5973 and the Arathi Basin score frame). Level-60 Classic players queue for 34 and enter map 1681; after',
-            'the preparation the Alliance player assaults all five banners (world state 1767 Stables assaulted), holds',
+            'the preparation the Alliance player assaults all five banners (world state 1769 Stables Alliance-contested), holds',
             'them after the capture time (1779 = 5 bases), resources climb (1776), a killed player releases to the nearest',
             'held node graveyard on the winter map, and 1600 resources end the match with the Alliance as winner and honor',
             'paid; both players leave to the open world.'],
@@ -187,6 +191,12 @@ def alterac_valley_call_to_arms(root):
              check('ava', 'map_id', 'No Alterac Valley match starts with one player a side (minimum 20)', equals=0),
              {'action': 'battleground_testing', 'label': 'Battleground test mode waives the team-size minimum',
               'enabled': True},
+             # The battleground queue is only re-run on a join or a leave (the periodic update is arena-only), so avh
+             # leaves and re-joins: both updates now run with the minimum waived.
+             accept('avh', 'avh leaves the Alterac Valley queue', bg_type=1) | {
+                 'fields': [{'u8': 0}, {'u8': 0}, {'u32': 1}, {'u8': 144}, {'u8': 31}, {'u8': 0}]},
+             {'action': 'wait', 'label': 'Let the queue update after the leave', 'ms': 2000},
+             join('avh', 1, 'avh queues for Alterac Valley again'),
              {'action': 'wait', 'label': 'Let the queue invite both sides', 'ms': 8000},
              accept('ava', 'ava accepts the invitation'),
              accept('avh', 'avh accepts the invitation'),
@@ -282,12 +292,41 @@ def ascension_arenas(root, dbc):
             'steps': steps})
 
 
+def pvp_vendors_release_stage_2(root):
+    def near(entry, label, max_yd=20):
+        return check('hero', 'nearest_creature_distance', label, entry=entry, min=0, max=max_yd, within_ms=10000)
+    steps = [{'action': 'set_phase', 'actor': 'hero', 'value': 1},
+             {'action': 'teleport_to_spawn', 'actor': 'hero', 'guid': 9948053},
+             near(48053, 'At startup: phase 2 Thorne 48053 stands at his spawn', 0.5),
+             near(48066, 'At startup: phase 2 Vik "Angry" Smalls 48066 stands in Champion\'s Hall'),
+             near(48051, 'At startup: phase 1 Thorne 48051 stays'),
+             near(666682, 'At startup: phase 1 Quartermaster Hadwin stays'),
+             {'action': 'teleport_to_spawn', 'actor': 'hero', 'guid': 9949053},
+             near(49053, 'At startup: phase 2 Korgash 49053 stands at his spawn', 0.5),
+             near(49066, 'At startup: phase 2 Vik "Angry" Smalls 49066 stands in the Hall of Legends'),
+             near(49050, 'At startup: phase 1 Korgash 49050 stays (37.5 yd from the phase 2 spawn)', 40),
+             near(666683, 'At startup: phase 1 Warbringer Krogash stays')]
+    write(root, 'bb-p19-pvp-vendors-release-stage-2', {
+        'schema': 1,
+        'name': 'Bronzebeard P19 PvP: the realm starts at PvP vendor release stage 2 (Progression 2)',
+        'contract': [
+            'Bronzebeard ran PvP Progression 2 (news 520, Dec 2025; the warcraft-reborn creature cache holds Thorne 48053,',
+            'Korgash 49053 and both Vik "Angry" Smalls 48066/49066 with their level-60 stock), so the realm config sets',
+            'Ascension.PvPVendors.ReleaseStage = 2 (server/conf/coa.overrides.conf, owner row P19-PVP-c). With nothing',
+            'changed by the case, the worldserver has started events 197 and 198 at startup: the phase 2 vendors stand at',
+            'their spawns in Champion\'s Hall and the Hall of Legends and every phase 1 vendor stays. Needs the Bronzebeard',
+            'configuration; pvp-vendors-release-stage covers the stage switching under any configured stage.'],
+        'timeout_ms': 120000, 'location': {'map': 0, 'x': -8771.9, 'y': 412.5, 'z': 103.921, 'o': 1.57},
+        'players': [{'id': 'hero', 'race': 1, 'class': 5, 'level': 60}], 'steps': steps})
+
+
 def main():
     root, dbc = sys.argv[1], sys.argv[2]
     winter_warsong_gulch(root)
     winter_arathi_basin(root)
     alterac_valley_call_to_arms(root)
     ascension_arenas(root, dbc)
+    pvp_vendors_release_stage_2(root)
 
 
 if __name__ == '__main__':

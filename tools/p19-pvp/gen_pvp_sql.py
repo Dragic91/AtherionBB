@@ -108,9 +108,9 @@ def main():
     out.append('INSERT INTO `battleground_template` (`ID`, `MinPlayersPerTeam`, `MaxPlayersPerTeam`, `MinLvl`, `MaxLvl`, '
                '`AllianceStartLoc`, `AllianceStartO`, `HordeStartLoc`, `HordeStartO`, `StartMaxDist`, `Weight`, `ScriptName`, `Comment`) VALUES')
     rows = [
-        "(1, 20, 40, 60, 80, 611, 3.16312, 610, 0.715504, 100, 1, '', 'Alterac Valley (battleground) - Bronzebeard: Call to Arms weekends, 20-40 a side')",
-        "(34, 1, 15, %d, %d, 5821, 3.91571, 5822, 0.813671, 75, 1, '', 'Arathi Basin (Winter) (battleground)')" % bml[34][1:],
-        "(35, 1, 10, %d, %d, 5974, 3.14159, 5975, 0.151581, 75, 1, '', 'Warsong Gulch (Winter) (battleground)')" % bml[35][1:],
+        "(1, 20, 40, 60, 80, 611, 3.16312, 610, 0.715504, 100, 1, '', 'Alterac Valley (battleground)')",
+        "(34, 1, 15, %d, %d, 5821, 3.91571, 5822, 0.813671, 75, 1, '', 'Arathi Basin Winter (battleground)')" % bml[34][1:],
+        "(35, 1, 10, %d, %d, 5974, 3.14159, 5975, 0.151581, 75, 1, '', 'Warsong Gulch Winter (battleground)')" % bml[35][1:],
     ]
     for bg_id in sorted(ARENAS):
         a, h = ARENAS[bg_id]
@@ -120,7 +120,7 @@ def main():
         ho = math.atan2(ay - hy, ax - hx) % (2 * math.pi)
         name, min_level, max_level = bml[bg_id]
         rows.append(f"({bg_id}, 0, 5, {min_level}, {max_level}, {a}, {ao:.5f}, {h}, {ho:.5f}, {ARENA_START_MAX_DIST}, 1, '', "
-                    f"{sql_str(name + ' (arena)')})")
+                    f"{sql_str((name + ' (arena)')[:38])})")
     out.append(',\n'.join(rows) + ';')
     out.append('')
 
