@@ -141,7 +141,7 @@
         <div class="sw-list">
           <Switch bind:checked={draft.ascensionHdPatches} label="HD patches" hint="Off starts the client with -hd 0" />
           <Switch bind:checked={draft.clearCacheOnLaunch} label="Clear WDB cache on every launch" hint="The cache is also cleared once automatically when a release changes server data" />
-          <Switch bind:checked={draft.graphicsCompatibility} label="Graphics compatibility mode" hint="Disables DXVK (d3d9.dll) — try this if the game will not start" />
+          <Switch bind:checked={draft.graphicsCompatibility} label="Graphics compatibility mode" hint="Disables DXVK (d3d9.dll). Try this if the game will not start, or crashes at login with the Discord or AMD overlay on" />
           <Switch bind:checked={draft.disableGraphicsEnhancements} label="Disable graphics enhancements" hint="Disables dxgi.dll (ReShade and similar)" />
           <Switch bind:checked={draft.fixConfigRealmlist} label="Fix realmlist in Config.wtf" hint="Removes a stale SET realmList line that would point elsewhere" />
           <Switch bind:checked={draft.prefillAccountName} label="Fill in my account name in the game" hint="Writes SET accountName — never the password" />
