@@ -1,0 +1,112 @@
+P19-REST: the open rows of the deployed P19 content-parity batches (worktree p19-rest, branch bb/p19-rest,
+base bb/bronzebeard/main 8db44b4e4) - 2026-11-14
+=================================================================================================================
+
+Owner rule 2026-11-14: "please don't drop anything, restore everything Ascension had". Every open, restored-open and
+"not in any Bronzebeard cache" row of P19-q01 / Q23 / q456 / N16 / G13 / G2P1 / ONY got a final status (refs/parity/
+P19-*-done.tsv, reason prefixed "P19-REST 2026-11-14:"). Out of scope (other agents): P19-N45/N23/N5i, every missing
+creature (P19-N5r), items P19-I1/I2. No creature template was added or changed here.
+
+Sources re-checked for every open row (refs/parity/tools/p19_rest_exiles.py, p19_rest_quests.py, p19_rest_summary.py)
+---------------------------------------------------------------------------------------------------------------------
+  #1 Bronzebeard caches (ascension-data warcraft-reborn quest/creature/gameobject/item/npc/pagetext caches)
+  #3 Questie-X Bronzebeard DB (NPC/object/item/quest)
+  #9 db.exil.es export (SECONDARY): creature, creature_spawn (153,064 rows), creature_quest_starts/ends, quest_startend,
+     quest_objective_hotspot, gameobject, gameobject_spawn (0 rows), creature/gameobject/item/reference/pickpocket/
+     skinning loot, npc_vendor, items
+  also: pfQuest-ascension units, ascension-data lua harvest (gossips.tsv: no Bronzebeard row), stock ACDB base dump,
+     client DBCs (TaxiPath/TaxiPathNode/Lock/Spell/CreatureDisplayInfo), core and module code (npc_text/quest ids)
+  New findings that closed rows: #9 creature_loot for Dirge Quikcleave's three cooking quests; the Proof of Treachery
+  and Contractual Concern givers from the cached chain/text; #9 creature_spawn proving two Questie N1 points are ours;
+  P19-ONY having fixed the Prestor chain rows Q23 still listed; the client's TaxiPath 1984 for transport 70.
+
+Restored (core bb/p19-rest, data/sql/updates/pending_db_world/)
+---------------------------------------------------------------
+rev_20261124_10_bb_p19_rest_01_quests.sql
+  - 11222 Proof of Treachery / 11223 Return to Jaina: giver/ender INFERRED from the cached chain: 11222 PrevQuestID 11142
+    (Lady Jaina Proudmoore 4968 gives and takes it), cached Details speak as Jaina, Objectives "Speak to King Varian
+    Wrynn in Stormwind Keep"; 11223 = NextQuestInChain, Objectives "Speak to Lady Jaina Proudmoore". 11222 Jaina ->
+    Varian 29611, 11223 Varian -> Jaina.
+  - 100500 Ghostly Goulash / 100501 Hydra Scale Soup / 100503 Dirge's Nevermelt Ice Cream: quest_template from the cache
+    (rows 2346-2348), giver/ender Dirge Quikcleave 8125. Objective drops (no source before) from #9 creature_loot
+    (SECONDARY), exactly the creatures the cached text names: Ghost Dust 100584 50% from Purgation Isle 7068-7072/7075,
+    Large Hydra Scale 100585 80% from Strashaz Hydra 4374, Shard of Nevermelting Ice 100586 50% from 7428/7429.
+  - 255035 Contractual Concern: quest from the cache; giver INFERRED Zebel Shplit 449390 (the Details speaker owns the
+    port's boats and calls Snazzy "my southern operative"; Objectives "Find Zebel's southernmost operative"; he ends the
+    chain's 255037), ender Snazzy Boomsprocket 749258 (turn-in node). NextQuestInChain 255036 kept (his).
+rev_20261124_10_bb_p19_rest_02_objects.sql
+  - gameobject_template.name VARCHAR(100) -> VARCHAR(255); doodads 515526 (104 characters) and 518154 (127) from the cache.
+  - 70 "Sister Mercy" (type 15 MO_TRANSPORT, cache row): taxi path 1984 exists in the client (TaxiNodes 418 -> 419, 29
+    nodes on map 0, a loop over Searing Gorge); transports guid 12340001 (refs/parity/GUID-RANGES.md P19-REST).
+rev_20261124_10_bb_p19_rest_03_after_n5r.sql  (owner row P19-REST-b)
+  - 254049 Parts and Payback (cache row 2393) is written now; its giver/ender rows to Kwexle Niftcoil 65315 are
+    INSERT ... SELECT on his creature_template row (P19-N5r adds him with a spawn at the client turn-in marker).
+  - 18057 Wanted: Kethrevon the Dark / 18113 Wanted: The Speaker Kuuran: quest, six board starters/enders and the
+    rotation zone (28 / 1377) are all guarded on the creature (P19-N5r spawns both at their #9 creature_spawn rows);
+    without the creature the core would log an objective error. The file sorts after P19-N5r's SQL.
+    NOTE for P19-N5r: its decision gives The Speaker Kuuran faction 35 (friendly to all): a bounty target must be
+    attackable.
+GUID block 12340001-12349999 reserved (refs/parity/GUID-RANGES.md); used: transports guid 12340001. No creature or
+gameobject spawn was added: no restored row had a position source.
+
+Per batch (final status of the rows that were open)
+---------------------------------------------------
+P19-q01 (18 open): 0 restored, 18 no source.
+  Exact reasons in the TSV; e.g. 254006 (Ectoplasm Cannister 254000 has no position anywhere: #9 gameobject_spawn is
+  empty), 254007 (Nylrisa exists only as #9 creature 254007, no spawn), 254044 (Brother Bran only #9 creature 991487,
+  no spawn), 982259 (new: the rod drops 100% from Defias Fisherman 35913 in #9, but 35913 has no position and its
+  display is not in the client), 999931/999934 (report items in no loot table anywhere), and 9 rows whose NPC's cached
+  display is not in the client CreatureDisplayInfo.dbc (P19-N5i/N5r give such NPCs no spawn).
+P19-Q23 (80 open): 34 closed as fixed, 1 explained, 45 no source.
+  fixed (P19-ONY) 25 (the Prestor/Windsor chain giver/ender rows and the 4 disables, all in the current DB);
+  fixed (INFERRED) 5 (11222/11223 giver+ender, 255035); fixed 3 (100500/100501/100503); fixed (waits P19-N5r) 1
+  (254049); explained 1 (255118 scenario note: harness limit, the quest passes with its fixture);
+  no source 45: 9165 (new: #9 has Guard Didier's spawn, but Field Marshal Chambers 16254 has no position anywhere),
+  11159 (spell 42421 cast by nothing, no Bronzebeard source for the mechanic), 7202/7382 Korrak (12159 and 30023
+  unspawned everywhere), 14500-14503 (treasure enders have no identity), 17013/77741/254074/255027/... (items with no
+  source anywhere), 254082/254083 (Lyonel's camp object has no identity), and the givers whose display is missing
+  from the client.
+P19-q456 (68 open + 7): 2 fixed (waits P19-N5r) (18057, 18113), 9 explained (7 CoA-only quests kept; 2 Mythic+
+  N/A-BB), 64 no source (18 bounties whose target has an identity but no position; 17 kill-credit markers in no
+  source; 22 Mystic Scrolls quests with no giver anywhere; 3 commissions whose giver's display is missing from the
+  client; 1005300/1006500 bosses without a position; 1903543/865006).
+P19-N16 (55 open + 286 restored-open): 1 fixed (P19-G13: page 20030 now has its Memorial Plaque template), 30
+  explained, 310 no source.
+  explained: Uneasy Citizen 30719 x12 (Questie's local alias of 161791; our 161791 spawns stand at every point);
+  Porthannius 6780 (#9 spawn 46476 = our stock spawn at the Questie map %; the point converted wrong); npc_text
+  2693-2696/2846/2847 (P19-ONY scripts), 2714-2723 (P19-ONY gossip menus), 19175 (mod-destiny-weaver).
+  no source: 285 restored npc_texts and 25 stock texts whose NPC no source names (no gossip_menu in ours or stock, no
+  script reference, no NPC column in the npc cache, no gossip table in #9).
+P19-G13 (72 open): 1 fixed (transport 70), 39 explained (Questie markers, not objects), 3 kept (owner default
+  P19-REST-a: 102060 sparkle + Mysterious Gems 2200074/2200086 would add 3 startup sql errors), 29 no source
+  (14 pages in no source, 2 locks not in Lock.dbc, 13 spellcaster spells not in Spell.dbc).
+P19-G2P1 (16 open): 2 fixed (doodads 515526/518154), 7 kept (owner P19-P1q: 6 coarse pins, Explorer's Last Wish on
+  land), 7 no source (3 Worldforged items without an object identity, 4 dungeon pins without a floor/Z).
+P19-ONY (1 open): explained (the Horde chain is not in the live cache; the stock chain passes).
+Total: 603 rows closed; 0 open. 11 restored by the SQL here (+3 restored but waiting for P19-N5r), 26 proved fixed by
+later batches, 90 explained/owner-kept, 473 no source (reason per row).
+
+Scenarios (apps/coa-gameplay-test/scenarios, generated by refs/parity/tools/p19_rest_scenarios.py)
+-------------------------------------------------------------------------------------------------
+  bb-P19-REST-quest-and-object-data-match-cache: CMSG_QUEST_QUERY of 100500/100501/100503/255035/254049 = every cached
+    number and text fragment; CMSG_GAMEOBJECT_QUERY of 70/515526/518154 = every cached field incl. the full names.
+  bb-P19-REST-restored-quests-in-game: 11222/11223 taken from Jaina/Varian and turned in at the other; Ghost Dust,
+    Large Hydra Scale and Nevermelting Ice really drop (12/6/12 summoned creatures killed and looted; false-failure
+    chance < 1e-3); Dirge offers, completes and rewards 100500/100501/100503; Zebel offers 255035, Snazzy rewards it.
+
+Verify
+------
+NOT RUN YET. The run (refs: ~/p19rest/run_verify.sh run1; stages source,build,unit,harness,gameplay, --jobs 4
+--gameplay-jobs 1 --gameplay-db-workers 2, 46 scenarios = bb-P19-REST/Q01/Q23/Q456/G13/G2P1/N1/N6/ONY/Q7-*, list in
+~/p19rest/scenarios.txt) was queued on the shared slot behind the P19-I2 verify and was stopped by the session's
+low-memory guard before it started. Not restarted without the owner's go. Still to do: that run to VERIFY ALL: PASSED,
+then a negative run with the three rev_20261124_10_bb_p19_rest_* files held out (same binary, --stages gameplay,
+the two bb-P19-REST-* scenarios must fail on their DISCRIMINATING asserts), and an Errors.log line comparison.
+Checked so far: the three SQL files apply cleanly and idempotently (twice) on a scratch coa_test_ schema built from
+the verify world tables, with and without the P19-N5r creature templates (guards write 0 / all board rows).
+
+Commits
+-------
+ core bb/p19-rest (pushed to bb, base 8db44b4e4, not merged): 23a7ce053, e4081aca3, 1b0fc11da.
+ repo: tools refs/parity/tools/p19_rest_{exiles,quests,summary,gen,scenarios,done}.py, the 7 done TSVs, GUID-RANGES
+ (12340001-12349999), OWNER-DECISIONS P19-REST-a/b, this report. Live realm untouched, 95-gate.sh not run.

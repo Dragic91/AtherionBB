@@ -30,5 +30,5 @@ id	kind	field	status	reason	source_row
 170567	differs	Data1	fixed	lock 699	gameobjectcache 5662
 170568	differs	Data1	fixed	lock 699	gameobjectcache 5663
 170569	differs	Data1	fixed	lock 699	gameobjectcache 5664
-4903	horde_chain	cache	open	not in the live quest cache (also 4941 6566 6567 6568 6569 6570 6585 6601 6602): stock data kept; the chain works (bb-P19-ONY-horde-chain-quests)	-
+4903	horde_chain	cache	explained	P19-REST 2026-11-14: the Horde chain 4903-6602 is not in the live quest cache, so there is no live value to restore; the stock chain works end to end (bb-P19-ONY-horde-chain-quests PASSED) | earlier: not in the live quest cache (also 4941 6566 6567 6568 6569 6570 6585 6601 6602): stock data kept; the chain works (bb-P19-ONY-horde-chain-quests)	-
 4974	horde_chain	CompletedText	kept	matches the cache ("Return to your Capital."); QST turn-in node 131 lies in Booty Bay, ender kept Thrall 4949 (no other source)	questcache 1289
