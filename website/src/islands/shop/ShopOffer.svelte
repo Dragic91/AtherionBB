@@ -102,6 +102,7 @@
     try { await request('POST', `/shop/offers/${encodeURIComponent(o.sku)}/preview`); toast('success', 'Sent to the game: the try-on opens on your character at the next login or within a few seconds if you are online.'); }
     catch (e) { toast('error', apiErr(e)); }
   }
+  let lineBroken = $state<Record<string, boolean>>({}); // bundle-line thumbnails that failed to load
 </script>
 
 {#if error}<div class="notice notice--err" role="alert"><p>{error}</p><p><a href="/shop/browse/">Back to the shop</a></p></div>
@@ -184,8 +185,9 @@
           <h2 id="h-lines">This bundle includes</h2>
           <ul class="lines">
             {#each o.lines as l (l.sku)}
-              {@const li = iconUrl(art, l.icon)}
-              <li class={`q-border-${l.quality}`}>{#if li}<img src={li} alt="" width="40" height="40" />{:else}<span class="lglyph"><SIcon name="star" size={16} /></span>{/if}
+              <!-- v3: the content's own product render as the thumbnail (else its icon); a picture that fails shows the glyph -->
+              {@const li = visual(art, { sku: l.sku, name: l.name, icon: l.icon, category: null }, 'card').img ?? iconUrl(art, l.icon)}
+              <li class={`q-border-${l.quality}`}>{#if li && !lineBroken[l.sku]}<img class="lthumb" src={li} alt="" width="48" height="48" loading="lazy" decoding="async" onerror={() => (lineBroken[l.sku] = true)} />{:else}<span class="lglyph"><SIcon name="star" size={16} /></span>{/if}
                 <span class={l.owned ? 'owned' : `q-${l.quality}`}>{l.name}</span>{#if l.owned}<span class="visually-hidden">(already owned, not charged)</span>{/if}
                 <span class="r">{#if l.owned}<span class="badge badge--owned">Owned</span>{:else if l.priceDp}<Coin amount={l.priceDp} {art} />{/if}</span></li>
             {/each}

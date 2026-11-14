@@ -1,0 +1,15 @@
+P20 shop renders v3 - automated image QA (tools/shop-renders/qa-v3.mjs), 2026-11-14T11:32:18.193Z
+Output: E:/Bronzebeard/assets-private/shop-renders  (client-origin, private: D-010/D-011/D-032)
+Thresholds: {"bytes":{"hero":[15000,1600000],"card":[6000,900000],"cutout":[500,1600000]},"meanLum":10,"spread":6,"nearBlack":0.75,"cover":[0.35,0.85],"centreX":0.12,"centreY":0.18,"edge":0.015,"hole":0.45,"dhash":6,"colour":12,"bandCover":[0.35,0.95]}
+
+TOTAL offers 943  PASS 943  FAIL 0
+
+group      count  pass  fail  female-variant-ok
+mounts       146   146     0  -
+armor        282   282     0  269
+weapons      144   144     0  -
+pets         110   110     0  -
+spells       137   137     0  -
+toys          88    88     0  -
+bundles       18    18     0  -
+services      18    18     0  -

@@ -16,3 +16,5 @@ public/client-art/
 dist-private/
 # screenshots show client art: keep only screenshots/SHOTS.txt
 screenshots/*.png
+# v3 shop contact sheets (client-origin renders)
+screenshots/shop-v3/

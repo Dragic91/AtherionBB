@@ -56,10 +56,20 @@ window.renderModel = async (opts) => {
   const particles = hints.particleIntensity > 0 ? await createParticles(THREE, gltf, { seed: 7, alphaScale: hints.particleIntensity }) : null;
   if (particles) { scene.add(particles.group); particles.prewarm(3); }
   // long thin items (weapons) keep every vertex: the outlier filter would cut their tips
-  let points = opts.diagonal ? samplePoints(THREE, root) : robustPoints(samplePoints(THREE, root));
+  // characters (allPoints) too: the outlier filter cut the female mannequin's feet / long hems off the frame
+  let points = opts.diagonal || opts.allPoints ? samplePoints(THREE, root, 20000) : robustPoints(samplePoints(THREE, root));
   if (!points.length && particles) points = robustPoints(particles.points());
   if (!points.length) throw new Error('empty model');
-  const box = boxOf(THREE, points);
+  let box = boxOf(THREE, points);
+  const modelBox = box.clone(); // floor + contact shadow follow the model, not its particles
+  // particles close to the model (smoke on a ghost horse, flames on a crown) are part of the look: frame them too, so
+  // they are not cut by the frame edge; far-flung sparkles (outside the model box grown by 35 %) are ignored
+  if (particles && points.length && !opts.diagonal) { // weapons: framed on the item, its sparks / smoke may leave the frame
+    const grow = box.getSize(new THREE.Vector3()).multiplyScalar(0.35);
+    const big = box.clone().expandByVector(grow);
+    const near = particles.points().filter((q) => big.containsPoint(q));
+    if (near.length) { points = points.concat(near); box = boxOf(THREE, points); }
+  }
   const lights = studioLights(THREE, box, { shadows: true });
   scene.add(lights);
   // contact shadow catcher
@@ -67,7 +77,7 @@ window.renderModel = async (opts) => {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.38 }));
   ground.rotation.x = -Math.PI / 2;
   ground.scale.setScalar(Math.max(size.x, size.z, size.y) * 6);
-  ground.position.y = box.min.y - size.y * 0.002;
+  ground.position.y = modelBox.min.y - size.y * 0.002;
   ground.receiveShadow = true;
   if (opts.ground !== false) scene.add(ground);
   root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
@@ -92,12 +102,32 @@ window.renderModel = async (opts) => {
       while (roll < -90) roll += 180;
       frameCamera(THREE, cam, box, { ...view, roll });
     }
+    // centring pan (build.mjs auto-fit): shift the view by a fraction of the frame, perspective unchanged
+    const pan = opts.pan?.[shot.name === 'card' ? 'card' : 'hero'];
+    if (pan && (pan[0] || pan[1])) cam.setViewOffset(shot.w, shot.h, pan[0] * shot.w, pan[1] * shot.h, shot.w, shot.h);
     if (particles) particles.draw(cam);
     renderer.setClearColor(0x000000, 0);
     // backdrop shots: the studio backdrop is the scene background; cutout shot: transparent (additive layers never write
     // alpha, wow-model-core.js wowAdditive, so glows cannot leave black patches in the cutout)
     scene.background = shot.bg ? await bgTexture(shot.bg) : null;
+    // QA geometry mask (v3): every solid surface batch (WoW blend 0 opaque / 1 alpha-key) drawn flat white without its
+    // texture, glows / particles / floor hidden. Pixels covered here but transparent in the textured cutout are alpha
+    // holes in the subject (missing or wrong textures), as opposed to real gaps in the geometry.
+    const swapped = [];
+    if (shot.mask) {
+      const white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+      scene.traverse((o) => {
+        if (o === ground && o.visible) { swapped.push([o, 'v', true]); o.visible = false; return; }
+        if (!o.isMesh && !o.isPoints && !o.isSprite) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        const solidSurface = o.isMesh && mats.every((m) => (m.userData?.wowBlend ?? 0) <= 1);
+        if (solidSurface) { swapped.push([o, 'm', o.material]); o.material = white; }
+        else if (o.visible) { swapped.push([o, 'v', true]); o.visible = false; }
+      });
+      if (particles) { swapped.push([particles.group, 'v', particles.group.visible]); particles.group.visible = false; }
+    }
     renderer.render(scene, cam);
+    for (const [o, k, v] of swapped) { if (k === 'm') o.material = v; else o.visible = v; }
     out[shot.name] = renderer.domElement.toDataURL('image/png');
   }
   return { ...out, emitters: particles ? particles.count : 0, box: { min: box.min.toArray(), max: box.max.toArray() }, clip: clip ? clip.name : null };

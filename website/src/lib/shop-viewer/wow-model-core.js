@@ -17,14 +17,43 @@ export function wowAdditive(THREE, m) {
 }
 
 /** WoW M2 blend modes (glTF material extras.wowBlend, set by tools/shop-renders/lib/gltf.mjs) -> three.js state. */
-export function applyWowMaterials(THREE, root, { additiveIntensity = 1 } = {}) {
+export function applyWowMaterials(THREE, root, { additiveIntensity = 1, solidBlend = false, solidAdditive = false, hide = [] } = {}) {
   root.traverse((o) => {
     if (!o.isMesh) return;
     const mats = Array.isArray(o.material) ? o.material : [o.material];
-    for (const m of mats) {
+    // hide (per-model hint): static effect layers that read as flat planes in a still (UV-scrolled lightning / feather
+    // cards are animated in game; three.js shows them frozen), matched by material name prefix
+    if (hide.length && mats.some((m) => hide.some((h) => (m.name || '').startsWith(h)))) { o.visible = false; return; }
+    for (let m of mats) {
       const x = m.userData || {};
       const blend = x.wowBlend ?? 0;
-      if (blend === 2) { m.transparent = true; m.depthWrite = false; }
+      // solidBlend (hint for 'ghost' bodies: celestial / spectral skins whose alpha-blended body texture reads as an empty
+      // silhouette in a still): the alpha-blended body is drawn opaque, so the creature has a solid, readable body
+      if (blend === 2 && !solidBlend) { m.transparent = true; m.depthWrite = false; }
+      if (blend === 2 && solidBlend) {
+        if (m.isMeshBasicMaterial) {
+          // unlit body (celestial skins): lit + a little self-glow, so the solid body keeps its shape under the studio lights
+          const lit = new THREE.MeshStandardMaterial({ map: m.map, roughness: 0.55, metalness: 0.15, emissive: 0xffffff, emissiveMap: m.map, emissiveIntensity: 0.55, side: m.side });
+          lit.userData = m.userData; lit.name = m.name;
+          if (Array.isArray(o.material)) o.material[o.material.indexOf(m)] = lit; else o.material = lit;
+          m.dispose();
+          m = lit;
+        }
+        m.transparent = false; m.depthWrite = true; m.alphaTest = 0; m.blending = THREE.NormalBlending;
+        m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n\tgl_FragColor.a = 1.0;'); };
+        m.customProgramCacheKey = () => 'wow-solid';
+      }
+      // solidAdditive (hint for spectral creatures whose whole body is an additive glow): the body batches (large, many
+      // triangles) are drawn as a solid, lit, self-glowing surface; small glow cards stay additive
+      if ((blend === 3 || blend === 4) && solidAdditive && (o.geometry?.index?.count ?? 0) > 600) {
+        const lit = new THREE.MeshStandardMaterial({ map: m.map, roughness: 0.5, metalness: 0.1, emissive: 0xffffff, emissiveMap: m.map, emissiveIntensity: 0.8, side: m.side });
+        lit.userData = m.userData; lit.name = m.name;
+        lit.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n\tgl_FragColor.a = 1.0;'); };
+        lit.customProgramCacheKey = () => 'wow-solid-add';
+        if (Array.isArray(o.material)) o.material[o.material.indexOf(m)] = lit; else o.material = lit;
+        m.dispose();
+        continue;
+      }
       if (blend === 3 || blend === 4) {
         wowAdditive(THREE, m);
         if (additiveIntensity !== 1) m.opacity *= additiveIntensity;
@@ -49,7 +78,7 @@ export function applyWowMaterials(THREE, root, { additiveIntensity = 1 } = {}) {
  */
 export function renderHints(gltf) {
   const x = gltf?.parser?.json?.asset?.extras || {};
-  return { particleIntensity: x.particleIntensity ?? 1, additiveIntensity: x.additiveIntensity ?? 1 };
+  return { particleIntensity: x.particleIntensity ?? 1, additiveIntensity: x.additiveIntensity ?? 1, solidBlend: x.solidBlend ?? false, solidAdditive: x.solidAdditive ?? false, hide: x.hide ?? [] };
 }
 
 /** Animation to show while idle: the named one, else "Stand", else the first clip. */

@@ -24,14 +24,15 @@
     {#if offer.discountPct}<span class="badge badge--sale">Sale −{offer.discountPct}%</span>{/if}
     {#if offer.traits.new}<span class="badge badge--new">New</span>{/if}
     {#if offer.traits.limited && offer.availableTo}<span class="badge">Limited</span>{/if}
-    {#if offer.bundlePriceDp !== null}<span class="badge badge--sale">You own {offer.ownedLines.length} of {offer.lineCount}</span>{/if}
+    {#if offer.bundlePriceDp !== null}<span class="badge badge--sale">You own {offer.ownedLines.length} of {offer.lineCount}</span>
+    {:else if offer.kind === 'bundle' && offer.lineCount}<span class="badge badge--count">{offer.lineCount} items</span>{/if}
   </div>
   <button class="pcard__wish" type="button" aria-pressed={isWished} aria-label={`${isWished ? 'Remove' : 'Add'} ${offer.name} ${isWished ? 'from' : 'to'} your wishlist`} onclick={async () => { const r = await toggleWish({ ...offer, wishlisted: isWished }); if (r !== null) wished = r; }}>
     <SIcon name="heart" size={18} />
   </button>
   <div class="pcard__body">
     <p class="pcard__kind">{offer.categoryName ?? KIND[offer.kind]}</p>
-    <h3 class="pcard__name"><a class={`q-${offer.quality}`} href={href}>{offer.name}</a></h3>
+    <h3 class="pcard__name" title={offer.name}><a class={`q-${offer.quality}`} href={href}>{offer.name}</a></h3>
     {#if offer.saleEndsAt}<p class="pcard__ends"><SIcon name="clock" size={13} /><span>Ends in {left(offer.saleEndsAt, clock.now)}</span></p>
     {:else if offer.availableTo}<p class="pcard__ends"><SIcon name="clock" size={13} /><span>Available for {left(offer.availableTo, clock.now)}</span></p>{/if}
     <div class="pcard__foot">

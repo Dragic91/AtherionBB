@@ -45,6 +45,20 @@ async function regionPng(path, w, h) {
     .resize(w, h, { fit: 'fill' }).png().toBuffer();
 }
 
+// Neutral base outfit (v3 art direction: no bare mannequin under a single piece, a tabard or a worn look): the client's
+// own Blackened Defias Armor / Leggings / Boots / Gloves displays - plain charcoal cloth and leather, full sleeves, on both
+// genders. Only slots the offer leaves empty are filled; a shirt offer keeps its chest slot free, a robe its legs.
+export const BASE_OUTFIT = { 5: 6371, 7: 22147, 8: 17001, 10: 22146 };
+export function outfitFor(items) {
+  const has = new Set(items.map((i) => i.inv));
+  const add = [];
+  if (!has.has(5) && !has.has(20) && !has.has(4)) add.push({ inv: 5, display: BASE_OUTFIT[5], base: true });
+  if (!has.has(7) && !has.has(20)) add.push({ inv: 7, display: BASE_OUTFIT[7], base: true });
+  if (!has.has(8)) add.push({ inv: 8, display: BASE_OUTFIT[8], base: true });
+  if (!has.has(10)) add.push({ inv: 10, display: BASE_OUTFIT[10], base: true });
+  return add;
+}
+
 /**
  * items: [{ inv, display }] ; returns { parts, info } for buildGLB (part 0 = the character).
  */
@@ -95,11 +109,13 @@ export async function characterParts(items, { race = 1, sex = 0, skin = 0, face 
   const S = baseImg.width; // 256 (classic) or 512 (HD)
   const k = S / 256;
   const layers = [];
-  const put = async (region, path) => {
+  const hits = {}; // item display -> textures/models it actually contributed (an item that shows nothing = 0)
+  const hit = (d) => { hits[d] = (hits[d] || 0) + 1; };
+  const put = async (region, path, display) => {
     if (!path) return;
     const [x, y, w, h] = REGION[region];
     const png = await regionPng(path, w * k, h * k);
-    if (png) layers.push({ input: png, left: x * k, top: y * k }); else missing.push(path);
+    if (png) { layers.push({ input: png, left: x * k, top: y * k }); if (display) hit(display); } else missing.push(path);
   };
   const faceTex = charSection(race, sex, 1, face, skin);
   if (faceTex) { await put('faceLower', faceTex[0]); await put('faceUpper', faceTex[1]); }
@@ -113,7 +129,7 @@ export async function characterParts(items, { race = 1, sex = 0, skin = 0, face 
       if (!name) continue;
       const [region, dir] = IDI_REGIONS[i];
       const p = componentPath(dir, name, sex);
-      if (p) await put(region, p); else missing.push(`${dir}\\${name}`);
+      if (p) await put(region, p, it.display); else missing.push(`${dir}\\${name}`);
     }
   }
   const bodyPng = await sharp(Buffer.from(baseImg.rgba.buffer, baseImg.rgba.byteOffset, baseImg.rgba.byteLength), { raw: { width: S, height: S, channels: 4 } })
@@ -124,7 +140,7 @@ export async function characterParts(items, { race = 1, sex = 0, skin = 0, face 
   if (by[16]) {
     const r = IDI.row(by[16].display);
     const t = r && r.s(3);
-    if (t) replace[2] = `Item\\ObjectComponents\\Cape\\${t}`;
+    if (t) { replace[2] = `Item\\ObjectComponents\\Cape\\${t}`; hit(by[16].display); }
   }
   const textures = await resolveTextures(body, replace);
   const parts = [{ name: 'character', ...body, texture: (i) => textures[i] || null, visible }];
@@ -141,6 +157,7 @@ export async function characterParts(items, { race = 1, sex = 0, skin = 0, face 
     const m = loadModel(p);
     const tx = await resolveTextures(m, tex ? { 2: dirOf(p) + tex } : {});
     parts.push({ name: `${dirName}${slot}`, ...m, texture: (i) => tx[i] || null, visible: null, attach: { part: 0, id: attachId } });
+    hit(display);
   };
   if (by[1]) await attach(by[1].display, 0, 'Head', 11, '_' + code + (sex ? 'F' : 'M'));
   if (by[3]) { await attach(by[3].display, 0, 'Shoulder', 6); await attach(by[3].display, 1, 'Shoulder', 5); }
@@ -161,5 +178,5 @@ export async function characterParts(items, { race = 1, sex = 0, skin = 0, face 
       parts.push({ name: 'extra' + parts.length, ...m, texture: (i) => tx[i] || null, visible: null, attach: { part: 0, id } });
     } catch (e) { missing.push(x.path + ': ' + e.message); }
   }
-  return { parts, info: { model: body.path, race: raceName, sex: sexName, geosets: geo, hair, missing } };
+  return { parts, info: { model: body.path, race: raceName, sex: sexName, geosets: geo, hair, missing, hits } };
 }

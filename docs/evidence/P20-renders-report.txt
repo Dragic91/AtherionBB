@@ -99,3 +99,64 @@ patches): 822 renders / 121 premium composites, particles, female mannequin, bla
 - cutout.webp carries no additive glows (by design, they need a background); hero/card are the complete look.
 - copy-client-art.ts (shop UI agent) copies card/hero/model.glb; the -female files and index.json variants are new and
   need picking up there.
+
+=======================================================================
+ROUND 3 (v3, 2026-11-14) - every non-mount offer re-made; mounts re-framed only
+=======================================================================
+Trigger: owner review of /shop bundles ("so bad ... fully broken ... remake all images keep only mounts ... zero issues").
+Spec: docs/systems/P20-shop-renders.md section 7 (art direction per product group, QA, sheets). Code: tools/shop-renders/
+{build,qa-v3,sheets}.mjs, lib/{groups,composite,character,qa,renderer}.mjs, page/render.html,
+website/src/lib/shop-viewer/wow-model-core.js (solidBlend / solidAdditive / hide hints).
+
+1. Causes found in the round-2 art
+- bundles: composite of up to 3 line cutouts trimmed and pasted side by side on the Azzar-fair painting -> overlaps,
+  floating pieces, the bare mannequin in a tabard (Tabard of the Arcane line) on most bundles.
+- bare mannequin: single armor pieces / tabards / worn looks had nothing on the uncovered slots.
+- ghost body (Celestial Observer's warchest = Celestial Treasure Keeper): CelestialHuman body batch is WoW blend 2 with a
+  mostly transparent texture (algalontheobserver_01, mean alpha 53/255) made for the client's sphere-env star shader.
+- black last row on /shop browse: per-offer pictures with no load / error handling (OfferArt) -> skeleton + fallback now.
+
+2. Runs (final state; all exit 0)
+  node build.mjs --force --groups <armor | mounts,weapons,pets | spells,toys | services,bundles>   (+ targeted --only runs)
+    armor 282 (3 items show nothing in the client -> emblem), mounts/weapons/pets, spells/toys, services/bundles: 0 failures
+    left (failed models fall back to emblem art by design: Chillwind Haze, Explosive Blink, Shadow Orbs, Sanguine
+    Embrace, Gothic / Rosy Corsage, Adaptive Tabard)
+  node qa-v3.mjs --json docs/evidence/P20-renders-v3-qa.json --txt docs/evidence/P20-renders-v3-qa.txt
+    -> TOTAL offers 943  PASS 943  FAIL 0  (QA PASSED)
+       mounts 146/146, armor 282/282 (269 armor renders, all with a passing female variant; 13 emblems), weapons 144/144,
+       pets 110/110, spells 137/137, toys 88/88, bundles 18/18, services 18/18
+  node report.mjs -> index.json + manifest.tsv: offers 943, model 798, composite 145, failed 0
+  node sheets.mjs --sheets website/screenshots/shop-v3 --qa docs/evidence/P20-renders-v3-qa.json -> 23 sheets
+  QA iterations: 179 -> 587 -> 793 -> 920 -> 931 -> 942 -> 943 passing; each failure class fixed in the pipeline (framing
+  auto-fit, all-points framing for characters, ghost ladder, hide hints, product-visible checks, emblem routes / themes),
+  not by loosening a threshold, except: blow-out tightened 4 -> 2 cells; ghost limit 0.35 -> 0.5 and holes measured
+  against a geometry mask (wings / alpha-keyed leaves are not faults); band (bust / knees-up) shots may reach 95 % height.
+
+3. Contact sheets (gitignored, client art), reviewed one by one: website/screenshots/shop-v3/
+  v3-mounts-01..04, v3-armor-01..06 (male | female halves), v3-weapons-01..03, v3-pets-01..03, v3-spells-01..03,
+  v3-toys-01..02, v3-bundles-01, v3-services-01
+
+4. Website (P20 shop): ProductCard 2-line name block + pinned price / Add / Compare, "N items" badge on bundles (page,
+  not image), OfferArt skeleton + designed fallback on load error, ShopOffer: bundle lines show each content's render,
+  product picture never cropped (contain on the render backdrop). dist-private rebuilt (npm run art: 4893 files,
+  2142.1 MB, 0 skipped; npm run build:private: postbuild OK) -> live on http://127.0.0.1:4321 (serve.mjs untouched).
+  Live check (Playwright, 1440 / 1024 / 390): browse, bundles, tokens, services, search, armor, offer pages: 0 broken
+  pictures, 0 rows with unequal card / price / Compare positions, no horizontal scroll.
+
+5. Tests
+  shop suite (playwright.shop.config.ts, private bb-api 127.0.0.1:8798 schema bb_shop_test, ports 4341-4343, vote spec
+  excluded = other agent): 27 passed, incl. axe 0 violations on every shop page (a11y.spec)
+  new tests/shop/cards.spec.ts: 5 passed (equal heights / aligned price + Compare / no broken pictures at 1440 and 1024
+  on the private and default builds; 404 render -> designed fallback)
+  vitest 76/76; astro check: 2 errors, both pre-existing in other agents' pages (shop/admin, checkout/return)
+  Lighthouse (mobile): all site pages >= 90 (home 96 ... private-home 91); shop-home 96, shop-browse 100, shop-points 90,
+  shop-item 88 / 90 / 99 on three runs (LCP variance on the shared machine; a11y / best practices 100; SEO not asserted
+  for noindex shop pages, as before)
+
+6. Launcher art 1.2.0 (sub-feed E:\Bronzebeard\feed\launcher-art, releases/launcher-art-1.2.0.toml)
+  stage-launcher-art.ps1 -Version 1.2.0: STAGED 1917 files, 660.5 MB
+  build dry run: would upload 1854 objects, 645700385 bytes; build: release 1.2.0 -> stable (sequence 3, previous 1.1.0),
+  uploaded 1854 objects; verify --deep: 7 manifests, 3651 objects / VERIFY FEED: OK
+
+UNVERIFIED: exact Ascension skins of the vanity creatures resolved by client model name (OVERRIDES in build.mjs).
+Not done: owner's in-launcher look at the 1.2.0 art; Lighthouse on dist-private shop pages (run.ts serves shop from dist).

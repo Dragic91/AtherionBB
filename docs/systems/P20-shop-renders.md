@@ -161,3 +161,60 @@ rebuilt.
 - **Launcher:** the signed `launcher-art` sub-feed (D-036) carries only `.png`/`.webm` flat files: `stage-launcher-art.ps1`
   / `pack-art.mjs` (launcher agent) take every `<sku>` folder as `shoprender-<sku>-card|hero` (re-encoded PNG). `model.glb`
   is not delivered to the launcher (not an allowed sub-feed type; a 3D viewer there would need a D-036 amendment).
+
+## 7. Round 3 (v3): art direction per product type, automated QA, contact sheets
+
+Owner review of /shop bundles (2026-11-14): every bundle reused the same bare-chested mannequin in a tabard on the same
+fair painting, contents floated and overlapped, the Celestial Observer's warchest showed a see-through body, the last row
+was black, card heights differed. Round 3 keeps the **mount renders** (group `mounts`, re-done only if one fails QA) and
+re-makes every other offer by product group (`lib/groups.mjs`):
+
+| Group | Art direction (code) |
+|---|---|
+| armor | worn on the client's own human male + female models; every slot the offer leaves empty wears the **neutral base outfit** (`lib/character.mjs BASE_OUTFIT`: Blackened Defias Armor / Leggings / Boots / Gloves displays 6371 / 22147 / 17001 / 22146, charcoal cloth, full sleeves; a shirt offer keeps the chest free, a robe the legs) - no bare mannequin, no default shirt or tabard. Sets: full body 3/4 (azimuth 30, elevation 8). Single pieces never crop the head: helm / shoulders = bust, torso / hands / wrists / waist / tabard = knees-up shot, legs / feet = full body, capes from behind (`build.mjs BAND`). An item whose own textures / models are all missing (e.g. Adaptive Tabard's run-time `tabard_` template) fails the render and gets emblem art instead of a picture of the outfit alone. |
+| weapons | the item alone, rolled onto the 45° diagonal, centred, studio lit (unchanged camera rules). |
+| pets / spells / toys | the creature / object alone on the studio floor; worn looks (horns, wings, back-packs) on the dressed mannequin. **Ghost bodies**: cause = the model's body batch is WoW blend mode 2 (alpha blend) with a mostly transparent texture (e.g. CelestialHuman `algalontheobserver_01`, mean alpha 53/255, made for the client's sphere-env-mapped star shader); in a still it reads as an empty silhouette. `qa.mjs ghostScore` (share of the subject that is only partly opaque) > 0.35 → re-render with the `solidBlend` hint (`wow-model-core.js`: blend-2 batches drawn opaque, unlit ones lit with a self-glow), written into the GLB so the 3D viewer matches. |
+| services | services, guild services, icon-only items, failed models: **emblem** (`lib/composite.mjs`): the client icon as a large bevelled gold-framed medallion with a glow in the icon's own colour, soft rays and a floor shadow, on the same studio backdrop. Service potions no longer show their generic bottle model. |
+| tokens | **tokens**: the client store's token chest (captured store art) with an SVG gold coin pile that grows with the pack size (25 → 2800). |
+| bundles | **showcase grid** of the bundle's real contents (catalog bundle lines): every tile is rendered from the content's own `model.glb` at the tile's size and aspect with that content's camera rules (so nothing floats or overlaps); single armor pieces with distinct slots are worn together as one set tile (`_work/bundle-parts/<sku>-set/`); variants of one family (`Farseer's Raging Tempest (Fire / Ice / ...)`) are one tile; contents without a model are emblem tiles; feature tile first (mount > set > pet > look > weapon > toy), mount-led bundles get a wide top row. Layouts: 1 / 2 columns / feature + 2 / 2x2 / feature + 2x2 / 3x2; the grid spans 84 % of the frame. The item count is a page badge (`ProductCard.svelte`), never baked into the image. |
+
+No loading-screen paintings in any product image any more: every image is on the one studio backdrop (`renderer.mjs
+backdropSVG`, the same as the kept mount renders and the 3D viewer).
+
+**Automated QA** (`node qa-v3.mjs --json <f> --txt <f>`, must end `QA PASSED`): file sizes and dimensions, luminance
+histogram (not black / flat), subject bounding box 35-85 % of the frame and centred (hero from the cutout alpha, card
+from the difference to the studio backdrop; `band` framings may cut the body at the bottom only), edge clipping,
+see-through bodies and enclosed alpha holes in the cutout, blown-out highlights, duplicate pictures of different products
+in non-armor groups (dHash) and the bare base mannequin outside armor, female variant present for every armor render.
+Evidence: `docs/evidence/P20-renders-v3-qa.txt` + `.json`.
+
+**Contact sheets**: `node sheets.mjs --sheets <dir> --qa <qa.json>` → `v3-<group>-NN.jpg`, 48 offers per sheet (armor:
+male | female halves), labelled with sku, style and QA verdict. Written to `website/screenshots/shop-v3/` (gitignored:
+client-origin art).
+
+### 7.1 v3 render rules added while iterating on the QA (all in `build.mjs` unless named)
+
+- **Framing**: margins 0.18 (hero and card; weapons 0.2) so subjects span <= ~0.82 of the frame; characters frame from
+  all their vertices (`allPoints`: the outlier filter cut the female model's feet); particles inside the model box grown
+  by 35 % are framed too (`page/render.html`), the floor stays under the model. **Auto-fit** (`fitted`): after each render
+  `lib/qa.mjs frameFit` (the qa-v3 rule at full size) checks edge contact, coverage <= 0.84 and centring; the view is
+  widened (+0.06 margin) and panned (`camera.setViewOffset`, perspective unchanged) up to six times; from the fourth step
+  big additive cards are dimmed. Mounts were re-rendered only through this framing (all 146 failed the 85 % coverage
+  rule at round-2 framing); their materials, pose and lights are unchanged.
+- **Ghost ladder**: ghostScore > 0.5 → `solidBlend`; spectral pets whose whole body is additive (Spectral Gryphon /
+  Wyvern / ghost crab) → `solidAdditive` (body batches > 600 indices drawn solid, small glow cards stay additive). Not
+  for mounts (their translucent wings / manes are the look).
+- **Hide hints** (`HINTS`, `wow-model-core.js hide`): frozen UV-scrolled effect planes (Horde Electro Eel lightning
+  band, Seraph's Charger feather-light sheets) are hidden; written into the GLB for the viewer.
+- **Product must be visible**: worn looks whose model changes < 0.6 % of the card against the dressed mannequin alone
+  (Shadow Orbs, Sanguine Embrace) and armor items that contribute no texture / model get emblem art.
+- **Emblem routes** (the resolved model misrepresents the product): five Rune of Retreat hearthstones (one shared rock
+  golem), six toys summoning the invisible helper creature 289612, Spiteful Apparition (one frame-filling card),
+  Arcane Spheres, Wondrous Wisdomball, the weapon illusions (faint sparks on one showcase sword) and the five arrow
+  incarnations (a faint streak). Emblems of offers that share one client icon are told apart by the variant word in
+  their name (Divine = gold, Druidic = green, Glacial = ice ...; `lib/composite.mjs THEMES`) or a stable colour.
+- **Manual model resolutions** (`OVERRIDES`): Ren'dorei Hawkstrider → CreatureDisplayInfo 125987; eleven Blood Soaked
+  Vellum hunter skins, two costumes and five demon scrolls → the client creature model of the same name.
+  UNVERIFIED against live screenshots: the exact Ascension skin of those vanity creatures may differ.
+- **QA geometry mask**: every model render also writes `_work/qa-masks/<sku>[-female].png` (solid batches flat white);
+  qa-v3 counts alpha holes as solid geometry that is transparent in the textured cutout.
