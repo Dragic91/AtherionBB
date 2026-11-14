@@ -46,6 +46,9 @@ pub struct Keys {
     pub ratelimit: [u8; 32],
     /// Signs the per-account vote tokens (P20 §5.3).
     pub vote: [u8; 32],
+    /// Signs payment receipt links: the checkout return URL carries `r`, so the receipt opens in a browser whose website
+    /// login differs from the account that paid (launcher purchases).
+    pub receipt: [u8; 32],
 }
 
 impl Keys {
@@ -55,7 +58,13 @@ impl Keys {
             captcha: hmac(master, b"bb-api/captcha/v1"),
             ratelimit: hmac(master, b"bb-api/ratelimit/v1"),
             vote: hmac(master, b"bb-api/shop-vote/v1"),
+            receipt: hmac(master, b"bb-api/shop-receipt/v1"),
         }
+    }
+
+    /// Receipt token for a payment id: 128 bits of HMAC, URL-safe. Grants a read-only status view of that one payment.
+    pub fn receipt_token(&self, payment_id: &str) -> String {
+        URL_SAFE_NO_PAD.encode(&hmac(&self.receipt, payment_id.as_bytes())[..16])
     }
 
     /// `X-CSRF-Token` = HMAC(server key, session id) (WEBSITE §5.6). Stable for a session across cookie rotation.

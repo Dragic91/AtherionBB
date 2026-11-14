@@ -680,7 +680,23 @@ async fn mock_payment_success_is_credited_once_and_replays_are_ignored() {
     assert_eq!(w.get(&t, &format!("/v1/shop/payments/{pid}")).await.body["state"], json!("created"));
     let (st, loc) = mock_press(&t, &url2, "pay").await;
     assert_eq!(st, StatusCode::SEE_OTHER);
-    assert_eq!(loc, format!("http://127.0.0.1:4321/shop/checkout/return/?payment={pid}"));
+    let prefix = format!("http://127.0.0.1:4321/shop/checkout/return/?payment={pid}&r=");
+    assert!(loc.starts_with(&prefix), "{loc}");
+    let receipt = loc[prefix.len()..].to_string();
+    assert_eq!(receipt.len(), 22, "128-bit URL-safe token");
+    // the receipt link opens in a browser without this account's login (launcher purchase): status only, no wallet
+    let anon = t.get(&format!("/v1/shop/payments/{pid}?r={receipt}")).await;
+    assert_eq!(anon.status, StatusCode::OK);
+    assert_eq!(anon.body["state"], json!("succeeded"));
+    assert_eq!(anon.body["walletDp"], json!(null));
+    assert_eq!(anon.body["otherAccount"], json!(true));
+    assert_eq!(anon.body["signedIn"], json!(false));
+    // a wrong or missing token shows nothing
+    let mut bad = receipt.clone().into_bytes();
+    bad[0] = if bad[0] == b'A' { b'B' } else { b'A' };
+    let bad = String::from_utf8(bad).unwrap();
+    assert_eq!(t.get(&format!("/v1/shop/payments/{pid}?r={bad}")).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(t.get(&format!("/v1/shop/payments/{pid}")).await.status, StatusCode::UNAUTHORIZED);
     let p = w.get(&t, &format!("/v1/shop/payments/{pid}")).await;
     assert_eq!(p.body["state"], json!("succeeded"));
     assert_eq!(p.body["credited"]["payment"], json!(50));

@@ -129,9 +129,8 @@ pub async fn page(State(st): State<AppState>, Path(token): Path<String>) -> ApiR
             String::new()
         };
         format!(
-            "<div class=\"card\">{details}{extra}</div><p><a href=\"{}/shop/checkout/return/?payment={}\">Show the receipt in the shop</a></p>",
-            esc(&st.cfg.shop_web_url()),
-            esc(&s.s("payment_id"))
+            "<div class=\"card\">{details}{extra}</div><p><a href=\"{}\">Show the receipt in the shop</a></p>",
+            esc(&super::payments::return_url(&st, &s.s("payment_id")))
         )
     };
     Ok(html(&st, StatusCode::OK, "Bronzebeard Shop · test checkout", &body))
@@ -185,7 +184,7 @@ pub async fn action(State(st): State<AppState>, headers: HeaderMap, Path((token,
     let loc = if back_to_page {
         to_page(&st)
     } else {
-        format!("{}/shop/checkout/return/?payment={}", st.cfg.shop_web_url(), s.s("payment_id"))
+        super::payments::return_url(&st, &s.s("payment_id"))
     };
     let mut r = StatusCode::SEE_OTHER.into_response();
     r.headers_mut()

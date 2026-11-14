@@ -26,6 +26,8 @@ pub struct CheckoutRequest {
     pub currency: String,
     pub dp: i64,
     pub bonus_dp: i64,
+    /// Where the provider sends the buyer back: the website receipt page with the signed receipt token (`r`).
+    pub return_url: String,
 }
 
 #[derive(Debug, Clone)]

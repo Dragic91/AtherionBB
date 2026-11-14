@@ -6,12 +6,12 @@ use super::orders::{place_order, CreateBody, Ctx, LineReq};
 use super::pricing::{self, Promo};
 use super::provider::{CheckoutRequest, MockProvider, WebhookEvent, MOCK_SIG_HEADER};
 use super::wallet::{credit_dp, lock_wallet, notice_tx, set_locked};
-use super::{actor, audit_tx, err, require_enabled, require_not_banned, ulid, valid_idem};
+use super::{actor, audit_tx, err, require_enabled, require_not_banned, ulid, valid_idem, OptAuth};
 use crate::auth::{audit, AnyAuth};
 use crate::db::RowExt;
 use crate::error::{ApiError, ApiResult};
 use crate::extract::{ClientIp, JsonBody};
-use crate::security::{iso, now, sha256_hex};
+use crate::security::{ct_eq, iso, now, sha256_hex};
 use crate::AppState;
 use axum::body::Bytes;
 use axum::extract::{Path, Query, State};
@@ -211,6 +211,7 @@ pub async fn checkout(State(st): State<AppState>, ClientIp(ip): ClientIp, AnyAut
         currency: currency.clone(),
         dp,
         bonus_dp: bonus,
+        return_url: return_url(&st, &payment_id),
     };
     let sess = provider.create_checkout(&req).await.map_err(|e| ApiError::internal("checkout", e))?;
     let mut tx = st.db.pool.begin().await?;
@@ -316,19 +317,41 @@ pub async fn list(State(st): State<AppState>, AnyAuth(s): AnyAuth, Query(q): Que
     Ok(Json(json!({"page": page, "hasMore": rows.len() > 20, "items": items, "test": st.shop.provider.as_ref().is_some_and(|p| p.is_test())})).into_response())
 }
 
-/// GET /v1/shop/payments/{id} — the checkout return page polls this (it never credits, §9.1 step 3).
-pub async fn get_one(State(st): State<AppState>, AnyAuth(s): AnyAuth, Path(id): Path<String>) -> ApiResult<Response> {
+/// The website receipt page for a payment, with its signed receipt token (providers return the buyer here).
+pub fn return_url(st: &AppState, payment_id: &str) -> String {
+    format!("{}/shop/checkout/return/?payment={}&r={}", st.cfg.shop_web_url(), payment_id, st.keys.receipt_token(payment_id))
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+pub struct ReceiptQuery {
+    r: Option<String>,
+}
+
+/// GET /v1/shop/payments/{id}[?r=] — the checkout return page polls this (it never credits, §9.1 step 3).
+/// The owner's session sees everything incl. the wallet. A valid receipt token `r` (from the return URL) shows the
+/// payment's status to any browser (another website login, or none: launcher purchases), never the wallet.
+pub async fn get_one(State(st): State<AppState>, OptAuth(s): OptAuth, Path(id): Path<String>, Query(q): Query<ReceiptQuery>) -> ApiResult<Response> {
     require_enabled(&st)?;
     if !ulid::valid(&id) {
         return Err(ApiError::not_found());
     }
-    let r = payment_row(&st, &id)
-        .await?
-        .filter(|r| r.i("account_id") as u32 == s.account_id)
-        .ok_or_else(ApiError::not_found)?;
+    let r = payment_row(&st, &id).await?.ok_or_else(ApiError::not_found)?;
+    let owner = r.i("account_id") as u32;
+    if s.as_ref().map(|s| s.account_id) != Some(owner) {
+        let ok = q.r.as_deref().is_some_and(|t| ct_eq(t.as_bytes(), st.keys.receipt_token(&id).as_bytes()));
+        if !ok {
+            return Err(if s.is_none() && q.r.is_none() { ApiError::unauthorized() } else { ApiError::not_found() });
+        }
+        let mut j = payment_json(&st, &r).await?;
+        j["walletDp"] = Value::Null;
+        j["otherAccount"] = json!(true);
+        j["signedIn"] = json!(s.is_some());
+        return Ok(Json(j).into_response());
+    }
     let mut j = payment_json(&st, &r).await?;
     let w = sqlx::query(&st.db.sql("SELECT dp FROM {auth}.shop_wallet WHERE account_id = ?"))
-        .bind(s.account_id)
+        .bind(owner)
         .fetch_optional(&st.db.pool)
         .await?;
     j["walletDp"] = json!(w.map_or(0, |w| w.i("dp")));

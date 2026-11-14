@@ -86,3 +86,26 @@ test('the return page is noindex and keeps the shop layout', async ({ page }) =>
   await expect(page.locator('h1')).toHaveText('Payment status');
   expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex');
 });
+
+test('launcher-style purchase: the receipt link opens in a browser with another login or none (signed r token), no wallet', async ({ page, browser }) => {
+  // the launcher pays as one account while the browser that opens the return link may be signed in as another (owner
+  // report 2026-11-14: "payment not found" after buying from the launcher)
+  await login(page);
+  const pid = await payWithMock(page, 'pack-25', 'Pay (success)');
+  const link = page.url();
+  expect(new URL(link).searchParams.get('r')).toMatch(/^[A-Za-z0-9_-]{22}$/);
+  for (const who of ['BBADMIN', null] as const) {
+    const ctx = await browser.newContext();
+    const other = await ctx.newPage();
+    if (who) await login(other, who);
+    await other.goto(link);
+    await expect(other.getByTestId('payment-status')).toHaveAttribute('data-state', 'succeeded');
+    await expect(other.getByTestId('other-account')).toContainText(who ? 'another account' : 'not signed in here');
+    await expect(other.getByTestId('receipt')).toContainText(pid);
+    await expect(other.getByTestId('receipt')).not.toContainText('New balance');
+    // without the token the payment stays invisible to the other login
+    await other.goto(`${RETURN}?payment=${encodeURIComponent(pid)}`);
+    await expect(other.getByRole('alert')).toBeVisible();
+    await ctx.close();
+  }
+});
