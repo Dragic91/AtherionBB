@@ -2,7 +2,7 @@
 // function has the same name/signature the Tauri bridge exposes; see README.md "Mock calls".
 // Nothing here touches the disk or the network.
 import * as data from "./mock-data";
-import { setShopEmitter } from "./mock-shop";
+import { FRESH, setShopEmitter } from "./mock-shop";
 import type {
   AddonProfile,
   ArmoryResult,
@@ -87,9 +87,9 @@ let chars: CharacterFull[] = clone(data.characters);
 let deleted: DeletedCharacter[] = clone(data.deletedCharacters);
 let shots: Screenshot[] = clone(data.screenshots);
 let backups: WtfBackup[] = clone(data.wtfBackups);
-let accounts: SavedAccount[] = clone(data.savedAccounts);
+let accounts: SavedAccount[] = FRESH ? [] : clone(data.savedAccounts);
 let chatLog: ChatMessage[] = clone(data.chat);
-let notices: Notice[] = [
+let notices: Notice[] = FRESH ? [] : [
   { id: "nt1", level: "info", title: "Release 1.2.0 is out", body: "Reborn tooltips and faster verify. 185 MB update.", at: Date.now() - 20 * 60_000, read: false },
   { id: "nt2", level: "warn", title: "Maintenance Thursday 20:00", body: "Ten-minute database backup.", at: Date.now() - 3 * 3600_000, read: false },
   { id: "nt3", level: "success", title: "Friend request accepted", body: "Hildegard is now on your friends list.", at: Date.now() - 26 * 3600_000, read: true },
@@ -127,7 +127,7 @@ let engine: EngineState = {
 let realm: RealmStatus = {
   name: "Atherion - Warcraft Reborn",
   online: "online",
-  playersOnline: 47,
+  playersOnline: FRESH ? 0 : 47,
   population: "Medium",
   uptimeSec: 4 * 3600 + 12 * 60,
   build: 12340,
@@ -214,7 +214,7 @@ function pushNotice(n: Omit<Notice, "id" | "at" | "read">) {
 if (typeof window !== "undefined") {
   setInterval(() => {
     if (frozen || realm.online !== "online") return;
-    realm = { ...realm, playersOnline: Math.max(20, realm.playersOnline + Math.round(Math.random() * 4 - 2)), uptimeSec: realm.uptimeSec + 15, checkedAt: Date.now() };
+    realm = { ...realm, playersOnline: FRESH ? 0 : Math.max(20, realm.playersOnline + Math.round(Math.random() * 4 - 2)), uptimeSec: realm.uptimeSec + 15, checkedAt: Date.now() };
     emit("realm-status", clone(realm));
   }, 15_000);
 }
@@ -275,7 +275,7 @@ export const mockControl = {
       case "signed-out": session = null; setEngine({ ...base, play: "Blocked", blocked: "login" }); break;
     }
     if (s !== "realm-offline" && realm.online !== "online") {
-      realm = { ...realm, online: "online", playersOnline: 47, uptimeSec: 15_120, latencyMs: 2 };
+      realm = { ...realm, online: "online", playersOnline: FRESH ? 0 : 47, uptimeSec: 15_120, latencyMs: 2 };
       emit("realm-status", clone(realm));
     }
   },
@@ -719,7 +719,7 @@ export async function screenshotPost(id: string, _description: string): Promise<
 // ---- social (Stage 1 optional, P16.5)
 export async function friendsGet(): Promise<Friend[]> {
   await wait(200);
-  return clone(data.friends);
+  return FRESH ? [] : clone(data.friends);
 }
 export async function chatGet(_friendId: string): Promise<ChatMessage[]> {
   return clone(chatLog);
@@ -739,7 +739,8 @@ export async function windowAction(_a: "minimize" | "toggleMaximize" | "close"):
 // ---- Discord community card (D-028a). Invite URL comes from config; empty → card hidden.
 export async function discordGet(): Promise<import("./types").DiscordInfo> {
   await wait(350);
-  return { inviteUrl: "https://discord.gg/bronzebeard-example", online: 214, members: 1_386, name: "Atherion Community" };
+  if (FRESH) return { inviteUrl: "", online: 0, members: 0, name: "Atherion Community" };
+  return { inviteUrl: "https://discord.gg/atherion-example", online: 214, members: 1_386, name: "Atherion Community" };
 }
 
 // ---- facade extras (real engine has these too; see launcher/engine-ts/src/facade)

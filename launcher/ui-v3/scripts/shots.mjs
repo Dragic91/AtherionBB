@@ -2,6 +2,7 @@
 // Usage: npm run build:mock && npm run shots            (all)
 //        node scripts/shots.mjs home-ready settings (only names containing these words)
 //        NOART=1 node scripts/shots.mjs home-ready   (no client art: public build / cache not ready -> *-noart-*.png)
+//        FRESH=1 ...   (a new real account: no friends, no Discord, no notices -> *-fresh-*.png; mock ?fresh=1)
 // Serves build/ with `vite preview` on 127.0.0.1:4322 and writes PNGs to screenshots/.
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
@@ -128,7 +129,7 @@ try {
     for (const [name, qs] of Object.entries(SHOTS)) {
       if (filter.length && !filter.some((f) => name.includes(f))) continue;
       const [q, act] = qs.split(" | ");
-      await page.goto(`${BASE}/?${q}&freeze=1`, { waitUntil: "networkidle" });
+      await page.goto(`${BASE}/?${q}&freeze=1${process.env.FRESH ? "&fresh=1" : ""}`, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(1300);
       if (act?.startsWith("type:")) {
@@ -140,7 +141,7 @@ try {
         await page.click(act);
         await page.waitForTimeout(900);
       }
-      const file = path.join(out, `${name}${process.env.NOART ? "-noart" : ""}-${w}x${h}.png`);
+      const file = path.join(out, `${name}${process.env.NOART ? "-noart" : ""}${process.env.FRESH ? "-fresh" : ""}-${w}x${h}.png`);
       await page.screenshot({ path: file });
       console.log(file);
     }

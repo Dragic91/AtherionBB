@@ -611,3 +611,10 @@ toast / preview details). bb-api's shop is built in parallel (P20.11/P20.12): ev
   `realm-title-*` entries left `tools/client-art.list` / `client-art-pack.list`; `assets-src/crest.svg`/`hero-hall.svg` deleted.
 - **Build**: `tools/publish/build-launcher.ps1` honours `CARGO_TARGET_DIR` (bundle + `installer/` output under it) so a
   release build can run while `target\release\BronzebeardLauncher.exe` is in use; output `Atherion-Launcher_<v>_x64-setup.exe`.
+- **No placeholders (follow-up)**: avatars = `components/Avatar.svelte` (class icon from game-icons.net by Lorc, CC BY 3.0,
+  `src/lib/class-icons.ts`, in the class colour when the class is known, e.g. friends from the API (`Friend.cls`); otherwise
+  Lucide `user`); character rows without client art show the class icon; empty friends list = an empty-state message; the
+  hard-coded "Chats and Groups 1" badge is gone; art frames whose client art is missing get `data-art-missing` (tinted
+  surface + faded crest, `app.css`) instead of a blank box (frames ≥ 64×48 px only). Mock `?fresh=1` (`FRESH=1` for
+  `scripts/shots.mjs`) = a new real account (no friends/Discord/notices/saved accounts, 0 players); the demo people exist only
+  in the mock build (`docs/evidence/brand-atherion/launcher-no-demo-data.txt`: 0 hits in the real `build/`).

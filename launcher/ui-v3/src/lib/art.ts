@@ -120,11 +120,18 @@ export function artFallback(img: HTMLImageElement, alt?: string) {
     img.dataset.missing = "";
     img.style.visibility = "hidden";
     hidden.add(img);
+    // an art frame (not a small icon slot) shows the designed brand fallback (app.css [data-art-missing]: tinted surface + faded crest), one of
+    // six tones picked from the art key so neighbouring tiles differ
+    const frame = img.parentElement;
+    if (frame && frame.clientWidth >= 64 && frame.clientHeight >= 48) {
+      frame.dataset.artMissing = String([...key].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 6);
+    }
   };
   const ok = () => {
     delete img.dataset.missing;
     img.style.visibility = "";
     hidden.delete(img);
+    if (img.parentElement) delete img.parentElement.dataset.artMissing;
   };
   if (img.complete && img.naturalWidth === 0 && img.src) fail();
   img.addEventListener("error", fail);

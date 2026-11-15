@@ -76,7 +76,7 @@ screen and home hero = emblem; avatars = crest; window/taskbar/tray/installer = 
 | Website home hero tab logos | World of Warcraft logo (client art), Project Ascension logo (client art), dwarf crest, rotated-diamond placeholder | tab 1: crest (+ emblem in the panel); tab 2: dwarf crest (private builds) or crest-in-ring; tab 3: Lucide `play` glyph in a ring |
 | Website favicon | `favicon.svg` (diamond/peaks) | `favicon.ico` + PNGs + `apple-touch-icon.png` |
 | Website PWA manifest / OG image | none (no manifest, no `og:image`, `twitter:card` summary) | `site.webmanifest` (crest icons, maskable) + `og-image.jpg` (`summary_large_image`) |
-| Website class strip, class index, class page, account character list | class/character initial letter monograms (shown without client art) | crest |
+| Website class strip, class index, class page, account character list | class/character initial letter monograms (shown without client art) | private build: the client class crests (unchanged); public build: a distinct class icon per class (game-icons.net, CC BY 3.0) in the class colour |
 | Website 404/500/503 pages | inherited the old header/footer marks | new header/footer (no separate mark) |
 | Website client-art selection | `brand-title`, `logo-wow`, `logo-ascension`, `logo-wotlk`, `alliance-crest`, `horde-crest` (Blizzard/Ascension logos) | removed from `scripts/copy-client-art.ts` and the local cache |
 | Launcher title bar (app mark, top-left) | the "B" cropped from the client's Bronzebeard realm title (`realm-title-mark`), fallback: orange tile with a white geometric "B" | crest |
@@ -86,8 +86,11 @@ screen and home hero = emblem; avatars = crest; window/taskbar/tray/installer = 
 | Launcher `ui-v3/static/favicon.svg` | orange "B" tile | removed (a desktop app; the window icon is `icon.ico`) |
 | Launcher exe / window / taskbar / tray / installer / uninstaller icons (`src-tauri/icons/*`, 17 files) | generated from the orange "B" tile | regenerated from the crest; `icon.ico` 9 sizes |
 | Launcher tray "new in the Shop" badge | orange dot drawn on the "B" window icon | the same dot on the crest window icon (code unchanged) |
-| Launcher avatars (own avatar, friends, saved accounts, chat peer, account page) | first-letter monograms ("B", "D", …) | crest |
-| Launcher character rows (account characters, armory results) without client art | character initial letter | crest |
+| Launcher avatars (own avatar, friends, saved accounts, chat peer, account page) | first-letter monograms ("B", "D", …) | class icon in the class colour when the class is known (friends from the API), otherwise a neutral silhouette (Lucide `user`) |
+| Launcher character rows (account characters, armory results) without client art | character initial letter | class icon in the class colour |
+| Website cards without client art (news, feature, timeline, strip) | blank dark rectangles | tinted surface (6 tones picked from the art key) + faded crest |
+| Launcher art frames without client art (home tiles, news cards, character banners, hero) | hidden image = blank grey box | the same designed frame (`data-art-missing` in `ui-v3/src/app.css`) |
+| Launcher friends panel / Discord card / badges in the shipped build | (mock demo people and counts in screenshots) | real data only: an empty-state message without friends, Discord card only with a configured invite, no hard-coded "Chats and Groups 1" badge; the demo data lives only in the mock build (proof: `docs/evidence/brand-atherion/launcher-no-demo-data.txt`) |
 | Launcher runtime art lists | `realm-title-bronzebeard`, `realm-title-mark` (client "B") in `tools/client-art.list` / `client-art-pack.list` | removed |
 | `launcher/assets-src/` | `crest.svg` (anvil hexagon, the old icon source), `hero-hall.svg` | deleted |
 
@@ -97,6 +100,8 @@ line `— Bronzebeard` (`crates/bb-api/src/mail.rs:75`) and default sender name 
 
 ## Icons and fonts
 
-UI icons are **Lucide 1.61.0** (ISC licence, lucide.dev), the set both products already used; the only new glyph in this
-change is none on the website (the home "Play" tab reuses the existing `play` glyph). Fonts unchanged (D-034: Montserrat,
+UI icons are **Lucide 1.61.0** (ISC licence, lucide.dev), the set both products already used (the home "Play" tab reuses
+the existing `play` glyph; launcher avatars use `user`). Class icons are from **game-icons.net by Lorc, CC BY 3.0**
+(nine SVG paths, unchanged, recoloured; list in `website/ASSETS.md`); the attribution is shown in the website footer and the
+launcher app menu. Fonts unchanged (D-034: Montserrat,
 Roboto, Open Sans, SIL OFL 1.1). No Blizzard, Ascension or other-server logos are used anywhere in the products.

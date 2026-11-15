@@ -939,7 +939,7 @@ export async function authLogout(): Promise<void> {
   await raw.account.logout();
 }
 function mapSaved(list: R.SavedAccountInfo[]): SavedAccount[] {
-  return list.map((a) => ({ name: a.name, lastUsed: a.lastUsed, avatar: a.name.slice(0, 1), active: a.active }));
+  return list.map((a) => ({ name: a.name, lastUsed: a.lastUsed, avatar: "", active: a.active }));
 }
 export async function accountsSaved(): Promise<SavedAccount[]> {
   try {
@@ -1185,7 +1185,7 @@ export async function friendsGet(): Promise<Friend[]> {
       for (const f of l.friends) {
         if (byName.has(f.name)) continue;
         const status = `${f.level} ${f.race} ${f.class} · friend of ${l.character}${f.note ? ` · ${f.note}` : ""}`;
-        byName.set(f.name, { id: f.name, name: f.name, avatar: f.name.slice(0, 1), presence: f.online ? "online" : "offline", status, favorite: false });
+        byName.set(f.name, { id: f.name, name: f.name, avatar: "", presence: f.online ? "online" : "offline", status, favorite: false, cls: f.class ? String(f.class).toLowerCase() : undefined });
       }
     }
     return [...byName.values()];

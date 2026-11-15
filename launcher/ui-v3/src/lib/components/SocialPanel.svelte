@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Avatar from "$lib/components/Avatar.svelte";
   // Right social column (Battle.net layout): own avatar + name + presence, pop-out, add friend / manage +
   // search, collapsible groups, friend rows, Discord community card (D-028a: counts + invite only, no widget),
   // "Chats and Groups" + collapse.
@@ -37,8 +38,8 @@
   }
 </script>
 
-{#snippet avatar(pres: Friend["presence"] | null, big = false)}
-  <span class="av" class:big><span class="av-img" aria-hidden="true"><img class="brand-av" src="/brand/atherion-crest-64.webp" alt="" draggable="false" /></span>{#if pres}<i class="pres {pres}"></i>{/if}</span>
+{#snippet avatar(cls: string | undefined, pres: Friend["presence"] | null, big = false)}
+  <span class="av" class:big><span class="av-img" aria-hidden="true"><Avatar {cls} size={big ? 28 : 20} /></span>{#if pres}<i class="pres {pres}"></i>{/if}</span>
 {/snippet}
 
 {#snippet group(id: string, label: string, icon: "star" | "users", list: Friend[])}
@@ -50,7 +51,7 @@
   {#if open[id]}
     {#each list as f (f.id)}
       <button class="friend" class:off={f.presence === "offline"} onclick={() => (app.chatOpen = true)}>
-        {@render avatar(f.presence)}
+        {@render avatar(f.cls, f.presence)}
         <span class="ft"><span class="fn">{f.name}<span class="sr-only">, {presenceLabel[f.presence]}.</span></span><span class="fs">{f.status}</span></span>
         {#if f.presence === "playing"}<span class="game" title="Playing Atherion"><Logo variant="mark" size={22} /></span>{/if}
       </button>
@@ -61,10 +62,10 @@
 <aside class="social" class:collapsed={app.socialCollapsed} aria-label="Friends and community">
   {#if app.socialCollapsed}
     <div class="strip">
-      <button class="self" aria-label={`${me}, open friends panel`} onclick={() => (app.socialCollapsed = false)}>{@render avatar(playing ? "playing" : presence)}</button>
+      <button class="self" aria-label={`${me}, open friends panel`} onclick={() => (app.socialCollapsed = false)}>{@render avatar(undefined, playing ? "playing" : presence)}</button>
       <span class="sep"></span>
       {#each (friends ?? []).filter((f) => f.presence !== "offline") as f}
-        <button class="self" title={`${f.name} — ${f.status}`} aria-label={`${f.name}, ${presenceLabel[f.presence]}`} onclick={() => (app.socialCollapsed = false)}>{@render avatar(f.presence)}</button>
+        <button class="self" title={`${f.name} — ${f.status}`} aria-label={`${f.name}, ${presenceLabel[f.presence]}`} onclick={() => (app.socialCollapsed = false)}>{@render avatar(f.cls, f.presence)}</button>
       {/each}
       <span class="grow"></span>
       <button class="icon-btn" aria-label="Chats and Groups" title="Chats and Groups" onclick={() => (app.chatOpen = true)}><Icon name="chats" size={18} /></button>
@@ -73,7 +74,7 @@
   {:else}
     <div class="inner">
       <div class="me">
-        {@render avatar(playing ? "playing" : presence, true)}
+        {@render avatar(undefined, playing ? "playing" : presence, true)}
         <div class="who">
           <Popover label="Account" textTrigger width={240} align="left" buttonClass="name-btn" bind:open={acctOpen}>
             {#snippet trigger()}<span class="name">{me}</span><Icon name="chevDown" size={14} stroke={2} />{/snippet}
@@ -111,6 +112,12 @@
       <div class="list" aria-live="polite">
         {#if !friends}
           {#each [0, 1, 2, 3] as _}<div class="skel fr-skel"></div>{/each}
+        {:else if friends.length === 0}
+          <div class="empty-friends">
+            <Icon name="users" size={28} />
+            <b>No friends yet</b>
+            <span>Friends you add in game show up here with their online status.</span>
+          </div>
         {:else}
           {@render group("fav", "Favorites", "star", favs)}
           {@render group("friends", "Friends", "users", rest)}
@@ -129,7 +136,7 @@
       {/if}
 
       <div class="foot">
-        <button class="chats" onclick={() => (app.chatOpen = true)}>Chats and Groups{#if engine.connected.social}<span class="badge-inline">1</span>{/if}</button>
+        <button class="chats" onclick={() => (app.chatOpen = true)}>Chats and Groups</button>
         <button class="icon-btn" aria-label="Collapse friends panel" title="Collapse" onclick={() => (app.socialCollapsed = true)}><Icon name="panelClose" size={19} /></button>
       </div>
     </div>
@@ -183,6 +190,9 @@
   .fn { font-size: 0.98rem; color: var(--link); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .off .fn { color: var(--text-3); }
   .off .av-img { opacity: 0.6; }
+  .empty-friends { display: grid; justify-items: center; gap: 6px; padding: 28px 18px; text-align: center; color: var(--text-3); }
+  .empty-friends b { color: var(--text-2); font-weight: 600; }
+  .empty-friends span { font-size: 0.86rem; line-height: 1.4; }
   .fs { font-size: 0.86rem; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .off .fs { color: var(--text-3); }
   .game { flex: none; opacity: 0.9; }

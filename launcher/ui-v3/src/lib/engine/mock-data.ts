@@ -269,18 +269,18 @@ export const deletedCharacters: DeletedCharacter[] = [
 ];
 
 export const savedAccounts: SavedAccount[] = [
-  { name: "THORGRIM", lastUsed: NOW, avatar: "T", active: true },
-  { name: "BRANNOC_ALT", lastUsed: NOW - 3 * D, avatar: "B", active: false },
-  { name: "TESTREALM", lastUsed: NOW - 20 * D, avatar: "Q", active: false },
+  { name: "THORGRIM", lastUsed: NOW, avatar: "", active: true },
+  { name: "BRANNOC_ALT", lastUsed: NOW - 3 * D, avatar: "", active: false },
+  { name: "TESTREALM", lastUsed: NOW - 20 * D, avatar: "", active: false },
 ];
 
 export const friends: Friend[] = [
-  { id: "f1", name: "Brannoc", avatar: "B", presence: "playing", status: "Playing Atherion · Lvl 60 Dwarf Hunter · Searing Gorge", favorite: true },
-  { id: "f2", name: "Hildegard", avatar: "H", presence: "online", status: "In the launcher", favorite: true },
-  { id: "f3", name: "Tarvo", avatar: "T", presence: "away", status: "Away · 12 min", favorite: false },
-  { id: "f4", name: "Ysolde", avatar: "Y", presence: "dnd", status: "In a dungeon: do not disturb", favorite: false },
-  { id: "f5", name: "Grimwald", avatar: "G", presence: "offline", status: "Last seen 2 days ago", favorite: false },
-  { id: "f6", name: "Kettleby", avatar: "K", presence: "offline", status: "Last seen 1 week ago", favorite: false },
+  { id: "f1", name: "Brannoc", avatar: "", cls: "hunter", presence: "playing", status: "Playing Atherion · Lvl 60 Dwarf Hunter · Searing Gorge", favorite: true },
+  { id: "f2", name: "Hildegard", avatar: "", cls: "priest", presence: "online", status: "In the launcher", favorite: true },
+  { id: "f3", name: "Tarvo", avatar: "", cls: "rogue", presence: "away", status: "Away · 12 min", favorite: false },
+  { id: "f4", name: "Ysolde", avatar: "", cls: "mage", presence: "dnd", status: "In a dungeon: do not disturb", favorite: false },
+  { id: "f5", name: "Grimwald", avatar: "", cls: "warrior", presence: "offline", status: "Last seen 2 days ago", favorite: false },
+  { id: "f6", name: "Kettleby", avatar: "", cls: "warlock", presence: "offline", status: "Last seen 1 week ago", favorite: false },
 ];
 
 export const chat = [

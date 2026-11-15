@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Avatar from "$lib/components/Avatar.svelte";
   // Notifications drawer (bell) and the chat drawer (social panel → Chats).
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
@@ -77,7 +78,7 @@
   <section class="chat" class:narrow={app.socialCollapsed} aria-label={peer ? `Chat with ${peer.name}` : "Chat"} transition:fly={{ y: 8, duration: 160 }}>
     <header>
       {#if chatLive && peer}
-        <span class="avatar"><img class="brand-av" src="/brand/atherion-crest-64.webp" alt="" draggable="false" /></span>
+        <span class="avatar"><Avatar size={18} /></span>
         <div class="who"><b>{peer.name}</b><span><i class="pres {peer.presence}"></i>{peer.status}</span></div>
       {:else}
         <div class="who"><b>Chats and Groups</b><span>Not connected yet</span></div>

@@ -13,6 +13,7 @@ The Battle.net look comes only from layout, colour values, type roles and propor
 | File | What | Licence |
 |---|---|---|
 | `src/lib/components/Logo.svelte`, `static/brand/atherion-{crest,emblem}-<n>.webp` | The owner's Atherion logo art (D-039, `brand/atherion/README.md`): crest = app mark, game badges, avatars; emblem = sign-in screen and home hero. Byte-identical copies of `brand/atherion/web/` (the only raster files the bundle guards allow). Replaced the orange "B" tile and the client "B"/realm-title lettering on 2026-11-15. | owner (may ship publicly) |
+| Class icons (builds without client art) | game-icons.net by **Lorc**, **CC BY 3.0** (https://creativecommons.org/licenses/by/3.0/), path data unchanged, filled with the class colour: warrior `crossed-swords`, paladin `checked-shield`, hunter `high-shot`, rogue `plain-dagger`, priest `holy-symbol`, shaman `totem-head`, mage `wizard-staff`, warlock `evil-book`, druid `paw` (`src/lib/class-icons.ts`, `components/Avatar.svelte`) | attribution line in the footer (website) and the app menu (launcher) |
 | Discord card glyph in `Icon.svelte` (`discord`) | A generic speech-bubble drawing, not Discord's logo | project-owned |
 
 ## Icons: Lucide (ISC)

@@ -57,6 +57,7 @@
       <button class="mi" onclick={async () => { close(); await engine.authLogout(); app.session = null; }}><Icon name="logout" size={16} /><span class="grow">Log out</span></button>
       <button class="mi" onclick={() => { close(); engine.windowAction("close"); }}><Icon name="power" size={16} /><span class="grow">Exit</span></button>
       <div class="ver num">Launcher v{app.boot?.version ?? "0.3.0"}</div>
+      <div class="ver credit">Class icons by Lorc, game-icons.net (CC BY 3.0)</div>
     {/snippet}
   </Popover>
 
@@ -118,6 +119,7 @@
   :global(.brand[aria-expanded="true"]) { color: var(--text); background: rgba(255, 255, 255, 0.06); }
   .new { font-size: 0.7rem; font-weight: 700; color: var(--on-primary); background: var(--primary); padding: 1px 6px; border-radius: var(--r-xs); }
   .ver { padding: 8px 12px 4px; font-size: 0.76rem; color: var(--text-3); }
+  .credit { padding-top: 0; font-size: 0.7rem; }
   .hist { display: flex; gap: 4px; margin-left: 2px; }
   .sq { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--r-xs); background: var(--surface); color: var(--text-2); }
   .sq:hover:not(:disabled) { background: var(--control); color: var(--text); }

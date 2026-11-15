@@ -6,6 +6,9 @@
 // bundles at 100 / 200 DP, the service potions, Bazaar Token bundles, Book of Ascension, Battle Horn, Lootbot 3000,
 // Wondrous Wisdomball) and well-known mounts. Every other price is a MOCK value (the live per-item prices were not
 // archived, spec §1.7). Icons are the items' real Interface\Icons names (dev copies: static/client-art/shopicon-*).
+// ?fresh=1 (scripts/shots.mjs FRESH=1): what a new real account sees with the real engine: no friends, no Discord invite
+// configured, no notices, no shop notices. Without it the mock keeps its demo people/data for UI work and the UI tests.
+export const FRESH = typeof location !== "undefined" && new URLSearchParams(location.search).has("fresh");
 import type {
   CommandError,
   EngineEvents,
@@ -136,7 +139,7 @@ let ledger: ShopLedgerRow[] = [
   { id: 1, currency: "DP", delta: 25, balanceAfter: 143, reason: "payment", paymentId: payments[0].id, createdAt: payments[0].createdAt, note: "test" },
   { id: 0, currency: "DP", delta: 118, balanceAfter: 118, reason: "gm_grant", createdAt: iso(NOW - 20 * D), note: "test: owner grant" },
 ];
-let notices: ShopNotice[] = [
+let notices: ShopNotice[] = FRESH ? [] : [
   { id: "57", kind: "sale", sku: "mount-swift-spectral-tiger", createdAt: iso(NOW - 2 * H) },
   { id: "56", kind: "gift", sku: "toy-wondrous-wisdomball", createdAt: iso(NOW - 2 * D), seenAt: iso(NOW - 2 * D + H) },
   { id: "55", kind: "delivered", orderId: orders[1].id, createdAt: iso(NOW - 6 * D), seenAt: iso(NOW - 6 * D + H) },

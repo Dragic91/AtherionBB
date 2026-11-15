@@ -388,5 +388,9 @@ table.data th button:hover, table.data th[aria-sort] button { color: var(--text)
 .pres.away { background: var(--warn); }
 .pres.dnd { background: var(--err); }
 
-/* Atherion crest in avatar / character slots (replaces letter monograms, 2026-11-15) */
-.brand-av { display: block; width: 82%; height: 82%; object-fit: contain; user-select: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5)); }
+
+/* Missing client art (public build / art cache not ready): a designed frame, not an empty box. art.ts artFallback sets
+   data-art-missing="<tone 0-5>" on the image's parent. */
+[data-art-missing] { background: linear-gradient(rgba(15, 13, 11, 0.4), rgba(15, 13, 11, 0.4)), url("/brand/atherion-crest-256.webp") no-repeat center / auto min(62%, 180px), radial-gradient(ellipse 95% 85% at 50% 38%, var(--art-tone), #0f0d0b 78%) !important; }
+[data-art-missing="0"] { --art-tone: #3a2a14; } [data-art-missing="1"] { --art-tone: #3b1c17; } [data-art-missing="2"] { --art-tone: #14302d; }
+[data-art-missing="3"] { --art-tone: #271b3b; } [data-art-missing="4"] { --art-tone: #182536; } [data-art-missing="5"] { --art-tone: #2c3018; }

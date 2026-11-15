@@ -455,6 +455,8 @@ export interface Friend {
   presence: "online" | "away" | "dnd" | "playing" | "offline";
   status: string;
   favorite: boolean;
+  /** class slug ("hunter") when the API names the character's class; drives the avatar icon */
+  cls?: string;
 }
 
 export interface ChatMessage {

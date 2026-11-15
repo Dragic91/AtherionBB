@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Avatar from "$lib/components/Avatar.svelte";
   // Welcome / sign-in / register (Kalibros parity, LAUNCHER.md addendum). Password is sent once
   // and never stored; saved accounts are DPAPI sessions, one click to continue.
   import { IRONFORGE_LOOP } from "$lib/art";
@@ -71,7 +72,7 @@
           <div class="caps lbl">Continue as</div>
           {#each saved.slice(0, 3) as s}
             <button class="sv" onclick={() => quick(s.name)} disabled={busy}>
-              <span class="av"><img class="brand-av" src="/brand/atherion-crest-64.webp" alt="" draggable="false" /></span>
+              <span class="av"><Avatar size={18} /></span>
               <span class="svt"><b>{s.name}</b><span>Last used {ago(s.lastUsed)}</span></span>
               <Icon name="chevRight" size={18} />
             </button>
