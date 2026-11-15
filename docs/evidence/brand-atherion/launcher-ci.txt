@@ -1,4 +1,4 @@
-﻿Bronzebeard launcher CI - 2026-11-15 11:54:40Z
+﻿Bronzebeard launcher CI - 2026-11-15 12:19:21Z
 
 === toolchain
 > cargo --version && rustc --version && node --version && npm --version
@@ -11,7 +11,7 @@ v26.13.0
 === engine-ts: npm ci
 > npm ci --no-audit --no-fund
 
-added 21 packages in 929ms
+added 21 packages in 878ms
 --- engine-ts: npm ci: exit 0 in 1 s
 
 === engine-ts: tsc
@@ -28,25 +28,25 @@ added 21 packages in 929ms
 > @bronzebeard/engine-ts@0.2.0 test
 > node --test test/
 
-✔ the arg allow-list matches types.ts (0.8483ms)
-✔ a stale full settings object does not switch the channel back (root cause of PTR -> Live) (1.0342ms)
-✔ settingsPatch semantics: merge into the CURRENT stored settings sends only the patch (0.1816ms)
-✔ a key changed in the editor is sent; one equal to the stored value is not (0.1002ms)
-✔ profiles created by the shell after the editor opened are kept (0.2089ms)
-✔ QoL settings map to the shell keys (schedule, limit while playing, window mode, args) (0.4303ms)
-﹣ live bb-api samples normalise to the UI shapes (0.5079ms) # BB_SHOP_SAMPLES not set
-✔ idempotency keys are UUIDv4 and unique (4.3722ms)
-✔ countdown never shows a negative or reset time (0.1869ms)
-✔ badges: owned, sale, new, limited, gift, test — in order (0.5427ms)
-✔ buy state explains every refusal (10.0086ms)
-✔ cart total, query cleaning, gift names, money (0.7644ms)
-✔ errors and notices read as sentences (0.1971ms)
-✔ badge counts, wishlist sales (0.1785ms)
-✔ bb-api error codes (spec §10.3) read as sentences (0.0677ms)
-✔ catalog: categories by slug, prices, sale, flags (0.9544ms)
-✔ offers: owned, bundle reduction, not sold, signed out, already-normalized (0.543ms)
-✔ detail: lines, tooltip from the item row, preview in game (0.1708ms)
-✔ config, suggestions, ledger, orders, wishlist (0.1941ms)
+✔ the arg allow-list matches types.ts (0.9029ms)
+✔ a stale full settings object does not switch the channel back (root cause of PTR -> Live) (0.3721ms)
+✔ settingsPatch semantics: merge into the CURRENT stored settings sends only the patch (0.1419ms)
+✔ a key changed in the editor is sent; one equal to the stored value is not (0.0864ms)
+✔ profiles created by the shell after the editor opened are kept (0.1309ms)
+✔ QoL settings map to the shell keys (schedule, limit while playing, window mode, args) (0.1687ms)
+﹣ live bb-api samples normalise to the UI shapes (0.3385ms) # BB_SHOP_SAMPLES not set
+✔ idempotency keys are UUIDv4 and unique (4.171ms)
+✔ countdown never shows a negative or reset time (0.1955ms)
+✔ badges: owned, sale, new, limited, gift, test — in order (0.6026ms)
+✔ buy state explains every refusal (11.7882ms)
+✔ cart total, query cleaning, gift names, money (0.9546ms)
+✔ errors and notices read as sentences (0.1312ms)
+✔ badge counts, wishlist sales (0.1331ms)
+✔ bb-api error codes (spec §10.3) read as sentences (0.0622ms)
+✔ catalog: categories by slug, prices, sale, flags (0.9114ms)
+✔ offers: owned, bundle reduction, not sold, signed out, already-normalized (0.6136ms)
+✔ detail: lines, tooltip from the item row, preview in game (0.1834ms)
+✔ config, suggestions, ledger, orders, wishlist (0.2255ms)
 ℹ tests 19
 ℹ suites 0
 ℹ pass 18
@@ -54,7 +54,7 @@ added 21 packages in 929ms
 ℹ cancelled 0
 ℹ skipped 1
 ℹ todo 0
-ℹ duration_ms 114.4182
+ℹ duration_ms 114.1848
 --- engine-ts: tests: exit 0 in 0 s
 
 === ui: npm ci
@@ -73,8 +73,8 @@ added 60 packages in 2s
 > bronzebeard-launcher-ui@0.1.0 check
 > svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings
 
-1794743688190 START "e:\\Bronzebeard\\repo\\launcher\\ui"
-1794743688191 COMPLETED 214 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS
+1794745169394 START "e:\\Bronzebeard\\repo\\launcher\\ui"
+1794745169396 COMPLETED 214 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS
 --- ui: svelte-check: exit 0 in 3 s
 
 === ui: build
@@ -95,9 +95,9 @@ computing gzip size...
 .svelte-kit/output/client/_app/version.json                            0.02 kB │ gzip:  0.04 kB
 .svelte-kit/output/client/.vite/manifest.json                          0.39 kB │ gzip:  0.20 kB
 .svelte-kit/output/client/_app/immutable/assets/bundle.BkziSGgV.css   10.09 kB │ gzip:  2.83 kB
-.svelte-kit/output/client/_app/immutable/bundle.buGquo-U.js          139.48 kB │ gzip: 49.84 kB
+.svelte-kit/output/client/_app/immutable/bundle.Bp8v2Q-0.js          139.48 kB │ gzip: 49.84 kB
 
-✓ built in 154ms
+✓ built in 148ms
 computing gzip size...
 .svelte-kit/output/server/.vite/manifest.json                         3.38 kB │ gzip:  0.58 kB
 .svelte-kit/output/server/_app/immutable/assets/_page.BA5AIfO1.css   10.01 kB │ gzip:  2.80 kB
@@ -119,7 +119,7 @@ computing gzip size...
 .svelte-kit/output/server/chunks/server.js                          119.32 kB │ gzip: 31.46 kB
 .svelte-kit/output/server/index.js                                  125.50 kB │ gzip: 31.91 kB
 
-✓ built in 1.77s
+✓ built in 1.71s
 
 Run npm run preview to preview your production build locally.
 
@@ -144,8 +144,8 @@ added 64 packages in 2s
 > bronzebeard-launcher-ui-v2@0.2.0 check
 > svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings
 
-1794743697748 START "e:\\Bronzebeard\\repo\\launcher\\ui-v2"
-1794743697749 COMPLETED 239 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS
+1794745178444 START "e:\\Bronzebeard\\repo\\launcher\\ui-v2"
+1794745178445 COMPLETED 239 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS
 --- ui-v2: svelte-check: exit 0 in 4 s
 
 === ui-v2: build (real engine)
@@ -166,9 +166,9 @@ computing gzip size...
 .svelte-kit/output/client/_app/version.json                            0.02 kB │ gzip:   0.04 kB
 .svelte-kit/output/client/.vite/manifest.json                          0.39 kB │ gzip:   0.20 kB
 .svelte-kit/output/client/_app/immutable/assets/bundle.DhkfkJ5r.css   93.25 kB │ gzip:  18.98 kB
-.svelte-kit/output/client/_app/immutable/bundle.pVSgt8ds.js          335.82 kB │ gzip: 109.48 kB
+.svelte-kit/output/client/_app/immutable/bundle.Cahbo6bd.js          335.84 kB │ gzip: 109.49 kB
 
-✓ built in 438ms
+✓ built in 392ms
 computing gzip size...
 .svelte-kit/output/server/.vite/manifest.json                         3.38 kB │ gzip:  0.58 kB
 .svelte-kit/output/server/_app/immutable/assets/_page.DQ1r7cae.css   92.67 kB │ gzip: 18.90 kB
@@ -190,14 +190,14 @@ computing gzip size...
 .svelte-kit/output/server/index.js                                  125.50 kB │ gzip: 31.91 kB
 .svelte-kit/output/server/entries/pages/_page.svelte.js             191.08 kB │ gzip: 45.04 kB
 
-✓ built in 2.41s
+✓ built in 2.25s
 
 Run npm run preview to preview your production build locally.
 
 > Using @sveltejs/adapter-static
   Wrote site to "build"
   ✔ done
---- ui-v2: build (real engine): exit 0 in 4 s
+--- ui-v2: build (real engine): exit 0 in 3 s
 
 === ui-v3: npm ci
 > npm ci --no-audit --no-fund
@@ -215,8 +215,8 @@ added 65 packages in 4s
 > bronzebeard-launcher-ui-v3@0.3.0 check
 > svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings
 
-1794743710109 START "e:\\Bronzebeard\\repo\\launcher\\ui-v3"
-1794743710110 COMPLETED 258 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS
+1794745190186 START "e:\\Bronzebeard\\repo\\launcher\\ui-v3"
+1794745190187 COMPLETED 260 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS
 --- ui-v3: svelte-check: exit 0 in 4 s
 
 === ui-v3: build:mock (shop tests + axe)
@@ -227,22 +227,22 @@ added 65 packages in 4s
 
 vite v8.3.5 building ssr environment for mock...
 transforming...
-✓ 256 modules transformed.
+✓ 259 modules transformed.
 rendering chunks...
 vite v8.3.5 building client environment for mock...
 transforming...
-✓ 2181 modules transformed.
+✓ 2184 modules transformed.
 rendering chunks...
 computing gzip size...
 .svelte-kit/output/client/_app/version.json                            0.02 kB │ gzip:   0.04 kB
 .svelte-kit/output/client/.vite/manifest.json                          0.39 kB │ gzip:   0.20 kB
-.svelte-kit/output/client/_app/immutable/assets/bundle.DAH8ER_d.css  122.90 kB │ gzip:  22.09 kB
-.svelte-kit/output/client/_app/immutable/bundle.Coqp49n0.js          448.47 kB │ gzip: 146.42 kB
+.svelte-kit/output/client/_app/immutable/assets/bundle.BaHiFTw-.css  123.81 kB │ gzip:  22.33 kB
+.svelte-kit/output/client/_app/immutable/bundle.BLTYbyqB.js          460.88 kB │ gzip: 153.50 kB
 
-✓ built in 884ms
+✓ built in 841ms
 computing gzip size...
 .svelte-kit/output/server/.vite/manifest.json                         3.20 kB │ gzip:  0.56 kB
-.svelte-kit/output/server/_app/immutable/assets/_page.CAAfo5ho.css  122.44 kB │ gzip: 22.03 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.B6N-olBw.css  123.37 kB │ gzip: 22.27 kB
 .svelte-kit/output/server/entries/pages/_layout.ts.js                 0.09 kB │ gzip:  0.08 kB
 .svelte-kit/output/server/env.js                                      0.13 kB │ gzip:  0.12 kB
 .svelte-kit/output/server/entries/fallbacks/layout.svelte.js          0.26 kB │ gzip:  0.20 kB
@@ -258,9 +258,9 @@ computing gzip size...
 .svelte-kit/output/server/remote-entry.js                            54.35 kB │ gzip: 12.00 kB
 .svelte-kit/output/server/chunks/server.js                          122.95 kB │ gzip: 32.61 kB
 .svelte-kit/output/server/index.js                                  125.45 kB │ gzip: 31.90 kB
-.svelte-kit/output/server/entries/pages/_page.svelte.js             271.39 kB │ gzip: 62.97 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js             283.61 kB │ gzip: 69.80 kB
 
-✓ built in 2.99s
+✓ built in 2.85s
 
 Run npm run preview to preview your production build locally.
 
@@ -271,20 +271,20 @@ Run npm run preview to preview your production build locally.
 
 === ui-v3: shop UI tests (mock /v1/shop)
 > node scripts/shop-test.mjs
-PASS  shop tab, balance widget and catalog render (1662 ms)
-PASS  search suggestions open an item (542 ms)
-PASS  buy: one confirmation, wallet charged once, delivered, history (4160 ms)
-PASS  owned items cannot be bought twice (538 ms)
-PASS  delivery badge on the Shop tab + toast, cleared when read (34817 ms)
-PASS  gift: recipient + message, own characters refused (3650 ms)
-PASS  undo within 60 s refunds (2941 ms)
-PASS  wishlist: heart adds and removes, wishlist view lists it (1456 ms)
-PASS  preview in game queues a try-on (1288 ms)
-PASS  not enough points: the reason is shown and Buy is off (1063 ms)
-PASS  offline: cached catalog, buying off (1355 ms)
-PASS  keyboard only: find, open, buy (2708 ms)
+PASS  shop tab, balance widget and catalog render (1631 ms)
+PASS  search suggestions open an item (533 ms)
+PASS  buy: one confirmation, wallet charged once, delivered, history (4214 ms)
+PASS  owned items cannot be bought twice (532 ms)
+PASS  delivery badge on the Shop tab + toast, cleared when read (34781 ms)
+PASS  gift: recipient + message, own characters refused (3669 ms)
+PASS  undo within 60 s refunds (2901 ms)
+PASS  wishlist: heart adds and removes, wishlist view lists it (1391 ms)
+PASS  preview in game queues a try-on (1284 ms)
+PASS  not enough points: the reason is shown and Buy is off (1036 ms)
+PASS  offline: cached catalog, buying off (1325 ms)
+PASS  keyboard only: find, open, buy (2703 ms)
 PASS  points: TEST PAYMENT labelled, browser checkout followed to the credit (5709 ms)
-PASS  public build: no mock checkout (967 ms)
+PASS  public build: no mock checkout (966 ms)
 PASS  no page errors (1 ms)
 
 SHOP UI TESTS: PASSED (15/15)
@@ -296,7 +296,7 @@ home: 49 rules pass, 0 violations (0 serious/critical)
 game: 46 rules pass, 0 violations (0 serious/critical)
 game-downloading: 47 rules pass, 0 violations (0 serious/critical)
 settings: 44 rules pass, 0 violations (0 serious/critical)
-welcome: 44 rules pass, 0 violations (0 serious/critical)
+welcome: 43 rules pass, 0 violations (0 serious/critical)
 account: 44 rules pass, 0 violations (0 serious/critical)
 addons: 47 rules pass, 0 violations (0 serious/critical)
 diagnostics: 47 rules pass, 0 violations (0 serious/critical)
@@ -326,7 +326,7 @@ shop-points: 46 rules pass, 0 violations (0 serious/critical)
 shop-offline: 47 rules pass, 0 violations (0 serious/critical)
 shop-balance: 50 rules pass, 0 violations (0 serious/critical)
 shop-disabled: 43 rules pass, 0 violations (0 serious/critical)
---- ui-v3: axe (WCAG 2.x A/AA, every page + shop state): exit 0 in 81 s
+--- ui-v3: axe (WCAG 2.x A/AA, every page + shop state): exit 0 in 82 s
 
 === ui-v3: build (real engine, no client art)
 > npm run build
@@ -336,22 +336,22 @@ shop-disabled: 43 rules pass, 0 violations (0 serious/critical)
 
 vite v8.3.5 building ssr environment for production...
 transforming...
-✓ 261 modules transformed.
+✓ 264 modules transformed.
 rendering chunks...
 vite v8.3.5 building client environment for production...
 transforming...
-✓ 2192 modules transformed.
+✓ 2195 modules transformed.
 rendering chunks...
 computing gzip size...
 .svelte-kit/output/client/_app/version.json                            0.02 kB │ gzip:   0.04 kB
 .svelte-kit/output/client/.vite/manifest.json                          0.39 kB │ gzip:   0.20 kB
-.svelte-kit/output/client/_app/immutable/assets/bundle.DAH8ER_d.css  122.90 kB │ gzip:  22.09 kB
-.svelte-kit/output/client/_app/immutable/bundle.DmQ5NVii.js          449.70 kB │ gzip: 145.91 kB
+.svelte-kit/output/client/_app/immutable/assets/bundle.BaHiFTw-.css  123.81 kB │ gzip:  22.33 kB
+.svelte-kit/output/client/_app/immutable/bundle.BTdspHOk.js          461.89 kB │ gzip: 152.96 kB
 
-✓ built in 949ms
+✓ built in 975ms
 computing gzip size...
 .svelte-kit/output/server/.vite/manifest.json                         3.38 kB │ gzip:  0.58 kB
-.svelte-kit/output/server/_app/immutable/assets/_page.CAAfo5ho.css  122.44 kB │ gzip: 22.03 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.B6N-olBw.css  123.37 kB │ gzip: 22.27 kB
 .svelte-kit/output/server/entries/pages/_layout.ts.js                 0.09 kB │ gzip:  0.08 kB
 .svelte-kit/output/server/env.js                                      0.13 kB │ gzip:  0.12 kB
 .svelte-kit/output/server/entries/fallbacks/layout.svelte.js          0.26 kB │ gzip:  0.20 kB
@@ -364,26 +364,26 @@ computing gzip size...
 .svelte-kit/output/server/chunks/exports.js                           8.91 kB │ gzip:  2.94 kB
 .svelte-kit/output/server/chunks/shared.js                           10.49 kB │ gzip:  3.37 kB
 .svelte-kit/output/server/chunks/utils.js                            31.66 kB │ gzip:  9.33 kB
-.svelte-kit/output/server/chunks/internal2.js                        36.10 kB │ gzip: 10.40 kB
+.svelte-kit/output/server/chunks/internal2.js                        36.10 kB │ gzip: 10.39 kB
 .svelte-kit/output/server/remote-entry.js                            54.35 kB │ gzip: 12.00 kB
 .svelte-kit/output/server/chunks/server.js                          123.53 kB │ gzip: 32.79 kB
 .svelte-kit/output/server/index.js                                  125.50 kB │ gzip: 31.91 kB
-.svelte-kit/output/server/entries/pages/_page.svelte.js             268.48 kB │ gzip: 63.90 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js             280.44 kB │ gzip: 70.63 kB
 
-✓ built in 3.09s
+✓ built in 3.00s
 
 Run npm run preview to preview your production build locally.
 
 > Using @sveltejs/adapter-static
   Wrote site to "build"
   ✔ done
-[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 3.2s. The build took 3.1s. Callbacks such as `closeBundle` run after the build ends, so callback time can be more than build time.
+[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 3.1s. The build took 3.0s. Callbacks such as `closeBundle` run after the build ends, so callback time can be more than build time.
 The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
-  - plugin vite-plugin-sveltekit-compile writeBundle (75%, 2.3s, 1 call)
+  - plugin vite-plugin-sveltekit-compile writeBundle (78%, 2.3s, 1 call)
 Additional callback time came from the callbacks below and from callbacks under 1s.
 2 callbacks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
-  - plugin vite-plugin-sveltekit-guard resolveId (1002 calls)
-  - plugin vite-plugin-svelte:preprocess transform (50 calls)
+  - plugin vite-plugin-sveltekit-guard resolveId (1011 calls)
+  - plugin vite-plugin-svelte:preprocess transform (51 calls)
 See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
 
 strip-client-art: build/ contains no client art (brand/: Atherion logo files identical to brand/atherion/web/)
@@ -396,31 +396,31 @@ strip-client-art: build/ contains no client art (brand/: Atherion logo files ide
 === cargo clippy -D warnings
 > cargo clippy --workspace --all-targets --features bb-update/failpoints --locked -- -D warnings
    Compiling bronzebeard-launcher v0.5.0 (E:\Bronzebeard\repo\launcher\src-tauri)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.80s
---- cargo clippy -D warnings: exit 0 in 3 s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.51s
+--- cargo clippy -D warnings: exit 0 in 2 s
 
 === cargo test
 > cargo test --workspace --features bb-update/failpoints --locked
    Compiling bronzebeard-launcher v0.5.0 (E:\Bronzebeard\repo\launcher\src-tauri)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.47s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.98s
      Running unittests src\lib.rs (target\debug\deps\bb_api_client-ac3037d4dfbd4f48.exe)
 
 running 24 tests
-test shop::tests::catalog_query ... ok
 test shop::tests::values ... ok
-test shop::tests::order_validation ... ok
+test shop::tests::catalog_query ... ok
 test shop::tests::notices_decode_numeric_and_string_ids ... ok
 test shop::tests::notices_decode_both_names ... ok
 test shop::tests::checkout_urls ... ok
-test shop::tests::notices_decode_bb_api_shape ... ok
+test shop::tests::order_validation ... ok
 test tests::expiry_helpers ... ok
 test tests::error_mapping_pure ... ok
+test shop::tests::notices_decode_bb_api_shape ... ok
 test tests::bearer_required_locally ... ok
 test tests::password_never_in_debug ... ok
 test tests::url_rule ... ok
 test tests::memory_only_session ... ok
-test tests::success_decodes_typed_login ... ok
 test shop_api_tests::signed_out_and_expired_sessions ... ok
+test tests::success_decodes_typed_login ... ok
 test tests::launch_ticket_is_requested_with_bearer_and_redacted ... ok
 test tests::http_401_and_429_over_the_wire ... ok
 test tests::launch_ticket_errors_and_invalid_tickets ... ok
@@ -452,53 +452,53 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 47 tests
 test artlayer::tests::art_feed_sits_below_the_game_feed ... ok
 test artlayer::tests::only_flat_webm_and_png_files ... ok
+test blp::tests::refuses_bad_input ... ok
 test autologin::tests::ticket_and_account_rules ... ok
 test blp::tests::crop_trim_downscale ... ok
-test blp::tests::dxt1_solid_block ... ok
 test blp::tests::dxt5_alpha_and_raw_and_palette ... ok
-test blp::tests::refuses_bad_input ... ok
+test blp::tests::dxt1_solid_block ... ok
 test clientart::tests::load_order_matches_the_python_tool ... ok
 test clientart::tests::names_are_restricted ... ok
 test clientart::tests::stitch_lays_tiles_out_row_by_row ... ok
 test clientart::tests::stitch_options_are_checked ... ok
 test clientart::tests::the_shipped_list_parses ... ok
-test diag::tests::redaction ... ok
 test clientart::tests::the_shipped_list_stitches_the_three_zone_paintings ... ok
-test keys::tests::pinned_feed_key_present ... ok
+test diag::tests::redaction ... ok
 test autologin::tests::invalid_values_are_refused_and_debug_is_redacted ... ok
+test keys::tests::pinned_feed_key_present ... ok
 test realmlist::tests::rewrite_cases ... ok
-test clientart::tests::extract_stitches_a_zone_painting ... ok
+test autologin::tests::enter_world_flag_and_replacing_an_old_ticket ... ok
+test autologin::tests::write_then_scrub_keeps_everything_else ... ok
 test service::tests::feed_url_rule ... ok
 test service::tests::launch_args_hd_off_and_allow_list ... ok
-test foreign::tests::flags_dbc_overrides_and_disables ... ok
-test autologin::tests::enter_world_flag_and_replacing_an_old_ticket ... ok
+test autologin::tests::scrub_leaves_a_foreign_account_list_alone ... ok
 test system::tests::autostart_round_trip_on_a_test_value ... ok
 test system::tests::system_info_has_os_and_ram ... ok
-test autologin::tests::write_then_scrub_keeps_everything_else ... ok
+test clientart::tests::extract_stitches_a_zone_painting ... ok
 test wtf::tests::config_edits ... ok
-test realmlist::tests::hard_linked_target_is_replaced_not_written_through ... ok
+test foreign::tests::flags_dbc_overrides_and_disables ... ok
 test wtf::tests::launch_cvars_map_window_modes_and_resolution ... ok
 test toggles::tests::toggle_both_ways_and_twins_error ... ok
-test clientart::tests::extract_picks_the_winning_archive_and_swaps_the_folder ... ok
 test zip::tests::crc_known_value ... ok
-test autologin::tests::scrub_leaves_a_foreign_account_list_alone ... ok
 test zip::tests::round_trip_and_corruption ... ok
-test folder::tests::contents_rules_and_probe ... ok
-test realmlist::tests::write_all_creates_rewrites_backs_up_once_and_clears_readonly ... ok
+test clientart::tests::extract_picks_the_winning_archive_and_swaps_the_folder ... ok
+test realmlist::tests::hard_linked_target_is_replaced_not_written_through ... ok
 test folder::tests::junction_component_refused ... ok
+test folder::tests::contents_rules_and_probe ... ok
 test wtf::tests::edit_config_backs_up_once ... ok
+test realmlist::tests::write_all_creates_rewrites_backs_up_once_and_clears_readonly ... ok
 test cache::tests::clears_and_refuses_links ... ok
 test wtf::tests::wtf_backup_restore_round_trip ... ok
 test service::tests::uninstall_removes_owned_files_keeps_user_data_and_refuses_the_baseline ... ok
-test zip::tests::windows_tar_reads_it ... ok
 test diag::tests::export_contains_expected_entries_and_no_secret ... ok
+test zip::tests::windows_tar_reads_it ... ok
 test service::tests::play_hands_the_ticket_only_to_config_wtf ... ok
 test autologin::tests::wait_and_scrub_on_glue_load_exit_and_deadline ... ok
 test process::tests::crash_rule_exit_code_or_new_error_file ... ok
 test folder::tests::forbidden_locations_table ... ok
 test process::tests::spawn_watch_and_double_launch_refusal ... ok
 
-test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.62s
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.63s
 
      Running unittests src\bin\bb-launch.rs (target\debug\deps\bb_launch-363a6cb07edf932a.exe)
 
@@ -525,37 +525,37 @@ running 2 tests
 test e2e0_publish_install_update_repair_rollback_crash_recover ... ok
 test e2e0_parallel_vs_sequential_timing ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.12s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.10s
 
      Running tests\launcher_art.rs (target\debug\deps\launcher_art-48105b2bfd1df792.exe)
 
 running 1 test
 test launcher_art_sub_feed_end_to_end ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
 
      Running unittests src\lib.rs (target\debug\deps\bb_manifest-5705c8090087ddda.exe)
 
 running 19 tests
 test path::tests::addon_folder_detection ... ok
 test path::tests::accepts_normal_paths ... ok
-test path::tests::rejects_protected ... ok
 test path::tests::rejects_reserved_names ... ok
+test path::tests::rejects_protected ... ok
 test path::tests::rejects_syntax ... ok
 test tests::delete_rules ... ok
-test tests::launcher_art_product ... ok
-test tests::profile_and_component_filter ... ok
-test tests::component_rules ... ok
-test tests::file_rules ... ok
 test tests::base_is_valid_and_roundtrips ... ok
-test tests::top_level_rules ... ok
+test tests::profile_and_component_filter ... ok
+test tests::launcher_art_product ... ok
 test tests::spec_example_shape_parses ... ok
+test tests::file_rules ... ok
+test tests::component_rules ... ok
+test tests::top_level_rules ... ok
 test tests::unknown_file_field_rejected_unknown_top_level_ignored ... ok
 test tests::schema_gate_and_body_cap ... ok
 test tests::path_validator_fuzz_ascii ... ok
 test tests::parser_fuzz_bytes ... ok
-test tests::path_validator_fuzz ... ok
 test tests::parser_fuzz_mutation ... ok
+test tests::path_validator_fuzz ... ok
 
 test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
@@ -579,47 +579,47 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 21 tests
 test profile_layer_may_not_shadow_shared_file ... ok
 test missing_required_files_refused ... ok
-test dbc_set_is_order_independent_and_content_bound ... ok
 test public_mode_refuses_non_own ... ok
+test dbc_set_is_order_independent_and_content_bound ... ok
 test protected_paths_refused_unless_excluded ... ok
-test mpq_dbc_rules ... ok
-test sign_file_and_keygen ... ok
 test addon_rules_and_component_cycles ... ok
-test build_writes_objects_release_history_channel_and_verifies ... ok
-test dry_run_writes_nothing_and_reports_uploads ... ok
+test sign_file_and_keygen ... ok
+test mpq_dbc_rules ... ok
 test deep_verify_detects_same_size_corruption ... ok
+test dry_run_writes_nothing_and_reports_uploads ... ok
+test build_writes_objects_release_history_channel_and_verifies ... ok
 test second_release_uploads_only_new_hashes_and_diff_shows_changes ... ok
 test verify_detects_missing_object_and_tampering ... ok
 test gc_keeps_referenced_objects_only ... ok
-test version_rules ... ok
 test promote_and_rollback_t_roll ... ok
-test sync_carries_the_launcher_art_sub_feed ... ok
+test version_rules ... ok
 test sync_copies_in_order_skips_hidden_and_existing_objects ... ok
+test sync_carries_the_launcher_art_sub_feed ... ok
 test key_export_round_trips_with_passphrase ... ok
 test verify_file_checks_a_detached_signature ... ok
 test cli_end_to_end_smoke ... ok
 
-test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
 
      Running unittests src\lib.rs (target\debug\deps\bb_sign-bc0cd4d843e4454c.exe)
 
 running 14 tests
+test minisign::tests::pinned_updater_key_converts ... ok
+test keyfile::tests::dpapi_roundtrip ... ok
+test tests::flipped_byte_in_data_fails ... ok
+test tests::flipped_byte_in_signature_fails ... ok
 test tests::good_signature_verifies ... ok
 test tests::malformed_sig_files ... ok
+test tests::pub_json_roundtrip_and_rotation ... ok
 test minisign::tests::verifies_with_the_updater_plugins_verifier ... ok
 test tests::empty_trust_refuses_everything ... ok
-test minisign::tests::pinned_updater_key_converts ... ok
-test tests::pub_json_roundtrip_and_rotation ... ok
-test tests::flipped_byte_in_signature_fails ... ok
-test tests::wrong_key_id_and_wrong_key ... ok
-test tests::flipped_byte_in_data_fails ... ok
-test keyfile::tests::dpapi_roundtrip ... ok
 test dpapi::tests::roundtrip_and_entropy_bound ... ok
+test tests::wrong_key_id_and_wrong_key ... ok
 test keyfile::tests::passphrase_roundtrip_and_wrong_passphrase ... ok
 test keyfile::tests::tampered_ciphertext_or_public_key_refused ... ok
 test keyfile::tests::refuses_git_work_tree ... ok
 
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
      Running unittests src\lib.rs (target\debug\deps\bb_testkit-625bec0daa65d7c5.exe)
 
@@ -641,16 +641,16 @@ test unreadable_journal_stops_and_keeps_everything ... ok
 test reference_trees_are_what_we_expect ... ok
 test copy_fallback_without_hard_links ... ok
 test locked_target_rolls_back ... ok
-test crash_after_every_apply_step_recovers_to_exact_old_or_new ... ok
 test crash_during_recovery_is_idempotent ... ok
+test crash_after_every_apply_step_recovers_to_exact_old_or_new ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.62s
 
      Running tests\download.rs (target\debug\deps\download-8db69e94cdd30418.exe)
 
 running 23 tests
-test oversize_is_fatal ... ok
 test content_encoding_is_rejected ... ok
+test oversize_is_fatal ... ok
 test redirect_is_refused ... ok
 test missing_object_is_feed_incomplete ... ok
 test complete_objects_are_not_downloaded_again ... ok
@@ -659,11 +659,11 @@ test unauthorized_is_fatal ... ok
 test sequential_is_largest_first ... ok
 test status_200_instead_of_206_restarts_at_zero ... ok
 test zero_byte_object_is_downloaded ... ok
+test corrupt_prefix_is_detected_and_restarted ... ok
 test hash_mismatch_then_ok ... ok
 test bad_content_range_retries ... ok
-test truncated_body_resumes ... ok
-test corrupt_prefix_is_detected_and_restarted ... ok
 test server_errors_then_ok ... ok
+test truncated_body_resumes ... ok
 test persistent_5xx_gives_up_after_five_attempts ... ok
 test hash_mismatch_forever_fails ... ok
 test pause_keeps_part_and_resume_finishes ... ok
@@ -673,7 +673,7 @@ test stall_then_resume ... ok
 test bandwidth_cap_is_respected ... ok
 test live_bandwidth_limit_changes_a_running_download ... ok
 
-test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.58s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
 
      Running tests\plan.rs (target\debug\deps\plan-c8194995e1c346c7.exe)
 
@@ -681,22 +681,22 @@ running 19 tests
 test fresh_install_adds_everything_and_counts_bytes ... ok
 test already_downloaded_object_is_reused ... ok
 test space_check_refuses_before_download ... ok
+test same_size_different_content_is_replaced ... ok
+test renamed_file_reuses_local_bytes ... ok
+test explicit_deletes ... ok
+test player_dll_kept_required_dll_restored ... ok
 test case_only_rename_is_not_deleted ... ok
 test profile_filter_and_sibling_reuse ... ok
-test explicit_deletes ... ok
-test renamed_file_reuses_local_bytes ... ok
-test same_size_different_content_is_replaced ... ok
-test graphics_toggles_follow_settings_in_repair ... ok
+test mpq_toggle_kept_on_update_restored_on_repair ... ok
 test verify_mode_reports_without_changing ... ok
 test fast_path_then_slow_path ... ok
 test seed_folder_supplies_matching_files_and_is_never_written ... ok
-test player_dll_kept_required_dll_restored ... ok
+test graphics_toggles_follow_settings_in_repair ... ok
 test seed_rules ... ok
-test components_on_off ... ok
+test obsolete_unmodified_deleted_modified_preserved_custom_dll_kept ... ok
 test user_editable_rules ... ok
 test adopted_baseline_files_are_copies_not_links ... ok
-test obsolete_unmodified_deleted_modified_preserved_custom_dll_kept ... ok
-test mpq_toggle_kept_on_update_restored_on_repair ... ok
+test components_on_off ... ok
 
 test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
 
@@ -704,14 +704,14 @@ test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 running 14 tests
 test live_caddy ... ignored, needs a scratch Caddy, see docs/evidence/P16-L3-feed-ca-pin.txt
-test pinned_intermediate_is_accepted ... ok
 test expired_leaf_is_refused ... ok
-test self_signed_leaf_can_be_pinned_directly ... ok
+test pinned_intermediate_is_accepted ... ok
 test wrong_pin_is_refused ... ok
 test root_pin_is_refused_when_the_server_does_not_send_the_root ... ok
-test pin_parsing ... ok
-test pinned_cert_in_the_chain_does_not_vouch_for_a_leaf_it_did_not_sign ... ok
+test self_signed_leaf_can_be_pinned_directly ... ok
 test pinned_root_sent_by_the_server_is_accepted ... ok
+test pinned_cert_in_the_chain_does_not_vouch_for_a_leaf_it_did_not_sign ... ok
+test pin_parsing ... ok
 test wrong_hostname_is_refused ... ok
 test feed_client_with_the_pin_reaches_the_pinned_server ... ok
 test feed_client_with_a_wrong_pin_refuses ... ok
@@ -724,8 +724,8 @@ test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; fin
 
 running 7 tests
 test expired_manifest_refused ... ok
-test flipped_byte_and_wrong_key_refused ... ok
 test good_manifest_is_accepted_and_raises_sequence ... ok
+test flipped_byte_and_wrong_key_refused ... ok
 test wrong_channel_refused ... ok
 test lower_sequence_refused_unless_pinned ... ok
 test trust_store_persists ... ok
@@ -737,45 +737,45 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 38 tests
 test account::tests::saved_account_names_are_file_safe ... ok
-test commands::tests::external_table_is_https_only ... ok
-test art::tests::ranges ... ok
 test account::tests::search_text_bounds ... ok
 test art::tests::only_png_webm_names_and_the_manifest_are_served ... ok
-test engine::tests::colour_escapes_stripped ... ok
-test engine::tests::tray_menu_preview_matches_native_menu ... ok
+test art::tests::ranges ... ok
+test commands::tests::external_table_is_https_only ... ok
 test engine::tests::device_token_rule ... ok
+test engine::tests::tray_menu_preview_matches_native_menu ... ok
+test logging::tests::redacts_bearer_and_key_values ... ok
+test engine::tests::colour_escapes_stripped ... ok
 test selfupdate::tests::feed_ca_pin_reaches_the_updater_client ... ok
 test selfupdate::tests::endpoint_and_rebase ... ok
-test logging::tests::redacts_bearer_and_key_values ... ok
 test selfupdate::tests::rollback_needs_flag_and_signed_comment ... ok
 test selfupdate::tests::tauri_conf_pubkey_is_the_pinned_updater_key ... ok
 test settings::tests::defaults_are_the_spec_values ... ok
 test settings::tests::merged_patch_from_ui ... ok
 test settings::tests::update_window_wraps_midnight ... ok
-test settings::tests::unknown_keys_dropped_and_secrets_never_stored ... ok
 test shop::tests::art_names ... ok
+test settings::tests::unknown_keys_dropped_and_secrets_never_stored ... ok
 test settings::tests::table_covers_every_key ... ok
 test shop::tests::badge_draws_a_dot_top_right_only ... ok
 test shop::tests::toast_texts ... ok
 test tests::csp_allows_art_images_and_media_from_bbart_only ... ok
 test tests::navigation_policy ... ok
 test tests::installer_contains_no_client_art ... ok
+test paths::link_tests::discord_invite_rule ... ok
 test settings::tests::missing_file_gives_defaults_without_backup ... ok
 test settings::tests::partial_file_keeps_valid_keys ... ok
 test paths::tests::feed_json_is_sanitised ... ok
-test paths::tests::portable_marker_moves_both_folders ... ok
+test settings::tests::save_sanitises_roundtrips_and_is_atomic ... ok
 test logging::tests::writes_json_lines_and_redacts_fields ... ok
-test paths::link_tests::discord_invite_rule ... ok
 test shop::tests::toasted_ids_are_per_account ... ok
+test paths::tests::portable_marker_moves_both_folders ... ok
 test settings::tests::every_key_valid_kept_invalid_default ... ok
 test art::tests::respond_serves_ranges_from_both_folders ... ok
-test settings::tests::save_sanitises_roundtrips_and_is_atomic ... ok
 test settings::tests::corrupt_file_is_backed_up_and_defaults_used ... ok
 test logging::tests::prune_by_age_and_size ... ok
 test shop::tests::catalog_cache_round_trip_and_trim ... ok
 test tests::bundle_contains_no_client_art ... ok
 
-test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
 
      Running unittests src\main.rs (target\debug\deps\bronzebeard_launcher-3e17a7187ecc3265.exe)
 
@@ -842,7 +842,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 === cargo test: release bundle has no client art
 > cargo test -p bronzebeard-launcher --lib --features tauri/custom-protocol --locked -- bundle_contains_no_client_art
    Compiling bronzebeard-launcher v0.5.0 (E:\Bronzebeard\repo\launcher\src-tauri)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.63s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.07s
      Running unittests src\lib.rs (target\debug\deps\bronzebeard_launcher_lib-1913900016f69749.exe)
 
 running 1 test
@@ -857,4 +857,4 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 37 filtered out; fin
 advisories ok, bans ok, licenses ok, sources ok
 --- cargo deny: exit 0 in 1 s
 
-CI: PASSED in 224 s
+CI: PASSED in 222 s

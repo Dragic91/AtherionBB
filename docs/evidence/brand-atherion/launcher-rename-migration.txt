@@ -1,25 +1,8 @@
-﻿== old E:\Bronzebeard\repo\launcher\target\installer\Bronzebeard-Launcher_0.4.0_x64-setup.exe -> C:\Users\Dragic91\AppData\Local\Temp\bb-old-86803beb
-old install exit 0; exe True; product key True; uninstall entry True; start-menu link False
-autostart (test value) = "C:\Users\Dragic91\AppData\Local\Temp\bb-old-86803beb\BronzebeardLauncher.exe" --minimized
-== new E:\Bronzebeard\build\launcher-atherion-target\installer\Atherion-Launcher_0.5.0_x64-setup.exe -> C:\Users\Dragic91\AppData\Local\Temp\ath-new-86803beb
-new install exit 0; autostart now = "C:\Users\Dragic91\AppData\Local\Temp\ath-new-86803beb\AtherionLauncher.exe" --minimized
-  new exe installed                  ok
-  old program folder removed         ok
-  old start-menu link removed        ok
-  old uninstall entry removed        ok
-  old product key removed            ok
-  new uninstall entry present        ok
-  autostart re-pointed, args kept    ok
-shared data folders (file counts) before: 13,2319 after: 13,2319
-cleanup: new uninstalled (folder left: False), new uninstall entry left: False, autostart value left: False
-RENAME MIGRATION: PASSED
-
-### run 2: -Shortcuts
-== old E:\Bronzebeard\repo\launcher\target\installer\Bronzebeard-Launcher_0.4.0_x64-setup.exe -> C:\Users\Dragic91\AppData\Local\Temp\bb-old-ac539aae
+﻿== old E:\Bronzebeard\repo\launcher\target\installer\Bronzebeard-Launcher_0.4.0_x64-setup.exe -> C:\Users\Dragic91\AppData\Local\Temp\bb-old-c5569cca
 old install exit 0; exe True; product key True; uninstall entry True; start-menu link True; desktop link True
-autostart (test value) = "C:\Users\Dragic91\AppData\Local\Temp\bb-old-ac539aae\BronzebeardLauncher.exe" --minimized
-== new E:\Bronzebeard\build\launcher-atherion-target\installer\Atherion-Launcher_0.5.0_x64-setup.exe -> C:\Users\Dragic91\AppData\Local\Temp\ath-new-ac539aae
-new install exit 0; autostart now = "C:\Users\Dragic91\AppData\Local\Temp\ath-new-ac539aae\AtherionLauncher.exe" --minimized
+autostart (test value) = "C:\Users\Dragic91\AppData\Local\Temp\bb-old-c5569cca\BronzebeardLauncher.exe" --minimized
+== new E:\Bronzebeard\build\launcher-atherion-target\installer\Atherion-Launcher_0.5.0_x64-setup.exe -> C:\Users\Dragic91\AppData\Local\Temp\ath-new-c5569cca
+new install exit 0; autostart now = "C:\Users\Dragic91\AppData\Local\Temp\ath-new-c5569cca\AtherionLauncher.exe" --minimized
   new exe installed                  ok
   old program folder removed         ok
   old start-menu link removed        ok

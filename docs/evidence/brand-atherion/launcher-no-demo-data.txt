@@ -1,0 +1,20 @@
+# Shipped launcher UI (ui-v3 'npm run build' = real engine, the build embedded in AtherionLauncher.exe) contains none of the mock demo data. 2026-11-15T13:07:46+01:00
+grep -rl 'Brannoc' build/ -> 0 files
+grep -rl 'Hildegard' build/ -> 0 files
+grep -rl 'Tarvo' build/ -> 0 files
+grep -rl 'Ysolde' build/ -> 0 files
+grep -rl 'Grimwald' build/ -> 0 files
+grep -rl 'Kettleby' build/ -> 0 files
+grep -rl 'THORGRIM' build/ -> 0 files
+grep -rl 'BRANNOC_ALT' build/ -> 0 files
+grep -rl 'TESTREALM' build/ -> 0 files
+grep -rl 'Thorgrim' build/ -> 0 files
+grep -rl 'Vexa' build/ -> 0 files
+grep -rl 'Emberly' build/ -> 0 files
+grep -rl '1_386' build/ -> 0 files
+grep -rl '1386' build/ -> 0 files
+grep -rl '214 online' build/ -> 0 files
+grep -rl 'discord.gg' build/ -> 0 files
+grep -rl 'atherion-example' build/ -> 0 files
+
+# Real data paths (engine-ts/src/facade/index.ts): friendsGet = the account API's in-game friend lists ([] on error); discordGet = feed.json discordInvite (card hidden when empty), online/members always 0 = unknown (card then says 'Community server'); notices = engine events only; shop badge = engine.shopBadge(real /v1/shop notices + new items); the 'Chats and Groups' badge was a hard-coded 1 and is removed.
