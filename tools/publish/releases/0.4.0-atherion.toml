@@ -1,0 +1,42 @@
+# Client patch 0.4.0: 0.3.0 + Atherion branding + the P21 auto-login glue, all in Data/patch-ZYBB.MPQ.
+# Owner 2026-11-15: the realm is now Atherion (D-040). Member diff of the extracted archives vs 0.3.0: 298 -> 319 members,
+# 21 added, 281 changed, 0 removed:
+#   added   Interface\Glues\MainMenu\AtherionLogo.blp      own: brand/atherion/client/AtherionLogo.png (owner logo)
+#   added   Interface\Glues\RealmList\Atherion.blp         byte copy of the client's RealmList\Bronzebeard.blp card art
+#   added   Interface\GlueXML\Bronzebeard_AutoLogin.lua    own: client/glue (P21, D-038) + its GlueXML.toc line
+#   added   18 loading screens of patch-A that CoA never replaced, banner logo -> Atherion emblem
+#   changed 272 loading screens (banner logo -> emblem, client/patches/z03/loadscreens.py), GLUES\loading.blp (start-up
+#           picture, logo -> emblem), MainMenu\AscensionLogo.blp (= AtherionLogo), COMMON\Glues-WoW-WotLKLogo_AS.blp (emblem),
+#           AccountLogin.xml (logo slot -> AtherionLogo, label "Account Name"), CharacterSelect.xml (logo), GlueXML.toc,
+#           Bronzebeard_Shop .toc/ShopFrame.lua and VanityStore.lua (player text "Atherion")
+# Built with client/patches/z03/build_mpq.sh 0.4.0 (mpqcli 0.12.0, D-017a): 319 members, read-back 0 mismatches,
+# 0 DBFilesClient entries, luac5.1 16/16, xmllint 5/5 (docs/evidence/ATHERION-realm-client.txt).
+# Origin "client": the archive holds Ascension-derived members -> private feed only, --public refuses (D-011).
+# The realm card shows the Atherion art only once the authserver runs RealmCards.Image = "Atherion" (server/conf); the
+# auto-login glue does nothing unless the launcher hands it a ticket (core with bb/autologin, i.e. serverCore below).
+schema = 1
+version = "0.4.0"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Atherion: new logo on the login, character select and every loading screen, Atherion realm card, shop texts; automatic login from the launcher; no DBC changes."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "609d8c5"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.0"   # Data/patch-ZYBB.MPQ (sha256 4486c60f…4ff8f3)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"
