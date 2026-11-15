@@ -171,7 +171,18 @@ def scope_of(e, b, c):
 # fields kept although live differs (owner decision rows in docs/OWNER-DECISIONS.md)
 KEEP_FIELDS = {("200001", "RequiredLevel"): "P19-I2e: P20 shop service potion usable below 60 (bb-P20-service-potions)",
                ("910200", "RequiredLevel"): "P19-I2e: P20 shop service potion usable below 60 (bb-P20-service-potions)",
-               ("2021814", "RequiredLevel"): "P19-I2g: Dungeon Spoils open below level 15 (dungeon-spoils-below-pool-level-8541)"}
+               ("2021814", "RequiredLevel"): "P19-I2g: Dungeon Spoils open below level 15 (dungeon-spoils-below-pool-level-8541)",
+               # gate 7: the live cache row carries the typo "Scrlet"; rev_20261102_421 (#9854) fixed it and
+               # item-scarlet-lieutenants-legplates-name-9854 guards the fix
+               ("4050846", "name"): "gate 7: live cache typo 'Scrlet', fixed by rev_20261102_421 (item-scarlet-lieutenants-legplates-name-9854)"}
+# D-019 (we are Warcraft Reborn, never CoA branding): a cache name/description that would bring a CoA-branded text
+# into a row whose text is unbranded is kept as ours (gate 7: 97318 description, 919290/919291 names;
+# bb-Z01-no-conquest-of-azeroth-world-texts guards every world text)
+BRANDING = ("Conquest of Azeroth", "Descension")
+
+
+def branded(v):
+    return any(w in (v or "") for w in BRANDING)
 # spell slots kept although live differs: the server implements the item through its own spell. Bloody Jar 777999:
 # live sent 200168 ("Use Item Dummy!", the server did the work); ours is the item-targeting Bloodforge 9977999 that
 # AscensionBloodforging.cpp (BloodyJarSpell) and spell_ascension_bloody_jar need (bloody-jar-conversion,
@@ -400,6 +411,7 @@ for e in sorted(targets, key=int):
         bad = [x for x in (valid_ref(col, c.get(col)) for col in COMPARE if col in c) if x]
         sl = slots_of(c)
         bad += [f"spell {s[0]} not in our Spell.dbc/spell_dbc" for s in sl if s[0] > 0 and not spells.exists(s[0])]
+        bad += [f"{col}: live text is CoA-branded (D-019)" for col in ("name", "description") if branded(c.get(col))]
         if bad:
             done.append(dict(id=e, status="open", name=c["name"], fields="item_template", change_or_reason="; ".join(bad),
                              sql="", source=src, proof=""))
@@ -449,6 +461,10 @@ for e in sorted(targets, key=int):
         if (e, col) in KEEP_FIELDS and not same(col, a, ours):
             open_fields[col] += 1
             notes["kept"].append(f"{col}: live {n(a)}, ours {n(ours)}; kept ({KEEP_FIELDS[(e, col)]})")
+            continue
+        if col in ("name", "description") and branded(a) and not branded(ours):
+            open_fields[col] += 1
+            notes["kept"].append(f"{col}: live {a!r} is CoA-branded, ours unbranded; kept (D-019, gate 7)")
             continue
         if col == "Flags" and (int(n(ours)) & 4) and not (int(n(a)) & 4):
             # ITEM_FLAG_HAS_LOOT is server-side: live clients never saw it, but AC opens containers only with it

@@ -1,0 +1,49 @@
+Gate 7 fixes - core bb/gate7-fix (from bronzebeard/main 3a86effc1) - 2026-11-15
+=================================================================================
+Gate report: ~/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261114-232653 (3 real failures).
+Worktree ~/bb-runtime/wt/gate7-fix, build ~/bb-runtime/build-gate7-fix, runs ~/bb-runtime/run/verify-gate7-fix/<name>,
+all under the verify-slot flock (slot.sh / slot2.sh / bisect1.sh there).
+
+1. item-scarlet-lieutenants-legplates-name-9854
+   Cause: rev_20261126_71_bb_p19_i2b_02_identity.sql set item 4050846 name to the live cache typo
+   'Scrlet Lieutenant''s Legplates', undoing rev_20261102_421 (#9854).
+   Fix: statement dropped; refs/parity/tools/p19_i2_gen.py KEEP_FIELDS ("4050846", "name").
+
+2. bb-Z01-no-conquest-of-azeroth-world-texts (world_text_rows 3)
+   Cause (worldserver "World text check" lines, run base2): item_template.description:97318 (rev_..._70_bb_p19_i2_02),
+   item_template.name:919290 and :919291 (rev_..._71_bb_p19_i2b_02): CoA-branded cache texts restored by I2/I2b.
+   Fix: the 3 statements dropped; p19_i2_gen.py keeps ours when the cache name/description is CoA-branded
+   ("Conquest of Azeroth"/"Descension") and ours is not (D-019); a missing item with a branded text stays open.
+   Regeneration (p19_i2_gen.py i2 + i2b, p19_i2_scenarios.py, inputs ~/bb-runtime/run/p19-i2/db-base, out
+   ~/bb-runtime/run/verify-gate7-fix/regen): SQL identical to the committed files except the 4 dropped lines;
+   bb-P19-I2-item-query-matches-cache-1..12 and bb-P19-I2b-...-1..13 regenerated (11,501 / 12,939 items);
+   refs/parity/P19-I2-done.tsv / P19-I2b-done.tsv: 97318, 919290, 919291 "kept (review)", 4050846 "open" (display id only).
+
+3. bb-E04-hidden-cache ("DISCRIMINATING: Bloodforged loot inside" 0)
+   Not P19.I2. Bisect (E04 + a diagnostic copy that records loot_count / loot_bloodforged / token count):
+     base2  full tree                                        FAIL  loot_count 0, Bloodforged 0, tokens +0
+     bisA   all rev_20261126_70/71 (I2 + I2b) held out      FAIL  same
+     bisB   I2 held out / bisC I2b held out                 FAIL  same
+     bisD   rev_20261126_01 (P19-PvP) + rev_20261125_* held FAIL  same
+     bisE   PvPVendors.ReleaseStage 1 (as the inv-efg run)  FAIL  same
+   Diagnostic build (temporary LOG_ERROR in Player::SendLoot and the Bloodforged loot hook, reverted, run diag3):
+     "GATE7DIAG SendLoot go 967017 state 0 lootid 9670 spawnedByDefault false", hook never called.
+   Cause: the case summons the chest and calls Player::SendLoot in the same tick. A summoned chest is
+   GO_NOT_READY until its first GameObject::Update; SendLoot fills loot only when GO_READY, so FillLoot and
+   FillHiddenCache never ran. It passed in the inv-efg run (verify-inv-efg/run2) only by step timing; the scenario
+   did not exist on main 1c80dfb9b. Every other summon_gameobject + loot_gameobject case already waits (500-1000 ms).
+   Fix (least invasive, no code/data change, live-faithful: a client cannot open a chest in the tick it appears):
+   bb-E04-hidden-cache waits 1 s after the summon.
+
+Negative = base2 (same tree before the fixes, same build): all 3 FAIL (9854 "the response names Scarlet
+Lieutenant's Legplates" 0; Z01 the 3 rows above; E04 as above).
+Positive = final1: source,build,unit,gameplay, 41 scenarios (bb-E04-* 8, bb-P19-I2* 26, bb-Z01, the 9854 case and
+the in-scope Bloodforged / Bloody Jar cases from apps/coa-gameplay-test/bronzebeard_scope.py):
+  source PASSED 9/9, build PASSED, unit PASSED, gameplay 41 passed 0 failed
+  VERIFY ALL: PASSED  ~/bb-runtime/run/verify-gate7-fix/final1/report.json
+  bb-E04-hidden-cache: Bloodforged loot 1, loot items 2, +40 Bazaar Tokens.
+
+Core commits (pushed to the Windows clone as bb/gate7-fix, not merged):
+  1d877325e P19.I2/I2b gate 7: keep the #9854 name fix and the unbranded item texts
+  b0fdc64fc bb-E04-hidden-cache: open the summoned Hidden Cache after its first update (gate 7)
+Not run: 95-gate.sh, the full selection, the live realm.
