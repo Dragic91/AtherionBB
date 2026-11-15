@@ -1,0 +1,45 @@
+harness  PASSED           48.3 s  163 passed, 0 failed, 0 unavailable, 65 excluded
+gameplay FAILED        10855.2 s  1028 passed, 8 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261115-042736/report.json
+[bb] gameplay failures: 8 — bazaar-tokens-scaled-while-leveling bb-P19-Q01-tirisfal-nature-of-freedom elwynn-unexpected-results-bear-prowler-credit-10094 item-recovery-buyback lfg-shared-final-boss-arugals-rise quest-6533-realm-first-pair trials-611-614-kill-targets-spawned warcraft-reborn-prestige-8326
+gameplay PASSED          202.9 s  8 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/core/azerothcore-wotlk-coa/.cache/verify-all/20261115-071406/report.json
+GATE: PASSED
+[bb] backup + deploy
+[bb] dumping bb_auth → /home/bronzebeard/bb-runtime/run/backups/20261115-081712-bb_auth.sql.gz
+[bb] dumping bb_characters → /home/bronzebeard/bb-runtime/run/backups/20261115-081712-bb_characters.sql.gz
+[bb] dumping bb_web → /home/bronzebeard/bb-runtime/run/backups/20261115-081712-bb_web.sql.gz
+[bb] dumping bb_world → /home/bronzebeard/bb-runtime/run/backups/20261115-081712-bb_world.sql.gz
+== deploy 2026-11-15T08:17:29+01:00 at 63af0ae19 merge: bb/p19-m1 (gate 8)
+[bb] worldserver: server shutdown 1
+[bb] worldserver stopped
+[bb] authserver stopped
+[bb] configs generated in /home/bronzebeard/bb-runtime/install/etc (worldserver, authserver, dbimport, 26 module configs)
+[bb] per-realm env overrides that 60-start.sh will export:
+[bb] World Initialized In 0 Minutes 16 Seconds
+[bb] watchdog: active (bb-watchdog.service)
+[bb] now run: ./scripts/70-verify.sh
+== processes & ports
+== worldserver log (/home/bronzebeard/bb-runtime/run/logs/world.out)
+  WARN  19283 ERROR lines — compare with the last known-good run (world.out.prev)
+== configuration
+== databases
+== realm card (authserver.conf)
+VERIFY: PASSED (1 warnings)
+== database updates applied at this start:
+2026-11-15 08:17:57 INFO >> Applying update "rev_20261126_70_bb_p19_i2_04_damage.sql" '2F1FD6F'...
+2026-11-15 08:17:58 INFO >> Applying update "rev_20261126_70_bb_p19_i2_05_spells.sql" '7383209'...
+2026-11-15 08:18:05 INFO >> Applying update "rev_20261126_70_bb_p19_i2_06_bonding.sql" '2EF4FC7'...
+2026-11-15 08:18:17 INFO >> Applying update "rev_20261126_70_bb_p19_i2_07_prices.sql" '690807F'...
+2026-11-15 08:18:18 INFO >> Applying update "rev_20261126_70_bb_p19_i2_08_set_durability_disenchant.sql" 'D7969C0'...
+2026-11-15 08:18:19 INFO >> Applying update "rev_20261126_70_bb_p19_i2_09_bloodforged_catalogue.sql" 'ABBEDBD'...
+2026-11-15 08:18:19 INFO >> Applying update "rev_20261126_71_bb_p19_2026-11-15 08:19:15 ERROR Faction.dbc: faction 1162 shares its reputation index with faction 87 and has no reputation.
+2026-11-15 08:18:23 INFO >> Applying update "rev_20261126_71_bb_p19_i2b_03_stats_armor.sql" '33B43F4'...
+2026-11-15 08:18:44 INFO >> Applying update "rev_20261126_71_bb_p19_i2b_04_damage.sql" '550AD72'...
+2026-11-15 08:18:43 INFO >> Applying update "rev_20261126_71_bb_p19_i2b_05_spells.sql" '5FDAC27'...
+2026-11-15 08:18:52 INFO >> Applying update "rev_20261126_71_bb_p19_i2b_06_bonding.sql" '2D7BA8C'...
+2026-11-15 08:19:01 INFO >> Applying update "rev_20261126_71_bb_p19_i2b_07_prices.sql" '4939822'...
+2026-11-15 08:19:14 INFO >> Applying update "rev_20261126_71_bb_p19_i2b_08_set_durability_disenchant.sql" '20D8D69'...
+2026-11-15 08:19:14 INFO >> Applying update "rev_20261127_10_bb_p19_m1_kaldros_depthbreaker.sql" 'ED5B349'...
+2026-11-15 08:19:14 INFO >> Applied 25 queries. Containing 753 new and 5186 archived updates.
+[bb] deployed; log /home/bronzebeard/bb-runtime/run/logs/deploy-20261115-052706.log
