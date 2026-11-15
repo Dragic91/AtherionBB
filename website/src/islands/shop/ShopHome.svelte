@@ -79,7 +79,7 @@
     <div class="dpband__copy">
       <p class="eyebrow">Donation Points</p>
       <h2 id="h-dp">One balance for the shop, the launcher and the game</h2>
-      <p>1 DP = 1 USD, with the bonus tiers Ascension used. Donation Points never expire. Everything here is cosmetic, convenience or a character service: nothing sold for DP makes a character stronger.</p>
+      <p>1 DP = 1 USD, with bonus tiers on bigger packs. Donation Points never expire. Everything here is cosmetic, convenience or a character service: nothing sold for DP makes a character stronger.</p>
     </div>
     <div class="dpband__cta">
       {#if shop.wallet}<p class="dpband__bal">Your balance <Coin amount={shop.wallet.dp} {art} big /></p>{/if}

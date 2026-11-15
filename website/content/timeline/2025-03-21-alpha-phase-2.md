@@ -7,5 +7,5 @@ kind: milestone
 body: "The second alpha phase starts with a fresh realm."
 confidence: high
 sources: ["refs/bronzebeard-live/A10.md"]
-draft: false
+draft: true
 ---

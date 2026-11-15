@@ -1,4 +1,4 @@
-// The nine original classes of Bronzebeard — Warcraft Reborn (class pages, home class strip, client-art selection).
+// The nine original classes of Atherion — Warcraft Reborn (class pages, home class strip, client-art selection).
 // Facts only, each with its source (paths relative to the repo root). "stock" = the unchanged 3.3.5a client/DBC value
 // (armor proficiency at level 60, resources, talent tab names: Reborn keeps the 27 stock tab IDs, docs/systems/A05.md:41).
 // Races: docs/systems/A04-race-class-combos.md:302-311 ("new" = one of the 12 combos Reborn added).
@@ -21,7 +21,7 @@ export const CLASSES: ClassInfo[] = [
     slug: 'warrior', name: 'Warrior', color: '#C79C6E', heroSpec: 'fury',
     roles: ['Tank', 'Damage'], armor: 'Plate, shields', resource: 'Rage',
     races: [r('Human'), r('Dwarf'), r('Night Elf'), r('Gnome'), r('Draenei'), r('Orc'), r('Undead'), r('Tauren'), r('Troll'), r('Blood Elf', true)],
-    intro: 'Warriors fight in plate at the front of the group and build rage by dealing and taking damage. On Bronzebeard they learn their stances and Taunt from the trainer at level 10, and their talent trees end in the Wrath of the Lich King capstones.',
+    intro: 'Warriors fight in plate at the front of the group and build rage by dealing and taking damage. On Atherion they learn their stances and Taunt from the trainer at level 10, and their talent trees end in the Wrath of the Lich King capstones.',
     specs: [
       { name: 'Arms', art: 'arms', role: 'Damage', text: 'Two-handed weapons. The tree ends in Bladestorm, reachable at level 60; Arms gains the new Endless Rage talent.' },
       { name: 'Fury', art: 'fury', role: 'Damage', text: 'Dual wielding. Titan\'s Grip is the capstone; Reborn adds Dual Wield Specialization, Flurry and Precision to the tree.' },
@@ -34,7 +34,7 @@ export const CLASSES: ClassInfo[] = [
     slug: 'paladin', name: 'Paladin', color: '#F58CBA', heroSpec: 'holy',
     roles: ['Tank', 'Healer', 'Damage'], armor: 'Plate, shields', resource: 'Mana',
     races: [r('Human'), r('Dwarf'), r('Draenei'), r('Blood Elf'), r('Undead', true), r('Tauren', true)],
-    intro: 'Paladins wear plate, heal with the Light and fight with seals and judgements. On Bronzebeard Crusader Strike is part of the kit from level 1, and the Undead and Tauren can be paladins too.',
+    intro: 'Paladins wear plate, heal with the Light and fight with seals and judgements. On Atherion Crusader Strike is part of the kit from level 1, and the Undead and Tauren can be paladins too.',
     specs: [
       { name: 'Holy', art: 'holy', role: 'Healer', text: 'The healing tree of the Light, built on mana and short heals.' },
       { name: 'Protection', art: 'protection', role: 'Tank', text: 'Shield tanking with Righteous Fury from level 10; Reborn adds One-Handed Weapon Specialization and Toughness.' },
@@ -47,7 +47,7 @@ export const CLASSES: ClassInfo[] = [
     slug: 'hunter', name: 'Hunter', color: '#ABD473', heroSpec: 'marksman',
     roles: ['Damage'], armor: 'Mail', resource: 'Mana',
     races: [r('Dwarf'), r('Night Elf'), r('Draenei'), r('Human', true), r('Orc'), r('Tauren'), r('Troll'), r('Blood Elf'), r('Undead', true)],
-    intro: 'Hunters fight from range with bows, guns and crossbows and bring a tamed pet. On Bronzebeard they get Quick Shot from level 1, and Survival hunters can fight in melee next to their pet.',
+    intro: 'Hunters fight from range with bows, guns and crossbows and bring a tamed pet. On Atherion they get Quick Shot from level 1, and Survival hunters can fight in melee next to their pet.',
     specs: [
       { name: 'Beast Mastery', art: 'beastmaster', role: 'Damage', text: 'The pet does the heavy work; the tree strengthens the bond between hunter and beast.' },
       { name: 'Marksmanship', art: 'marksman', role: 'Damage', text: 'Ranged weapon damage and shots. Quick Shot is a new baseline ability from level 1.' },
@@ -60,7 +60,7 @@ export const CLASSES: ClassInfo[] = [
     slug: 'rogue', name: 'Rogue', color: '#FFF569', heroSpec: 'combat',
     roles: ['Damage'], armor: 'Leather', resource: 'Energy',
     races: [r('Human'), r('Dwarf'), r('Night Elf'), r('Gnome'), r('Orc'), r('Undead'), r('Troll'), r('Blood Elf')],
-    intro: 'Rogues fight in leather with daggers, swords and maces, spend energy and combo points, and strike from stealth. On Bronzebeard their trees end in the Wrath of the Lich King capstones such as Killing Spree.',
+    intro: 'Rogues fight in leather with daggers, swords and maces, spend energy and combo points, and strike from stealth. On Atherion their trees end in the Wrath of the Lich King capstones such as Killing Spree.',
     specs: [
       { name: 'Assassination', art: 'assassination', role: 'Damage', text: 'Poisons and finishing moves.' },
       { name: 'Combat', art: 'combat', role: 'Damage', text: 'Sustained melee. Killing Spree is the capstone; Reborn adds Lightning Reflexes, Precision, Reinforced Leather and Repartee.' },
@@ -73,7 +73,7 @@ export const CLASSES: ClassInfo[] = [
     slug: 'priest', name: 'Priest', color: '#FFFFFF', heroSpec: 'holy',
     roles: ['Healer', 'Damage'], armor: 'Cloth', resource: 'Mana',
     races: [r('Human'), r('Dwarf'), r('Night Elf'), r('Draenei'), r('Gnome', true), r('Undead'), r('Troll'), r('Blood Elf')],
-    intro: 'Priests wear cloth and use holy and shadow magic to heal or to deal damage. On Bronzebeard the Holy tree adds talents for a Smite damage style, and Gnomes can be priests.',
+    intro: 'Priests wear cloth and use holy and shadow magic to heal or to deal damage. On Atherion the Holy tree adds talents for a Smite damage style, and Gnomes can be priests.',
     specs: [
       { name: 'Discipline', art: 'discipline', role: 'Healer', text: 'Shields and damage prevention.' },
       { name: 'Holy', art: 'holy', role: 'Healer', text: 'Healing and holy damage. Reborn adds Afterkindling, Blessed Vengeance, Divine Accuracy, Epiphany of Light, Holy Specialization and Radiant Fury.' },
@@ -86,7 +86,7 @@ export const CLASSES: ClassInfo[] = [
     slug: 'shaman', name: 'Shaman', color: '#0070DE', heroSpec: 'enhancement',
     roles: ['Tank', 'Healer', 'Damage'], armor: 'Mail, shields', resource: 'Mana',
     races: [r('Draenei'), r('Dwarf', true), r('Orc'), r('Tauren'), r('Troll')],
-    intro: 'Shamans wear mail, call on the elements through totems and can heal, fight in melee or cast. On Bronzebeard Enhancement shamans can tank with two-handed weapons, and Dwarves can be shamans.',
+    intro: 'Shamans wear mail, call on the elements through totems and can heal, fight in melee or cast. On Atherion Enhancement shamans can tank with two-handed weapons, and Dwarves can be shamans.',
     specs: [
       { name: 'Elemental', art: 'elemental', role: 'Damage', text: 'Lightning and fire from range; the tree gains Improved Fire Nova.' },
       { name: 'Enhancement', art: 'enhancement', role: 'Damage', text: 'Melee with totems. Reborn adds Dual Wield, Earthen Attunement, Improved Windfury Totem, Shield Specialization, Spirit Guard, Totemic Bond and Weapon Mastery.' },
@@ -99,7 +99,7 @@ export const CLASSES: ClassInfo[] = [
     slug: 'mage', name: 'Mage', color: '#69CCF0', heroSpec: 'frost',
     roles: ['Damage'], armor: 'Cloth', resource: 'Mana',
     races: [r('Human'), r('Gnome'), r('Draenei'), r('Dwarf', true), r('Night Elf', true), r('Undead'), r('Troll'), r('Blood Elf'), r('Orc', true)],
-    intro: 'Mages wear cloth and deal damage with arcane, fire and frost spells from range. On Bronzebeard Arcane Blast is one of the essential spells unlocked early, and Dwarves, Night Elves and Orcs can be mages.',
+    intro: 'Mages wear cloth and deal damage with arcane, fire and frost spells from range. On Atherion Arcane Blast is one of the essential spells unlocked early, and Dwarves, Night Elves and Orcs can be mages.',
     specs: [
       { name: 'Arcane', art: 'arcane', role: 'Damage', text: 'Arcane magic and mana management; Reborn adds five new talents to the tree.' },
       { name: 'Fire', art: 'fire', role: 'Damage', text: 'Burning damage and critical strikes.' },
@@ -112,7 +112,7 @@ export const CLASSES: ClassInfo[] = [
     slug: 'warlock', name: 'Warlock', color: '#9482C9', heroSpec: 'destruction',
     roles: ['Damage'], armor: 'Cloth', resource: 'Mana',
     races: [r('Human'), r('Gnome'), r('Orc'), r('Undead'), r('Blood Elf'), r('Troll', true)],
-    intro: 'Warlocks wear cloth, curse and burn their enemies and command demons. On Bronzebeard the demons come from the class trainer, and Trolls can be warlocks.',
+    intro: 'Warlocks wear cloth, curse and burn their enemies and command demons. On Atherion the demons come from the class trainer, and Trolls can be warlocks.',
     specs: [
       { name: 'Affliction', art: 'affliction', role: 'Damage', text: 'Curses and damage over time.' },
       { name: 'Demonology', art: 'demonology', role: 'Damage', text: 'Demons and Metamorphosis as the capstone; the tree gains Dark Fixation and Taste for Torment.' },
@@ -125,7 +125,7 @@ export const CLASSES: ClassInfo[] = [
     slug: 'druid', name: 'Druid', color: '#FF7D0A', heroSpec: 'balance',
     roles: ['Tank', 'Healer', 'Damage'], armor: 'Leather', resource: 'Mana (Rage and Energy in forms)',
     races: [r('Night Elf'), r('Tauren'), r('Troll', true)],
-    intro: 'Druids wear leather and shapeshift to tank as a bear, fight as a cat, cast as a moonkin or heal. On Bronzebeard Trolls can be druids, the pairing the alpha led with.',
+    intro: 'Druids wear leather and shapeshift to tank as a bear, fight as a cat, cast as a moonkin or heal. On Atherion Trolls can be druids.',
     specs: [
       { name: 'Balance', art: 'balance', role: 'Damage', text: 'Arcane and nature spells. Starfall is the capstone; the tree gains Improved Insect Swarm.' },
       { name: 'Feral Combat', art: 'cat', role: 'Tank', text: 'Bear and cat forms for tanking and melee damage; the tree gains Thick Hide.' },

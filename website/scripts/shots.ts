@@ -27,7 +27,7 @@ const PAGES: Array<[string, string, string?]> = [
   ['class-mage', PRIVATE + '/classes/mage/'],
   ['news', PRIVATE + '/news/'],
   ['news-post', PRIVATE + '/news/2026/blood-bowl-and-raid-trials/'],
-  ['timeline', PRIVATE + '/timeline/'],
+
   ['connect', PRIVATE + '/connect/'],
   ['status', PRIVATE + '/status/', '[data-testid="status-label"]'],
   ['armory', PRIVATE + '/armory/?q=thor', '[data-testid="armory-results"]'],
@@ -91,7 +91,7 @@ for (const [name, dir, refFile, ours] of pairs) {
   const style = mobile ? 'width:390px' : full ? 'width:1440px' : 'width:1440px;max-height:900px;object-fit:cover;object-position:top';
   const html = `<!doctype html><html><body style="margin:0;background:#222;font:14px system-ui;color:#ddd;display:flex;gap:16px;padding:12px;align-items:flex-start">
     <figure style="margin:0"><figcaption>reference (${name.endsWith('-wow') ? 'worldofwarcraft.blizzard.com' : 'grimfallwow.com'})</figcaption><img src="${pathToFileURL(a).href}" style="display:block;${style}"></figure>
-    <figure style="margin:0"><figcaption>Bronzebeard${tag}</figcaption><img src="${pathToFileURL(b).href}" style="display:block;${mobile ? 'width:390px' : 'width:1440px'}"></figure></body></html>`;
+    <figure style="margin:0"><figcaption>Atherion${tag}</figcaption><img src="${pathToFileURL(b).href}" style="display:block;${mobile ? 'width:390px' : 'width:1440px'}"></figure></body></html>`;
   const tmp = join(out, `_compare.html`);
   writeFileSync(tmp, html);
   await page.setViewportSize(mobile ? { width: 830, height: 900 } : { width: 2930, height: 960 });

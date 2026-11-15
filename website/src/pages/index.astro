@@ -1,60 +1,53 @@
 ---
-// Home (P18.2c). Official WoW home rhythm: cinematic video hero with "game version" logo tabs, news grid, class strip,
-// restoration progress per system category (real inventory data, proof gate), realm band with live status, timeline
-// teaser, play CTA. Every fact on this page comes from content/, the inventory, the class data or the live API.
+// Home (P18.2c). Official WoW home rhythm: cinematic video hero with logo tabs (realm, world, how to play), news grid,
+// class strip, realm band with live status, play CTA. Every fact on this page comes from content/, the inventory, the class data or the live API.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Beacon from '../components/Beacon.astro';
 import Art from '../components/Art.astro';
 import Icon from '../components/Icon.astro';
-import ProgressGrid from '../components/ProgressGrid.astro';
 import { formatDate } from '../i18n/index.ts';
 import { DISCORD_URL, PUBLIC_MODE, SITE, SITE_URL } from '../lib/config.ts';
 import { CLASSES } from '../lib/classes.ts';
-import { CTA_VIDEO, HERO_VIDEOS, KEY_ART, art, newsArtKey, timelineArtKey, video } from '../lib/art.ts';
-import { candidateCount, inventory, newsPosts, newsUrl, publishedFeatures, timelineDateLabel, timelineItems } from '../lib/content.ts';
+import { CTA_VIDEO, HERO_VIDEOS, KEY_ART, art, newsArtKey, video } from '../lib/art.ts';
+import { newsPosts, newsUrl } from '../lib/content.ts';
 
-const published = await publishedFeatures();
 const news = (await newsPosts()).slice(0, 4);
 const [lead, ...rest] = news;
-const items = await timelineItems();
-const tl = items.filter((i) => i.data.era !== 'next').slice(-4).reverse();
-const total = candidateCount();
-const count = published.length;
 const play = PUBLIC_MODE ? '/download/' : '/connect/';
 const playLabel = PUBLIC_MODE ? 'Download the launcher' : 'Play now';
 
 const slides = [
   {
-    key: 'reborn', tab: 'Warcraft Reborn', tabSub: 'The realm', logo: art('logo-wow'), video: video(HERO_VIDEOS.reborn), pos: '50% 40%',
-    eyebrow: 'Bronzebeard — Warcraft Reborn',
+    key: 'reborn', tab: 'Atherion', tabSub: 'Warcraft Reborn', logo: '/brand/atherion-crest-128.webp', emblem: true, video: video(HERO_VIDEOS.reborn), pos: '50% 40%',
+    eyebrow: 'Atherion — Warcraft Reborn',
     title: 'The original nine classes, reborn',
-    text: 'Classic+ on a level-60 world: Wrath of the Lich King class kits, new talents from level 10 and 64 race and class combinations — restored on a realm we run ourselves.',
+    text: 'Classic+ on a level-60 world: Wrath of the Lich King class kits, new talents from level 10 and 64 race and class combinations.',
     ctas: [{ href: play, label: playLabel, kind: 'primary' }, { href: '/classes/', label: 'Explore the classes', kind: 'secondary' }],
   },
   {
-    key: 'live', tab: 'The live realm', tabSub: '2025 – 2026', logo: art('logo-ascension', true), video: video(HERO_VIDEOS.live), pos: '50% 45%',
-    eyebrow: 'Project Ascension · 3 October 2025 – 4 September 2026',
-    title: 'Eleven months of Bronzebeard',
-    text: 'Zul\'Gurub and Molten Core, Onyxia\'s Lair expanded, Mythic+ up to 15, Alterac Valley remastered, Blood Bowl and Raid Trials — until every Ascension realm closed in September 2026.',
-    ctas: [{ href: '/timeline/', label: 'See the timeline', kind: 'primary' }, { href: '/features/', label: 'Bronzebeard features', kind: 'secondary' }],
+    key: 'world', tab: 'The world', tabSub: 'Levels 1 – 60', logo: art('dwarf-crest', true), video: video(HERO_VIDEOS.live), pos: '50% 45%',
+    eyebrow: 'Classic+',
+    title: 'Azeroth, from 1 to 60',
+    text: 'The Eastern Kingdoms and Kalimdor with quests and items that scale to your level, the classic dungeons and raids, Mythic+, Hardcore mode and the classic battlegrounds.',
+    ctas: [{ href: '/features/', label: 'Atherion features', kind: 'primary' }, { href: '/news/', label: 'Read the news', kind: 'secondary' }],
   },
   {
-    key: 'restoration', tab: 'The restoration', tabSub: 'Since 2026', logo: art('dwarf-crest', true), video: video(HERO_VIDEOS.restoration), pos: '50% 50%',
-    eyebrow: 'The restoration',
-    title: 'Rebuilt, one proven system at a time',
-    text: `The realm runs Warcraft Reborn again and the nine classes are back in character creation. ${inventory.counts.proven} of ${inventory.counts.rows} Bronzebeard systems are verified in game so far; each one gets its page only when it passes.`,
-    ctas: [{ href: '/news/', label: 'Read the news', kind: 'primary' }, { href: '/timeline/#era-restoration', label: 'Restoration milestones', kind: 'secondary' }],
+    key: 'play', tab: 'Play', tabSub: '3.3.5a client', logo: null, icon: 'play' as const, video: video(HERO_VIDEOS.restoration), pos: '50% 50%',
+    eyebrow: 'How to play',
+    title: 'Bring your 3.3.5a client',
+    text: `Atherion runs on the 3.3.5a client, build ${SITE.realmBuild}. Create an account, ${PUBLIC_MODE ? 'let the launcher set up your client' : 'point your client at the realm'} and log in.`,
+    ctas: [{ href: play, label: playLabel, kind: 'primary' }, { href: '/status/', label: 'Realm status', kind: 'secondary' }],
   },
 ];
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Bronzebeard', url: SITE_URL + '/' },
-  { '@context': 'https://schema.org', '@type': 'Organization', name: 'Bronzebeard', url: SITE_URL + '/' },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Atherion', url: SITE_URL + '/' },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: 'Atherion', url: SITE_URL + '/' },
 ];
 const crest = (slug: string) => art(`crest-${slug}`);
 ---
-<BaseLayout title="Bronzebeard" description="Bronzebeard — Warcraft Reborn: Classic+ for the original nine classes, restored as a self-hosted realm." jsonLd={jsonLd} bodyClass="home">
+<BaseLayout title="Atherion" description="Atherion — Warcraft Reborn: Classic+ for the original nine classes on a level-60 world." jsonLd={jsonLd} bodyClass="home">
   <section class="hero hh" aria-labelledby="hh-title" data-hero>
-    <h1 id="hh-title" class="visually-hidden">Bronzebeard — Warcraft Reborn</h1>
+    <h1 id="hh-title" class="visually-hidden">Atherion — Warcraft Reborn</h1>
     {slides.map((s, i) => (
       <div class={`hh__media${i === 0 ? ' is-active' : ''}`} data-hero-media={s.key}>
         {s.video ? (
@@ -69,16 +62,22 @@ const crest = (slug: string) => art(`crest-${slug}`);
     ))}
     <div class="hh__shade" aria-hidden="true"></div>
     <div class="container hh__content">
-      <div class="hh__tabs" role="tablist" aria-label="Bronzebeard: realm, live history and restoration">
+      <div class="hh__tabs" role="tablist" aria-label="Atherion: realm, world and how to play">
         {slides.map((s, i) => (
           <button type="button" role="tab" class="hh__tab" id={`hh-tab-${s.key}`} aria-controls={`hh-panel-${s.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-hero-tab={s.key}>
-            {s.logo ? <img class="hh__tab-logo" src={s.logo} alt="" loading="eager" decoding="async" /> : <span class="hh__tab-mark" aria-hidden="true"></span>}
+            {s.logo ? <img class="hh__tab-logo" src={s.logo} alt="" loading="eager" decoding="async" /> : <span class="hh__tab-mark" aria-hidden="true">{'icon' in s && s.icon ? <Icon name={s.icon} size={28} /> : <img src="/brand/atherion-crest-64.webp" alt="" width="64" height="64" />}</span>}
             <span class="hh__tab-label">{s.tab}<span class="hh__tab-sub">{s.tabSub}</span></span>
           </button>
         ))}
       </div>
       {slides.map((s, i) => (
         <div class="hh__panel" role="tabpanel" id={`hh-panel-${s.key}`} aria-labelledby={`hh-tab-${s.key}`} hidden={i > 0} data-hero-panel={s.key}>
+          {'emblem' in s && s.emblem && (
+            <picture>
+              <source srcset="/brand/atherion-emblem-480.webp 480w, /brand/atherion-emblem-960.webp 960w" sizes="(max-width: 640px) 62vw, 340px" type="image/webp" />
+              <img class="hh__emblem" src="/brand/atherion-emblem-480.png" alt="Atherion WoW" width="480" height="311" loading="eager" decoding="async" />
+            </picture>
+          )}
           <p class="eyebrow hh__eyebrow">{s.eyebrow}</p>
           <h2 class="hh__title">{s.title}</h2>
           <p class="hh__text">{s.text}</p>
@@ -135,7 +134,7 @@ const crest = (slug: string) => art(`crest-${slug}`);
         {CLASSES.map((c) => (
           <li>
             <a class={`ctile cls-${c.slug}`} href={`/classes/${c.slug}/`}>
-              <span class="ctile__crest">{crest(c.slug) ? <img src={crest(c.slug)!} alt="" loading="lazy" decoding="async" width="220" height="288" /> : <span class="ctile__glyph" aria-hidden="true">{c.name[0]}</span>}</span>
+              <span class="ctile__crest">{crest(c.slug) ? <img src={crest(c.slug)!} alt="" loading="lazy" decoding="async" width="220" height="288" /> : <span class="ctile__glyph" aria-hidden="true"><img src="/brand/atherion-crest-64.webp" alt="" width="64" height="64" class="glyph-crest" loading="lazy" decoding="async" /></span>}</span>
               <span class="ctile__name">{c.name}</span>
               <span class="ctile__roles">{c.roles.join(' · ')}</span>
             </a>
@@ -146,56 +145,22 @@ const crest = (slug: string) => art(`crest-${slug}`);
     </div>
   </section>
 
-  <section class="section progress" aria-labelledby="progress-h">
-    <div class="container">
-      <div class="sec-head" data-reveal>
-        <div><p class="eyebrow">Proven, not promised</p><h2 id="progress-h">Every system, tested in game</h2></div>
-        <a class="sec-head__more" href="/features/">Feature catalogue <Icon name="arrow-right" size={18} /></a>
-      </div>
-      <div class="proof proof-count" data-reveal>
-        <p class="proof__big"><span class="num" data-testid="proven-count">{count}</span> of <span class="num">{total}</span> feature pages proven</p>
-        <p class="proof__text">A feature page appears only when every system behind it is verified on our realm with recorded evidence. Today {inventory.counts.proven} of {inventory.counts.rows} inventory systems are verified; the rest are in testing or planned.</p>
-        <progress class="proof__bar" max={inventory.counts.rows} value={inventory.counts.proven} aria-label={`${inventory.counts.proven} of ${inventory.counts.rows} inventory systems verified`}></progress>
-      </div>
-      <div data-reveal><ProgressGrid /></div>
-    </div>
-  </section>
-
   <section class="realm" aria-labelledby="realm-h">
     <Art k={KEY_ART.realm} class="realm__bg" />
     <div class="container realm__inner" data-reveal>
       <div class="realm__text">
         <p class="eyebrow">The realm</p>
         <h2 id="realm-h">{SITE.realmName.split(' - ')[0]}</h2>
-        <p class="realm__lead">Warcraft Reborn as it was on live: the nine original classes on a Vanilla+ world capped at level 60.</p>
+        <p class="realm__lead">Warcraft Reborn for the nine original classes on a Vanilla+ world capped at level 60.</p>
         <dl class="realm__facts">
           <div><dt>Status</dt><dd><Beacon href="/status/" /></dd></div>
           <div><dt>Level cap</dt><dd>60</dd></div>
-          <div><dt>Experience</dt><dd>×1, the final live rate</dd></div>
+          <div><dt>Experience</dt><dd>×1</dd></div>
           <div><dt>Factions</dt><dd>Cross-faction groups, guilds and auction house</dd></div>
           <div><dt>Client</dt><dd>3.3.5a, build {SITE.realmBuild}</dd></div>
         </dl>
         <div class="btn-row"><a class="btn btn--primary" href={play}>{playLabel}</a><a class="btn btn--ghost" href="/status/">Realm status</a></div>
       </div>
-    </div>
-  </section>
-
-  <section class="section tl-teaser" aria-labelledby="tl-h">
-    <div class="container">
-      <div class="sec-head" data-reveal>
-        <div><p class="eyebrow">Timeline</p><h2 id="tl-h">Bronzebeard, then and now</h2></div>
-        <a class="sec-head__more" href="/timeline/">Full timeline <Icon name="arrow-right" size={18} /></a>
-      </div>
-      <ol class="tlgrid" data-reveal>
-        {tl.map((i) => (
-          <li class="tlcard">
-            <Art k={timelineArtKey(i.data.title)} small class="tlcard__art" />
-            <span class="tlcard__date">{timelineDateLabel(i.data)}</span>
-            <span class="tlcard__title">{i.data.title}</span>
-            <span class="tlcard__era">{i.data.era === 'live' ? 'Live realm' : 'Restoration'}</span>
-          </li>
-        ))}
-      </ol>
     </div>
   </section>
 
@@ -230,7 +195,7 @@ const crest = (slug: string) => art(`crest-${slug}`);
   .hh__poster, .hh__video { filter: brightness(.8) contrast(1.08) saturate(1.12); }
   .hh__video { opacity: 0; transition: opacity 1.2s var(--bb-motion-ease); }
   .hh__video.is-playing { opacity: 1; }
-  .hh__media :global(.hh__empty) { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='none' stroke='%23F8B700' stroke-opacity='.14'><path d='M200 12 388 200 200 388 12 200Z' stroke-width='1.2'/><path d='M200 44 356 200 200 356 44 200Z' stroke-width='.6'/><path d='M96 262 168 144l40 64 26-40 74 94Z' stroke-width='1.2'/><path d='M112 296h176' stroke-width='1.2'/></svg>") no-repeat right 6% center / min(64vh, 640px), radial-gradient(ellipse 50% 60% at 78% 45%, rgb(248 183 0 / .09), transparent 70%), radial-gradient(ellipse 100% 100% at 20% 10%, #1c1c23, #0b0b0e 70%); }
+  .hh__media :global(.hh__empty) { background: linear-gradient(90deg, rgb(11 11 14 / .2), rgb(11 11 14 / .45)), url("/brand/atherion-crest-512.webp") no-repeat right 6% center / min(64vh, 640px), radial-gradient(ellipse 50% 60% at 78% 45%, rgb(248 183 0 / .09), transparent 70%), radial-gradient(ellipse 100% 100% at 20% 10%, #1c1c23, #0b0b0e 70%); }
   .hh__shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
     linear-gradient(180deg, rgb(6 7 10 / .55) 0%, rgb(6 7 10 / 0) 22%, rgb(6 7 10 / 0) 40%, rgb(8 8 11 / .72) 70%, var(--bb-surface-bg) 100%),
     radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgb(0 0 0 / .45) 100%); }
@@ -253,7 +218,9 @@ const crest = (slug: string) => art(`crest-${slug}`);
   .hh__tab[aria-selected='true'] { opacity: 1; filter: none; }
   .hh__tab[aria-selected='true']::after { transform: scaleX(1); }
   .hh__tab-logo { height: clamp(44px, 6vw, 84px); width: auto; max-width: 200px; object-fit: contain; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .6)); }
-  .hh__tab-mark { width: 30px; height: 30px; transform: rotate(45deg); border: 1.5px solid var(--bb-brand-gold-400); background: rgb(248 183 0 / .08); }
+  .hh__tab-mark { display: grid; place-items: center; width: clamp(44px, 6vw, 84px); height: clamp(44px, 6vw, 84px); border-radius: 50%; border: 1.5px solid rgb(248 183 0 / .55); background: radial-gradient(circle at 50% 35%, rgb(248 183 0 / .16), rgb(8 9 12 / .55) 70%); color: var(--bb-brand-gold-400); filter: drop-shadow(0 6px 14px rgb(0 0 0 / .6)); }
+  .hh__tab-mark img { width: 70%; height: auto; }
+  .hh__emblem { display: block; width: min(340px, 62vw); height: auto; margin: 0 0 14px -10px; filter: drop-shadow(0 10px 28px rgb(0 0 0 / .6)); }
   .hh__tab-label { display: grid; gap: 2px; font: 600 clamp(12px, .6rem + .4vw, 15px)/1.2 var(--bb-font-display); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 1px 8px rgb(0 0 0 / .8); }
   .hh__tab-sub { font: 400 12px var(--bb-font-ui); letter-spacing: .04em; text-transform: none; color: #c9c9d1; }
   .hh__panel { display: grid; justify-items: center; max-width: 860px; animation: hh-in .7s var(--bb-motion-ease); }

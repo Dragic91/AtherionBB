@@ -11,8 +11,8 @@ export function getStaticPaths() {
 }
 const release = null as null | { version: string; date: string; size: string; sha256: string; signer: string; notes: string; href: string };
 ---
-<BaseLayout title="Download the launcher" description="Download the Bronzebeard launcher for Windows 10/11.">
-  <PageHead eyebrow="Windows 10 / 11" art={KEY_ART.download} title="Download the launcher" lead="Our launcher keeps your client up to date and points it at Bronzebeard." />
+<BaseLayout title="Download the launcher" description="Download the Atherion launcher for Windows 10/11.">
+  <PageHead eyebrow="Windows 10 / 11" art={KEY_ART.download} title="Download the launcher" lead="Our launcher keeps your client up to date and points it at Atherion." />
   <div class="container stack page-body">
     {release ? (
       <div class="card">
@@ -26,7 +26,7 @@ const release = null as null | { version: string; date: string; size: string; sh
     <h2>How the launcher works</h2>
     <ol class="steps">
       <li><strong>Install</strong> the launcher.</li>
-      <li><strong>Sign in</strong> with your Bronzebeard account.</li>
+      <li><strong>Sign in</strong> with your Atherion account.</li>
       <li><strong>Adopt your existing client.</strong> The launcher copies or hard-links matching files into its own profile folder and never writes to your folder.</li>
       <li><strong>Play.</strong> It writes our realmlist and keeps your settings and addons.</li>
     </ol>

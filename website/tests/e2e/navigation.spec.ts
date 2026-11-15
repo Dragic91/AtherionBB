@@ -6,7 +6,7 @@ test.beforeEach(async ({ request }) => resetMock(request));
 test('primary navigation reaches every section (desktop)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop nav');
   await page.goto(DEFAULT + '/');
-  for (const [name, url, h1] of [['Features', '/features/', 'Discover Bronzebeard'], ['News', '/news/', 'News & Updates'], ['Timeline', '/timeline/', 'Timeline'], ['Armory', '/armory/', 'Armory']] as const) {
+  for (const [name, url, h1] of [['Features', '/features/', 'Discover Atherion'], ['News', '/news/', 'News & Updates'], ['Armory', '/armory/', 'Armory']] as const) {
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name, exact: true }).click();
     await expect(page).toHaveURL(DEFAULT + url);
     await expect(page.locator('h1')).toHaveText(h1);
@@ -17,7 +17,7 @@ test('primary navigation reaches every section (desktop)', async ({ page, isMobi
   await page.getByText('How to play').click();
   await page.getByRole('link', { name: 'FAQ' }).first().click();
   await expect(page.locator('h1')).toHaveText('Frequently asked questions');
-  await page.getByRole('link', { name: /Bronzebeard Warcraft Reborn/ }).click();
+  await page.getByRole('link', { name: /Atherion Warcraft Reborn/ }).click();
   await expect(page).toHaveURL(DEFAULT + '/');
 });
 
@@ -40,7 +40,7 @@ test('mobile drawer opens, traps focus, closes on Escape @mobile', async ({ page
 });
 
 test('skip link moves focus to main content @mobile', async ({ page }) => {
-  await page.goto(DEFAULT + '/timeline/');
+  await page.goto(DEFAULT + '/classes/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -56,13 +56,13 @@ test('footer links resolve', async ({ page, request }) => {
 
 test('news list filter, post prev/next and breadcrumb', async ({ page }) => {
   await page.goto(DEFAULT + '/news/');
-  await expect(page.locator('[data-news-grid] > div:visible')).toHaveCount(9);
+  await expect(page.locator('[data-news-grid] > div:visible')).toHaveCount(6);
   await page.getByRole('button', { name: 'release' }).click();
   await expect(page.locator('[data-news-grid] > div:visible')).toHaveCount(4);
-  await page.locator('[data-news-grid]').getByRole('link', { name: 'The nine original classes are back' }).click();
-  await expect(page.locator('h1')).toHaveText('The nine original classes are back');
-  await page.getByRole('link', { name: /How to connect during the test phase/ }).click();
-  await expect(page.locator('h1')).toHaveText('How to connect during the test phase');
+  await page.locator('[data-news-grid]').getByRole('link', { name: 'The nine original classes', exact: true }).click();
+  await expect(page.locator('h1')).toHaveText('The nine original classes');
+  await page.getByRole('link', { name: /How to connect to Atherion/ }).click();
+  await expect(page.locator('h1')).toHaveText('How to connect to Atherion');
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'News' }).click();
   await expect(page).toHaveURL(DEFAULT + '/news/');
 });
@@ -73,6 +73,6 @@ test('connect page: tabs with arrow keys, realmlist from config', async ({ page 
   await page.getByRole('tab', { name: 'With our launcher' }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Manual' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByTestId('realmlist')).toHaveText('set realmlist bronzebeard.example');
+  await expect(page.getByTestId('realmlist')).toHaveText('set realmlist atherion.example');
   await expect(page.locator('main')).not.toContainText(/torrent|mirror/i);
 });

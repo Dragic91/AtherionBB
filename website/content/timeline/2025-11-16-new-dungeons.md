@@ -7,5 +7,5 @@ kind: content
 body: "Vault of the Inquisition and Road to De' Other Side open."
 confidence: high
 sources: ["refs/bronzebeard-live/A10.md"]
-draft: false
+draft: true
 ---

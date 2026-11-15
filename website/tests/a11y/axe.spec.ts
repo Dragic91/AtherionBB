@@ -17,7 +17,7 @@ async function audit(page: Page, url: string, ready?: string) {
 }
 
 const PAGES: Array<[string, string?]> = [
-  [DEFAULT + '/'], [DEFAULT + '/features/'], [DEFAULT + '/news/'], [DEFAULT + '/news/2026/the-restoration-begins/'], [DEFAULT + '/timeline/'],
+  [DEFAULT + '/'], [DEFAULT + '/features/'], [DEFAULT + '/news/'], [DEFAULT + '/news/2026/how-to-connect/'], [DEFAULT + '/news/2026/onyxia-attunement-returns/'],
   [DEFAULT + '/connect/'], [DEFAULT + '/status/', '[data-testid="status-label"]'], [DEFAULT + '/armory/?q=thor', '[data-testid="armory-results"]'],
   [DEFAULT + '/armory/character/Thorgrim/', '[data-testid="armory-character"]'], [DEFAULT + '/armory/guild/Ironhold%20Vanguard/', '[data-testid="guild-roster"]'],
   [DEFAULT + '/account/login/'], [DEFAULT + '/account/forgot/'], [DEFAULT + '/account/reset/'], [DEFAULT + '/account/verify/'],

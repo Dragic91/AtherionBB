@@ -113,7 +113,7 @@
           </div>
           <label class="check"><input type="checkbox" bind:checked={gift} disabled={hasNonGift} />Send this order as a gift{hasNonGift ? ' (not possible: the cart holds a service or an item that cannot be gifted)' : ''}</label>
           {#if gift}
-            <div class="field"><label for="c-to">Recipient (character name on Bronzebeard)</label><input id="c-to" class="input" bind:value={giftTo} maxlength="12" autocomplete="off" /></div>
+            <div class="field"><label for="c-to">Recipient (character name on Atherion)</label><input id="c-to" class="input" bind:value={giftTo} maxlength="12" autocomplete="off" /></div>
             <div class="field"><label for="c-msg">Message (optional)</label><textarea id="c-msg" class="input" bind:value={giftMsg} maxlength={shop.config?.giftMessageMax ?? 140} rows="3"></textarea><p class="hint">{giftMsg.length}/{shop.config?.giftMessageMax ?? 140}</p></div>
           {/if}
         {/if}

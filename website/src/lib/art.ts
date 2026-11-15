@@ -33,7 +33,6 @@ export function video(key: string): VideoArt | null {
 }
 
 export const KEY_ART = {
-  brand: 'brand-title',
   realm: 'realm-art',
   features: 'ls-blackrock-spire',
   classes: 'ls-blackwing-lair',

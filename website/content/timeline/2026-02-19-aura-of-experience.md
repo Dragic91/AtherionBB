@@ -8,5 +8,5 @@ kind: content
 body: "An Aura of Experience event runs from 19 to 21 February, and Setis becomes the first Heroic world boss (news 525)."
 confidence: med
 sources: ["refs/bronzebeard-live/A09.md", "refs/bronzebeard-live/C05.md"]
-draft: false
+draft: true
 ---

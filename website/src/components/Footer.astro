@@ -10,7 +10,7 @@ interface Props { note?: string }
 const { note } = Astro.props;
 const groups = [
   { title: t('footer.game'), links: [
-    { href: '/features/', label: t('nav.features') }, { href: '/classes/', label: 'Classes' }, { href: '/timeline/', label: t('nav.timeline') },
+    { href: '/features/', label: t('nav.features') }, { href: '/classes/', label: 'Classes' },
     { href: '/status/', label: t('nav.status') },
   ] },
   { title: 'Explore', links: [
@@ -35,7 +35,7 @@ const legal = [
 <footer class="footer">
   <div class="footer__band">
     <div class="container footer__follow">
-      <p class="footer__follow-title">Follow Bronzebeard</p>
+      <p class="footer__follow-title">Follow Atherion</p>
       <div class="footer__social">
         {DISCORD_URL && <a class="social social--discord" href="/discord/"><Icon name="chat" size={20} />Discord</a>}
         <a class="social" href="/news/"><Icon name="news" size={20} />News</a>

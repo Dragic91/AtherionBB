@@ -6,7 +6,7 @@ import ShopHome from '../../islands/shop/ShopHome.svelte';
 import { shopArt } from '../../lib/art.ts';
 const art = shopArt();
 ---
-<ShopLayout title="Bronzebeard Shop" description="Cosmetics, convenience and character services for Bronzebeard, with Donation Points shared by the website, the launcher and the game." current="/shop/" head="hero" early="/shop/catalog?pageSize=60&sort=featured">
+<ShopLayout title="Atherion Shop" description="Cosmetics, convenience and character services for Atherion, with Donation Points shared by the website, the launcher and the game." current="/shop/" head="hero" early="/shop/catalog?pageSize=60&sort=featured">
   <ShopHero slot="top" client:load art={art} />
   <ShopHome client:load art={art} />
 </ShopLayout>

@@ -8,11 +8,11 @@ const errorsTable = [
   ['Realm shows "Offline"', 'Check the status page. If the realm is online, check the realmlist line and restart the client.'],
   ['Realm list is empty or wrong', 'realmlist.wtf points somewhere else. Make sure the file contains only the line below.'],
   ['"Unable to connect"', 'Your network or firewall blocks port 3724. Try another network or allow the client.'],
-  ['Stock spells, no Warcraft Reborn tooltips', 'Your client is missing its Ascension data files; use a complete client, not a stock 3.3.5a one.'],
+  ['Stock spells, no Warcraft Reborn tooltips', 'Your client is missing the realm data files; use a complete client, not a stock 3.3.5a one.'],
 ];
 ---
-<BaseLayout title="How to connect" description="How to point a 3.3.5a client (build 12340) at the Bronzebeard realm.">
-  <PageHead eyebrow="How to play" art={KEY_ART.connect} title="How to connect" lead="Bronzebeard runs on the 3.3.5a client, build 12340. You need a compatible client that you already have; we do not provide one." />
+<BaseLayout title="How to connect" description="How to point a 3.3.5a client (build 12340) at the Atherion realm.">
+  <PageHead eyebrow="How to play" art={KEY_ART.connect} title="How to connect" lead="Atherion runs on the 3.3.5a client, build 12340. You need a compatible client that you already have; we do not provide one." />
   <div class="container page-body" data-tabs>
     <div class="tabs__list" role="tablist" aria-label="Ways to connect">
       <button class="tabs__tab" role="tab" id="tab-launcher" aria-controls="panel-launcher" aria-selected="true" tabindex="0">With our launcher</button>
@@ -22,7 +22,7 @@ const errorsTable = [
       <h2>With our launcher (recommended)</h2>
       <ol class="steps">
         <li>{PUBLIC_MODE ? <><a href="/download/">Download</a> and install the launcher.</> : <>Install the launcher (available once it is released).</>}</li>
-        <li>Sign in with your Bronzebeard account.</li>
+        <li>Sign in with your Atherion account.</li>
         <li>Point it at the client you already have; it adopts a copy into its own folder.</li>
         <li>Press Play.</li>
       </ol>
@@ -32,7 +32,7 @@ const errorsTable = [
       <ol class="steps">
         <li>Open your client folder and edit <code>Data\enUS\realmlist.wtf</code> (use your locale folder if it is not enUS).</li>
         <li>Replace its whole content with this line:<pre><code data-testid="realmlist">set realmlist {SITE.realmHost}</code></pre></li>
-        <li>Start the game with <code>Ascension.exe</code> and log in with your Bronzebeard account.</li>
+        <li>Start the game client and log in with your Atherion account.</li>
       </ol>
       <h3>Common problems</h3>
       <table class="data-table">

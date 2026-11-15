@@ -13,7 +13,7 @@
     if (!name) { state = 'notfound'; return; }
     try {
       g = await request<Guild>('GET', `/armory/guilds/${encodeURIComponent(name)}`);
-      document.title = `${g.name} · Armory · Bronzebeard`;
+      document.title = `${g.name} · Armory · Atherion`;
       state = 'ok';
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) state = 'notfound';

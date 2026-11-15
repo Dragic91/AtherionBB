@@ -7,5 +7,5 @@ kind: community
 body: "A realm-wide Hardcore Community Challenge begins (news 527)."
 confidence: high
 sources: ["refs/bronzebeard-live/A09.md"]
-draft: false
+draft: true
 ---

@@ -9,7 +9,7 @@ export function getStaticPaths() {
   return PUBLIC_MODE ? [{ params: { p: undefined } }] : [];
 }
 ---
-<AuthLayout title={t('register.title')} description="Create a Bronzebeard account." noindex={false} lead="Your account name is also your login in game and in the launcher." wide>
+<AuthLayout title={t('register.title')} description="Create an Atherion account." noindex={false} lead="Your account name is also your login in game and in the launcher." wide>
   <RegisterForm client:load rulesVersion={rulesVersion} />
   <noscript><p class="notice">{t('captcha.noscript')}</p></noscript>
   <Fragment slot="after"><p>Already have an account? <a href="/account/login/">{t('nav.login')}</a></p></Fragment>

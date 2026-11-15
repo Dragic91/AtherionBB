@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Bronzebeard MOCK API — local development and e2e tests only. Implements the website endpoints of WEBSITE §5.3
+// Atherion MOCK API — local development and e2e tests only. Implements the website endpoints of WEBSITE §5.3
 // (plus LAUNCHER §2.3.1 /v1/realm/status and /v1/health) with fake, in-memory data.
 //
 // NOT a real auth service: it never hashes, stores or logs a password. A login "succeeds" for any existing, verified
@@ -126,7 +126,7 @@ const charSummary = (c) => ({ name: c.name, level: c.level, race: c.race, class:
 // ---------- status ----------
 function realmStatus() {
   const online = db.realm === 'online';
-  return { name: 'Bronzebeard - Warcraft Reborn', online, authOnline: db.realm !== 'offline', flags: online ? 0 : 2, population: online ? 1 : 0, uptimeSec: online ? 4 * 3600 + 17 * 60 : 0, playersOnline: online ? db.characters.filter((c) => c.online).length : 0, build: 12340, dbcSet: 'mock' };
+  return { name: 'Atherion - Warcraft Reborn', online, authOnline: db.realm !== 'offline', flags: online ? 0 : 2, population: online ? 1 : 0, uptimeSec: online ? 4 * 3600 + 17 * 60 : 0, playersOnline: online ? db.characters.filter((c) => c.online).length : 0, build: 12340, dbcSet: 'mock' };
 }
 function history(range) {
   const step = range === '7d' ? 3600 : 600;
@@ -174,7 +174,7 @@ on('POST', '/v1/account/register', (req, res, { b }) => {
   const t = token();
   db.pending.set(name, { name, email: String(b.email), rulesVersion: String(b.rulesVersion) });
   db.tokens.set(t, { kind: 'verify', name, expiresAt: now() + 864e5 });
-  mail(b.email, 'Confirm your Bronzebeard account', `Open this link to finish creating ${name}.`, `/account/verify/#t=${t}`);
+  mail(b.email, 'Confirm your Atherion account', `Open this link to finish creating ${name}.`, `/account/verify/#t=${t}`);
   json(res, 202, { status: 'pending' });
 });
 
@@ -228,7 +228,7 @@ on('POST', '/v1/account/password/forgot', (req, res, { b }) => {
   if (a && verifyCaptcha(b.captcha)) {
     const t = token();
     db.tokens.set(t, { kind: 'reset', name: a.name, expiresAt: now() + 3600_000 });
-    mail(a.email, 'Reset your Bronzebeard password', 'Open this link to choose a new password.', `/account/reset/#t=${t}`);
+    mail(a.email, 'Reset your Atherion password', 'Open this link to choose a new password.', `/account/reset/#t=${t}`);
   }
   json(res, 202, { status: 'pending' }); // identical for known and unknown addresses (T-ENUM)
 });

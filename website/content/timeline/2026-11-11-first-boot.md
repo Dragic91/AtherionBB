@@ -8,5 +8,5 @@ body: "The authserver and worldserver start cleanly with Warcraft Reborn enabled
 confidence: high
 sources: ["docs/PLAN.md P7.1"]
 plan: "P7.1"
-draft: false
+draft: true
 ---

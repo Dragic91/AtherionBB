@@ -22,13 +22,22 @@ system monospace font (nothing shipped). Retired: Marcellus, Gelasio, Cinzel Dec
 | Roboto | 400, 500, 700 | body text | `@fontsource/roboto@5.3.0` | SIL OFL 1.1 | The Roboto Project Authors |
 | Open Sans | 400, 600, 700 | nav, buttons, labels | `@fontsource/open-sans@5.3.0` | SIL OFL 1.1 | The Open Sans Project Authors |
 
-## Original art (made for this project)
+## Atherion logo art (owner-supplied, D-039)
 
-| Asset | File | Notes |
+The site logo, favicons, PWA icons and social image are the owner's own Atherion art. Source, background removal, every
+size and every place it is used: `../brand/atherion/README.md` (rebuilt by `brand/atherion/tools/build_kit.py`, which also
+copies the files below). Shipped in every build (it is not client art).
+
+| Asset | Files | Used for |
 |---|---|---|
-| Wordmark + emblem (public builds) | `src/components/Wordmark.astro`, `public/favicon.svg` | "BRONZEBEARD" in Montserrat 700, letter-spaced, a gold hairline and "WARCRAFT REBORN" in small caps, beside a restrained line emblem (two peaks in a thin diamond: the project-owned launcher mark redrawn as line art). The same emblem, large and faint, is the home hero watermark of public builds (`src/pages/index.astro`, inline SVG data URI). No third-party logo. |
+| Crest ("A" in a gold/stone ring) | `public/brand/atherion-crest-{64,128,256,512}.{webp,png}` | nav mark, home hero tab, empty class/character slots, faded watermark of the hero/auth backgrounds without client art |
+| Emblem ("Atherion WoW") | `public/brand/atherion-emblem-{480,960}.{webp,png}` | home hero panel, login/register/forgot/reset/verify panel, footer |
+| Favicons | `public/favicon.ico` (16/32/48), `public/favicon-{16,32,48}.png`, `public/apple-touch-icon.png` | browser tab, iOS home screen |
+| PWA icons + manifest | `public/icon-192.png`, `public/icon-512.png`, `public/icon-maskable-512.png`, `public/site.webmanifest` | install/home-screen icons |
+| Social image | `public/brand/og-image.jpg` (1200×630) | `og:image`, `twitter:image` |
 
-Neutral graphite surfaces (CSS gradients only) stand in wherever client art is not available (no stock photos).
+The nav wordmark text "ATHERION" / "Warcraft Reborn" is set in Montserrat (D-034). Neutral graphite surfaces (CSS gradients
+only) stand in wherever client art is not available (no stock photos).
 
 ## Icons
 
@@ -45,10 +54,9 @@ unchanged) and writes them with `manifest.json` (key → pack path) into the **g
 
 | Use | Pack files |
 |---|---|
-| Site logo (private builds) | `realm/title-bronzebeard` (the realm-list title lettering) |
 | Log in / register / forgot / reset / verify background (P20 redesign) | `video/bb-dunmorogh-ironforge` loop + posters (poster only for reduced motion, Save-Data, phones) |
 | Home hero "game version" loops + posters | `video/bb-dwarf-hunter`, `video/bb-horde-fire`, `video/bb-lichking-throne`; closing band `video/bb-dunmorogh-ironforge` |
-| Home hero tab logos | `logos/glues-wow-logo`, `logos/ascensionlogo` (pre-CoA), `credits/dwarfcrest` |
+| Home hero tab logo ("The world" tab) | `credits/dwarfcrest` (the Blizzard/Ascension logos `logo-wow`, `logo-ascension`, `logo-wotlk`, the faction crests and the realm-title lettering were removed from the selection on 2026-11-15) |
 | Realm band | `realm/bronzebeard` (Magni realm-card art) |
 | Class pages and class strip | `logos/class-crest-<class>`, `logos/crest-<class>`, `ascui/2-bg-bg-<class>-<spec>` (27 class-spec paintings) |
 | Page heroes, cards, news covers | 17 wide loading screens `loading/loadscreen*wide` (top 16 % with the WoW banner cropped), `maps/ironforge`, `maps/dunmorogh`, `maps/dunkazad`, `credits/*` concept art |

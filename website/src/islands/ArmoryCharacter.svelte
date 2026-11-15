@@ -13,7 +13,7 @@
     if (!name) { state = 'notfound'; return; }
     try {
       c = await request<Char>('GET', `/armory/characters/${encodeURIComponent(name)}`);
-      document.title = `${c.name} · Armory · Bronzebeard`;
+      document.title = `${c.name} · Armory · Atherion`;
       state = 'ok';
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) state = 'notfound';

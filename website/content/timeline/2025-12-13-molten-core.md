@@ -7,5 +7,5 @@ kind: content
 body: "Molten Core opens."
 confidence: high
 sources: ["refs/bronzebeard-live/E02.md"]
-draft: false
+draft: true
 ---

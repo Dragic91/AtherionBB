@@ -1,14 +1,14 @@
 # Build-time site configuration (WEBSITE §4.1). No secrets here.
 # OWNER-ONLY values: the *.example lines below are deliberate stand-ins. Only the owner can supply them (the domain
 # comes with P17.1/P17.6, the Discord invite is audit W4). tests/unit/content.test.ts fails if a new placeholder appears.
-siteUrl: https://bronzebeard.example        # OWNER-ONLY (P17.1/P17.6): canonical origin = the real domain
-realmName: Bronzebeard - Warcraft Reborn
-realmHost: bronzebeard.example              # OWNER-ONLY (P17.1/P17.6): what the Connect page tells players to put in realmlist.wtf
+siteUrl: https://atherion.example        # OWNER-ONLY (P17.1/P17.6): canonical origin = the real domain
+realmName: Atherion - Warcraft Reborn
+realmHost: atherion.example              # OWNER-ONLY (P17.1/P17.6): what the Connect page tells players to put in realmlist.wtf
 realmBuild: 12340
 realmTimeZone: Europe/Berlin
-discordInviteUrl: https://discord.example/invite/bronzebeard   # OWNER-ONLY (audit W4): the real invite. Empty/null hides Discord (D-028a). Env DISCORD_INVITE_URL overrides.
-bugTrackerUrl: https://bugs.bronzebeard.example                # OWNER-ONLY (P18.2 decision: Discord forum or Git tracker)
-securityContact: mailto:security@bronzebeard.example           # OWNER-ONLY (P17.1): a mailbox on the real domain
+discordInviteUrl: https://discord.example/invite/atherion   # OWNER-ONLY (audit W4): the real invite. Empty/null hides Discord (D-028a). Env DISCORD_INVITE_URL overrides.
+bugTrackerUrl: https://bugs.atherion.example                # OWNER-ONLY (P18.2 decision: Discord forum or Git tracker)
+securityContact: mailto:security@atherion.example           # OWNER-ONLY (P17.1): a mailbox on the real domain
 evidenceBaseUrl: null                       # set only if the repo becomes public (§4.3 step 3)
 rulesUrlPath: /rules/
 social: []

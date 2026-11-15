@@ -5,6 +5,7 @@ import Art from './Art.astro';
 import Icon from './Icon.astro';
 import { CATEGORY_LABELS, type Category } from '../lib/feature-map.ts';
 import { featureArtKey } from '../lib/art.ts';
+import { BUILD_MODE } from '../lib/config.ts';
 interface Props { slug: string; title: string; summary: string; category: Category; proven: boolean; artKey?: string; flip?: boolean; compact?: boolean }
 const { slug, title, summary, category, proven, artKey, flip = false, compact = false } = Astro.props;
 ---
@@ -16,7 +17,7 @@ const { slug, title, summary, category, proven, artKey, flip = false, compact = 
     <span class="feature-card__sum">{summary}</span>
     <span class="feature-card__foot">
       <span class="more" aria-hidden="true">Open feature page <Icon name="arrow-right" size={16} /></span>
-      {proven ? <span class="chip chip--ok"><span class="dot" aria-hidden="true"></span>Proven</span> : <span class="chip chip--warn">Not yet proven</span>}
+      {BUILD_MODE !== 'production' && (proven ? <span class="chip chip--ok"><span class="dot" aria-hidden="true"></span>Proven</span> : <span class="chip chip--warn">Not yet proven</span>)}
     </span>
   </span>
 </a>

@@ -50,7 +50,7 @@
       const path = `/shop/offers/${encodeURIComponent(sku)}`;
       const early = takeEarly(path) as Promise<Detail | null> | null;
       o = (early && (await early)) || (await request<Detail>('GET', path));
-      document.title = `${o.name} · Bronzebeard Shop`; }
+      document.title = `${o.name} · Atherion Shop`; }
     catch (e) { error = apiErr(e); }
   }
   onMount(async () => {
@@ -106,7 +106,7 @@
 </script>
 
 {#if error}<div class="notice notice--err" role="alert"><p>{error}</p><p><a href="/shop/browse/">Back to the shop</a></p></div>
-{:else if !o}<div class="pdetail pdetail--ghost" aria-busy="true"><div class="pmedia"><div class="pmedia__view"></div></div><div class="pbox"><p class="pbox__kind">Bronzebeard Shop</p><p class="pdetail__title" data-early-title>Loading the offer, its price and details…</p></div></div>
+{:else if !o}<div class="pdetail pdetail--ghost" aria-busy="true"><div class="pmedia"><div class="pmedia__view"></div></div><div class="pbox"><p class="pbox__kind">Atherion Shop</p><p class="pdetail__title" data-early-title>Loading the offer, its price and details…</p></div></div>
 {:else}
   {@const v = visual(art, o, 'hero', shop.gender)}
   <div class="pstage" data-cat={o.category} aria-hidden="true">{#if v.img ?? v.scene}<img src={v.img ?? v.scene} alt="" />{/if}</div>
@@ -230,7 +230,7 @@
           {#if shop.config?.test}<p class="test-banner"><strong>Test mode</strong><span>Points here come from test payments.</span></p>{/if}
           <div class="stack">
             {#if mode === 'gift'}
-              <div class="field"><label for="g-to">Recipient (character name on Bronzebeard)</label><input id="g-to" class="input" bind:value={giftTo} maxlength="12" autocomplete="off" required /></div>
+              <div class="field"><label for="g-to">Recipient (character name on Atherion)</label><input id="g-to" class="input" bind:value={giftTo} maxlength="12" autocomplete="off" required /></div>
               <div class="field"><label for="g-msg">Message (optional)</label><textarea id="g-msg" class="input" bind:value={giftMsg} maxlength={shop.config?.giftMessageMax ?? 140} rows="3"></textarea><p class="hint">{giftMsg.length}/{shop.config?.giftMessageMax ?? 140}</p></div>
             {/if}
             {#if o.kind === 'service' || chars.length}

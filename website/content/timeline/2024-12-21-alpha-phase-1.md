@@ -7,5 +7,5 @@ kind: milestone
 body: "The first alpha phase opens to players."
 confidence: high
 sources: ["refs/bronzebeard-live/A10.md"]
-draft: false
+draft: true
 ---

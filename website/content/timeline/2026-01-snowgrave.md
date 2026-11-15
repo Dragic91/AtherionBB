@@ -7,5 +7,5 @@ kind: content
 body: "Snowgrave arrives as a new world boss (news 523)."
 confidence: med
 sources: ["refs/bronzebeard-live/C05.md"]
-draft: false
+draft: true
 ---

@@ -80,7 +80,7 @@
         <ul class="acc__chars">
           {#each chars as c}
             <li class={`cls-${slug(c.class)}`}>
-              <span class="acc__cc" aria-hidden="true">{#if crests[c.class]}<img src={crests[c.class]} alt="" width="44" height="44" />{:else}{c.class.slice(0, 1)}{/if}</span>
+              <span class="acc__cc" aria-hidden="true">{#if crests[c.class]}<img src={crests[c.class]} alt="" width="44" height="44" />{:else}<img src="/brand/atherion-crest-64.webp" alt="" width="30" height="30" />{/if}</span>
               <span class="acc__cn"><strong>{c.name}</strong><small>{t('armory.level')} {c.level} {c.race} {c.class}</small></span>
               {#if c.online}<span class="chip chip--ok">Online</span>{/if}
             </li>

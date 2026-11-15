@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 const n = Number(Astro.params.n);
 const all = await newsPosts();
 ---
-<BaseLayout title={`News — page ${n}`} description="Older Bronzebeard news posts.">
+<BaseLayout title={`News — page ${n}`} description="Older Atherion news posts.">
   <PageHead eyebrow={`Page ${n}`} title="News & Updates" art={KEY_ART.news} size="sm" />
   <NewsList posts={all.slice((n - 1) * PER_PAGE, n * PER_PAGE)} page={n} pages={Astro.props.pages} />
 </BaseLayout>

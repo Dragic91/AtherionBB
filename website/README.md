@@ -1,6 +1,6 @@
-# Bronzebeard website
+# Atherion website
 
-Static-first site for Bronzebeard (spec: `docs/systems/WEBSITE.md`; layout after the owner reference grimfallwow.com (D-033c), quality bar and typography after the official World of Warcraft website (D-034, P18.2c premium pass): Montserrat / Roboto / Open Sans, tokens in `design/tokens.json`, fonts and art provenance in `ASSETS.md`). Astro (static output) + Svelte 5 islands,
+Static-first site for Atherion (D-039: production branding, logo art in `../brand/atherion/`; spec: `docs/systems/WEBSITE.md`; layout after the owner reference grimfallwow.com (D-033c), quality bar and typography after the official World of Warcraft website (D-034, P18.2c premium pass): Montserrat / Roboto / Open Sans, tokens in `design/tokens.json`, fonts and art provenance in `ASSETS.md`). Astro (static output) + Svelte 5 islands,
 TypeScript, no Node server in production. Content is files in `content/`; feature pages come only from proven
 inventory rows (`../docs/feature-inventory.md`, proof gate §4.3).
 

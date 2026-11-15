@@ -79,8 +79,8 @@
   {:else}
     <div class="shero__slide shero__slide--empty" data-on>
       <div class="container shero__inner"><div class="shero__copy">
-        <p class="shero__eyebrow"><span>Bronzebeard Shop</span></p>
-        <p class="shero__title">{error || 'Cosmetics, convenience and character services for Bronzebeard'}</p>
+        <p class="shero__eyebrow"><span>Atherion Shop</span></p>
+        <p class="shero__title">{error || 'Cosmetics, convenience and character services for Atherion'}</p>
         <p class="shero__sub">One Donation Points balance for the website, the launcher and the game.</p>
       </div></div>
     </div>

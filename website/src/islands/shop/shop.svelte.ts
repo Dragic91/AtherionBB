@@ -174,7 +174,7 @@ export function tick() {
 }
 
 export const KIND: Record<string, string> = { vanity: 'Collection unlock', item: 'Item', service: 'Character service', bundle: 'Bundle' };
-export const ORIGIN: Record<string, string> = { 'ascension-custom': 'Ascension design', 'blizzard-model': 'Blizzard model', bronzebeard: 'Bronzebeard' };
+export const ORIGIN: Record<string, string> = { 'ascension-custom': 'Custom design', 'blizzard-model': 'Blizzard model', bronzebeard: 'Realm original' };
 export const STATE: Record<string, string> = {
   created: 'Created', paid: 'Paid, waiting for delivery', delivering: 'Delivering', delivered: 'Delivered', partially_delivered: 'Partly delivered', failed: 'Delivery failed',
   refund_requested: 'Refund requested', refunded: 'Refunded', cancelled: 'Cancelled', pending: 'Pending', skipped_owned: 'Already owned', mailed: 'Sent by mail',

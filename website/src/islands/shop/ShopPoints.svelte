@@ -72,7 +72,7 @@
   <section class="srow howdp" aria-labelledby="h-how">
     <h2 id="h-how">How Donation Points work</h2>
     <ul>
-      <li>1 DP = 1 {p.currency}, the rate Ascension used. Bigger packs add the same bonus tiers: {p.bonusTiers.map((t) => `${money(t.min * 100, p!.currency)} +${t.bonusDp}`).join(' · ')}.</li>
+      <li>1 DP = 1 {p.currency}. Bigger packs add the same bonus tiers: {p.bonusTiers.map((t) => `${money(t.min * 100, p!.currency)} +${t.bonusDp}`).join(' · ')}.</li>
       <li>Points are credited only when the payment provider confirms the payment, usually within seconds. The receipt page shows the status.</li>
       <li>Donation Points never expire. They buy cosmetics, convenience and character services — never power.</li>
       <li>Point packs are refunded only by a Game Master. Items bought with DP can be requested back as DP within {shop.config?.refundDays ?? 14} days while unused.</li>

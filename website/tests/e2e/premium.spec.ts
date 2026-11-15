@@ -6,19 +6,19 @@ const CLASSES = ['Warrior', 'Paladin', 'Hunter', 'Rogue', 'Priest', 'Shaman', 'M
 
 test.beforeEach(async ({ request }) => resetMock(request));
 
-test('home hero: three game-version tabs switch panels with the keyboard @mobile', async ({ page }) => {
+test('home hero: three tabs (realm, world, play) switch panels with the keyboard @mobile', async ({ page }) => {
   await page.goto(DEFAULT + '/');
-  const tabs = page.getByRole('tablist', { name: /Bronzebeard/ }).getByRole('tab');
+  const tabs = page.getByRole('tablist', { name: /Atherion/ }).getByRole('tab');
   await expect(tabs).toHaveCount(3);
   await expect(page.locator('#hh-panel-reborn')).toBeVisible();
-  await expect(page.locator('#hh-panel-live')).toBeHidden();
+  await expect(page.locator('#hh-panel-world')).toBeHidden();
   await tabs.first().focus();
   await page.keyboard.press('ArrowRight');
   await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#hh-panel-live')).toBeVisible();
+  await expect(page.locator('#hh-panel-world')).toBeVisible();
   await expect(page.locator('#hh-panel-reborn')).toBeHidden();
   await page.keyboard.press('End');
-  await expect(page.locator('#hh-panel-restoration')).toBeVisible();
+  await expect(page.locator('#hh-panel-play')).toBeVisible();
 });
 
 test('home links all nine class pages from the class strip', async ({ page }) => {
@@ -68,5 +68,21 @@ test('default build shows neutral surfaces: no client art, no video, generated w
   await page.goto(DEFAULT + '/');
   expect(await page.locator('[src*="client-art"], [data-webm*="client-art"]').count()).toBe(0);
   await expect(page.locator('video')).toHaveCount(0);
-  await expect(page.locator('.nav .wordmark__name')).toHaveText('Bronzebeard');
+  await expect(page.locator('.nav .wordmark__name')).toHaveText('Atherion');
+});
+
+test('Atherion brand: crest in the nav, emblem in the hero and footer, favicon, manifest and social image served', async ({ page, request }) => {
+  await page.goto(DEFAULT + '/');
+  const loaded = (sel: string) => page.locator(sel).first().evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
+  await expect.poll(() => loaded('.nav .wordmark__mark')).toBe(true);
+  await page.locator('.footer .wordmark__emblem').scrollIntoViewIfNeeded();
+  await expect.poll(() => loaded('.footer .wordmark__emblem')).toBe(true);
+  await expect(page.locator('.hh__emblem')).toHaveAttribute('alt', 'Atherion WoW');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/brand\/og-image\.jpg$/);
+  for (const p of ['/favicon.ico', '/favicon-32.png', '/apple-touch-icon.png', '/site.webmanifest', '/icon-192.png', '/icon-512.png', '/brand/og-image.jpg', '/brand/atherion-crest-512.webp']) {
+    expect((await request.get(DEFAULT + p)).status(), p).toBe(200);
+  }
+  const manifest = await (await request.get(DEFAULT + '/site.webmanifest')).json();
+  expect(manifest.name).toBe('Atherion WoW');
+  expect(await page.content()).not.toMatch(/Bronzebeard Warcraft Reborn|favicon\.svg/);
 });

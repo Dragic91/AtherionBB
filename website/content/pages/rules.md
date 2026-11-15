@@ -1,6 +1,6 @@
 ---
 title: "Realm rules"
-description: "The rules every Bronzebeard player accepts when creating an account."
+description: "The rules every Atherion player accepts when creating an account."
 version: "1"
 effective: "2026-11-11"
 updated: "2026-11-11"

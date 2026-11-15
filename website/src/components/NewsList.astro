@@ -29,7 +29,7 @@ const pageHref = (n: number) => (n === 1 ? '/news/' : `/news/page/${n}/`);
     <h2>Latest articles</h2>
     <div class="chips news-filter" role="group" aria-label="Filter by category">
       <button type="button" class="btn btn--small" aria-pressed="true" data-news-cat="all">All</button>
-      {NEWS_CATEGORIES.map((c) => <button type="button" class="btn btn--small" aria-pressed="false" data-news-cat={c}>{c}</button>)}
+      {NEWS_CATEGORIES.filter((c) => posts.some((p) => p.data.category === c)).map((c) => <button type="button" class="btn btn--small" aria-pressed="false" data-news-cat={c}>{c}</button>)}
     </div>
   </div>
   <div class="news-rows" data-news-grid>

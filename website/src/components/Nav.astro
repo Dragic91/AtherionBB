@@ -15,7 +15,6 @@ const play = PUBLIC_MODE ? '/download/' : '/connect/';
 const links = [
   { href: '/classes/', label: 'Classes' },
   { href: '/news/', label: t('nav.news') },
-  { href: '/timeline/', label: t('nav.timeline') },
   { href: '/armory/', label: t('nav.armory') },
   ...(DATABASE_ENABLED ? [{ href: '/database/', label: 'Database' }] : []),
   { href: '/shop/', label: 'Shop' },
@@ -38,7 +37,7 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
 ---
 <header class="nav" data-nav>
   <div class="nav__bar">
-    <a class="nav__brand" href="/" aria-label="Bronzebeard Warcraft Reborn: home"><Wordmark size="nav" /></a>
+    <a class="nav__brand" href="/" aria-label="Atherion Warcraft Reborn: home"><Wordmark size="nav" /></a>
     <nav class="nav__drawer" id="nav-drawer" aria-label={t('nav.primary')} data-nav-drawer>
       <ul class="nav__links">
         <li class="nav__split">

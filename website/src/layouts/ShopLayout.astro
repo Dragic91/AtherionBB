@@ -17,13 +17,13 @@ import { shopArt } from '../lib/art.ts';
 // name into the loading box ([data-early-title]) the moment the answer arrives, before the island JS hydrates (LCP).
 interface Props { title: string; description: string; lead?: string; current: string; heroArt?: string; noindex?: boolean; head?: 'page' | 'hero' | 'stage'; early?: string }
 const { title, description, lead, current, heroArt = 'ls-zulgurub', noindex = true, head = 'page', early } = Astro.props;
-const earlyJs = early && `(function(){var p=${early === 'offer' ? `'/shop/offers/'+encodeURIComponent(new URLSearchParams(location.search).get('sku')||'')` : JSON.stringify(early)};(window.__bbEarly=window.__bbEarly||{})[p]=fetch('/api/v1'+p,{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():null}).then(function(d){${early === 'offer' ? 'paint(d);' : ''}return d}).catch(function(){return null})${early === 'offer' ? ";function paint(d){if(!d||!d.name)return;var f=function(){var t=document.querySelector('[data-early-title]');if(t){t.textContent=d.name;t.className='pdetail__title q-'+(d.quality|0);document.title=d.name+' · Bronzebeard Shop'}};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}" : ''}})()`;
+const earlyJs = early && `(function(){var p=${early === 'offer' ? `'/shop/offers/'+encodeURIComponent(new URLSearchParams(location.search).get('sku')||'')` : JSON.stringify(early)};(window.__bbEarly=window.__bbEarly||{})[p]=fetch('/api/v1'+p,{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():null}).then(function(d){${early === 'offer' ? 'paint(d);' : ''}return d}).catch(function(){return null})${early === 'offer' ? ";function paint(d){if(!d||!d.name)return;var f=function(){var t=document.querySelector('[data-early-title]');if(t){t.textContent=d.name;t.className='pdetail__title q-'+(d.quality|0);document.title=d.name+' · Atherion Shop'}};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}" : ''}})()`;
 const art = shopArt();
 ---
 <BaseLayout title={title} description={description} noindex={noindex} bodyClass={`shop-page shop-page--${head}`}>
   {earlyJs && <script is:inline set:html={earlyJs} />}
   <div class="shop-wrap">
-    {head === 'page' && <PageHead eyebrow="Bronzebeard Shop" title={title} lead={lead} art={heroArt} size="sm" />}
+    {head === 'page' && <PageHead eyebrow="Atherion Shop" title={title} lead={lead} art={heroArt} size="sm" />}
     {head === 'hero' && <h1 class="visually-hidden">{title}</h1>}
     <slot name="top" />
     <div class={`container shop shop--${head}`}>

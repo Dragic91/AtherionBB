@@ -20,15 +20,9 @@ const sharp = (await import('sharp')).default;
 /** key → [pack path, max width, options]. trim = cut transparent borders; cutTop = drop the top fraction (the wide loading screens carry the WoW logo banner there); keepTop = keep only the top fraction (the class-spec paintings fade to transparent below ~70 %). */
 type Opt = { trim?: boolean; small?: number; quality?: number; keepTop?: number; cutTop?: number };
 const IMAGES: Record<string, [string, number, Opt?]> = {
-  // brand: the realm title lettering from the realm list (site logo in private builds) and the realm-card key art
-  'brand-title': ['realm/title-bronzebeard.png', 720, { trim: true, quality: 90 }],
+  // realm-card key art (the site logo is the owner's Atherion art in public/brand/, not client art)
   'realm-art': ['realm/bronzebeard.webp', 1600, { small: 720 }],
-  'logo-wow': ['logos/glues-wow-logo.png', 256, { trim: true, quality: 90 }],
-  'logo-ascension': ['logos/ascensionlogo.png', 512, { trim: true, quality: 90, small: 300 }],
-  'logo-wotlk': ['logos/glues-wow-wotlklogo.png', 512, { trim: true, quality: 90 }],
   'dwarf-crest': ['credits/dwarfcrest.webp', 512, { trim: true, quality: 90, small: 160 }],
-  'alliance-crest': ['logos/alliancelogo.png', 256, { trim: true, quality: 90 }],
-  'horde-crest': ['logos/hordelogo.png', 256, { trim: true, quality: 90 }],
   // world-map paintings
   'map-ironforge': ['maps/ironforge.webp', 1002, { small: 640 }],
   'map-dunmorogh': ['maps/dunmorogh.webp', 1002, { small: 640 }],

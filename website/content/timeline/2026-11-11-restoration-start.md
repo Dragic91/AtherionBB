@@ -8,5 +8,5 @@ body: "Work starts on a fully self-hosted Bronzebeard, built on an open-source A
 confidence: high
 sources: ["docs/PLAN.md P0.1"]
 plan: "P0.1"
-draft: false
+draft: true
 ---

@@ -7,8 +7,8 @@ import Icon from '../../components/Icon.astro';
 import { CLASSES, REBORN_FACTS } from '../../lib/classes.ts';
 import { KEY_ART, art } from '../../lib/art.ts';
 ---
-<BaseLayout title="Classes" description="The nine original classes of Bronzebeard — Warcraft Reborn: roles, armor, specialisations and what Reborn changed.">
-  <PageHead eyebrow="Warcraft Reborn" title="Classes" art={KEY_ART.classes} size="lg" align="center" lead="Bronzebeard is built for the nine original classes. Each keeps its identity and gains the Wrath of the Lich King kit, new Reborn talents and new race pairings." />
+<BaseLayout title="Classes" description="The nine original classes of Atherion — Warcraft Reborn: roles, armor, specialisations and what Reborn changed.">
+  <PageHead eyebrow="Warcraft Reborn" title="Classes" art={KEY_ART.classes} size="lg" align="center" lead="Atherion is built for the nine original classes. Each keeps its identity and gains the Wrath of the Lich King kit, new Reborn talents and new race pairings." />
   <div class="container cindex">
     <ul class="facts" aria-label="Warcraft Reborn in numbers">
       {REBORN_FACTS.map((f) => <li><span class="facts__value">{f.value}</span><span class="facts__label">{f.label}</span></li>)}
@@ -21,7 +21,7 @@ import { KEY_ART, art } from '../../lib/art.ts';
           <li>
             <a class={`ccard cls-${c.slug}${bg ? '' : ' ccard--plain'}`} href={`/classes/${c.slug}/`}>
               {bg && <img class="ccard__bg" src={bg} alt="" loading="lazy" decoding="async" width="512" height="358" />}
-              <span class="ccard__crest">{crest ? <img src={crest} alt="" loading="lazy" decoding="async" width="220" height="288" /> : <span class="ccard__glyph" aria-hidden="true">{c.name[0]}</span>}</span>
+              <span class="ccard__crest">{crest ? <img src={crest} alt="" loading="lazy" decoding="async" width="220" height="288" /> : <span class="ccard__glyph" aria-hidden="true"><img src="/brand/atherion-crest-64.webp" alt="" width="64" height="64" class="glyph-crest" loading="lazy" decoding="async" /></span>}</span>
               <span class="ccard__text">
                 <span class="ccard__name">{c.name}</span>
                 <span class="ccard__roles">{c.roles.join(', ')}</span>

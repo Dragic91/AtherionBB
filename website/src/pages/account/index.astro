@@ -10,6 +10,6 @@ const rulesVersion = (await getEntry('pages', 'rules'))?.data.version ?? '1';
 const crests = Object.fromEntries(CLASSES.map((c) => [c.name, art(`crest-icon-${c.slug}`)]));
 const emblem = art('dwarf-crest', true);
 ---
-<AccountLayout title={t('account.title')} description="Your Bronzebeard account.">
+<AccountLayout title={t('account.title')} description="Your Atherion account.">
   <AccountOverview client:load rulesVersion={rulesVersion} crests={crests} emblem={emblem} />
 </AccountLayout>

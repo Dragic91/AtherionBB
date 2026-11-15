@@ -1,20 +1,19 @@
 ---
-// Features hub (P18.2c): epic art hero, then the proven feature pages per category (proof gate, §4.3). With nothing proven
-// yet (production today) it says so and shows the real restoration progress per category instead.
+// Features hub (P18.2c): epic art hero, then the published feature pages per category (proof gate, §4.3). Proof counts
+// show only in staging/dev builds; production reads as a plain feature catalogue.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import FeatureCard from '../../components/FeatureCard.astro';
-import ProgressGrid from '../../components/ProgressGrid.astro';
-import { builtFeatures, candidateCount, inventory } from '../../lib/content.ts';
+import { builtFeatures, candidateCount } from '../../lib/content.ts';
 import { CATEGORIES, CATEGORY_LABELS, type Category } from '../../lib/feature-map.ts';
 import { KEY_ART } from '../../lib/art.ts';
-import { PUBLIC_MODE } from '../../lib/config.ts';
+import { BUILD_MODE, PUBLIC_MODE } from '../../lib/config.ts';
 
 const features = await builtFeatures();
 const published = features.filter((f) => f.gate.disposition === 'publish');
 const cats = CATEGORIES.filter((c) => features.some((f) => f.data.category === c));
 const LEADS: Record<Category, string> = {
-  classes: 'The original nine classes, rebuilt with Warcraft Reborn spells and new ways to grow your character.',
+  classes: 'The original nine classes with Warcraft Reborn spells and new ways to grow your character.',
   power: 'Systems that make every character a little different.',
   world: 'A larger, livelier Azeroth to explore.',
   challenge: 'For players who want the long road.',
@@ -24,9 +23,10 @@ const LEADS: Record<Category, string> = {
   'world-map': 'Zones and places of the realm.',
 };
 let n = 0;
+const internal = BUILD_MODE !== 'production'; // proof counts are for staging/dev builds only
 ---
-<BaseLayout title="Features" description="Every Bronzebeard system that is proven on our realm, one page each.">
-  <PageHead eyebrow="Bronzebeard features" title="Discover Bronzebeard" art={KEY_ART.features} size="lg" align="center" lead={`Every feature page is backed by a test on our realm. ${published.length} of ${candidateCount()} planned pages are proven so far.`}>
+<BaseLayout title="Features" description="The systems of Atherion: classes, character power, world, challenges, dungeons and PvP, professions and cosmetics.">
+  <PageHead eyebrow="Atherion features" title="Discover Atherion" art={KEY_ART.features} size="lg" align="center" lead={internal ? `Every feature page is backed by a test on our realm. ${published.length} of ${candidateCount()} planned pages are proven so far.` : 'Classic+ on a level-60 world: the nine original classes with Warcraft Reborn class kits, and the systems that shape your journey.'}>
     <div class="btn-row hub__ctas">
       {PUBLIC_MODE ? <a class="btn btn--primary" href="/download/">Download the launcher</a> : <a class="btn btn--primary" href="/connect/">How to connect</a>}
       <a class="btn btn--secondary" href="#catalog">Explore features</a>
@@ -35,17 +35,13 @@ let n = 0;
   <div class="container catalog" id="catalog">
     {features.length === 0 ? (
       <section class="cat" aria-labelledby="cat-none">
-        <div class="sec-head"><div><p class="eyebrow">Proven, not promised</p><h2 id="cat-none">Nothing proven yet</h2></div></div>
-        <div class="notice" data-testid="features-empty">
-          <p>No Bronzebeard system has passed its in-game test with recorded evidence yet, so there are no feature pages. That is on purpose: we only describe what we can show working. {inventory.counts.rows} systems and maps are being tested; follow the <a href="/timeline/">timeline</a> and the <a href="/news/">news</a>.</p>
-        </div>
-        <h2 class="cat__sub">Restoration progress</h2>
-        <ProgressGrid />
+        <div class="sec-head"><div><p class="eyebrow">Features</p><h2 id="cat-none">No feature pages yet</h2></div></div>
+        <div class="notice" data-testid="features-empty"><p>Feature pages appear here as soon as they are published. Until then, see the <a href="/classes/">classes</a> and the <a href="/news/">news</a>.</p></div>
       </section>
     ) : (
       cats.map((c) => (
         <section class="cat" aria-labelledby={`cat-${c}`}>
-          <div class="sec-head"><div><p class="eyebrow">{published.filter((f) => f.data.category === c).length} proven</p><h2 id={`cat-${c}`}>{CATEGORY_LABELS[c]}</h2><p class="cat__lead">{LEADS[c]}</p></div></div>
+          <div class="sec-head"><div><p class="eyebrow">{internal ? `${published.filter((f) => f.data.category === c).length} proven` : 'Atherion'}</p><h2 id={`cat-${c}`}>{CATEGORY_LABELS[c]}</h2><p class="cat__lead">{LEADS[c]}</p></div></div>
           <div class="cat__cards">
             {features.filter((f) => f.data.category === c).map((f) => <FeatureCard slug={f.data.slug} title={f.data.title} summary={f.data.summary} category={f.data.category} artKey={f.data.art} proven={f.gate.disposition === 'publish'} flip={n++ % 2 === 1} />)}
           </div>

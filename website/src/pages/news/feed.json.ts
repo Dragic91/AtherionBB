@@ -7,7 +7,7 @@ export const GET: APIRoute = async () => {
   const items = await feedItems();
   const feed = {
     version: 'https://jsonfeed.org/version/1.1',
-    title: 'Bronzebeard news',
+    title: 'Atherion news',
     home_page_url: `${SITE_URL}/news/`,
     feed_url: `${SITE_URL}/news/feed.json`,
     language: 'en',

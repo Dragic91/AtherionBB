@@ -7,5 +7,5 @@ kind: milestone
 body: "Bronzebeard leaves alpha and launches live with a level cap of 60."
 confidence: high
 sources: ["refs/bronzebeard-live/A10.md", "refs/bronzebeard-live/Z01.md"]
-draft: false
+draft: true
 ---

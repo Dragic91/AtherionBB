@@ -1,6 +1,6 @@
 ---
 title: "Frequently asked questions"
-description: "Answers about getting started, accounts, gameplay and the technical side of Bronzebeard."
+description: "Answers about getting started, accounts, gameplay and the technical side of Atherion."
 updated: "2026-11-11"
 ---
 
@@ -10,14 +10,10 @@ updated: "2026-11-11"
 
 A 3.3.5a client, build 12340, that you already have. We do not provide or link to a client.
 
-### Is my live character back?
+### What kind of realm is Atherion?
 
-No. Live character data never left Ascension's servers, so nobody can restore it. Everyone starts fresh.
-
-### Is this the same as live Bronzebeard?
-
-That is the goal. Every feature page on this site is backed by a test on our realm; systems that are not proven yet
-have no page.
+A Classic+ realm on a level-60 world, for the nine original classes. Warcraft Reborn gives each class its Wrath of the
+Lich King kit and talent trees, with new talents from level 10. The [feature pages](/features/) describe each system.
 
 ## Account
 
@@ -34,11 +30,11 @@ Check your spam folder. The link is valid for 24 hours; after that, register aga
 
 ### What is the level cap?
 
-Level 60, Vanilla+, like the final live realm.
+Level 60, Vanilla+.
 
 ### What is the experience rate?
 
-The final live rate, "x1" on the WotLK experience curve.
+"x1" on the WotLK experience curve, the same for every character.
 
 ## Technical
 

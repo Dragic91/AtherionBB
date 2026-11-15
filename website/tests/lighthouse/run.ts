@@ -32,9 +32,8 @@ await new Promise((r) => setTimeout(r, 1500));
 const PAGES = [
   ['home', `http://127.0.0.1:${B}/`],
   ['features', `http://127.0.0.1:${B}/features/`],
-  ['news-post', `http://127.0.0.1:${B}/news/2026/the-restoration-begins/`],
+  ['news-post', `http://127.0.0.1:${B}/news/2026/how-to-connect/`],
   ['status', `http://127.0.0.1:${B}/status/`],
-  ['timeline', `http://127.0.0.1:${B}/timeline/`],
   ['register', `http://127.0.0.1:${B + 1}/account/register/`],
   ['classes', `http://127.0.0.1:${B}/classes/`],
   ['class', `http://127.0.0.1:${B}/classes/paladin/`],

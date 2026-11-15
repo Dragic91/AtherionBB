@@ -16,7 +16,7 @@ interface Props {
   footerNote?: string;
 }
 const { title, description, noindex = false, unproven = false, jsonLd = [], ogType = 'website', bodyClass, footerNote } = Astro.props;
-const fullTitle = title === 'Bronzebeard' ? 'Bronzebeard · Warcraft Reborn' : `${title} · Bronzebeard`;
+const fullTitle = title === 'Atherion' ? 'Atherion · Warcraft Reborn' : `${title} · Atherion`;
 const canonical = new URL(Astro.url.pathname, SITE_URL + '/').toString();
 const robots = noindex || unproven || PRIVATE_ART || BUILD_MODE !== 'production' ? 'noindex, nofollow' : 'index, follow';
 ---
@@ -30,18 +30,26 @@ const robots = noindex || unproven || PRIVATE_ART || BUILD_MODE !== 'production'
     <meta name="robots" content={robots} />
     <link rel="canonical" href={canonical} />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0C0C0F" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0E0B08" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/fonts/montserrat-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/roboto-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="alternate" type="application/rss+xml" title="Bronzebeard news (RSS)" href="/news/rss.xml" />
-    <link rel="alternate" type="application/feed+json" title="Bronzebeard news (JSON Feed)" href="/news/feed.json" />
+    <link rel="alternate" type="application/rss+xml" title="Atherion news (RSS)" href="/news/rss.xml" />
+    <link rel="alternate" type="application/feed+json" title="Atherion news (JSON Feed)" href="/news/feed.json" />
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content="Bronzebeard" />
+    <meta property="og:site_name" content="Atherion" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={new URL('/brand/og-image.jpg', SITE_URL + '/').toString()} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Atherion WoW" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={new URL('/brand/og-image.jpg', SITE_URL + '/').toString()} />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}

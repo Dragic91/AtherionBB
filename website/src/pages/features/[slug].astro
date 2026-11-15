@@ -11,7 +11,7 @@ import { mdxComponents } from '../../components/mdx/index.ts';
 import { builtFeatures, inventory } from '../../lib/content.ts';
 import { CATEGORY_LABELS } from '../../lib/feature-map.ts';
 import { featureArtKey } from '../../lib/art.ts';
-import { SITE_URL } from '../../lib/config.ts';
+import { BUILD_MODE, SITE_URL } from '../../lib/config.ts';
 
 export async function getStaticPaths() {
   const all = await builtFeatures();
@@ -23,6 +23,8 @@ const d = entry.data;
 const unproven = entry.gate.disposition !== 'publish';
 const strip = all.filter((f) => f.data.slug === d.slug || unproven || f.gate.disposition === 'publish');
 const statusWord = unproven ? 'Not yet proven' : 'Proven on our realm';
+// Players see a plain feature page; the proof status, proof table and inventory ids are for staging/dev builds only.
+const internal = BUILD_MODE !== 'production';
 const jsonLd = [{
   '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Features', item: `${SITE_URL}/features/` },
@@ -30,7 +32,7 @@ const jsonLd = [{
   ],
 }];
 ---
-<BaseLayout title={d.title} description={d.summary} unproven={unproven} jsonLd={jsonLd} footerNote={`inventory ${inventory.sha256.slice(0, 12)} (${inventory.date})`}>
+<BaseLayout title={d.title} description={d.summary} unproven={unproven} jsonLd={jsonLd} footerNote={internal ? `inventory ${inventory.sha256.slice(0, 12)} (${inventory.date})` : undefined}>
   <header class="fhero">
     <Art k={featureArtKey(d.category, d.art)} class="fhero__bg" eager />
     <div class="container fhero__inner">
@@ -38,7 +40,7 @@ const jsonLd = [{
       <p class="eyebrow fhero__eyebrow">{CATEGORY_LABELS[d.category]}</p>
       <h1 class="fhero__title">{d.title}</h1>
       <p class="fhero__lead">{d.summary}</p>
-      <p class={`fhero__status ${unproven ? 'is-warn' : 'is-ok'}`}><span class="dot" aria-hidden="true"></span>{statusWord}</p>
+      {internal && <p class={`fhero__status ${unproven ? 'is-warn' : 'is-ok'}`}><span class="dot" aria-hidden="true"></span>{statusWord}</p>}
     </div>
   </header>
 
@@ -51,14 +53,14 @@ const jsonLd = [{
           <div class="grid grid--2">{d.screenshots.map((s) => <figure><img src={s.src} alt={s.alt} loading="lazy" />{s.caption && <figcaption class="meta">{s.caption}</figcaption>}</figure>)}</div>
         </section>
       )}
-      <ProofBlock proof={entry.gate.proof} />
+      {internal && <ProofBlock proof={entry.gate.proof} />}
     </div>
     <aside class="fpanel" aria-labelledby="facts-h">
       <h2 class="fpanel__head" id="facts-h">At a glance</h2>
       {d.numbers.length > 0 ? (
         <dl class="fpanel__nums">{d.numbers.map((n) => <div><dt>{n.label}</dt><dd class="num">{n.value}</dd></div>)}</dl>
-      ) : <p class="fpanel__note">Numbers appear here once they are measured on our realm.</p>}
-      <p class="fpanel__inv">Inventory {entry.gate.proof.map((p) => p.id).join(', ')}</p>
+      ) : internal && <p class="fpanel__note">Numbers appear here once they are measured on our realm.</p>}
+      {internal && <p class="fpanel__inv">Inventory {entry.gate.proof.map((p) => p.id).join(', ')}</p>}
       <a class="more" href="/features/"><Icon name="arrow-left" size={16} />All features</a>
     </aside>
   </div>

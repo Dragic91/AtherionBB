@@ -6,7 +6,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { CLASSES, type ClassInfo } from '../../lib/classes.ts';
 import { art } from '../../lib/art.ts';
-import { SITE_URL } from '../../lib/config.ts';
+import { BUILD_MODE, SITE_URL } from '../../lib/config.ts';
 
 export function getStaticPaths() {
   return CLASSES.map((c, i) => ({ params: { slug: c.slug }, props: { c, prev: CLASSES[(i + CLASSES.length - 1) % CLASSES.length], next: CLASSES[(i + 1) % CLASSES.length] } }));
@@ -28,7 +28,7 @@ const info = [
   { label: 'Armor type', value: c.armor },
 ];
 ---
-<BaseLayout title={c.name} description={`${c.name} on Bronzebeard — Warcraft Reborn: ${c.roles.join(', ')}. Specialisations, races and Reborn changes.`} jsonLd={jsonLd} bodyClass={`cls-${c.slug}`}>
+<BaseLayout title={c.name} description={`${c.name} on Atherion — Warcraft Reborn: ${c.roles.join(', ')}. Specialisations, races and Reborn changes.`} jsonLd={jsonLd} bodyClass={`cls-${c.slug}`}>
   <section class={`chero${hero ? '' : ' chero--plain'}`} aria-labelledby="class-h">
     {hero && <img class="chero__bg" src={hero} alt="" width="512" height="358" decoding="async" fetchpriority="high" />}
     <div class="chero__shade" aria-hidden="true"></div>
@@ -40,7 +40,7 @@ const info = [
       </header>
       <div class="chero__grid">
         <div class="chero__info">
-          <h2 class="chero__h">On Bronzebeard</h2>
+          <h2 class="chero__h">On Atherion</h2>
           <p class="chero__intro">{c.intro}</p>
           <h2 class="chero__h">Class information</h2>
           <ul class="diamonds">
@@ -50,11 +50,11 @@ const info = [
         </div>
         {hero && (
           <figure class="chero__art">
-            <img src={hero} alt={`${c.name} painting from the Ascension client (${c.specs.find((s) => s.art === c.heroSpec)?.name})`} width="512" height="358" decoding="async" />
+            <img src={hero} alt={`${c.name} painting (${c.specs.find((s) => s.art === c.heroSpec)?.name})`} width="512" height="358" decoding="async" />
           </figure>
         )}
         <aside class="parch" aria-labelledby="specs-h">
-          <div class="parch__crest">{crest ? <img src={crest} alt={`${c.name} crest`} width="220" height="288" decoding="async" /> : <span class="parch__glyph" aria-hidden="true">{c.name[0]}</span>}</div>
+          <div class="parch__crest">{crest ? <img src={crest} alt={`${c.name} crest`} width="220" height="288" decoding="async" /> : <span class="parch__glyph" aria-hidden="true"><img src="/brand/atherion-crest-64.webp" alt="" width="64" height="64" class="glyph-crest" loading="lazy" decoding="async" /></span>}</div>
           <h2 id="specs-h" class="parch__title">Specialisations</h2>
           <ul class="parch__list">
             {c.specs.map((s) => (
@@ -75,7 +75,7 @@ const info = [
         <p class="eyebrow">Warcraft Reborn</p>
         <h2 id="reborn-h">The Reborn {c.name.toLowerCase()}</h2>
         <ul class="creborn__list">{c.reborn.map((r) => <li>{r}</li>)}</ul>
-        <details class="creborn__src"><summary>Sources</summary><p>Our research notes and audits: {c.sources.join(' · ')}. Armor, resource and talent tree names are the unchanged 3.3.5a client values.</p></details>
+{BUILD_MODE !== 'production' && (<details class="creborn__src"><summary>Sources</summary><p>Our research notes and audits: {c.sources.join(' · ')}. Armor, resource and talent tree names are the unchanged 3.3.5a client values.</p></details>)}
       </div>
       {c.specs.some((s) => specArt(s.art)) && (
         <ul class="sgallery" data-reveal>

@@ -1,6 +1,6 @@
 ---
 title: "Privacy policy"
-description: "Exactly what the Bronzebeard website and account service store, why, and for how long."
+description: "Exactly what the Atherion website and account service store, why, and for how long."
 version: "1"
 effective: "2026-11-11"
 updated: "2026-11-11"

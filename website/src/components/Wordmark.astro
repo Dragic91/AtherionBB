@@ -1,52 +1,39 @@
 ---
-// Site logo (D-034). Private builds (PRIVATE_ART): the real Bronzebeard realm-title lettering from the client's realm list
-// (client-art `brand-title`, D-032). Every other build: our own vector wordmark — "BRONZEBEARD" set in Montserrat 700 with
-// wide tracking, a hairline and "WARCRAFT REBORN" in small caps, beside a restrained emblem (two peaks of Khaz Modan in a
-// thin diamond; the project-owned launcher mark, redrawn as line art). No third-party logo artwork in public builds.
-import { art, KEY_ART } from '../lib/art.ts';
+// Site logo: the owner's Atherion art (brand/atherion/, made from the owner-supplied crest and emblem; committed, used in
+// every build). nav: the crest + "ATHERION" in Montserrat 700 with a "Warcraft Reborn" caps line (stays legible at bar
+// height); hero + footer: the full "Atherion WoW" emblem. Transparent WebP with a PNG fallback; no client art.
 interface Props { size?: 'nav' | 'hero' | 'footer'; as?: 'span' | 'div' }
 const { size = 'nav', as: Tag = 'span' } = Astro.props;
-const title = art(KEY_ART.brand);
 ---
-<Tag class={`wordmark wordmark--${size}${title ? ' wordmark--art' : ''}`}>
-  {title ? (
+<Tag class={`wordmark wordmark--${size}`}>
+  {size === 'nav' ? (
     <>
-      <img class="wordmark__title" src={title} alt="" width="720" height="83" decoding="async" fetchpriority={size === 'nav' ? 'high' : undefined} />
-      {size !== 'nav' && <span class="wordmark__sub">Warcraft Reborn</span>}
-    </>
-  ) : (
-    <>
-      <svg class="wordmark__mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-        <path class="wm-frame" d="M20 2.5 37.5 20 20 37.5 2.5 20Z" />
-        <path class="wm-peaks" d="M9.5 25.5 16.5 14l4 6.4 2.6-3.9 7.4 9Z" />
-        <path class="wm-base" d="M11 28.5h18" />
-      </svg>
+      <picture>
+        <source srcset="/brand/atherion-crest-64.webp 1x, /brand/atherion-crest-128.webp 2x" type="image/webp" />
+        <img class="wordmark__mark" src="/brand/atherion-crest-64.png" alt="" width="64" height="64" decoding="async" fetchpriority="high" />
+      </picture>
       <span class="wordmark__text">
-        <span class="wordmark__name">Bronzebeard</span>
+        <span class="wordmark__name">Atherion</span>
         <span class="wordmark__sub">Warcraft Reborn</span>
       </span>
     </>
+  ) : (
+    <picture>
+      <source srcset="/brand/atherion-emblem-480.webp 480w, /brand/atherion-emblem-960.webp 960w" sizes={size === 'hero' ? '(max-width: 480px) 70vw, 320px' : '220px'} type="image/webp" />
+      <img class="wordmark__emblem" src="/brand/atherion-emblem-480.png" alt="Atherion WoW" width="480" height="311" decoding="async" />
+    </picture>
   )}
 </Tag>
 
 <style>
   .wordmark { display: inline-flex; align-items: center; gap: 12px; line-height: 1; margin: 0; color: #fff; }
-  .wordmark__mark { flex: none; width: 36px; height: 36px; overflow: visible; }
-  .wm-frame { fill: rgb(248 183 0 / .06); stroke: var(--bb-brand-gold-400); stroke-width: 1.4; }
-  .wm-peaks { fill: var(--bb-brand-gold-400); }
-  .wm-base { stroke: var(--bb-brand-gold-400); stroke-width: 1.4; stroke-linecap: round; }
+  .wordmark picture { display: contents; }
+  .wordmark__mark { flex: none; width: 40px; height: 40px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .55)); }
   .wordmark__text { display: grid; gap: 5px; }
   .wordmark__name { font: 700 19px/1 var(--bb-font-display); letter-spacing: .2em; text-transform: uppercase; color: #fff; margin-right: -.2em; }
   .wordmark__sub { font: 600 9.5px/1 var(--bb-font-display); letter-spacing: .42em; text-transform: uppercase; color: var(--bb-brand-gold-400); padding-top: 5px; border-top: 1px solid rgb(248 183 0 / .45); }
-  .wordmark__title { height: 26px; width: auto; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .7)); }
-  .wordmark--art { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .wordmark--hero .wordmark__mark { width: 64px; height: 64px; }
-  .wordmark--hero .wordmark__name { font-size: clamp(26px, 1rem + 2vw, 40px); }
-  .wordmark--hero .wordmark__sub { font-size: clamp(10px, .5rem + .4vw, 13px); }
-  .wordmark--hero .wordmark__title { height: clamp(34px, 1.4rem + 2.6vw, 64px); }
-  .wordmark--hero.wordmark--art { align-items: center; }
-  .wordmark--footer .wordmark__title { height: 30px; }
-  .wordmark--footer.wordmark--art .wordmark__sub { border-top: 0; padding-top: 0; }
-  .wordmark--art .wordmark__sub { padding-top: 0; border-top: 0; }
-  @media (max-width: 420px) { .wordmark--nav .wordmark__title { height: 21px; } .wordmark--nav .wordmark__name { font-size: 16px; letter-spacing: .16em; } }
+  .wordmark__emblem { display: block; height: auto; filter: drop-shadow(0 8px 22px rgb(0 0 0 / .55)); }
+  .wordmark--hero .wordmark__emblem { width: min(320px, 70vw); }
+  .wordmark--footer .wordmark__emblem { width: 200px; }
+  @media (max-width: 420px) { .wordmark--nav .wordmark__mark { width: 34px; height: 34px; } .wordmark--nav .wordmark__name { font-size: 16px; letter-spacing: .16em; } }
 </style>

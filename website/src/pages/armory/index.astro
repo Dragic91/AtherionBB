@@ -4,7 +4,7 @@ import PageHead from '../../components/PageHead.astro';
 import { KEY_ART } from '../../lib/art.ts';
 import ArmorySearch from '../../islands/ArmorySearch.svelte';
 ---
-<BaseLayout title="Armory" description="Look up Bronzebeard characters and guilds.">
+<BaseLayout title="Armory" description="Look up Atherion characters and guilds.">
   <PageHead eyebrow="Characters &amp; guilds" art={KEY_ART.armory} title="Armory" lead="Characters and guilds on the realm. Players can hide their characters at any time; hidden characters never appear here." />
   <div class="container page-body"><ArmorySearch client:load /><noscript><p class="notice">The Armory needs JavaScript to load live data.</p></noscript></div>
 </BaseLayout>

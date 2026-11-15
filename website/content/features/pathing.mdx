@@ -6,7 +6,7 @@ summary: "Navigation meshes for the whole world: creatures walk around walls and
 inventory: [M06]
 numbers:
   - { label: "Navigation mesh files", value: "8,472", source: "docs/evidence/P11.2-pathing.txt" }
-  - { label: "Towns tested", value: "10", source: "docs/systems/M06.md" }
+  - { label: "Towns sampled", value: "10", source: "docs/systems/M06.md" }
   - { label: "Mesh paths in 100 samples", value: "99", source: "docs/systems/M06.md" }
 screenshots: []
 related: [eastern-kingdoms-and-kalimdor, dungeons-and-raids, battleground-maps]
@@ -24,8 +24,8 @@ meshes: a walkable map of every area, built from the same world data as the grou
 ## How it works on our realm
 
 - **Built for the whole world.** The meshes are generated from an unmodified client, for every map that has terrain.
-- **Tested in ten towns.** Stormwind, Ironforge, Orgrimmar, Thunder Bluff, Undercity, Darnassus, Goldshire, Booty Bay,
+- **Around walls in ten towns.** Stormwind, Ironforge, Orgrimmar, Thunder Bluff, Undercity, Darnassus, Goldshire, Booty Bay,
   Kharanos and Razor Hill. In the open a creature's path runs almost straight; inside the cities it bends around walls,
   in Orgrimmar to more than three times the straight-line distance.
-- **99 of 100 sample paths** used the mesh from start to end. The one other case, in Kharanos, was a path the mesh
-  could only partly complete.
+- **99 of 100 sample paths** use the mesh from start to end. The other one, in Kharanos, is a path the mesh can
+  only partly complete.

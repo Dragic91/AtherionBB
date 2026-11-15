@@ -4,33 +4,33 @@ import { DEFAULT, PUBLIC, STAGING, resetMock, solveCaptcha } from './helpers.ts'
 
 test.beforeEach(async ({ request }) => resetMock(request));
 
-// Feature pages whose inventory rows clear the proof gate today (2026-11-14) and have a content file.
-const PROVEN = ['original-nine-classes', 'talents-from-level-10', 'leveling-unlocks', 'experience-rates', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'hardcore-mode', 'woodcutting-and-woodworking', 'hide-custom-appearances', 'no-solo-server-shortcuts', 'eastern-kingdoms-and-kalimdor', 'dungeons-and-raids', 'battleground-maps', 'outland-and-northrend', 'pathing'];
+// Feature pages whose inventory rows clear the proof gate today (2026-11-15) and have a content file: every content file.
+const PROVEN = ['original-nine-classes', 'talents-from-level-10', 'leveling-unlocks', 'experience-rates', 'mystic-enchantments', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'hardcore-trials', 'hardcore-mode', 'mythic-plus', 'woodcutting-and-woodworking', 'hide-custom-appearances', 'no-solo-server-shortcuts', 'eastern-kingdoms-and-kalimdor', 'dungeons-and-raids', 'battleground-maps', 'outland-and-northrend', 'pathing'];
 
 test.describe('proof gate', () => {
-  test('production: only the 17 proven pages are built (original nine classes VERIFIED, 16 more AUTO-VERIFIED); unproven pages do not exist', async ({ page, request }) => {
+  test('production: only the 20 proven pages are built; candidate pages without proof or content do not exist', async ({ page, request }) => {
     await page.goto(DEFAULT + '/features/');
     await expect(page.getByTestId('features-empty')).toHaveCount(0);
     await expect(page.locator('.feature-card')).toHaveCount(PROVEN.length);
-    for (const card of await page.locator('.feature-card').all()) await expect(card).toContainText('Proven');
+    // production reads as a plain catalogue: no proof chips (staging keeps them)
+    for (const card of await page.locator('.feature-card').all()) await expect(card).not.toContainText('Proven');
     for (const slug of PROVEN) expect((await request.get(`${DEFAULT}/features/${slug}/`)).status()).toBe(200);
     expect((await request.get(`${DEFAULT}/features/original-nine-classes/`)).status()).toBe(200);
-    for (const slug of ['mystic-enchantments', 'hardcore-trials', 'mythic-plus']) {
+    for (const slug of ['trial-architect', 'item-recovery', 'rotation-assist']) {
       expect((await request.get(`${DEFAULT}/features/${slug}/`)).status()).toBe(404);
     }
     const index = await (await request.get(`${DEFAULT}/search-index.json`)).json();
     expect(index.filter((i: { url: string }) => i.url.startsWith('/features/')).map((i: { url: string }) => i.url).sort()).toEqual(PROVEN.map((s) => `/features/${s}/`).sort());
   });
 
-  test('staging: unproven pages render with the banner and noindex', async ({ page }) => {
+  test('staging: every content page is proven today, so staging shows the same pages without the unproven banner', async ({ page }) => {
     await page.goto(STAGING + '/features/');
-    await expect(page.locator('.feature-card')).toHaveCount(PROVEN.length + 3); // + mystic-enchantments, hardcore-trials, mythic-plus
-    await expect(page.locator('.feature-card[href="/features/mystic-enchantments/"]')).toContainText('Not yet proven');
+    await expect(page.locator('.feature-card')).toHaveCount(PROVEN.length);
+    for (const card of await page.locator('.feature-card').all()) await expect(card).toContainText('Proven');
     await page.goto(STAGING + '/features/mystic-enchantments/');
-    await expect(page.locator('.unproven-banner')).toContainText('Not yet proven — not public');
+    await expect(page.locator('.unproven-banner')).toHaveCount(0);
     expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex');
     await expect(page.locator('.proof')).toContainText('B01');
-    await expect(page.locator('.proof')).toContainText('PARTIAL');
     await expect(page.locator('.mode-banner')).toContainText('staging build');
   });
 
@@ -84,7 +84,7 @@ test.describe('PUBLIC_MODE gate', () => {
 test("D-028a: Discord page = config invite link, no widget or iframe; linked from nav and footer", async ({ page }) => {
   await page.goto(`${DEFAULT}/discord/`);
   const invite = page.getByTestId("discord-invite");
-  await expect(invite).toHaveAttribute("href", "https://discord.example/invite/bronzebeard");
+  await expect(invite).toHaveAttribute("href", "https://discord.example/invite/atherion");
   await expect(invite).toHaveAttribute("rel", /noopener/);
   await expect(page.locator("iframe")).toHaveCount(0);
   await expect(page.locator("footer a[href=\"/discord/\"]")).toHaveCount(1);

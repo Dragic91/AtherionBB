@@ -7,5 +7,5 @@ kind: content
 body: "Setis returns as an enhanced world boss (news 505)."
 confidence: high
 sources: ["refs/bronzebeard-live/C05.md"]
-draft: false
+draft: true
 ---

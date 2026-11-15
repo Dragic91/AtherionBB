@@ -3,7 +3,7 @@ import { DATABASE_ENABLED, DISCORD_URL, PUBLIC_MODE } from './config.ts';
 import { CLASSES } from './classes.ts';
 import { newsPosts, newsUrl, publishedFeatures } from './content.ts';
 
-export const STATIC_INDEXABLE = ['/', '/features/', '/news/', '/timeline/', '/connect/', '/status/', '/armory/', '/account/login/', '/rules/', '/faq/', '/bugs/', '/legal/', '/privacy/'];
+export const STATIC_INDEXABLE = ['/', '/features/', '/news/', '/connect/', '/status/', '/armory/', '/account/login/', '/rules/', '/faq/', '/bugs/', '/legal/', '/privacy/'];
 export const PUBLIC_ONLY = ['/download/', '/account/register/'];
 /** Never in the sitemap; robots.txt disallows the first four prefixes. */
 export const NOINDEX_PREFIXES = ['/account/', '/armory/character/', '/armory/guild/', '/api/'];

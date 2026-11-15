@@ -9,8 +9,8 @@ const PER_PAGE = 12;
 const all = await newsPosts();
 const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
 ---
-<BaseLayout title="News" description="Releases, maintenance, events and development diaries from the Bronzebeard restoration.">
-  <PageHead eyebrow="Bronzebeard" title="News & Updates" art={KEY_ART.news} lead="Releases, maintenance windows, events and development diaries from the restoration.">
+<BaseLayout title="News" description="Releases, maintenance, events and announcements from Atherion.">
+  <PageHead eyebrow="Atherion" title="News & Updates" art={KEY_ART.news} lead="Releases, maintenance windows, events and announcements.">
     <p class="feeds"><a href="/news/rss.xml"><Icon name="rss" size={16} />RSS</a><a href="/news/feed.json">JSON Feed</a></p>
   </PageHead>
   <NewsList posts={all.slice(0, PER_PAGE)} page={1} pages={pages} featured={all[0]} />

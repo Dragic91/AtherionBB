@@ -1,4 +1,4 @@
-/* Bronzebeard base styles (WEBSITE §3; P18.2c premium pass). Layout after grimfallwow.com (D-033c), quality bar and type
+/* Atherion base styles (WEBSITE §3; P18.2c premium pass). Layout after grimfallwow.com (D-033c), quality bar and type
    after the official World of Warcraft website (D-034): Montserrat 600 headings, Roboto 400 body, Open Sans UI.
    Colours only through tokens (src/styles/tokens.css, generated from design/tokens.json). */
 @import './fonts.css';
@@ -256,3 +256,6 @@ legend { font: 600 14px var(--bb-font-ui); color: var(--bb-surface-text-2); padd
 .steps > li { counter-increment: step; position: relative; padding: 16px 20px 16px 68px; min-height: 60px; background: var(--bb-surface-card); border: 1px solid var(--bb-surface-border); border-radius: var(--bb-radius-md); }
 .steps > li::before { content: counter(step); position: absolute; left: 18px; top: 14px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--bb-brand-gold-400); color: var(--bb-brand-gold-400); font: 600 15px var(--bb-font-display); }
 .steps pre { margin: 10px 0 0; }
+
+/* Atherion crest in empty class/character slots (replaces letter monograms) */
+.glyph-crest { display: block; width: 72%; height: auto; }

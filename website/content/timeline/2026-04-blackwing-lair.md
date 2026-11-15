@@ -10,5 +10,5 @@ body: "Blackwing Lair opens as \"Shadows over Blackrock\". The exact date is not
 confidence: low
 unverified: true
 sources: ["refs/bronzebeard-live/E02.md", "refs/bronzebeard-live/M02.md"]
-draft: false
+draft: true
 ---

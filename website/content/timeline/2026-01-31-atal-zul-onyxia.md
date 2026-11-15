@@ -7,5 +7,5 @@ kind: content
 body: "Atal'Zul, the Soulreaver, a 40-player world boss, appears, and Onyxia's Lair is expanded (news 524)."
 confidence: high
 sources: ["refs/bronzebeard-live/C05.md"]
-draft: false
+draft: true
 ---
