@@ -42,6 +42,7 @@ Repo branch `atherion` (worktree E:\Bronzebeard\work\repo-atherion; not merged â
              names "(Book|Light|Tabard) of (Blessed) Ascension" -> Atherion (10 items) + their shop_offer names.
              Checked: no item-query parity scenario pins those fields.
   686d133a4  drops two explanatory comments the source stage refuses in CoA-owned code (no behaviour change)
+  a381fa0f4  harness vanity_purchase expects "Seasonal Points are not used on Atherion."
 Verify: see section 7 (queued behind gate 9b on ~/bb-runtime/run/verify-slot.lock).
 
 What was searched (read-only queries on bb_world / bb_characters / bb_auth, every text column, LIKE '%Bronzebeard%'):
@@ -130,7 +131,7 @@ Loading-screen method (client/patches/z03/loadscreens.py, Z03 section 9): clean 
 == 6. Deploy order for the main session (live; nothing here was done)
   1. Promote client 0.4.0 to stable once tested (publish.ps1 promote --from test --to stable --version 0.4.0) and let the
      launchers update BEFORE step 4: an older client shows the card title as text and no card art.
-  2. Core: merge bb/atherion (head 686d133a4, 5 commits on 609d8c5fe) into bronzebeard/main together with the other
+  2. Core: merge bb/atherion (head a381fa0f4, 6 commits on 609d8c5fe) into bronzebeard/main together with the other
      gate-10 branches (coordinator: bb/e06m05, bb/gate9c), then the gate (95-gate.sh: build, backup, stop/start); the
      worldserver applies pending_db_auth/rev_20261128_90_bb_atherion_motd.sql and pending_db_world/
      rev_20261128_91_bb_atherion_shop_names.sql + rev_20261128_92_bb_atherion_shop_items.sql at start (Updates.AutoSetup,
@@ -150,5 +151,21 @@ Loading-screen method (client/patches/z03/loadscreens.py, Z03 section 9): clean 
      mock-shop.ts:99 "Bronzebeard Alpha Founder Bundle" (mock only, not in the DB), server/api dev.rs:185 + tests/api.rs:899
      + tests/launch.rs:73 (dev seed, self-consistent), bb-srp6 client.rs:166/170 (parser fixture).
 
-== 7. Core verify (focused)
-  (filled in below when the queued run ends)
+== 7. Core verify (focused; worktree ~/bb-runtime/wt/atherion at a381fa0f4, own build ~/bb-runtime/build-atherion,
+   CONF_DIR run/verify-etc-atherion, modules run/modules-atherion; under flock ~/bb-runtime/run/verify-slot.lock)
+  python3 -B tools/verify_all.py --stages source,build,unit,harness,gameplay --base bb/bronzebeard/main --jobs 6
+    --gameplay-jobs 1 --scenario bb-P20-addon-channel bb-P20-buy-vanity-dp-once bb-P20-concurrency-one-wallet bb-P20-gift
+    bb-P20-gm-give-delivers-online bb-P20-gm-grant-refund-revoke bb-P20-guild-rename-scroll
+    bb-P20-insufficient-balance-refused bb-P20-mail-to-offline-character bb-P20-owned-item-delivers-not-charges
+    bb-P20-service-potions bb-P20-web-order-arrives-with-toast bb-P19-I2-item-query-matches-cache-4
+  source   PASSED   85.4 s  10 passed, 0 failed
+  build    PASSED   14.9 s  build   (full build 690.5 s in the first run at 7696c92b7)
+  unit     PASSED    1.0 s  1 tests, 0 failed   (includes RealmCardTest: Atherion card name)
+  harness  PASSED   88.0 s  164 passed, 0 failed, 0 unavailable, 65 excluded   (all, incl. vanity_purchase)
+  gameplay PASSED  110.3 s  13 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+  VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/wt/atherion/.cache/verify-all/20261115-154825/report.json
+  Discriminating: bb-P20-mail-to-offline-character asserts the mail subject "Atherion Shop"; cache-4 asserts the new
+  397318 description, so the pending rev_20261128_91 was applied by the scenario DB import.
+  First run (at 7696c92b7, 20261115-141320): source FAILED (an explanatory comment, fixed in 686d133a4), harness FAILED
+  (vanity_purchase pinned the old Seasonal Points text, fixed in a381fa0f4), gameplay UNAVAILABLE (run/verify-etc-atherion/
+  modules had been copied with module configs; emptied). Not run: the whole Bronzebeard gameplay scope (that is the gate).
