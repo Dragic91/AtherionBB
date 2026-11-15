@@ -97,7 +97,7 @@ bronzebeard/
 
 | Item | Value |
 |---|---|
-| Realm list name | `Bronzebeard - Warcraft Reborn` (exact; the authserver puts it before the first `!` of the card name) |
+| Realm list name | `Atherion - Warcraft Reborn` (exact; the authserver puts it before the first `!` of the card name; the client splits it at `-` into card title "Atherion" + subtitle "Warcraft Reborn"). Until the 2026-11-15 rename (D-040) it was `Bronzebeard - Warcraft Reborn` |
 | Realm type in CoA | `CoA.ClassModel = "wcr"` — **"wcr" means Warcraft Reborn, NOT Wildcard** |
 | Card game mode | `12` (0 Free-pick, 6 Wildcard, 11 CoA, 12 Warcraft Reborn) |
 | Client build / gamebuild | `12340` (a wrong gamebuild gives a black screen at realm select) |
@@ -110,7 +110,7 @@ bronzebeard/
 | Item | Value |
 |---|---|
 | RealmID | `1` (Bronzebeard is the only realm here, so it also owns world-DB updates) |
-| Realm card | built by the authserver from `RealmCards.*` (authserver.overrides.conf): expansion 0, game mode 12, image `Bronzebeard`, `RealmCards.Realm.1.DescriptionSpell` = `CARD_DESC_SPELL` |
+| Realm card | built by the authserver from `RealmCards.*` (authserver.overrides.conf): expansion 0, game mode 12, image `Atherion` (card art + logo ship in client patch-ZYBB ≥ 0.4.0; was `Bronzebeard`), `RealmCards.Realm.1.DescriptionSpell` = `CARD_DESC_SPELL` |
 | authserver port | `3724` |
 | worldserver port | `8085` |
 | SOAP | off — graceful shutdown goes through the tmux console (`61-stop.sh`) |
