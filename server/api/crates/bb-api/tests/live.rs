@@ -146,7 +146,7 @@ async fn api_account_logs_in_to_the_real_authserver_and_core_account_logs_in_to_
         match &a {
             LogonOutcome::Success { realms, .. } => {
                 eprintln!("PROOF authserver {auth_addr}: {name} logged in (server M2 verified); realms: {realms:?}");
-                assert!(realms.iter().any(|r| r.starts_with("Bronzebeard - Warcraft Reborn")), "realm list");
+                assert!(realms.iter().any(|r| r.starts_with("Atherion - Warcraft Reborn")), "realm list");
             }
             other => panic!("authserver refused the API-made account: {other:?}"),
         }

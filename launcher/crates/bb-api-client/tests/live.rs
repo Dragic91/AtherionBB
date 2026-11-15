@@ -166,7 +166,7 @@ async fn live_api_flow() {
     }
 
     let r = anon.realm_status().await.expect("realm status");
-    assert_eq!(r.name, "Bronzebeard - Warcraft Reborn");
+    assert_eq!(r.name, "Atherion - Warcraft Reborn");
     ok!(&format!(
         "realm status -> name \"{}\", online {}, authOnline {}, players {}, uptime {} s, build {}",
         r.name, r.online, r.auth_online, r.players_online, r.uptime_sec, r.build
