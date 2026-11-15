@@ -73,7 +73,9 @@ export function shopArt(): ShopArt | null {
 }
 
 /** Home hero "game versions" tabs: one cinematic loop each. */
-export const HERO_VIDEOS = { reborn: 'bb-dwarf-hunter', live: 'bb-horde-fire', restoration: 'bb-lichking-throne' } as const;
+// reborn: the Dun Morogh -> Ironforge ride (wide snowscape, rider right of centre; the dwarf-hunter loop's poster is a
+// face close-up that crops badly behind the hero text)
+export const HERO_VIDEOS = { reborn: 'bb-dunmorogh-ironforge', live: 'bb-horde-fire', restoration: 'bb-lichking-throne' } as const;
 /** Account pages (log in, register, forgot): full-screen cinematic loop behind the panel (poster only with reduced motion / small screens). */
 export const AUTH_VIDEO = 'bb-dunmorogh-ironforge';
 /** Closing call-to-action band: the dwarf riding up to the gates of Ironforge (WoW intro). */
