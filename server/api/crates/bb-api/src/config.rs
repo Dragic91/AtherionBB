@@ -483,7 +483,7 @@ impl Default for EmailCfg {
     fn default() -> Self {
         Self {
             mode: "outbox".into(),
-            from: "Bronzebeard <no-reply@localhost>".into(),
+            from: "Atherion <no-reply@localhost>".into(),
             smtp_host: String::new(),
             smtp_port: 587,
             smtp_user: String::new(),

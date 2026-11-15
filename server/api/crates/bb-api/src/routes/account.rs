@@ -107,7 +107,7 @@ pub async fn register(State(st): State<AppState>, ClientIp(ip): ClientIp, header
         st.mailer.send(
             &email,
             "An account already exists",
-            "Someone tried to register a Bronzebeard account with this address, but it already has one.\nForgot your password? Reset it here:",
+            "Someone tried to register an Atherion account with this address, but it already has one.\nForgot your password? Reset it here:",
             Some("/account/forgot/".into()),
         );
         audit(&st, None, "register_existing_email", ip, None).await;
@@ -141,7 +141,7 @@ pub async fn register(State(st): State<AppState>, ClientIp(ip): ClientIp, header
     }
     st.mailer.send(
         &email,
-        "Confirm your Bronzebeard account",
+        "Confirm your Atherion account",
         &format!("Open this link within 24 hours to finish creating {}:", reg.username),
         Some(format!("/account/verify/#t={token}")),
     );
@@ -269,7 +269,7 @@ pub async fn resend(State(st): State<AppState>, ClientIp(ip): ClientIp, JsonBody
             .await?;
         st.mailer.send(
             &r.s("email"),
-            "Confirm your Bronzebeard account",
+            "Confirm your Atherion account",
             &format!("Open this link within 24 hours to finish creating {}:", r.s("username")),
             Some(format!("/account/verify/#t={token}")),
         );
@@ -307,7 +307,7 @@ pub async fn forgot(State(st): State<AppState>, ClientIp(ip): ClientIp, headers:
             .await?;
             st.mailer.send(
                 &r.s("email"),
-                "Reset your Bronzebeard password",
+                "Reset your Atherion password",
                 "Open this link within one hour to choose a new password:",
                 Some(format!("/account/reset/#t={token}")),
             );
@@ -375,7 +375,7 @@ pub async fn reset(State(st): State<AppState>, ClientIp(ip): ClientIp, JsonBody(
         st.mailer.send(
             &addr,
             "Your password was changed",
-            "The password of your Bronzebeard account was reset. If this was not you, reset it again and contact the staff.",
+            "The password of your Atherion account was reset. If this was not you, reset it again and contact the staff.",
             None,
         );
     }
@@ -407,7 +407,7 @@ pub async fn change_password(State(st): State<AppState>, ClientIp(ip): ClientIp,
         st.mailer.send(
             &addr,
             "Your password was changed",
-            "The password of your Bronzebeard account was changed. If this was not you, reset it now.",
+            "The password of your Atherion account was changed. If this was not you, reset it now.",
             Some("/account/forgot/".into()),
         );
     }
@@ -453,14 +453,14 @@ pub async fn change_email(State(st): State<AppState>, ClientIp(ip): ClientIp, An
     st.mailer.send(
         &new_email,
         "Confirm your new email",
-        "Open this link to use this address for your Bronzebeard account:",
+        "Open this link to use this address for your Atherion account:",
         Some(format!("/account/security/#e={token}")),
     );
     if let Some(old) = notice_address(&st, acc.id).await? {
         st.mailer.send(
             &old,
             "Your email is being changed",
-            "Someone asked to move your Bronzebeard account to another email address. If this was not you, change your password.",
+            "Someone asked to move your Atherion account to another email address. If this was not you, change your password.",
             None,
         );
     }
@@ -736,7 +736,7 @@ pub async fn delete_account(State(st): State<AppState>, ClientIp(ip): ClientIp, 
             &addr,
             "Account deletion scheduled",
             &format!(
-                "Your Bronzebeard account {} will be deleted after {}. Log in and cancel it before then if you change your mind.",
+                "Your Atherion account {} will be deleted after {}. Log in and cancel it before then if you change your mind.",
                 acc.username,
                 iso(after)
             ),

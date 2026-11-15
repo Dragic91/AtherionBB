@@ -72,7 +72,7 @@ impl Mailer {
         if let Some(l) = &link {
             body.push_str(&format!("\n\n{}{}\n", self.base_url, l));
         }
-        body.push_str("\n— Bronzebeard\n(This is an automatic message. If you did not ask for it, you can ignore it.)\n");
+        body.push_str("\n— Atherion\n(This is an automatic message. If you did not ask for it, you can ignore it.)\n");
         let domain = to.rsplit_once('@').map(|(_, d)| d.to_lowercase()).unwrap_or_default();
         match self.mode.as_str() {
             "outbox" => {

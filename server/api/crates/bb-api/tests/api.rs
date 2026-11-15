@@ -66,7 +66,7 @@ async fn register_verify_login_and_core_srp6_byte_equality() {
         .is_none());
     let mail = t.outbox("reg1@example.test");
     assert_eq!(mail.len(), 1);
-    assert_eq!(mail[0].subject, "Confirm your Bronzebeard account");
+    assert_eq!(mail[0].subject, "Confirm your Atherion account");
     let link = mail[0].link.clone().unwrap();
     assert!(link.starts_with("/account/verify/#t="));
     let v = t.post("/v1/account/verify-email", json!({"token": T::token_from_link(&link)})).await;

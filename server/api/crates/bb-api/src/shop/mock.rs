@@ -44,7 +44,7 @@ fn html(st: &AppState, status: StatusCode, title: &str, body: &str) -> Response 
     let origins: Vec<String> = st.cfg.web.origins.iter().map(|o| o.trim_end_matches('/').to_string()).collect();
     let web = st.cfg.shop_web_url();
     let page = format!(
-        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>{t} · Bronzebeard TEST checkout</title><style>
+        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>{t} · Atherion TEST checkout</title><style>
 :root{{color-scheme:dark}}*{{box-sizing:border-box}}body{{margin:0;background:#0c0c0f;color:#d2d2d8;font:16px/1.55 "Open Sans","Segoe UI",Arial,sans-serif}}
 .test{{background:#b3261e;color:#fff;text-align:center;font-weight:700;letter-spacing:.06em;padding:12px 16px;text-transform:uppercase;font-size:15px}}
 main{{max-width:560px;margin:40px auto;padding:0 16px}}h1{{font:600 26px/1.2 Montserrat,"Segoe UI",Arial,sans-serif;color:#fff;margin:0 0 6px}}
@@ -52,7 +52,7 @@ main{{max-width:560px;margin:40px auto;padding:0 16px}}h1{{font:600 26px/1.2 Mon
 .row{{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}}button{{font:600 15px "Open Sans","Segoe UI",Arial,sans-serif;min-height:46px;padding:0 20px;border-radius:4px;border:1px solid #5a5a66;background:#121216;color:#fff;cursor:pointer}}
 button:focus-visible{{outline:3px solid #ffd043;outline-offset:2px}}.pay{{background:linear-gradient(180deg,#ffcc1a,#f2a900);color:#1a1204;border-color:#ffd84d}}.bad{{color:#ff8a80;border-color:#ef6b60}}
 p.note{{color:#9e9ea8;font-size:14px}}.state{{display:inline-block;font-weight:700;color:#ffd043}}a{{color:#f8c23a}}
-</style></head><body><div class="test" role="note">Test payment — no real money is charged</div><main><h1>{t}</h1>{b}<p class="note">Mock payment provider (Bronzebeard P20). Real payment providers are not connected; nothing you do here moves money. <a href="{web}/shop/points/">Back to the shop</a></p></main></body></html>"#,
+</style></head><body><div class="test" role="note">Test payment — no real money is charged</div><main><h1>{t}</h1>{b}<p class="note">Mock payment provider. Real payment providers are not connected; nothing you do here moves money. <a href="{web}/shop/points/">Back to the shop</a></p></main></body></html>"#,
         t = esc(title),
         b = body,
         web = esc(&web)
@@ -133,7 +133,7 @@ pub async fn page(State(st): State<AppState>, Path(token): Path<String>) -> ApiR
             esc(&super::payments::return_url(&st, &s.s("payment_id")))
         )
     };
-    Ok(html(&st, StatusCode::OK, "Bronzebeard Shop · test checkout", &body))
+    Ok(html(&st, StatusCode::OK, "Atherion Shop · test checkout", &body))
 }
 
 /// POST /v1/shop/mock/checkout/{session}/{action} — pay | fail | cancel | pending | refund | chargeback

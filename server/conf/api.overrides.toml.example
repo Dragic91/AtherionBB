@@ -60,7 +60,7 @@ required_after_failures = 3
 
 [email]
 mode = "outbox"                          # "outbox" (dev) | "smtp" | "off"
-from = "Bronzebeard <no-reply@localhost>"
+from = "Atherion <no-reply@localhost>"
 # smtp_host = "smtp.example.org"
 # smtp_port = 587
 # smtp_user = "no-reply@example.org"
