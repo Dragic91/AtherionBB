@@ -1,0 +1,9 @@
+---
+// Class icon for builds without client art (game-icons.net by Lorc, CC BY 3.0; see src/lib/class-icons.ts), filled
+// with the class colour (--cls-text from the .cls-<slug> wrapper). Decorative: the class name is always next to it.
+import { CLASS_ICONS } from '../lib/class-icons.ts';
+interface Props { slug: string; class?: string }
+const { slug, class: cls = 'class-icon' } = Astro.props;
+const icon = CLASS_ICONS[slug];
+---
+{icon && <svg class={cls} viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d={icon.d} /></svg>}

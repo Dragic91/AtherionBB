@@ -51,7 +51,8 @@ test('footer links resolve', async ({ page, request }) => {
   await page.goto(DEFAULT + '/');
   const hrefs = await page.locator('footer a').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).getAttribute('href')!));
   expect(hrefs.length).toBeGreaterThan(15);
-  for (const h of hrefs) expect((await request.get(DEFAULT + h)).status(), h).toBe(200);
+  // external links (licence attribution) are not ours to probe; every internal link must answer 200
+  for (const h of hrefs.filter((x) => x.startsWith('/'))) expect((await request.get(DEFAULT + h)).status(), h).toBe(200);
 });
 
 test('news list filter, post prev/next and breadcrumb', async ({ page }) => {

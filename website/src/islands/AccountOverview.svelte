@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CLASS_ICONS } from '../lib/class-icons.ts';
   // Account home (WEBSITE §5.3, P20 redesign): identity card (crest, account name, email + verified, member since),
   // stat tiles (characters, shop balance when the shop is open, last game login, rules), characters as class-coloured
   // cards (class crests in builds with client art) and quick links. Suspension / outdated rules / scheduled deletion
@@ -80,7 +81,7 @@
         <ul class="acc__chars">
           {#each chars as c}
             <li class={`cls-${slug(c.class)}`}>
-              <span class="acc__cc" aria-hidden="true">{#if crests[c.class]}<img src={crests[c.class]} alt="" width="44" height="44" />{:else}<img src="/brand/atherion-crest-64.webp" alt="" width="30" height="30" />{/if}</span>
+              <span class="acc__cc" aria-hidden="true">{#if crests[c.class]}<img src={crests[c.class]} alt="" width="44" height="44" />{:else if CLASS_ICONS[slug(c.class)]}<svg class="class-icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d={CLASS_ICONS[slug(c.class)].d} /></svg>{/if}</span>
               <span class="acc__cn"><strong>{c.name}</strong><small>{t('armory.level')} {c.level} {c.race} {c.class}</small></span>
               {#if c.online}<span class="chip chip--ok">Online</span>{/if}
             </li>

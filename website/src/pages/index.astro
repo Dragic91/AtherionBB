@@ -1,6 +1,7 @@
 ---
 // Home (P18.2c). Official WoW home rhythm: cinematic video hero with logo tabs (realm, world, how to play), news grid,
 // class strip, realm band with live status, play CTA. Every fact on this page comes from content/, the inventory, the class data or the live API.
+import ClassIcon from '../components/ClassIcon.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Beacon from '../components/Beacon.astro';
 import Art from '../components/Art.astro';
@@ -134,7 +135,7 @@ const crest = (slug: string) => art(`crest-${slug}`);
         {CLASSES.map((c) => (
           <li>
             <a class={`ctile cls-${c.slug}`} href={`/classes/${c.slug}/`}>
-              <span class="ctile__crest">{crest(c.slug) ? <img src={crest(c.slug)!} alt="" loading="lazy" decoding="async" width="220" height="288" /> : <span class="ctile__glyph" aria-hidden="true"><img src="/brand/atherion-crest-64.webp" alt="" width="64" height="64" class="glyph-crest" loading="lazy" decoding="async" /></span>}</span>
+              <span class="ctile__crest">{crest(c.slug) ? <img src={crest(c.slug)!} alt="" loading="lazy" decoding="async" width="220" height="288" /> : <span class="ctile__glyph" aria-hidden="true"><ClassIcon slug={c.slug} /></span>}</span>
               <span class="ctile__name">{c.name}</span>
               <span class="ctile__roles">{c.roles.join(' · ')}</span>
             </a>

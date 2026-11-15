@@ -1,6 +1,7 @@
 ---
 // Classes index (P18.2c): the nine original classes as large art cards, realm-wide Reborn facts (each sourced in
 // src/lib/classes.ts).
+import ClassIcon from '../../components/ClassIcon.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import Icon from '../../components/Icon.astro';
@@ -21,7 +22,7 @@ import { KEY_ART, art } from '../../lib/art.ts';
           <li>
             <a class={`ccard cls-${c.slug}${bg ? '' : ' ccard--plain'}`} href={`/classes/${c.slug}/`}>
               {bg && <img class="ccard__bg" src={bg} alt="" loading="lazy" decoding="async" width="512" height="358" />}
-              <span class="ccard__crest">{crest ? <img src={crest} alt="" loading="lazy" decoding="async" width="220" height="288" /> : <span class="ccard__glyph" aria-hidden="true"><img src="/brand/atherion-crest-64.webp" alt="" width="64" height="64" class="glyph-crest" loading="lazy" decoding="async" /></span>}</span>
+              <span class="ccard__crest">{crest ? <img src={crest} alt="" loading="lazy" decoding="async" width="220" height="288" /> : <span class="ccard__glyph" aria-hidden="true"><ClassIcon slug={c.slug} /></span>}</span>
               <span class="ccard__text">
                 <span class="ccard__name">{c.name}</span>
                 <span class="ccard__roles">{c.roles.join(', ')}</span>

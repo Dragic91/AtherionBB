@@ -59,6 +59,7 @@ const legal = [
       {legal.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
     <p class="footer__disclaimer">{t('site.disclaimer')}</p>
+    <p class="footer__meta">Class icons by <a href="https://game-icons.net/" rel="noopener">Lorc, game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener license">CC BY 3.0</a>.</p>
     <p class="footer__meta">{t('footer.build', { version: VERSION, date: BUILD_DATE })}{note && <> · {note}</>}</p>
   </div>
 </footer>

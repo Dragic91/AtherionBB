@@ -2,6 +2,7 @@
 // Class page (P18.2c, after the official WoW class page): full-bleed class painting, centred name + roles, class
 // information with diamond bullets on the left, the painting framed in the centre, parchment "Specialisations" panel with
 // the class crest medallion on the right; Warcraft Reborn changes and a class switcher below. Data: src/lib/classes.ts.
+import ClassIcon from '../../components/ClassIcon.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { CLASSES, type ClassInfo } from '../../lib/classes.ts';
@@ -54,7 +55,7 @@ const info = [
           </figure>
         )}
         <aside class="parch" aria-labelledby="specs-h">
-          <div class="parch__crest">{crest ? <img src={crest} alt={`${c.name} crest`} width="220" height="288" decoding="async" /> : <span class="parch__glyph" aria-hidden="true"><img src="/brand/atherion-crest-64.webp" alt="" width="64" height="64" class="glyph-crest" loading="lazy" decoding="async" /></span>}</div>
+          <div class="parch__crest">{crest ? <img src={crest} alt={`${c.name} crest`} width="220" height="288" decoding="async" /> : <span class="parch__glyph" aria-hidden="true"><ClassIcon slug={c.slug} /></span>}</div>
           <h2 id="specs-h" class="parch__title">Specialisations</h2>
           <ul class="parch__list">
             {c.specs.map((s) => (

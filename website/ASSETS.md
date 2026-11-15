@@ -41,6 +41,11 @@ only) stand in wherever client art is not available (no stock photos).
 
 ## Icons
 
+| Asset | Source / licence | Attribution shown |
+|---|---|---|
+| Class icons (builds without client art) | game-icons.net by **Lorc**, **CC BY 3.0** (https://creativecommons.org/licenses/by/3.0/), path data unchanged, filled with the class colour: warrior `crossed-swords`, paladin `checked-shield`, hunter `high-shot`, rogue `plain-dagger`, priest `holy-symbol`, shaman `totem-head`, mage `wizard-staff`, warlock `evil-book`, druid `paw` (`src/lib/class-icons.ts`) | attribution line in the footer (website) and the app menu (launcher) |
+
+
 `src/components/Icon.astro` holds the path data of 18 icons copied from **Lucide 1.61.0** (ISC licence, lucide.dev; the
 same version `launcher/ui-v3` uses). No brand logos: the Discord button uses a generic chat icon. Game icons appear only as
 client art (below).

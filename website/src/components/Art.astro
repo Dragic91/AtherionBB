@@ -1,12 +1,15 @@
 ---
-// Key-art frame: client art in local/private builds (src/lib/art.ts, D-032), a neutral dark surface otherwise.
+// Key-art frame: client art in local/private builds (src/lib/art.ts, D-032), a designed brand fallback otherwise.
 // Decorative unless alt is given.
 import { art } from '../lib/art.ts';
 interface Props { k?: string; small?: boolean; class?: string; alt?: string; eager?: boolean }
 const { k, small = false, class: cls = '', alt = '', eager = false } = Astro.props;
 const src = art(k, small);
+// Builds without client art: a designed fallback (tinted surface + faded Atherion crest on cards), one of six tones
+// picked from the art key so neighbouring cards differ.
+const tone = [...(k ?? '')].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 6;
 ---
-<div class={`art ${src ? '' : 'art--empty'} ${cls}`} data-art={src ? 'client' : 'none'}>
+<div class={`art ${src ? '' : `art--empty art--t${tone}`} ${cls}`} data-art={src ? 'client' : 'none'}>
   {src && <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />}
   <slot />
 </div>
