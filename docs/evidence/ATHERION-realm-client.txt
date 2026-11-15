@@ -1,0 +1,171 @@
+ATHERION — realm identity, in-game texts and client branding (D-040) — evidence
+==============================================================================
+2026-11-15, owner: "from now on our server gonna be Atherion ... ready for deployment"; later: no placeholder logos, no
+"Bronzebeard"/"Ascension"/"restoration" wording for players (lore names stay), shop catalog names renamed. Nothing below
+was applied to the live realm: the main session deploys (section 6). No client file, MPQ, BLP made from client data or
+secret is in git; the screenshots are in docs/evidence/private/ (gitignored, client art).
+
+== 1. Realm name (decision)
+Realm list name: "Atherion - Warcraft Reborn"   (realmlist.name varchar(32): 26 chars, no ' or !)
+Why: the client builds the card from the authserver's card name "<name>!0!12!<image>!..." and splits <name> at "-"
+(GlueXML RealmList\RealmList.lua: name:gsub("%s?%-%s?","-"); string.split("-", name, 2)) into title + subtitle, so the
+card reads "Atherion" / "Warcraft Reborn", like the old "Bronzebeard" / "Warcraft Reborn". The card's description is the
+client spell text of CARD_DESC_SPELL 1397607 (DBC, unchanged; it names no realm: "A realm for the Original 9 Classes that
+goes beyond classic+ ..."). Plain "Atherion" would drop the subtitle (the ruleset would only remain as "Game Mode: Warcraft
+Reborn"). Card image key: "Atherion" (client patch-ZYBB 0.4.0 ships Interface\Glues\RealmList\Atherion.blp = the client's
+own Bronzebeard card art; no RealmTitles\Atherion texture on purpose -> the title is the realm name in RealmTitleFont).
+
+Repo branch `atherion` (worktree E:\Bronzebeard\work\repo-atherion; not merged — merging it is part of the deploy, because
+40-configure.sh/70-verify.sh run from the live repo checkout):
+  server/bronzebeard.env.example   REALM_NAME="Atherion - Warcraft Reborn"
+  server/conf/authserver.overrides.conf   RealmCards.Image = "Atherion" (+ expected card name notes)
+  server/scripts/70-verify.sh      card check RealmCards.Image = Atherion
+  server/sql/realmlist.sql.template, 55-realmlist.sh   unchanged (take REALM_NAME from bronzebeard.env)
+  CLAUDE.md 3.1/3.2, docs/DECISIONS.md D-040, docs/systems/Z03-restore-plan.md section 9, this file, PROGRESS line
+  NOT in git (main session): server/bronzebeard.env REALM_NAME (gitignored, live value still the old name)
+
+== 2. Core branch bb/atherion (worktree ~/bb-runtime/wt/atherion from bb/bronzebeard/main 609d8c5fe; pushed to remote bb)
+  ce88991fd  BronzebeardShop: mail subject "Atherion Shop", gift body "... from the Atherion Shop.",
+             "Seasonal Points are not used on Atherion."; pending_db_auth/rev_20261128_90_bb_atherion_motd.sql
+             (realm-1 MOTD "Welcome to Atherion - Warcraft Reborn!", INSERT IGNORE; stock -1 row untouched);
+             pending_db_world/rev_20261128_91 (bundle display name "Atherion: Original 9 Class Realm Bundle");
+             gameplay harness: account_other_mail_count takes an exact-subject "text"; bb-P20-mail-to-offline-character
+             asserts the "Atherion Shop" subject; RealmCardTest: "Atherion - Warcraft Reborn!0!12!Atherion!1!1!1!1397607"
+  aec55ae61  AscensionCompat player messages without "Restored"/"Ascension"/"AzerothCore": "Learned {} missing class
+             abilities.", "Added {} missing starter items.", "Collection data is unavailable; ...", "Vanity item {} is not
+             available on this realm yet.", "Learned vanity spell {} (item {})."; rev_20261128_91: item 397318
+             "Original 9 Classes - Atherion Travel Guide" + Atherion description, offer v-397318 name; parity scenario
+             bb-P19-I2-item-query-matches-cache-4 expects the new description (deliberate deviation from the live cache)
+  7696c92b7  second vanity message ("... is not available on this realm yet."), harness vanity_purchase updated
+  f4567cf6e  pending_db_world/rev_20261128_92_bb_atherion_shop_items.sql: every item a shop offer sells: "... or the
+             Ascension shop." -> "the Atherion shop" (192 items), "Book of Ascension" -> "Book of Atherion" (descriptions),
+             names "(Book|Light|Tabard) of (Blessed) Ascension" -> Atherion (10 items) + their shop_offer names.
+             Checked: no item-query parity scenario pins those fields.
+  686d133a4  drops two explanatory comments the source stage refuses in CoA-owned code (no behaviour change)
+  a381fa0f4  harness vanity_purchase expects "Seasonal Points are not used on Atherion."
+Verify: see section 7 (queued behind gate 9b on ~/bb-runtime/run/verify-slot.lock).
+
+What was searched (read-only queries on bb_world / bb_characters / bb_auth, every text column, LIKE '%Bronzebeard%'):
+  world: the realm-named rows were only shop/item texts above; lore stays (Magni/Muradin/Moira/Brann/Elder Bronzebeard,
+  Bronzebeard's Encampment, "By Bronzebeard's beard", Bronzebeard Keg and Powder, Mithrios, Bronzebeard's Ceremonial set,
+  Bulwark/Helm/... of the Bronzebeard clan). characters + auth: no rows (auth.realmlist.name and uptime.revision only);
+  auth.motd was the stock "Welcome to an AzerothCore server." (-1) -> the realm-1 row above. motd_localized: empty.
+  Left on purpose (not sold, no source; renaming would break the P19 live item-cache parity guards): 98534 "Bronzebeard
+  Name Reservation", 399001/399002 "Bronzebeard (Master's) Warchest - Choose a Class", 1977350/1977351 "Bronzebeard -
+  Warcraft Reborn Elite/Master Warchest", 42014/842014 "World First Ascended Bronzebeard Blackwing Lair" (historical), the
+  plain word "Ascended" (Ascended Watch, ... of the Ascended), 1224 not-sold items whose text says "Ascension" (mostly
+  Ascension-only content names). game_event 199 "Bronzebeard - Blood Bowl" is a GM-only description (module texts say
+  "Blood Bowl"). AzerothCore's own "This server runs on AzerothCore" MOTD line is the core's and stays.
+  The CoA welcome/daily-login mails ("Conquest of Azeroth") are off on the wcr realm (bb-Z01 scenario).
+  Client side of item names: 3.3.5 item names come from the server item query (WDB cache; 0.4.0 has clearCache = true);
+  the Vanity Store falls back to its client DBC name only until GetItemInfo has the item (VanityStore.lua 338-341).
+
+== 3. Client patch-ZYBB 0.4.0 (Z03 tree E:\Bronzebeard\work\z03; repo scripts on branch `atherion`)
+Build: client/patches/z03/build_mpq.sh 0.4.0 (WSL, mpqcli 0.12.0)
+  loadscreens: banner 1024x1024/8 B 124 screens bottom 180; 2048x1024/8 B 124 bottom 176; 1024x1024/16 B 23; 2048x1024/16 B 20
+  loadscreens: logo replaced in 290 of 293; unchanged (no logo): Background.blp, loadscreenfrozentearssanctum(.blp, WIDE.blp)
+  validate: lua files checked 16 / xml files checked 5 / dbc entries 0 / fail=0
+  mpqcli info: Archive size 247796016, File count 321 (319 + listfile + attributes), Signature None
+  read-back: 319 members, manifest 319, mismatches 0, extra 0, DBFilesClient 0
+  sha256 4486c60f3982a0965fbca2580f3a6bcbe8aa9520d68791b3d43d518c5e4ff8f3
+    = E:\Bronzebeard\work\z03\out\0.4.0\patch-ZYBB.MPQ = E:\Bronzebeard\build\client-overlay\0.4.0\Data\patch-ZYBB.MPQ
+Member diff 0.3.0 -> 0.4.0 (both extracted, sha256 per member): 298 -> 319; 21 added, 281 changed, 0 removed
+  added   Interface\Glues\MainMenu\AtherionLogo.blp (09e07c4d…, 2797376 B, own), Interface\Glues\RealmList\Atherion.blp
+          (d9822561…, byte copy of patch-A RealmList\Bronzebeard.blp), Interface\GlueXML\Bronzebeard_AutoLogin.lua (P21),
+          18 patch-A loading screens CoA never replaced (logo -> emblem)
+  changed 272 loading screens; GLUES\loading.blp; MainMenu\AscensionLogo.blp (= AtherionLogo bytes);
+          COMMON\Glues-WoW-WotLKLogo_AS.blp (9b401cca…, own emblem canvas); AccountLogin.xml; CharacterSelect.xml;
+          GlueXML.toc (+ Bronzebeard_AutoLogin.lua); Bronzebeard_Shop .toc + ShopFrame.lua; VanityStore.lua
+Own art (committed, from the owner's logo only): brand/atherion/client/AtherionLogo.png (1024x512 RGBA from
+  brand/atherion/atherion-emblem-trim.png, the brand kit's matted emblem) + build_client_art.py (BLP2 1024x512 raw BGRA,
+  alpha 8, full mips = the header layout of AscensionLogo.blp; two runs byte-identical; decoded top level == PNG).
+
+Placeholders / foreign marks replaced (owner: "logos, that B placeholder and bullshit"):
+  - login logo slot: was the client's "BRONZEBEARD" realm-title lettering (0.2.1-0.3.0) -> Atherion emblem
+  - login account label "Ascension Account Email or Username" -> "Account Name"
+  - character select logo: Project Ascension -> Atherion emblem
+  - AscensionLogo.blp (extension-error screen and any other user): Project Ascension -> Atherion emblem
+  - Glues-WoW-WotLKLogo_AS.blp: Project Ascension -> Atherion emblem
+  - GLUES\loading.blp start-up picture: Project Ascension plaque -> Atherion emblem (art kept)
+  - 290 loading screens: Project Ascension / World of Warcraft (incl. "Sargeras Embrace", "Legion") banner plaques -> emblem
+  - shop window title, micro-button tooltip, DP tooltips, addon list title/notes/author: "Bronzebeard" -> "Atherion"
+  No "B" monogram exists in patch-ZYBB's own files: the 0.2.0 BronzebeardLoginLogo.tga (own wordmark) was already gone in
+  0.2.1; the shop micro button uses the client's own store atlas "128-store-main"; the shop addon ships no textures.
+  The "B" marks of the launcher/website are the brand agent's scope (D-039). Kept: the shop "TEST - no real money" label.
+
+Loading-screen method (client/patches/z03/loadscreens.py, Z03 section 9): clean parchment banner rebuilt per DXT block
+  from the screens whose own logo does not cover it (2 passes); logo = differing blocks; plaque fitted with the silhouette
+  of the client's AscensionLogo.blp; banner restored, plaque part below the banner refilled from the art below it
+  (mirrored, feathered), emblem drawn with the texture's pixel aspect; screens with art in the banner matched by the
+  logo's own pixels (9) or by sliding the standard plaque shapes (8); 11 with their own banners/one-off logos via
+  measured boxes (MANUAL); only changed DXT blocks re-encoded in each mip level (DXT codec checked against Pillow:
+  max channel diff 7 from rounding; full re-encode PSNR 40.6 / 41.7 dB). Reviewed by eye: contact sheets of all fallback
+  screens and a random 32.
+
+== 4. Test-client run (E:\Bronzebeard\work\z03\client-test, not the owner's profile; live realm 127.0.0.1, BBPLAYER)
+  patch-ZYBB.MPQ (0.2.0, 8ff20fcb…) moved aside, 0.4.0 (4486c60f…) copied in, Config.wtf + Logs backed up; client window
+  1280x800 screenshots via work\z03\tools\wowctl.ps1 (client area only); login -> character select -> Enter World
+  (Zthreetest) -> /logout -> stop; then everything restored (patch hash back to 8ff20fcb…, Config.wtf, Logs; no
+  Ascension process left).
+  docs/evidence/private/ATHERION-01-login-0.4.0.png        Atherion emblem in the logo slot, label "Account Name"
+  docs/evidence/private/ATHERION-02-after-login-0.4.0.png  character select, emblem top-left
+  docs/evidence/private/ATHERION-04-loadingscreen-0.4.0.png loading screen (loadscreeneasternkingdom2) with the emblem
+  docs/evidence/private/ATHERION-05-world-0.4.0.png, -06-after-logout-0.4.0.png
+  Logs: Error.txt 0 bytes; MissingFiles.txt no Atherion/AscensionLogo/LOADINGSCREENS/loading line; GlueXML.log has only the
+  baseline lines (same "Error loading Interface\SharedXML\Util\DevelopmentUtil.lua" as logs/base and logs/bb).
+  Realm name in the screenshots is still "Bronzebeard - Warcraft Reborn": it comes from the live authserver (section 6).
+  NOT seen in game: the realm card with image "Atherion" (needs the authserver change) — check after the deploy.
+
+== 5. Publish (private feed E:\Bronzebeard\feed, channel test only; launcher\target\release\bb-publish.exe)
+  dry run: release 0.4.0 -> test (sequence 6) [dry run] / files: 200 total: 46655980996 bytes / origin client 200 files /
+           would upload 1 objects, 247796016 bytes / warnings [] / overrides [] / dbcSet 5608e1d5…d8e1 (same as 0.2.x/0.3.0)
+  diff:    diff 0.3.0 -> 0.4.0 / changed Data/patch-ZYBB.MPQ / 0 added, 1 changed, 0 removed, 0 mode changes;
+           new object bytes 247796016
+  build:   release 0.4.0 -> test (sequence 6) / uploaded 1 objects, 247796016 bytes
+  verify:  bb-publish verify --feed E:\Bronzebeard\feed --keys launcher\keys\feed-keys.pub.json --deep
+           -> verify: 10 manifests, 185 objects (deep) / VERIFY FEED: OK
+  list:    test seq 6 0.4.0 ... 46655980996 bytes <- current (0.3.0 = seq 5, rollback: publish.ps1 rollback --channel test --to 0.3.0)
+  Reports: E:\Bronzebeard\work\z03\publish-0.4.0-dryrun.json, publish-0.4.0.json (outside git). Not promoted.
+  03-verify-client.ps1 (baseline client): CLIENT VERIFY: PASSED
+
+== 6. Deploy order for the main session (live; nothing here was done)
+  1. Promote client 0.4.0 to stable once tested (publish.ps1 promote --from test --to stable --version 0.4.0) and let the
+     launchers update BEFORE step 4: an older client shows the card title as text and no card art.
+  2. Core: merge bb/atherion (head a381fa0f4, 6 commits on 609d8c5fe) into bronzebeard/main together with the other
+     gate-10 branches (coordinator: bb/e06m05, bb/gate9c), then the gate (95-gate.sh: build, backup, stop/start); the
+     worldserver applies pending_db_auth/rev_20261128_90_bb_atherion_motd.sql and pending_db_world/
+     rev_20261128_91_bb_atherion_shop_names.sql + rev_20261128_92_bb_atherion_shop_items.sql at start (Updates.AutoSetup,
+     EnableDatabases 7). Restart: worldserver (the gate does it). bb-api reads the shop names from bb_world (in-memory
+     snapshot refreshed after shop.catalog_cache_secs): no API restart needed.
+  3. Repo: merge branch `atherion` into main (server/conf, 70-verify, env.example, docs) — after/with the gate, because
+     the gate's deploy runs 40-configure.sh + 70-verify.sh from the live checkout.
+  4. Live env: edit server/bronzebeard.env REALM_NAME="Atherion - Warcraft Reborn"; ./scripts/40-configure.sh
+     (authserver.conf RealmCards.Image) ; ./scripts/55-realmlist.sh (realmlist row name); restart the authserver
+     (61-stop.sh + 60-start.sh, or the gate's restart if steps 2-4 go together); ./scripts/70-verify.sh -> VERIFY: PASSED
+     (checks realmlist name = REALM_NAME and RealmCards.Image = "Atherion").
+  5. In game: realm select card "Atherion" / "Warcraft Reborn" with the card art, MOTD at login, shop mail subject.
+  Files outside my scope that still match the old realm name exactly (main session / other agents):
+     launcher/crates/bb-api-client/tests/live.rs:169 and server/api/crates/bb-api/tests/live.rs:149 (LIVE realm name
+     asserts -> fail after step 4), launcher/crates/bb-api-client/src/tests.rs:367, bb-publish/tests/publish.rs:664,
+     launcher/ui-v2/src/lib/engine/mock.ts:124, launcher/ui/mocks/fake-data.js:14 (fixtures), launcher/ui-v3/src/lib/engine/
+     mock-shop.ts:99 "Bronzebeard Alpha Founder Bundle" (mock only, not in the DB), server/api dev.rs:185 + tests/api.rs:899
+     + tests/launch.rs:73 (dev seed, self-consistent), bb-srp6 client.rs:166/170 (parser fixture).
+
+== 7. Core verify (focused; worktree ~/bb-runtime/wt/atherion at a381fa0f4, own build ~/bb-runtime/build-atherion,
+   CONF_DIR run/verify-etc-atherion, modules run/modules-atherion; under flock ~/bb-runtime/run/verify-slot.lock)
+  python3 -B tools/verify_all.py --stages source,build,unit,harness,gameplay --base bb/bronzebeard/main --jobs 6
+    --gameplay-jobs 1 --scenario bb-P20-addon-channel bb-P20-buy-vanity-dp-once bb-P20-concurrency-one-wallet bb-P20-gift
+    bb-P20-gm-give-delivers-online bb-P20-gm-grant-refund-revoke bb-P20-guild-rename-scroll
+    bb-P20-insufficient-balance-refused bb-P20-mail-to-offline-character bb-P20-owned-item-delivers-not-charges
+    bb-P20-service-potions bb-P20-web-order-arrives-with-toast bb-P19-I2-item-query-matches-cache-4
+  source   PASSED   85.4 s  10 passed, 0 failed
+  build    PASSED   14.9 s  build   (full build 690.5 s in the first run at 7696c92b7)
+  unit     PASSED    1.0 s  1 tests, 0 failed   (includes RealmCardTest: Atherion card name)
+  harness  PASSED   88.0 s  164 passed, 0 failed, 0 unavailable, 65 excluded   (all, incl. vanity_purchase)
+  gameplay PASSED  110.3 s  13 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+  VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/wt/atherion/.cache/verify-all/20261115-154825/report.json
+  Discriminating: bb-P20-mail-to-offline-character asserts the mail subject "Atherion Shop"; cache-4 asserts the new
+  397318 description, so the pending rev_20261128_91 was applied by the scenario DB import.
+  First run (at 7696c92b7, 20261115-141320): source FAILED (an explanatory comment, fixed in 686d133a4), harness FAILED
+  (vanity_purchase pinned the old Seasonal Points text, fixed in a381fa0f4), gameplay UNAVAILABLE (run/verify-etc-atherion/
+  modules had been copied with module configs; emptied). Not run: the whole Bronzebeard gameplay scope (that is the gate).

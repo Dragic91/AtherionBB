@@ -47,7 +47,7 @@ HUNKS = [
     ('\tStore.DPCounter_Text:SetText(DP_Count)\n',
      '\tStore.DPCounter_Text:SetText(BBIsTest() and (DP_Count .. " |cffff2020TEST|r") or DP_Count)\n'),
     ('\tGameTooltip:AddLine("Donation Points can be used to purchase vanity items from Ascension.\\n\\nYou can purchase more at:\\n|cffFFFFFFhttps://ascension.gg/|r\\nClick to open browser.", 1, 0.82, 0, true)\n',
-     '\tGameTooltip:AddLine("Donation Points buy cosmetics and services on Bronzebeard. Get more in the launcher or on the website.\\n\\nClick to see the address.", 1, 0.82, 0, true)\n'
+     '\tGameTooltip:AddLine("Donation Points buy cosmetics and services on Atherion. Get more in the launcher or on the website.\\n\\nClick to see the address.", 1, 0.82, 0, true)\n'
      '\tif BBIsTest() then\n'
      '\t\tGameTooltip:AddLine("TEST MODE: no real money is charged.", 1, 0.13, 0.13, true)\n'
      '\tend\n'),

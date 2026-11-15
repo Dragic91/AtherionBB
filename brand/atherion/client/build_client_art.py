@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Atherion in-game art for the client patch (patch-ZYBB.MPQ), made only from the owner's own logo.
+
+  build_client_art.py png  [EMBLEM]   EMBLEM (default ../atherion-emblem-trim.png, the brand kit's cut-out emblem with
+                                      real alpha) -> AtherionLogo.png (1024x512 RGBA, committed source)
+  build_client_art.py blp  [OUT_DIR]  AtherionLogo.png -> OUT_DIR/AtherionLogo.blp (default: print size + sha256 only)
+  build_client_art.py check BLP       decode a BLP2 written here and compare its top level with AtherionLogo.png
+  build_client_art.py wotlk           size + sha256 of the Glues-WoW-WotLKLogo_AS.blp replacement (wotlk_logo_image())
+
+AtherionLogo.blp is a drop-in for the client's Interface\\Glues\\MainMenu\\AscensionLogo.blp layout: BLP2, 1024x512,
+uncompressed BGRA (encoding 3, alpha depth 8, alpha type 8), full mip chain - the same header fields as Ascension's
+own logo - so it can sit in the 512x256 login slot and the 256x128 character-select slot at the original geometry.
+client/patches/z03/build_stage.py imports blp_bytes() and stages the file as Interface\\Glues\\MainMenu\\AtherionLogo.blp.
+No client data is read or written here; the BLP is reproducible from the committed PNG (same bytes every run).
+Needs Pillow (WSL python3 has it)."""
+import hashlib, os, struct, sys
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PNG = os.path.join(HERE, 'AtherionLogo.png')
+W, H = 1024, 512
+LOGO_H = 500          # emblem height inside the 512 px canvas (6 px clear rows top/bottom: no bleed at the texture edge)
+
+
+def make_png(emblem_path):
+    em = Image.open(emblem_path).convert('RGBA')
+    bbox = em.getchannel('A').getbbox()
+    em = em.crop(bbox)
+    w = round(em.width * LOGO_H / em.height)
+    assert w <= W - 12, f'emblem too wide for {W}x{H}: {w}'
+    em = em.convert('RGBa').resize((w, LOGO_H), Image.LANCZOS).convert('RGBA')   # premultiplied: no dark fringe
+    canvas = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    canvas.paste(em, ((W - w) // 2, (H - LOGO_H) // 2))
+    canvas.save(PNG, optimize=True)
+    return canvas
+
+
+def mip_chain(im):
+    levels = [im]
+    while im.width > 1 or im.height > 1:
+        size = (max(1, im.width // 2), max(1, im.height // 2))
+        im = im.convert('RGBa').resize(size, Image.BOX).convert('RGBA')
+        levels.append(im)
+    return levels
+
+
+def wotlk_logo_image():
+    """1024x1024 transparent canvas with the emblem where the client's Glues-WoW-WotLKLogo_AS.blp has its logo
+    (alpha bbox x 10..1017, y 146..612): emblem 466 px high, centred on that box. Made from AtherionLogo.png only."""
+    src = Image.open(PNG).convert('RGBA')
+    em = src.crop(src.getchannel('A').getbbox())
+    eh = 466
+    ew = round(em.width * eh / em.height)
+    em = em.convert('RGBa').resize((ew, eh), Image.LANCZOS).convert('RGBA')
+    canvas = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+    canvas.paste(em, ((10 + 1017) // 2 - ew // 2, (146 + 612) // 2 - eh // 2))
+    return canvas
+
+
+def blp_bytes(png_path=PNG, image=None):
+    im = (image if image is not None else Image.open(png_path)).convert('RGBA')
+    W, H = im.size
+    assert W & (W - 1) == 0 and H & (H - 1) == 0, im.size
+    levels = mip_chain(im)
+    assert len(levels) <= 16
+    data = [lv.tobytes('raw', 'BGRA') for lv in levels]
+    header_size = 4 + 4 + 4 + 8 + 16 * 4 + 16 * 4 + 256 * 4
+    offsets, sizes, pos = [], [], header_size
+    for d in data:
+        offsets.append(pos); sizes.append(len(d)); pos += len(d)
+    offsets += [0] * (16 - len(offsets)); sizes += [0] * (16 - len(sizes))
+    out = bytearray(b'BLP2')
+    out += struct.pack('<I4B', 1, 3, 8, 8, 1)          # type 1, encoding 3 (raw BGRA), alpha depth 8, alpha type 8, mips
+    out += struct.pack('<II', W, H)
+    out += struct.pack('<16I', *offsets) + struct.pack('<16I', *sizes)
+    out += bytes(256 * 4)                              # palette (unused for encoding 3)
+    assert len(out) == header_size
+    for d in data:
+        out += d
+    return bytes(out)
+
+
+def check(blp_path):
+    d = open(blp_path, 'rb').read()
+    assert d[:4] == b'BLP2' and d[8] == 3, 'not a raw BLP2'
+    w, h = struct.unpack_from('<II', d, 12)
+    off, size = struct.unpack_from('<I', d, 20)[0], struct.unpack_from('<I', d, 84)[0]
+    top = Image.frombuffer('RGBA', (w, h), d[off:off + size], 'raw', 'BGRA', 0, 1)
+    ref = Image.open(PNG).convert('RGBA')
+    same = top.tobytes() == ref.tobytes()
+    print(f'{blp_path}: {w}x{h}, top level {"identical to" if same else "DIFFERS from"} AtherionLogo.png')
+    return same
+
+
+if __name__ == '__main__':
+    cmd = sys.argv[1] if len(sys.argv) > 1 else 'blp'
+    if cmd == 'png':
+        src = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '..', 'atherion-emblem-trim.png')
+        im = make_png(src)
+        print(PNG, im.size, 'alpha', im.getchannel('A').getextrema(), 'bbox', im.getbbox())
+    elif cmd == 'blp':
+        b = blp_bytes()
+        if len(sys.argv) > 2:
+            os.makedirs(sys.argv[2], exist_ok=True)
+            p = os.path.join(sys.argv[2], 'AtherionLogo.blp'); open(p, 'wb').write(b); print(p)
+        print('AtherionLogo.blp', len(b), 'bytes, sha256', hashlib.sha256(b).hexdigest())
+    elif cmd == 'wotlk':
+        b = blp_bytes(image=wotlk_logo_image())
+        print('Glues-WoW-WotLKLogo_AS.blp', len(b), 'bytes, sha256', hashlib.sha256(b).hexdigest())
+    elif cmd == 'check':
+        sys.exit(0 if check(sys.argv[2]) else 1)
+    else:
+        sys.exit(__doc__)

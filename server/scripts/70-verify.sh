@@ -78,7 +78,7 @@ acf="$ETC_DIR/authserver.conf"
 check "RealmCards.Enable = 1"      grep -Eq '^RealmCards\.Enable *= *1$' "$acf"
 check "RealmCards.Expansion = 0"   grep -Eq '^RealmCards\.Expansion *= *0$' "$acf"
 check "RealmCards.GameMode = 12"   grep -Eq '^RealmCards\.GameMode *= *12$' "$acf"
-check "RealmCards.Image = Bronzebeard" grep -Eq '^RealmCards\.Image *= *"Bronzebeard"$' "$acf"
+check "RealmCards.Image = Atherion" grep -Eq '^RealmCards\.Image *= *"Atherion"$' "$acf"   # needs client patch-ZYBB >= 0.4.0
 check "RealmCards.Realm.$REALM_ID.DescriptionSpell = ${CARD_DESC_SPELL:-0}" \
   grep -Eq "^RealmCards\.Realm\.$REALM_ID\.DescriptionSpell *= *${CARD_DESC_SPELL:-0}\$" "$acf"
 

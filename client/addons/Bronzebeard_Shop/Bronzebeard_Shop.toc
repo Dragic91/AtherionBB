@@ -1,7 +1,7 @@
 ## Interface: 30300
-## Title: |cffff8c00Bronzebeard|r Shop
-## Notes: Bronzebeard shop window, Donation Point balance, purchase and delivery notices (P20)
-## Author: Bronzebeard
+## Title: |cffff8c00Atherion|r Shop
+## Notes: Atherion shop window, Donation Point balance, purchase and delivery notices (P20)
+## Author: Atherion
 ## Version: 0.3.0
 ## SavedVariablesPerCharacter: BronzebeardShopDB
 Json.lua
