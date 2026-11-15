@@ -141,3 +141,29 @@ from channel `test` (0.2.1), start the game, and save these screenshots to `docs
 2. `Z03-14-login-0.2.1-hd.png` — the same in the Ultra-HD profile (Patch-ZZ10…21 present; the lettering must still show).
 3. `Z03-15-charselect-0.2.1.png` — character select after login (Project Ascension logo, unchanged from 0.2.0's Z03-05).
 Then check `Logs\MissingFiles.txt` has no `BronzebeardLoginLogo` / `RealmTitles` line. Pass → propose Z03 VERIFIED.
+
+## 9. 0.4.0 — Atherion (2026-11-15, D-040)
+
+The owner renamed the server **Atherion**. patch-ZYBB **0.4.0** = 0.3.0 + the P21 auto-login glue + the Atherion client
+branding; evidence `docs/evidence/ATHERION-realm-client.txt`, release `tools/publish/releases/0.4.0-atherion.toml`.
+
+| What the player sees | 0.4.0 | How |
+|---|---|---|
+| Login logo (`AccountLoginLogo`) | owner's Atherion emblem, original slot geometry (512×256 at CENTER+(0,220), no TexCoords) | `Interface\Glues\MainMenu\AtherionLogo.blp`, BLP2 1024×512 raw BGRA + mips from `brand/atherion/client/AtherionLogo.png` (`build_client_art.py`, reproducible) |
+| Login account label | "Account Name" (was Ascension's runtime "Ascension Account Email or Username") | literal `text=` in AccountLogin.xml |
+| Character select logo | emblem (was Project Ascension) — supersedes §7's "keeps the Project Ascension logo" | CharacterSelect.xml → AtherionLogo |
+| Extension-error screen, anything else using `AscensionLogo.blp` | emblem | the `AscensionLogo.blp` member = AtherionLogo bytes |
+| `Glues-WoW-WotLKLogo_AS.blp` | emblem on transparent 1024² | `build_client_art.wotlk_logo_image()` |
+| Start-up picture `GLUES\loading.blp` | gryphon art kept, Project Ascension plaque filled from the sky, emblem on top | `loadscreens.splash` |
+| 293 loading screens (patch-A; 272 CoA had replaced + 21 it had not) | banner logo (Project Ascension / WoW plaques) → emblem in 290; 3 have no logo | `client/patches/z03/loadscreens.py` (below) |
+| Realm card (image key `Atherion`) | the client's Bronzebeard card art under `RealmList\Atherion.blp`; title = realm name in the card's realm-title font (no `RealmTitles\Atherion`) | byte copy; needs `RealmCards.Image = "Atherion"` on the authserver |
+| Shop addon / Vanity Store tooltip | "Atherion Shop", "... services on Atherion" | `client/addons/Bronzebeard_Shop`, `client/patches/p20/vanitystore.py` |
+
+**loadscreens.py**: the parchment banner is byte-identical on every screen of a size, so the clean banner is rebuilt per
+DXT block from the screens whose own logo does not cover that block (two passes); the logo = blocks that differ; its
+plaque is fitted with the silhouette of the client's own `AscensionLogo.blp`; the banner goes back to clean parchment, the
+plaque part that hangs into the art is refilled from the art below it (mirrored, feathered), and the emblem is drawn on
+the plaque with the texture's pixel aspect. Screens whose art reaches into the banner are matched by the logo's own pixels
+(Ascension reused a few logo images) or by sliding the standard plaque shapes; 11 screens with their own banners or
+one-off logos use measured boxes (`MANUAL`). Only the DXT blocks that changed are re-encoded, in every mip level; all
+other blocks stay byte-identical. Output never enters git (D-032).

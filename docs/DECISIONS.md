@@ -360,3 +360,24 @@ counts/chips/tables show only in staging/dev builds. Launcher installer: `produc
 databases, API paths, env vars, feed product ids (`bronzebeard-client`, `bronzebeard-launcher-art`), the code-signing
 certificate `CN=Bronzebeard Code Signing 2026a`, the API user agent. In-game realm name/strings and bb-api e-mail texts are
 owned by other changes (client/realmlist and `server/api`).
+
+## D-040 In-game identity: realm "Atherion - Warcraft Reborn", Atherion art in the client patch (owner, 2026-11-15)
+Extends D-039 (website/launcher) to everything the player sees from the server and in the client. · **Realm list name**
+`Atherion - Warcraft Reborn`: the client splits the card name at `-` (GlueXML `RealmList.lua`), so the card reads title
+"Atherion" + subtitle "Warcraft Reborn"; the card's own description is a client spell text (DBC, unchanged) that names no
+realm. Plain "Atherion" was rejected: the ruleset would only remain as the "Game Mode" line. · **Card image** `Atherion`
+(`RealmCards.Image`): `Interface\Glues\RealmList\Atherion.blp` = byte copy of the client's Bronzebeard card art; no
+`RealmTitles\Atherion` texture on purpose, so the title is the realm name in the client's own realm-title font. · **Client
+patch-ZYBB 0.4.0**: login + character-select + extension-error logo = the owner's emblem (`brand/atherion/client`, built by a
+committed script); every loading screen's banner logo (Project Ascension / WoW plaque) and the start-up picture's logo are
+replaced by the emblem (`client/patches/z03/loadscreens.py`, only touched DXT blocks re-encoded; output stays out of git,
+D-032); the start-up `Glues-WoW-WotLKLogo_AS` logo is our emblem; the account box says "Account Name"; shop addon texts say
+Atherion. This supersedes Z03 §7's "character select keeps the Project Ascension logo, as on live". · **Server texts**
+(core `bb/atherion`): MOTD for realm 1, shop mail subject/body, system messages without "Restored"/"Ascension client",
+shop catalog names and the descriptions of every item the shop sells ("the Atherion shop", "Book of Atherion", ...).
+Deliberate deviation from the live item cache for item 397318 (scenario bb-P19-I2-item-query-matches-cache-4 updated);
+the 1224 other items that mention "Ascension" (not sold, mostly Ascension-only content names) and real lore names
+(Magni/Muradin Bronzebeard, Bronzebeard's Encampment, ...) are unchanged. · **Kept**: internal identifiers (D-039),
+addon folder `Bronzebeard_Shop` and its SavedVariables, `Bronzebeard_AutoLogin.lua`, `bb_*` DBs, the shop TEST /
+mock-payment labels (safety). · **Order**: client 0.4.0 must reach players before the authserver runs `RealmCards.Image =
+"Atherion"` (an older client shows the title as text and no card art).
