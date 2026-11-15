@@ -1,24 +1,48 @@
 SOAK 20261114-24h — read-only 24 h soak of the running realm (server/scripts/72-soak.sh, audit O6, GOAL §1)
-host Srdjan · started 2026-11-14T10:04:06+01:00 · report written 2026-11-14T10:29:38+01:00
+host Srdjan · started 2026-11-14T10:04:06+01:00 · report written 2026-11-15T10:06:44+01:00
 Method: one sample a minute (systemd --user timer): 71-health.sh JSON + /proc pid/RSS/CPU of authserver and
 worldserver + MemAvailable/swap/load. Nothing was started, stopped or restarted by the soak. Load = whatever
 players/agents did on the realm; the gameplay harness was NOT driven by the soak (GOAL §1 asks for that too).
 
-Covered: 2026-11-14T10:04:11+01:00 .. 2026-11-14T10:29:36+01:00 = 0 h 25 min of 24 h · samples 26 (coverage 100.0%) · gaps > 150s: 0
-Health samples: ok/maint 26
-Longest segment without a server restart: 0 h 25 min
+Covered: 2026-11-14T10:04:11+01:00 .. 2026-11-15T10:05:49+01:00 = 24 h 01 min of 24 h · samples 1526 (coverage 100.0%) · gaps > 150s: 0
+Health samples: ok 868, ok/maint 656, warn/maint 2
+Longest segment without a server restart: 15 h 43 min
 
 Restarts / exits:
-  none — the same authserver and worldserver pid for the whole soak
+  planned   2026-11-14T16:34:12+01:00 worldserver pid 449566 -> 1191590 (maintenance hold by 95-gate.sh)
+  planned   2026-11-14T16:34:12+01:00 authserver pid 449535 -> 1191511 (maintenance hold by 95-gate.sh)
+  planned   2026-11-15T08:18:08+01:00 worldserver pid 1191590 -> 1869257 (maintenance hold by 95-gate.sh)
+  planned   2026-11-15T08:18:08+01:00 authserver pid 1191511 -> 1869227 (maintenance hold by 95-gate.sh)
 
 Resources:
   players online      min 0 · avg 0 · max 0
-  worldserver RSS     min 2251 MB · avg 2254 MB · max 2257 MB · slope +14.8 MB/h (longest pid run)
-  worldserver CPU     min 93.2 % · avg 94.5 % · max 96.5 %
-  authserver RSS      min 7 MB · avg 7 MB · max 7 MB · slope -0.0 MB/h
-  authserver CPU      min 1.3 % · avg 1.3 % · max 1.5 %
-  MemAvailable (WSL)  min 10391 MB · avg 10622 MB · max 10940 MB
-  swap used           min 3388 MB · avg 3389 MB · max 3390 MB
-  load average (1 m)  min 2.01 · avg 2.41 · max 3.33
+  worldserver RSS     min 69 MB · avg 4188 MB · max 5077 MB · slope +26.0 MB/h (longest pid run)
+  worldserver CPU     min 0.0 % · avg 90.9 % · max 96.7 %
+  authserver RSS      min 7 MB · avg 11 MB · max 16 MB · slope -0.0 MB/h
+  authserver CPU      min 1.1 % · avg 1.4 % · max 2.2 %
+  MemAvailable (WSL)  min 3953 MB · avg 10013 MB · max 19234 MB
+  swap used           min 326 MB · avg 1134 MB · max 3390 MB
+  load average (1 m)  min 0.95 · avg 2.56 · max 17.39
 
-SOAK: RUNNING
+SOAK: PASS
+
+Analysis (2026-11-15, after the report)
+- The two worldserver restarts are the gate-7 (16:34, restored after the failed gate) and gate-8 (08:18, deploy) maintenance holds.
+  Neither is a crash: crash_tails 0 in every sample.
+- The worldserver RSS figures per run, sampled every hour:
+    pid 449566  (pre-gate content)  10:04 2251 MB -> 16:33 2346 MB   = +14.6 MB/h
+    pid 1191590 (gate-6 content)    16:34 3277 -> 17:34 4750 (start-up load) -> 08:17 5077 MB
+                                    after start-up: +14.9 MB/h, plus one +130 MB step between 03:34 and 04:34
+    pid 1869257 (gate-8, live)      08:18 69 -> 09:18 4753 -> 10:05 4763 MB
+  The report's "+26.0 MB/h" slope includes the first hour of start-up loading. The steady rate is about 15 MB/h, the same
+  for both content sets, and there were no players on the realm.
+- The cause, from gdb samples of the map thread: this core loads grids but never unloads them while running
+  (Map::UnloadGrid is only called from UnloadAll). Creatures that are always updated (waypoint movers, the 11 caravan carts,
+  roaming creatures) keep walking into new grids, so the set of loaded grids, and the memory, keeps growing.
+  The steady CPU use of about 0.9 core comes from updating those creatures: 1,163 on map 0 and 964 on map 1 (vmap lookups
+  while they path). CPU stays level over time.
+- The growth stops once every grid those creatures can reach is loaded, and a restart resets it. 24 h does not show
+  where it stops. At 15 MB/h a run without restarts grows by about 2.5 GB a week, which fits in the WSL memory
+  (MemAvailable never fell below 3953 MB, the lowest point being a gate build). Every gate deploy restarts the realm anyway.
+- authserver: 7-16 MB, no growth, 1.4 % CPU.
+Verdict: PASS. Not a leak in the sense of lost allocations, but memory does grow without players. Watch RSS in 71-health.sh.
