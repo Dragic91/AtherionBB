@@ -1,0 +1,638 @@
+
+> bronzebeard-website@0.1.0 pretest:e2e
+> npm run build:all
+
+
+> bronzebeard-website@0.1.0 build:all
+> npm run build && npm run build:public && npm run build:staging
+
+
+> bronzebeard-website@0.1.0 prebuild
+> node scripts/copy-fonts.ts && node scripts/build-tokens.ts && node scripts/inventory.ts && node scripts/lint-content.ts
+
+[fonts] copied 18 WOFF2 files + 3 licences to public/fonts/
+[tokens] 34 contrast pairs checked, 0 failing; wrote src/styles/tokens.css
+[inventory] mode=production rows=52 proven=46 candidates=49 published=20 blocked=29 parseErrors=0
+[content] lint clean
+
+> bronzebeard-website@0.1.0 build
+> astro build && node scripts/postbuild.ts
+
+12:49:51 [content] Syncing content
+12:49:51 [content] Synced content
+12:49:51 [types] Generated 468ms
+12:49:51 [build] output: "static"
+12:49:51 [build] mode: "static"
+12:49:51 [build] directory: E:\Bronzebeard\repo\website\dist\
+12:49:51 [build] Collecting build info...
+12:49:51 [build] ✓ Completed in 512ms.
+12:49:51 [build] Building static entrypoints...
+12:49:52 [vite] ✓ built in 735ms
+12:49:56 [WARN] [vite] [plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+12:49:56 [vite] ✓ built in 3.89s
+12:49:56 [build] Rearranging server assets...
+
+ generating static routes 
+12:49:56   ├─ /.well-known/security.txt (+5ms) 
+12:49:56   ├─ /404.html (+8ms) 
+12:49:56   ├─ /500.html (+3ms) 
+12:49:56   ├─ /503/index.html (+4ms) 
+12:49:56   ├─ /account/forgot/index.html (+5ms) 
+12:49:56   ├─ /account/login/index.html (+15ms) 
+12:49:56   ├─ /account/privacy/index.html (+7ms) 
+12:49:56   ├─ /account/reset/index.html (+3ms) 
+12:49:56   ├─ /account/security/index.html (+3ms) 
+12:49:56   ├─ /account/sessions/index.html (+3ms) 
+12:49:56   ├─ /account/verify/index.html (+3ms) 
+12:49:56   ├─ /account/index.html (+4ms) 
+12:49:56   ├─ /armory/character/index.html (+3ms) 
+12:49:56   ├─ /armory/guild/index.html (+2ms) 
+12:49:56   ├─ /armory/index.html (+3ms) 
+12:49:56   ├─ /bugs/index.html (+3ms) 
+12:49:56   ├─ /classes/warrior/index.html (+2ms) 
+12:49:56   ├─ /classes/paladin/index.html (+1ms) 
+12:49:56   ├─ /classes/hunter/index.html (+1ms) 
+12:49:56   ├─ /classes/rogue/index.html (+1ms) 
+12:49:56   ├─ /classes/priest/index.html (+1ms) 
+12:49:56   ├─ /classes/shaman/index.html (+1ms) 
+12:49:56   ├─ /classes/mage/index.html (+1ms) 
+12:49:56   ├─ /classes/warlock/index.html (+1ms) 
+12:49:56   ├─ /classes/druid/index.html (+1ms) 
+12:49:56   ├─ /classes/index.html (+2ms) 
+12:49:56   ├─ /connect/index.html (+2ms) 
+12:49:56   ├─ /database/index.html (+2ms) 
+12:49:56   ├─ /discord/index.html (+1ms) 
+12:49:56   ├─ /faq/index.html (+2ms) 
+12:49:56   ├─ /features/hardcore-trials/index.html (+6ms) 
+12:49:56   ├─ /features/hardcore-mode/index.html (+4ms) 
+12:49:56   ├─ /features/original-nine-classes/index.html (+4ms) 
+12:49:56   ├─ /features/talents-from-level-10/index.html (+4ms) 
+12:49:56   ├─ /features/leveling-unlocks/index.html (+3ms) 
+12:49:56   ├─ /features/experience-rates/index.html (+3ms) 
+12:49:56   ├─ /features/hide-custom-appearances/index.html (+3ms) 
+12:49:56   ├─ /features/no-solo-server-shortcuts/index.html (+3ms) 
+12:49:56   ├─ /features/mythic-plus/index.html (+3ms) 
+12:49:56   ├─ /features/mystic-enchantments/index.html (+3ms) 
+12:49:56   ├─ /features/enchanting-altars/index.html (+4ms) 
+12:49:56   ├─ /features/heirlooms/index.html (+3ms) 
+12:49:56   ├─ /features/item-and-quest-scaling/index.html (+3ms) 
+12:49:56   ├─ /features/adjustable-difficulty/index.html (+3ms) 
+12:49:56   ├─ /features/woodcutting-and-woodworking/index.html (+3ms) 
+12:49:56   ├─ /features/eastern-kingdoms-and-kalimdor/index.html (+3ms) 
+12:49:56   ├─ /features/dungeons-and-raids/index.html (+3ms) 
+12:49:56   ├─ /features/battleground-maps/index.html (+3ms) 
+12:49:56   ├─ /features/outland-and-northrend/index.html (+3ms) 
+12:49:56   ├─ /features/pathing/index.html (+3ms) 
+12:49:56   ├─ /features/index.html (+4ms) 
+12:49:56   ├─ /legal/index.html (+2ms) 
+12:49:56   ├─ /news/feed.json (+409ms) 
+12:49:57   ├─ /news/rss.xml (+57ms) 
+12:49:57   ├─ /news/2026/pvp-additions-in-testing/index.html (+5ms) 
+12:49:57   ├─ /news/2026/onyxia-attunement-returns/index.html (+4ms) 
+12:49:57   ├─ /news/2026/shop-opens-in-test-mode/index.html (+3ms) 
+12:49:57   ├─ /news/2026/blood-bowl-and-raid-trials/index.html (+4ms) 
+12:49:57   ├─ /news/2026/the-nine-classes-are-back/index.html (+3ms) 
+12:49:57   ├─ /news/2026/how-to-connect/index.html (+3ms) 
+12:49:57   ├─ /news/index.html (+2ms) 
+12:49:57   ├─ /privacy/index.html (+2ms) 
+12:49:57   ├─ /robots.txt (+3ms) 
+12:49:57   ├─ /rules/index.html (+2ms) 
+12:49:57   ├─ /search-index.json (+2ms) 
+12:49:57   ├─ /shop/admin/index.html (+7ms) 
+12:49:57   ├─ /shop/browse/index.html (+6ms) 
+12:49:57   ├─ /shop/cart/index.html (+3ms) 
+12:49:57   ├─ /shop/checkout/return/index.html (+2ms) 
+12:49:57   ├─ /shop/item/index.html (+3ms) 
+12:49:57   ├─ /shop/orders/index.html (+3ms) 
+12:49:57   ├─ /shop/points/index.html (+3ms) 
+12:49:57   ├─ /shop/wishlist/index.html (+3ms) 
+12:49:57   ├─ /shop/index.html (+3ms) 
+12:49:57   ├─ /sitemap-index.xml (+1ms) 
+12:49:57   ├─ /sitemap.xml (+2ms) 
+12:49:57   ├─ /status/index.html (+2ms) 
+12:49:57   ├─ /index.html (+3ms) 
+12:49:57 ✓ Completed in 820ms.
+
+12:49:57 [build] ✓ Completed in 5.73s.
+12:49:57 [build] 71 page(s) built in 6.63s
+12:49:57 [build] Complete!
+[postbuild] 201 files, 71 HTML pages; client files: 0; script hashes: 48; style hashes: 1; CSS 34.1 KB gz; max JS/page 44.5 KB gz; launcher news items: 6; client art: none
+Feature gate report — mode production, inventory 3dc2a3657262 (2026-11-15)
+inventory rows (A–G, M): 52; proven: 46; by status: {"VERIFIED":3,"AUTO-VERIFIED":43,"N/A-BB":3,"PARTIAL":2,"NEEDS-HUMAN":1}
+parse errors: 0
+candidate pages: 49; published: 20; blocked: 29
+[postbuild] OK
+
+> bronzebeard-website@0.1.0 build:public
+> node scripts/run-env.ts PUBLIC_MODE=1 BB_OUT_DIR=dist-public -- npm run build
+
+
+> bronzebeard-website@0.1.0 prebuild
+> node scripts/copy-fonts.ts && node scripts/build-tokens.ts && node scripts/inventory.ts && node scripts/lint-content.ts
+
+[fonts] copied 18 WOFF2 files + 3 licences to public/fonts/
+[tokens] 34 contrast pairs checked, 0 failing; wrote src/styles/tokens.css
+[inventory] mode=production rows=52 proven=46 candidates=49 published=20 blocked=29 parseErrors=0
+[content] lint clean
+
+> bronzebeard-website@0.1.0 build
+> astro build && node scripts/postbuild.ts
+
+12:50:01 [content] Syncing content
+12:50:01 [content] Synced content
+12:50:01 [types] Generated 445ms
+12:50:01 [build] output: "static"
+12:50:01 [build] mode: "static"
+12:50:01 [build] directory: E:\Bronzebeard\repo\website\dist-public\
+12:50:01 [build] Collecting build info...
+12:50:01 [build] ✓ Completed in 492ms.
+12:50:01 [build] Building static entrypoints...
+12:50:02 [vite] ✓ built in 676ms
+12:50:05 [WARN] [vite] [plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+12:50:05 [vite] ✓ built in 3.53s
+12:50:05 [build] Rearranging server assets...
+
+ generating static routes 
+12:50:06   ├─ /.well-known/security.txt (+7ms) 
+12:50:06   ├─ /404.html (+7ms) 
+12:50:06   ├─ /500.html (+3ms) 
+12:50:06   ├─ /503/index.html (+3ms) 
+12:50:06   ├─ /account/forgot/index.html (+5ms) 
+12:50:06   ├─ /account/login/index.html (+3ms) 
+12:50:06   ├─ /account/privacy/index.html (+7ms) 
+12:50:06   ├─ /account/register/index.html (+2ms) 
+12:50:06   ├─ /account/reset/index.html (+3ms) 
+12:50:06   ├─ /account/security/index.html (+3ms) 
+12:50:06   ├─ /account/sessions/index.html (+3ms) 
+12:50:06   ├─ /account/verify/index.html (+2ms) 
+12:50:06   ├─ /account/index.html (+4ms) 
+12:50:06   ├─ /armory/character/index.html (+3ms) 
+12:50:06   ├─ /armory/guild/index.html (+2ms) 
+12:50:06   ├─ /armory/index.html (+4ms) 
+12:50:06   ├─ /bugs/index.html (+3ms) 
+12:50:06   ├─ /classes/warrior/index.html (+2ms) 
+12:50:06   ├─ /classes/paladin/index.html (+1ms) 
+12:50:06   ├─ /classes/hunter/index.html (+1ms) 
+12:50:06   ├─ /classes/rogue/index.html (+1ms) 
+12:50:06   ├─ /classes/priest/index.html (+1ms) 
+12:50:06   ├─ /classes/shaman/index.html (+1ms) 
+12:50:06   ├─ /classes/mage/index.html (+1ms) 
+12:50:06   ├─ /classes/warlock/index.html (+1ms) 
+12:50:06   ├─ /classes/druid/index.html (+1ms) 
+12:50:06   ├─ /classes/index.html (+2ms) 
+12:50:06   ├─ /connect/index.html (+2ms) 
+12:50:06   ├─ /database/index.html (+2ms) 
+12:50:06   ├─ /discord/index.html (+1ms) 
+12:50:06   ├─ /download/index.html (+1ms) 
+12:50:06   ├─ /faq/index.html (+2ms) 
+12:50:06   ├─ /features/hardcore-trials/index.html (+5ms) 
+12:50:06   ├─ /features/hardcore-mode/index.html (+4ms) 
+12:50:06   ├─ /features/original-nine-classes/index.html (+4ms) 
+12:50:06   ├─ /features/talents-from-level-10/index.html (+6ms) 
+12:50:06   ├─ /features/leveling-unlocks/index.html (+5ms) 
+12:50:06   ├─ /features/experience-rates/index.html (+4ms) 
+12:50:06   ├─ /features/hide-custom-appearances/index.html (+3ms) 
+12:50:06   ├─ /features/no-solo-server-shortcuts/index.html (+3ms) 
+12:50:06   ├─ /features/mythic-plus/index.html (+3ms) 
+12:50:06   ├─ /features/mystic-enchantments/index.html (+3ms) 
+12:50:06   ├─ /features/enchanting-altars/index.html (+3ms) 
+12:50:06   ├─ /features/heirlooms/index.html (+3ms) 
+12:50:06   ├─ /features/item-and-quest-scaling/index.html (+3ms) 
+12:50:06   ├─ /features/adjustable-difficulty/index.html (+3ms) 
+12:50:06   ├─ /features/woodcutting-and-woodworking/index.html (+3ms) 
+12:50:06   ├─ /features/eastern-kingdoms-and-kalimdor/index.html (+4ms) 
+12:50:06   ├─ /features/dungeons-and-raids/index.html (+3ms) 
+12:50:06   ├─ /features/battleground-maps/index.html (+3ms) 
+12:50:06   ├─ /features/outland-and-northrend/index.html (+3ms) 
+12:50:06   ├─ /features/pathing/index.html (+3ms) 
+12:50:06   ├─ /features/index.html (+2ms) 
+12:50:06   ├─ /legal/index.html (+2ms) 
+12:50:06   ├─ /news/feed.json (+375ms) 
+12:50:06   ├─ /news/rss.xml (+55ms) 
+12:50:06   ├─ /news/2026/pvp-additions-in-testing/index.html (+4ms) 
+12:50:06   ├─ /news/2026/onyxia-attunement-returns/index.html (+4ms) 
+12:50:06   ├─ /news/2026/shop-opens-in-test-mode/index.html (+3ms) 
+12:50:06   ├─ /news/2026/blood-bowl-and-raid-trials/index.html (+4ms) 
+12:50:06   ├─ /news/2026/the-nine-classes-are-back/index.html (+3ms) 
+12:50:06   ├─ /news/2026/how-to-connect/index.html (+3ms) 
+12:50:06   ├─ /news/index.html (+2ms) 
+12:50:06   ├─ /privacy/index.html (+2ms) 
+12:50:06   ├─ /robots.txt (+3ms) 
+12:50:06   ├─ /rules/index.html (+2ms) 
+12:50:06   ├─ /search-index.json (+1ms) 
+12:50:06   ├─ /shop/admin/index.html (+6ms) 
+12:50:06   ├─ /shop/browse/index.html (+5ms) 
+12:50:06   ├─ /shop/cart/index.html (+3ms) 
+12:50:06   ├─ /shop/checkout/return/index.html (+3ms) 
+12:50:06   ├─ /shop/item/index.html (+3ms) 
+12:50:06   ├─ /shop/orders/index.html (+3ms) 
+12:50:06   ├─ /shop/points/index.html (+3ms) 
+12:50:06   ├─ /shop/wishlist/index.html (+2ms) 
+12:50:06   ├─ /shop/index.html (+3ms) 
+12:50:06   ├─ /sitemap-index.xml (+1ms) 
+12:50:06   ├─ /sitemap.xml (+2ms) 
+12:50:06   ├─ /status/index.html (+4ms) 
+12:50:06   ├─ /index.html (+3ms) 
+12:50:06 ✓ Completed in 774ms.
+
+12:50:06 [build] ✓ Completed in 5.28s.
+12:50:07 [build] 73 page(s) built in 6.15s
+12:50:07 [build] Complete!
+[postbuild] 203 files, 73 HTML pages; client files: 0; script hashes: 48; style hashes: 1; CSS 34.1 KB gz; max JS/page 44.5 KB gz; launcher news items: 6; client art: none
+Feature gate report — mode production, inventory 3dc2a3657262 (2026-11-15)
+inventory rows (A–G, M): 52; proven: 46; by status: {"VERIFIED":3,"AUTO-VERIFIED":43,"N/A-BB":3,"PARTIAL":2,"NEEDS-HUMAN":1}
+parse errors: 0
+candidate pages: 49; published: 20; blocked: 29
+[postbuild] OK
+
+> bronzebeard-website@0.1.0 build:staging
+> node scripts/run-env.ts BB_BUILD=staging BB_OUT_DIR=dist-staging -- npm run build
+
+
+> bronzebeard-website@0.1.0 prebuild
+> node scripts/copy-fonts.ts && node scripts/build-tokens.ts && node scripts/inventory.ts && node scripts/lint-content.ts
+
+[fonts] copied 18 WOFF2 files + 3 licences to public/fonts/
+[tokens] 34 contrast pairs checked, 0 failing; wrote src/styles/tokens.css
+[inventory] mode=staging rows=52 proven=46 candidates=49 published=20 blocked=29 parseErrors=0
+[content] lint clean
+
+> bronzebeard-website@0.1.0 build
+> astro build && node scripts/postbuild.ts
+
+12:50:10 [content] Syncing content
+12:50:10 [content] Synced content
+12:50:10 [types] Generated 419ms
+12:50:10 [build] output: "static"
+12:50:10 [build] mode: "static"
+12:50:10 [build] directory: E:\Bronzebeard\repo\website\dist-staging\
+12:50:10 [build] Collecting build info...
+12:50:10 [build] ✓ Completed in 451ms.
+12:50:10 [build] Building static entrypoints...
+12:50:11 [vite] ✓ built in 661ms
+12:50:15 [WARN] [vite] [plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+12:50:15 [vite] ✓ built in 3.65s
+12:50:15 [build] Rearranging server assets...
+
+ generating static routes 
+12:50:15   ├─ /.well-known/security.txt (+8ms) 
+12:50:15   ├─ /404.html (+8ms) 
+12:50:15   ├─ /500.html (+3ms) 
+12:50:15   ├─ /503/index.html (+3ms) 
+12:50:15   ├─ /account/forgot/index.html (+5ms) 
+12:50:15   ├─ /account/login/index.html (+4ms) 
+12:50:15   ├─ /account/privacy/index.html (+6ms) 
+12:50:15   ├─ /account/reset/index.html (+3ms) 
+12:50:15   ├─ /account/security/index.html (+3ms) 
+12:50:15   ├─ /account/sessions/index.html (+3ms) 
+12:50:15   ├─ /account/verify/index.html (+3ms) 
+12:50:15   ├─ /account/index.html (+4ms) 
+12:50:15   ├─ /armory/character/index.html (+3ms) 
+12:50:15   ├─ /armory/guild/index.html (+3ms) 
+12:50:15   ├─ /armory/index.html (+3ms) 
+12:50:15   ├─ /bugs/index.html (+3ms) 
+12:50:15   ├─ /classes/warrior/index.html (+2ms) 
+12:50:15   ├─ /classes/paladin/index.html (+1ms) 
+12:50:15   ├─ /classes/hunter/index.html (+1ms) 
+12:50:15   ├─ /classes/rogue/index.html (+1ms) 
+12:50:15   ├─ /classes/priest/index.html (+1ms) 
+12:50:15   ├─ /classes/shaman/index.html (+1ms) 
+12:50:15   ├─ /classes/mage/index.html (+1ms) 
+12:50:15   ├─ /classes/warlock/index.html (+1ms) 
+12:50:15   ├─ /classes/druid/index.html (+1ms) 
+12:50:15   ├─ /classes/index.html (+2ms) 
+12:50:15   ├─ /connect/index.html (+2ms) 
+12:50:15   ├─ /database/index.html (+3ms) 
+12:50:15   ├─ /discord/index.html (+1ms) 
+12:50:15   ├─ /faq/index.html (+2ms) 
+12:50:15   ├─ /features/hardcore-trials/index.html (+6ms) 
+12:50:15   ├─ /features/hardcore-mode/index.html (+4ms) 
+12:50:15   ├─ /features/original-nine-classes/index.html (+4ms) 
+12:50:15   ├─ /features/talents-from-level-10/index.html (+3ms) 
+12:50:15   ├─ /features/leveling-unlocks/index.html (+6ms) 
+12:50:15   ├─ /features/experience-rates/index.html (+4ms) 
+12:50:15   ├─ /features/hide-custom-appearances/index.html (+4ms) 
+12:50:15   ├─ /features/no-solo-server-shortcuts/index.html (+4ms) 
+12:50:15   ├─ /features/mythic-plus/index.html (+3ms) 
+12:50:15   ├─ /features/mystic-enchantments/index.html (+4ms) 
+12:50:15   ├─ /features/enchanting-altars/index.html (+4ms) 
+12:50:15   ├─ /features/heirlooms/index.html (+3ms) 
+12:50:15   ├─ /features/item-and-quest-scaling/index.html (+4ms) 
+12:50:15   ├─ /features/adjustable-difficulty/index.html (+4ms) 
+12:50:15   ├─ /features/woodcutting-and-woodworking/index.html (+4ms) 
+12:50:15   ├─ /features/eastern-kingdoms-and-kalimdor/index.html (+4ms) 
+12:50:15   ├─ /features/dungeons-and-raids/index.html (+4ms) 
+12:50:15   ├─ /features/battleground-maps/index.html (+4ms) 
+12:50:15   ├─ /features/outland-and-northrend/index.html (+4ms) 
+12:50:15   ├─ /features/pathing/index.html (+3ms) 
+12:50:15   ├─ /features/index.html (+3ms) 
+12:50:15   ├─ /legal/index.html (+2ms) 
+12:50:15   ├─ /news/feed.json (+373ms) 
+12:50:16   ├─ /news/rss.xml (+56ms) 
+12:50:16   ├─ /news/2026/pvp-additions-in-testing/index.html (+5ms) 
+12:50:16   ├─ /news/2026/onyxia-attunement-returns/index.html (+4ms) 
+12:50:16   ├─ /news/2026/shop-opens-in-test-mode/index.html (+4ms) 
+12:50:16   ├─ /news/2026/blood-bowl-and-raid-trials/index.html (+3ms) 
+12:50:16   ├─ /news/2026/the-nine-classes-are-back/index.html (+4ms) 
+12:50:16   ├─ /news/2026/how-to-connect/index.html (+4ms) 
+12:50:16   ├─ /news/index.html (+3ms) 
+12:50:16   ├─ /privacy/index.html (+2ms) 
+12:50:16   ├─ /robots.txt (+3ms) 
+12:50:16   ├─ /rules/index.html (+2ms) 
+12:50:16   ├─ /search-index.json (+1ms) 
+12:50:16   ├─ /shop/admin/index.html (+7ms) 
+12:50:16   ├─ /shop/browse/index.html (+6ms) 
+12:50:16   ├─ /shop/cart/index.html (+3ms) 
+12:50:16   ├─ /shop/checkout/return/index.html (+3ms) 
+12:50:16   ├─ /shop/item/index.html (+3ms) 
+12:50:16   ├─ /shop/orders/index.html (+3ms) 
+12:50:16   ├─ /shop/points/index.html (+3ms) 
+12:50:16   ├─ /shop/wishlist/index.html (+3ms) 
+12:50:16   ├─ /shop/index.html (+3ms) 
+12:50:16   ├─ /sitemap-index.xml (+1ms) 
+12:50:16   ├─ /sitemap.xml (+2ms) 
+12:50:16   ├─ /status/index.html (+3ms) 
+12:50:16   ├─ /index.html (+6ms) 
+12:50:16 ✓ Completed in 789ms.
+
+12:50:16 [build] ✓ Completed in 5.37s.
+12:50:16 [build] 71 page(s) built in 6.21s
+12:50:16 [build] Complete!
+[postbuild] 201 files, 71 HTML pages; client files: 0; script hashes: 48; style hashes: 1; CSS 34.1 KB gz; max JS/page 44.5 KB gz; launcher news items: 6; client art: none
+Feature gate report — mode staging, inventory 3dc2a3657262 (2026-11-15)
+inventory rows (A–G, M): 52; proven: 46; by status: {"VERIFIED":3,"AUTO-VERIFIED":43,"N/A-BB":3,"PARTIAL":2,"NEEDS-HUMAN":1}
+parse errors: 0
+candidate pages: 49; published: 20; blocked: 29
+[postbuild] OK
+
+> bronzebeard-website@0.1.0 test:e2e
+> playwright test
+
+[api] target real → http://127.0.0.1:8095 (real API http://127.0.0.1:8095 answers)
+[WebServer] (node:17516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[fixtures] fixtures: cleanup done
+[fixtures] fixtures: seeded BBWTEST accounts 79 78 75 77 76 + 6 characters, 2 guilds
+[real] 5 BBWTEST accounts registered + verified through http://127.0.0.1:8095; fixtures seeded
+
+Running 227 tests using 1 worker
+
+(node:6836) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    1 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/ @mobile (1.1s)
+  ✓    2 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/features/ @mobile (886ms)
+  ✓    3 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/news/ @mobile (814ms)
+  ✓    4 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/news/2026/how-to-connect/ @mobile (784ms)
+  ✓    5 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/news/2026/onyxia-attunement-returns/ @mobile (805ms)
+  ✓    6 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/connect/ @mobile (769ms)
+  ✓    7 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/status/ @mobile (841ms)
+  ✓    8 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/armory/?q=thor @mobile (787ms)
+  ✓    9 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/armory/character/Thorgrim/ @mobile (733ms)
+  ✓   10 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/armory/guild/Ironhold%20Vanguard/ @mobile (731ms)
+  ✓   11 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/account/login/ @mobile (848ms)
+  ✓   12 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/account/forgot/ @mobile (845ms)
+  ✓   13 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/account/reset/ @mobile (803ms)
+  ✓   14 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/account/verify/ @mobile (795ms)
+  ✓   15 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/rules/ @mobile (722ms)
+  ✓   16 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/faq/ @mobile (745ms)
+  ✓   17 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/discord/ @mobile (714ms)
+  ✓   18 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/bugs/ @mobile (726ms)
+  ✓   19 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/legal/ @mobile (702ms)
+  ✓   20 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/privacy/ @mobile (741ms)
+  ✓   21 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/classes/ @mobile (815ms)
+  ✓   22 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/classes/paladin/ @mobile (834ms)
+  ✓   23 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/classes/shaman/ @mobile (826ms)
+  ✓   24 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/database/ @mobile (768ms)
+  ✓   25 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/news/2026/blood-bowl-and-raid-trials/ @mobile (793ms)
+  ✓   26 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/does-not-exist/ @mobile (794ms)
+  ✓   27 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4322/account/register/ @mobile (845ms)
+  ✓   28 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4322/download/ @mobile (789ms)
+  ✓   29 [desktop-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4323/features/mystic-enchantments/ @mobile (889ms)
+  ✓   30 [desktop-chromium] › tests\a11y\axe.spec.ts:33:1 › axe on the signed-in account pages (2.8s)
+  ✓   31 [desktop-chromium] › tests\a11y\axe.spec.ts:41:1 › form errors are announced and linked (register) (985ms)
+  ✓   32 [desktop-chromium] › tests\a11y\axe.spec.ts:49:1 › reduced motion: no pulse or sweep animations run (466ms)
+  ✓   33 [desktop-chromium] › tests\e2e\account.spec.ts:9:1 › register → verify email → log in → overview → change password → logout → forgot → reset → log in (4.2s)
+  ✓   34 [desktop-chromium] › tests\e2e\account.spec.ts:81:1 › register: taken name is reported on the field; used email gets the same answer as a new one (no oracle) (1.1s)
+  ✓   35 [desktop-chromium] › tests\e2e\account.spec.ts:104:1 › forgot password: identical response for known and unknown addresses (8ms)
+  ✓   36 [desktop-chromium] › tests\e2e\account.spec.ts:112:1 › login: captcha required after 3 failures, 429 after 5 attempts a minute (2.2s)
+  ✓   37 [desktop-chromium] › tests\e2e\account.spec.ts:137:1 › T-RATE at the API: 6 fast logins → 429 with Retry-After (12ms)
+  ✓   38 [desktop-chromium] › tests\e2e\account.spec.ts:144:1 › T-CSRF: cookie POST without token, with a wrong token, or from a foreign Origin → 403 (23ms)
+  ✓   39 [desktop-chromium] › tests\e2e\account.spec.ts:157:1 › sessions & devices: revoke a launcher device (509ms)
+  ✓   40 [desktop-chromium] › tests\e2e\account.spec.ts:169:1 › privacy: hide a character → it disappears from the Armory (404) and the roster (646ms)
+  ✓   41 [desktop-chromium] › tests\e2e\account.spec.ts:188:1 › delete account: needs password + typed name, 14-day grace, can be cancelled (620ms)
+  ✓   42 [desktop-chromium] › tests\e2e\account.spec.ts:202:1 › suspended account can log in and sees its status (379ms)
+  ✓   43 [desktop-chromium] › tests\e2e\account.spec.ts:207:1 › outdated rules are accepted at the next login (448ms)
+  ✓   44 [desktop-chromium] › tests\e2e\account.spec.ts:214:1 › wrong current password is reported on the field (476ms)
+  ✓   45 [desktop-chromium] › tests\e2e\gates.spec.ts:11:3 › proof gate › production: only the 20 proven pages are built; candidate pages without proof or content do not exist (351ms)
+  ✓   46 [desktop-chromium] › tests\e2e\gates.spec.ts:26:3 › proof gate › staging: every content page is proven today, so staging shows the same pages without the unproven banner (395ms)
+  ✓   47 [desktop-chromium] › tests\e2e\gates.spec.ts:37:3 › proof gate › staging robots.txt blocks everything (6ms)
+  ✓   48 [desktop-chromium] › tests\e2e\gates.spec.ts:43:3 › PUBLIC_MODE gate › off (default): no Register, no Download, Play → Connect @mobile (474ms)
+  ✓   49 [desktop-chromium] › tests\e2e\gates.spec.ts:54:3 › PUBLIC_MODE gate › on: Register + Download exist and are linked (375ms)
+  ✓   50 [desktop-chromium] › tests\e2e\gates.spec.ts:65:3 › PUBLIC_MODE gate › register validates on the client before calling the API (465ms)
+  ✓   51 [desktop-chromium] › tests\e2e\gates.spec.ts:84:1 › D-028a: Discord page = config invite link, no widget or iframe; linked from nav and footer (218ms)
+  ✓   52 [desktop-chromium] › tests\e2e\live.spec.ts:9:1 › armory search → character → guild; hidden and GM characters never show @mobile (541ms)
+  ✓   53 [desktop-chromium] › tests\e2e\live.spec.ts:32:1 › hidden, GM and unknown characters all look the same: not found (394ms)
+  ✓   54 [desktop-chromium] › tests\e2e\live.spec.ts:39:1 › guild search (279ms)
+  ✓   55 [desktop-chromium] › tests\e2e\live.spec.ts:45:3 › status page shows the real realm state @mobile (275ms)
+  ✓   56 [desktop-chromium] › tests\e2e\live.spec.ts:54:3 › Check now re-reads the real status (312ms)
+  ✓   57 [desktop-chromium] › tests\e2e\live.spec.ts:76:1 › status history tabs switch with the keyboard (325ms)
+  -   58 [desktop-chromium] › tests\e2e\live.spec.ts:84:1 › status recovers when the realm comes back
+  ✓   59 [desktop-chromium] › tests\e2e\navigation.spec.ts:6:1 › primary navigation reaches every section (desktop) (1.1s)
+  -   60 [desktop-chromium] › tests\e2e\navigation.spec.ts:24:1 › mobile drawer opens, traps focus, closes on Escape @mobile
+  ✓   61 [desktop-chromium] › tests\e2e\navigation.spec.ts:42:1 › skip link moves focus to main content @mobile (309ms)
+  ✓   62 [desktop-chromium] › tests\e2e\navigation.spec.ts:50:1 › footer links resolve (483ms)
+  ✓   63 [desktop-chromium] › tests\e2e\navigation.spec.ts:57:1 › news list filter, post prev/next and breadcrumb (598ms)
+  ✓   64 [desktop-chromium] › tests\e2e\navigation.spec.ts:70:1 › connect page: tabs with arrow keys, realmlist from config (310ms)
+  ✓   65 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders / @mobile (445ms)
+  ✓   66 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/ @mobile (303ms)
+  ✓   67 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/original-nine-classes/ @mobile (316ms)
+  ✓   68 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/talents-from-level-10/ @mobile (315ms)
+  ✓   69 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/leveling-unlocks/ @mobile (293ms)
+  ✓   70 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/experience-rates/ @mobile (279ms)
+  ✓   71 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/enchanting-altars/ @mobile (307ms)
+  ✓   72 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/heirlooms/ @mobile (331ms)
+  ✓   73 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/item-and-quest-scaling/ @mobile (297ms)
+  ✓   74 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/adjustable-difficulty/ @mobile (310ms)
+  ✓   75 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/hardcore-mode/ @mobile (284ms)
+  ✓   76 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/woodcutting-and-woodworking/ @mobile (334ms)
+  ✓   77 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/hide-custom-appearances/ @mobile (337ms)
+  ✓   78 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/no-solo-server-shortcuts/ @mobile (307ms)
+  ✓   79 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/eastern-kingdoms-and-kalimdor/ @mobile (313ms)
+  ✓   80 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/dungeons-and-raids/ @mobile (295ms)
+  ✓   81 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/battleground-maps/ @mobile (277ms)
+  ✓   82 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/outland-and-northrend/ @mobile (283ms)
+  ✓   83 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/pathing/ @mobile (301ms)
+  ✓   84 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/ @mobile (285ms)
+  ✓   85 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/2026/how-to-connect/ @mobile (292ms)
+  ✓   86 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/2026/the-nine-classes-are-back/ @mobile (295ms)
+  ✓   87 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/2026/blood-bowl-and-raid-trials/ @mobile (290ms)
+  ✓   88 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/2026/shop-opens-in-test-mode/ @mobile (281ms)
+  ✓   89 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/2026/onyxia-attunement-returns/ @mobile (295ms)
+  ✓   90 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/2026/pvp-additions-in-testing/ @mobile (297ms)
+  ✓   91 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/ @mobile (308ms)
+  ✓   92 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/warrior/ @mobile (319ms)
+  ✓   93 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/paladin/ @mobile (326ms)
+  ✓   94 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/hunter/ @mobile (315ms)
+  ✓   95 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/rogue/ @mobile (287ms)
+  ✓   96 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/priest/ @mobile (264ms)
+  ✓   97 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/shaman/ @mobile (313ms)
+  ✓   98 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/mage/ @mobile (279ms)
+  ✓   99 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/warlock/ @mobile (324ms)
+  ✓  100 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/druid/ @mobile (302ms)
+  ✓  101 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /database/ @mobile (283ms)
+  ✓  102 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /connect/ @mobile (263ms)
+  ✓  103 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /status/ @mobile (307ms)
+  ✓  104 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /armory/ @mobile (272ms)
+  ✓  105 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /armory/character/Thorgrim/ @mobile (241ms)
+  ✓  106 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /armory/guild/Ironhold%20Vanguard/ @mobile (226ms)
+  ✓  107 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /account/verify/ @mobile (345ms)
+  ✓  108 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /account/login/ @mobile (351ms)
+  ✓  109 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /account/forgot/ @mobile (404ms)
+  ✓  110 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /account/reset/ @mobile (362ms)
+  ✓  111 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /rules/ @mobile (233ms)
+  ✓  112 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /faq/ @mobile (225ms)
+  ✓  113 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /discord/ @mobile (236ms)
+  ✓  114 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /bugs/ @mobile (243ms)
+  ✓  115 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /legal/ @mobile (247ms)
+  ✓  116 [desktop-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /privacy/ @mobile (230ms)
+  ✓  117 [desktop-chromium] › tests\e2e\pages.spec.ts:37:3 › account shell /account/ sends anonymous visitors to log in (411ms)
+  ✓  118 [desktop-chromium] › tests\e2e\pages.spec.ts:37:3 › account shell /account/security/ sends anonymous visitors to log in (397ms)
+  ✓  119 [desktop-chromium] › tests\e2e\pages.spec.ts:37:3 › account shell /account/sessions/ sends anonymous visitors to log in (390ms)
+  ✓  120 [desktop-chromium] › tests\e2e\pages.spec.ts:37:3 › account shell /account/privacy/ sends anonymous visitors to log in (376ms)
+  ✓  121 [desktop-chromium] › tests\e2e\pages.spec.ts:45:1 › titles are unique across pages (2.6s)
+  ✓  122 [desktop-chromium] › tests\e2e\pages.spec.ts:54:1 › 404: unknown path → status 404 + sealed passage page with working search @mobile (396ms)
+  ✓  123 [desktop-chromium] › tests\e2e\pages.spec.ts:64:1 › 500 and 503 pages exist for Caddy handle_errors (7ms)
+  ✓  124 [desktop-chromium] › tests\e2e\pages.spec.ts:69:1 › non-slash URLs redirect to the trailing-slash URL (7ms)
+  ✓  125 [desktop-chromium] › tests\e2e\pages.spec.ts:75:1 › sitemap.xml + sitemap-index.xml list only indexable routes (10ms)
+  ✓  126 [desktop-chromium] › tests\e2e\pages.spec.ts:91:1 › robots.txt and security.txt (7ms)
+  ✓  127 [desktop-chromium] › tests\e2e\pages.spec.ts:102:1 › RSS 2.0 and JSON Feed 1.1 carry the posts with full text (8ms)
+  ✓  128 [desktop-chromium] › tests\e2e\pages.spec.ts:115:1 › security headers and a hash-only CSP are served; pages run without CSP violations (544ms)
+  ✓  129 [desktop-chromium] › tests\e2e\pages.spec.ts:125:1 › home reads as a production realm (no proof counter, no restoration wording) and shows the live beacon (454ms)
+  ✓  130 [desktop-chromium] › tests\e2e\pages.spec.ts:134:1 › the timeline page is gone (production site, no history pages) (446ms)
+  ✓  131 [desktop-chromium] › tests\e2e\premium.spec.ts:9:1 › home hero: three tabs (realm, world, play) switch panels with the keyboard @mobile (447ms)
+  ✓  132 [desktop-chromium] › tests\e2e\premium.spec.ts:24:1 › home links all nine class pages from the class strip (484ms)
+  ✓  133 [desktop-chromium] › tests\e2e\premium.spec.ts:31:1 › class pages: name, roles, three specialisations, races, prev/next @mobile (414ms)
+  ✓  134 [desktop-chromium] › tests\e2e\premium.spec.ts:46:1 › database: searches the world data through the API @mobile (1.2s)
+  ✓  135 [desktop-chromium] › tests\e2e\premium.spec.ts:56:1 › typography: Montserrat headings, Roboto body, Open Sans buttons (D-034); no retired fonts (509ms)
+  ✓  136 [desktop-chromium] › tests\e2e\premium.spec.ts:67:1 › default build shows neutral surfaces: no client art, no video, generated wordmark (453ms)
+  ✓  137 [desktop-chromium] › tests\e2e\premium.spec.ts:74:1 › Atherion brand: crest in the nav, emblem in the hero and footer, favicon, manifest and social image served (320ms)
+(node:4384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  138 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/ @mobile (878ms)
+  ✓  139 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/features/ @mobile (787ms)
+  ✓  140 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/news/ @mobile (711ms)
+  ✓  141 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/news/2026/how-to-connect/ @mobile (699ms)
+  ✓  142 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/news/2026/onyxia-attunement-returns/ @mobile (739ms)
+  ✓  143 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/connect/ @mobile (712ms)
+  ✓  144 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/status/ @mobile (732ms)
+  ✓  145 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/armory/?q=thor @mobile (715ms)
+  ✓  146 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/armory/character/Thorgrim/ @mobile (685ms)
+  ✓  147 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/armory/guild/Ironhold%20Vanguard/ @mobile (675ms)
+  ✓  148 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/account/login/ @mobile (717ms)
+  ✓  149 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/account/forgot/ @mobile (701ms)
+  ✓  150 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/account/reset/ @mobile (662ms)
+  ✓  151 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/account/verify/ @mobile (662ms)
+  ✓  152 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/rules/ @mobile (671ms)
+  ✓  153 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/faq/ @mobile (701ms)
+  ✓  154 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/discord/ @mobile (690ms)
+  ✓  155 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/bugs/ @mobile (689ms)
+  ✓  156 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/legal/ @mobile (659ms)
+  ✓  157 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/privacy/ @mobile (673ms)
+  ✓  158 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/classes/ @mobile (713ms)
+  ✓  159 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/classes/paladin/ @mobile (740ms)
+  ✓  160 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/classes/shaman/ @mobile (739ms)
+  ✓  161 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/database/ @mobile (692ms)
+  ✓  162 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/news/2026/blood-bowl-and-raid-trials/ @mobile (706ms)
+  ✓  163 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4321/does-not-exist/ @mobile (691ms)
+  ✓  164 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4322/account/register/ @mobile (739ms)
+  ✓  165 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4322/download/ @mobile (672ms)
+  ✓  166 [mobile-chromium] › tests\a11y\axe.spec.ts:30:3 › axe :4323/features/mystic-enchantments/ @mobile (751ms)
+  ✓  167 [mobile-chromium] › tests\e2e\gates.spec.ts:43:3 › PUBLIC_MODE gate › off (default): no Register, no Download, Play → Connect @mobile (316ms)
+  ✓  168 [mobile-chromium] › tests\e2e\live.spec.ts:9:1 › armory search → character → guild; hidden and GM characters never show @mobile (478ms)
+  ✓  169 [mobile-chromium] › tests\e2e\live.spec.ts:45:3 › status page shows the real realm state @mobile (207ms)
+  ✓  170 [mobile-chromium] › tests\e2e\navigation.spec.ts:24:1 › mobile drawer opens, traps focus, closes on Escape @mobile (379ms)
+  ✓  171 [mobile-chromium] › tests\e2e\navigation.spec.ts:42:1 › skip link moves focus to main content @mobile (215ms)
+  ✓  172 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders / @mobile (278ms)
+  ✓  173 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/ @mobile (215ms)
+  ✓  174 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/original-nine-classes/ @mobile (208ms)
+  ✓  175 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/talents-from-level-10/ @mobile (212ms)
+  ✓  176 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/leveling-unlocks/ @mobile (212ms)
+  ✓  177 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/experience-rates/ @mobile (215ms)
+  ✓  178 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/enchanting-altars/ @mobile (211ms)
+  ✓  179 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/heirlooms/ @mobile (210ms)
+  ✓  180 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/item-and-quest-scaling/ @mobile (232ms)
+  ✓  181 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/adjustable-difficulty/ @mobile (210ms)
+  ✓  182 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/hardcore-mode/ @mobile (209ms)
+  ✓  183 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/woodcutting-and-woodworking/ @mobile (215ms)
+  ✓  184 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/hide-custom-appearances/ @mobile (210ms)
+  ✓  185 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/no-solo-server-shortcuts/ @mobile (213ms)
+  ✓  186 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/eastern-kingdoms-and-kalimdor/ @mobile (194ms)
+  ✓  187 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/dungeons-and-raids/ @mobile (214ms)
+  ✓  188 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/battleground-maps/ @mobile (195ms)
+  ✓  189 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/outland-and-northrend/ @mobile (216ms)
+  ✓  190 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /features/pathing/ @mobile (208ms)
+  ✓  191 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/ @mobile (193ms)
+  ✓  192 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/2026/how-to-connect/ @mobile (197ms)
+  ✓  193 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/2026/the-nine-classes-are-back/ @mobile (216ms)
+  ✓  194 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/2026/blood-bowl-and-raid-trials/ @mobile (194ms)
+  ✓  195 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/2026/shop-opens-in-test-mode/ @mobile (196ms)
+  ✓  196 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/2026/onyxia-attunement-returns/ @mobile (195ms)
+  ✓  197 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /news/2026/pvp-additions-in-testing/ @mobile (213ms)
+  ✓  198 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/ @mobile (194ms)
+  ✓  199 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/warrior/ @mobile (216ms)
+  ✓  200 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/paladin/ @mobile (211ms)
+  ✓  201 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/hunter/ @mobile (243ms)
+  ✓  202 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/rogue/ @mobile (212ms)
+  ✓  203 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/priest/ @mobile (234ms)
+  ✓  204 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/shaman/ @mobile (252ms)
+  ✓  205 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/mage/ @mobile (221ms)
+  ✓  206 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/warlock/ @mobile (262ms)
+  ✓  207 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /classes/druid/ @mobile (228ms)
+  ✓  208 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /database/ @mobile (187ms)
+  ✓  209 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /connect/ @mobile (193ms)
+  ✓  210 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /status/ @mobile (196ms)
+  ✓  211 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /armory/ @mobile (199ms)
+  ✓  212 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /armory/character/Thorgrim/ @mobile (178ms)
+  ✓  213 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /armory/guild/Ironhold%20Vanguard/ @mobile (181ms)
+  ✓  214 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /account/verify/ @mobile (207ms)
+  ✓  215 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /account/login/ @mobile (228ms)
+  ✓  216 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /account/forgot/ @mobile (226ms)
+  ✓  217 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /account/reset/ @mobile (212ms)
+  ✓  218 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /rules/ @mobile (193ms)
+  ✓  219 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /faq/ @mobile (180ms)
+  ✓  220 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /discord/ @mobile (162ms)
+  ✓  221 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /bugs/ @mobile (192ms)
+  ✓  222 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /legal/ @mobile (200ms)
+  ✓  223 [mobile-chromium] › tests\e2e\pages.spec.ts:21:3 › renders /privacy/ @mobile (196ms)
+  ✓  224 [mobile-chromium] › tests\e2e\pages.spec.ts:54:1 › 404: unknown path → status 404 + sealed passage page with working search @mobile (284ms)
+  ✓  225 [mobile-chromium] › tests\e2e\premium.spec.ts:9:1 › home hero: three tabs (realm, world, play) switch panels with the keyboard @mobile (269ms)
+  ✓  226 [mobile-chromium] › tests\e2e\premium.spec.ts:31:1 › class pages: name, roles, three specialisations, races, prev/next @mobile (361ms)
+  ✓  227 [mobile-chromium] › tests\e2e\premium.spec.ts:46:1 › database: searches the world data through the API @mobile (1.1s)
+[fixtures] fixtures: cleanup done
+[fixtures] bb_auth.account BBWTEST%	0
+[fixtures] bb_characters.characters (synthetic)	0
+[fixtures] bb_characters.guild (synthetic)	0
+[fixtures] bb_characters.item_instance (synthetic)	0
+[fixtures] bb_web.registration BBWTEST%	0
+[fixtures] bb_web.hidden_character (synthetic)	0
+[fixtures] bb_web.session/profile of missing accounts	0
+[fixtures] remaining accounts: BBADMIN,BBPLAYER,DRAGIC,DRAGICGM
+
+  2 skipped
+  225 passed (1.8m)

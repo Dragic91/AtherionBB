@@ -344,3 +344,19 @@ of game releases. `bb-publish sync` copies the game feed only: sync the sub-feed
 - **Consequences:** no client binary change; needs a core deploy (gate), a bb-api deploy and a patch-ZYBB release before it
   is live. A password typed by hand while a ticket is pending fails once (ticket burnt, no lockout). UNVERIFIED until the
   live P21 e2e: CVar persistence until glue load and a 26-character password through `DefaultServerLogin`.
+
+## D-039 The server is branded Atherion; internal identifiers keep their names (owner, 2026-11-15)
+Owner: "from now on our server gonna be Atherion … remove those place holder stuff icons logos … ready for deployment", then
+"don't show restoration … just show that it's our production". · Decision: every player-facing surface of the website and the
+launcher says **Atherion** / **Atherion WoW** and uses the owner's own logo art (`brand/atherion/`, committed, public-safe;
+supersedes the "our own wordmark" lines of D-032/D-033c for the logo only — client art rules are unchanged). The website reads as
+a production realm: restoration/history pages and posts are hidden (timeline page removed, history posts `draft: true`), proof
+counts/chips/tables show only in staging/dev builds. Launcher installer: `productName` "Atherion Launcher", exe
+`AtherionLauncher.exe`, publisher "Atherion", version 0.5.0; an NSIS hook removes a previous "Bronzebeard Launcher" install
+(files, shortcuts, uninstall entry, product key) and re-points its autostart entry, keeping settings and game folders.
+**Kept on purpose** (renaming would orphan data or break running systems without a migration): Tauri identifier
+`bronzebeard.reborn.launcher` (WebView2 data, single-instance), data folders `%APPDATA%\Bronzebeard\Launcher` and
+`%LOCALAPPDATA%\Bronzebeard\Launcher`, the autostart value name `Bronzebeard`, DPAPI entropies, crate/package names, `bb_*`
+databases, API paths, env vars, feed product ids (`bronzebeard-client`, `bronzebeard-launcher-art`), the code-signing
+certificate `CN=Bronzebeard Code Signing 2026a`, the API user agent. In-game realm name/strings and bb-api e-mail texts are
+owned by other changes (client/realmlist and `server/api`).
