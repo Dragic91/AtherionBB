@@ -135,7 +135,7 @@
   const title = $derived(order ? (order.state === "cancelled" ? "Order cancelled" : mode === "gift" ? "Gift sent" : "Order placed") : mode === "gift" ? "Send as a gift" : "Checkout");
 </script>
 
-<Modal {title} eyebrow={shop.testMode ? "Test mode · no real money" : "Bronzebeard Shop"} onclose={close} width={560}>
+<Modal {title} eyebrow={shop.testMode ? "Test mode · no real money" : "Atherion Shop"} onclose={close} width={560}>
   {#if !order}
     <ul class="lines" aria-label="Items">
       {#each lines as l (l.sku)}
@@ -164,7 +164,7 @@
         </div>
       {:else}
         <div class="field">
-          <label for="co-to">Recipient (character name on Bronzebeard)</label>
+          <label for="co-to">Recipient (character name on Atherion)</label>
           <input id="co-to" class="input" autocomplete="off" maxlength="24" bind:value={to} aria-invalid={to.length > 0 && !giftOk} aria-describedby="co-to-h" />
           <span class="hint" id="co-to-h">Delivered by in-game mail with your message. The recipient never sees your account name.</span>
         </div>

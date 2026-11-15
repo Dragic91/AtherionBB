@@ -35,7 +35,7 @@ export type Page =
 
 export const PAGE_TITLES: Record<Page, string> = {
   home: "Home",
-  game: "Bronzebeard",
+  game: "Atherion",
   news: "News",
   patchnotes: "Patch Notes",
   armory: "Armory",

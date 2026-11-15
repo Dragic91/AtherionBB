@@ -29,7 +29,7 @@
 <div class="page">
   <header class="page-head">
     <div>
-      <div class="eyebrow">Bronzebeard</div>
+      <div class="eyebrow">Atherion</div>
       <h1 class="h-display">Screenshots</h1>
       <p>From your game’s Screenshots folder. Tags and notes stay on this PC.</p>
     </div>

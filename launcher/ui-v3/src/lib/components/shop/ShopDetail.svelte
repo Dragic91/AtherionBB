@@ -42,7 +42,7 @@
     if (o.flags.includes("account_unlock")) return "Unlocks in your Vanity Collection for every character on your account, within seconds.";
     return "Put in the bags of the character you pick when it is online, otherwise sent by in-game mail.";
   });
-  const ORIGIN: Record<string, string> = { "ascension-custom": "Ascension custom model", "blizzard-model": "Blizzard model", bronzebeard: "Bronzebeard" };
+  const ORIGIN: Record<string, string> = { "ascension-custom": "Custom design", "blizzard-model": "Blizzard model", bronzebeard: "Realm original" };
   const quick = () => o && (shop.checkout = { lines: [o], gift: false, fromCart: false });
   const gift = () => o && (shop.checkout = { lines: [o], gift: true, fromCart: false });
   async function previewInGame() {
@@ -72,7 +72,7 @@
       <div class="preview" role="img" aria-label={`Preview of ${o.name}`}>
         <ProductArt offer={o} category={cat} size="hero" />
         {#if shopArt(o.art)}<img class="pv-art" src={shopArt(o.art)} use:artFallback alt="" />{/if}
-        <span class="pv-note">Art from your own game client and the Bronzebeard art feed</span>
+        <span class="pv-note">Art from your own game client and the Atherion art feed</span>
       </div>
 
       <div class="info">

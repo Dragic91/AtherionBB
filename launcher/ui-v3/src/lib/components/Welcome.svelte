@@ -59,7 +59,7 @@
 
   <main class="stage" id="main" tabindex="-1">
     <section class="card" aria-labelledby="wh" in:fly={{ y: 8, duration: app.reducedMotion ? 0 : 200 }}>
-      <div class="brand"><Logo variant="lockup" size={32} /></div>
+      <div class="brand"><Logo variant="emblem" size={124} align="center" /></div>
       <div class="tabs" role="tablist" aria-label="Account">
         <button role="tab" aria-selected={mode === "signin"} onclick={() => { mode = "signin"; error = null; }}>Log in</button>
         <button role="tab" aria-selected={mode === "register"} onclick={() => { mode = "register"; error = null; }}>Create account</button>
@@ -71,7 +71,7 @@
           <div class="caps lbl">Continue as</div>
           {#each saved.slice(0, 3) as s}
             <button class="sv" onclick={() => quick(s.name)} disabled={busy}>
-              <span class="av">{s.avatar}</span>
+              <span class="av"><img class="brand-av" src="/brand/atherion-crest-64.webp" alt="" draggable="false" /></span>
               <span class="svt"><b>{s.name}</b><span>Last used {ago(s.lastUsed)}</span></span>
               <Icon name="chevRight" size={18} />
             </button>
@@ -114,7 +114,7 @@
         <button class="lnk" onclick={() => engine.openExternal("support")}>Can’t log in?</button>
         <button class="lnk" onclick={() => { app.session = { account: { id: 0, name: "OFFLINE" }, expiresAt: "", feedToken: { channels: ["stable"], expiresAt: "" }, deviceName: "", offline: true }; }}>Play offline</button>
       </div>
-      <p class="fine">Your password goes only to the Bronzebeard account server and is never stored. Sessions are protected with Windows DPAPI.<span class="ver num">Launcher v{app.boot?.version}</span></p>
+      <p class="fine">Your password goes only to the Atherion account server and is never stored. Sessions are protected with Windows DPAPI.<span class="ver num">Launcher v{app.boot?.version}</span></p>
     </section>
 
     <aside class="art" aria-label="Realm status">

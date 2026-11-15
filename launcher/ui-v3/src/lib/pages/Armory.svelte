@@ -48,7 +48,7 @@
       {:else}
         {#each results as r}
           <button class="row cls-{r.cls}" class:on={sel?.name === r.name} onclick={() => (sel = r)}>
-            <span class="crest">{r.name[0]}<img src={crestIcon(r.cls)} use:artFallback alt="" /></span>
+            <span class="crest"><img class="brand-av" src="/brand/atherion-crest-64.webp" alt="" draggable="false" /><img src={crestIcon(r.cls)} use:artFallback alt="" /></span>
             <span class="rt"><b>{r.name}</b><span>{r.level} {r.race} {cap(r.cls)}{r.guild ? ` · <${r.guild}>` : ""}</span></span>
             <span class="il num">{r.itemLevel}<small>ilvl</small></span>
           </button>

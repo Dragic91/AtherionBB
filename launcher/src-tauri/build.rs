@@ -8,7 +8,7 @@ fn main() {
         std::fs::create_dir_all(dist).expect("create the UI build dir");
         std::fs::write(
             dist.join("index.html"),
-            "<!doctype html><title>Bronzebeard</title><p>UI not built: run npm ci &amp;&amp; npm run build in the UI folder.</p>",
+            "<!doctype html><title>Atherion</title><p>UI not built: run npm ci &amp;&amp; npm run build in the UI folder.</p>",
         )
         .expect("write placeholder");
     }

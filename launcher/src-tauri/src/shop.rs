@@ -454,9 +454,9 @@ fn set_unseen(app: &AppHandle, n: u32) {
         let _ = tray.set_icon(Some(if n > 0 { dot.clone() } else { plain.clone() }));
     }
     let tip = match n {
-        0 => "Bronzebeard".to_string(),
-        1 => "Bronzebeard: 1 new in the Shop".to_string(),
-        n => format!("Bronzebeard: {n} new in the Shop"),
+        0 => "Atherion".to_string(),
+        1 => "Atherion: 1 new in the Shop".to_string(),
+        n => format!("Atherion: {n} new in the Shop"),
     };
     let _ = tray.set_tooltip(Some(tip));
 }
@@ -516,7 +516,7 @@ pub fn toast_text(n: &shop::Notice, names: &[String]) -> (String, String) {
             },
         ),
         _ => (
-            "Bronzebeard Shop",
+            "Atherion Shop",
             "Something changed in your shop account.".into(),
         ),
     };
@@ -613,7 +613,7 @@ async fn poll_once(app: &AppHandle) {
     if fresh.len() > TOASTS_PER_POLL {
         toast(
             app,
-            "Bronzebeard Shop",
+            "Atherion Shop",
             &format!(
                 "{} more updates in the Shop.",
                 fresh.len() - TOASTS_PER_POLL

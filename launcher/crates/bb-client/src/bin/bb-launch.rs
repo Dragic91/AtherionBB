@@ -13,11 +13,7 @@ use bb_update::plan::PlanMode;
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
-#[command(
-    name = "bb-launch",
-    version,
-    about = "Bronzebeard launcher engine driver"
-)]
+#[command(name = "bb-launch", version, about = "Atherion launcher engine driver")]
 struct Cli {
     /// Trust store + manifest cache directory.
     #[arg(long, global = true)]

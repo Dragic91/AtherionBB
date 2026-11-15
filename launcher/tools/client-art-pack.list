@@ -25,8 +25,6 @@ video/bb-horde-fire-1280.webm                 | hero-horde-fire.webm            
 video/bb-horde-fire-poster-1280.webp          | hero-horde-fire-poster.webp          | poster frame |
 
 # --- brand: the real realm title lettering (Interface\GLUES\RealmList\RealmTitles\Bronzebeard.blp, patch-A) ---
-realm/title-bronzebeard.png | realm-title-bronzebeard.webp | game logo: Home carousel, game hero, welcome | trim
-realm/title-bronzebeard.png | realm-title-mark.webp | app mark (top-left, favourites, presence): the 'B' of the realm title | crop=14,60,102,181
 
 # --- zone paintings (stitched world-map art) for news / featured cards ---
 maps/ironforge.webp | map-ironforge.webp | news/featured card art (Ironforge) |

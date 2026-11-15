@@ -8,8 +8,8 @@
   const onGame = $derived(GAME_PAGES.includes(app.page));
   const locked = $derived(e?.play === "Updating" || e?.play === "GameRunning" || e?.play === "Launching");
   const games = [
-    { channel: "stable" as const, label: "Bronzebeard Live", sub: "" },
-    { channel: "test" as const, label: "Bronzebeard PTR", sub: "PTR" },
+    { channel: "stable" as const, label: "Atherion Live", sub: "" },
+    { channel: "test" as const, label: "Atherion PTR", sub: "PTR" },
   ];
 
   async function open(ch: "stable" | "test") {
@@ -20,7 +20,7 @@
       }
       await app.switchChannel(ch, "favourites-icon");
       // the icon opens the game AND changes the release channel: say so, never switch silently (P16.6)
-      app.toast("info", `Switched to Bronzebeard ${ch === "test" ? "PTR" : "Live"}`);
+      app.toast("info", `Switched to Atherion ${ch === "test" ? "PTR" : "Live"}`);
     }
     app.go("game");
   }

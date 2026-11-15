@@ -81,7 +81,7 @@
 <div class="page">
   <header class="page-head">
     <div class="who">
-      <span class="avatar xl">{app.session?.account.name[0]}</span>
+      <span class="avatar xl"><img class="brand-av" src="/brand/atherion-crest-64.webp" alt="" draggable="false" /></span>
       <div>
         <div class="eyebrow">Game account</div>
         <h1 class="h-display">{app.session?.account.name}</h1>
@@ -127,7 +127,7 @@
         {#each shown as c (c.guid)}
           <article class="ch panel cls-{c.cls}" class:row={view === "list"}>
             {#if view === "cards"}<div class="banner" aria-hidden="true"><img src={specArt(c.cls)} use:artFallback alt="" loading="lazy" decoding="async" /></div>{/if}
-            <div class="crest" aria-hidden="true"><span class="ini">{c.name[0]}</span><img src={view === "cards" ? crest(c.cls) : crestIcon(c.cls)} use:artFallback alt="" /></div>
+            <div class="crest" aria-hidden="true"><span class="ini"><img class="brand-av" src="/brand/atherion-crest-64.webp" alt="" draggable="false" /></span><img src={view === "cards" ? crest(c.cls) : crestIcon(c.cls)} use:artFallback alt="" /></div>
             <div class="ci">
               <h2 class="cn-h">{c.name}{#if c.online}<span class="on"><i class="pres online"></i>Online</span>{/if}</h2>
               <div class="cl">Level {c.level} {c.race} <span class="cc">{cap(c.cls)}</span></div>
@@ -202,7 +202,7 @@
       <div class="accts">
         {#each saved as a}
           <div class="acct-row">
-            <span class="avatar">{a.avatar}</span>
+            <span class="avatar"><img class="brand-av" src="/brand/atherion-crest-64.webp" alt="" draggable="false" /></span>
             <span class="at"><b>{a.name}</b><span class="dim">Last used {ago(a.lastUsed, app.now)}</span></span>
             {#if a.name === app.session?.account.name}<span class="cur">Active</span>{:else}
               <button class="btn sm" onclick={async () => { app.session = await engine.accountSwitch(a.name); app.toast("success", `Switched to ${a.name}`); }}><Icon name="swap" size={14} />Switch</button>

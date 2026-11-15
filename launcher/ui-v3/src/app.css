@@ -1,4 +1,4 @@
-/* Bronzebeard launcher v3: Battle.net-style desktop app language (see DESIGN-RESEARCH.md).
+/* Atherion launcher v3: Battle.net-style desktop app language (see DESIGN-RESEARCH.md).
    Type (D-034): the official WoW website faces, bundled (OFL; static/fonts/licenses): Montserrat headings + nav caps,
    Roboto body, Open Sans controls. Palette (D-033a/b): orange primary on Battle.net charcoal. Flat surfaces,
    thin line icons, 2-4px radii, a 4px spacing scale, minimal motion. */
@@ -35,7 +35,7 @@
   --warn: #ffb400;
   --err: #ff4545;
   --info: var(--accent);
-  /* game tint (Bronzebeard: deep bronze) for the game page hero + featured panel */
+  /* game tint (Atherion: deep bronze) for the game page hero + featured panel */
   --tint-hero: #2a1d14;
   --tint-hero-2: #21170f;
   --tint-panel: #3a2516;
@@ -387,3 +387,6 @@ table.data th button:hover, table.data th[aria-sort] button { color: var(--text)
 .pres.online, .pres.playing { background: var(--ok); }
 .pres.away { background: var(--warn); }
 .pres.dnd { background: var(--err); }
+
+/* Atherion crest in avatar / character slots (replaces letter monograms, 2026-11-15) */
+.brand-av { display: block; width: 82%; height: 82%; object-fit: contain; user-select: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5)); }

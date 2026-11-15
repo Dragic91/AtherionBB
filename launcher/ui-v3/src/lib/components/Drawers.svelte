@@ -77,7 +77,7 @@
   <section class="chat" class:narrow={app.socialCollapsed} aria-label={peer ? `Chat with ${peer.name}` : "Chat"} transition:fly={{ y: 8, duration: 160 }}>
     <header>
       {#if chatLive && peer}
-        <span class="avatar">{peer.avatar}</span>
+        <span class="avatar"><img class="brand-av" src="/brand/atherion-crest-64.webp" alt="" draggable="false" /></span>
         <div class="who"><b>{peer.name}</b><span><i class="pres {peer.presence}"></i>{peer.status}</span></div>
       {:else}
         <div class="who"><b>Chats and Groups</b><span>Not connected yet</span></div>

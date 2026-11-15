@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build the signed Bronzebeard launcher installer (LAUNCHER.md §2.11, §6.5 release job, §6.6; plan P16.6).
+  Build the signed Atherion launcher installer (LAUNCHER.md §2.11, §6.5 release job, §6.6; plan P16.6).
 .DESCRIPTION
   1. Checks mpqcli v0.12.0 (D-017a) against the release's checksums.txt and stages it as tools\mpqcli.exe (runtime
      client-art extraction, D-032), plus feed.json (installer defaults: feed URL, no secret).
@@ -8,7 +8,7 @@
      client art (ui-v3 build); nothing from the client is a bundle resource.
   3. Authenticode-signs the app exe, the uninstaller and the installer through sign-authenticode.ps1 (bundler
      signCommand) unless -NoSign; then `signtool verify /pa` (passes only on a PC that trusts the certificate).
-  4. Copies the installer to launcher\target\installer\Bronzebeard-Launcher_<version>_x64-setup.exe, checks the size
+  4. Copies the installer to <target>\installer\Atherion-Launcher_<version>_x64-setup.exe (<target> = $env:CARGO_TARGET_DIR or launcher\target), checks the size
      (< 15 MB) and runs check-installer.ps1 (silent install into a temp folder, scan, uninstall).
   The version comes from launcher\src-tauri\Cargo.toml (-Version must match when given).
   Publish for self-update afterwards: publish.ps1 launcher-publish --feed … --channel test --installer <exe> --version <v>
@@ -33,7 +33,10 @@ $sw = [Diagnostics.Stopwatch]::StartNew()
 $cargoVersion = (Select-String -Path "$launcher\src-tauri\Cargo.toml" -Pattern '^version = "([^"]+)"').Matches[0].Groups[1].Value
 if ($Version -and $Version -ne $cargoVersion) { throw "-Version $Version but src-tauri/Cargo.toml says $cargoVersion" }
 $Version = $cargoVersion
-Write-Output "== Bronzebeard launcher $Version"
+Write-Output "== Atherion launcher $Version"
+# CARGO_TARGET_DIR moves the whole build (cargo + the Tauri bundler), e.g. to leave a running launcher\target\release exe alone
+$target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $launcher 'target' }
+Write-Output "target dir: $target"
 
 # 1. bundle resources (outside git: target\bundle-res)
 $res = Join-Path $launcher 'target\bundle-res'
@@ -65,11 +68,11 @@ try {
 } finally { Pop-Location }
 
 # 3./4. collect, verify, check
-$built = Get-ChildItem "$launcher\target\release\bundle\nsis" -Filter "*_${Version}_x64-setup.exe" | Select-Object -First 1
+$built = Get-ChildItem "$target\release\bundle\nsis" -Filter "*_${Version}_x64-setup.exe" | Select-Object -First 1
 if (-not $built) { throw "installer for $Version not found" }
-$outDir = Join-Path $launcher 'target\installer'
+$outDir = Join-Path $target 'installer'
 New-Item -ItemType Directory -Force $outDir | Out-Null
-$out = Join-Path $outDir "Bronzebeard-Launcher_${Version}_x64-setup.exe"
+$out = Join-Path $outDir "Atherion-Launcher_${Version}_x64-setup.exe"
 Copy-Item $built.FullName $out -Force
 $mb = (Get-Item $out).Length / 1MB
 Write-Output ("installer {0} ({1:n2} MB, sha256 {2})" -f $out, $mb, (Get-FileHash -Algorithm SHA256 $out).Hash.ToLower())

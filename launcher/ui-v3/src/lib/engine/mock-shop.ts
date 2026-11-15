@@ -2,7 +2,7 @@
 // review, screenshots, axe and the shop UI tests (scripts/shop-test.mjs). Same function names/signatures as the real
 // facade ($engine/facade). Nothing here touches the network.
 //
-// Content: real Bronzebeard/Ascension store items named in the spec's evidence (§1.2, §1.6: the Bronzebeard Alpha Founder
+// Content: real Atherion/Ascension store items named in the spec's evidence (§1.2, §1.6: the Bronzebeard Alpha Founder
 // bundles at 100 / 200 DP, the service potions, Bazaar Token bundles, Book of Ascension, Battle Horn, Lootbot 3000,
 // Wondrous Wisdomball) and well-known mounts. Every other price is a MOCK value (the live per-item prices were not
 // archived, spec §1.7). Icons are the items' real Interface\Icons names (dev copies: static/client-art/shopicon-*).
@@ -74,7 +74,7 @@ const offer = (o: Mk): ShopOffer & { lines?: ShopOfferDetail["lines"]; tooltip?:
 const SALE_WV = { label: "Winter Veil sale", pct: 20, endsAt: iso(NOW + 2 * D + 5 * H) };
 const SALE_HE = { label: "Hallow's End: Bazaar Tokens half price", pct: 50, endsAt: iso(NOW + 19 * H + 42 * 60_000) };
 const INITIAL: ReturnType<typeof offer>[] = [
-  offer({ sku: "mount-swift-spectral-tiger", name: "Reins of the Swift Spectral Tiger", categoryId: 1, itemId: 49284, quality: 4, icon: "Ability_Mount_SpectralTiger", priceDp: 40, listPriceDp: 50, sale: SALE_WV, flags: ["featured", "gift_ok", "account_unlock"], origin: "blizzard-model", wishlisted: true, tooltip: ["Binds when picked up", "Use: Teaches you how to summon this mount.", "Account-wide: every character on Bronzebeard can ride it."] }),
+  offer({ sku: "mount-swift-spectral-tiger", name: "Reins of the Swift Spectral Tiger", categoryId: 1, itemId: 49284, quality: 4, icon: "Ability_Mount_SpectralTiger", priceDp: 40, listPriceDp: 50, sale: SALE_WV, flags: ["featured", "gift_ok", "account_unlock"], origin: "blizzard-model", wishlisted: true, tooltip: ["Binds when picked up", "Use: Teaches you how to summon this mount.", "Account-wide: every character on Atherion can ride it."] }),
   offer({ sku: "mount-big-battle-bear", name: "Reins of the Big Battle Bear", categoryId: 1, itemId: 38576, quality: 4, icon: "Ability_Mount_BigBlizzardBear", priceDp: 35, flags: ["featured", "new", "gift_ok", "account_unlock"], origin: "blizzard-model", createdAt: iso(NOW - 3 * D), tooltip: ["Binds when picked up", "Use: Teaches you how to summon this mount."] }),
   offer({ sku: "mount-savage-raptor", name: "Savage Raptor", categoryId: 1, quality: 4, icon: "Ability_Mount_Raptor", priceDp: 30, flags: ["featured", "gift_ok", "account_unlock"], origin: "blizzard-model" }),
   offer({ sku: "mount-celestial-steed", name: "Celestial Steed", categoryId: 1, itemId: 54811, quality: 4, icon: "Ability_Mount_CelestialHorse", priceDp: 45, flags: ["new", "limited", "gift_ok", "account_unlock"], availableTo: iso(NOW + 6 * D), origin: "blizzard-model", createdAt: iso(NOW - 1 * D), wishlisted: true }),

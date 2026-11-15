@@ -16,7 +16,7 @@
 <div class="page news">
   <header class="page-head">
     <div>
-      <div class="eyebrow">Bronzebeard</div>
+      <div class="eyebrow">Atherion</div>
       <h1 class="h-display">News</h1>
     </div>
     <div class="toolbar" role="group" aria-label="Filter news">

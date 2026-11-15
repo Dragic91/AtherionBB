@@ -54,10 +54,10 @@ export const defaultSettings: FullSettings = {
   pinnedVersion: null,
   activeProfile: "pristine",
   profiles: {
-    pristine: { path: "D:\\Games\\Bronzebeard\\Standard", components: ["addon.questie", "addon.bb-ui"] },
-    hd: { path: "D:\\Games\\Bronzebeard\\Ultra-HD", components: ["addon.bb-ui", "hd.reshade"] },
+    pristine: { path: "D:\\Games\\Atherion\\Standard", components: ["addon.questie", "addon.bb-ui"] },
+    hd: { path: "D:\\Games\\Atherion\\Ultra-HD", components: ["addon.bb-ui", "hd.reshade"] },
   },
-  libraryRoot: "D:\\Games\\Bronzebeard",
+  libraryRoot: "D:\\Games\\Atherion",
   feedUrl: "https://feed.bronzebeard.lan",
   feedCaPin: null,
   realmEndpointOverride: null,
@@ -92,18 +92,18 @@ export const news: NewsItem[] = [
     id: "n-restoration",
     date: "2026-11-11",
     category: "news",
-    title: "The restoration begins",
-    summary: "Bronzebeard closed with every other Ascension realm. This project rebuilds it as a self-hosted realm.",
-    body: "# The restoration begins\n\nBronzebeard closed on 4 September 2026, together with every other Ascension realm. This project rebuilds it as a self-hosted realm on an open-source AzerothCore fork that already contains Warcraft Reborn.\n\n## What \"restored\" means here\n\nA system is only called done once it has been **tested on our realm** and the evidence is recorded.\n\n> Live characters are not coming back: their data never left Ascension's servers.",
+    title: "Welcome to Atherion",
+    summary: "Warcraft Reborn for the nine original classes on a level-60 world. Create your account and log in.",
+    body: "# Welcome to Atherion\n\nAtherion is Warcraft Reborn for the nine original classes: Wrath of the Lich King class kits and talent trees on a Vanilla+ world capped at level 60.\n\n- Create your account on the website\n- Let the launcher set up your 3.3.5a client\n- Log in and pick your class",
     image: "realm-bronzebeard",
   },
   {
     id: "n-connect",
     date: "2026-11-11",
     category: "news",
-    title: "How to connect during the test phase",
+    title: "How to connect",
     summary: "The realm uses the 3.3.5a client, build 12340. The launcher sets the realmlist for you.",
-    body: "# How to connect during the test phase\n\nThe realm uses the 3.3.5a client, build **12340**.\n\n1. Point the launcher at your client folder (first-run wizard).\n2. The launcher writes `Data\\enUS\\realmlist.wtf` and starts `Ascension.exe`.\n\n> A black screen at the realm list almost always means the client build is not 12340.",
+    body: "# How to connect\n\nThe realm uses the 3.3.5a client, build **12340**.\n\n1. Point the launcher at your client folder (first-run wizard).\n2. The launcher writes `Data\\enUS\\realmlist.wtf` and starts `Ascension.exe`.\n\n> A black screen at the realm list almost always means the client build is not 12340.",
     image: "map-ironforge",
   },
   {
@@ -128,9 +128,9 @@ export const news: NewsItem[] = [
     id: "n-reborn",
     date: "2026-11-04",
     category: "news",
-    title: "Warcraft Reborn: the nine classes in testing",
+    title: "Warcraft Reborn: the nine original classes",
     summary: "Character creation offers the stock nine classes with their Reborn spells and tooltips.",
-    body: "# Warcraft Reborn in testing\n\nThe realm runs as **Warcraft Reborn**: the original nine classes with their Reborn spell set.\n\n- Each class is tested in game before it is marked verified\n- Progress is tracked on the website's restoration counter",
+    body: "# Warcraft Reborn\n\nThe realm runs as **Warcraft Reborn**: the original nine classes with their Reborn spell set.\n\n- Wrath of the Lich King talent trees\n- New talents from level 10",
     image: "map-dunmorogh",
   },
   {
@@ -147,11 +147,11 @@ export const news: NewsItem[] = [
 export const slides: CarouselSlide[] = [
   {
     id: "s1",
-    kicker: "Restoration",
-    title: "Bronzebeard returns",
-    body: "The Warcraft Reborn realm, rebuilt as a self-hosted server on an open-source core. Every system is tested in game before it counts.",
+    kicker: "Atherion",
+    title: "Welcome to Atherion",
+    body: "Classic+ for the nine original classes: Wrath of the Lich King class kits on a level-60 world.",
     image: "realm-bronzebeard",
-    cta: "Read the story",
+    cta: "Read more",
     newsId: "n-restoration",
   },
   {
@@ -188,7 +188,7 @@ export const releases: Release[] = [
   { version: "1.1.3", channel: "stable", sequence: 20, createdAt: "2026-10-30T18:00:00Z", sizeBytes: 22_020_096, notes: "Hotfix: realm card text, dwarf priest Fear Ward cooldown.", rollbackOf: null, installed: true },
   { version: "1.1.2", channel: "stable", sequence: 19, createdAt: "2026-10-22T18:00:00Z", sizeBytes: 8_388_608, notes: "Hotfix: Reborn rogue combo points.", rollbackOf: null, installed: false },
   { version: "1.1.0", channel: "stable", sequence: 17, createdAt: "2026-10-12T18:00:00Z", sizeBytes: 412_090_368, notes: "Ultra-HD profile, addon components, signed realm.json.", rollbackOf: null, installed: false },
-  { version: "1.0.0", channel: "stable", sequence: 12, createdAt: "2026-09-28T18:00:00Z", sizeBytes: 46_170_898_432, notes: "First full Bronzebeard client release.", rollbackOf: null, installed: false },
+  { version: "1.0.0", channel: "stable", sequence: 12, createdAt: "2026-09-28T18:00:00Z", sizeBytes: 46_170_898_432, notes: "First full Atherion client release.", rollbackOf: null, installed: false },
 ];
 
 export const patchNotes: PatchNote[] = [
@@ -215,7 +215,7 @@ export const patchNotes: PatchNote[] = [
   },
   {
     version: "1.0.0", date: "2026-09-28", title: "First release", tags: ["Feature", "Server", "Client", "Launcher"],
-    items: ["First Bronzebeard client release for the restored realm.", "Our own launcher with ed25519-signed updates."],
+    items: ["First Atherion client release.", "Our own launcher with ed25519-signed updates."],
   },
 ];
 
@@ -228,7 +228,7 @@ export const devFeed: DevFeedEntry[] = [
 ];
 
 export const components: Component[] = [
-  { id: "addon.bb-ui", title: "Bronzebeard UI Fixes", description: "Interface fixes shipped with every release. Required.", category: "Core", dependsOn: [], profiles: ["pristine", "hd"], enabled: true, core: true, sizeBytes: 412_000, version: "1.2.0" },
+  { id: "addon.bb-ui", title: "Atherion UI Fixes", description: "Interface fixes shipped with every release. Required.", category: "Core", dependsOn: [], profiles: ["pristine", "hd"], enabled: true, core: true, sizeBytes: 412_000, version: "1.2.0" },
   { id: "addon.questie", title: "Questie", description: "Quest givers, objectives and turn-ins on your map and minimap.", category: "Quests", dependsOn: [], profiles: ["pristine", "hd"], enabled: true, core: false, sizeBytes: 21_400_000, version: "9.4.1" },
   { id: "addon.atlasloot", title: "AtlasLoot", description: "Browse loot tables for every dungeon and raid.", category: "Loot", dependsOn: ["addon.libs"], profiles: ["pristine", "hd"], enabled: false, core: false, sizeBytes: 14_100_000, version: "6.2.0" },
   { id: "addon.libs", title: "Ace3 Libraries", description: "Shared libraries used by several addons.", category: "Library", dependsOn: [], profiles: ["pristine", "hd"], enabled: false, core: false, sizeBytes: 1_900_000, version: "3.0.14" },
@@ -275,7 +275,7 @@ export const savedAccounts: SavedAccount[] = [
 ];
 
 export const friends: Friend[] = [
-  { id: "f1", name: "Brannoc", avatar: "B", presence: "playing", status: "Playing Bronzebeard · Lvl 60 Dwarf Hunter · Searing Gorge", favorite: true },
+  { id: "f1", name: "Brannoc", avatar: "B", presence: "playing", status: "Playing Atherion · Lvl 60 Dwarf Hunter · Searing Gorge", favorite: true },
   { id: "f2", name: "Hildegard", avatar: "H", presence: "online", status: "In the launcher", favorite: true },
   { id: "f3", name: "Tarvo", avatar: "T", presence: "away", status: "Away · 12 min", favorite: false },
   { id: "f4", name: "Ysolde", avatar: "Y", presence: "dnd", status: "In a dungeon: do not disturb", favorite: false },
@@ -348,11 +348,11 @@ export const wtfBackups: WtfBackup[] = [
 export const errorCodes: ErrorCodeHelp[] = [
   { code: "BB-FEED-401", title: "Feed sign-in expired", fix: "Sign in again on the Account page. Your files are safe; the launcher just needs a fresh feed token." },
   { code: "BB-FEED-DNS", title: "Feed not found", fix: "Check that you are on the home network or Tailscale is connected. Diagnostics → Network shows which address was tried." },
-  { code: "BB-SIG-INVALID", title: "Release signature invalid", fix: "Do not continue. The update was not signed by Bronzebeard. Export diagnostics and tell the owner." },
+  { code: "BB-SIG-INVALID", title: "Release signature invalid", fix: "Do not continue. The update was not signed by Atherion. Export diagnostics and tell the owner." },
   { code: "BB-DISK-FULL", title: "Not enough disk space", fix: "Free the amount shown in the message, or move the library to another drive in Settings → Game." },
   { code: "BB-LOCKED", title: "A game file is in use", fix: "Close the game (and any tool reading its folder), then press Retry. Nothing was changed — the update rolled back." },
   { code: "BB-HASH", title: "Download corrupted", fix: "Press Retry. The file is fetched again automatically; if it repeats, check your network or disable the bandwidth limiter." },
-  { code: "BB-GAME-RUNNING", title: "Game already running", fix: "Bronzebeard is already open. Switch to it, or close it before updating." },
+  { code: "BB-GAME-RUNNING", title: "Game already running", fix: "Atherion is already open. Switch to it, or close it before updating." },
   { code: "BB-DBC-MISMATCH", title: "Client and server data differ", fix: "Update the client to the release the realm expects. Playing with mismatched data causes missing spells and items." },
 ];
 

@@ -41,7 +41,7 @@
 <div class="page">
   <header class="page-head">
     <div>
-      <div class="eyebrow">Bronzebeard</div>
+      <div class="eyebrow">Atherion</div>
       <h1 class="h-display">Tools & Diagnostics</h1>
       <p>Everything support would ask for, in one place. Nothing leaves this PC unless you send it.</p>
     </div>

@@ -203,7 +203,7 @@ fn device_name() -> String {
         .take(48)
         .collect();
     if n.trim().is_empty() {
-        "Bronzebeard Launcher".into()
+        "Atherion Launcher".into()
     } else {
         format!("Launcher on {n}")
     }

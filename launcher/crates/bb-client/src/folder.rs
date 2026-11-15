@@ -246,7 +246,7 @@ pub fn validate(path: &Path, purpose: Purpose, ctx: &FolderCtx) -> FolderReport 
     if let Some(code) = normal_path_problem(&s) {
         let m = match code {
             "network" => "network shares are not supported".to_string(),
-            "not_absolute" => "use a full path like D:\\Games\\Bronzebeard\\Standard".into(),
+            "not_absolute" => "use a full path like D:\\Games\\Atherion\\Standard".into(),
             "drive_root" => "a drive root cannot be used; pick a folder on it".into(),
             "too_long" => format!("path is longer than {MAX_PATH_LEN} characters"),
             _ => "path is not in normal form (no .., no trailing \\)".into(),
@@ -319,7 +319,7 @@ pub fn validate(path: &Path, purpose: Purpose, ctx: &FolderCtx) -> FolderReport 
             if !matches!(c, Contents::Missing | Contents::Empty | Contents::Profile) {
                 add(
                     "not_empty",
-                    "the folder must be empty (or an existing Bronzebeard profile)".into(),
+                    "the folder must be empty (or an existing Atherion profile)".into(),
                 );
             }
             if baseline {
@@ -389,6 +389,7 @@ pub fn detect_clients() -> Vec<PathBuf> {
         for rel in [
             "Bronzebeard\\game\\client",
             "Bronzebeard\\Client",
+            "Games\\Atherion\\Standard",
             "Games\\Bronzebeard\\Standard",
             "Games\\Ascension\\client",
         ] {

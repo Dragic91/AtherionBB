@@ -125,7 +125,7 @@ let engine: EngineState = {
 };
 
 let realm: RealmStatus = {
-  name: "Bronzebeard - Warcraft Reborn",
+  name: "Atherion - Warcraft Reborn",
   online: "online",
   playersOnline: 47,
   population: "Medium",
@@ -199,7 +199,7 @@ function runUpdate() {
       repairMode = false;
       frac = 0;
       setEngine({ play: "Ready", progress: null, installedVersion: engine.targetVersion, updateBytes: 0, updateFiles: 0, lastVerifiedAt: Date.now() });
-      pushNotice({ level: "success", title: "Bronzebeard is up to date", body: `Release ${engine.targetVersion} installed and verified.` });
+      pushNotice({ level: "success", title: "Atherion is up to date", body: `Release ${engine.targetVersion} installed and verified.` });
     }
   }, 200);
 }
@@ -587,11 +587,11 @@ export async function diagnosticsGet(): Promise<Diagnostics> {
 }
 export async function diagnosticsExport(): Promise<string> {
   await wait(1400);
-  return "C:\\Users\\you\\Desktop\\Bronzebeard-diagnostics-20261111-2042.zip";
+  return "C:\\Users\\you\\Desktop\\Atherion-diagnostics-20261111-2042.zip";
 }
 export async function diagnosticsSummary(): Promise<string> {
   return [
-    "Bronzebeard launcher 0.2.0 (stable)",
+    "Atherion launcher 0.2.0 (stable)",
     `Client ${engine.installedVersion ?? "none"} · profile ${engine.profile} · state ${engine.play}`,
     `Realm ${realm.online} · ${realm.playersOnline} players · ${realm.endpoint.id} ${realm.endpoint.host}`,
     "Feed feed.bronzebeard.lan · signature OK · journal clean",
@@ -731,7 +731,7 @@ export async function chatSend(_friendId: string, text: string): Promise<ChatMes
 export async function presenceSet(_p: Friend["presence"]): Promise<void> {}
 
 // ---- tray (rendered natively by src-tauri; the UI shows a preview in Settings)
-export const trayMenu = ["Play Bronzebeard", "Standard ▸ Ultra-HD", "Pause updates", "Check for updates", "Open launcher", "Quit"];
+export const trayMenu = ["Play Atherion", "Standard ▸ Ultra-HD", "Pause updates", "Check for updates", "Open launcher", "Quit"];
 
 // ---- window
 export async function windowAction(_a: "minimize" | "toggleMaximize" | "close"): Promise<void> {}
@@ -739,7 +739,7 @@ export async function windowAction(_a: "minimize" | "toggleMaximize" | "close"):
 // ---- Discord community card (D-028a). Invite URL comes from config; empty → card hidden.
 export async function discordGet(): Promise<import("./types").DiscordInfo> {
   await wait(350);
-  return { inviteUrl: "https://discord.gg/bronzebeard-example", online: 214, members: 1_386, name: "Bronzebeard Community" };
+  return { inviteUrl: "https://discord.gg/bronzebeard-example", online: 214, members: 1_386, name: "Atherion Community" };
 }
 
 // ---- facade extras (real engine has these too; see launcher/engine-ts/src/facade)
@@ -753,7 +753,7 @@ export async function feedConnect(feedUrl: string, _token?: string): Promise<imp
   return { ok, tokenStored: true, version: ok ? "1.2.0" : null, channel: "stable", offline: false, error: ok ? null : { code: "invalid_input", message: "The address must start with https://" } };
 }
 export async function wizardSuggestions(): Promise<import("./types").WizardSuggestions> {
-  return { libraryRoot: "D:\Games\Bronzebeard", suggested: { pristine: "D:\Games\Bronzebeard\Standard", hd: "D:\Games\Bronzebeard\Ultra-HD" }, clients: ["E:\Bronzebeard\game\client"] };
+  return { libraryRoot: "D:\Games\Atherion", suggested: { pristine: "D:\Games\Atherion\Standard", hd: "D:\Games\Atherion\Ultra-HD" }, clients: ["E:\Bronzebeard\game\client"] };
 }
 /** Mock: the dev server serves static/client-art itself (no runtime cache). */
 export async function clientArtStatus(): Promise<import("./types").ClientArtInfo> {

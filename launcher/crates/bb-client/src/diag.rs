@@ -99,7 +99,7 @@ pub fn collect(input: &DiagInput) -> Vec<(String, Vec<u8>)> {
     ));
     let si = crate::system::info();
     let mut summary = format!(
-        "Bronzebeard diagnostics {}\nos: {} (build {})\ncpu: {} x{}\nram: {} MiB\n",
+        "Atherion diagnostics {}\nos: {} (build {})\ncpu: {} x{}\nram: {} MiB\n",
         crate::stamp(),
         si.os,
         si.os_build,
@@ -166,13 +166,13 @@ pub fn preview(input: &DiagInput) -> Vec<DiagEntry> {
         .collect()
 }
 
-/// Write `Bronzebeard-diagnostics-<ts>.zip` into `dest_dir` (the Desktop by default).
+/// Write `Atherion-diagnostics-<ts>.zip` into `dest_dir` (the Desktop by default).
 pub fn export(input: &DiagInput, dest_dir: &Path) -> Result<PathBuf> {
     let mut z = crate::zip::ZipWriter::new();
     for (n, b) in collect(input) {
         z.add(&n, &b)?;
     }
-    let out = dest_dir.join(format!("Bronzebeard-diagnostics-{}.zip", crate::stamp()));
+    let out = dest_dir.join(format!("Atherion-diagnostics-{}.zip", crate::stamp()));
     crate::replace_file(&out, &z.finish())?;
     Ok(out)
 }

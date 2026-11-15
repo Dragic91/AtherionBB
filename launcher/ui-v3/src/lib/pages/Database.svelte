@@ -48,7 +48,7 @@
   </div>
 
   <section class="panel res" aria-live="polite">
-    {#if !q && type === "all"}<div class="hint-row"><Icon name="star" size={14} />No search yet — showing the legendary items of Bronzebeard.</div>{/if}
+    {#if !q && type === "all"}<div class="hint-row"><Icon name="star" size={14} />No search yet — showing the legendary items of Atherion.</div>{/if}
     {#if !results}
       {#each [0, 1, 2, 3, 4] as _}<div class="skel row-skel"></div>{/each}
     {:else if !results.length}

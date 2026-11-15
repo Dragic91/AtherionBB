@@ -112,7 +112,7 @@ pub fn defaults(exe_dir: Option<&Path>) -> Defaults {
         .filter(|d| d.len() == 2)
         .unwrap_or_else(|| "C:".into());
     let mut d = Defaults {
-        library_root: format!("{drive}\\Games\\Bronzebeard"),
+        library_root: format!("{drive}\\Games\\Atherion"),
         feed_url: String::new(),
         feed_ca_pin: None,
     };
@@ -174,11 +174,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(defaults(Some(t.path())).feed_url, "");
-        assert!(
-            defaults(None)
-                .library_root
-                .ends_with("\\Games\\Bronzebeard")
-        );
+        assert!(defaults(None).library_root.ends_with("\\Games\\Atherion"));
     }
 }
 

@@ -1424,7 +1424,7 @@ pub fn start_scheduler(app: AppHandle) {
 /// The native tray menu, top to bottom (`id`, label). `-` = separator. The UI previews it via
 /// `tray_menu`; "Profile" is a submenu with the two profiles.
 pub const TRAY_MENU: [(&str, &str); 7] = [
-    ("play", "Play Bronzebeard"),
+    ("play", "Play Atherion"),
     ("profile", "Profile"),
     ("pause", "Pause / resume updates"),
     ("check", "Check for updates"),
@@ -1507,7 +1507,7 @@ pub fn build_tray(app: &tauri::App) -> tauri::Result<()> {
         &[&play_i, &prof_m, &pause_i, &check_i, &show_i, &sep, &quit_i],
     )?;
     let mut b = TrayIconBuilder::with_id("main")
-        .tooltip("Bronzebeard")
+        .tooltip("Atherion")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, ev| match ev.id.as_ref() {
@@ -1578,7 +1578,7 @@ mod tests {
     #[test]
     fn tray_menu_preview_matches_native_menu() {
         let m = super::tray_menu();
-        assert_eq!(m.first().map(String::as_str), Some("Play Bronzebeard"));
+        assert_eq!(m.first().map(String::as_str), Some("Play Atherion"));
         assert_eq!(m.last().map(String::as_str), Some("Quit"));
         assert!(m.iter().any(|l| l.starts_with("Profile ▸")));
         assert_eq!(m.len(), super::TRAY_MENU.len() - 1, "separator not listed");

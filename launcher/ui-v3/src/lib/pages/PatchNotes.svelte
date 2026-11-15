@@ -30,7 +30,7 @@
 <div class="page">
   <header class="page-head">
     <div>
-      <div class="eyebrow">Bronzebeard</div>
+      <div class="eyebrow">Atherion</div>
       <h1 class="h-display">Patch Notes</h1>
     </div>
     <div class="toolbar" role="group" aria-label="Filter by tag">

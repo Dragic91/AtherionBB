@@ -40,7 +40,7 @@
 </script>
 
 <div class="game">
-  <section class="outer" aria-label="Bronzebeard">
+  <section class="outer" aria-label="Atherion">
     <div class="hero" class:less={app.heroCollapsed}>
       {#if !app.heroCollapsed}
         <div class="art" transition:fade={{ duration: app.reducedMotion ? 0 : 220 }}><HeroVideo loop={IRONFORGE_LOOP} position="62% 42%" /></div>
@@ -68,14 +68,14 @@
           {#snippet trigger()}
             <Logo variant="mark" size={34} />
             <span class="vc-t">
-              <span class="vc-n">Bronzebeard {channel === "test" ? "PTR" : "Live"}</span>
+              <span class="vc-n">Atherion {channel === "test" ? "PTR" : "Live"}</span>
               <span class="vc-s">{#if e?.installedChannel && e.installedChannel !== channel}{e.installedChannel === "test" ? "PTR" : "Live"} build installed{:else}{profile === "hd" ? "Ultra-HD" : "Standard"} · {app.session?.account.name ?? "—"}{/if}</span>
             </span>
             <Icon name="chevRight" size={22} stroke={2} />
           {/snippet}
           {#snippet children(close)}
             <div class="mi-head">Game version</div>
-            {#each [["stable", "Bronzebeard Live", "3.3.5a · stable channel"], ["test", "Bronzebeard PTR", "Public test realm · test channel"]] as [v, n, s]}
+            {#each [["stable", "Atherion Live", "3.3.5a · stable channel"], ["test", "Atherion PTR", "Public test realm · test channel"]] as [v, n, s]}
               <button class="mi" role="menuitemradio" aria-checked={channel === v} disabled={locked} onclick={() => { close(); app.switchChannel(v as "stable" | "test", "version-menu"); }}>
                 <Logo variant="mark" size={22} /><span class="grow"><b>{n}</b><br /><span class="dim">{s}</span></span>{#if channel === v}<Icon name="check" size={16} />{/if}
               </button>
@@ -95,7 +95,7 @@
     </div>
 
     <div class="title-row">
-      <h1>Bronzebeard — Warcraft Reborn</h1>
+      <h1>Atherion — Warcraft Reborn</h1>
       <div class="sc">
         {#each shortcuts as s}
           <button class="btn sm tinted" onclick={() => app.go(s.id)}><Icon name={s.icon} size={15} />{s.label}</button>

@@ -43,7 +43,7 @@
     if (!/^\d{2}:\d{2}$/.test(draft.updateSchedule.from) || !/^\d{2}:\d{2}$/.test(draft.updateSchedule.to)) e.updateSchedule = "Use HH:MM.";
     if (!/^\d{3,5}x\d{3,5}$/.test(draft.resolution)) e.resolution = "Like 1920x1080.";
     for (const [p, v] of Object.entries(draft.profiles)) {
-      if (v && !/^[A-Za-z]:\\/.test(v.path)) e[`profile-${p}`] = "Absolute path on a local drive, e.g. D:\\Games\\Bronzebeard";
+      if (v && !/^[A-Za-z]:\\/.test(v.path)) e[`profile-${p}`] = "Absolute path on a local drive, e.g. D:\\Games\\Atherion";
       if (v && v.path.length >= 120) e[`profile-${p}`] = "Shorter than 120 characters.";
     }
     if (!/^[A-Za-z]:\\/.test(draft.libraryRoot)) e.libraryRoot = "Absolute path on a local drive.";
@@ -232,7 +232,7 @@
         {#snippet v4()}<span class="mono dim">{draft.window.w}×{draft.window.h}{draft.window.maximized ? " · maximized" : ""} · schema v{draft.schemaVersion}</span>{/snippet}
         {@render row("Window", "Restored on start", v4)}
         <div class="tray">
-          <div class="tray-l"><b>Tray menu</b><span class="dim">Right-click the Bronzebeard icon next to the clock</span></div>
+          <div class="tray-l"><b>Tray menu</b><span class="dim">Right-click the Atherion icon next to the clock</span></div>
           <ul class="tray-menu" aria-label="Tray menu preview">
             {#each engine.trayMenu as item, i}
               <li class:sep={i === 3 || i === 5}>{item}</li>

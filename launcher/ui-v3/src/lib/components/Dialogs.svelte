@@ -66,7 +66,7 @@
     {/snippet}
   </Modal>
 {:else if d?.kind === "repair"}
-  <Modal title="Repair Bronzebeard" eyebrow="Verify + restore" tone="warn" onclose={close} width={560}>
+  <Modal title="Repair Atherion" eyebrow="Verify + restore" tone="warn" onclose={close} width={560}>
     <p>Repair checks every file of the <b>{app.settings?.activeProfile === "hd" ? "Ultra-HD" : "Standard"}</b> profile against the signed release and restores what differs. It runs as one transaction: if anything fails, nothing changes.</p>
     <ul class="ticks">
       <li><Icon name="check" size={15} />Missing and modified game files are restored</li>
@@ -84,7 +84,7 @@
   </Modal>
 {:else if d?.kind === "launch-prompt"}
   <Modal title="While you play…" eyebrow="First launch" onclose={close} width={520}>
-    <p>What should the launcher do once Bronzebeard starts? It always comes back when the game closes.</p>
+    <p>What should the launcher do once Atherion starts? It always comes back when the game closes.</p>
     <div class="choices" role="radiogroup" aria-label="When the game starts">
       {#each [["minimize", "Minimize", "Stays on the taskbar"], ["tray", "Send to tray", "Hidden next to the clock"], ["keep-open", "Keep open", "Stays where it is"], ["close", "Close", "Quit the launcher"]] as const as [v, l, h]}
         <button class="choice" role="radio" aria-checked={launchChoice === v} onclick={() => (launchChoice = v)}><b>{l}</b><span>{h}</span></button>
@@ -98,7 +98,7 @@
   </Modal>
 {:else if d?.kind === "close-prompt"}
   <Modal title="Close the launcher?" onclose={close} width={480}>
-    <p>Keep Bronzebeard in the tray to finish downloads in the background and get update and maintenance alerts.</p>
+    <p>Keep Atherion in the tray to finish downloads in the background and get update and maintenance alerts.</p>
     <div class="choices three" role="radiogroup" aria-label="Close button behaviour">
       {#each [["tray", "Send to tray"], ["minimize", "Minimize"], ["close", "Quit"]] as const as [v, l]}
         <button class="choice" role="radio" aria-checked={closeChoice === v} onclick={() => (closeChoice = v)}><b>{l}</b></button>
@@ -129,7 +129,7 @@
     {/snippet}
   </Modal>
 {:else if d?.kind === "crash"}
-  <Modal title="Bronzebeard closed unexpectedly" eyebrow={`Exit code ${d.exitCode}`} tone="danger" onclose={close} width={500}>
+  <Modal title="Atherion closed unexpectedly" eyebrow={`Exit code ${d.exitCode}`} tone="danger" onclose={close} width={500}>
     <p>The game stopped with an error. A diagnostics bundle with the crash log, your launcher log and system info helps the owner find the cause. Nothing is uploaded — you choose where to send it.</p>
     {#snippet actions()}
       <button class="btn ghost" onclick={close}>Dismiss</button>

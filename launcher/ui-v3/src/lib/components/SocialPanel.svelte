@@ -37,8 +37,8 @@
   }
 </script>
 
-{#snippet avatar(letter: string, pres: Friend["presence"] | null, big = false)}
-  <span class="av" class:big><span class="av-img" aria-hidden="true">{letter}</span>{#if pres}<i class="pres {pres}"></i>{/if}</span>
+{#snippet avatar(pres: Friend["presence"] | null, big = false)}
+  <span class="av" class:big><span class="av-img" aria-hidden="true"><img class="brand-av" src="/brand/atherion-crest-64.webp" alt="" draggable="false" /></span>{#if pres}<i class="pres {pres}"></i>{/if}</span>
 {/snippet}
 
 {#snippet group(id: string, label: string, icon: "star" | "users", list: Friend[])}
@@ -50,9 +50,9 @@
   {#if open[id]}
     {#each list as f (f.id)}
       <button class="friend" class:off={f.presence === "offline"} onclick={() => (app.chatOpen = true)}>
-        {@render avatar(f.avatar, f.presence)}
+        {@render avatar(f.presence)}
         <span class="ft"><span class="fn">{f.name}<span class="sr-only">, {presenceLabel[f.presence]}.</span></span><span class="fs">{f.status}</span></span>
-        {#if f.presence === "playing"}<span class="game" title="Playing Bronzebeard"><Logo variant="mark" size={22} /></span>{/if}
+        {#if f.presence === "playing"}<span class="game" title="Playing Atherion"><Logo variant="mark" size={22} /></span>{/if}
       </button>
     {/each}
   {/if}
@@ -61,10 +61,10 @@
 <aside class="social" class:collapsed={app.socialCollapsed} aria-label="Friends and community">
   {#if app.socialCollapsed}
     <div class="strip">
-      <button class="self" aria-label={`${me}, open friends panel`} onclick={() => (app.socialCollapsed = false)}>{@render avatar(me[0], playing ? "playing" : presence)}</button>
+      <button class="self" aria-label={`${me}, open friends panel`} onclick={() => (app.socialCollapsed = false)}>{@render avatar(playing ? "playing" : presence)}</button>
       <span class="sep"></span>
       {#each (friends ?? []).filter((f) => f.presence !== "offline") as f}
-        <button class="self" title={`${f.name} — ${f.status}`} aria-label={`${f.name}, ${presenceLabel[f.presence]}`} onclick={() => (app.socialCollapsed = false)}>{@render avatar(f.avatar, f.presence)}</button>
+        <button class="self" title={`${f.name} — ${f.status}`} aria-label={`${f.name}, ${presenceLabel[f.presence]}`} onclick={() => (app.socialCollapsed = false)}>{@render avatar(f.presence)}</button>
       {/each}
       <span class="grow"></span>
       <button class="icon-btn" aria-label="Chats and Groups" title="Chats and Groups" onclick={() => (app.chatOpen = true)}><Icon name="chats" size={18} /></button>
@@ -73,7 +73,7 @@
   {:else}
     <div class="inner">
       <div class="me">
-        {@render avatar(me[0], playing ? "playing" : presence, true)}
+        {@render avatar(playing ? "playing" : presence, true)}
         <div class="who">
           <Popover label="Account" textTrigger width={240} align="left" buttonClass="name-btn" bind:open={acctOpen}>
             {#snippet trigger()}<span class="name">{me}</span><Icon name="chevDown" size={14} stroke={2} />{/snippet}
@@ -93,7 +93,7 @@
               <button class="mi" onclick={async () => { close(); await engine.authLogout(); app.session = null; }}><Icon name="logout" size={15} /><span class="grow">Log out</span></button>
             {/snippet}
           </Popover>
-          <span class="status">{playing ? "Playing Bronzebeard" : presenceLabel[presence]}</span>
+          <span class="status">{playing ? "Playing Atherion" : presenceLabel[presence]}</span>
         </div>
         <button class="icon-btn pop-out" aria-label="Open friends in a separate window" title="Pop out" onclick={() => app.toast("info", "The friends window opens with the social service (P16.5)")}><Icon name="popout" size={18} /></button>
       </div>

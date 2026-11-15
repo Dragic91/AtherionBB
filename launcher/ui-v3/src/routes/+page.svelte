@@ -127,7 +127,7 @@
 </script>
 
 <svelte:window onkeydown={keys} />
-<svelte:head><title>Bronzebeard · {PAGE_TITLES[app.page]}</title></svelte:head>
+<svelte:head><title>Atherion · {PAGE_TITLES[app.page]}</title></svelte:head>
 
 <a class="skip" href="#main">Skip to content</a>
 

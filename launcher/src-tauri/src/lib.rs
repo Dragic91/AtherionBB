@@ -1,4 +1,4 @@
-//! Bronzebeard launcher shell (LAUNCHER.md §6). P16.2 scope: frameless window with custom title
+//! Atherion launcher shell (LAUNCHER.md §6). P16.2 scope: frameless window with custom title
 //! bar, settings load/save with the §2.8 sanitiser, single instance, structured logging.
 
 pub mod account;
@@ -252,7 +252,7 @@ pub fn run() {
             let geom = st.settings.lock().expect("settings lock").window.clone();
             let mut b =
                 WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                    .title("Bronzebeard")
+                    .title("Atherion")
                     .inner_size(geom.w as f64, geom.h as f64)
                     .min_inner_size(settings::MIN_W as f64, settings::MIN_H as f64)
                     .decorations(false)
@@ -309,7 +309,7 @@ pub fn run() {
             }
         })
         .run(tauri::generate_context!())
-        .expect("error while running the Bronzebeard launcher");
+        .expect("error while running the Atherion launcher");
 }
 
 /// Exclusive lock file in a portable data dir (released when the process exits).
@@ -412,8 +412,22 @@ mod tests {
                 || b.starts_with(&[0xff, 0xd8, 0xff])
                 || (b.len() > 12 && &b[..4] == b"RIFF" && &b[8..12] == b"WEBP")
         }
+        // The one exception: the owner's Atherion logo art (not client art), `brand/atherion-{crest,emblem}-<n>.webp`,
+        // only when byte-identical to the committed brand kit (repo brand/atherion/web/).
+        let kit = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../brand/atherion/web");
+        let brand_name = |rel: &str| -> Option<String> {
+            let name = rel.trim_start_matches('/').strip_prefix("brand/")?;
+            let ok = (name.starts_with("atherion-crest-") || name.starts_with("atherion-emblem-"))
+                && name.ends_with(".webp")
+                && !name.contains('/');
+            ok.then(|| name.to_string())
+        };
+        let brand_ok = |rel: &str, bytes: &[u8]| -> bool {
+            brand_name(rel).is_some_and(|n| std::fs::read(kit.join(n)).is_ok_and(|k| k == bytes))
+        };
         let dist = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ui-v3/build");
         let mut files = 0;
+        let mut brand_files = 0;
         let mut stack = vec![dist.clone()];
         while let Some(d) = stack.pop() {
             for e in std::fs::read_dir(&d)
@@ -431,17 +445,20 @@ mod tests {
                     .unwrap()
                     .to_string_lossy()
                     .replace('\\', "/");
+                let bytes = std::fs::read(&p).unwrap();
+                if brand_ok(&rel, &bytes) {
+                    brand_files += 1;
+                    continue;
+                }
                 assert!(
                     !bad_name(&rel),
                     "client art or raster image in the bundle: {rel}"
                 );
-                assert!(
-                    !bad_magic(&std::fs::read(&p).unwrap()),
-                    "image bytes in the bundle: {rel}"
-                );
+                assert!(!bad_magic(&bytes), "image bytes in the bundle: {rel}");
             }
         }
         assert!(files > 0);
+        eprintln!("brand files (identical to brand/atherion/web): {brand_files}");
         #[cfg(not(dev))]
         {
             let ctx: tauri::Context<tauri::Wry> = tauri::generate_context!();
@@ -451,6 +468,17 @@ mod tests {
                 "assets embedded: {keys:?}"
             );
             for k in &keys {
+                if let Some(n) = brand_name(k) {
+                    let embedded = ctx
+                        .assets()
+                        .get(&k.as_str().into())
+                        .expect("embedded asset");
+                    assert!(
+                        std::fs::read(kit.join(&n)).is_ok_and(|b| b == embedded.as_ref()),
+                        "brand asset differs from brand/atherion/web: {k}"
+                    );
+                    continue;
+                }
                 assert!(!bad_name(k), "client art embedded in the app: {k}");
             }
             eprintln!("embedded assets checked: {}", keys.len());

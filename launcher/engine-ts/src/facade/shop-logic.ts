@@ -165,7 +165,7 @@ export const SHOP_ERRORS: Record<string, string> = {
 
 /** UI-side texts (checks done before a request is sent; not API codes). */
 export const SHOP_UI_TEXT = {
-  unknown_character: "No character with that name on Bronzebeard.",
+  unknown_character: "No character with that name on Atherion.",
   own_account: "That character is on your own account. Pick it under “For me” instead.",
 };
 
@@ -178,7 +178,7 @@ export function shopErrorText(e: { code?: string; message?: string } | null | un
 /** Text of a notice (the API's own title/body win), as the shell's toast composes it. */
 export function noticeText(n: ShopNotice, names: string[] = []): { title: string; body: string } {
   const what = names.length === 0 ? null : names.length === 1 ? names[0] : `${names[0]} and ${names.length - 1} more`;
-  let t = "Bronzebeard Shop";
+  let t = "Atherion Shop";
   let b = "Something changed in your shop account.";
   switch (n.kind) {
     case "delivered":

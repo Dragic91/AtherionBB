@@ -9,8 +9,6 @@
 
 # --- key art ---
 Interface\GLUES\RealmList\Bronzebeard.blp | realm-bronzebeard | Bronzebeard realm-card art (Magni): news/featured card art, hero still fallback | sm=720
-Interface\GLUES\RealmList\RealmTitles\Bronzebeard.blp | realm-title-bronzebeard | realm title lettering: Home carousel, game-page hero, welcome | trim
-Interface\GLUES\RealmList\RealmTitles\Bronzebeard.blp | realm-title-mark | app mark: the B of the realm title (top-left, favourites, presence) | crop=14,60,102,181
 Interface\GLUES\LOADINGSCREENS\loadscreenblackrockdepthsWIDE.blp | ls-blackrock-depths | news/featured card art; patch notes | crop=0,256,2048,870 sm=720
 Interface\GLUES\LOADINGSCREENS\loadscreenmoltencoreWIDE.blp | ls-molten-core | Ultra-HD card art; wizard Ultra-HD tile; hero still fallback | crop=0,256,2048,870 sm=720
 Interface\GLUES\LOADINGSCREENS\loadscreenblackwinglairWIDE.blp | ls-blackwing-lair | news card art | crop=0,256,2048,870 sm=720

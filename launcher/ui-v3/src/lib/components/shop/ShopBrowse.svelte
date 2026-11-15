@@ -94,9 +94,9 @@
       <label class="sr-only" for="sb-origin">Origin</label>
       <select id="sb-origin" class="input sel" value={shop.query.origin ?? ""} onchange={(e) => set({ origin: ((e.currentTarget as HTMLSelectElement).value || undefined) as ShopQuery["origin"] })}>
         <option value="">Any origin</option>
-        <option value="ascension-custom">Ascension custom</option>
+        <option value="ascension-custom">Custom design</option>
         <option value="blizzard-model">Blizzard model</option>
-        <option value="bronzebeard">Bronzebeard</option>
+        <option value="bronzebeard">Realm original</option>
       </select>
       <span class="range" role="group" aria-label="Price in Donation Points">
         <label class="sr-only" for="sb-min">Lowest price (DP)</label>

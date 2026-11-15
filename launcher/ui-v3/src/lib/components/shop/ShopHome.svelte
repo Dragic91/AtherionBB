@@ -40,7 +40,7 @@
 </script>
 
 <div class="home">
-  <h1 class="sr-only">Bronzebeard Shop</h1>
+  <h1 class="sr-only">Atherion Shop</h1>
   <section class="banner" aria-roledescription="carousel" aria-label="Featured offers" onpointerenter={() => (hover = true)} onpointerleave={() => (hover = false)}>
     <div class="bg" aria-hidden="true">{#key cur?.sku}<img src={shopEventArt(cur?.sale?.label)} use:artFallback={art("ls-blackwing-lair")} alt="" />{/key}</div>
     {#if cur}
@@ -73,7 +73,7 @@
         <button class="pause" aria-label={paused ? "Play the featured rotation" : "Pause the featured rotation"} aria-pressed={paused} onclick={() => (paused = !paused)}><Icon name={paused ? "play" : "pause"} size={12} stroke={2.4} /></button>
       {/if}
     {:else if catalog}
-      <div class="copy"><span class="kick">Bronzebeard Shop</span><h2>Cosmetics and convenience</h2><p>Nothing is featured right now. Browse the categories on the left.</p></div>
+      <div class="copy"><span class="kick">Atherion Shop</span><h2>Cosmetics and convenience</h2><p>Nothing is featured right now. Browse the categories on the left.</p></div>
     {:else}
       <div class="skel fill"></div>
     {/if}

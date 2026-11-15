@@ -29,7 +29,7 @@ if ((Split-Path $File -Leaf) -ieq 'mpqcli.exe') { Write-Output "not signed (thir
 $signtool = Find-SignTool
 $sec = (Get-Content -Raw "$Pfx.pass").Trim() | ConvertTo-SecureString
 $pw = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
-$common = @('sign', '/fd', 'SHA256', '/f', $Pfx, '/p', $pw, '/d', 'Bronzebeard Launcher')
+$common = @('sign', '/fd', 'SHA256', '/f', $Pfx, '/p', $pw, '/d', 'Atherion Launcher')
 foreach ($ts in $TimestampUrls) {
   $out = & $signtool @common '/tr' $ts '/td' 'SHA256' $File 2>&1
   if ($LASTEXITCODE -eq 0) { Write-Output "signed (timestamp $ts): $File"; exit 0 }

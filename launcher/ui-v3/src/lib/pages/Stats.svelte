@@ -55,7 +55,7 @@
 <div class="page">
   <header class="page-head">
     <div>
-      <div class="eyebrow">Bronzebeard</div>
+      <div class="eyebrow">Atherion</div>
       <h1 class="h-display">Stats</h1>
       <p>Totals across every character on {app.session?.account.name ?? "your account"}.</p>
     </div>

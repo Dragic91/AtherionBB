@@ -15,7 +15,7 @@
   const view = $derived.by<View>(() => {
     if (!e) return { label: "…", disabled: true, tone: "grey", aria: "Loading" };
     switch (e.play) {
-      case "NoProfile": return { label: "Install", disabled: false, tone: "blue", aria: "Install Bronzebeard" };
+      case "NoProfile": return { label: "Install", disabled: false, tone: "blue", aria: "Install Atherion" };
       case "Checking": return { label: "Checking…", disabled: true, tone: "grey", aria: "Checking files" };
       case "UpdateAvailable": return { label: "Update", disabled: false, tone: "blue", aria: `Update to ${e.targetVersion}, ${bytes(e.updateBytes)}` };
       case "Updating": {
@@ -24,7 +24,7 @@
         return { label: busy ? (ph === "verifying" ? "Verifying…" : "Applying…") : "Pause", disabled: busy, tone: "grey", aria: busy ? "Applying update" : `Pause update at ${pct} percent` };
       }
       case "Paused": return { label: "Resume", disabled: false, tone: "blue", aria: "Resume update" };
-      case "Ready": return { label: "Play", disabled: false, tone: "blue", aria: "Play Bronzebeard" };
+      case "Ready": return { label: "Play", disabled: false, tone: "blue", aria: "Play Atherion" };
       case "Launching": return { label: "Launching…", disabled: true, tone: "blue", aria: "Launching" };
       case "GameRunning": return { label: "Playing", disabled: true, tone: "grey", aria: "Game running" };
       case "Blocked":

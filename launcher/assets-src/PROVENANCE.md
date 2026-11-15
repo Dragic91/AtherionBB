@@ -1,4 +1,9 @@
-# Asset provenance — Bronzebeard launcher
+# Asset provenance — Atherion launcher (legacy ui/ and ui-v2/ design studies)
+
+> **2026-11-15 Atherion rebrand:** the shipped app (ui-v3 + `src-tauri/icons/`) uses only the owner's Atherion logo art
+> from `brand/atherion/` (see `brand/atherion/README.md`). The placeholder marks below (`assets-src/crest.svg` anvil
+> hexagon, `assets-src/hero-hall.svg`) were deleted; the copies inside the retired design studies `ui/` and `ui-v2/`
+> (never embedded or shipped since P16.6) are historical.
 
 Every visual asset shipped by the launcher is listed here. Rule (LAUNCHER.md §7): original art made
 for this project, or SIL OFL fonts bundled locally. No Blizzard, Ascension or CoA logos, icons, fonts,

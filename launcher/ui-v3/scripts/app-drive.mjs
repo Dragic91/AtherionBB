@@ -44,7 +44,7 @@ try {
     }
     case "page": {
       // page <tab label | app page> <shot>
-      const map = { home: "HOME", news: "NEWS", armory: "ARMORY", database: "DATABASE", game: "BRONZEBEARD" };
+      const map = { home: "HOME", news: "NEWS", armory: "ARMORY", database: "DATABASE", game: "ATHERION" };
       if (map[args[0]]) await go(map[args[0]]);
       else await page.evaluate((p) => document.dispatchEvent(new CustomEvent("noop", { detail: p })), args[0]);
       await page.waitForTimeout(2500);
@@ -72,7 +72,7 @@ try {
       break;
     }
     case "stats": {
-      await go("Bronzebeard");
+      await go("Atherion");
       await page.getByRole("button", { name: "More", exact: true }).first().click();
       await page.getByRole("button", { name: "Stats" }).click();
       await page.waitForTimeout(3000);
@@ -103,7 +103,7 @@ try {
       break;
     }
     case "signout": {
-      await page.getByRole("button", { name: /app menu|Bronzebeard menu|menu/i }).first().click();
+      await page.getByRole("button", { name: /app menu|Atherion menu|menu/i }).first().click();
       await page.getByRole("button", { name: "Log out" }).click();
       await page.locator(".welcome").waitFor();
       await page.waitForTimeout(1200);

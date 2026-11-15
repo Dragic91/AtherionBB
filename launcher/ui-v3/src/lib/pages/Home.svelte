@@ -48,7 +48,7 @@
         {/key}
         <div class="shade" aria-hidden="true"></div>
         <div class="copy" aria-live="polite">
-          <Logo variant="lockup" size={30} align="center" />
+          <Logo variant="emblem" size={104} align="center" />
           <h1>{slide.title}</h1>
           <p>{slide.body}</p>
           <div class="cta">
@@ -91,7 +91,7 @@
     </div>
     <div class="cards">
       {#if app.news && !app.news.length}
-        <div class="empty-row"><Icon name="news" size={20} /><span><b>No news yet.</b> Stories from the Bronzebeard website appear here as soon as the news feed publishes them.</span></div>
+        <div class="empty-row"><Icon name="news" size={20} /><span><b>No news yet.</b> Stories from the Atherion website appear here as soon as the news feed publishes them.</span></div>
       {:else if app.news}
         {#each app.news.slice(newsPage * PER, newsPage * PER + PER) as n (n.id)}
           <NewsCard item={n} onopen={() => app.go("news", n.id)} />

@@ -590,3 +590,24 @@ toast / preview details). bb-api's shop is built in parallel (P20.11/P20.12): ev
 - **L2 key backup**: `tools/publish/backup-signing-keys.ps1` (+ `-Drill`), new `bb-publish verify-file` (checks `<file>.sig`
   against a `*.pub.json`, used by the drill). RUNBOOK §9a, HUMAN_GATES H10.
 - **L8**: QoL evidence matrix `docs/evidence/P16-L8-qol-matrix.txt`.
+
+## Atherion rebrand (2026-11-15, D-039)
+
+- **Names**: `tauri.conf.json` productName "Atherion Launcher", mainBinaryName `AtherionLauncher`, publisher "Atherion",
+  version 0.5.0 (`src-tauri/Cargo.toml` + `Cargo.lock`). Window title, tray tooltip/menu ("Play Atherion"), shop toasts,
+  diagnostics (`Atherion-diagnostics-<ts>.zip`), default device label, UI strings: Atherion. Default library root for new
+  installs `<SystemDrive>\Games\Atherion` (existing profiles keep their stored paths; `detect_clients` also looks there).
+- **Kept** (no data migration needed): identifier `bronzebeard.reborn.launcher`, `%APPDATA%`/`%LOCALAPPDATA%\Bronzebeard\Launcher`,
+  autostart value `Bronzebeard`, DPAPI entropies, crate names, feed product ids, signing certificate, API user agent.
+- **Installer migration** (`installer/nsis-hooks.nsh`): PREINSTALL finds a previous "Bronzebeard Launcher" via
+  `HKCU\Software\Bronzebeard\Bronzebeard Launcher` (default value = its folder), stops `BronzebeardLauncher.exe` there with the
+  bundler's `CheckIfAppIsRunning`; POSTINSTALL deletes its exe/uninstaller/feed.json/tools, its Start-menu and desktop
+  shortcuts, its uninstall entry and product key, and re-points `HKCU\…\Run\Bronzebeard` at the new exe. Portable old installs
+  and `/NOMIGRATE` (used by `tools/publish/check-installer.ps1`) skip it.
+- **Logos**: `src-tauri/icons/*` regenerated from `brand/atherion/atherion-crest-1024.png` (pinned Tauri CLI), `icon.ico` =
+  `brand/atherion/launcher/atherion.ico` (9 sizes). `ui-v3/static/brand/*.webp` = byte-identical copies of `brand/atherion/web/`;
+  `scripts/strip-client-art.mjs` and `bundle_contains_no_client_art` allow exactly those (name pattern + byte equality, also on
+  the embedded asset table) and still fail on any other raster file. Letter avatars and initial fallbacks show the crest.
+  `realm-title-*` entries left `tools/client-art.list` / `client-art-pack.list`; `assets-src/crest.svg`/`hero-hall.svg` deleted.
+- **Build**: `tools/publish/build-launcher.ps1` honours `CARGO_TARGET_DIR` (bundle + `installer/` output under it) so a
+  release build can run while `target\release\BronzebeardLauncher.exe` is in use; output `Atherion-Launcher_<v>_x64-setup.exe`.

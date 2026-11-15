@@ -12,7 +12,7 @@ The Battle.net look comes only from layout, colour values, type roles and propor
 
 | File | What | Licence |
 |---|---|---|
-| `src/lib/components/Logo.svelte`, `static/favicon.svg` | Vector fallback mark: a flat orange tile (`--brand`) with a geometric "B" (favicon, tray, and every logo slot when no client art is present), plus the plain Montserrat wordmark fallback and the "WARCRAFT REBORN" caps line. The private-build logo itself is client art (`realm-title-*`, below). | project-owned |
+| `src/lib/components/Logo.svelte`, `static/brand/atherion-{crest,emblem}-<n>.webp` | The owner's Atherion logo art (D-039, `brand/atherion/README.md`): crest = app mark, game badges, avatars; emblem = sign-in screen and home hero. Byte-identical copies of `brand/atherion/web/` (the only raster files the bundle guards allow). Replaced the orange "B" tile and the client "B"/realm-title lettering on 2026-11-15. | owner (may ship publicly) |
 | Discord card glyph in `Icon.svelte` (`discord`) | A generic speech-bubble drawing, not Discord's logo | project-owned |
 
 ## Icons: Lucide (ISC)
@@ -59,8 +59,6 @@ WIDE loading screens are 2048×1024 in the client; we crop away the gold frame a
 | File (`static/client-art/`) | Size | Source (archive : MPQ path) | Use |
 |---|---|---|---|
 | `realm-bronzebeard.webp` (+`-sm`) | 2048×2048 | `Data/patch-A.MPQ` : `Interface\GLUES\RealmList\Bronzebeard.blp` | Bronzebeard realm-card art (Magni): news/featured card art, hero still fallback |
-| `realm-title-bronzebeard.webp` | 992×113 (trim) | `Data/patch-A.MPQ` : `Interface\GLUES\RealmList\RealmTitles\Bronzebeard.blp` | the game logo: Home carousel, game-page hero, welcome, wizard |
-| `realm-title-mark.webp` | 88×121 (crop 14,60,102,181) | same BLP | the app mark: the "B" of the realm title (top-left, favourites badges, presence, version card) |
 | `ls-blackrock-depths.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreenblackrockdepthsWIDE.blp` | news/featured card art; patch notes; screenshot sample |
 | `ls-molten-core.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreenmoltencoreWIDE.blp` | Ultra-HD card art; wizard Ultra-HD tile; hero still fallback |
 | `ls-blackwing-lair.webp` (+`-sm`) | 2048×614 | `Data/patch-B.MPQ` : `Interface\GLUES\LOADINGSCREENS\loadscreenblackwinglairWIDE.blp` | news: Ultra-HD profile |

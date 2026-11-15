@@ -99,7 +99,7 @@ export const connected: Connected = {
 
 /** Plain-language "not connected yet" line per feature, for empty states and banners. */
 export const NOT_CONNECTED_TEXT: Record<keyof Connected, string> = {
-  accounts: "The Bronzebeard account server is not reachable. The launcher keeps working offline with the stored session or this PC's device token.",
+  accounts: "The Atherion account server is not reachable. The launcher keeps working offline with the stored session or this PC's device token.",
   realmApi: "The realm status API is not reachable; the launcher only checks that the login and world ports answer.",
   news: "The news service is not reachable. Release notes from the update feed are shown under Patch Notes.",
   social: "Your characters' in-game friend lists and who is online are shown here. Chat and posting have no server part yet.",
@@ -109,7 +109,7 @@ export const NOT_CONNECTED_TEXT: Record<keyof Connected, string> = {
   shop: "The shop service is not reachable on the account server yet.",
 };
 
-const REALM_NAME = "Bronzebeard - Warcraft Reborn";
+const REALM_NAME = "Atherion - Warcraft Reborn";
 
 function notConnected(feature: keyof Connected): CommandError {
   return { code: NOT_CONNECTED, message: NOT_CONNECTED_TEXT[feature] };
@@ -198,7 +198,7 @@ async function start(): Promise<void> {
   await listen<R.EngineEvent>("engine-state", (e) => {
     const p = e.payload;
     if (p.event === "finished") {
-      pushNotice({ level: "success", title: p.kind === "repair" ? "Repair finished" : "Bronzebeard is up to date", body: `Release ${p.result.version} installed and verified (${raw.fmtBytes(p.result.downloadBytes)} downloaded, ${p.result.seedFiles} files copied from your client).` });
+      pushNotice({ level: "success", title: p.kind === "repair" ? "Repair finished" : "Atherion is up to date", body: `Release ${p.result.version} installed and verified (${raw.fmtBytes(p.result.downloadBytes)} downloaded, ${p.result.seedFiles} files copied from your client).` });
       void raw.checkNow();
       if (p.kind === "install" && p.profile === "pristine" && pendingHd) {
         const hd = pendingHd;
@@ -309,7 +309,7 @@ function mapNotice(n: R.Notice): Omit<Notice, "id" | "at" | "read"> | null {
 export async function bootstrap(): Promise<Bootstrap> {
   await ensureStarted();
   const b = get(raw.bootstrapInfo);
-  if (!b) throw { code: "no_tauri", message: "Open this page from the Bronzebeard launcher (the engine runs in the app)." } as CommandError;
+  if (!b) throw { code: "no_tauri", message: "Open this page from the Atherion launcher (the engine runs in the app)." } as CommandError;
   const s = get(raw.settings) ?? b.settings;
   return {
     version: b.version,
@@ -533,7 +533,7 @@ export async function windowAction(a: "minimize" | "toggleMaximize" | "close"): 
 }
 
 /** Native tray menu labels (refreshed from the shell after start). */
-export let trayMenu: string[] = ["Play Bronzebeard", "Profile ▸ Standard | Ultra-HD", "Pause / resume updates", "Check for updates", "Open launcher", "Quit"];
+export let trayMenu: string[] = ["Play Atherion", "Profile ▸ Standard | Ultra-HD", "Pause / resume updates", "Check for updates", "Open launcher", "Quit"];
 
 // ------------------------------------------------------------------ feed + wizard (§2.2)
 /** Store the feed URL (+ device token, DPAPI) and fetch + verify the channel manifest now. */
@@ -784,7 +784,7 @@ export const ERROR_CODES: ErrorCodeHelp[] = [
   { code: "locked", title: "Account suspended or locked", fix: "The account is suspended or locked to another IP address. Contact the realm team." },
   { code: "api_unreachable", title: "Account server unreachable", fix: "Check the network (LAN / Tailscale). Update and Play keep working offline with the stored session." },
   { code: "no_api", title: "No account server configured", fix: "Set the account server address (apiUrl) in Settings, or keep playing with the device token." },
-  { code: "register_on_website", title: "Create the account on the website", fix: "Registration needs a captcha and an email confirmation: use the Bronzebeard website, then sign in here." },
+  { code: "register_on_website", title: "Create the account on the website", fix: "Registration needs a captcha and an email confirmation: use the Atherion website, then sign in here." },
   { code: "character_online", title: "The character is in the game", fix: "Log out to the login screen first, then try again." },
   { code: "character_busy", title: "Character is in a guild, group or arena team", fix: "Leave them in game first (or delete the character in game)." },
   { code: "delete_in_game", title: "Low-level character", fix: "Characters below the minimum level are erased permanently: delete them in game." },
@@ -884,7 +884,7 @@ export async function discordGet(): Promise<DiscordInfo> {
   await ensureStarted();
   const invite = get(raw.bootstrapInfo)?.links.discordInvite ?? null;
   // counts need the invite API (P16.5); 0 = unknown
-  return { inviteUrl: invite ?? "", online: 0, members: 0, name: "Bronzebeard Community" };
+  return { inviteUrl: invite ?? "", online: 0, members: 0, name: "Atherion Community" };
 }
 
 
@@ -933,7 +933,7 @@ export async function authLogin(account: string, password: string, remember: boo
 }
 /** Accounts are created on the website (captcha + email verification); the launcher only signs in. */
 export async function authRegister(_a: string, _e: string, _p: string, _c: string): Promise<Session> {
-  throw { code: "register_on_website", message: "Create your account on the Bronzebeard website (it sends a verification email), then sign in here." } as CommandError;
+  throw { code: "register_on_website", message: "Create your account on the Atherion website (it sends a verification email), then sign in here." } as CommandError;
 }
 export async function authLogout(): Promise<void> {
   await raw.account.logout();
@@ -955,7 +955,7 @@ export async function accountForget(name: string): Promise<SavedAccount[]> {
   return mapSaved(await raw.account.forget(name));
 }
 export async function accountChangePassword(_old: string, _next: string): Promise<void> {
-  throw { code: "password_on_website", message: "Change your password on the Bronzebeard website (Account → Security). Other sessions are signed out there." } as CommandError;
+  throw { code: "password_on_website", message: "Change your password on the Atherion website (Account → Security). Other sessions are signed out there." } as CommandError;
 }
 
 // ------------------------------------------------------------------ news, carousel, dev feed (website content)
@@ -989,7 +989,7 @@ export async function newsGet(): Promise<NewsItem[]> {
     return [];
   }
 }
-const WELCOME_SLIDE: CarouselSlide = { id: "welcome", kicker: "Bronzebeard", title: REALM_NAME, body: "Your realm, your client, your updates. News stories appear here once the news feed is reachable.", image: "hero", cta: "", newsId: "" };
+const WELCOME_SLIDE: CarouselSlide = { id: "welcome", kicker: "Atherion", title: REALM_NAME, body: "Your realm, your client, your updates. News stories appear here once the news feed is reachable.", image: "hero", cta: "", newsId: "" };
 /** Up to 4 slides from the newest news items (local art keys only); the welcome slide when there is no news. */
 export async function carouselGet(): Promise<CarouselSlide[]> {
   const news = await newsGet();
@@ -1011,7 +1011,7 @@ const CLASS_BY_ID: Record<number, ClassId> = { 1: "warrior", 2: "paladin", 3: "h
 const CLASS_IDS = new Set<string>(Object.values(CLASS_BY_ID));
 function classOf(id: number | undefined, name: string): ClassId {
   const n = name.toLowerCase().replace(/\s+/g, "");
-  // Bronzebeard has the 9 stock classes; anything else (unexpected DBC name) shows as warrior art
+  // Atherion has the 9 stock classes; anything else (unexpected DBC name) shows as warrior art
   return (id !== undefined ? CLASS_BY_ID[id] : undefined) ?? (CLASS_IDS.has(n) ? (n as ClassId) : "warrior");
 }
 let charCache: R.Character[] = [];

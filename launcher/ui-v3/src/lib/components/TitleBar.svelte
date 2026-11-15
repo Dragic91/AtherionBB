@@ -17,7 +17,7 @@
     { id: "armory", label: "Armory" },
     { id: "shop", label: "Shop" },
     { id: "database", label: "Database" },
-    { id: "game", label: `Bronzebeard${e?.channel === "test" ? ": PTR" : ""}` },
+    { id: "game", label: `Atherion${e?.channel === "test" ? ": PTR" : ""}` },
   ]);
   const downloading = $derived(e?.play === "Updating" || e?.play === "Paused");
   const pct = $derived(progressPct(e?.progress));
@@ -35,7 +35,7 @@
 </script>
 
 <header class="bar" data-tauri-drag-region>
-  <Popover label="Bronzebeard menu" width={248} align="left" buttonClass="brand">
+  <Popover label="Atherion menu" width={248} align="left" buttonClass="brand">
     {#snippet trigger()}
       <Logo variant="glyph" size={30} />
       <Icon name="chevDown" size={14} stroke={2.2} />

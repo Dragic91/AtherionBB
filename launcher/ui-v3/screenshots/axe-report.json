@@ -1,6 +1,6 @@
 {
   "home": {
-    "passes": 50,
+    "passes": 49,
     "violations": []
   },
   "game": {
@@ -16,7 +16,7 @@
     "violations": []
   },
   "welcome": {
-    "passes": 45,
+    "passes": 44,
     "violations": []
   },
   "account": {
@@ -32,7 +32,7 @@
     "violations": []
   },
   "news": {
-    "passes": 43,
+    "passes": 44,
     "violations": []
   },
   "patchnotes": {
@@ -64,11 +64,11 @@
     "violations": []
   },
   "notifications": {
-    "passes": 50,
+    "passes": 49,
     "violations": []
   },
   "chat": {
-    "passes": 51,
+    "passes": 50,
     "violations": []
   },
   "wizard": {

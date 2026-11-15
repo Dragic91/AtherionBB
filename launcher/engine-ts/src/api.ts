@@ -165,7 +165,7 @@ export const client = {
 // ---------------------------------------------------------------- support
 export const diagnostics = {
   preview: () => call<{ name: string; bytes: number }[]>("diagnostics_preview"),
-  /** Writes Bronzebeard-diagnostics-<ts>.zip to the Desktop; returns its path. Nothing is uploaded. */
+  /** Writes Atherion-diagnostics-<ts>.zip to the Desktop; returns its path. Nothing is uploaded. */
   export: () => call<string>("diagnostics_export"),
   /** 10-line text for the clipboard. */
   summary: () => call<string>("diagnostics_summary"),
