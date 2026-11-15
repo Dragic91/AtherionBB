@@ -1,0 +1,106 @@
+# Inventory closure C01-C05, D01, D03, D05 (branch bb/inv-cd), 2026-11-15
+HEAD: c6fe5ddec inv-cd: drop explanatory comments (source policy)  (pushed to the Windows clone as bb/inv-cd; NOT merged into bronzebeard/main)
+Base: bronzebeard/main 1c1834329 (merged in d3505a134; earlier merges 3a86effc1, 63af0ae19)
+Commits on bb/inv-cd since bronzebeard/main:
+c6fe5ddec inv-cd: drop explanatory comments (source policy)
+9d0d9528f D05: the first top-level Raid Trial clear is announced to every online player one by one (socketless test sessions receive it); scope reasons: road/vaults melee observed values with C03 on and off
+a75c51e8f test harness: keep the newest 256 captured payloads per opcode (a long batch filled the list with other lanes broadcasts and hid the D05 realm-first message)
+2fcda1557 inv-cd: C03 scenario contract matches the code (no shield/light-armor damage factor)
+55c198b83 inv-cd: C05 SQL renamed rev_20261127_50 to sort after main; D05 unlock-chain fixture players run GM commands (security 3)
+69f7e4f3b inv-cd: C03 Creature RPG overhaul, C05 open-world Heroic loot, scenarios for C01/C03/C04/C05/D01/D05
+
+Verify setup: WSL ~/bb-runtime/wt/inv-cd, settings conf/verify-all.json -> build ~/bb-runtime/build-inv-cd, worldserver
+~/bb-runtime/run/verify-etc-inv-cd/worldserver.conf (copy of run/verify-etc, SourceDirectory = the worktree), modules
+~/bb-runtime/run/modules-inv-cd = run/verify-modules (live etc/modules + verify pins, C03-w curve, PvPVendors stage 2) +
+CoA.CreatureRpg.Enable = 1. Every run under the verify-slot flock, --gameplay-jobs 1, --base bb/bronzebeard/main.
+Negative config modules-inv-cd-neg: CoA.CreatureRpg.Enable = 0, and rev_20261127_50 replaced by its CREATE TABLE only
+(empty bb_world_boss_heroic_loot, no Setis own-item group) for the run, restored after (run/inv-cd-slot2.sh HOLDOUT=1).
+
+## final4: whole Bronzebeard scope (bronzebeard_scope.py, 1044 scenarios), core d3505a134 (/home/bronzebeard/bb-runtime/run/verify-inv-cd/final4/report.json)
+source   FAILED           82.1 s  14 passed, 1 failed
+build    PASSED            6.9 s  build
+unit     PASSED            0.9 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay FAILED        10404.3 s  1037 passed, 7 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 15 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/run/verify-inv-cd/final4/report.json
+source: 2 explanatory comment lines (CoAGameplayTest.cpp 1575-1576) -> removed in c6fe5ddec (comment-only).
+gameplay failures, each PASSED alone in final6 (load flakes under the 15-lane full run; gate 8 had 8 such on main):
+FAIL bb-P19-G2P1-objects-in-game 3112.0
+FAIL bazaar-tokens-scaled-while-leveling 994.9
+FAIL quest-4971-temporal-displacer-reuse 235.3
+FAIL trials-611-614-kill-targets-spawned 380.4
+FAIL bb-A04-race-class-combos-part-1 70.1
+FAIL quest-6533-realm-first-pair 9.0
+FAIL lfg-level-60-reward 13.0
+
+## final6: the 7 final4 failures + every C/D scenario and related controls, core c6fe5ddec, 4 lanes (/home/bronzebeard/bb-runtime/run/verify-inv-cd/final6/report.json)
+source   PASSED           90.5 s  15 passed, 0 failed
+build    PASSED            2.5 s  build
+unit     PASSED            1.1 s  1 tests, 0 failed
+harness  SKIPPED           0.0 s
+gameplay PASSED          239.7 s  38 passed, 0 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 4 lanes
+VERIFY ALL: PASSED /home/bronzebeard/bb-runtime/run/verify-inv-cd/final6/report.json
+PASS adventure-mode-downscale 2.4
+PASS bazaar-tokens-scaled-while-leveling 87.3
+PASS bb-A04-race-class-combos-part-1 4.3
+PASS bb-C01-callboard-high-risk-level-60 55.5
+PASS bb-C01-rares-match-cache 37.9
+PASS bb-C01-starting-zone-dungeons-on-foot 1.7
+PASS bb-C02-worldforged-pickup-once-per-character 50.1
+PASS bb-C03-creature-rpg-overhaul 2.2
+PASS bb-C04-gear-loot-role-stats 1.2
+PASS bb-C05-open-world-heroic-loot 68.1
+PASS bb-C05-setis-heroic-lockout 75.8
+PASS bb-C05-world-boss-shrines 36.7
+PASS bb-D01-challengers-every-starting-zone 3.0
+PASS bb-D01-trials-stack-at-level-1 1.7
+PASS bb-D02-hardcore-death-keeps-character 4.6
+PASS bb-D03-harrison-jones-vendor 0.7
+PASS bb-D05-raid-trial-unlock-chain-rewards 45.5
+PASS bb-D05-raid-trial-zul-gurub 29.2
+PASS bb-P19-G2P1-objects-in-game 59.1
+PASS bb-c01-callboard-dailies-cache-rewards 48.4
+PASS bb-c01-callboard-dungeon-diving-cache-rewards 47.1
+PASS bb-c04-gear-loot-humanoid-bosses 1.3
+PASS bb-d05-raid-trial-blackwing-lair-stacking 76.4
+PASS challenges-adventure-mode 46.6
+PASS challenges-adventure-mode-health-preview-9033 1.8
+PASS challenges-adventure-mode-profession-skillups 3.9
+PASS challenges-adventure-mode-random-aggro 62.1
+PASS coa-creature-scaling 83.4
+PASS dungeon-normal-boss-kit-damage 1.7
+PASS equipped-gear-loot 1.0
+PASS equipped-gear-loot-no-npc-equipment-10618 1.1
+PASS equipped-gear-loot-no-placeholder-7624 1.8
+PASS lfg-level-60-reward 2.4
+PASS quest-4971-temporal-displacer-reuse 64.3
+PASS quest-6533-realm-first-pair 2.7
+PASS setis-world-boss-altar-loot 4.3
+PASS snowgrave-world-boss-instance 5.0
+PASS trials-611-614-kill-targets-spawned 55.8
+
+## neg7: negative run on c6fe5ddec (C03 off, C05 SQL stubbed) (/home/bronzebeard/bb-runtime/run/verify-inv-cd/neg7/report.json)
+gameplay FAILED          107.2 s  2 passed, 4 failed, 0 not_run, 0 passed_on_isolated_rerun; simulated clock, 4 lanes
+VERIFY ALL: FAILED /home/bronzebeard/bb-runtime/run/verify-inv-cd/neg7/report.json
+FAIL bb-C05-open-world-heroic-loot 1.2
+PASS coa-creature-scaling 5.8
+FAIL bb-C03-creature-rpg-overhaul 6.5
+FAIL road-normal-melee-level-25 6.5
+FAIL vaults-normal-melee-level-25 6.5
+PASS bb-D05-raid-trial-unlock-chain-rewards 7.6
+expected: bb-C03 fails (no-shield creature blocks 5 %), bb-C05 fails (open-world Azuregos 0 % Heroic); road/vaults are
+by-design exclusions; bb-D05 and coa-creature-scaling are controls and pass.
+
+## by-design exclusions (bronzebeard-scope.json creature-scaling-expectation), observed with C03 on (bydesign2) and off (neg3)
+road-normal-melee-level-25  on=215.24199999999999  off=215.02799999999999
+vaults-normal-melee-level-25  on=94.742500000000007  off=94.408000000000001
+duskwood-fenrich-spawn  on=16638  off=16638
+quest-1660037-tiki-masks-credit-8584  on=86  off=86
+vanilla-dungeons-health  on=153973  off=153973
+road-bats-heroic-mythic-templates  on=14885  off=14885
+C03 does not move them; road/vaults read 215/94.7 vs the 218/96 recorded before (drift from main, same with C03 off);
+scope reasons updated in 9d0d9528f.
+
+## earlier runs this batch: final2 (1040, pre-63af0ae19 merge) 1029/1040: 9854 + Z01 fixed by main (gate7-fix); D05
+broadcast real (fixed a75c51e8f + 9d0d9528f); the other 8 passed alone in tri3. Kazzak 12397: level 73-73 in bb_world
+(docs/evidence/P10-C05-bosses-db.txt; no pending SQL changes it) = live; no change. D01 client/server: D01-trials-client-vs-server.txt.

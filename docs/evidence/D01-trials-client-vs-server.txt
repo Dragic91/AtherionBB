@@ -1,0 +1,83 @@
+# D01: client Challenge.dbc vs server coa_challenge_definition (inv-cd, 2026-11-15)
+# python3 -I refs/parity/tools/invcd_d01_trials_gen.py db_def.tsv; db_def.tsv = SELECT * FROM coa_challenge_definition of the inv-cd gameplay world DB (coa_test_0479cfa0c620_world, bb/inv-cd before the main merges; main did not touch the table)
+server definitions 221 client rows 297
+direct field matches {'name': 221, 'icon': 221, 'isTrial': 221, 'isPrestige': 221, 'exclusiveGroup': 221}
+(on server, flags) -> rows: {(False, 1): 50, (False, 3): 3, (False, 16): 23, (True, 0): 204, (True, 2): 17}
+client rows without a server definition (flag, id, name):
+   3   46 Bile (DEPRECATED FOR GRIEFING)
+   1   53 Ironman - Self Made (DEPRECATED)
+   1   72 Ironman - Skills Before Kills (DEPRECATED)
+   1   74 Hardcore - Golden Champion of the People
+   1   80 
+   1   81 
+   1  154 
+   1  155 
+   1  156 
+   1  157 
+   1  166 Nightmare - Artisan's Guild
+   1  169 Nightmare - Raiding Party (DEPRECATED)
+   1  179 Hardcore - Fizzle Darkstorm
+   1  180 Ironman - Fizzle Darkstorm
+   1  181 Nightmare - Fizzle Darkstorm
+   1  184 Nightmare - Plains Stalker
+   1  212 TEST
+   1  267 Prestige - Ironman - Self Made (DEPRECATED)
+   1  270 Prestige - Hardcore - Artisan's Guild
+   1  286 Prestige - Ironman - Skills Before Kills (DEPRECATED)
+   1  287 Prestige - Resolute Ironman - Greedy Goblin
+   1  288 Prestige - Hardcore - Golden Champion of the People
+   1  289 Prestige - Hardcore - True Survival
+   1  380 Prestige - Nightmare - Artisan's Guild
+   1  381 Prestige - Ironman - Lonely Artisan
+   1  382 Prestige - Nightmare - The Crafter's Curse
+   1  383 Prestige - Nightmare - Raiding Party (DEPRECATED)
+   1  393 Prestige - Hardcore - Fizzle Darkstorm
+   1  394 Prestige - Ironman - Fizzle Darkstorm
+   1  395 Prestige - Nightmare - Fizzle Darkstorm
+   1  398 Prestige - Nightmare - Plains Stalker
+   1  399 Prestige - Ironman - Lonely Survivor
+   1  400 Prestige - Nightmare - Lost in Horror
+   1  402 Prestige - Hardcore - Survivalist's Guild
+   1  422 Prestige - Nightmare - Encumbered
+   1  424 DEP Prestige - Ironman - Dungeon Delver
+   1  432 Nighmare - Friend of the Goblin
+   1  433 Ironman - Mystic Evildoers
+   1  434 Prestige - Ironman - Mystic Evildoers
+   1  435 Hardcore - Mystic Beasts
+   1  436 Prestige - Hardcore - Mystic Beasts
+   1  437 Nightmare - Mystic Elementals
+   1  438 Prestige - Nightmare - Mystic Elementals
+   1  439 Nightmare - Friend of the Goblin
+  16  440 Raid Trial - Onyxia's Lair
+  16  441 Raid Trial - Zul'Gurub
+  16  442 Raid Trial - Molten Core
+  16  443 Raid Trial - Blackwing Lair
+  16  444 Raid Trial - Ruins of Ahn'Qiraj
+  16  445 Raid Trial - Temple of Ahn'Qiraj
+  16  446 Raid Trial - Karazhan
+  16  447 Raid Trial - Naxxramas
+  16  448 Raid Trial - The Battle for Mount Hyjal
+  16  449 Raid Trial - Magtheridon's Lair
+  16  450 Raid Trial - Serpentshrine Cavern
+  16  451 Raid Trial - Tempest Keep
+  16  452 Raid Trial - Black Temple
+  16  453 Raid Trial - Gruul's Lair
+  16  454 Raid Trial - Zul'Aman
+  16  455 Raid Trial - Sunwell Plateau
+  16  456 Raid Trial - Ulduar
+  16  457 Raid Trial - The Obsidian Sanctum
+  16  458 Raid Trial - The Eye of Eternity
+  16  459 Raid Trial - Vault of Archavon
+  16  460 Raid Trial - Icecrown Citadel
+  16  461 Raid Trial - Trial of the Crusader
+  16  462 Raid Trial - The Ruby Sanctum
+   1  600 Testing - Test Trial
+   1  605 Ironman - Master Crafter
+   1  606 Prestige - Ironman - Master Crafter
+   1  607 Hardcore - Grounded
+   1  608 Prestige - Hardcore - Grounded
+   1  615 Nightmare - Smooth Brain
+   1  616 Prestige - Nightmare - Smooth Brain
+   3  621 Nightmare - Petrified
+   3  622 Prestige - Nightmare - Petrified
+server non-prestige trials 58
