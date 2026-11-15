@@ -1,0 +1,123 @@
+E06 (battlegrounds, AV, arenas, War Games) and M05 (custom Ascension maps) closure - 2026-11-15
+==============================================================================================
+
+Branch  bb/e06m05 (core worktree ~/bb-runtime/wt/e06m05), base bb/bronzebeard/main 609d8c5fe (f2ba3cbc5 + bb/gate9-fix),
+        head b26cfa8f3, pushed to bb (Windows clone), NOT merged.
+Commits 4a3fba69e fix(E06/M05): Ascension areas past the explored-zone fields log at debug level
+        a00e93f3e test(E06): level-60 rated solo queue 1v1/2v2/3v3 and War Games in all six capitals
+        64d33cd30 test(E06): exclusive solo queue scenarios use lowercase ids (clock_policy keys are [a-z0-9-])
+        fc83086b4 test(E06): battleground-spirit-guide-auto-queue-9490 runs exclusively
+        b26cfa8f3 fix(E06): deleting a character disbands its rated solo queue teams
+No new SQL (no rev_20261128_* file was needed).
+
+1. Re-check of the "open" list against the current code and live bb_world (SELECT only, 2026-11-15)
+----------------------------------------------------------------------------------------------------
+Every prior E06/M05 branch is merged in main: bb/fix4-pvp-events, bb/fix11-battlegrounds, bb/p19-pvp (927f27ab8),
+bb/p19-m1 (07fe6e02c), bb/gate9-fix.
+battleground_template (live): 1 AV 20-40 lvl 60-80 | 2 WSG 1-10 10-80 | 3 AB 1-15 20-80 | 7 EotS 61 | 9 SotA 71 | 30 IoC 71
+  | 32 Random | 34 AB Winter 1-15 20-80 | 35 WSG Winter 1-10 10-80 | 108 Twin Peaks 1-10 | 790 Temple of Kotmogu 1-10
+  | arenas 4,5,6,8,10,11,13-17,757,825-834 (0-5, 10-80).
+disables sourceType 3: 7, 9, 30 ("off on the level-60 realm").
+creature 9990001 Teri Glozilk: guids 7905208 (Orgrimmar), 7905209 (Stormwind), 12321001 (Ironforge), 12321002 (Darnassus),
+  12321003 (Undercity), 12321004 (Thunder Bluff).
+game_event 18 "Call to Arms: Alterac Valley!" holiday 283 (AV gate).
+Kaldros: creature on map 1 (open world) and map 891 (boss). instance_template map 1807: none; areatrigger_teleport 6000/6001: none.
+worldserver.conf MaxPlayerLevel = 60; war_games.conf WarGames.Enable = 1.
+Karazhan Crypts sources re-searched (refs-data: ascension-data, exiles export, Questie-X, pfQuest-bronzebeard, mystic
+  tracker): only the map row (cachedata/mapdata/maps.tsv 1807) - nothing newer than P19-M1.
+
+2. Per open item: decision, evidence, scenario
+----------------------------------------------
+Twin Peaks / Temple of Kotmogu    DONE (batch 11). bb-e06-twin-peaks-flag-capture-win, bb-e06-temple-of-kotmogu-orbs-win.
+Winter WSG / Winter AB            DONE (P19-PvP). bb-p19-pvp-winter-warsong-gulch-capture-win, -winter-arathi-basin-assault.
+AV "Bronzebeard AV" (CTA weekends, 20-40, level 60)
+                                  DONE (P19-PvP, owner-confirmed P19-PVP-b). bb-p19-pvp-alterac-valley-call-to-arms.
+AV rework (quests/objectives/achievements)
+                                  CLOSED: no source survives -> owner default E06-a "keep current" (stock AV objectives).
+BG level ranges / EotS / SotA / IoC
+                                  CLOSED: EotS/SotA/IoC disabled (fix4); the other ranges are the client BML ranges and the
+                                  PvpDifficulty bracket 60-69 serves level 60 -> default E06-c. bb-E06-vanilla-battlegrounds-only
+                                  + every BG/arena scenario runs at level 60.
+Arenas, rated Solo Queue 2v2/3v3  DONE (P19-PvP arenas); NEW coverage: the stock rated solo queue scenarios use level-80
+                                  fixtures and are out of the Bronzebeard scope, so the cap-60 realm had no rated solo queue
+                                  test. bb-e06-rated-solo-queue-1v1/2v2/3v3-level-60 (3v3 also proves one healer a side:
+                                  the matcher gives the first healer the two earliest damage dealers).
+Rated 1v1 (CoA bracket)           KEEP (P19-PVP-d, owner-confirmed; default E06-d). bb-e06-rated-solo-queue-1v1-level-60.
+War Games (15 maps, any capital)  DONE (P19-PvP). NEW: bb-E06-war-games-teri-in-every-capital checks the 6 world spawns
+                                  (the War Games scenarios summon their own Teri, so the spawns were never tested).
+PvP Progressions                  phase 2 on (P19-PVP-c); Progression 3 / Biggins / Stonehide -> default E06-b "keep current".
+Kotmogu score frame               CLOSED (client data: no WorldStateUI row for map 998) -> E06-e.
+"Wrong area flag" errors          FIXED 4a3fba69e. AreaTable.dbc: 63 rows have exploreFlag/32 >= 128 (the 3.3.5
+                                  PLAYER_EXPLORED_ZONES size): maps 0 (19), 1 (21), 726 (4), 998 (4), 369 (3), 1776 (3),
+                                  1908 (5), 568/1134/1280/1911 (1 each) - e.g. Ram Ranch, The Warborn Grounds, Un'Gorassic Park,
+                                  Tarren Mill Tavern, all Twin Peaks / Temple of Kotmogu areas. Player::CheckAreaExploreAndOutdoor
+                                  logged LOG_ERROR on every position update inside them; now LOG_DEBUG (E06-f).
+Rated solo queue after a deletion FIXED b26cfa8f3 (found by the new scenarios). The personal team is named
+                                  "<character> 1v1/2v2/3v3"; Player::DeleteFromDB only removed the member, leaving an empty
+                                  team holding the name, so a new character with a deleted character's name got "The arena
+                                  team name ... is already taken" and never matched. Deletion now calls
+                                  ArenaTeamMgr::DisbandSoloTeamsOfCaptain first (as faction change already did).
+                                  Reproduction: bb-e06-rated-solo-queue-2v2-level-60 then bb-E05-cross-faction-arena-queue in
+                                  one worldserver (the harness reuses names after deleting a case's characters):
+                                  iso2 (before) PASS / FAIL "requires a battleground invitation"; iso3 (after) PASS / PASS.
+Karazhan Crypts (1807)            N/A-BB (P19-M1c, owner-confirmed 2026-11-14; M05-b). Map stays closed.
+Kaldros 884/891                   DONE (P19-M1, deployed gate 8). bb-P19-M1-kaldros-*.
+Pale Reach trigger 6164           DONE (fix7). bb-M05-pale-reach-gilded-vale-barrier.
+
+3. Verify (python -B tools/verify_all.py, slot ~/bb-runtime/run/verify-slot.lock, --gameplay-jobs 1)
+------------------------------------------------------------------------------------------------------
+Settings: build ~/bb-runtime/build-e06m05, ~/bb-runtime/run/verify-etc-e06m05/worldserver.conf, ~/bb-runtime/run/modules-e06m05
+(copies of run/verify-etc and run/verify-modules; Ascension.PvPVendors.ReleaseStage = 2, RatedSoloArena.RoleBalance.3v3 = 1).
+Scenario set (61) = every in-scope scenario (bronzebeard_scope.py) matching arena|battleground|pvp|war-games|warsong|arathi|
+alterac|kotmogu|twin-peaks|honor|cross-faction|mercenary|wintergrasp|bb-e06|bb-m05|bb-p19-m1|bb-m03:
+~/bb-runtime/run/verify-e06m05/final.scen.
+
+final1 (head 64d33cd30, 2 lanes): source PASSED 9/9, build PASSED, unit PASSED, gameplay 60/61 - the one failure
+  battleground-spirit-guide-auto-queue-9490 "The match is still in preparation": it joins the process-global WSG queue but
+  was not exclusive (its two spirit-guide siblings are); in lane 1 it joined a running instance. Fixed in fc83086b4
+  (exclusive). All four new scenarios PASSED (1v1 729.8 s, 2v2 732.3 s, 3v3 738.7 s, Teri).
+
+final4 (fc83086b4, 1 lane) and final5 (fc83086b4, 2 lanes): 59/61 and 60/61 - bb-E05-cross-faction-arena-queue (and in
+  final4 pvp-trinket-arena-health-8153) failed after the new rated solo queue cases had run in the same worldserver;
+  both passed alone (iso1). Root cause = the deletion defect above, fixed in b26cfa8f3.
+
+FINAL: final6 (head b26cfa8f3, binary "AzerothCore rev. b26cfa8f3560", 2 lanes)
+  ~/bb-runtime/run/verify-e06m05/final6/report.json
+  source PASSED 9/9 | build PASSED | unit PASSED 1/1 | gameplay PASSED 61/61 (0 not_run, 0 isolated reruns)
+  VERIFY ALL: PASSED
+  New scenarios: bb-e06-rated-solo-queue-1v1/2v2/3v3-level-60, bb-E06-war-games-teri-in-every-capital: PASSED.
+  "Wrong area flag" lines in the run's worldserver.log: 0 (Twin Peaks and Temple of Kotmogu played). Baseline: gate 9b on
+  main 609d8c5fe (.cache/verify-all/20261115-110730) logged 33 ERROR lines (flag 16384 Kotmogu 12, 553730048 Twin Peaks 8,
+  open-world Ascension subzones 13).
+
+4. Negative run (feature off -> the scenarios fail)
+---------------------------------------------------
+neg4 (~/bb-runtime/run/verify-e06m05/neg4/report.json, --stages gameplay, 2 lanes): the three E06 world files
+(rev_20261113_60 fix4 disables, rev_20261116_11 Twin Peaks/Kotmogu, rev_20261126_01 P19 PvP) replaced for the run by their
+own DELETEs (+ the pre-P19 AV row 1-40 / level 51), originals restored after (worktree clean). The worldserver loaded
+13 battlegrounds instead of 30. Result 0 passed, 7 failed - VERIFY ALL: FAILED, as expected:
+  bb-E06-vanilla-battlegrounds-only            "Battleground 7 is disabled on the level-60 realm" not met
+  bb-E06-war-games-teri-in-every-capital       "Unknown creature spawn to teleport to" (no Ironforge..Thunder Bluff Teri)
+  bb-e06-twin-peaks-flag-capture-win           no invitation (no template 108)
+  bb-e06-temple-of-kotmogu-orbs-win            no invitation (no template 790)
+  bb-p19-pvp-winter-warsong-gulch-capture-win  no invitation (no template 35)
+  bb-p19-pvp-winter-arathi-basin-assault       no invitation (no template 34)
+  bb-p19-pvp-alterac-valley-call-to-arms       "No Alterac Valley match starts with one player a side (minimum 20)" not met
+This is the P19-PvP negative run that report P19-PVP left open, for its data.
+Not data-dependent (so not in neg4): bb-p19-pvp-ascension-arenas-war-games-1/-2 (destinations built by mod-war-games
+C++ from client data; they passed with the data held out) and the three rated solo queue scenarios (they guard the
+pre-existing CoA queue at level 60; no config switch turns it off - RatedSoloArena has none and the matcher prefers
+role-balanced lineups even when relaxed).
+
+Earlier attempts, kept for the record: neg1 also added `disables` (3, 6) (All Arenas off): the worldserver logged
+"Battleground: Update: bg template not found for 6" and its world thread then spun (92 % CPU, no progress for 55 min);
+killed. Core finding (not fixed, out of scope, only reachable by disabling battleground 6 by hand): with the All Arenas
+template disabled the arena queue update loops. neg2/neg3 emptied the files: the test world cache re-applies a changed
+pending file in place ("Reapplying update ... (it changed)"), so an emptied file kept its rows - a holdout must be
+revert SQL (run/e06m05-holdout.sh).
+
+5. Owner defaults added (docs/OWNER-DECISIONS.md "Inventory closure defaults (2026-11-15, bb/e06m05: E06, M05)")
+-------------------------------------------------------------------------------------------------------------------
+E06-a AV rework keep current | E06-b Progression 3 / Biggins / Stonehide keep current | E06-c level ranges keep client BML,
+EotS/SotA/IoC off | E06-d keep 1v1/2v2/3v3 solo | E06-e no Kotmogu score frame | E06-f no exploration credit for the 63
+areas past the explored-zone fields | M05-b Karazhan Crypts N/A-BB (= P19-M1c). All INFERRED unless a source is named.
