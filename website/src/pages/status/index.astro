@@ -8,7 +8,7 @@ import { SITE } from '../../lib/config.ts';
 const maintenance = (await newsPosts()).filter((p) => p.data.category === 'maintenance' && p.data.window).map((p) => ({ title: p.data.title, href: newsUrl(p), start: p.data.window!.start, end: p.data.window!.end }));
 ---
 <BaseLayout title="Realm status" description="Is Atherion online? Live realm status, players online and uptime history.">
-  <PageHead eyebrow="Live" art={KEY_ART.status} title="Realm status" lead={`${SITE.realmName} · client build ${SITE.realmBuild}. Refreshed every 60 seconds while this tab is visible.`} />
+  <PageHead eyebrow="Live" art={KEY_ART.status} title="Realm status" lead={`${SITE.realmName}. Refreshed every 60 seconds while this tab is visible.`} />
   <div class="container page-body">
     <RealmStatus client:load maintenance={maintenance} />
     <noscript><p class="notice">Live status needs JavaScript.</p></noscript>

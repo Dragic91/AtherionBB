@@ -1,5 +1,5 @@
 // The nine original classes of Atherion — Warcraft Reborn (class pages, home class strip, client-art selection).
-// Facts only, each with its source (paths relative to the repo root). "stock" = the unchanged 3.3.5a client/DBC value
+// Facts only, each with its source (paths relative to the repo root). "stock" = the unchanged base game client/DBC value
 // (armor proficiency at level 60, resources, talent tab names: Reborn keeps the 27 stock tab IDs, docs/systems/A05.md:41).
 // Races: docs/systems/A04-race-class-combos.md:302-311 ("new" = one of the 12 combos Reborn added).
 // Reborn changes: docs/systems/A03.md, A05.md, A06.md, refs/bronzebeard-live/A04-A07.md. Spell IDs are not shown on the

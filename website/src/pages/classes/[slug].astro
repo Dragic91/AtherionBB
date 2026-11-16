@@ -76,7 +76,7 @@ const info = [
         <p class="eyebrow">Warcraft Reborn</p>
         <h2 id="reborn-h">The Reborn {c.name.toLowerCase()}</h2>
         <ul class="creborn__list">{c.reborn.map((r) => <li>{r}</li>)}</ul>
-{BUILD_MODE !== 'production' && (<details class="creborn__src"><summary>Sources</summary><p>Our research notes and audits: {c.sources.join(' · ')}. Armor, resource and talent tree names are the unchanged 3.3.5a client values.</p></details>)}
+{BUILD_MODE !== 'production' && (<details class="creborn__src"><summary>Sources</summary><p>Our research notes and audits: {c.sources.join(' · ')}. Armor, resource and talent tree names are the unchanged base game values.</p></details>)}
       </div>
       {c.specs.some((s) => specArt(s.art)) && (
         <ul class="sgallery" data-reveal>

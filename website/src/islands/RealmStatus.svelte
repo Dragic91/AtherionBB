@@ -49,7 +49,6 @@
     <dl class="kv">
       <dt>Players online</dt><dd class="num" data-testid="status-players">{state === 'online' ? status?.playersOnline : '—'}</dd>
       <dt>{t('status.uptime')}</dt><dd class="num">{state === 'online' && status ? formatUptime(status.uptimeSec) : '—'}</dd>
-      <dt>{t('status.build')}</dt><dd class="num">{status?.build ?? 12340}</dd>
       <dt>Last checked</dt><dd>{checkedAt ? checkedAt.toLocaleTimeString() : '—'}</dd>
     </dl>
     <button class="btn btn--small btn--secondary" type="button" onclick={refresh}>Check now</button>

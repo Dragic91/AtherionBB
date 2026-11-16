@@ -68,12 +68,26 @@ test('news list filter, post prev/next and breadcrumb', async ({ page }) => {
   await expect(page).toHaveURL(DEFAULT + '/news/');
 });
 
-test('connect page: tabs with arrow keys, realmlist from config', async ({ page }) => {
+test('connect page: launcher getting-started steps, no bring-your-own-client wording', async ({ page }) => {
   await page.goto(DEFAULT + '/connect/');
-  await expect(page.locator('#panel-manual')).toBeHidden();
-  await page.getByRole('tab', { name: 'With our launcher' }).focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('tab', { name: 'Manual' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByTestId('realmlist')).toHaveText('set realmlist atherion.example');
-  await expect(page.locator('main')).not.toContainText(/torrent|mirror/i);
+  await expect(page.getByTestId('connect-steps').locator('li')).toHaveCount(4);
+  await expect(page.locator('main')).toContainText('it installs and updates the game for you');
+  await expect(page.locator('main')).not.toContainText(/torrent|mirror|realmlist|3\.3\.5|12340/i);
+});
+
+test('player-facing pages never ask for an own game client or name the old brand', async ({ page }) => {
+  for (const r of ['/', '/connect/', '/faq/', '/status/', '/news/2026/how-to-connect/', '/classes/warrior/', '/support/', '/terms/', '/refunds/']) {
+    await page.goto(DEFAULT + r);
+    expect(await page.locator('body').innerText(), r).not.toMatch(/3\.3\.5|12340|already have|Bronzebeard|Ascension/i);
+  }
+});
+
+test('legal row links terms, privacy and refund policy; support is in the footer', async ({ page }) => {
+  await page.goto(DEFAULT + '/');
+  const legal = page.getByRole('navigation', { name: 'Legal' });
+  for (const [name, href] of [['Terms of service', '/terms/'], ['Privacy', '/privacy/'], ['Refund policy', '/refunds/']]) await expect(legal.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+  await expect(page.locator('footer a[href="/support/"]')).toHaveCount(1);
+  await page.goto(DEFAULT + '/refunds/');
+  await expect(page.locator('h1')).toHaveText('Refund policy');
+  await expect(page.locator('main')).toContainText('test mode');
 });

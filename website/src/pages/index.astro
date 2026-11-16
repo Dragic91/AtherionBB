@@ -33,10 +33,10 @@ const slides = [
     ctas: [{ href: '/features/', label: 'Atherion features', kind: 'primary' }, { href: '/news/', label: 'Read the news', kind: 'secondary' }],
   },
   {
-    key: 'play', tab: 'Play', tabSub: '3.3.5a client', logo: null, icon: 'play' as const, video: video(HERO_VIDEOS.restoration), pos: '50% 50%',
+    key: 'play', tab: 'Play', tabSub: 'Atherion launcher', logo: null, icon: 'play' as const, video: video(HERO_VIDEOS.restoration), pos: '50% 50%',
     eyebrow: 'How to play',
-    title: 'Bring your 3.3.5a client',
-    text: `Atherion runs on the 3.3.5a client, build ${SITE.realmBuild}. Create an account, ${PUBLIC_MODE ? 'let the launcher set up your client' : 'point your client at the realm'} and log in.`,
+    title: 'Install once, then press Play',
+    text: 'Create an account and download the Atherion launcher. It installs the game, keeps it up to date and signs you in to the realm.',
     ctas: [{ href: play, label: playLabel, kind: 'primary' }, { href: '/status/', label: 'Realm status', kind: 'secondary' }],
   },
 ];
@@ -87,7 +87,7 @@ const crest = (slug: string) => art(`crest-${slug}`);
           </div>
         </div>
       ))}
-      <p class="hh__realm"><Beacon href="/status/" class="hh__beacon" /><span class="hh__sep" aria-hidden="true"></span><span>Realm {SITE.realmName}</span><span class="hh__sep" aria-hidden="true"></span><span>Client 3.3.5a · build {SITE.realmBuild}</span></p>
+      <p class="hh__realm"><Beacon href="/status/" class="hh__beacon" /><span class="hh__sep" aria-hidden="true"></span><span>Realm {SITE.realmName}</span><span class="hh__sep" aria-hidden="true"></span><span>Level cap 60 · ×1 experience</span></p>
     </div>
     <a class="hh__scroll" href="#news-h" aria-label="Scroll to the news"><Icon name="chevron-down" size={22} /></a>
   </section>
@@ -157,7 +157,7 @@ const crest = (slug: string) => art(`crest-${slug}`);
           <div><dt>Level cap</dt><dd>60</dd></div>
           <div><dt>Experience</dt><dd>×1</dd></div>
           <div><dt>Factions</dt><dd>Cross-faction groups, guilds and auction house</dd></div>
-          <div><dt>Client</dt><dd>3.3.5a, build {SITE.realmBuild}</dd></div>
+          <div><dt>Game</dt><dd>Installed and updated by the Atherion launcher</dd></div>
         </dl>
         <div class="btn-row"><a class="btn btn--primary" href={play}>{playLabel}</a><a class="btn btn--ghost" href="/status/">Realm status</a></div>
       </div>
@@ -177,7 +177,7 @@ const crest = (slug: string) => art(`crest-${slug}`);
     ) : <Art k={undefined} class="cta__bg" />}
     <div class="container cta__inner" data-reveal>
       <h2 id="cta-h">Return to Ironforge</h2>
-      <p>You need the 3.3.5a client, build {SITE.realmBuild}, that you already have. {PUBLIC_MODE ? 'Our launcher adopts it and points it at the realm.' : 'Point it at our realm with a single line.'}</p>
+      <p>Download the Atherion launcher: it installs and updates the game for you, then takes you straight to the realm.</p>
       <div class="btn-row">
         <a class="btn btn--primary" href={play}>{PUBLIC_MODE ? 'Download the launcher' : 'How to connect'}</a>
         {DISCORD_URL && <a class="btn btn--secondary" href="/discord/">Join the Discord</a>}

@@ -16,11 +16,12 @@ const groups = [
   { title: 'Explore', links: [
     { href: '/news/', label: t('nav.news') }, { href: '/armory/', label: t('nav.armory') },
     ...(DATABASE_ENABLED ? [{ href: '/database/', label: 'Database' }] : []),
+    { href: '/shop/', label: 'Shop' },
   ] },
   { title: t('footer.community'), links: [
     ...(PUBLIC_MODE ? [{ href: '/download/', label: t('nav.download') }] : []),
     { href: '/connect/', label: t('nav.connect') }, { href: '/rules/', label: t('nav.rules') }, { href: '/faq/', label: t('nav.faq') },
-    { href: '/bugs/', label: t('nav.bugs') },
+    { href: '/bugs/', label: t('nav.bugs') }, { href: '/support/', label: t('nav.support') },
   ] },
   { title: t('footer.account'), links: [
     ...(PUBLIC_MODE ? [{ href: '/account/register/', label: 'Register' }] : []),
@@ -28,7 +29,8 @@ const groups = [
   ] },
 ];
 const legal = [
-  { href: '/legal/', label: t('footer.legalNotice') }, { href: '/privacy/', label: t('footer.privacy') },
+  { href: '/legal/', label: t('footer.legalNotice') }, { href: '/terms/', label: t('footer.terms') },
+  { href: '/privacy/', label: t('footer.privacy') }, { href: '/refunds/', label: t('footer.refunds') },
   { href: '/.well-known/security.txt', label: t('footer.security') },
 ];
 ---

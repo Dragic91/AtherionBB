@@ -1,74 +1,37 @@
 ---
+// How to play: account → launcher → Play. The Atherion launcher installs and updates the game; players never set up a
+// game client by hand.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import { KEY_ART } from '../../lib/art.ts';
-import { PUBLIC_MODE, SITE } from '../../lib/config.ts';
-const errorsTable = [
-  ['Black screen at the realm list', 'The client is not build 12340. Only that build works.'],
-  ['Realm shows "Offline"', 'Check the status page. If the realm is online, check the realmlist line and restart the client.'],
-  ['Realm list is empty or wrong', 'realmlist.wtf points somewhere else. Make sure the file contains only the line below.'],
-  ['"Unable to connect"', 'Your network or firewall blocks port 3724. Try another network or allow the client.'],
-  ['Stock spells, no Warcraft Reborn tooltips', 'Your client is missing the realm data files; use a complete client, not a stock 3.3.5a one.'],
+import { PUBLIC_MODE } from '../../lib/config.ts';
+const problems = [
+  ['The realm shows "Offline"', 'Check the realm status page. During maintenance the launcher waits and lets you in as soon as the realm is back.'],
+  ['An update stops or fails', 'Check your internet connection and the free space on the drive of your install folder, then use Check for updates again.'],
+  ['The game does not start or looks wrong', 'Use Verify files in the launcher. It checks every game file and repairs the ones that are missing or changed.'],
+  ['"Unable to connect"', 'Your network or firewall blocks the connection. Allow the launcher and the game in your firewall, or try another network.'],
+  ['You forgot your password', 'Reset it on the website with the e-mail address of your account.'],
 ];
 ---
-<BaseLayout title="How to connect" description="How to point a 3.3.5a client (build 12340) at the Atherion realm.">
-  <PageHead eyebrow="How to play" art={KEY_ART.connect} title="How to connect" lead="Atherion runs on the 3.3.5a client, build 12340. You need a compatible client that you already have; we do not provide one." />
-  <div class="container page-body" data-tabs>
-    <div class="tabs__list" role="tablist" aria-label="Ways to connect">
-      <button class="tabs__tab" role="tab" id="tab-launcher" aria-controls="panel-launcher" aria-selected="true" tabindex="0">With our launcher</button>
-      <button class="tabs__tab" role="tab" id="tab-manual" aria-controls="panel-manual" aria-selected="false" tabindex="-1">Manual</button>
-    </div>
-    <section id="panel-launcher" role="tabpanel" aria-labelledby="tab-launcher" tabindex="0" class="stack">
-      <h2>With our launcher (recommended)</h2>
-      <ol class="steps">
-        <li>{PUBLIC_MODE ? <><a href="/download/">Download</a> and install the launcher.</> : <>Install the launcher (available once it is released).</>}</li>
-        <li>Sign in with your Atherion account.</li>
-        <li>Point it at the client you already have; it adopts a copy into its own folder.</li>
-        <li>Press Play.</li>
+<BaseLayout title="How to connect" description="Get started on Atherion: create an account, download the Atherion launcher and press Play.">
+  <PageHead eyebrow="How to play" art={KEY_ART.connect} title="How to connect" lead="Download the Atherion launcher: it installs and updates the game for you." />
+  <div class="container page-body stack">
+    <section class="stack" aria-labelledby="steps-h">
+      <h2 id="steps-h">Get started in four steps</h2>
+      <ol class="steps" data-testid="connect-steps">
+        <li><strong>Create an account.</strong> {PUBLIC_MODE ? <><a href="/account/register/">Register</a> and confirm your e-mail address.</> : <>Registration opens with the public launch.</>}</li>
+        <li><strong>Download the launcher.</strong> {PUBLIC_MODE ? <><a href="/download/">Download</a> and install the Atherion launcher for Windows 10 or 11.</> : <>The Atherion launcher for Windows 10 or 11 is available here once it is released.</>}</li>
+        <li><strong>Sign in and install.</strong> Sign in with your Atherion account and choose an install folder. The launcher installs the game and keeps it up to date.</li>
+        <li><strong>Press Play.</strong> The launcher starts the game and takes you to the realm.</li>
       </ol>
     </section>
-    <section id="panel-manual" role="tabpanel" aria-labelledby="tab-manual" tabindex="0" class="stack" data-tab-hidden>
-      <h2>Manual setup</h2>
-      <ol class="steps">
-        <li>Open your client folder and edit <code>Data\enUS\realmlist.wtf</code> (use your locale folder if it is not enUS).</li>
-        <li>Replace its whole content with this line:<pre><code data-testid="realmlist">set realmlist {SITE.realmHost}</code></pre></li>
-        <li>Start the game client and log in with your Atherion account.</li>
-      </ol>
-      <h3>Common problems</h3>
+    <section class="stack" aria-labelledby="problems-h">
+      <h2 id="problems-h">Common problems</h2>
       <table class="data-table">
         <thead><tr><th scope="col">Problem</th><th scope="col">What to do</th></tr></thead>
-        <tbody>{errorsTable.map(([p, f]) => <tr><td data-label="Problem">{p}</td><td data-label="What to do">{f}</td></tr>)}</tbody>
+        <tbody>{problems.map(([p, f]) => <tr><td data-label="Problem">{p}</td><td data-label="What to do">{f}</td></tr>)}</tbody>
       </table>
+      <p>Still stuck? See the <a href="/faq/">FAQ</a>, the <a href="/status/">realm status</a> or <a href="/support/">Support</a>.</p>
     </section>
   </div>
 </BaseLayout>
-
-<script>
-  // WAI-ARIA tabs with arrow keys. Without JS both panels stay visible.
-  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
-    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const select = (tab: HTMLButtonElement) => {
-      tabs.forEach((t) => {
-        const on = t === tab;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-        const panel = document.getElementById(t.getAttribute('aria-controls') ?? '');
-        if (panel) panel.hidden = !on;
-      });
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(t));
-      t.addEventListener('keydown', (e) => {
-        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (!d) return;
-        e.preventDefault();
-        const next = tabs[(i + d + tabs.length) % tabs.length];
-        select(next);
-        next.focus();
-      });
-    });
-    root.querySelectorAll<HTMLElement>('[data-tab-hidden]').forEach((p) => (p.hidden = true));
-  });
-</script>
-
-

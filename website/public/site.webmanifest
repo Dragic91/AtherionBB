@@ -1,7 +1,7 @@
 {
   "name": "Atherion WoW",
   "short_name": "Atherion",
-  "description": "Atherion: Warcraft Reborn for the original nine classes, a self-hosted 3.3.5a realm.",
+  "description": "Atherion: Warcraft Reborn for the original nine classes, on a level-60 Classic+ world.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#0e0b08",

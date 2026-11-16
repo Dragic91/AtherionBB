@@ -59,7 +59,8 @@ test.describe('PUBLIC_MODE gate', () => {
     await expect(page.locator('footer a[href="/account/register/"]')).toHaveCount(1);
     await page.goto(PUBLIC + '/download/');
     await expect(page.getByTestId('no-release')).toBeVisible();
-    await expect(page.locator('main')).toContainText('We do not provide one.');
+    await expect(page.locator('main')).toContainText('installs and updates the game for you');
+    await expect(page.locator('main')).not.toContainText(/3\.3\.5|12340|already have/);
   });
 
   test('register validates on the client before calling the API', async ({ page }) => {

@@ -12,7 +12,7 @@ export function getStaticPaths() {
 const release = null as null | { version: string; date: string; size: string; sha256: string; signer: string; notes: string; href: string };
 ---
 <BaseLayout title="Download the launcher" description="Download the Atherion launcher for Windows 10/11.">
-  <PageHead eyebrow="Windows 10 / 11" art={KEY_ART.download} title="Download the launcher" lead="Our launcher keeps your client up to date and points it at Atherion." />
+  <PageHead eyebrow="Windows 10 / 11" art={KEY_ART.download} title="Download the launcher" lead="The Atherion launcher installs and updates the game for you." />
   <div class="container stack page-body">
     {release ? (
       <div class="card">
@@ -27,10 +27,10 @@ const release = null as null | { version: string; date: string; size: string; sh
     <ol class="steps">
       <li><strong>Install</strong> the launcher.</li>
       <li><strong>Sign in</strong> with your Atherion account.</li>
-      <li><strong>Adopt your existing client.</strong> The launcher copies or hard-links matching files into its own profile folder and never writes to your folder.</li>
-      <li><strong>Play.</strong> It writes our realmlist and keeps your settings and addons.</li>
+      <li><strong>Choose an install folder.</strong> The launcher installs the game there and checks every file.</li>
+      <li><strong>Play.</strong> Updates download automatically; Verify files repairs anything that is missing or changed.</li>
     </ol>
-    <p class="notice">You need a compatible 3.3.5a client (build 12340) that you already have. We do not provide one.</p>
+    <p>New to Atherion? The <a href="/connect/">getting-started guide</a> walks you through every step.</p>
   </div>
 </BaseLayout>
 

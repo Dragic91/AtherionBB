@@ -11,7 +11,7 @@ export const HTML_ROUTES = [
   '/news/', '/news/2026/how-to-connect/', '/news/2026/the-nine-classes-are-back/', '/news/2026/blood-bowl-and-raid-trials/', '/news/2026/shop-opens-in-test-mode/', '/news/2026/onyxia-attunement-returns/', '/news/2026/pvp-additions-in-testing/',
   '/classes/', '/classes/warrior/', '/classes/paladin/', '/classes/hunter/', '/classes/rogue/', '/classes/priest/', '/classes/shaman/', '/classes/mage/', '/classes/warlock/', '/classes/druid/', '/database/',
   '/connect/', '/status/', '/armory/', '/armory/character/Thorgrim/', '/armory/guild/Ironhold%20Vanguard/',
-  '/account/verify/', '/account/login/', '/account/forgot/', '/account/reset/', '/rules/', '/faq/', '/discord/', '/bugs/', '/legal/', '/privacy/',
+  '/account/verify/', '/account/login/', '/account/forgot/', '/account/reset/', '/rules/', '/faq/', '/discord/', '/bugs/', '/support/', '/legal/', '/terms/', '/privacy/', '/refunds/',
 ];
 const SIGNED_IN_ROUTES = ['/account/', '/account/security/', '/account/sessions/', '/account/privacy/'];
 

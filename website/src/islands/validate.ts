@@ -15,7 +15,7 @@ export function emailError(email: string): string | null {
   return e.length <= 255 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? null : t('validate.email');
 }
 
-/** 8–16 chars, not the account name, not breached. Comparison is case-insensitive like the 3.3.5a login. */
+/** 8–16 chars, not the account name, not breached. Comparison is case-insensitive like the game login. */
 export function passwordError(password: string, account = ''): string | null {
   if (password.length < 8 || password.length > 16) return t('validate.passwordLength');
   if (account && password.toUpperCase() === normaliseAccount(account)) return t('validate.passwordName');
