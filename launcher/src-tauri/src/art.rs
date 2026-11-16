@@ -388,10 +388,10 @@ pub fn layer_start(app: &AppHandle) {
     });
 }
 
-/// At start-up / after an engine op: extract once when the cache is missing and a profile exists; check the
-/// launcher-art layer.
+/// At start-up / after an engine op: extract when the cache is missing or was made from another art list (a
+/// launcher update that adds art) and a profile exists; check the launcher-art layer.
 pub fn ensure(app: &AppHandle) {
-    if !app.state::<ArtState>().ready() && source_profile(app).is_some() {
+    if !bb_client::clientart::cache_current(&app.state::<ArtState>().dir) && source_profile(app).is_some() {
         let _ = start(app);
     }
     layer_start(app);

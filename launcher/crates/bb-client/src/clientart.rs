@@ -23,6 +23,19 @@ use crate::blp::{self, Rgba};
 /// The art list (our own text: MPQ paths + output names; no client data).
 pub const ART_LIST: &str = include_str!("../../../tools/client-art.list");
 
+/// SHA-256 of [`ART_LIST`]: kept in the cache's `manifest.json`; a launcher with another list re-extracts.
+pub fn list_digest() -> String {
+    bb_update::fsx::sha256_hex(ART_LIST.as_bytes())
+}
+
+/// Whether the cache in `dir` holds the art of this launcher's list (manifest written with [`list_digest`]).
+pub fn cache_current(dir: &Path) -> bool {
+    std::fs::read(dir.join("manifest.json"))
+        .ok()
+        .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+        .is_some_and(|m| m["list"].as_str() == Some(list_digest().as_str()))
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Entry {
     pub mpq: String,
@@ -500,6 +513,7 @@ pub fn extract(
         "origin": "client",
         "note": "client-origin art (D-032): extracted from this PC's own client; never commit, bundle or publish",
         "client": client.display().to_string(),
+        "list": list_digest(),
         "files": report.files,
         "missing": report.missing,
     });
@@ -756,6 +770,7 @@ mod tests {
         let out = d.path().join("art").join("client-art");
         std::fs::create_dir_all(&out).unwrap();
         std::fs::write(out.join("stale.png"), b"old").unwrap();
+        assert!(!cache_current(&out), "a cache without a list digest is stale");
         let calls = AtomicUsize::new(0);
         let r = extract(&client, &Fake, &entries, &out, &|_, t| {
             assert_eq!(t, 3);
@@ -768,6 +783,7 @@ mod tests {
         assert_eq!(r.files["a"].archive, "Data/patch-A.MPQ");
         assert_eq!(r.files["b"].archive, "Data/patch.MPQ");
         assert!(!out.join("stale.png").exists(), "old cache replaced");
+        assert!(cache_current(&out), "a fresh cache records this launcher's list");
         assert!(
             out.join("a.png").exists()
                 && out.join("a-sm.png").exists()
