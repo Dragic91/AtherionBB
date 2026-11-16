@@ -185,7 +185,8 @@ export const CLASS_NAMES = ['Warrior', 'Paladin', 'Hunter', 'Rogue', 'Priest', '
 /** Icon URL of an item icon in builds with client art (null otherwise: the card shows its neutral glyph). */
 export const iconUrl = (art: ShopArt | null, icon: string | null) => (art && icon ? `${art.base}shop-icon-${icon.replace(/_/g, '-')}.webp` : null);
 export const catUrl = (art: ShopArt | null, icon: string | null) => {
-  const k = icon?.replace(/^category-icon-/, '');
+  // The catalog sends the client texture path (Interface\AddOns\AwAddons\Textures\Collections\category-icon-hot).
+  const k = icon?.split(/[\\/]/).pop()?.replace(/\.blp$/i, '').replace(/^category-icon-/i, '').toLowerCase();
   return art && k && art.cats.includes(k) ? `${art.base}shop-cat-${k}.webp` : null;
 };
 /** Promo tile art for an offer whose name matches a captured mount render (private builds only). */

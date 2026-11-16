@@ -165,8 +165,14 @@ export function shopArt(path: string | null | undefined): string | null {
   const stem = path.replace(/\//g, "\\").split("\\").pop()!.replace(/\.blp$/i, "");
   return `${BASE}shopart-${artSlug(stem)}${EXT}`;
 }
-/** VanityStore category icon (64x64). */
-export const shopCat = (icon: string | null | undefined) => `${BASE}shop-cat-${artSlug(icon || "placeholder")}${EXT}`;
+/** Short name of a category icon: the catalog sends the client texture path
+ *  (`Interface\AddOns\AwAddons\Textures\Collections\category-icon-hot`), the art list names it `shop-cat-hot`. */
+export function shopCatKey(icon: string | null | undefined): string {
+  const stem = (icon ?? "").replace(/\//g, "\\").split("\\").pop()!.replace(/\.blp$/i, "").replace(/^category-icon-/i, "");
+  return artSlug(stem) || "featured";
+}
+/** VanityStore category icon (64x64); a category without one shows the Featured star, never the "?" placeholder. */
+export const shopCat = (icon: string | null | undefined) => `${BASE}shop-cat-${shopCatKey(icon)}${EXT}`;
 /** The Donation Points coin. */
 export const shopDp = () => `${BASE}shop-dp${EXT}`;
 /** Web store art (launcher-art sub-feed in the app). */
