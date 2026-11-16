@@ -35,3 +35,5 @@ mock_ack = "NO-REAL-MONEY"
 [launch]
 # P21 auto-login: on since gate 10b (2026-11-16) deployed the authserver that claims tickets + the account_launch_ticket table.
 tickets_enabled = true
+# 3 minutes: a cold game start can take over a minute before the login screen reads the ticket (single use).
+ticket_ttl_secs = 180

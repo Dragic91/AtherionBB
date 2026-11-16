@@ -96,7 +96,7 @@ load_spells = true                       # Spell.dbc names (~200 MB file, loaded
 # P21 one-time game login tickets (POST /v1/launch/ticket, LAUNCHER.md 2.3.2). Needs the core's account_launch_ticket
 # table (pending_db_auth, branch bb/autologin) and the INSERT grant of sql/grants.sql.in (85-api.sh grant).
 tickets_enabled = true
-ticket_ttl_secs = 60                     # 10..=300
+ticket_ttl_secs = 180                    # 10..=300; a cold game start can take over a minute
 per_account_per_min = 6
 per_account_per_hour = 60
 per_ip_per_min = 20

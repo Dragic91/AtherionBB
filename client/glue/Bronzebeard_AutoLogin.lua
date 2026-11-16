@@ -1,20 +1,20 @@
--- Bronzebeard launcher automatic login (P21, docs/systems/LAUNCHER.md §2.3.2). Our own code, shipped in
+-- Atherion launcher automatic login (P21, docs/systems/LAUNCHER.md §2.3.2). Our own code, shipped in
 -- Data\patch-ZYBB.MPQ as Interface\GlueXML\Bronzebeard_AutoLogin.lua and loaded after AccountLogin.lua
 -- (client/patches/z03/build_stage.py appends it to GlueXML.toc).
 --
--- Channel: on Play the launcher writes WTF\Config.wtf
---     SET accountName "<ACCOUNT>"
---     SET accountList "BBLT1:<TICKET>[:E]"
--- accountList is the stock CVar behind GetSavedAccountList()/SetSavedAccountList() (the remembered list of
--- Battle.net game accounts; a 3.3.5a realm without Battle.net never fills it). This file reads it once at glue
--- load, clears it at once with SetCVar so the ticket is never saved back, hides the account/password frame and
--- calls the stock DefaultServerLogin(account, ticket). The launcher also scrubs the line from Config.wtf once
--- the game has started (at the latest after 60 s). The ticket is single use and valid for 60 s; it is never
--- shown, printed or kept in a global.
--- Failure (expired ticket, server down, cancelled) brings back the normal login screen with a message.
--- ":E" = the launcher setting "Enter the last character": press Enter World once at character select.
+-- On Play the launcher writes WTF\Config.wtf:
+--     SET accountName "<ACCOUNT>"           the account the launcher is signed in with
+--     SET accountList "BBLT1:<TICKET>[:E]"  a one-time login ticket (single use, account bound, a few minutes)
+-- This file reads the ticket once at glue load and clears the CVar with SetCVar, so it is never saved back. When the
+-- login screen is up and has settled it logs in exactly as a player does: the account goes into the account box, the
+-- ticket into the password box, "Remember Password" is switched off, "Remember Account Name" on, and the Login
+-- button's own AccountLogin_Login() runs (the Ascension client logs in through ConnectToServer, which reads those
+-- boxes; it has no working DefaultServerLogin and ignores a connect made while the screen is still opening).
+-- A refused or expired ticket ends in the client's own error dialog with the account filled in and an empty password
+-- box: the player types the password. ":E" = launcher setting "Enter the last character".
 
 local PREFIX = "BBLT1:"
+local SETTLE = 1.0
 local ticket, enterWorld
 
 do
@@ -30,110 +30,79 @@ do
     value = nil
 end
 
-BB_AUTOLOGIN_FAILED = "Automatic login failed%s\n\nThe launcher's one-time login was not accepted or the server could not be reached. Log in with your password."
-
-local function failed(reason)
-    if reason and reason ~= "" then
-        return string.format(BB_AUTOLOGIN_FAILED, ":\n" .. reason)
-    end
-    return string.format(BB_AUTOLOGIN_FAILED, ".")
+local account = GetCVar("accountName")
+if not account or account == "" then
+    ticket = nil
 end
 
-local active = false        -- a launcher login is in progress
-local started = 0
-local quietSince = nil
-local watch = CreateFrame("Frame")
-watch:Hide()
+local inFlight = false
+local runner = CreateFrame("Frame")
+runner:Hide()
 
-local function restore(message)
-    if not active then
-        return
-    end
-    active = false
-    watch:Hide()
-    AccountLoginUI:Show()
-    if message then
-        GlueDialog_Show("OKAY", message)
+local function forgetTicket()
+    if inFlight then
+        inFlight = false
+        AccountLoginPasswordEdit:SetText("")
     end
 end
 
--- The login screen comes back on any failure dialog while the launcher login runs.
-local origShow = GlueDialog_Show
-function GlueDialog_Show(which, text, data)
-    if active and which ~= "CANCEL" and AccountLogin:IsShown() then
-        active = false
-        watch:Hide()
-        AccountLoginUI:Show()
-        return origShow("OKAY", failed(text), data)
-    end
-    return origShow(which, text, data)
-end
-
--- A failure can also arrive as an update of the open status dialog (new text, OKAY button).
-GlueDialog:HookScript("OnEvent", function(_, event, text, button)
-    if active and event == "UPDATE_STATUS_DIALOG" and button == OKAY and text and text ~= "" and AccountLogin:IsShown() then
-        active = false
-        watch:Hide()
-        AccountLoginUI:Show()
-        GlueDialogText:SetText(failed(text))
-    end
-end)
-
--- Watchdog: no status dialog for 2 s while still on the login screen (cancelled, dropped) or 45 s without
--- reaching the realm list → normal login screen.
-watch:SetScript("OnUpdate", function()
-    if not active then
-        watch:Hide()
+local shownAt
+runner:SetScript("OnUpdate", function(self)
+    if not ticket or not AccountLogin:IsShown() then
+        self:Hide()
         return
     end
-    local now = GetTime()
-    if not AccountLogin:IsShown() then
-        active = false
-        watch:Hide()
+    if not AccountLoginUI:IsShown() or GlueDialog:IsShown() then
+        shownAt = nil
         return
     end
-    if GlueDialog:IsShown() then
-        quietSince = nil
-    else
-        quietSince = quietSince or now
-        if now - quietSince > 2 and now - started > 3 then
-            restore(failed())
-            return
-        end
+    shownAt = shownAt or GetTime()
+    if GetTime() - shownAt < SETTLE then
+        return
     end
-    if now - started > 45 then
-        CancelLogin()
-        restore(failed())
-    end
+    self:Hide()
+    local t = ticket
+    ticket = nil
+    AccountLoginAccountEdit:SetText(account)
+    AccountLoginPasswordEdit:SetText(t)
+    t = nil
+    AccountLoginSavePassword:SetChecked(0)
+    AccountLoginSaveAccountName:SetChecked(1)
+    inFlight = true
+    AccountLogin_Login()
 end)
 
 local origOnShow = AccountLogin_OnShow
 function AccountLogin_OnShow(self)
+    if ticket then
+        HAS_AUTO_LOGGED_IN = true
+    end
     origOnShow(self)
-    if not ticket then
-        return
+    if inFlight then
+        forgetTicket()
+        AccountLoginAccountEdit:SetText(account)
+        AccountLogin_FocusPassword()
     end
-    local account = GetCVar("accountName")
-    local t = ticket
-    ticket = nil
-    if not account or account == "" or not AccountLoginUI:IsShown() then
-        return -- EULA/TOS or the extension check owns the screen; the ticket simply expires
+    if ticket then
+        shownAt = nil
+        runner:Show()
     end
-    AccountLoginUI:Hide()
-    AccountLoginPasswordEdit:SetText("")
-    active = true
-    started = GetTime()
-    quietSince = nil
-    watch:Show()
-    DefaultServerLogin(account, t)
-    t = nil
 end
 
 local origOnHide = AccountLogin_OnHide
 function AccountLogin_OnHide(self)
-    active = false
-    watch:Hide()
+    forgetTicket()
     return origOnHide(self)
+end
+
+-- A refused login shows an error dialog on the login screen: the dead ticket leaves the password box.
+local origShow = GlueDialog_Show
+function GlueDialog_Show(which, text, data)
+    if inFlight and which ~= "CANCEL" and AccountLogin:IsShown() then
+        forgetTicket()
+        AccountLogin_FocusPassword()
+    end
+    return origShow(which, text, data)
 end
 
 -- "Enter the last character": once, when the character list has arrived and Enter World is enabled.

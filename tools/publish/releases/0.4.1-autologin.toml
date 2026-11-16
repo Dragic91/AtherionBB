@@ -1,0 +1,35 @@
+# Client patch 0.4.1: 0.4.0 with the P21 auto-login glue rewritten (client/glue/Bronzebeard_AutoLogin.lua). Only
+# Interface\GlueXML\Bronzebeard_AutoLogin.lua changed in Data/patch-ZYBB.MPQ (319 members, read-back 0 mismatches,
+# 0 DBFilesClient; built with client/patches/z03/build_mpq.sh 0.4.1).
+# Why: the Ascension client has no working DefaultServerLogin (its login screen uses ConnectToServer, which reads the
+# account/password boxes) and ignores a connect made while the login screen is still opening, so 0.4.0 never sent a
+# logon and reported "Automatic login failed". 0.4.1 fills the boxes with the launcher account + one-time ticket once the
+# screen has settled and runs the Login button's own AccountLogin_Login() ("Remember Password" off, account name saved).
+# Verified 2026-11-16 on the real client (standard profile): ticket claimed, account logged in, world loading.
+# Origin "client": the archive holds Ascension-derived members -> private feed only, --public refuses (D-011).
+schema = 1
+version = "0.4.1"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Automatic login from the launcher now signs you straight in with your launcher account; the login screen remembers that account. No DBC changes."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "609d8c5"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.1"   # Data/patch-ZYBB.MPQ (sha256 48e81805…)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"
