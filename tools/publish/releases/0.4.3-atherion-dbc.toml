@@ -1,0 +1,51 @@
+# Client patch 0.4.3: 0.4.2 + Atherion wording of the Ascension text the client draws from its own DBC tables (owner
+# 2026-11-16: "all ascension names in game to be changed to our server"). Build: client/patches/z03/build_mpq.sh 0.4.3
+# (mpqcli 0.12.0, D-017a): 368 members (0.4.2: 362), read-back 0 mismatches, 0 extra, 0 DBFilesClient entries outside
+# the five tables below.
+#   added   DBFilesClient\GameTips.dbc             18 loading-screen tips (no "synced news from our Twitter" claim)
+#   added   DBFilesClient\Startup_Strings.dbc      5 start-up texts: window title "Atherion", 3D / remote-desktop errors
+#   added   DBFilesClient\Achievement.dbc          457 title/description/reward fields (custom IDs only, none < 5000)
+#   added   DBFilesClient\Achievement_Criteria.dbc 200 criteria texts
+#   added   DBFilesClient\ChatChannels.dbc        realm-wide channel 1 "Ascension" -> "Atherion" (name + shortcut)
+#           Text fields only (client/patches/z03/atherion_dbc.py): IDs, row/field counts, record size and every
+#           non-text field byte-identical; the same five tables are in the server DataDir (CLAUDE.md 3.3, applied by
+#           server/scripts/30-extract-data.sh from the pristine run/client-dbc), client_dbc.py check 0 problems.
+#   changed GlueXML\ + FrameXML\Atherion_Strings.lua  Book/Path/Marks/Runes of Ascension now Atherion (the server rows
+#           were renamed by rev_20261130_01/02); AddOn hint "made for the 3.3.5 client" -> "made for the Atherion client"
+#   changed FrameXML\ChatFrame.lua  "already a member" notice of the realm channel follows its new name
+#   added   FrameXML\Atherion_ChannelRename.lua (+ FrameXML.toc line, client/framexml/, git): chat windows saved before
+#           0.4.3 list the channel as "Ascension"; moved to "Atherion" once the client has joined it
+# Checked on the real client (profile standard): auto-login into the world, loading screen + tip, window title
+# "Atherion", windowed resize 1600x900 -> 1184x721 -> 1884x961 re-lays out the login screen; after the realm restart
+# with the same DataDir tables: "Joined Channel: [1. Atherion]", a /1 message shows in the main window, a character
+# whose chat-cache listed "Ascension" now lists "Atherion". Focused verify (32 achievement/channel scenarios): the 17
+# in Bronzebeard scope PASSED, the 15 others are outside the gate scope (other realm types / fixtures).
+# Origin "client": the archive holds Ascension-derived members -> private feed only, --public refuses (D-011).
+# Superseded by 0.4.4 (22 tables, releases/0.4.4-atherion-dbc-all.toml); the feed keeps this release's objects, the
+# local overlay folder 0.4.3 was removed (the 0.4.3 stage cannot be rebuilt from today's atherion_dbc.py).
+schema = 1
+version = "0.4.3"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Atherion everywhere, part 2: loading-screen tips, achievements, the world chat channel (now /1 Atherion), start-up messages and the game window title now say Atherion. The Book, Marks and Runes of Atherion use their new names in every interface text."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "e863e57"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.3"   # Data/patch-ZYBB.MPQ (sha256 6fa39d6b…4b7cc6a1)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"

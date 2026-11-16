@@ -47,10 +47,20 @@ Ascension, Mythic/Heroic/Bloodforged copies of the stock names, the collision ob
 live rows left no brand occurrence outside the kept list. C++ messages naming the currency now say "Runes of Atherion"
 (CoALevelBoostNpc, CoATestZoneBonus, WorldforgedStore); server log lines are unchanged.
 
-## Not reachable from the server
+## Client side (client patch 0.4.2-0.4.4)
 
-The Ascension client's own UI (Path to Ascension book title from Tutorial DBC, `Ascension_*` addons, Spell.dbc tooltips
-that may say Runes of Ascension) is client data: a client patch would be needed. UNVERIFIED which client strings say it.
+- Lua-visible strings: GlobalStrings.dbc texts via `Atherion_Strings.lua` (client/patches/z03/atherion_strings.py, 0.4.2;
+  Book/Path/Marks/Runes of Ascension follow the server rows since 0.4.3), literal UI texts and AddOn titles
+  (build_stage.py step 9).
+- DBC tables the client reads itself (client/patches/z03/atherion_dbc.py, 0.4.3: 5 tables, 0.4.4: 22 tables, 2715
+  text fields): Spell names/tooltips, ItemAddon item names/tooltips, Achievement/Criteria/Category, GameTips (loading
+  screen), Startup_Strings (window title), ChatChannels (realm channel `/1 Atherion`), QuestSort, CurrencyCategory,
+  TokenTypes, Challenge, Cfg_Categories (realm list), Tutorial*, VanityCollection, Creature, ItemSet, SkillLine*,
+  GMSurveyQuestions. Same rule as above (BRAND phrases only; lore, paths, internal keys and the glossary entries about
+  Ascension's other realms stay). The server DataDir holds the same tables (server/scripts/30-extract-data.sh applies
+  them after every extraction; CLAUDE.md 3.3).
+- Saved chat windows that list the old channel name are moved to "Atherion" by client/framexml/Atherion_ChannelRename.lua.
+- Left as is on purpose: `Ascension_*` AddOn folder/frame names and the `|Hascensiondb:|` link type (code, not text).
 
 ## Tests
 

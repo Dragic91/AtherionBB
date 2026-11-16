@@ -1,0 +1,47 @@
+# Client patch 0.4.4: 0.4.3 + the Atherion wording of every client DBC table that names the server (owner 2026-11-16:
+# "all ascension names in game to be changed to our server"). 0.4.3 carried five tables (GameTips, Startup_Strings,
+# Achievement, Achievement_Criteria, ChatChannels); 0.4.4 carries 22, the same 22 the server DataDir holds since
+# 2026-11-16 19:44 (CLAUDE.md 3.3: one DBC set). Build: client/patches/z03/build_mpq.sh 0.4.4 (mpqcli 0.12.0, D-017a):
+# 385 members (0.4.3: 368), read-back 0 mismatches, 0 extra, no DBFilesClient entry outside atherion_dbc.TABLES.
+#   DBFilesClient\ (client/patches/z03/atherion_dbc.py, text fields only; IDs, counts, record sizes and every non-text
+#   field byte-identical; client_dbc.py check 0 problems; changed fields):
+#     Achievement 457, Achievement_Criteria 198, Achievement_Category 16, GameTips 20, Startup_Strings 5, ChatChannels 2,
+#     Spell 286 (names/tooltips of custom spells only: Book/Mark/Rune of Atherion, "Atherion Buff/Aura/Raid ..."; stock
+#     spells <= 80864 untouched), ItemAddon 1353 (item names + tooltips, "the Atherion shop" as the server rows),
+#     ItemSet 1, Creature 48, QuestSort 5 (quest-log headers "Atherion (PvE)" ...), CurrencyCategory 3, SkillLine 3,
+#     SkillLineCategory 1, TokenTypes 120, Challenge 7, Cfg_Categories 64 (realm list "Atherion Realms" /
+#     "Atherion Evolved"), GMSurveyQuestions 7, Tutorial 2, TutorialKeywords 99, TutorialObjectives 1, VanityCollection 17
+#   Rule (docs/systems/ATHERION-ingame-names.md, same as the server rows): only "Ascension" naming the server is renamed;
+#   lore (Seal/Halls of Ascension, Ascension of Ragnaros, Holy/Accelerated/Spiritual/Dark/Lich Ascension ...), file
+#   paths, texture/model names, internal keys, the |Hascensiondb:| link type and the glossary entries about Ascension's
+#   other realms stay (612 fields, listed by `atherion_dbc.py preview`).
+# Gate 16 ran the whole Bronzebeard scope (core e863e57) against these DataDir tables: 1049/1053 passed, 3 passed when
+# rerun alone, molten-core-fierce-blow-windows failed on a too-tight timing bound (5/5 alone; bound fixed in 768ab0d59).
+# Checked on the real client: loads the 22 tables, auto-login into the world, no crash.
+# Origin "client": the archive holds Ascension-derived members -> private feed only, --public refuses (D-011).
+schema = 1
+version = "0.4.4"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Atherion everywhere, part 3: spell and item tooltips, achievements, quest-log categories, currencies, tutorials, challenges and the realm list now name Atherion. Lore names (Seal of Ascension, Ascension of Ragnaros and others) stay as they are."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "e863e57"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.4"   # Data/patch-ZYBB.MPQ (sha256 a67a232a…281d558d4)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"

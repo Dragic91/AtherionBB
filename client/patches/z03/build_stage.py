@@ -2,7 +2,8 @@
 """Z03: assemble the patch-ZYBB content tree (stage/) from the reconstructed originals, the patch-A
 originals, the carved pre-change members, our AccountLogin.xml (Atherion logo in the original logo slot since
 0.4.0), the P20 shop and P21 auto-login parts, the Atherion art (step 8) and the Atherion wording of player-visible
-Ascension text (step 9, 0.4.2). Writes stage-manifest.tsv (path, sha256, size, source, origin).
+Ascension text (step 9, 0.4.2) and the Atherion wording of the client-drawn DBC texts (step 10, 0.4.3: GameTips,
+Startup_Strings, Achievement, Achievement_Criteria, ChatChannels; the same tables go to the server DataDir). Writes stage-manifest.tsv (path, sha256, size, source, origin).
 The GlobalStrings.dbc read by step 9 (never written) is BB_GLOBALSTRINGS_DBC or atherion_strings.DBC_DEFAULT.
 Run with python3 -I from anywhere; build_mpq.sh runs it, validates and packs the archive."""
 import os, re, shutil, hashlib, sys
@@ -247,6 +248,18 @@ for _dir in ('GlueXML', 'FrameXML'):
     r = rows[_ti]
     rows[_ti] = (r[0], hashlib.sha256(_toc).hexdigest(), len(_toc), r[3] + '; plus Atherion_Strings.lua (Atherion wording)', r[4])
 
+# (a2) 0.4.3: chat windows saved before the realm channel was renamed (ChatChannels.dbc, step 10) list it as
+#      "Ascension"; our own client/framexml/Atherion_ChannelRename.lua moves them to "Atherion" (last in FrameXML.toc)
+put('Interface\\FrameXML\\Atherion_ChannelRename.lua', read(os.path.join(REPO, 'client', 'framexml', 'Atherion_ChannelRename.lua')),
+    'own: client/framexml/Atherion_ChannelRename.lua (git)', 'bronzebeard')
+_ti, _toc = _staged('Interface\\FrameXML\\FrameXML.toc')
+assert _toc is not None and b'Atherion_ChannelRename.lua' not in _toc
+_nl = b'\r\n' if b'\r\n' in _toc else b'\n'
+_toc = _toc.rstrip(b'\r\n') + _nl + b'Atherion_ChannelRename.lua' + _nl
+open(os.path.join(STAGE, rows[_ti][0].replace('\\', '/')), 'wb').write(_toc)
+r = rows[_ti]
+rows[_ti] = (r[0], hashlib.sha256(_toc).hexdigest(), len(_toc), r[3] + '; plus Atherion_ChannelRename.lua', r[4])
+
 # (b) literal player-visible strings in the Lua/XML/TOC members
 reword('Interface\\GlueXML\\GlueExtensionError.lua', [
     ('title = "Allow Ascension files in your anti-virus"', 'title = "Allow Atherion files in your anti-virus"', 1),
@@ -278,7 +291,9 @@ reword('Interface\\AddOns\\AscensionUI\\CharacterAdvancement\\CASpecListMixin.lu
      'These can be bought for Donation Points in the Atherion Shop\\nor purchased from the Auction House', 1),
 ], 'specialization hint')
 _devtools = ('Ascension UI Development Tools are not enabled.', 'UI Development Tools are not enabled.')
-reword('Interface\\FrameXML\\ChatFrame.lua', [_devtools + (3,)], 'dev-tools chat message')
+reword('Interface\\FrameXML\\ChatFrame.lua', [_devtools + (3,),
+    ('arg9:lower() == "ascension"', 'arg9:lower() == "atherion"', 1)],
+    'dev-tools chat message; realm channel renamed Atherion in ChatChannels.dbc (step 10)')
 reword('Interface\\SharedXML\\Dump.lua', [_devtools + (2,)], 'dev-tools chat message')
 reword('Interface\\AddOns\\AscensionResources\\Core.lua', [
     ('"Configuration for Ascension\'s movable energy / rage bar."', '"Configuration for the movable energy / rage bar."', 1),
@@ -314,6 +329,17 @@ for _dp, _, _fs in os.walk(COA):
             reword(_rel, _ed, 'AddOn list title/notes')
             _ntoc += 1
 print('atherion wording: AddOn TOC titles/notes changed in', _ntoc, 'files')
+
+# 10. Atherion wording of the texts the client draws from DBC tables itself (0.4.3: loading-screen tips, start-up
+#     messages, achievement titles/descriptions/rewards, criteria, the realm chat channel). Text fields only (atherion_dbc.py); the same five
+#     tables are written to the server DataDir by server/scripts/30-extract-data.sh (CLAUDE.md 3.3: same DBC set).
+_spec6 = importlib.util.spec_from_file_location('atherion_dbc', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'atherion_dbc.py'))
+_ad = importlib.util.module_from_spec(_spec6)
+_spec6.loader.exec_module(_ad)
+for _name, (_data, _ch, _kept) in _ad.tables(os.environ.get('BB_DBC_ORIGINAL', _ad.SRC_DEFAULT)).items():
+    put(f'DBFilesClient\\{_name}.dbc', _data,
+        f'own: text fields reworded by client/patches/z03/atherion_dbc.py ({len(_ch)} fields)', 'client')
+    print('atherion_dbc:', _name, len(_ch), 'fields reworded')
 
 with open(f'{Z}/stage-manifest.tsv', 'w', encoding='utf-8', newline='\n') as f:
     for r in rows:

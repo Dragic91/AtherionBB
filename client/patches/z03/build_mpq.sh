@@ -1,6 +1,6 @@
 #!/bin/bash
 # Z03: rebuild Data\patch-ZYBB.MPQ from the work tree (WSL). No client content lives in the repo; every input is
-# under $Z (outside git). Steps: build_stage.py -> validate.sh (Lua 5.1 / xmllint / no DBC) -> mpqcli 0.12.0
+# under $Z (outside git). Steps: build_stage.py -> validate.sh (Lua 5.1 / xmllint / only the atherion_dbc.py tables) -> mpqcli 0.12.0
 # create (D-017a) -> read every member back and compare with stage-manifest.tsv -> copy to the release overlay.
 # Usage: build_mpq.sh <version>      e.g. build_mpq.sh 0.2.1
 set -euo pipefail
@@ -22,7 +22,7 @@ mkdir -p "$OUT"; rm -f "$OUT/patch-ZYBB.MPQ"
 # read-back: every staged member must come out of the archive byte-identical; nothing else may be inside
 RB=$(mktemp -d); trap 'rm -rf "$RB"' EXIT
 "$MPQCLI" extract -o "$RB" "$OUT/patch-ZYBB.MPQ" >/dev/null
-python3 -I - "$Z/stage-manifest.tsv" "$RB" <<'PY'
+python3 -I - "$Z/stage-manifest.tsv" "$RB" "$HERE" <<'PY'
 import sys, os, hashlib
 man, rb = sys.argv[1], sys.argv[2]
 want = {}
@@ -36,7 +36,10 @@ for root, _, files in os.walk(rb):
             continue
         got[rel] = hashlib.sha256(open(os.path.join(root, f), 'rb').read()).hexdigest()
 bad = [k for k in want if got.get(k) != want[k]]; extra = [k for k in got if k not in want]
-dbc = [k for k in got if k.startswith('dbfilesclient/')]
+# DBFilesClient: only the text-reworded tables of atherion_dbc.py (0.4.3), nothing else
+sys.path.insert(0, sys.argv[3]); import atherion_dbc
+ALLOWED = {f"dbfilesclient/{n.lower()}.dbc" for n in atherion_dbc.TABLES}
+dbc = [k for k in got if k.startswith('dbfilesclient/') and k not in ALLOWED]
 print(f'read-back: {len(got)} members, manifest {len(want)}, mismatches {len(bad)}, extra {len(extra)}, DBFilesClient {len(dbc)}')
 sys.exit(1 if bad or extra or dbc or len(got) != len(want) else 0)
 PY

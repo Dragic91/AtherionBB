@@ -9,8 +9,7 @@ Atherion_Strings.lua, a plain list of `KEY = "..."` assignments that build_stage
 FrameXML.toc, so the same globals carry Atherion wording in both Lua states.
 
 What changes (RULES, in order, on every key that is not in SKIP): links/addresses of ascension.gg and Discord become
-"the Atherion website" (no dead URL is shown), "Ascension" becomes "Atherion"; game-content names that are also item,
-quest or currency names on the server (Book/Path/Marks/Runes of Ascension, Ascension Spoils) stay as they are.
+"the Atherion website" (no dead URL is shown), "Ascension" becomes "Atherion"; the AIO addon framework name stays (PROTECT).
 OVERRIDES holds our own full text where the rule output would read badly. SKIP: URL constants used by code
 (LaunchURL), other realms' descriptions and the CoA game-mode texts (not shown on this realm).
 No client text is stored in git: the generated file lives only in the stage (work tree).
@@ -38,9 +37,9 @@ SKIP = {
     'ASCENSION_FRIEND_META_NAME',
 }
 
-# game-content names that are also item / quest / currency / NPC names in the server database: unchanged
-PROTECT = re.compile(r"(?:Beginner's )?Book of Ascension|Path (?:to|of) Ascension(?: Quests?)?|Marks? of Ascension|"
-                     r"Runes? of Ascension|Ascension Spoils|Ascension AIO")
+# names that stay: the AIO addon framework (an internal library name). Book/Path/Marks/Runes of Ascension and Ascension
+# Spoils were kept until 0.4.2; the server rows now say Atherion (rev_20261130_01/02), so the client follows (0.4.3).
+PROTECT = re.compile(r"Ascension AIO")
 
 WEB = 'the Atherion website'
 RULES = [
@@ -96,7 +95,7 @@ OVERRIDES = {
     'BUILD_CREATOR_LINK_ITEMS_HINT': 'Shift-click an item to share its link!',
     'BUILD_CREATOR_LINK_SPELLS_HINT': 'Shift-click a spell to share its link!',
     'BUG_REPORT_REMINDER_VERIFY_EMAIL': 'Remember to verify your email address on the Atherion website!',
-    'GET_ADDONS_ON_LAUNCHER': 'Only use AddOns made for the 3.3.5 client.\n\nIncompatible AddOns can cause framerate issues, crashes, or other problems.',
+    'GET_ADDONS_ON_LAUNCHER': 'Only use AddOns made for the Atherion client.\n\nIncompatible AddOns can cause framerate issues, crashes, or other problems.',
     'ADDON_ALLOW_UNKNOWN_TOOLTIP': 'Allows AddOns that are not known to be compatible to load.',
     'OPEN_WEB_STORE': 'Open the Atherion Shop',
     'CLICK_TO_OPEN_STORE': 'Click to open the Atherion Shop',

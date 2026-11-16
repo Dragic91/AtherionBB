@@ -42,6 +42,12 @@ else
     python3 -B "$SRC_DIR/apps/coa-dbc/client_dbc.py" check "$out"
     rsync -a --delete "$out/" "$DATA_DIR/dbc/"
   fi
+  # Atherion wording of the DBC texts that name the server (atherion_dbc.TABLES: Spell, ItemAddon, Achievement*, GameTips,
+  # ChatChannels, ...; text fields only). Client patch-ZYBB >= 0.4.4 ships the same tables (CLAUDE.md 3.3: same DBC set).
+  # Source is the pristine extraction, so re-running gives identical bytes.
+  if [[ -f "$RUN_DIR/client-dbc/Achievement.dbc" ]]; then
+    python3 -I "$REPO_ROOT/client/patches/z03/atherion_dbc.py" apply "$RUN_DIR/client-dbc" "$DATA_DIR/dbc"
+  fi
 
   if (( force )) || ! have maps; then
     log "map_extractor (maps, Cameras, stock dbc)"
