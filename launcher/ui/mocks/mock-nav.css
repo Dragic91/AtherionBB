@@ -1,9 +1,0 @@
-/* Direction switcher shown above the mock window (not part of the design). */
-.mock-nav {
-  position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 16px; align-items: center;
-  padding: 6px 12px; font: 12px/1.4 system-ui, sans-serif; background: rgba(0,0,0,.7); color: #ddd; z-index: 10;
-}
-.mock-nav a { color: #9fe; text-decoration: none; }
-.mock-nav a:hover { text-decoration: underline; }
-.mock-nav span { margin-left: auto; color: #999; }
-body { padding-top: 30px; }
