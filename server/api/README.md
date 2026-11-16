@@ -51,7 +51,7 @@ over a cookie.
 | launch (P21) | `POST /v1/launch/ticket` (B only) {realmId?} → {account, ticket, realmId, realmName, expiresAt, ttlSecs}: one-time game login ticket, see "Launch tickets" below |
 | web auth | `POST /v1/auth/web/login` (captcha from the 3rd failure) · `POST /v1/auth/web/logout` (W) |
 | account | `POST /v1/account/register` · `/verify-email` · `/verify-email/resend` · `/password/forgot` · `/password/reset` · `/password/change` · `/email/change` · `/email/confirm` · `GET /v1/account` · `POST /v1/account/rules/accept` · `GET /v1/account/sessions` · `DELETE /v1/account/sessions/{id}` · `POST /v1/account/sessions/revoke-others` · `GET|PATCH /v1/account/privacy` · `GET /v1/account/export` · `POST /v1/account/delete` · `/delete/cancel` |
-| characters | `GET /v1/account/characters` (class/race/level/zone/guild/played/gold/pending services) · `GET /v1/account/characters/deleted` · `POST /v1/account/characters/{guid}/services` {rename\|customize\|faction\|race} · `POST …/{guid}/delete` {confirmName} · `POST …/{guid}/restore` · `GET /v1/account/stats` · `GET /v1/account/friends` (friend lists + presence) |
+| characters | `GET /v1/account/characters` (class/race/level/zone/guild/played/gold/pending services) · `GET /v1/account/characters/deleted` · `POST /v1/account/characters/{guid}/services` {rename\|customize\|faction\|race} · `POST …/{guid}/delete` {confirmName} · `POST …/{guid}/restore` · `POST …/{guid}/unstuck` (hearthstone bind point, 30 min cooldown) · `GET /v1/account/stats` · `GET /v1/account/friends` (friend lists + presence) |
 | realm | `GET /v1/realm/status` (15 s cache, `public, max-age=15`) · `GET /v1/realm/status/history?range=24h\|7d` |
 | armory | `GET /v1/armory/search?q=&type=character\|guild` · `GET /v1/armory/characters/{name}` · `GET /v1/armory/guilds/{name}` |
 | world DB | `GET /v1/db/search?type=item\|quest\|npc\|spell\|zone&q=&page=` · `GET /v1/db/{items\|quests\|npcs\|spells\|zones}/{id}` (`public, max-age=300`) |
@@ -133,6 +133,13 @@ character is offline; the client offers the change at character select. Soft del
 (`CHAR_UPD_DELETE_INFO`) and restore mirrors `HandleCharacterDeletedRestoreHelper` (< 10 characters, name free,
 within `CharDelete.KeepDays`). Because the worldserver keeps guilds, groups and its character-name cache in memory,
 delete/restore require the account to be out of the world and the character to have no guild, group or arena team.
+
+**Unstuck** (`POST /v1/account/characters/{guid}/unstuck`, `accounts.unstuck_enabled`, `unstuck_cooldown_secs` = 1800) does
+what the core's `.unstuck` does for an offline player (cs_misc `HandleUnstuckCommand`): reads `character_homebind`
+(CHAR_SEL_CHARACTER_HOMEBIND) and writes it with CHAR_UPD_CHARACTER_POSITION (orientation 0, transport and taxi path
+cleared). Only while the character is offline and the account is out of the world; `409 character_online`,
+`409 no_homebind`, `429 cooldown` + `Retry-After` (last use per character in `bb_web.character_unstuck`, migration 0005),
+404 for another account's character. Needs the grants in `sql/grants.sql.in` (re-run `85-api.sh grant`).
 
 ## Switching the launcher and website from mocks
 

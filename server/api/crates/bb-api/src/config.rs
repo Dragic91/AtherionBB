@@ -150,6 +150,10 @@ pub struct AccountsCfg {
     /// Character services offered (at_login flags): rename, customize, faction, race.
     pub character_services: Vec<String>,
     pub character_delete_enabled: bool,
+    /// "Unstuck": move an offline character to its hearthstone bind point (character_homebind).
+    pub unstuck_enabled: bool,
+    /// Per-character cooldown between two unstuck uses.
+    pub unstuck_cooldown_secs: i64,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -428,6 +432,8 @@ impl Default for AccountsCfg {
             max_level: 60,
             character_services: vec!["rename".into(), "customize".into(), "faction".into(), "race".into()],
             character_delete_enabled: true,
+            unstuck_enabled: true,
+            unstuck_cooldown_secs: 1800,
         }
     }
 }
@@ -743,6 +749,9 @@ impl Config {
             if !["rename", "customize", "faction", "race"].contains(&s.as_str()) {
                 return Err(format!("accounts.character_services: unknown service {s}"));
             }
+        }
+        if self.accounts.unstuck_cooldown_secs < 0 {
+            return Err("accounts.unstuck_cooldown_secs must be >= 0".into());
         }
         if self.armory.max_results == 0 || self.armory.max_results > 100 {
             return Err("armory.max_results must be 1..=100".into());

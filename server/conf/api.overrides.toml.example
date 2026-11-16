@@ -32,6 +32,8 @@ char_delete_min_level = 0                # = worldserver.conf CharDelete.MinLeve
 max_level = 60
 character_services = ["rename", "customize", "faction", "race"]
 character_delete_enabled = true
+unstuck_enabled = true                   # POST /v1/account/characters/{guid}/unstuck: offline character → hearthstone bind point
+unstuck_cooldown_secs = 1800             # per character
 
 [sessions]
 web_idle_days = 7

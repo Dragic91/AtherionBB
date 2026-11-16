@@ -874,6 +874,188 @@ async fn characters_services_soft_delete_restore_stats_friends() {
     assert!(friends.iter().all(|f| f["online"] == false), "GM shows offline, Kaltrok is offline");
 }
 
+async fn exec(t: &T, sql: &str) {
+    sqlx::query(&t.st.db.sql(sql)).execute(&t.st.db.pool).await.unwrap();
+}
+
+async fn at_login(t: &T, guid: u32) -> u16 {
+    sqlx::query(&t.st.db.sql("SELECT at_login FROM {chars}.characters WHERE guid = ?"))
+        .bind(guid)
+        .fetch_one(&t.st.db.pool)
+        .await
+        .unwrap()
+        .get::<u16, _>("at_login")
+}
+
+#[tokio::test]
+async fn character_services_auth_disabled_cookie_and_rate_limit() {
+    // only rename + customize offered by this realm's config
+    let Some(t) = setup_with(|c| c.accounts.character_services = vec!["rename".into(), "customize".into()]).await else {
+        return;
+    };
+    // no session → 401, nothing written
+    let anon = t.post("/v1/account/characters/103/services", json!({"service": "rename"})).await;
+    assert_eq!(anon.status, StatusCode::UNAUTHORIZED, "{:?}", anon.body);
+    assert_eq!(at_login(&t, 103).await, 0);
+
+    let l = t.launcher_login("BBPLAYER", PW, "pc").await;
+    let tok = l.body["session"]["token"].as_str().unwrap().to_string();
+    // customize sets exactly AT_LOGIN_CUSTOMIZE (0x08) and the list reports it
+    let r = t
+        .bearer(Method::POST, "/v1/account/characters/103/services", &tok, Some(json!({"service": "customize"})))
+        .await;
+    assert_eq!(r.status, StatusCode::ACCEPTED, "{:?}", r.body);
+    assert_eq!(r.body["pendingServices"], json!(["customize"]));
+    assert_eq!(at_login(&t, 103).await, 0x08);
+    let list = t.bearer(Method::GET, "/v1/account/characters", &tok, None).await;
+    let sa = list.body.as_array().unwrap().iter().find(|c| c["guid"] == 103).unwrap().clone();
+    assert_eq!(sa["pendingServices"], json!(["customize"]));
+    // a service the config does not offer → 400 on the service field, no flag
+    let f = t
+        .bearer(Method::POST, "/v1/account/characters/102/services", &tok, Some(json!({"service": "faction"})))
+        .await;
+    assert_eq!((f.status, f.body["error"]["field"].as_str()), (StatusCode::BAD_REQUEST, Some("service")));
+    assert_eq!(at_login(&t, 102).await, 0);
+    // missing body field → 400 too
+    assert_eq!(
+        t.bearer(Method::POST, "/v1/account/characters/102/services", &tok, Some(json!({}))).await.status,
+        StatusCode::BAD_REQUEST
+    );
+
+    // website cookie session (Origin + CSRF) works the same; without CSRF it is refused
+    let (pc, px) = t.web_login("bbplayer", PW).await;
+    assert_eq!(
+        t.web(Method::POST, "/v1/account/characters/103/services", &pc, "bad-csrf", Some(json!({"service": "rename"})))
+            .await
+            .status,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(at_login(&t, 103).await, 0x08);
+    let w = t
+        .web(Method::POST, "/v1/account/characters/103/services", &pc, &px, Some(json!({"service": "rename"})))
+        .await;
+    assert_eq!(w.status, StatusCode::ACCEPTED, "{:?}", w.body);
+    assert_eq!(at_login(&t, 103).await, 0x09);
+
+    // another account's character is 404 and untouched; 10 service calls per hour per account, then 429 + Retry-After
+    t.reset_limits();
+    for _ in 0..10 {
+        let r = t
+            .bearer(Method::POST, "/v1/account/characters/201/services", &tok, Some(json!({"service": "rename"})))
+            .await;
+        assert_eq!(r.status, StatusCode::NOT_FOUND, "{:?}", r.body);
+    }
+    assert_eq!(at_login(&t, 201).await, 0);
+    let rl = t
+        .bearer(Method::POST, "/v1/account/characters/102/services", &tok, Some(json!({"service": "rename"})))
+        .await;
+    assert_eq!((rl.status, rl.code()), (StatusCode::TOO_MANY_REQUESTS, "rate_limited"));
+    assert!(rl.headers.get("retry-after").is_some());
+    assert_eq!(at_login(&t, 102).await, 0);
+}
+
+#[tokio::test]
+async fn character_delete_restore_refusals() {
+    let Some(t) = setup_with(|c| c.accounts.char_delete_min_level = 10).await else { return };
+    let l = t.launcher_login("BBPLAYER", PW, "pc").await;
+    let tok = l.body["session"]["token"].as_str().unwrap().to_string();
+    let del = |guid: u32, name: &'static str| {
+        let (t, tok) = (&t, tok.clone());
+        async move {
+            t.bearer(Method::POST, &format!("/v1/account/characters/{guid}/delete"), &tok, Some(json!({"confirmName": name})))
+                .await
+        }
+    };
+    let restore = |guid: u32| {
+        let (t, tok) = (&t, tok.clone());
+        async move { t.bearer(Method::POST, &format!("/v1/account/characters/{guid}/restore"), &tok, None).await }
+    };
+    exec(
+        &t,
+        "INSERT INTO {chars}.characters (guid, account, name, race, class, level, taximask, innTriggerId) VALUES \
+         (105, 2, 'Lowbie', 1, 1, 5, '', 0), (106, 2, 'Grouped', 1, 1, 20, '', 0), (107, 2, 'Arenaone', 1, 1, 20, '', 0), (108, 2, 'Phoenix', 1, 1, 20, '', 0)",
+    )
+    .await;
+    exec(&t, "INSERT INTO {chars}.group_member (guid, memberGuid) VALUES (1, 106)").await;
+    exec(&t, "INSERT INTO {chars}.arena_team_member (arenaTeamId, guid) VALUES (1, 107)").await;
+
+    // not the owner → 404; online → character_online; below CharDelete.MinLevel → delete in game; group / arena → busy
+    assert_eq!(del(201, "Kaltrok").await.status, StatusCode::NOT_FOUND);
+    assert_eq!(del(101, "Thorgrim").await.code(), "character_online");
+    assert_eq!(del(105, "Lowbie").await.code(), "delete_in_game");
+    assert_eq!(del(106, "Grouped").await.code(), "character_busy");
+    assert_eq!(del(107, "Arenaone").await.code(), "character_busy");
+    let still = sqlx::query(&t.st.db.sql("SELECT COUNT(*) AS n FROM {chars}.characters WHERE account = 2 AND deleteDate IS NULL"))
+        .fetch_one(&t.st.db.pool)
+        .await
+        .unwrap()
+        .get::<i64, _>("n");
+    assert_eq!(still, 7, "no refused delete changed a row");
+
+    let d = del(108, "Phoenix").await;
+    assert_eq!(d.status, StatusCode::ACCEPTED, "{:?}", d.body);
+    t.reset_limits();
+
+    // the name was taken meanwhile → name_taken, row stays deleted
+    exec(
+        &t,
+        "INSERT INTO {chars}.characters (guid, account, name, race, class, level, taximask, innTriggerId) VALUES (120, 3, 'Phoenix', 1, 1, 1, '', 0)",
+    )
+    .await;
+    assert_eq!(restore(108).await.code(), "name_taken");
+    exec(&t, "DELETE FROM {chars}.characters WHERE guid = 120").await;
+    // account already at max_characters (10) → account_full
+    exec(
+        &t,
+        "INSERT INTO {chars}.characters (guid, account, name, race, class, level, taximask, innTriggerId) VALUES \
+         (110, 2, 'Filla', 1, 1, 1, '', 0), (111, 2, 'Fillb', 1, 1, 1, '', 0), (112, 2, 'Fillc', 1, 1, 1, '', 0), (113, 2, 'Filld', 1, 1, 1, '', 0)",
+    )
+    .await;
+    assert_eq!(restore(108).await.code(), "account_full");
+    exec(&t, "DELETE FROM {chars}.characters WHERE guid IN (110, 111, 112, 113)").await;
+    // someone else's deleted character → 404
+    let l5 = t.launcher_login("SHYPLAYER", PW, "pc5").await;
+    let tok5 = l5.body["session"]["token"].as_str().unwrap().to_string();
+    assert_eq!(
+        t.bearer(Method::POST, "/v1/account/characters/108/restore", &tok5, None).await.status,
+        StatusCode::NOT_FOUND
+    );
+    // the account is in the world → character_online
+    exec(&t, "UPDATE {auth}.account SET online = 1 WHERE id = 2").await;
+    assert_eq!(restore(108).await.code(), "character_online");
+    exec(&t, "UPDATE {auth}.account SET online = 0 WHERE id = 2").await;
+    // older than CharDelete.KeepDays → restore_expired and no longer listed
+    exec(&t, "UPDATE {chars}.characters SET deleteDate = UNIX_TIMESTAMP() - 31 * 86400 WHERE guid = 108").await;
+    assert_eq!(restore(108).await.code(), "restore_expired");
+    let dl = t.bearer(Method::GET, "/v1/account/characters/deleted", &tok, None).await;
+    assert!(dl.body.as_array().unwrap().iter().all(|c| c["guid"] != 108), "{:?}", dl.body);
+    let row = sqlx::query(&t.st.db.sql("SELECT account, deleteDate FROM {chars}.characters WHERE guid = 108"))
+        .fetch_one(&t.st.db.pool)
+        .await
+        .unwrap();
+    assert_eq!(row.get::<u32, _>("account"), 0);
+    assert!(row.get::<Option<u32>, _>("deleteDate").is_some());
+}
+
+#[tokio::test]
+async fn character_delete_disabled_by_config() {
+    let Some(t) = setup_with(|c| c.accounts.character_delete_enabled = false).await else {
+        return;
+    };
+    let l = t.launcher_login("BBPLAYER", PW, "pc").await;
+    let tok = l.body["session"]["token"].as_str().unwrap().to_string();
+    let r = t
+        .bearer(Method::POST, "/v1/account/characters/103/delete", &tok, Some(json!({"confirmName": "Secretalt"})))
+        .await;
+    assert_eq!(r.status, StatusCode::FORBIDDEN, "{:?}", r.body);
+    let n = sqlx::query(&t.st.db.sql("SELECT account FROM {chars}.characters WHERE guid = 103"))
+        .fetch_one(&t.st.db.pool)
+        .await
+        .unwrap()
+        .get::<u32, _>("account");
+    assert_eq!(n, 2);
+}
+
 #[tokio::test]
 async fn realm_status_history_world_db_and_content() {
     let Some(t) = setup().await else { return };
@@ -949,4 +1131,104 @@ async fn dev_endpoints_absent_unless_enabled() {
     };
     assert_eq!(t.get("/__dev/outbox").await.status, StatusCode::NOT_FOUND);
     assert_eq!(t.post("/__mock/reset", json!({})).await.status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn character_unstuck_moves_offline_character_to_homebind() {
+    let Some(t) = setup().await else { return };
+    // bb_api_test schemas made before character_homebind joined sql/test-core-schema.sql lack the table
+    exec(
+        &t,
+        "CREATE TABLE IF NOT EXISTS {chars}.character_homebind (guid int unsigned NOT NULL DEFAULT '0', mapId smallint unsigned NOT NULL DEFAULT '0', \
+         zoneId smallint unsigned NOT NULL DEFAULT '0', posX float NOT NULL DEFAULT '0', posY float NOT NULL DEFAULT '0', posZ float NOT NULL DEFAULT '0', PRIMARY KEY (guid))",
+    )
+    .await;
+    exec(&t, "DELETE FROM {chars}.character_homebind").await;
+    // Elyndra (102) stuck in a dungeon on a transport/taxi; bound in Ironforge. Thorgrim (101) is online.
+    exec(
+        &t,
+        "UPDATE {chars}.characters SET map = 389, zone = 2437, position_x = 3.5, position_y = -14.25, position_z = -17.5, orientation = 2.5, \
+         trans_x = 1, transguid = 7, taxi_path = '1 2 3', cinematic = 0 WHERE guid = 102",
+    )
+    .await;
+    exec(
+        &t,
+        "INSERT INTO {chars}.character_homebind (guid, mapId, zoneId, posX, posY, posZ) VALUES (102, 0, 1537, -4918.88, -940.406, 501.564), (101, 0, 1537, -4918.88, -940.406, 501.564)",
+    )
+    .await;
+    let pos = |guid: u32| {
+        let t = &t;
+        async move {
+            let r = sqlx::query(&t.st.db.sql(
+                "SELECT map, zone, position_x, position_y, position_z, orientation, trans_x, transguid, CAST(taxi_path AS CHAR) AS taxi, cinematic FROM {chars}.characters WHERE guid = ?",
+            ))
+            .bind(guid)
+            .fetch_one(&t.st.db.pool)
+            .await
+            .unwrap();
+            (
+                r.get::<u16, _>("map"),
+                r.get::<u16, _>("zone"),
+                r.get::<f32, _>("position_x"),
+                r.get::<f32, _>("position_y"),
+                r.get::<f32, _>("position_z"),
+                r.get::<f32, _>("orientation"),
+                r.get::<f32, _>("trans_x"),
+                r.get::<i32, _>("transguid"),
+                r.get::<Option<String>, _>("taxi"),
+                r.get::<u8, _>("cinematic"),
+            )
+        }
+    };
+    let url = |g: u32| format!("/v1/account/characters/{g}/unstuck");
+
+    // no session → 401
+    assert_eq!(t.post(&url(102), json!({})).await.status, StatusCode::UNAUTHORIZED);
+    let l = t.launcher_login("BBPLAYER", PW, "pc").await;
+    let tok = l.body["session"]["token"].as_str().unwrap().to_string();
+    // online character refused, nothing moves
+    assert_eq!(t.bearer(Method::POST, &url(101), &tok, None).await.code(), "character_online");
+    // another account's character → 404
+    assert_eq!(t.bearer(Method::POST, &url(201), &tok, None).await.status, StatusCode::NOT_FOUND);
+    // no bind point yet → no_homebind
+    assert_eq!(t.bearer(Method::POST, &url(103), &tok, None).await.code(), "no_homebind");
+    // the account in the world (another character logged in) → refused
+    exec(&t, "UPDATE {auth}.account SET online = 1 WHERE id = 2").await;
+    assert_eq!(t.bearer(Method::POST, &url(102), &tok, None).await.code(), "character_online");
+    exec(&t, "UPDATE {auth}.account SET online = 0 WHERE id = 2").await;
+    assert_eq!(pos(102).await.0, 389, "refusals did not move the character");
+
+    // success: CHAR_UPD_CHARACTER_POSITION with the homebind row, orientation 0, transport/taxi cleared
+    let r = t.bearer(Method::POST, &url(102), &tok, None).await;
+    assert_eq!(r.status, StatusCode::OK, "{:?}", r.body);
+    assert_eq!((r.body["mapId"].as_i64(), r.body["zoneId"].as_i64()), (Some(0), Some(1537)));
+    assert!(r.body["nextAvailableAt"].is_string());
+    let p = pos(102).await;
+    assert_eq!((p.0, p.1), (0, 1537));
+    assert!((p.2 - -4918.88).abs() < 0.01 && (p.3 - -940.406).abs() < 0.01 && (p.4 - 501.564).abs() < 0.01, "{p:?}");
+    assert_eq!((p.5, p.6, p.7, p.8.as_deref(), p.9), (0.0, 0.0, 0, Some(""), 1));
+    // second use within the cooldown → 429 cooldown + Retry-After (≈ 30 min)
+    let c = t.bearer(Method::POST, &url(102), &tok, None).await;
+    assert_eq!((c.status, c.code()), (StatusCode::TOO_MANY_REQUESTS, "cooldown"));
+    let ra: u64 = c.headers.get("retry-after").unwrap().to_str().unwrap().parse().unwrap();
+    assert!((1700..=1800).contains(&ra), "{ra}");
+    // the cooldown expires
+    exec(&t, "UPDATE {web}.character_unstuck SET used_at = used_at - 1801 WHERE guid = 102").await;
+    assert_eq!(t.bearer(Method::POST, &url(102), &tok, None).await.status, StatusCode::OK);
+
+    // website cookie session (Origin + CSRF) uses the same route
+    exec(&t, "DELETE FROM {web}.character_unstuck").await;
+    t.reset_limits();
+    let (pc, px) = t.web_login("bbplayer", PW).await;
+    let w = t.web(Method::POST, &url(102), &pc, &px, Some(json!({}))).await;
+    assert_eq!(w.status, StatusCode::OK, "{:?}", w.body);
+}
+
+#[tokio::test]
+async fn character_unstuck_disabled_by_config() {
+    let Some(t) = setup_with(|c| c.accounts.unstuck_enabled = false).await else { return };
+    let l = t.launcher_login("BBPLAYER", PW, "pc").await;
+    let tok = l.body["session"]["token"].as_str().unwrap().to_string();
+    let r = t.bearer(Method::POST, "/v1/account/characters/102/unstuck", &tok, None).await;
+    assert_eq!(r.status, StatusCode::FORBIDDEN, "{:?}", r.body);
 }

@@ -9,8 +9,9 @@
 --   auth.realmcharacters  INSERT the init row for a new account; UPDATE numchars after a character delete/restore
 --   auth.account_launch_ticket  INSERT only (P21 one-time launch tickets; the authserver claims and deletes them)
 --   auth.account_access / account_banned / realmlist / uptime   read only
---   characters.characters read the armory/list columns; UPDATE at_login (character services) and the CharDelete
---                         columns (soft delete / restore)
+--   characters.characters read the armory/list columns; UPDATE at_login (character services), the CharDelete
+--                         columns (soft delete / restore) and the CHAR_UPD_CHARACTER_POSITION columns (unstuck)
+--   characters.character_homebind  read only (unstuck target = hearthstone bind point)
 --   other character tables, world tables                         read only
 --   @DB_WEB@              bb-api's own schema (sessions, tokens, registrations, migrations)
 
@@ -37,8 +38,10 @@ GRANT SELECT (realmid, starttime, uptime) ON `@DB_AUTH@`.`uptime` TO '@API_USER@
 -- ---------------------------------------------------------------- characters (bb_characters)
 GRANT SELECT (guid, account, name, race, class, gender, level, zone, map, online, totaltime, money, totalKills, logout_time,
               at_login, deleteInfos_Account, deleteInfos_Name, deleteDate),
-      UPDATE (at_login, name, account, deleteInfos_Name, deleteInfos_Account, deleteDate)
+      UPDATE (at_login, name, account, deleteInfos_Name, deleteInfos_Account, deleteDate,
+              position_x, position_y, position_z, orientation, map, zone, trans_x, trans_y, trans_z, transguid, taxi_path, cinematic)
   ON `@DB_CHARS@`.`characters` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (guid, mapId, zoneId, posX, posY, posZ) ON `@DB_CHARS@`.`character_homebind` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
 GRANT SELECT (guildid, name, createdate) ON `@DB_CHARS@`.`guild` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
 GRANT SELECT (guildid, guid, `rank`) ON `@DB_CHARS@`.`guild_member` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
 GRANT SELECT (guildid, rid, rname) ON `@DB_CHARS@`.`guild_rank` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';

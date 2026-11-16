@@ -63,6 +63,7 @@ pub fn v1(_st: &AppState) -> Router<AppState> {
         .route("/v1/account/characters/{guid}/services", post(characters::service))
         .route("/v1/account/characters/{guid}/delete", post(characters::delete_character))
         .route("/v1/account/characters/{guid}/restore", post(characters::restore_character))
+        .route("/v1/account/characters/{guid}/unstuck", post(characters::unstuck))
         .route("/v1/account/stats", get(characters::stats))
         .route("/v1/account/friends", get(characters::friends))
         // realm

@@ -18,6 +18,7 @@ use axum::response::{IntoResponse, Response};
 use axum::Json;
 use serde::Deserialize;
 use serde_json::{json, Value};
+use sqlx::Row;
 use std::collections::BTreeMap;
 
 /// AtLoginFlags (Player.h)
@@ -192,6 +193,84 @@ pub async fn service(State(st): State<AppState>, ClientIp(ip): ClientIp, AnyAuth
         Json(json!({"guid": guid, "service": name, "pendingServices": pending_services(c.at_login | flag)})),
     )
         .into_response())
+}
+
+/// POST /v1/account/characters/{guid}/unstuck — moves an offline character to its hearthstone bind point, exactly like
+/// the core's `.unstuck` for an offline player (cs_misc HandleUnstuckCommand): CHAR_SEL_CHARACTER_HOMEBIND, then
+/// CHAR_UPD_CHARACTER_POSITION with orientation 0. The account must be out of the world (a logged-in session would
+/// save its own position over ours). One use per character per `accounts.unstuck_cooldown_secs`.
+pub async fn unstuck(State(st): State<AppState>, ClientIp(ip): ClientIp, AnyAuth(s): AnyAuth, Path(guid): Path<u32>) -> ApiResult<Response> {
+    if !st.cfg.accounts.unstuck_enabled {
+        return Err(ApiError::forbidden("Unstuck is disabled on this realm"));
+    }
+    limit(&st, &format!("svc:{}", s.account_id), st.cfg.limits.services_per_hour, 3600)?;
+    let c = owned(&st, s.account_id, guid).await?;
+    if c.online || account_in_world(&st, s.account_id).await? {
+        return Err(ApiError::conflict("character_online", "Leave the game (log out to the login screen) first"));
+    }
+    let cd = st.cfg.accounts.unstuck_cooldown_secs;
+    let t = now();
+    let last = sqlx::query(&st.db.sql("SELECT used_at FROM {web}.character_unstuck WHERE guid = ?"))
+        .bind(guid)
+        .fetch_optional(&st.db.pool)
+        .await?
+        .map(|r| r.i("used_at"));
+    if let Some(wait) = last.map(|u| u + cd - t).filter(|w| *w > 0) {
+        let mut e = ApiError::new(
+            StatusCode::TOO_MANY_REQUESTS,
+            "cooldown",
+            format!("Unstuck was used for this character recently; try again in {} min", (wait + 59) / 60),
+        );
+        e.retry_after = Some(wait as u64);
+        return Err(e);
+    }
+    let hb = sqlx::query(&st.db.sql("SELECT mapId, zoneId, posX, posY, posZ FROM {chars}.character_homebind WHERE guid = ?"))
+        .bind(guid)
+        .fetch_optional(&st.db.pool)
+        .await?
+        .ok_or_else(|| ApiError::conflict("no_homebind", "This character has no hearthstone bind point yet; log in once first"))?;
+    let (map, zone): (u16, u16) = (hb.try_get("mapId")?, hb.try_get("zoneId")?);
+    let (x, y, z): (f32, f32, f32) = (hb.try_get("posX")?, hb.try_get("posY")?, hb.try_get("posZ")?);
+    let u = sqlx::query(&st.db.sql(
+        "UPDATE {chars}.characters SET position_x = ?, position_y = ?, position_z = ?, orientation = 0, map = ?, zone = ?, trans_x = 0, trans_y = 0, trans_z = 0, transguid = 0, taxi_path = '', cinematic = 1 WHERE guid = ? AND account = ? AND online = 0",
+    ))
+    .bind(x)
+    .bind(y)
+    .bind(z)
+    .bind(map)
+    .bind(zone)
+    .bind(guid)
+    .bind(s.account_id)
+    .execute(&st.db.pool)
+    .await?;
+    if u.rows_affected() != 1 {
+        return Err(ApiError::conflict("character_online", "Log the character out first"));
+    }
+    sqlx::query(&st.db.sql(
+        "INSERT INTO {web}.character_unstuck (guid, account_id, used_at) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE account_id = VALUES(account_id), used_at = VALUES(used_at)",
+    ))
+    .bind(guid)
+    .bind(s.account_id)
+    .bind(t)
+    .execute(&st.db.pool)
+    .await?;
+    audit(
+        &st,
+        Some(s.account_id),
+        "character_unstuck",
+        ip,
+        Some(&format!("{} guid={guid} map={map} zone={zone}", c.name)),
+    )
+    .await;
+    let dbc = st.dbc();
+    Ok(Json(json!({
+        "guid": guid,
+        "mapId": map,
+        "zoneId": zone,
+        "zone": dbc.zone(i64::from(zone)),
+        "nextAvailableAt": iso(t + cd),
+    }))
+    .into_response())
 }
 
 #[derive(Deserialize, Default)]
