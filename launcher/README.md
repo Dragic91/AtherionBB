@@ -26,9 +26,7 @@ Client art (D-032) is **never bundled**: on first run the app extracts it from t
 | `src-tauri/` | Tauri 2 shell: frameless window, settings sanitiser, single instance, JSON logs, engine commands + events (`engine.rs`), tray, update scheduler |
 | `engine-ts/` | UI-agnostic TypeScript engine bindings: raw commands + stores + Play state machine (`$engine`) and the UI facade (`$engine/facade`) |
 | `ui-v3/` | Svelte 5 UI "Battle.net style" (embedded; `npm run dev` = in-browser mock on :1422, `dev:tauri` / `build` = real engine, `build:mock` = mock for shots/axe) |
-| `ui-v2/` | Svelte 5 UI "Forgelight" (superseded by ui-v3; still builds in CI, not embedded) |
-| `ui/` | Svelte 5 app v1 (Direction B), kept building; `ui/mocks/` = the three design mocks |
-| `assets-src/` | original art sources + `PROVENANCE.md` (fonts are SIL OFL, bundled) |
+| `brand/atherion/` (repo root) | the Atherion logo sources the app ships (see its README; fonts are SIL OFL, bundled) |
 | `installer/` | NSIS hooks (`nsis-hooks.nsh`: clean uninstall, game files kept unless asked), pinned Tauri CLI (`package.json`), `feed.json` template; build = `tools/publish/build-launcher.ps1` |
 | `keys/` | pinned public keys: `feed-keys.pub.json` (bb-feed-2026a), `updater-keys.pub.json` (bb-updater-2026a, as Tauri minisign pubkey in `tauri.conf.json`), `bb-codesign-2026a.cer` (public Authenticode cert); private keys in `E:\Bronzebeard\secrets\signing\` (offline backup = owner task) |
 | `tests/e2e/` | E2E-0: publish → install → update → repair → rollback → crash → recover |

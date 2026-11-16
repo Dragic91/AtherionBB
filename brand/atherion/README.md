@@ -94,9 +94,9 @@ screen and home hero = emblem; avatars = crest; window/taskbar/tray/installer = 
 | Launcher runtime art lists | `realm-title-bronzebeard`, `realm-title-mark` (client "B") in `tools/client-art.list` / `client-art-pack.list` | removed |
 | `launcher/assets-src/` | `crest.svg` (anvil hexagon, the old icon source), `hero-hall.svg` | deleted |
 
-Not changed: the retired design studies `launcher/ui/` and `launcher/ui-v2/` (never embedded or shipped since P16.6; CI
-still builds them) keep their old marks. Emails are rendered by bb-api (`server/api`, outside this change): its signature
-line `— Bronzebeard` (`crates/bb-api/src/mail.rs:75`) and default sender name (`config.rs:486`) still need the rename.
+Removed 2026-11-16: the retired design studies `launcher/ui/` and `launcher/ui-v2/` and `launcher/assets-src/` (never embedded or shipped since P16.6;
+CI no longer builds them). Emails are rendered by bb-api (`server/api`): signature line `— Atherion` and default sender
+`Atherion <no-reply@…>` (`crates/bb-api/src/mail.rs`, `config.rs`; deployed 2026-11-15).
 
 ## Icons and fonts
 

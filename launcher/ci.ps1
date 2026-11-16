@@ -38,21 +38,12 @@ Write-Output ("Bronzebeard launcher CI - {0:u}" -f $started.ToUniversalTime())
 Run 'toolchain' 'cargo --version && rustc --version && node --version && npm --version'
 
 if (-not $SkipUi) {
-    # shared engine bindings first (both UIs import them through the $engine alias)
+    # shared engine bindings first (ui-v3 imports them through the $engine alias)
     $eng = Join-Path $PSScriptRoot 'engine-ts'
     Run 'engine-ts: npm ci' 'npm ci --no-audit --no-fund' $eng
     Run 'engine-ts: tsc' 'npm run check' $eng
     # settings save rules (P16.6 PTR -> Live channel bug)
     Run 'engine-ts: tests' 'npm test' $eng
-    $ui = Join-Path $PSScriptRoot 'ui'
-    Run 'ui: npm ci' 'npm ci --no-audit --no-fund' $ui
-    Run 'ui: svelte-check' 'npm run check' $ui
-    Run 'ui: build' 'npm run build' $ui
-    # ui-v2 (previous design) keeps building against engine-ts until it is retired
-    $ui2 = Join-Path $PSScriptRoot 'ui-v2'
-    Run 'ui-v2: npm ci' 'npm ci --no-audit --no-fund' $ui2
-    Run 'ui-v2: svelte-check' 'npm run check' $ui2
-    Run 'ui-v2: build (real engine)' 'npm run build' $ui2
     # ui-v3 is the UI src-tauri embeds (tauri.conf.json frontendDist; build.rs UI_DIST); its build strips
     # static/client-art and fails if any client-origin art would be bundled (D-032)
     $ui3 = Join-Path $PSScriptRoot 'ui-v3'
