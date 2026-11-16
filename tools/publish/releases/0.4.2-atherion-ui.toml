@@ -1,0 +1,59 @@
+# Client patch 0.4.2: 0.4.1 + Atherion wording of the player-visible Ascension text + fixed logo placement (owner
+# 2026-11-16: "all ascension names in game to be changed to our server", "logo position and size is so bad in loading
+# screens and many other places"). Member diff of the extracted archives vs 0.4.1: 319 -> 362 members, 43 added,
+# 297 changed, 0 removed (work/z03/logs/memberdiff-0.4.1-0.4.2.txt):
+#   changed 290 LOADINGSCREENS\*  emblem now one geometry on every screen (client/patches/z03/loadscreens.py place_emblem:
+#                                 30 % of the screen height, top 2.5 % below the edge, round at 4:3 / 16:9, from the
+#                                 1269x821 emblem master); 0.4.1 scaled it per plaque and centred it, so it was cut by the
+#                                 top edge and looked small. Karazhan WIDE (logo left in, emblem on the tower), Lordaeron
+#                                 (plaque remnants) and mage-artifact (banner patch) cleaned up
+#   changed GLUES\loading.blp      start-up picture: same emblem geometry (was cut by the top edge)
+#   changed COMMON\Glues-WoW-WotLKLogo_AS.blp  emblem 466 -> 600 px high, from the master (was small next to the plaque)
+#   changed GlueXML\CharacterSelect.xml        CharacterSelectLogo anchor TOPLEFT (3,-7) -> (3,-18): emblem off the top edge
+#   added   GlueXML\Atherion_Strings.lua, FrameXML\Atherion_Strings.lua (+ one line each in GlueXML.toc / FrameXML.toc):
+#           154 GlobalStrings.dbc texts (login errors e.g. LOGIN_UNKNOWN_ACCOUNT "... see www.ascension.gg/support ...",
+#           help frame, tooltips, options) reworded to Atherion, no ascension.gg / Discord address left; generated from the
+#           shared DBC by client/patches/z03/atherion_strings.py; the DBC itself is unchanged
+#   added   GlueXML\GlueExtensionError.lua     help panels name the Atherion launcher ("Repair Atherion"), no Ascension
+#                                              launcher pictures, no Discord
+#   added   SharedXML\EscapeMenu.lua           "Join Discord" (discord.gg/customwow) button removed from the game menu
+#   added   Ascension_HelpUI\HelpMenu\HelpMenuTicketPanelMixin.lua  Discord link text -> "the Atherion website"
+#   added   AscensionUI\CharacterAdvancement\CASpecListMixin.lua    "Ascension.gg/shop" hint -> Atherion Shop
+#   changed FrameXML\ChatFrame.lua, added SharedXML\Dump.lua        "Ascension UI Development Tools" -> "UI Development Tools"
+#   added   AscensionResources\Core.lua, Ascension_NamePlates\Ascension_NamePlates.lua, FrameXML\Settings\InterfaceOptions.lua
+#           options panels "Atherion Resources" / "Atherion NamePlates"
+#   changed Ascension_VanityCollection\VanityStore.lua  shop category "Ascension Exclusives" -> "Atherion Exclusives"
+#   added   33 AddOn .toc files: AddOn-list title prefix "Ascension" -> "Atherion", "## Notes: Ascension ..." -> "Atherion ..."
+# Unchanged on purpose: frame/variable/addon/event names, quest-title match patterns, item/quest/currency names that the
+# server database also uses (Book/Path/Marks/Runes of Ascension), every DBC (Spell, Achievement, GameTips, ... still
+# name Ascension: reported, not changed - client and server share one DBC set).
+# Built with client/patches/z03/build_mpq.sh 0.4.2 (mpqcli 0.12.0, D-017a): 362 members, read-back 0 mismatches,
+# 0 extra, 0 DBFilesClient entries, luac5.1 26/26, xmllint 5/5. Contact sheets: work/z03/shots/atherion-0.4.2/.
+# Not yet run in game (strings override and logo geometry checked on renders only).
+# Origin "client": the archive holds Ascension-derived members -> private feed only, --public refuses (D-011).
+schema = 1
+version = "0.4.2"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Atherion everywhere: login errors, help texts, menus and AddOn names now say Atherion instead of Ascension (no dead links). The Atherion logo sits fully inside every loading screen at the same size and height, and no longer touches the top edge on the start-up picture and character select. No DBC changes."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "609d8c5"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.2"   # Data/patch-ZYBB.MPQ (sha256 c9223102…8edd33daf)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"

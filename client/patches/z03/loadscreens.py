@@ -9,8 +9,9 @@ the same size. For each screen:
   2. the logo = banner pixels that differ from the clean banner; its plaque outline (the part that hangs below the
      banner into the art) comes from fitting the plaque silhouette of the client's own AscensionLogo.blp to that mask;
   3. the banner pixels go back to the clean banner, the hanging part is filled from the surrounding art, and the
-     Atherion emblem (brand/atherion/client/AtherionLogo.png, the owner's logo) is drawn over the same spot with the
-     plaque's pixel aspect, so it looks round on screen like the original logo did;
+     Atherion emblem (brand/atherion/atherion-emblem-trim.png, the owner's logo) is drawn with one geometry for every
+     screen (place_emblem, EMB_*: same height, same distance from the top edge, round on screen at the texture's
+     display aspect), centred where the plaque was;
   4. only the DXT blocks that changed are re-encoded, in every mip level; every other block stays byte-identical.
 Screens whose banner has no logo come back unchanged. No client data is written to git: the input and output live in
 the work tree (build_stage.py calls process_all()); this file holds only code.
@@ -23,12 +24,20 @@ from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
-EMBLEM_PNG = os.path.join(REPO, 'brand', 'atherion', 'client', 'AtherionLogo.png')
+EMBLEM_PNG = os.path.join(REPO, 'brand', 'atherion', 'atherion-emblem-trim.png')   # 1269x821 master (crisper than the 500 px login copy)
 SCREENS_DIR = '/mnt/e/Bronzebeard/work/z03/fromA/Interface/GLUES/LOADINGSCREENS'
 PLAQUE_BLP = '/mnt/e/Bronzebeard/work/z03/fromA/Interface/GLUES/MainMenu/AscensionLogo.blp'
 TOP = 320            # rows (of 1024) searched for the banner + logo
 DIFF = 30            # sum of |RGB| difference from the clean banner that counts as logo
 MIN_IOU = 0.6        # plaque silhouette fit below this = no logo plaque here (screen left unchanged)
+PLAQUE_W = {(1024, 1024): 454, (2048, 1024): 656}   # standard plaque width (texels); a fit 15 % off it caught art too
+# Emblem geometry, the same on every screen (0.4.2; owner 2026-11-16: the 0.4.0/0.4.1 emblem was scaled from each plaque,
+# centred on it and so cut by the top edge, and looked small): height EMB_H of the texture height (on screen the same
+# visual weight as Ascension's plaque: 0.30 of the screen height, i.e. 230 px at 768), top edge EMB_TOP below the
+# texture's top (inside the banner's knot band, clear of the edge), horizontally centred where Ascension's plaque was (so
+# the emblem covers the spot the plaque leaves behind) but kept EMB_SIDE inside the left/right edges. Its width follows
+# the on-screen aspect of the texture (square textures are shown at 4:3, WIDE ones at 16:9) so the ring stays round.
+EMB_H, EMB_TOP, EMB_SIDE = 0.30, 0.025, 0.02
 
 
 # ---------------------------------------------------------------- BLP2 / DXT codec (encoding 2, alpha 0/1/8)
@@ -409,6 +418,22 @@ def over(dst, src, x, y):
     dst[dy0:dy1, dx0:dx1] = np.clip(d, 0, 255).astype(np.uint8)
 
 
+def place_emblem(dst, emblem, cx, aspect=None):
+    """draw the emblem on dst (H, W, 4) with the standard geometry (EMB_*), centred at column cx -> (x, y, ew, eh)"""
+    H, W = dst.shape[:2]
+    if aspect is None:
+        aspect = 16 / 9 if W >= 2 * H else 4 / 3                               # on-screen aspect of this texture
+    k = W / (H * aspect)                                                       # texels per on-screen pixel, x vs y
+    eh = int(round(EMB_H * H))
+    ew = int(round(emblem.shape[1] / emblem.shape[0] * eh * k))
+    y = int(round(EMB_TOP * H))
+    side = int(round(EMB_SIDE * W))
+    x = int(min(max(cx - ew // 2, side), W - side - ew))
+    em = np.asarray(Image.fromarray(emblem).convert('RGBa').resize((ew, eh), Image.LANCZOS).convert('RGBA'))
+    over(dst, em, x, y)
+    return x, y, ew, eh
+
+
 def silhouette(tmpl, pw, ph, thr=64):
     return np.asarray(Image.fromarray(tmpl.astype(np.uint8) * 255).resize((pw, ph), Image.BILINEAR)) > thr
 
@@ -481,7 +506,8 @@ def slide_fit(mask_bar, bottom, tmpl, shapes):
 
 # Screens the automatic passes cannot place (a banner of their own, or art and a logo shape seen nowhere else):
 # plaque box (x0, y0, x1, y1) in texture pixels, measured by eye on gridded renders (2026-11-15), and whether the banner
-# is the common parchment (then it is restored exactly) or the screen's own (then the plaque is filled from around it).
+# is the common parchment (then it is restored exactly), the screen's own repeating banner ('shift': copied from further
+# along the same rows) or the screen's own art (then the plaque is filled from around it).
 MANUAL = {
     'LoadScreenEasternKingdom.blp': ((300, 4, 724, 242), 'own'),
     'LoadScreenEasternKingdomWide.blp': ((330, 4, 696, 240), 'own'),
@@ -492,10 +518,10 @@ MANUAL = {
     'loadscreennorthrend.blp': ((284, 4, 730, 276), 'own'),
     'loadscreennorthrendwide.blp': ((752, 24, 1408, 276), 'own'),
     'amphitheater_of_anguish_arena.blp': ((74, 24, 366, 248), 'parchment'),
-    'loadscreen_mageartifact.blp': ((312, 60, 908, 318), 'parchment'),
+    'loadscreen_mageartifact.blp': ((312, 60, 908, 318), 'shift'),          # banner a shade off the group's (0.4.2)
+    'loadingScreenLordaeron.blp': ((100, 28, 950, 490), 'shift'),             # 2048x2048, own banner (0.4.2: was auto)
     'the_inventors_library_arena.blp': ((74, 24, 366, 252), 'parchment'),
 }
-SQUEEZE = {(1024, 1024): 0.84, (2048, 1024): 1.22, (2048, 2048): 0.83}   # texel aspect of the on-screen logo
 
 
 def process_manual(name, b, banner, tmpl, emblem):
@@ -504,10 +530,25 @@ def process_manual(name, b, banner, tmpl, emblem):
     H, W = img.shape[:2]
     new = img.copy()
     pw, ph = x1 - x0, y1 - y0
-    if kind == 'parchment' and banner is not None:
-        _, med, bottom, _ = banner
+    if kind in ('parchment', 'shift') and (banner is not None or kind == 'shift'):
+        if kind == 'parchment':
+            _, med, bottom, _ = banner
+            clean = med[y0:min(bottom, y1), x0:x1].astype(np.float32)
+        else:
+            # the screen's own banner, copied from further along the same rows: the shift that best repeats the strip
+            # just right of the box (the knot band and the parchment repeat along the banner)
+            bottom = (banner or self_banner(b))[2]
+            yb_, ref = min(bottom, y1), img[y0:min(bottom, y1), x1:x1 + 96, :3].astype(np.int32)
+            cands = range(x1 - x0 + 8, W - x1 - 96)
+            dx = min(cands, key=lambda d: np.abs(img[y0:yb_, x1 + d:x1 + d + 96, :3].astype(np.int32) - ref).mean())
+            clean = img[y0:yb_, x0 + dx:x1 + dx, :3].astype(np.float32)
         yb = min(bottom, y1)
-        new[y0:yb, x0:x1, :3] = med[y0:yb, x0:x1].astype(np.uint8)
+        # clean banner inside the box, feathered over 24 px at the left/right box edges (this screen's banner can be
+        # a shade off the clean one: a hard edge showed as a visible rectangle in 0.4.1)
+        fx = np.minimum(np.arange(x1 - x0), np.arange(x1 - x0)[::-1]).astype(np.float32)
+        wgt = np.clip(fx / 24.0, 0, 1)[None, :, None]
+        cur = new[y0:yb, x0:x1, :3].astype(np.float32)
+        new[y0:yb, x0:x1, :3] = np.clip(clean * wgt + cur * (1 - wgt), 0, 255).astype(np.uint8)
         ry1 = min(H - 1, y1 + 8)
         hgt = ry1 - bottom
         if hgt > 0 and ry1 + hgt < H:
@@ -521,11 +562,7 @@ def process_manual(name, b, banner, tmpl, emblem):
         mask = np.zeros((H, W), bool)
         mask[y0:y1, x0:x1] = silhouette(tmpl, pw, ph, 16)
         new = fill_from_surroundings(new, ndimage.binary_dilation(mask, iterations=8))
-    eh = int(round(ph * 1.12))
-    ew = int(round(emblem.shape[1] / emblem.shape[0] * eh * SQUEEZE.get((b.w, b.h), 1.0)))
-    em = np.asarray(Image.fromarray(emblem).convert('RGBa').resize((ew, eh), Image.LANCZOS).convert('RGBA'))
-    over(new, em, (x0 + x1) // 2 - ew // 2, (y0 + y1) // 2 - eh // 2)
-    return new, (x0, y0, pw, ph)
+    return new, (x0, y0, pw, ph), place_emblem(new, emblem, (x0 + x1) // 2)
 
 
 def process(name, banners, tmpl, emblem, placements=None, shapes=None):
@@ -534,8 +571,9 @@ def process(name, banners, tmpl, emblem, placements=None, shapes=None):
     b = Blp(data)
     if name in MANUAL:
         img = b.level_image(0)
-        new, plaque = process_manual(name, b, banners.get((b.w, b.h, b.bsize)), tmpl, emblem)
-        return write_levels(b, img, new), {'logo': True, 'plaque': plaque, 'manual': True, 'iou': 0, 'bottom': 0}
+        new, plaque, box = process_manual(name, b, banners.get((b.w, b.h, b.bsize)), tmpl, emblem)
+        return write_levels(b, img, new), {'logo': True, 'plaque': plaque, 'manual': True, 'iou': 0, 'bottom': 0,
+                                           'emblem': box}
     if (b.w, b.h, b.bsize) not in banners:
         banner = self_banner(b)
         if banner is None:
@@ -547,6 +585,9 @@ def process(name, banners, tmpl, emblem, placements=None, shapes=None):
     mask_bar, fit = detect(b, banner, tmpl)
     if fit and fit[2] > img.shape[1] * 0.6:
         fit = None
+    std = PLAQUE_W.get((b.w, b.h))
+    if fit and std and abs(fit[2] - std) > 0.15 * std:     # the mask merged the plaque with art that reaches into the
+        fit = None                                         # banner (0.4.1: Karazhan WIDE); the placement pass finds it
     if fit and cblocks is None:                     # resampled own banner: the edges of the plaque wings are faint
         x0_, y0_, pw_, ph_, iou_ = fit
         fit = (max(0, x0_ - int(pw_ * 0.08)), y0_, int(pw_ * 1.16), ph_, iou_)
@@ -584,17 +625,10 @@ def process(name, banners, tmpl, emblem, placements=None, shapes=None):
         fx = np.minimum(np.arange(rx1 - rx0), np.arange(rx1 - rx0)[::-1]).astype(np.float32)
         wgt = np.clip(fx / 14.0, 0, 1)[None, :, None]
         new[bottom:ry1, rx0:rx1] = np.clip(src * wgt + cur * (1 - wgt), 0, 255).astype(np.uint8)
-    # 3. Atherion emblem over the plaque, same on-screen size (plaque height), same pixel aspect as the plaque
-    tw, th_ = tmpl.shape[1], tmpl.shape[0]
-    aspect = (pw / ph) / (tw / th_)                                            # horizontal squeeze of this texture
-    eh = int(round(ph * 1.18))
-    ew = int(round(emblem.shape[1] / emblem.shape[0] * eh * aspect))
-    em = np.asarray(Image.fromarray(emblem).convert('RGBa').resize((ew, eh), Image.LANCZOS).convert('RGBA'))
-    cx, cy = x0 + pw // 2, y0 + ph // 2
-    over(new, em, cx - ew // 2, cy - eh // 2)
+    # 3. Atherion emblem, standard size and height (place_emblem), centred where the plaque was
+    box = place_emblem(new, emblem, x0 + pw // 2)
     data = write_levels(b, img, new)
-    return data, {'logo': True, 'plaque': (x0, y0, pw, ph), 'iou': round(iou, 3), 'bottom': bottom,
-                  'emblem': (ew, eh)}
+    return data, {'logo': True, 'plaque': (x0, y0, pw, ph), 'iou': round(iou, 3), 'bottom': bottom, 'emblem': box}
 
 
 def write_levels(b, img, new):
@@ -634,10 +668,7 @@ def splash(emblem):
     mask[y0:y1, x0:x1] = t
     mask = ndimage.binary_dilation(mask, iterations=8)
     new = fill_from_surroundings(img, mask)
-    eh = int((y1 - y0) * 1.1)
-    ew = int(round(emblem.shape[1] / emblem.shape[0] * eh * 0.84))     # same squeeze as the square loading screens
-    em = np.asarray(Image.fromarray(emblem).convert('RGBa').resize((ew, eh), Image.LANCZOS).convert('RGBA'))
-    over(new, em, (x0 + x1) // 2 - ew // 2, (y0 + y1) // 2 - eh // 2)
+    place_emblem(new, emblem, (x0 + x1) // 2, aspect=4 / 3)              # same geometry as the loading screens
     ch = np.any(new != img, -1)
     ys, xs = np.nonzero(ch)
     box = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)

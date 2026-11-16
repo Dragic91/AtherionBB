@@ -44,12 +44,17 @@ def mip_chain(im):
     return levels
 
 
+EMBLEM_MASTER = os.path.join(HERE, '..', 'atherion-emblem-trim.png')   # 1269x821, the brand kit's matted emblem
+
+
 def wotlk_logo_image():
     """1024x1024 transparent canvas with the emblem where the client's Glues-WoW-WotLKLogo_AS.blp has its logo
-    (alpha bbox x 10..1017, y 146..612): emblem 466 px high, centred on that box. Made from AtherionLogo.png only."""
-    src = Image.open(PNG).convert('RGBA')
+    (alpha bbox x 10..1017, y 146..612, centre y 379). 0.4.2: the emblem is 600 px high (0.4.0/0.4.1: 466 = the
+    plaque's height, which made the much narrower emblem look small next to the 1007 px wide plaque) and is resized
+    from the 1269x821 master instead of the 500 px login copy (crisper)."""
+    src = Image.open(EMBLEM_MASTER).convert('RGBA')
     em = src.crop(src.getchannel('A').getbbox())
-    eh = 466
+    eh = 600
     ew = round(em.width * eh / em.height)
     em = em.convert('RGBa').resize((ew, eh), Image.LANCZOS).convert('RGBA')
     canvas = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
