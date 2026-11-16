@@ -1,0 +1,8 @@
+P21 auto-login, live realm after gate 10b + realm rename (D-040), 2026-11-16T01:14:52+01:00 — tools/e2e/autologin_live.py (BBPLAYER; password and ticket never printed)
+PASS 1 password logon — realms: Atherion - Warcraft Reborn, Atherion - Warcraft Reborn!0!12!Atherion!1!1!1!1397607
+PASS 2a bb-api launcher login — HTTP 200
+PASS 2b launch ticket issued — HTTP 200, realm 'Atherion - Warcraft Reborn', ttl 60 s
+PASS 3 ticket logon — realms: Atherion - Warcraft Reborn, Atherion - Warcraft Reborn!0!12!Atherion!1!1!1!1397607
+PASS 4 ticket replay refused — proof refused (error 4)
+PASS 5 password logon after the ticket — ok
+AUTOLOGIN E2E: PASSED

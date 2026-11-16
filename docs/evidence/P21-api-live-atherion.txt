@@ -1,0 +1,155 @@
+   Compiling bb-api v0.1.0 (/mnt/e/Bronzebeard/repo/server/api/crates/bb-api)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.13s
+     Running unittests src/lib.rs (/home/bronzebeard/bb-api-target/debug/deps/bb_api-e3e29200c3d2c0bc)
+
+running 27 tests
+test auth::tests::cookie_and_origin_parsing ... ok
+test captcha::tests::solved_challenge_verifies_and_tampering_fails ... ok
+test config::tests::env_file_parser_handles_quotes_comments_and_expansions ... ok
+test config::tests::toml_overrides_env_and_validation_guards_dev_mode ... ok
+test dbc::tests::reads_names_and_rejects_foreign_layouts ... ok
+test ratelimit::tests::check_all_records_only_when_every_rule_passes ... ok
+test ratelimit::tests::failures_escalate_to_lockout_and_reset ... ok
+test ratelimit::tests::sliding_window_allows_limit_then_reports_retry_after ... ok
+test routes::launch::tests::base32_rfc4648_vectors ... ok
+test routes::launch::tests::tickets_are_26_upper_case_chars_and_random ... ok
+test routes::login::tests::feed_paths_map_to_channels ... ok
+test routes::login::tests::launcher_art_paths_need_a_token_but_no_channel_grant ... ok
+test security::tests::csrf_token_depends_on_key_and_session ... ok
+test security::tests::ip_prefixes_and_forwarded_for ... ok
+test security::tests::masks_and_formats ... ok
+test security::tests::tokens_are_random_prefixed_and_hashed ... ok
+test shop::orders::tests::allocation_is_exact_and_proportional ... ok
+test shop::orders::tests::gift_messages_are_cleaned_and_capped ... ok
+test shop::pricing::tests::shared_vectors_bundle ... ok
+test shop::pricing::tests::shared_vectors_sale ... ok
+test shop::pricing::tests::shared_vectors_tiers_and_credit ... ok
+test shop::provider::tests::signature_format_roundtrip ... ok
+test shop::ulid::tests::encodes_known_value_and_sorts_by_time ... ok
+test validate::tests::account_names ... ok
+test validate::tests::emails ... ok
+test validate::tests::like_escaping_and_search ... ok
+test validate::tests::passwords ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/main.rs (/home/bronzebeard/bb-api-target/debug/deps/bb_api-bb9af2eccd395267)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (/home/bronzebeard/bb-api-target/debug/deps/api-3bab640ac2648bc6)
+
+running 14 tests
+test account_endpoints_rules_privacy_export_delete ... ok
+test armory_hides_gms_hidden_and_bots_and_is_injection_safe ... ok
+test characters_services_soft_delete_restore_stats_friends ... ok
+test csrf_and_cookie_flags ... ok
+test dev_endpoints_absent_unless_enabled ... ok
+test enumeration_safe_answers_are_byte_identical ... ok
+test health_headers_and_json_errors ... ok
+test launcher_login_session_feed_tokens_and_logout ... ok
+test login_rate_limit_and_captcha_after_three_failures ... ok
+test realm_status_history_world_db_and_content ... DBC names loaded from the server DataDir: 2849 areas
+ok
+test register_validation_name_taken_email_reuse_and_captcha_replay ... ok
+test register_verify_login_and_core_srp6_byte_equality ... PROOF core SRP6::CheckLogin(BBTESTREG1, <pw>, salt, verifier) = OK; wrong password = FAIL
+ok
+test reset_and_change_password_revoke_sessions_and_feed_tokens ... ok
+test rust_client_passes_the_cores_challenge_response ... PROOF core SRP6::VerifyChallengeResponse accepted the Rust client proof; K and M2 byte-identical
+ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.63s
+
+     Running tests/launch.rs (/home/bronzebeard/bb-api-target/debug/deps/launch-1f3c60ac5fc2d97a)
+
+running 6 tests
+test expired_ticket_is_refused ... ok
+test newest_ticket_wins_and_one_claim_burns_all ... ok
+test ticket_issue_use_once_and_replay_refused ... ok
+test ticket_rate_limit_and_auth_required ... ok
+test tickets_disabled_answer_503 ... ok
+test wrong_realm_unknown_or_foreign_is_refused ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+
+     Running tests/live.rs (/home/bronzebeard/bb-api-target/debug/deps/live-f81d38911a798753)
+
+running 1 test
+test api_account_logs_in_to_the_real_authserver_and_core_account_logs_in_to_the_api ... created BBTEST435125 through bb-api (id 99)
+PROOF authserver 127.0.0.1:3724: BBTEST435125 logged in (server M2 verified); realms: ["Atherion - Warcraft Reborn", "Atherion - Warcraft Reborn!0!12!Atherion!1!1!1!1397607"]
+PROOF authserver refuses a wrong password: ProofRefused(4)
+live realm status: online=true authOnline=true players=0 uptimeSec=64 build=12340 name="Atherion - Warcraft Reborn"
+PROOF password changed through bb-api: authserver accepts the new password, refuses the old one
+cleanup: BBTEST435125 removed (id Some(99))
+PROOF BBTESTC435125 created by the core (AccountMgr::CreateAccount via 65-account.sh) logs in through /v1/auth/web/login and /v1/auth/login
+cleanup: BBTESTC435125 removed (id Some(100))
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.40s
+
+     Running tests/shop.rs (/home/bronzebeard/bb-api-target/debug/deps/shop-7e38818a8cbb99dc)
+
+running 19 tests
+test bundles_skip_owned_lines_and_split_the_price ... ok
+test cancel_within_the_undo_window_refunds_and_a_claimed_order_cannot_be_cancelled ... ok
+test catalog_is_public_cached_and_priced_from_the_db ... ok
+test concurrent_orders_never_overdraw_and_one_key_makes_one_order ... ok
+test csrf_origin_and_auth_are_enforced_on_writes ... ok
+test disabled_shop_and_no_provider ... ok
+test forged_stale_and_oversized_webhooks_are_refused ... ok
+test gifts_go_by_character_name_with_a_message ... ok
+test insufficient_funds_owned_hidden_and_validation_are_refused_without_side_effects ... ok
+test mock_payment_fail_cancel_and_pending_outcomes ... ok
+test mock_payment_success_is_credited_once_and_replays_are_ignored ... ok
+test mock_provider_is_refused_in_production_or_without_ack_or_on_public_origins ... ok
+test mock_refund_and_chargeback_reverse_the_credit_and_lock_the_wallet ... ok
+test order_is_idempotent_debits_once_and_writes_ledger_lines_and_audit ... ok
+test promotions_admin_grants_wipe_test_and_integrity_mismatch ... ok
+test refund_request_then_gm_refund_and_resend_of_failed_lines ... ok
+test shop_rate_limits_answer_429_with_retry_after ... ok
+test signed_in_catalog_marks_owned_lines_and_reduces_bundles ... ok
+test wishlist_sale_alerts_notices_and_monthly_limit ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.48s
+
+     Running tests/vote.rs (/home/bronzebeard/bb-api-target/debug/deps/vote-b7bd99831cf09117)
+
+running 1 test
+test vote_postback_end_to_end ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+
+     Running unittests src/lib.rs (/home/bronzebeard/bb-api-target/debug/deps/bb_srp6-e869ecd8744f62fd)
+
+running 7 tests
+test client::tests::parses_a_realm_list_body ... ok
+test tests::client_and_server_challenge_agree ... ok
+test tests::interleave_skips_leading_zero_bytes_like_the_core ... ok
+test tests::length_caps_count_code_points ... ok
+test tests::n_matches_the_core_constant ... ok
+test tests::registration_roundtrip_and_case_insensitivity ... ok
+test tests::upper_only_latin_matches_the_core_rules ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/core_vectors.rs (/home/bronzebeard/bb-api-target/debug/deps/core_vectors-a84ddf79160f0008)
+
+running 1 test
+test rust_port_reproduces_core_verifiers_byte_for_byte ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_api
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_srp6
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
