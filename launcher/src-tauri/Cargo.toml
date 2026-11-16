@@ -1,7 +1,7 @@
 [package]
 name = "bronzebeard-launcher"
 description = "Bronzebeard launcher (Tauri 2 shell)"
-version = "0.5.3"
+version = "0.5.4"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -44,5 +44,5 @@ tempfile.workspace = true
 workspace = true
 
 [features]
-# Public launcher builds (spec P20 §9.5 + the launcher note): the shell never opens a mock checkout page.
+# Public launcher builds (spec P20 Â§9.5 + the launcher note): the shell never opens a mock checkout page.
 public-build = []

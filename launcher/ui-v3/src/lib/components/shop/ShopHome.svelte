@@ -3,7 +3,7 @@
   // matches, else the store banner art, D-036), current sales with their real end times (spec §13.6: no resetting
   // countdowns), new items, category tiles and the account's shop updates (deliveries, gifts, refunds, sales).
   import { app } from "$lib/app.svelte";
-  import { artFallback, shopEventArt, shopIcon, shopSide, art } from "$lib/art";
+  import { artFallback, shopCat, shopEventArt, shopIcon, shopSide, art } from "$lib/art";
   import * as engine from "$lib/engine";
   import type { ShopCatalog, ShopCategory, ShopOffer } from "$lib/engine";
   import { shop } from "$lib/shop.svelte";
@@ -68,7 +68,7 @@
         <button class="arrow r" aria-label="Next offer" onclick={() => go(1)}><Icon name="chevRight" size={18} /></button>
         <div class="dots" role="tablist" aria-label="Featured offers">
           {#each featured as f, i (f.sku)}
-            <button role="tab" aria-selected={i === idx} aria-label={f.name} class:on={i === idx} onclick={() => (idx = i)}><img src={shopIcon(f.icon)} use:artFallback alt="" /></button>
+            <button role="tab" aria-selected={i === idx} aria-label={f.name} class:on={i === idx} onclick={() => (idx = i)}><img src={f.icon ? shopIcon(f.icon) : shopCat(f.kind === "service" ? "services" : "featured")} use:artFallback alt="" /></button>
           {/each}
         </div>
         <button class="pause" aria-label={paused ? "Play the featured rotation" : "Pause the featured rotation"} aria-pressed={paused} onclick={() => (paused = !paused)}><Icon name={paused ? "play" : "pause"} size={12} stroke={2.4} /></button>
