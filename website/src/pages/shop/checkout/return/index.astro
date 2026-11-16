@@ -2,9 +2,7 @@
 // Payment status (P20 spec §13.3): static shell, live data from bb-api (/api/v1/shop/*) in the ShopReturn island.
 import ShopLayout from '../../../../layouts/ShopLayout.astro';
 import ShopReturn from '../../../../islands/shop/ShopReturn.svelte';
-import { shopArt } from '../../../../lib/art.ts';
-const art = shopArt();
 ---
 <ShopLayout title="Payment status" description="The status of your payment and your receipt." lead="The status of your payment and your receipt." current="/shop/points/" heroArt="ls-eastern-kingdoms">
-  <ShopReturn client:load art={art} />
+  <ShopReturn client:load />
 </ShopLayout>

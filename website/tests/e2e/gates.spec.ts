@@ -4,11 +4,11 @@ import { DEFAULT, PUBLIC, STAGING, resetMock, solveCaptcha } from './helpers.ts'
 
 test.beforeEach(async ({ request }) => resetMock(request));
 
-// Feature pages whose inventory rows clear the proof gate today (2026-11-15) and have a content file: every content file.
-const PROVEN = ['original-nine-classes', 'talents-from-level-10', 'leveling-unlocks', 'experience-rates', 'mystic-enchantments', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'hardcore-trials', 'hardcore-mode', 'mythic-plus', 'woodcutting-and-woodworking', 'hide-custom-appearances', 'no-solo-server-shortcuts', 'eastern-kingdoms-and-kalimdor', 'dungeons-and-raids', 'battleground-maps', 'outland-and-northrend', 'pathing'];
+// Feature pages whose inventory rows clear the proof gate today (2026-11-16) and have a content file: every content file.
+const PROVEN = ['original-nine-classes', 'warcraft-reborn-spells', 'new-race-class-combos', 'talents-from-level-10', 'class-trainers-and-quests', 'leveling-unlocks', 'experience-rates', 'progression', 'prestige-mode', 'mystic-enchantments', 'mystic-scrolls-and-reforging', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'expanded-azeroth', 'worldforged-items', 'creature-rpg-overhaul', 'creatures-drop-their-gear', 'world-bosses', 'hardcore-trials', 'hardcore-mode', 'adventure-mode', 'raid-trials', 'mythic-plus', 'raid-difficulties', 'dungeon-difficulties', 'hybrid-risk', 'cross-faction-play', 'battlegrounds-arenas-war-games', 'blood-bowl', 'crafting-overhaul', 'woodcutting-and-woodworking', 'book-of-artisans', 'realm-wide-bank', 'transmog-and-vanity', 'hide-custom-appearances', 'tutorial-book', 'travel-and-convenience', 'no-solo-server-shortcuts', 'eastern-kingdoms-and-kalimdor', 'dungeons-and-raids', 'battleground-maps', 'outland-and-northrend', 'custom-maps', 'pathing'];
 
 test.describe('proof gate', () => {
-  test('production: only the 20 proven pages are built; candidate pages without proof or content do not exist', async ({ page, request }) => {
+  test('production: only the 46 proven pages are built; candidate pages without proof or content do not exist', async ({ page, request }) => {
     await page.goto(DEFAULT + '/features/');
     await expect(page.getByTestId('features-empty')).toHaveCount(0);
     await expect(page.locator('.feature-card')).toHaveCount(PROVEN.length);

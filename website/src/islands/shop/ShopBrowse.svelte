@@ -27,6 +27,9 @@
   let open = $state(false);
   let timer = 0;
 
+  // address-bar names for the API's origin values (the API enum keeps its internal names)
+  const ORIGIN_IN_URL: Record<string, string> = { 'ascension-custom': 'custom', 'blizzard-model': 'blizzard', bronzebeard: 'original' };
+  const originFromUrl = (v: string | null) => Object.keys(ORIGIN_IN_URL).find((k) => ORIGIN_IN_URL[k] === v) ?? v ?? '';
   function query(p = page) {
     const u = new URLSearchParams();
     if (f.cat) u.set('cat', f.cat);
@@ -36,11 +39,12 @@
     if (f.sale) u.set('sale', '1');
     if (f.isNew) u.set('new', '1');
     if (f.giftable) u.set('giftable', '1');
-    if (f.origin) u.set('origin', f.origin);
+    if (f.origin) u.set('origin', ORIGIN_IN_URL[f.origin] ?? f.origin);
     if (f.cls) u.set('cls', f.cls);
     if (f.minDp) u.set('minDp', f.minDp);
     if (f.maxDp) u.set('maxDp', f.maxDp);
     history.replaceState(null, '', `?${u}`);
+    if (f.origin) u.set('origin', f.origin);
     if (p > 1) u.set('page', String(p));
     u.set('pageSize', '24');
     return u.toString();
@@ -57,7 +61,7 @@
   }
   onMount(async () => {
     const u = new URLSearchParams(location.search);
-    f = { cat: u.get('cat') ?? '', q: u.get('q') ?? '', sort: u.get('sort') ?? 'featured', owned: u.get('owned') ?? '', sale: u.get('sale') === '1', isNew: u.get('new') === '1', giftable: u.get('giftable') === '1', origin: u.get('origin') ?? '', cls: u.get('cls') ?? '', minDp: u.get('minDp') ?? '', maxDp: u.get('maxDp') ?? '' };
+    f = { cat: u.get('cat') ?? '', q: u.get('q') ?? '', sort: u.get('sort') ?? 'featured', owned: u.get('owned') ?? '', sale: u.get('sale') === '1', isNew: u.get('new') === '1', giftable: u.get('giftable') === '1', origin: originFromUrl(u.get('origin')), cls: u.get('cls') ?? '', minDp: u.get('minDp') ?? '', maxDp: u.get('maxDp') ?? '' };
     await boot();
     if (shop.config && !shop.config.enabled) { error = 'The shop is not open on this realm yet.'; return; }
     load();

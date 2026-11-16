@@ -121,14 +121,14 @@ describe('proof gate', () => {
   });
 });
 
-describe('today (2026-11-15): the real inventory clears 44 of 49 candidate rows (D04, E06, F04, G05, M05 still open)', () => {
+describe('today (2026-11-16): the real inventory clears 46 of 49 candidate rows (D04, F04, G05 still open)', () => {
   const md = readFileSync(join(repo, 'docs/feature-inventory.md'), 'utf8');
   const { rows } = parseInventory(md);
   const env: GateEnv = { rows: new Map(rows.map((r) => [r.id, r])), evidenceExists: (p) => existsSync(join(repo, 'docs/evidence', p)), decisionExists: () => true };
-  it('49 candidates; 44 pass the row gate', () => {
+  it('49 candidates; 46 pass the row gate', () => {
     expect(CANDIDATES.length).toBe(49);
     const results = CANDIDATES.map((c) => ({ slug: c.slug, ...classifyCandidate(c.inventory, env) }));
-    expect(results.filter((r) => r.publish).map((r) => r.slug)).toEqual(['original-nine-classes', 'warcraft-reborn-spells', 'new-race-class-combos', 'talents-from-level-10', 'class-trainers-and-quests', 'leveling-unlocks', 'experience-rates', 'progression', 'prestige-mode', 'mystic-enchantments', 'mystic-scrolls-and-reforging', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'expanded-azeroth', 'worldforged-items', 'creature-rpg-overhaul', 'creatures-drop-their-gear', 'world-bosses', 'hardcore-trials', 'hardcore-mode', 'adventure-mode', 'raid-trials', 'mythic-plus', 'ascended-raids', 'dungeon-difficulties', 'hybrid-risk', 'cross-faction-play', 'blood-bowl', 'crafting-overhaul', 'woodcutting-and-woodworking', 'book-of-artisans', 'realm-wide-bank', 'transmog-and-vanity', 'hide-custom-appearances', 'tutorial-book', 'travel-and-convenience', 'no-solo-server-shortcuts', 'eastern-kingdoms-and-kalimdor', 'dungeons-and-raids', 'battleground-maps', 'outland-and-northrend', 'pathing']);
+    expect(results.filter((r) => r.publish).map((r) => r.slug)).toEqual(['original-nine-classes', 'warcraft-reborn-spells', 'new-race-class-combos', 'talents-from-level-10', 'class-trainers-and-quests', 'leveling-unlocks', 'experience-rates', 'progression', 'prestige-mode', 'mystic-enchantments', 'mystic-scrolls-and-reforging', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'expanded-azeroth', 'worldforged-items', 'creature-rpg-overhaul', 'creatures-drop-their-gear', 'world-bosses', 'hardcore-trials', 'hardcore-mode', 'adventure-mode', 'raid-trials', 'mythic-plus', 'raid-difficulties', 'dungeon-difficulties', 'hybrid-risk', 'cross-faction-play', 'battlegrounds-arenas-war-games', 'blood-bowl', 'crafting-overhaul', 'woodcutting-and-woodworking', 'book-of-artisans', 'realm-wide-bank', 'transmog-and-vanity', 'hide-custom-appearances', 'tutorial-book', 'travel-and-convenience', 'no-solo-server-shortcuts', 'eastern-kingdoms-and-kalimdor', 'dungeons-and-raids', 'battleground-maps', 'outland-and-northrend', 'custom-maps', 'pathing']);
   });
 });
 
@@ -138,12 +138,12 @@ describe('scripts/inventory.ts end to end', () => {
     const r = spawnSync(process.execPath, ['scripts/inventory.ts'], { cwd: site, env: { ...process.env, BB_REPO_ROOT: repoRoot, BB_FEATURES_DIR: featuresDir, BB_GENERATED_DIR: out, BB_BUILD: mode }, encoding: 'utf8' });
     return { status: r.status, stderr: r.stderr, out, gate: r.status === 0 ? JSON.parse(readFileSync(join(out, 'gate.json'), 'utf8')) : null, report: r.status === 0 ? readFileSync(join(out, 'build-report.txt'), 'utf8') : '' };
   };
-  // The 20 pages whose rows clear the gate and that have a content file (2026-11-15).
-  const PROVEN = ['original-nine-classes', 'talents-from-level-10', 'leveling-unlocks', 'experience-rates', 'mystic-enchantments', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'hardcore-trials', 'hardcore-mode', 'mythic-plus', 'woodcutting-and-woodworking', 'hide-custom-appearances', 'no-solo-server-shortcuts', 'eastern-kingdoms-and-kalimdor', 'dungeons-and-raids', 'battleground-maps', 'outland-and-northrend', 'pathing'];
-  it('real repo: the 20 proven pages with content publish, 29 pages blocked', () => {
+  // The 46 pages whose rows clear the gate and that have a content file (2026-11-16).
+  const PROVEN = ['original-nine-classes', 'warcraft-reborn-spells', 'new-race-class-combos', 'talents-from-level-10', 'class-trainers-and-quests', 'leveling-unlocks', 'experience-rates', 'progression', 'prestige-mode', 'mystic-enchantments', 'mystic-scrolls-and-reforging', 'enchanting-altars', 'heirlooms', 'item-and-quest-scaling', 'adjustable-difficulty', 'expanded-azeroth', 'worldforged-items', 'creature-rpg-overhaul', 'creatures-drop-their-gear', 'world-bosses', 'hardcore-trials', 'hardcore-mode', 'adventure-mode', 'raid-trials', 'mythic-plus', 'raid-difficulties', 'dungeon-difficulties', 'hybrid-risk', 'cross-faction-play', 'battlegrounds-arenas-war-games', 'blood-bowl', 'crafting-overhaul', 'woodcutting-and-woodworking', 'book-of-artisans', 'realm-wide-bank', 'transmog-and-vanity', 'hide-custom-appearances', 'tutorial-book', 'travel-and-convenience', 'no-solo-server-shortcuts', 'eastern-kingdoms-and-kalimdor', 'dungeons-and-raids', 'battleground-maps', 'outland-and-northrend', 'custom-maps', 'pathing'];
+  it('real repo: the 46 proven pages with content publish, 3 pages blocked', () => {
     const r = run(repo, join(site, 'content/features'));
     expect(r.status).toBe(0);
-    expect(r.report).toMatch(/candidate pages: 49; published: 20; blocked: 29/);
+    expect(r.report).toMatch(/candidate pages: 49; published: 46; blocked: 3/);
     expect(r.report).toContain('PUBLISH original-nine-classes [A01,A02,A08]');
     expect(r.report).toContain('PUBLISH woodcutting-and-woodworking [F02]');
     const disp = Object.fromEntries(r.gate.content.map((c: { slug: string; disposition: string }) => [c.slug, c.disposition]));

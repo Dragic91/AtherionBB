@@ -1,0 +1,35 @@
+---
+title: "Creatures Drop Their Gear"
+slug: creatures-drop-their-gear
+category: world
+summary: "Humanoids, dungeon bosses included, can drop the gear you see them wearing, picked to fit the creature's role."
+inventory: [C04]
+numbers:
+  - { label: "Chance per kill", value: "5%", source: "docs/systems/C04.md" }
+screenshots: []
+related: [creature-rpg-overhaul, worldforged-items, item-and-quest-scaling]
+sources: ["refs/bronzebeard-live/C04.md", "docs/systems/C04.md", "docs/evidence/P10-C04-fix-verify.txt", "docs/evidence/CD-inventory-closure.txt"]
+order: 40
+draft: false
+updated: "2026-11-16"
+---
+
+## What it is
+
+If a humanoid is wearing it and you can see it, you can loot it. Every humanoid you kill has a chance to drop a piece
+of the gear it is wearing, on top of its normal loot.
+
+## How it works on our realm
+
+- **5% per kill.** Each humanoid kill has a 5% chance to add one worn item to the corpse.
+- **Humanoids only.** Undead, demons, beasts and other non-humanoids never drop their worn gear.
+- **Bosses too.** Humanoid dungeon bosses can drop what they wear.
+- **Fits the wearer.** The item matches the look of what the creature wears, and its stats suit the creature's role:
+  casters lean towards Intellect, shield bearers towards Stamina and defence, everyone else towards Strength or Agility.
+  A caster can drop the staff it carries; a warrior never drops a caster's staff.
+- **What drops.** Worn gear is uncommon quality or lower and never above the creature's level.
+
+## Tips
+
+- Humanoid camps are a good place to fill empty gear slots while you level.
+- The drops also give you plenty of new appearances to collect.

@@ -1,6 +1,6 @@
 // After `astro build`: T-DIST, CSP hash snippet (dist/csp.caddy), internal link check, size budgets, launcher news
 // export (dist-feed/news.json). Exit 1 on any failure.
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -21,7 +21,9 @@ const bad = forbiddenFiles(files);
 if (bad.length) errors.push(`client files in dist/: ${bad.join(', ')}`);
 
 // Client art (D-032/D-033b): only PRIVATE_ART builds may contain or reference it.
-const artFiles = files.filter((f) => f.startsWith('client-art/'));
+// The pack manifest (pack path, source names) is a build-time input only: a served site never carries it.
+if (fileSet.delete('client-art/manifest.json')) rmSync(join(dist, 'client-art/manifest.json'));
+const artFiles = files.filter((f) => f.startsWith('client-art/') && f !== 'client-art/manifest.json');
 if (!privateArt()) {
   const leaks = clientArtLeaks(files, (f) => readFileSync(join(dist, f), 'utf8'));
   if (leaks.length) errors.push(`client art in a non-private build: ${leaks.slice(0, 5).join(', ')}`);

@@ -44,7 +44,7 @@ export const CANDIDATES: Candidate[] = [
   m('challenge', 'trial-architect', 'D04'),
   m('challenge', 'raid-trials', 'D05'),
   m('dungeons-pvp', 'mythic-plus', 'E01'),
-  m('dungeons-pvp', 'ascended-raids', 'E02'),
+  m('dungeons-pvp', 'raid-difficulties', 'E02'),
   m('dungeons-pvp', 'dungeon-difficulties', 'E03'),
   m('dungeons-pvp', 'hybrid-risk', 'E04'),
   m('dungeons-pvp', 'cross-faction-play', 'E05'),
@@ -65,7 +65,7 @@ export const CANDIDATES: Candidate[] = [
   m('world-map', 'dungeons-and-raids', 'M02'),
   m('world-map', 'battleground-maps', 'M03'),
   m('world-map', 'outland-and-northrend', 'M04'),
-  m('world-map', 'ascension-maps', 'M05'),
+  m('world-map', 'custom-maps', 'M05'),
   m('world-map', 'pathing', 'M06'),
 ];
 
@@ -73,5 +73,5 @@ export const CANDIDATES: Candidate[] = [
 export const PILLARS = [
   { key: 'reborn', title: 'Warcraft Reborn classes', blurb: 'The original nine classes, rebuilt with new spells, talents from level 10 and new race/class pairings.', slugs: ['original-nine-classes', 'warcraft-reborn-spells', 'talents-from-level-10', 'new-race-class-combos'] },
   { key: 'azeroth', title: 'Expanded Azeroth', blurb: 'New places, rares, world bosses and Worldforged items across the classic continents.', slugs: ['expanded-azeroth', 'worldforged-items', 'world-bosses'] },
-  { key: 'challenge', title: 'Challenge modes', blurb: 'Hardcore Trials, Mythic+ and raid difficulties for those who want the long road.', slugs: ['hardcore-trials', 'hardcore-mode', 'mythic-plus', 'ascended-raids'] },
+  { key: 'challenge', title: 'Challenge modes', blurb: 'Hardcore Trials, Mythic+ and raid difficulties for those who want the long road.', slugs: ['hardcore-trials', 'hardcore-mode', 'mythic-plus', 'raid-difficulties'] },
 ] as const;

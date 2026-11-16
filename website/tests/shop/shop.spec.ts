@@ -18,7 +18,7 @@ test('home: featured rotation, live sales with end times, categories; anonymous 
   await expect(page.getByTestId('shopbar')).toContainText('Test mode');
   // no price is baked into the HTML: the static shell has no DP numbers
   const html = await (await page.request.get(`${SITE}/shop/`)).text();
-  expect(html).not.toMatch(/1,?200|Astral Authority/);
+  expect(html.slice(html.indexOf('<body'))).not.toMatch(/1,?200|Astral Authority/); // the head's og:image:width is 1200
   con.clean([/status of 401/]); // anonymous GET /auth/session answers 401 by design
 });
 

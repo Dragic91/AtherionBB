@@ -2,9 +2,7 @@
 // Shop admin (P20 spec §13.3): static shell, live data from bb-api (/api/v1/shop/*) in the ShopAdmin island.
 import ShopLayout from '../../../layouts/ShopLayout.astro';
 import ShopAdmin from '../../../islands/shop/ShopAdmin.svelte';
-import { shopArt } from '../../../lib/art.ts';
-const art = shopArt();
 ---
 <ShopLayout title="Shop admin" description="Staff tools for the Atherion shop." lead="Staff tools for the Atherion shop." current="/shop/admin/" heroArt="ls-blackrock-depths">
-  <ShopAdmin client:load art={art} />
+  <ShopAdmin client:load />
 </ShopLayout>
