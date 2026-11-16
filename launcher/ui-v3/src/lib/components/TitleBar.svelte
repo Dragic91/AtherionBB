@@ -55,7 +55,7 @@
       <div class="mi-sep"></div>
       <button class="mi" onclick={() => { close(); engine.openExternal("support"); }}><Icon name="external" size={16} /><span class="grow">Support</span></button>
       <button class="mi" onclick={async () => { close(); await engine.authLogout(); app.session = null; }}><Icon name="logout" size={16} /><span class="grow">Log out</span></button>
-      <button class="mi" onclick={() => { close(); engine.windowAction("close"); }}><Icon name="power" size={16} /><span class="grow">Exit</span></button>
+      <button class="mi" onclick={() => { close(); void app.attempt(() => engine.windowAction("quit")); }}><Icon name="power" size={16} /><span class="grow">Exit</span></button>
       <div class="ver num">Launcher v{app.boot?.version ?? "0.3.0"}</div>
       <div class="ver credit">Class icons by Lorc, game-icons.net (CC BY 3.0)</div>
     {/snippet}

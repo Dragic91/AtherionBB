@@ -25,14 +25,14 @@
   // what the page started from: Save writes only what was edited here, never an old copy of another key
   let base = structuredClone($state.snapshot(app.settings!)) as FullSettings;
   let backups = $state<WtfBackup[]>([]);
-  let backupLabel = $state("");
   let saving = $state(false);
   onMount(() => void engine.wtfBackupsGet().then((b) => (backups = b)));
 
   const dirty = $derived(JSON.stringify(draft) !== JSON.stringify(app.settings));
   const errors = $derived.by(() => {
     const e: Record<string, string> = {};
-    if (!/^https:\/\/[^\s/]+/.test(draft.feedUrl)) e.feedUrl = "Must be an https:// address.";
+    // the shell also accepts http:// on this PC, the LAN and Tailscale (owner feed), and "" (no feed yet)
+    if (draft.feedUrl && !/^https?:\/\/[^\s/]+/.test(draft.feedUrl)) e.feedUrl = "Must be an https:// address (http:// only on this PC, your LAN or Tailscale).";
     if (draft.feedCaPin && !/^[0-9a-f]{64}$/i.test(draft.feedCaPin)) e.feedCaPin = "64 hex characters (SHA-256) or empty.";
     if (draft.realmEndpointOverride && !/^[A-Za-z0-9.-]{1,253}$/.test(draft.realmEndpointOverride)) e.realmEndpointOverride = "Host name or IP only — letters, digits, dots and dashes.";
     if (!(draft.checkIntervalMinutes >= 15 && draft.checkIntervalMinutes <= 1440)) e.checkIntervalMinutes = "Between 15 and 1440 minutes.";
@@ -41,7 +41,7 @@
     if (draft.limitWhilePlayingKbps !== 0 && draft.limitWhilePlayingKbps < 256) e.limitWhilePlayingKbps = "0 (no limit) or at least 256 KB/s.";
     if (draft.lastAccountName.length > 32) e.lastAccountName = "At most 32 characters.";
     if (!/^\d{2}:\d{2}$/.test(draft.updateSchedule.from) || !/^\d{2}:\d{2}$/.test(draft.updateSchedule.to)) e.updateSchedule = "Use HH:MM.";
-    if (!/^\d{3,5}x\d{3,5}$/.test(draft.resolution)) e.resolution = "Like 1920x1080.";
+    if (draft.resolution && !/^\d{3,5}x\d{3,5}$/.test(draft.resolution)) e.resolution = "Like 1920x1080, or empty to keep the game's own setting.";
     for (const [p, v] of Object.entries(draft.profiles)) {
       if (v && !/^[A-Za-z]:\\/.test(v.path)) e[`profile-${p}`] = "Absolute path on a local drive, e.g. D:\\Games\\Atherion";
       if (v && v.path.length >= 120) e[`profile-${p}`] = "Shorter than 120 characters.";
@@ -63,9 +63,14 @@
     if (errCount) return;
     saving = true;
     const next = $state.snapshot(draft) as FullSettings;
-    await app.saveSettings(next, base);
-    base = structuredClone(next);
-    saving = false;
+    try {
+      await app.saveSettings(next, base);
+      base = structuredClone(next);
+    } catch (err) {
+      app.dialog = { kind: "error", error: err as import("$lib/engine").CommandError };
+    } finally {
+      saving = false;
+    }
   }
   function toggleArg(a: string) {
     draft.extraLaunchArgs = draft.extraLaunchArgs.includes(a) ? draft.extraLaunchArgs.filter((x) => x !== a) : [...draft.extraLaunchArgs, a];
@@ -90,7 +95,7 @@
     <div>
       <div class="eyebrow">Launcher</div>
       <h1 class="h-display">Settings</h1>
-      <p>Saved to <span class="mono">{app.boot?.configDir}\settings.json</span>. Tokens and passwords are never stored there.</p>
+      <p>Saved on this PC only (<span class="mono" title={`${app.boot?.configDir}\\settings.json`}>settings.json</span>). Tokens and passwords are never stored there.</p>
     </div>
   </header>
 
@@ -135,7 +140,7 @@
         {#snippet g2()}<Segmented label="Window mode" value={draft.windowMode} options={[{ value: "default", label: "As set in game" }, { value: "fullscreen", label: "Fullscreen" }, { value: "windowed", label: "Windowed" }, { value: "borderless", label: "Borderless" }]} onchange={(v) => (draft.windowMode = v)} />{/snippet}
         {@render row("Window mode", undefined, g2)}
         {#snippet g3()}<input id="res" class="input short" bind:value={draft.resolution} aria-invalid={!!errors.resolution} list="reslist" /><datalist id="reslist"><option value="1920x1080"></option><option value="2560x1440"></option><option value="3440x1440"></option><option value="3840x2160"></option></datalist>{/snippet}
-        {@render row("Resolution", "Written to Config.wtf on Play", g3, errors.resolution, "res")}
+        {@render row("Resolution", "Written to Config.wtf on Play; empty keeps the game's own setting", g3, errors.resolution, "res")}
         {#snippet g4()}<div class="args">{#each EXTRA_ARGS_ALLOWED as a}<button class="chip mono" aria-pressed={draft.extraLaunchArgs.includes(a)} onclick={() => toggleArg(a)}>{a}</button>{/each}</div>{/snippet}
         {@render row("Extra launch options", "Only safe, known options are allowed", g4)}
         <div class="sw-list">
@@ -176,16 +181,15 @@
       {:else if group === "backup"}
         <h2 class="h-section">Settings backup</h2>
         <p class="lead">Your keybinds, macros, UI layouts and SavedVariables (the <span class="mono">WTF</span> folder), backed up to a local archive.</p>
-        <form class="bk-new" onsubmit={async (e) => { e.preventDefault(); backups = await engine.wtfBackupCreate(backupLabel); backupLabel = ""; app.toast("success", "Backup created"); }}>
-          <label class="sr-only" for="bl">Backup name</label>
-          <input id="bl" class="input" placeholder="Name this backup (optional)" bind:value={backupLabel} />
+        <form class="bk-new" onsubmit={async (e) => { e.preventDefault(); const b = await app.attempt(() => engine.wtfBackupCreate("")); if (b) { backups = b; app.toast("success", "Backup created"); } }}>
+          <span class="dim">Archives are named after the profile and the time.</span>
           <button class="btn gold"><Icon name="plus" size={15} />Back up now</button>
         </form>
         <ul class="bk">
           {#each backups as b (b.id)}
             <li>
               <Icon name="restore" size={18} />
-              <span class="bt"><b>{b.label}</b><span class="dim">{ago(b.createdAt, app.now)} · {b.files} files · {bytes(b.sizeBytes)} · {b.profile === "hd" ? "Ultra-HD" : "Standard"}</span></span>
+              <span class="bt"><b>{b.label}</b><span class="dim">{ago(b.createdAt, app.now)}{b.files ? ` · ${b.files} files` : ""} · {bytes(b.sizeBytes)} · {b.profile === "hd" ? "Ultra-HD" : "Standard"}</span></span>
               <button class="btn sm" onclick={async () => { try { await engine.wtfRestore(b.id); app.toast("success", `Restored “${b.label}”`); } catch (err) { app.toast("warn", (err as { message: string }).message); } }}>Restore</button>
             </li>
           {/each}
@@ -201,7 +205,7 @@
         {@render row("Pinned CA (SHA-256)", "Only for a LAN feed with its own certificate", n2, errors.feedCaPin, "ca")}
         {#snippet n3()}<input id="ro" class="input mono" placeholder="(automatic: LAN, then Tailscale)" bind:value={draft.realmEndpointOverride} aria-invalid={!!errors.realmEndpointOverride} />{/snippet}
         {@render row("Realm address override", "Leave empty to pick the first endpoint that answers", n3, errors.realmEndpointOverride, "ro")}
-        <div class="sw-list"><Switch bind:checked={draft.feedAutoDetect} label="Find the feed automatically on LAN and Tailscale" /></div>
+        <div class="sw-list"><Switch bind:checked={draft.feedAutoDetect} label="Find the feed automatically on LAN and Tailscale" hint="Not connected yet: enter the feed address from your installer above." disabled /></div>
       {:else if group === "appearance"}
         <h2 class="h-section">Appearance & accessibility</h2>
         {#snippet a1()}<Segmented label="Theme" value={draft.theme} options={[{ value: "dark", label: "Forge (dark)" }, { value: "light", label: "Snowlight" }, { value: "system", label: "System" }]} onchange={(v) => (draft.theme = v)} />{/snippet}
@@ -218,13 +222,13 @@
         </div>
       {:else if group === "account"}
         <h2 class="h-section">Sign-in</h2>
-        <div class="sw-list"><Switch bind:checked={draft.rememberLogin} label="Keep me signed in" hint="Session stored with Windows DPAPI; the password itself is never saved" /></div>
+        <div class="sw-list"><Switch bind:checked={draft.rememberLogin} label="Keep me signed in" hint="Pre-ticks “Keep me logged in” on the sign-in screen. The session is stored with Windows DPAPI; the password itself is never saved" /></div>
         {#snippet s1()}<input id="lan" class="input" maxlength="40" bind:value={draft.lastAccountName} aria-invalid={!!errors.lastAccountName} />{/snippet}
         {@render row("Prefilled account name", undefined, s1, errors.lastAccountName, "lan")}
       {:else}
         <h2 class="h-section">Advanced</h2>
         {#snippet v1()}<select id="ll" class="input" bind:value={draft.logLevel}><option value="info">Info</option><option value="debug">Debug</option><option value="trace">Trace</option></select>{/snippet}
-        {@render row("Log level", "Debug only when asked by support", v1, undefined, "ll")}
+        {@render row("Log level", "Debug only when asked by support; applies after a restart", v1, undefined, "ll")}
         {#snippet v2()}<input id="lr" class="input mono" bind:value={draft.libraryRoot} aria-invalid={!!errors.libraryRoot} />{/snippet}
         {@render row("Library folder", "Parent folder for new profiles", v2, errors.libraryRoot, "lr")}
         {#snippet v3()}<span class="dim">{draft.dismissedNotices.length} hidden</span><button class="btn sm" disabled={!draft.dismissedNotices.length} onclick={() => (draft.dismissedNotices = [])}>Show again</button>{/snippet}

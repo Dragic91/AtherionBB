@@ -59,12 +59,15 @@ try {
     await page.waitForSelector("[data-card]");
     assert.ok((await page.locator("[data-card]").count()) >= 20, "catalog cards");
     await page.getByRole("button", { name: /^Mounts/ }).click();
-    await page.waitForFunction(() => document.querySelectorAll("[data-card]").length === 5);
+    // the mock mirrors the live catalog (mock-shop-live.json): 146 mounts, 24 per page, the rail count matches the header
+    await page.waitForFunction(() => document.querySelectorAll("[data-card]").length === 24);
+    await page.getByText("146 items", { exact: true }).waitFor();
+    assert.equal(await page.locator("nav.rail").getByText("Deals", { exact: true }).count(), 1, "one Deals entry");
   }, page);
 
   await check("search suggestions open an item", async () => {
     await page.fill("#shop-q", "");
-    await page.type("#shop-q", "bear", { delay: 20 });
+    await page.type("#shop-q", "big battle", { delay: 20 });
     await page.getByRole("option", { name: /Big Battle Bear/ }).waitFor();
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");

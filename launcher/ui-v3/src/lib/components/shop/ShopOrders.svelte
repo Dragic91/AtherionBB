@@ -112,7 +112,7 @@
             </div>
             <div class="ob">
               <div class="ol">
-                {#each o.lines as l (l.lineNo)}<div class="line"><span class="ln">{l.name}{l.count > 1 ? ` ×${l.count}` : ""}</span><span class="lst">{engine.LINE_STATE[l.state]}{l.detail ? ` · ${l.detail}` : ""}</span></div>{/each}
+                {#each o.lines as l (l.lineNo)}<div class="line"><span class="ln">{l.name}{l.count > 1 ? ` ×${l.count}` : ""}</span><span class="lst">{l.detail && l.detail.toLowerCase().startsWith((engine.LINE_STATE[l.state] ?? "").toLowerCase()) ? l.detail : `${engine.LINE_STATE[l.state]}${l.detail ? ` · ${l.detail}` : ""}`}</span></div>{/each}
               </div>
               <div class="om">
                 <b class="num">{engine.fmtDp(o.totalDp)}</b>

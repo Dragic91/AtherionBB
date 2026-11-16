@@ -3,7 +3,7 @@
   // matches, else the store banner art, D-036), current sales with their real end times (spec §13.6: no resetting
   // countdowns), new items, category tiles and the account's shop updates (deliveries, gifts, refunds, sales).
   import { app } from "$lib/app.svelte";
-  import { artFallback, shopEventArt, shopIcon, shopWebArt, art } from "$lib/art";
+  import { artFallback, shopEventArt, shopIcon, shopSide, art } from "$lib/art";
   import * as engine from "$lib/engine";
   import type { ShopCatalog, ShopCategory, ShopOffer } from "$lib/engine";
   import { shop } from "$lib/shop.svelte";
@@ -26,7 +26,8 @@
   const cur = $derived<ShopOffer | undefined>(featured[idx % Math.max(1, featured.length)]);
   const catOf = (o: ShopOffer) => engine.categoryOf(categories, o);
 
-  const SIDE: Record<string, string> = { mounts: "mount", pets: "pet", toys: "toy", appearances: "vanity", convenience: "item", bundles: "special", services: "hearthstone", "bazaar-tokens": "featured" };
+  /** the tiles: top-level categories only (their sub-categories are one click further, in the rail and the browse view) */
+  const tops = $derived(categories.filter((c) => c.parentId == null && !c.parentSlug));
 
   onMount(() => {
     const t = setInterval(() => {
@@ -73,7 +74,7 @@
         <button class="pause" aria-label={paused ? "Play the featured rotation" : "Pause the featured rotation"} aria-pressed={paused} onclick={() => (paused = !paused)}><Icon name={paused ? "play" : "pause"} size={12} stroke={2.4} /></button>
       {/if}
     {:else if catalog}
-      <div class="copy"><span class="kick">Atherion Shop</span><h2>Cosmetics and convenience</h2><p>Nothing is featured right now. Browse the categories on the left.</p></div>
+      <div class="copy"><span class="kick">Atherion Shop</span><h2>Cosmetics and convenience</h2><p>Mounts, pets, toys, appearances and services for every character on your account.</p><div class="cta"><button class="btn primary lg" onclick={() => shop.open("browse", { sort: "featured" })}>Browse all items</button></div></div>
     {:else}
       <div class="skel fill"></div>
     {/if}
@@ -110,13 +111,20 @@
     </section>
   {/if}
 
-  {#if categories.length}
+  {#if !featured.length && !sales.length && !fresh.length && offers.length}
+    <section aria-labelledby="sh-all">
+      <div class="rowh"><h2 id="sh-all">From the shop</h2><span class="grow"></span><button class="btn sm" onclick={() => shop.open("browse", { sort: "featured" })}>All items</button></div>
+      <ShopGrid offers={offers.slice(0, 8)} {categories} label="From the shop" onopen={(s) => shop.openOffer(s)} />
+    </section>
+  {/if}
+
+  {#if tops.length}
     <section aria-labelledby="sh-cat">
       <div class="rowh"><h2 id="sh-cat">Categories</h2></div>
       <div class="tiles">
-        {#each categories as c (c.id)}
+        {#each tops as c (c.id)}
           <button class="tile" onclick={() => shop.open("browse", { cat: c.slug })}>
-            <span class="tart" aria-hidden="true"><img src={shopWebArt(`side-${SIDE[c.slug] ?? "featured"}`)} use:artFallback alt="" loading="lazy" /></span>
+            <span class="tart" aria-hidden="true"><img src={shopSide(c.slug)} use:artFallback alt="" loading="lazy" /></span>
             <span class="tn">{c.name}</span>
             {#if c.count != null}<span class="tc num">{c.count} item{c.count === 1 ? "" : "s"}</span>{/if}
           </button>

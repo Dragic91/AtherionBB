@@ -120,6 +120,8 @@ class App {
   future = $state<Page[]>([]);
   /** Game page hero: expanded (key art) or "View less". */
   heroCollapsed = $state(false);
+  /** The window is maximized (the maximize button shows the restore glyph). */
+  maximized = $state(false);
 
   get socialCollapsed(): boolean {
     if (this.socialPref !== null) return this.socialPref;
@@ -167,6 +169,10 @@ class App {
       if (this.settings) this.settings = s;
     });
     engine.on("launcher-update", (u) => (this.launcherUpdate = u));
+    // Alt+F4 / taskbar close while closeBehavior = "ask": the shell kept the window open and asks us
+    engine.on("close-requested", () => (this.dialog = { kind: "close-prompt" }));
+    engine.on("window-maximized", (m) => (this.maximized = m));
+    void engine.windowIsMaximized().then((m) => (this.maximized = m));
     engine.on("game-state", (g) => {
       if (!g.running && g.exitCode && g.exitCode !== 0) this.dialog = { kind: "crash", exitCode: g.exitCode };
     });
@@ -299,9 +305,20 @@ class App {
     if (remember) await this.patchSettings({ launchBehavior: behavior, launchBehaviorAsked: true });
     sfx("confirm", 0.3);
     try {
-      await engine.play();
+      // not remembered: the choice applies to this launch only (the prompt asks again next time)
+      await engine.play(remember ? undefined : behavior);
     } catch (err) {
       this.dialog = { kind: "error", error: err as CommandError };
+    }
+  }
+
+  /** Run a button's engine call; a failure opens the error dialog instead of vanishing as an unhandled rejection. */
+  async attempt<T>(f: () => Promise<T>): Promise<T | undefined> {
+    try {
+      return await f();
+    } catch (err) {
+      this.dialog = { kind: "error", error: err as CommandError };
+      return undefined;
     }
   }
 
@@ -315,8 +332,12 @@ class App {
   }
 
   async switchChannel(c: "stable" | "test", reason?: string) {
-    await engine.channelSwitch(c, reason);
-    if (this.settings) this.settings = { ...this.settings, channel: c };
+    try {
+      await engine.channelSwitch(c, reason);
+      if (this.settings) this.settings = { ...this.settings, channel: c };
+    } catch (err) {
+      this.toast("warn", (err as CommandError).message);
+    }
   }
 
   async markNoticesRead() {

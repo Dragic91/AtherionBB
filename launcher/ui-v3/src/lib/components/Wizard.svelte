@@ -11,7 +11,7 @@
   import Logo from "./Logo.svelte";
 
   const q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
-  const STEPS = ["Language", "Update feed", "Client source", "Folder", "Profiles", "Review"] as const;
+  const STEPS = ["Language", "Update feed", "Game source", "Folder", "Profiles", "Review"] as const;
   let step = $state(Math.min(5, Math.max(0, Number(q.get("wizard") ?? 1) - 1 || 0)));
   let lang = $state("en");
   let feedUrl = $state(app.settings?.feedUrl ?? "");
@@ -33,6 +33,8 @@
     void engine.wizardDetectClients().then((d) => {
       detected = d;
       if (!path && d.length) path = d[0].path;
+      // nothing to copy from on this PC: the launcher downloads the whole game
+      if (!d.length && mode === "adopt") mode = "full";
     });
     void engine.wizardSuggestions().then((s) => {
       if (!target) target = s.suggested.pristine;
@@ -114,7 +116,7 @@
         </li>
       {/each}
     </ol>
-    <p class="note dim">Your existing client folder is opened read-only. Nothing is written to it unless you choose “Manage in place”.</p>
+    <p class="note dim">A game folder you already have is only read. Nothing is written to it unless you choose “Manage in place”.</p>
   </aside>
 
   <section class="main">
@@ -146,23 +148,25 @@
           <h2 id="wzh">Where does the game come from?</h2>
           <div class="opts three">
             <button class="opt" role="radio" aria-checked={mode === "adopt"} onclick={() => (mode = "adopt")}>
-              <Icon name="copy" size={22} /><b>Adopt an existing client</b><span>Recommended. Copies your files into a new profile (never linked to your folder) — only the changes are downloaded. Your folder is never modified.</span>
+              <Icon name="copy" size={22} /><b>Copy a game folder you have</b><span>{detected?.length ? "Recommended. " : ""}Copies an Atherion game folder into a new profile (never linked to it), so only the differences are downloaded. That folder is never modified.</span>
             </button>
             <button class="opt" role="radio" aria-checked={mode === "in-place"} onclick={() => (mode = "in-place")}>
               <Icon name="folder" size={22} /><b>Manage in place</b><span>The chosen folder becomes the profile. Your WTF, add-ons and screenshots are kept.</span>
             </button>
             <button class="opt" role="radio" aria-checked={mode === "full"} onclick={() => (mode = "full")}>
-              <Icon name="download" size={22} /><b>Full install</b><span>Empty folder, everything comes from the private feed (about 43 GB).</span>
+              <Icon name="download" size={22} /><b>Download the game</b><span>{detected && !detected.length ? "Recommended. " : ""}The launcher installs the complete game into an empty folder and keeps it updated (about 43 GB).</span>
             </button>
           </div>
           {#if mode !== "full"}
-            <div class="pk-l">Clients found on this PC</div>
+            <div class="pk-l">Game folders found on this PC</div>
             {#if detected}
               {#each detected as d}
                 <button class="found" aria-pressed={path === d.path} onclick={() => (path = d.path)}>
                   <Icon name="mountain" size={18} /><span class="ft"><b class="mono">{d.path}</b><span>{d.version}{d.sizeBytes ? ` · ${bytes(d.sizeBytes)}` : ""}</span></span>
                   {#if path === d.path}<Icon name="check" size={16} />{/if}
                 </button>
+              {:else}
+                <p class="dim">None found. Pick the folder on the next step, or choose “Download the game”.</p>
               {/each}
             {:else}
               <div class="skel h52"></div>
@@ -203,17 +207,17 @@
           <h2 id="wzh">Ready to install</h2>
           {#if plan}
             <div class="plan">
-              <div><span class="big num">{plan.filesFromSource.toLocaleString("en-US")}</span><span>files from your client</span></div>
+              <div><span class="big num">{plan.filesFromSource.toLocaleString("en-US")}</span><span>files you already have</span></div>
               <div><span class="big num">{plan.filesToDownload.toLocaleString("en-US")}</span><span>files to download</span></div>
               <div><span class="big num">{bytes(plan.downloadBytes)}</span><span>download</span></div>
               <div><span class="big num">~{duration(plan.etaSec)}</span><span>estimated time</span></div>
             </div>
-            <p class="ok-line"><Icon name="disk" size={15} />{plan.version ? `Release ${plan.version} · ` : ""}{plan.spaceNeeded ? `needs ${bytes(plan.spaceNeeded)} · ` : ""}{bytes(plan.freeBytes)} free on the target drive{plan.copiesFromSource ? " · files are copied from your client, never linked to it" : ""}</p>
+            <p class="ok-line"><Icon name="disk" size={15} />{plan.version ? `Release ${plan.version} · ` : ""}{plan.spaceNeeded ? `needs ${bytes(plan.spaceNeeded)} · ` : ""}{bytes(plan.freeBytes)} free on the target drive{plan.copiesFromSource ? " · files are copied from your game folder, never linked to it" : ""}</p>
           {:else if planError}
             <p class="error-text" role="alert">{planError}</p>
           {:else}
             <div class="skel h110"></div>
-            <p class="dim">Hashing your client to see what can be reused — this can take a minute.</p>
+            <p class="dim">Checking your game folder to see what can be reused — this can take a minute.</p>
           {/if}
         {/if}
       </div>

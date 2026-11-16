@@ -82,6 +82,15 @@
       <h1 id="sb-title" class="h-display">{title}</h1>
       <p class="sub" aria-live="polite">{offers ? `${total} item${total === 1 ? "" : "s"}` : "Loading…"}{wishView && offers?.length ? " · you get a notification when one of them goes on sale" : ""}</p>
     </div>
+    {#if !wishView}
+      <!-- sort sits with the title (the filter bar no longer wraps it onto a line of its own) -->
+      <div class="sortw">
+        <label class="sortl" for="sb-sort">Sort</label>
+        <select id="sb-sort" class="input sel" value={shop.query.sort ?? "featured"} onchange={(e) => set({ sort: (e.currentTarget as HTMLSelectElement).value as ShopSort })}>
+          {#each SORTS as s}<option value={s.v}>{s.l}</option>{/each}
+        </select>
+      </div>
+    {/if}
   </div>
 
   {#if !wishView}
@@ -100,17 +109,12 @@
       </select>
       <span class="range" role="group" aria-label="Price in Donation Points">
         <label class="sr-only" for="sb-min">Lowest price (DP)</label>
-        <input id="sb-min" class="input num" inputmode="numeric" placeholder="Min DP" bind:value={minText} onchange={price} />
+        <input id="sb-min" class="input num" inputmode="numeric" placeholder="Min" bind:value={minText} onchange={price} />
         <span aria-hidden="true">–</span>
         <label class="sr-only" for="sb-max">Highest price (DP)</label>
-        <input id="sb-max" class="input num" inputmode="numeric" placeholder="Max DP" bind:value={maxText} onchange={price} />
+        <input id="sb-max" class="input num" inputmode="numeric" placeholder="Max" bind:value={maxText} onchange={price} />
       </span>
       {#if active}<button class="btn sm ghost" onclick={() => { minText = ""; maxText = ""; shop.query = engine.cleanQuery({ cat: shop.query.cat, q: shop.query.q, sort: shop.query.sort }); }}>Clear filters</button>{/if}
-      <span class="grow"></span>
-      <label class="sortl" for="sb-sort">Sort</label>
-      <select id="sb-sort" class="input sel" value={shop.query.sort ?? "featured"} onchange={(e) => set({ sort: (e.currentTarget as HTMLSelectElement).value as ShopSort })}>
-        {#each SORTS as s}<option value={s.v}>{s.l}</option>{/each}
-      </select>
     </div>
   {/if}
 
@@ -132,14 +136,16 @@
 
 <style>
   .browse { display: grid; gap: 14px; }
+  .head { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+  .head > div:first-child { flex: 1; min-width: 0; }
+  .sortw { display: flex; align-items: center; gap: 8px; }
   .head h1 { margin: 2px 0 0; font-size: 1.5rem; }
   .sub { margin: 2px 0 0; color: var(--text-3); font-size: 0.86rem; }
   .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-radius: var(--r-s); background: var(--surface); }
   .chip { height: 28px; }
   .sel { width: auto; height: 30px; font-size: 0.86rem; background-color: var(--bg-raised); }
   .range { display: inline-flex; align-items: center; gap: 4px; color: var(--text-3); }
-  .range .input { width: 82px; height: 30px; font-size: 0.86rem; background: var(--bg-raised); }
-  .grow { flex: 1; }
+  .range .input { width: 66px; height: 30px; font-size: 0.86rem; background: var(--bg-raised); }
   .sortl { font-size: 0.84rem; color: var(--text-2); }
   .sk { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 14px; }
   .card-sk { height: 214px; }

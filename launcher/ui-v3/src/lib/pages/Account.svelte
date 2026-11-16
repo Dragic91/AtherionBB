@@ -60,6 +60,26 @@
     }
   }
 
+  async function unstuck(c: CharacterFull, close: () => void) {
+    close();
+    try {
+      const r = await engine.characterUnstuck(c.guid);
+      chars = await engine.charactersGet();
+      app.toast("success", `${c.name} was moved to the hearthstone bind point${r.zone ? ` in ${r.zone}` : ""}`);
+    } catch (e) {
+      app.toast("warn", (e as CommandError).message);
+    }
+  }
+  async function restore(d: DeletedCharacter) {
+    try {
+      await engine.characterRestore(d.guid);
+      await load();
+      app.toast("success", `${d.name} restored`);
+    } catch (e) {
+      app.toast("warn", (e as CommandError).message);
+    }
+  }
+
   // security
   let oldPw = $state("");
   let newPw = $state("");
@@ -132,7 +152,7 @@
             <div class="ci">
               <h2 class="cn-h">{c.name}{#if c.online}<span class="on"><i class="pres online"></i>Online</span>{/if}</h2>
               <div class="cl">Level {c.level} {c.race} <span class="cc">{cap(c.cls)}</span></div>
-              <div class="cz"><Icon name="mountain" size={12} />{c.zone}{#if c.guild} · &lt;{c.guild}&gt;{/if}</div>
+              <div class="cz"><Icon name="mountain" size={12} />{c.zone}{#if c.guild}{" · "}&lt;{c.guild}&gt;{/if}</div>
               {#if view === "cards"}<div class="cs dim">{c.faction} · {c.lastSeen ? `last seen ${ago(c.lastSeen, app.now)}` : "not played yet"}</div>{/if}
               {#if c.pendingService}<div class="svc"><Icon name="clock" size={12} />{svcLabel[c.pendingService]} pending — log in to finish</div>{/if}
             </div>
@@ -149,6 +169,7 @@
                     {#each Object.entries(svcLabel) as [k, l]}
                       <button class="mi" onclick={() => service(c, k as CharService, close)}><span class="grow">{l}</span></button>
                     {/each}
+                    <button class="mi" onclick={() => unstuck(c, close)}><span class="grow">Unstuck (teleport to hearth)</span></button>
                   {/snippet}
                 </Popover>
                 <button class="icon-btn" aria-label={`Delete ${c.name}`} title="Delete (restorable)" onclick={() => (confirmDelete = c.guid)}><Icon name="trash" size={16} /></button>
@@ -166,8 +187,8 @@
           <div class="drow cls-{d.cls}">
             <b class="cn">{d.name}</b><span class="dim">Level {d.level} {d.race} {cap(d.cls)}</span>
             <span class="grow"></span>
-            <span class="dim small">removed for good in {Math.ceil((d.purgeAt - app.now) / 86_400_000)} days</span>
-            <button class="btn sm" onclick={async () => { await engine.characterRestore(d.guid); await load(); app.toast("success", `${d.name} restored`); }}><Icon name="restore" size={14} />Restore</button>
+            {#if d.purgeAt}<span class="dim small">removed for good in {Math.ceil((d.purgeAt - app.now) / 86_400_000)} days</span>{/if}
+            <button class="btn sm" onclick={() => restore(d)}><Icon name="restore" size={14} />Restore</button>
           </div>
         {/each}
       </section>
@@ -228,6 +249,9 @@
   .card-skel { height: 230px; }
   .ch { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; padding: 0 16px 14px; overflow: hidden; transition: background var(--t-fast); }
   .ch:hover { background: var(--surface-2); }
+  /* cards: the action row sits at the bottom of every card, so the rows line up across a row of cards */
+  .ch:not(.row) { grid-template-rows: auto 1fr auto; }
+  .ch:not(.row) .ca { align-self: end; }
   .banner { grid-column: 1 / -1; position: relative; height: 96px; margin: 0 -16px; background: var(--bg-raised); overflow: hidden; }
   .banner img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
   .banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, var(--surface) 100%), linear-gradient(90deg, color-mix(in srgb, var(--cls) 14%, transparent), transparent 60%); transition: opacity var(--t-fast); }

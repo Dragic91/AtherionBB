@@ -24,6 +24,7 @@
   const TINT: Record<string, string> = {
     mounts: "frost", pets: "fel", toys: "arcane", appearances: "blood", weapons: "blood", armor: "blood", convenience: "gold",
     services: "sky", guild: "sky", bundles: "ember", "bazaar-tokens": "gold",
+    "character-services": "sky", "guild-services": "sky", "spell-visuals": "arcane", "misc-appearances": "blood", "scrolls-and-tomes": "gold",
   };
 </script>
 
@@ -34,8 +35,11 @@
   {#if size !== "thumb"}
     <img class="render" src={shopRender(offer.sku, size === "hero" ? "hero" : "card")} use:artFallback={promo ?? undefined} alt="" loading="lazy" onload={() => (renderOk = true)} />
   {/if}
-  <span class="pa-big"><img src={shopIcon(offer.icon)} use:artFallback alt="" loading="lazy" /></span>
-  <span class="pa-chip"><img src={shopIcon(offer.icon)} use:artFallback alt="" loading="lazy" /></span>
+  <!-- no item icon (bundles): no "?" chip over the art -->
+  {#if offer.icon}
+    <span class="pa-big"><img src={shopIcon(offer.icon)} use:artFallback alt="" loading="lazy" /></span>
+    <span class="pa-chip"><img src={shopIcon(offer.icon)} use:artFallback alt="" loading="lazy" /></span>
+  {/if}
   <span class="bar"></span>
 </div>
 

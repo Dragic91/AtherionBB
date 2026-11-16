@@ -61,7 +61,7 @@
     <div>
       <div class="eyebrow">Your shop</div>
       <h1 id="sp-title" class="h-display">Buy Donation Points</h1>
-      <p class="sub">1 Donation Point = 1 US dollar, with the live bonus on bigger packs. Points never expire.</p>
+      <p class="sub">1 Donation Point = 1 US dollar, with bonus points on bigger packs. Points never expire.</p>
     </div>
     {#if shop.wallet}<div class="have"><span class="dim">You have</span><b class="num">{engine.fmtDp(shop.wallet.dp)}</b></div>{/if}
   </div>

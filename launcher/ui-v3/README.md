@@ -21,6 +21,8 @@ npm run build:mock # mock engine → build/ (for shots / axe / perf)
 npm run shots      # Playwright screenshots → screenshots/ (needs build:mock; preview on :4322)
 npm run axe        # axe-core WCAG 2.x A/AA check (needs build:mock, or BASE=http://127.0.0.1:1422)
 node scripts/pack-art.mjs     # copy the launcher's share of the private asset pack into static/client-art (gitignored)
+node scripts/shop-snapshot.mjs   # refresh src/lib/engine/mock-shop-live.json from bb-api (read-only GETs): the live category tree + every offer
+node scripts/pack-shop-art.mjs   # dev only: copy the snapshot's shop renders + icons from assets-private into static/client-art (gitignored)
 node scripts/video-check.mjs  # hero loops: play / pause when hidden / resume / reduced motion (mock dev server)
 node scripts/app-drive.mjs <step>  # drive the REAL app over WebView2 DevTools (start it with
                    # WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333); used for P16.6 evidence
@@ -80,7 +82,7 @@ Stubbed server features show honest "not connected yet" states (`engine.connecte
 
 **Mock controls:**
 - `Ctrl+Shift+D`, or the "Mock" pill bottom-left.
-- Deep links: `/?page=home|game|news|patchnotes|armory|database|screenshots|stats|account|addons|settings|diagnostics`, `&scenario=<state>`, `&dialog=<kind>`, `&wizard=<step>`, `&panel=notifications|chat`, `&social=collapsed`, `&hero=less`, `&slide=<n>`, `&maintenance=0`, `&freeze=1`.
+- Deep links: `/?page=home|game|news|patchnotes|armory|database|screenshots|stats|account|addons|settings|diagnostics`, `&scenario=<state>`, `&dialog=<kind>`, `&wizard=<step>`, `&panel=notifications|chat`, `&social=collapsed`, `&hero=less`, `&slide=<n>`, `&maintenance=0`, `&freeze=1`, shop: `&shopview=`, `&cat=`, `&sku=`, `&shop=live|offline|lowfunds|locked|empty|disabled|public` (`live` = exactly the live store snapshot).
 - Page shortcuts: `Ctrl+1…9`.
 
 ## Structure

@@ -11,7 +11,7 @@
 
 <div class="win" data-tauri-drag-region>
   <button class="wc" aria-label="Minimize" onclick={() => engine.windowAction("minimize")}><Icon name="minimize" size={13} /></button>
-  <button class="wc" aria-label="Maximize" onclick={() => engine.windowAction("toggleMaximize")}><Icon name="maximize" size={11} /></button>
+  <button class="wc" aria-label={app.maximized ? "Restore down" : "Maximize"} title={app.maximized ? "Restore down" : "Maximize"} onclick={() => engine.windowAction("toggleMaximize")}><Icon name={app.maximized ? "copy" : "maximize"} size={11} /></button>
   <button class="wc close" aria-label="Close" onclick={onClose}><Icon name="close" size={14} /></button>
 </div>
 

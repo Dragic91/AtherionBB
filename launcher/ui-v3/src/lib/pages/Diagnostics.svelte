@@ -57,7 +57,7 @@
       <h2 class="h-section">The zip will contain</h2>
       <ul class="files">{#each diag.exportContents as f}<li class="mono"><Icon name="check" size={13} />{f}</li>{/each}</ul>
       <p class="dim small">Tokens, passwords and the Authorization header are removed. Saved to your Desktop.</p>
-      <button class="btn gold" disabled={exporting} onclick={async () => { exporting = true; const p = await engine.diagnosticsExport(); exporting = false; showExport = false; app.toast("success", `Saved ${p.split("\\").pop()}`); }}>{exporting ? "Packing…" : "Save zip"}</button>
+      <button class="btn gold" disabled={exporting} onclick={async () => { exporting = true; const p = await app.attempt(() => engine.diagnosticsExport()); exporting = false; showExport = false; if (p) app.toast("success", `Saved to ${p}`); }}>{exporting ? "Packing…" : "Save zip"}</button>
     </section>
   {/if}
 
@@ -95,9 +95,9 @@
     <section class="panel pad" aria-labelledby="fl">
       <div class="section-head"><h2 class="h-section" id="fl">Game files</h2></div>
       <div class="acts">
-        <button class="btn" disabled={verifying} onclick={async () => { verifying = true; report = await engine.engineVerify(); verifying = false; }}><Icon name="check" size={15} />{verifying ? "Verifying…" : "Verify files"}</button>
+        <button class="btn" disabled={verifying} onclick={async () => { verifying = true; report = (await app.attempt(() => engine.engineVerify())) ?? report; verifying = false; }}><Icon name="check" size={15} />{verifying ? "Verifying…" : "Verify files"}</button>
         <button class="btn" onclick={() => (app.dialog = { kind: "repair" })}><Icon name="wrench" size={15} />Repair…</button>
-        <button class="btn" onclick={async () => { const r = await engine.clearWdbCache(); app.toast("success", `WDB cache cleared · ${bytes(r.freedBytes)} freed`); }}><Icon name="trash" size={15} />Clear WDB cache</button>
+        <button class="btn" onclick={async () => { const r = await app.attempt(() => engine.clearWdbCache()); if (r) app.toast("success", `WDB cache cleared · ${bytes(r.freedBytes)} freed`); }}><Icon name="trash" size={15} />Clear WDB cache</button>
       </div>
       {#if report}
         <div class="report">
@@ -122,7 +122,7 @@
         </p>
       {/if}
       <div class="fold">
-        {#each folders as f}<button class="btn sm ghost" onclick={() => engine.openFolder(f.k)}><Icon name={f.i} size={14} />{f.l}</button>{/each}
+        {#each folders as f}<button class="btn sm ghost" onclick={() => void app.attempt(() => engine.openFolder(f.k))}><Icon name={f.i} size={14} />{f.l}</button>{/each}
       </div>
     </section>
 

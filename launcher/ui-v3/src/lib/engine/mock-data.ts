@@ -94,7 +94,7 @@ export const news: NewsItem[] = [
     category: "news",
     title: "Welcome to Atherion",
     summary: "Warcraft Reborn for the nine original classes on a level-60 world. Create your account and log in.",
-    body: "# Welcome to Atherion\n\nAtherion is Warcraft Reborn for the nine original classes: Wrath of the Lich King class kits and talent trees on a Vanilla+ world capped at level 60.\n\n- Create your account on the website\n- Let the launcher set up your 3.3.5a client\n- Log in and pick your class",
+    body: "# Welcome to Atherion\n\nAtherion is Warcraft Reborn for the nine original classes: Wrath of the Lich King class kits and talent trees on a Vanilla+ world capped at level 60.\n\n- Create your account on the website\n- Install the Atherion launcher: it downloads and updates the game for you\n- Log in and pick your class",
     image: "realm-bronzebeard",
   },
   {
@@ -102,8 +102,8 @@ export const news: NewsItem[] = [
     date: "2026-11-11",
     category: "news",
     title: "How to connect",
-    summary: "The realm uses the 3.3.5a client, build 12340. The launcher sets the realmlist for you.",
-    body: "# How to connect\n\nThe realm uses the 3.3.5a client, build **12340**.\n\n1. Point the launcher at your client folder (first-run wizard).\n2. The launcher writes `Data\\enUS\\realmlist.wtf` and starts `Ascension.exe`.\n\n> A black screen at the realm list almost always means the client build is not 12340.",
+    summary: "Download the Atherion launcher: it installs the game, keeps it up to date and connects you to the realm.",
+    body: "# How to connect\n\n1. Create your account on the website.\n2. Download and run the Atherion launcher. It installs the game for you and keeps it up to date.\n3. Sign in and press **Play**. The launcher points the game at the realm for you.\n\n> Stuck at the realm list? Run *Repair* from the gear menu next to Play.",
     image: "map-ironforge",
   },
   {
@@ -112,7 +112,7 @@ export const news: NewsItem[] = [
     category: "news",
     title: "Ultra-HD client profile",
     summary: "A second profile with HD textures, models and DXVK. Your Standard client stays untouched.",
-    body: "# Ultra-HD client profile\n\nThe **Ultra-HD** profile installs the Bronzebeard Ultra-HD Mod Pack (HD textures and models, DXVK) next to your Standard client.\n\n- Switch profiles in *Game version & account*\n- The baseline client is copied once and never written to\n- Keybinds and macros stay per profile",
+    body: "# Ultra-HD client profile\n\nThe **Ultra-HD** profile installs the Ultra-HD pack (HD textures and models, DXVK) next to your Standard profile.\n\n- Switch profiles in *Game version & account*\n- The baseline client is copied once and never written to\n- Keybinds and macros stay per profile",
     image: "ls-molten-core",
   },
   {
@@ -158,7 +158,7 @@ export const slides: CarouselSlide[] = [
     id: "s2",
     kicker: "Getting started",
     title: "Connect in one click",
-    body: "Point the launcher at your 3.3.5a client once. It writes the realmlist, keeps your files verified and starts the game.",
+    body: "The launcher installs the game, keeps your files verified and up to date, and starts it with one click.",
     image: "map-ironforge",
     cta: "How to connect",
     newsId: "n-connect",
@@ -247,7 +247,7 @@ export const addonProfiles: AddonProfile[] = [
 
 export const userAddons: UserAddon[] = [
   { folder: "MyBagsLayout", title: "My Bags Layout", version: "2.1", notes: "Personal bag layout" },
-  { folder: "OmniCC", title: "OmniCC", version: "3.3.5-a", notes: "Cooldown count for everything" },
+  { folder: "OmniCC", title: "OmniCC", version: "1.4.2", notes: "Cooldown count for everything" },
   { folder: "Questie", title: "Questie (old copy)", version: "9.1.0", notes: "Collides with the managed Questie component" },
 ];
 

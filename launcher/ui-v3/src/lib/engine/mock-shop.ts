@@ -2,7 +2,7 @@
 // review, screenshots, axe and the shop UI tests (scripts/shop-test.mjs). Same function names/signatures as the real
 // facade ($engine/facade). Nothing here touches the network.
 //
-// Content: real Atherion/Ascension store items named in the spec's evidence (§1.2, §1.6: the Bronzebeard Alpha Founder
+// Content: the curated demo offers below are real store items named in the spec's evidence (§1.2, §1.6: the Alpha Founder
 // bundles at 100 / 200 DP, the service potions, Bazaar Token bundles, Book of Ascension, Battle Horn, Lootbot 3000,
 // Wondrous Wisdomball) and well-known mounts. Every other price is a MOCK value (the live per-item prices were not
 // archived, spec §1.7). Icons are the items' real Interface\Icons names (dev copies: static/client-art/shopicon-*).
@@ -33,6 +33,7 @@ import type {
 } from "./types";
 import { cleanQuery, salePct } from "$engine/facade/shop-logic";
 import { characters } from "./mock-data";
+import LIVE from "./mock-shop-live.json";
 
 type Emit = <K extends keyof EngineEvents>(event: K, payload: EngineEvents[K]) => void;
 let emit: Emit = () => {};
@@ -48,16 +49,17 @@ const NOW = Date.now();
 const H = 3600_000;
 const D = 24 * H;
 
-const CATEGORIES: ShopCategory[] = [
-  { id: 1, slug: "mounts", name: "Mounts", icon: "mounts", sort: 1 },
-  { id: 2, slug: "pets", name: "Pets", icon: "pets", sort: 2 },
-  { id: 3, slug: "toys", name: "Toys", icon: "toys", sort: 3 },
-  { id: 4, slug: "appearances", name: "Appearances", icon: "clothes", sort: 4 },
-  { id: 5, slug: "convenience", name: "Convenience", icon: "bag", sort: 5 },
-  { id: 6, slug: "services", name: "Character services", icon: "services", sort: 6 },
-  { id: 7, slug: "bazaar-tokens", name: "Bazaar Tokens", icon: "ticket", sort: 7 },
-  { id: 8, slug: "bundles", name: "Bundles", icon: "hot", sort: 8 },
-];
+// The live category tree and catalog (scripts/shop-snapshot.mjs → mock-shop-live.json, read-only GETs of bb-api): the
+// curated offers above the snapshot carry the demo states (sale, new, owned, locked, wishlist, bundles); the snapshot
+// fills every category with the real items so the rail counts and the grids match what a player sees.
+const CATEGORIES: ShopCategory[] = LIVE.categories.map((c) => ({ ...c }));
+const catBy = (slug: string) => CATEGORIES.find((c) => c.slug === slug)!;
+/** A category and its ancestors (bb-api counts an offer in every category of its lineage). */
+function lineage(id: number): number[] {
+  const out: number[] = [];
+  for (let c = CATEGORIES.find((x) => x.id === id); c; c = c.parentId ? CATEGORIES.find((x) => x.id === c!.parentId) : undefined) out.push(c.id);
+  return out;
+}
 
 type Mk = Partial<ShopOffer> & Pick<ShopOffer, "sku" | "name" | "categoryId"> & { lines?: ShopOfferDetail["lines"]; tooltip?: string[] };
 const offer = (o: Mk): ShopOffer & { lines?: ShopOfferDetail["lines"]; tooltip?: string[] } => ({
@@ -73,33 +75,34 @@ const offer = (o: Mk): ShopOffer & { lines?: ShopOfferDetail["lines"]; tooltip?:
   ...o,
   categorySlug: CATEGORIES.find((c) => c.id === o.categoryId)?.slug,
 });
+const C = (slug: string) => catBy(slug).id;
 
 const SALE_WV = { label: "Winter Veil sale", pct: 20, endsAt: iso(NOW + 2 * D + 5 * H) };
 const SALE_HE = { label: "Hallow's End: Bazaar Tokens half price", pct: 50, endsAt: iso(NOW + 19 * H + 42 * 60_000) };
 const INITIAL: ReturnType<typeof offer>[] = [
-  offer({ sku: "mount-swift-spectral-tiger", name: "Reins of the Swift Spectral Tiger", categoryId: 1, itemId: 49284, quality: 4, icon: "Ability_Mount_SpectralTiger", priceDp: 40, listPriceDp: 50, sale: SALE_WV, flags: ["featured", "gift_ok", "account_unlock"], origin: "blizzard-model", wishlisted: true, tooltip: ["Binds when picked up", "Use: Teaches you how to summon this mount.", "Account-wide: every character on Atherion can ride it."] }),
-  offer({ sku: "mount-big-battle-bear", name: "Reins of the Big Battle Bear", categoryId: 1, itemId: 38576, quality: 4, icon: "Ability_Mount_BigBlizzardBear", priceDp: 35, flags: ["featured", "new", "gift_ok", "account_unlock"], origin: "blizzard-model", createdAt: iso(NOW - 3 * D), tooltip: ["Binds when picked up", "Use: Teaches you how to summon this mount."] }),
-  offer({ sku: "mount-savage-raptor", name: "Savage Raptor", categoryId: 1, quality: 4, icon: "Ability_Mount_Raptor", priceDp: 30, flags: ["featured", "gift_ok", "account_unlock"], origin: "blizzard-model" }),
-  offer({ sku: "mount-celestial-steed", name: "Celestial Steed", categoryId: 1, itemId: 54811, quality: 4, icon: "Ability_Mount_CelestialHorse", priceDp: 45, flags: ["new", "limited", "gift_ok", "account_unlock"], availableTo: iso(NOW + 6 * D), origin: "blizzard-model", createdAt: iso(NOW - 1 * D), wishlisted: true }),
-  offer({ sku: "mount-riding-turtle", name: "Riding Turtle", categoryId: 1, itemId: 23720, quality: 4, icon: "Ability_Hunter_Pet_Turtle", priceDp: 20, flags: ["gift_ok", "account_unlock"], origin: "blizzard-model", owned: true, purchasable: false, lockedReason: "owned" }),
-  offer({ sku: "pet-baby-blizzard-bear", name: "Baby Blizzard Bear", categoryId: 2, itemId: 44819, quality: 3, icon: "INV_Pet_BabyBlizzardBear", priceDp: 10, flags: ["gift_ok", "account_unlock"], origin: "blizzard-model" }),
-  offer({ sku: "pet-rikkis-pith-helmet", name: "Rikki's Pith Helmet", categoryId: 2, itemId: 176142, quality: 3, icon: "INV_Helmet_31", priceDp: 12, flags: ["gift_ok", "account_unlock"], origin: "ascension-custom" }),
-  offer({ sku: "toy-wondrous-wisdomball", name: "Wondrous Wisdomball", categoryId: 3, quality: 3, icon: "INV_Misc_Orb_05", priceDp: 8, flags: ["gift_ok", "account_unlock"], origin: "ascension-custom" }),
-  offer({ sku: "toy-battle-horn", name: "Battle Horn", categoryId: 3, quality: 3, icon: "INV_Misc_Horn_02", priceDp: 6, flags: ["gift_ok", "account_unlock"], origin: "ascension-custom" }),
-  offer({ sku: "app-lamplighters-torch", name: "Lamplighter's Torch", categoryId: 4, itemId: 210732, quality: 4, icon: "INV_Torch_Lit", priceDp: 12, flags: ["gift_ok", "account_unlock"], origin: "ascension-custom" }),
-  offer({ sku: "app-tabard-of-the-forge", name: "Bronzebeard Guard Tabard", categoryId: 4, quality: 3, icon: "INV_Misc_Tabardpvp_01", priceDp: 9, flags: ["gift_ok", "account_unlock"], origin: "bronzebeard", purchasable: false, lockedReason: "class", createdAt: iso(NOW - 2 * D) }),
-  offer({ sku: "conv-book-of-ascension", name: "Book of Ascension", categoryId: 5, kind: "item", itemId: 98457, quality: 4, icon: "INV_Misc_Book_11", art: "Interface\\AddOns\\AwAddons\\Textures\\Collections\\bookofascension", priceDp: 25, flags: ["account_unlock"], powerClass: "convenience" }),
-  offer({ sku: "conv-lootbot-3000", name: "Lootbot 3000", categoryId: 5, quality: 3, icon: "INV_Misc_EngGizmos_17", priceDp: 15, flags: ["gift_ok", "account_unlock"], powerClass: "convenience" }),
-  offer({ sku: "svc-race-change", name: "Race Change Potion", categoryId: 6, kind: "service", itemId: 200001, quality: 6, priceDp: 20, flags: [], powerClass: "service", origin: "bronzebeard", tooltip: ["Changes your character's race at the next login.", "Log out to apply."] }),
-  offer({ sku: "svc-faction-change", name: "Faction Change Potion", categoryId: 6, kind: "service", itemId: 910200, quality: 6, priceDp: 25, flags: [], powerClass: "service", origin: "bronzebeard", tooltip: ["Changes faction (includes race) at the next login."] }),
-  offer({ sku: "svc-customization", name: "Customization Potion", categoryId: 6, kind: "service", itemId: 910201, quality: 6, priceDp: 10, flags: [], powerClass: "service", origin: "bronzebeard" }),
-  offer({ sku: "svc-guild-rename", name: "Guild Rename Scroll", categoryId: 6, kind: "service", itemId: 98485, quality: 6, priceDp: 15, flags: [], powerClass: "service", origin: "bronzebeard" }),
-  offer({ sku: "bt-25", name: "25 Bazaar Tokens", categoryId: 7, kind: "item", itemId: 778025, itemCount: 1, quality: 1, icon: "Spell_Shadow_Teleport", priceDp: 2, flags: ["gift_ok"], powerClass: "currency" }),
-  offer({ sku: "bt-100", name: "100 Bazaar Tokens", categoryId: 7, kind: "item", itemId: 777800, quality: 1, icon: "Spell_Shadow_Teleport", priceDp: 8, flags: ["gift_ok"], powerClass: "currency" }),
-  offer({ sku: "bt-500", name: "500 Bazaar Tokens", categoryId: 7, kind: "item", itemId: 778023, quality: 1, icon: "Spell_Shadow_Teleport", priceDp: 35, flags: ["gift_ok"], powerClass: "currency" }),
-  offer({ sku: "bt-1000", name: "1000 Bazaar Tokens", categoryId: 7, kind: "item", itemId: 778022, quality: 1, icon: "Spell_Shadow_Teleport", priceDp: 33, listPriceDp: 65, sale: SALE_HE, flags: ["gift_ok"], powerClass: "currency" }),
+  offer({ sku: "mount-swift-spectral-tiger", name: "Reins of the Swift Spectral Tiger", categoryId: C("mounts"), itemId: 49284, quality: 4, icon: "Ability_Mount_SpectralTiger", priceDp: 40, listPriceDp: 50, sale: SALE_WV, flags: ["featured", "gift_ok", "account_unlock"], origin: "blizzard-model", wishlisted: true, tooltip: ["Binds when picked up", "Use: Teaches you how to summon this mount.", "Account-wide: every character on Atherion can ride it."] }),
+  offer({ sku: "mount-big-battle-bear", name: "Reins of the Big Battle Bear", categoryId: C("mounts"), itemId: 38576, quality: 4, icon: "Ability_Mount_BigBlizzardBear", priceDp: 35, flags: ["featured", "new", "gift_ok", "account_unlock"], origin: "blizzard-model", createdAt: iso(NOW - 3 * D), tooltip: ["Binds when picked up", "Use: Teaches you how to summon this mount."] }),
+  offer({ sku: "mount-savage-raptor", name: "Savage Raptor", categoryId: C("mounts"), quality: 4, icon: "Ability_Mount_Raptor", priceDp: 30, flags: ["featured", "gift_ok", "account_unlock"], origin: "blizzard-model" }),
+  offer({ sku: "mount-celestial-steed", name: "Celestial Steed", categoryId: C("mounts"), itemId: 54811, quality: 4, icon: "Ability_Mount_CelestialHorse", priceDp: 45, flags: ["new", "limited", "gift_ok", "account_unlock"], availableTo: iso(NOW + 6 * D), origin: "blizzard-model", createdAt: iso(NOW - 1 * D), wishlisted: true }),
+  offer({ sku: "mount-riding-turtle", name: "Riding Turtle", categoryId: C("mounts"), itemId: 23720, quality: 4, icon: "Ability_Hunter_Pet_Turtle", priceDp: 20, flags: ["gift_ok", "account_unlock"], origin: "blizzard-model", owned: true, purchasable: false, lockedReason: "owned" }),
+  offer({ sku: "pet-baby-blizzard-bear", name: "Baby Blizzard Bear", categoryId: C("pets"), itemId: 44819, quality: 3, icon: "INV_Pet_BabyBlizzardBear", priceDp: 10, flags: ["gift_ok", "account_unlock"], origin: "blizzard-model" }),
+  offer({ sku: "pet-rikkis-pith-helmet", name: "Rikki's Pith Helmet", categoryId: C("pets"), itemId: 176142, quality: 3, icon: "INV_Helmet_31", priceDp: 12, flags: ["gift_ok", "account_unlock"], origin: "ascension-custom" }),
+  offer({ sku: "toy-wondrous-wisdomball", name: "Wondrous Wisdomball", categoryId: C("toys"), quality: 3, icon: "INV_Misc_Orb_05", priceDp: 8, flags: ["gift_ok", "account_unlock"], origin: "ascension-custom" }),
+  offer({ sku: "toy-battle-horn", name: "Battle Horn", categoryId: C("toys"), quality: 3, icon: "INV_Misc_Horn_02", priceDp: 6, flags: ["gift_ok", "account_unlock"], origin: "ascension-custom" }),
+  offer({ sku: "app-lamplighters-torch", name: "Lamplighter's Torch", categoryId: C("weapons"), itemId: 210732, quality: 4, icon: "INV_Torch_Lit", priceDp: 12, flags: ["gift_ok", "account_unlock"], origin: "ascension-custom" }),
+  offer({ sku: "app-tabard-of-the-forge", name: "Guard Tabard of the Forge", categoryId: C("misc-appearances"), quality: 3, icon: "INV_Misc_Tabardpvp_01", priceDp: 9, flags: ["gift_ok", "account_unlock"], origin: "bronzebeard", purchasable: false, lockedReason: "class", createdAt: iso(NOW - 2 * D) }),
+  offer({ sku: "conv-book-of-ascension", name: "Book of Ascension", categoryId: C("convenience"), kind: "item", itemId: 98457, quality: 4, icon: "INV_Misc_Book_11", art: "Interface\\AddOns\\AwAddons\\Textures\\Collections\\bookofascension", priceDp: 25, flags: ["account_unlock"], powerClass: "convenience" }),
+  offer({ sku: "conv-lootbot-3000", name: "Lootbot 3000", categoryId: C("convenience"), quality: 3, icon: "INV_Misc_EngGizmos_17", priceDp: 15, flags: ["gift_ok", "account_unlock"], powerClass: "convenience" }),
+  offer({ sku: "svc-race-change", name: "Race Change Potion", categoryId: C("character-services"), kind: "service", itemId: 200001, quality: 6, priceDp: 20, flags: [], powerClass: "service", origin: "bronzebeard", tooltip: ["Changes your character's race at the next login.", "Log out to apply."] }),
+  offer({ sku: "svc-faction-change", name: "Faction Change Potion", categoryId: C("character-services"), kind: "service", itemId: 910200, quality: 6, priceDp: 25, flags: [], powerClass: "service", origin: "bronzebeard", tooltip: ["Changes faction (includes race) at the next login."] }),
+  offer({ sku: "svc-customization", name: "Customization Potion", categoryId: C("character-services"), kind: "service", itemId: 910201, quality: 6, priceDp: 10, flags: [], powerClass: "service", origin: "bronzebeard" }),
+  offer({ sku: "svc-guild-rename", name: "Guild Rename Scroll", categoryId: C("guild-services"), kind: "service", itemId: 98485, quality: 6, priceDp: 15, flags: [], powerClass: "service", origin: "bronzebeard" }),
+  offer({ sku: "bt-25", name: "25 Bazaar Tokens", categoryId: C("bazaar-tokens"), kind: "item", itemId: 778025, itemCount: 1, quality: 1, icon: "Spell_Shadow_Teleport", priceDp: 2, flags: ["gift_ok"], powerClass: "currency" }),
+  offer({ sku: "bt-100", name: "100 Bazaar Tokens", categoryId: C("bazaar-tokens"), kind: "item", itemId: 777800, quality: 1, icon: "Spell_Shadow_Teleport", priceDp: 8, flags: ["gift_ok"], powerClass: "currency" }),
+  offer({ sku: "bt-500", name: "500 Bazaar Tokens", categoryId: C("bazaar-tokens"), kind: "item", itemId: 778023, quality: 1, icon: "Spell_Shadow_Teleport", priceDp: 35, flags: ["gift_ok"], powerClass: "currency" }),
+  offer({ sku: "bt-1000", name: "1000 Bazaar Tokens", categoryId: C("bazaar-tokens"), kind: "item", itemId: 778022, quality: 1, icon: "Spell_Shadow_Teleport", priceDp: 33, listPriceDp: 65, sale: SALE_HE, flags: ["gift_ok"], powerClass: "currency" }),
   offer({
-    sku: "bundle-bb-alpha-founder", name: "Bronzebeard Alpha Founder Bundle", categoryId: 8, kind: "bundle", quality: 4, icon: "INV_Misc_Gift_05", priceDp: 100, flags: ["featured", "gift_ok"], origin: "bronzebeard",
+    sku: "bundle-bb-alpha-founder", name: "Alpha Founder Bundle", categoryId: C("bundles"), kind: "bundle", quality: 4, icon: "INV_Misc_Gift_05", priceDp: 100, flags: ["featured", "gift_ok"], origin: "bronzebeard",
     lines: [
       { sku: "pet-rikkis-pith-helmet", name: "Rikki's Pith Helmet", itemId: 176142, icon: "INV_Helmet_31", quality: 3, priceDp: 12, owned: false },
       { sku: "mount-explorers-jungle-hopper", name: "Keys to the Explorer's Jungle Hopper", itemId: 196728, icon: "INV_Misc_Key_14", quality: 4, priceDp: 60, owned: false },
@@ -107,18 +110,44 @@ const INITIAL: ReturnType<typeof offer>[] = [
     ],
   }),
   offer({
-    sku: "bundle-bb-alpha-masters-founder", name: "Bronzebeard Alpha Master's Founder Bundle", categoryId: 8, kind: "bundle", quality: 5, icon: "INV_Box_02", priceDp: 200, flags: ["gift_ok"], origin: "bronzebeard",
+    sku: "bundle-bb-alpha-masters-founder", name: "Alpha Master's Founder Bundle", categoryId: C("bundles"), kind: "bundle", quality: 5, icon: "INV_Box_02", priceDp: 200, flags: ["gift_ok"], origin: "bronzebeard",
     lines: [
       { sku: "pet-rikkis-pith-helmet", name: "Rikki's Pith Helmet", itemId: 176142, icon: "INV_Helmet_31", quality: 3, priceDp: 12, owned: false },
       { sku: "mount-explorers-jungle-hopper", name: "Keys to the Explorer's Jungle Hopper", itemId: 196728, icon: "INV_Misc_Key_14", quality: 4, priceDp: 60, owned: false },
       { sku: "app-lamplighters-torch", name: "Lamplighter's Torch", itemId: 210732, icon: "INV_Torch_Lit", quality: 4, priceDp: 12, owned: false },
-      { sku: "toy-bronzebeard-travel-guide", name: "Original 9 Classes - Bronzebeard Travel Guide", itemId: 397318, icon: "INV_Misc_Note_02", quality: 4, priceDp: null, owned: true },
+      { sku: "toy-bronzebeard-travel-guide", name: "Original 9 Classes - Travel Guide", itemId: 397318, icon: "INV_Misc_Note_02", quality: 4, priceDp: null, owned: true },
     ],
   }),
 ];
 
+type LiveRow = [string, string, number, string | null, number | null, number | null, number | null, ShopOffer["kind"], ShopOffer["origin"], string, string | null, number];
+type Line = Omit<NonNullable<ShopOfferDetail["lines"]>[number], "owned">;
+/** every offer of the live snapshot, as listed */
+const LIVE_ALL = (LIVE.rows as LiveRow[]).map(([sku, name, categoryId, icon, quality, priceDp, itemId, kind, origin, flags]) => {
+  const lines = (LIVE.bundles as Record<string, Line[] | undefined>)[sku];
+  return offer({ sku, name, categoryId, icon: icon ?? undefined, quality: quality ?? undefined, priceDp: priceDp ?? undefined, itemId: itemId ?? undefined, kind, origin, flags: flags ? (flags.split(",") as ShopOffer["flags"]) : [], ...(lines ? { lines: lines.map((l) => ({ ...l, owned: false })) } : {}) });
+});
+{
+  // default: the curated offers + the snapshot, less one item per curated offer of the same category (the same item
+  // when it is in the snapshot), so each category count stays the live count
+  const curated = new Set<number | string>([...INITIAL.map((o) => o.itemId ?? 0).filter(Boolean), ...INITIAL.map((o) => o.name.toLowerCase())]);
+  const left = new Map<number, number>();
+  for (const o of INITIAL) left.set(o.categoryId, (left.get(o.categoryId) ?? 0) + 1);
+  const same = LIVE_ALL.filter((o) => (o.itemId && curated.has(o.itemId)) || curated.has(o.name.toLowerCase()));
+  for (const o of same) left.set(o.categoryId, (left.get(o.categoryId) ?? 0) - 1);
+  for (const o of LIVE_ALL) {
+    if (same.includes(o)) continue;
+    if ((left.get(o.categoryId) ?? 0) > 0) {
+      left.set(o.categoryId, left.get(o.categoryId)! - 1);
+      continue;
+    }
+    INITIAL.push(o);
+  }
+}
+
 // ------------------------------------------------------------------ state
-type Scenario = "default" | "offline" | "lowfunds" | "locked" | "empty" | "disabled" | "public";
+// "live": only the snapshot, exactly what the live store lists (no demo sale / new / featured / owned states)
+type Scenario = "default" | "offline" | "lowfunds" | "locked" | "empty" | "disabled" | "public" | "live";
 let scenario: Scenario = "default";
 let frozen = false;
 let offers = clone(INITIAL);
@@ -156,8 +185,8 @@ function pushNotice(n: Omit<ShopNotice, "id" | "createdAt">) {
 export const mockShop = {
   setScenario(s: string, freeze = false) {
     frozen = freeze;
-    scenario = (["offline", "lowfunds", "locked", "empty", "disabled", "public"].includes(s) ? s : "default") as Scenario;
-    offers = clone(INITIAL);
+    scenario = (["offline", "lowfunds", "locked", "empty", "disabled", "public", "live"].includes(s) ? s : "default") as Scenario;
+    offers = clone(scenario === "live" ? LIVE_ALL : INITIAL);
     wallet = { ...wallet, dp: scenario === "lowfunds" ? 6 : 120, locked: scenario === "locked" };
   },
   /** Pretend the in-game delivery worker finished the newest paid order now. */
@@ -172,7 +201,7 @@ function offline(): CommandError | null {
 }
 
 function matches(o: ShopOffer, q: ShopQuery): boolean {
-  if (q.cat && o.categorySlug !== q.cat) return false;
+  if (q.cat && !lineage(o.categoryId).includes(CATEGORIES.find((c) => c.slug === q.cat)?.id ?? -1)) return false;
   if (q.q && !o.name.toLowerCase().includes(q.q.toLowerCase())) return false;
   if (q.owned !== undefined && !!o.owned !== q.owned) return false;
   if (q.new && !o.flags.includes("new")) return false;
@@ -213,7 +242,7 @@ export async function shopCatalog(query: ShopQuery = {}): Promise<ShopCatalog> {
     pageSize,
     total: list.length,
     hasMore: list.length > page * pageSize,
-    categories: CATEGORIES.map((c) => ({ ...c, count: all.filter((o) => o.categoryId === c.id).length })),
+    categories: CATEGORIES.map((c) => ({ ...c, count: all.filter((o) => lineage(o.categoryId).includes(c.id)).length })),
     offers: list.slice((page - 1) * pageSize, page * pageSize).map((o) => strip(clone(o))),
   };
   if (offline()) return { ...res, offline: true, cachedAt: iso(NOW - 3 * H) };

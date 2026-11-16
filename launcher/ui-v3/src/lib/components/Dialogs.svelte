@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
-  import type { ErrorCodeHelp, FullSettings } from "$lib/engine";
+  import type { CommandError, ErrorCodeHelp, FullSettings } from "$lib/engine";
   import Icon from "./Icon.svelte";
   import Markdown from "./Markdown.svelte";
   import Modal from "./Modal.svelte";
@@ -39,10 +39,8 @@
   let closeChoice = $state<"close" | "minimize" | "tray">("tray");
   let rememberClose = $state(true);
 
-  // uninstall
-  let keepWtf = $state(true);
-  let keepShots = $state(true);
-  let keepAddons = $state(true);
+  // uninstall: the engine keeps or removes WTF, Screenshots and Interface together (bb_client::service::uninstall)
+  let keepUserData = $state(true);
 
   let busy = $state(false);
 </script>
@@ -79,7 +77,7 @@
     </div>
     {#snippet actions()}
       <button class="btn ghost" onclick={close}>Cancel</button>
-      <button class="btn gold" data-autofocus onclick={async () => { close(); await engine.engineRepair(); app.go("home"); }}><Icon name="wrench" size={15} />Start repair</button>
+      <button class="btn gold" data-autofocus onclick={async () => { close(); await app.attempt(() => engine.engineRepair({ restoreToggles, restoreUserEditable })); app.go("game"); }}><Icon name="wrench" size={15} />Start repair</button>
     {/snippet}
   </Modal>
 {:else if d?.kind === "launch-prompt"}
@@ -107,7 +105,7 @@
     <label class="chk"><input type="checkbox" bind:checked={rememberClose} /> Don't ask again</label>
     {#snippet actions()}
       <button class="btn ghost" onclick={close}>Cancel</button>
-      <button class="btn gold" onclick={async () => { if (rememberClose) await app.patchSettings({ closeBehavior: closeChoice }); close(); await engine.windowAction(closeChoice === "close" ? "close" : "minimize"); }}>Continue</button>
+      <button class="btn gold" onclick={async () => { if (rememberClose) await app.patchSettings({ closeBehavior: closeChoice }); close(); await app.attempt(() => engine.windowAction(closeChoice === "close" ? "quit" : closeChoice === "tray" ? "hide" : "minimize")); }}>Continue</button>
     {/snippet}
   </Modal>
 {:else if d?.kind === "launcher-update"}
@@ -125,7 +123,7 @@
     <p class="dim small">Use this if a new release breaks something for you. The realm may require the newest data — the launcher warns if client and server data differ.</p>
     {#snippet actions()}
       <button class="btn ghost" onclick={close}>Cancel</button>
-      <button class="btn gold" onclick={async () => { const v = d.version; close(); await engine.rollbackTo(v); if (app.settings) app.settings = { ...app.settings, pinnedVersion: v }; app.toast("info", `Pinned to ${v} — press Update to install it`); app.go("home"); }}><Icon name="history" size={15} />Roll back</button>
+      <button class="btn gold" onclick={async () => { const v = d.version; close(); try { await engine.rollbackTo(v); } catch (err) { app.dialog = { kind: "error", error: err as CommandError }; return; } if (app.settings) app.settings = { ...app.settings, pinnedVersion: v }; app.toast("info", `Pinned to ${v} — installing it now`); app.go("game"); }}><Icon name="history" size={15} />Roll back</button>
     {/snippet}
   </Modal>
 {:else if d?.kind === "crash"}
@@ -134,20 +132,18 @@
     {#snippet actions()}
       <button class="btn ghost" onclick={close}>Dismiss</button>
       <button class="btn" onclick={() => { close(); engine.openFolder("logs"); }}><Icon name="folder" size={15} />Open logs</button>
-      <button class="btn gold" onclick={async () => { const p = await engine.diagnosticsExport(); close(); app.toast("success", `Saved ${p.split("\\").pop()}`); }}>Export crash logs</button>
+      <button class="btn gold" onclick={async () => { close(); const p = await app.attempt(() => engine.diagnosticsExport()); if (p) app.toast("success", `Saved to ${p}`); }}>Export crash logs</button>
     {/snippet}
   </Modal>
 {:else if d?.kind === "uninstall"}
   <Modal title="Uninstall this profile?" eyebrow="Clean uninstall" tone="danger" onclose={close} width={520}>
-    <p>Removes the files the launcher installed for <b>{app.settings?.activeProfile === "hd" ? "Ultra-HD" : "Standard"}</b>. The baseline client copy is never touched.</p>
+    <p>Removes the files the launcher installed for <b>{app.settings?.activeProfile === "hd" ? "Ultra-HD" : "Standard"}</b>. Your original game folder is never touched.</p>
     <div class="opts">
-      <Switch bind:checked={keepWtf} label="Keep WTF (settings, keybinds, macros)" />
-      <Switch bind:checked={keepShots} label="Keep Screenshots" />
-      <Switch bind:checked={keepAddons} label="Keep your own add-ons" />
+      <Switch bind:checked={keepUserData} label="Keep my settings, screenshots and add-ons" hint="WTF (keybinds, macros, SavedVariables), Screenshots and Interface (your add-ons) stay in the folder" />
     </div>
     {#snippet actions()}
       <button class="btn ghost" onclick={close}>Cancel</button>
-      <button class="btn danger" onclick={async () => { close(); await engine.profileUninstall(app.settings?.activeProfile ?? "pristine", { keepWtf, keepScreenshots: keepShots, keepAddons }); app.toast("success", "Profile removed"); }}><Icon name="trash" size={15} />Uninstall</button>
+      <button class="btn danger" onclick={async () => { close(); const ok = await app.attempt(async () => { await engine.profileUninstall(app.settings?.activeProfile ?? "pristine", { keepWtf: keepUserData, keepScreenshots: keepUserData, keepAddons: keepUserData }); return true; }); if (ok) app.toast("success", "Profile removed"); }}><Icon name="trash" size={15} />Uninstall</button>
     {/snippet}
   </Modal>
 {/if}

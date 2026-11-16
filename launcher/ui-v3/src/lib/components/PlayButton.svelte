@@ -49,7 +49,8 @@
   async function verify(close: () => void) {
     close();
     app.toast("info", "Verifying files…");
-    const r = await engine.engineVerify();
+    const r = await app.attempt(() => engine.engineVerify());
+    if (!r) return;
     app.toast(r.missing.length || r.modified.length ? "warn" : "success", `${r.ok.toLocaleString("en-US")} OK · ${r.modified.length} modified · ${r.missing.length} missing`);
   }
 </script>
@@ -64,9 +65,9 @@
         <button class="mi" onclick={() => verify(close)}><Icon name="shield" size={16} /><span class="grow">Scan and repair: verify files</span></button>
         <button class="mi" onclick={() => { close(); app.dialog = { kind: "repair" }; }}><Icon name="wrench" size={16} /><span class="grow">Repair…</span></button>
         <button class="mi" onclick={() => { close(); app.go("settings"); }}><Icon name="gear" size={16} /><span class="grow">Game settings &amp; launch options</span></button>
-        <button class="mi" onclick={async () => { close(); const r = await engine.clearWdbCache(); app.toast("success", `WDB cache cleared · ${bytes(r.freedBytes)} freed`); }}><Icon name="trash" size={16} /><span class="grow">Clear WDB cache</span></button>
+        <button class="mi" onclick={async () => { close(); const r = await app.attempt(() => engine.clearWdbCache()); if (r) app.toast("success", `WDB cache cleared · ${bytes(r.freedBytes)} freed`); }}><Icon name="trash" size={16} /><span class="grow">Clear WDB cache</span></button>
         <div class="mi-sep"></div>
-        <button class="mi" onclick={() => { close(); engine.openFolder("game"); }}><Icon name="folder" size={16} /><span class="grow">Show in Explorer</span></button>
+        <button class="mi" onclick={() => { close(); void app.attempt(() => engine.openFolder("game")); }}><Icon name="folder" size={16} /><span class="grow">Show in Explorer</span></button>
         <button class="mi" onclick={() => { close(); app.wizardOpen = true; }}><Icon name="swap" size={16} /><span class="grow">Change game location…</span></button>
         <button class="mi" onclick={() => { close(); app.go("patchnotes"); }}><Icon name="history" size={16} /><span class="grow">Version history &amp; roll back</span></button>
         <button class="mi" onclick={() => { close(); app.patchSettings({ ascensionHdPatches: !app.settings?.ascensionHdPatches }); }} role="menuitemcheckbox" aria-checked={app.settings?.ascensionHdPatches ?? true}><Icon name="image" size={16} /><span class="grow">HD patches</span>{#if app.settings?.ascensionHdPatches}<Icon name="check" size={16} />{/if}</button>
@@ -84,7 +85,7 @@
         {#if p.phase === "checking"}
           {p.filesDone.toLocaleString("en-US")} / {p.filesTotal.toLocaleString("en-US")} files
         {:else}
-          {bytes(p.bytesDone).replace(" MB", "")} / {bytes(p.bytesTotal)}{#if e?.play === "Updating" && p.rateBps > 0} · {rate(p.rateBps)} · {duration(p.etaSec)} left{/if}
+          {bytes(p.bytesDone).replace(" MB", "")} / {bytes(p.bytesTotal)}{#if e?.play === "Updating" && p.rateBps > 0}{" · "}{rate(p.rateBps)} · {duration(p.etaSec)} left{/if}
         {/if}
       </div>
       <div class="file mono" title={p.current[0]}>{p.current[0] ?? ""}</div>
@@ -96,11 +97,11 @@
   {:else if e?.play === "Error"}
     <div class="meta err">{e.error?.code ?? "Error"}: {e.error?.message ?? "the last operation failed"} · <button class="lnk" onclick={() => e?.error && (app.dialog = { kind: "error", error: e.error })}>Details</button></div>
   {:else if e?.play === "NoProfile"}
-    <div class="meta">Point the launcher at your game folder to get started.</div>
+    <div class="meta">Install the game to get started: the launcher downloads it and keeps it up to date.</div>
   {:else if e?.play === "Blocked"}
     <div class="meta warn">{e.blocked === "login" ? "Log in to download updates." : e.blocked === "launcher-update" ? "This release needs a newer launcher." : "Update server unreachable — offline mode."}</div>
   {:else}
-    <div class="meta num" title={e?.lastVerifiedAt ? `Files verified ${ago(e.lastVerifiedAt, app.now)}` : undefined}>Version: {e?.installedVersion ?? "—"}.{app.realm?.build ?? 12340}{#if e?.lastVerifiedAt}{" · "}verified {ago(e.lastVerifiedAt, app.now)}{/if}</div>
+    <div class="meta num" title={e?.lastVerifiedAt ? `Files verified ${ago(e.lastVerifiedAt, app.now)}` : undefined}>Version {e?.installedVersion ?? "—"}{#if e?.lastVerifiedAt}{" · "}verified {ago(e.lastVerifiedAt, app.now)}{/if}</div>
   {/if}
 </div>
 

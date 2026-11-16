@@ -93,6 +93,15 @@ export const SHOTS = {
   "shop-locked": "page=shop&sku=mount-big-battle-bear&shop=locked&scenario=ready&maintenance=0",
   "shop-empty": "page=shop&shopview=browse&shop=empty&scenario=ready&maintenance=0",
   "shop-disabled": "page=shop&shop=disabled&scenario=ready&maintenance=0",
+  // shop=live: exactly the live store (scripts/shop-snapshot.mjs): no featured / sale / new offers, real category tree
+  "shop-live-home": "page=shop&shop=live&scenario=ready&maintenance=0",
+  "shop-live-appearances": "page=shop&shopview=browse&cat=appearances&shop=live&scenario=ready&maintenance=0",
+  "shop-live-subcategory": "page=shop&shopview=browse&cat=spell-visuals&shop=live&scenario=ready&maintenance=0",
+  "shop-live-services": "page=shop&shopview=browse&cat=character-services&shop=live&scenario=ready&maintenance=0",
+  "shop-live-deals": "page=shop&shopview=browse&sale=1&shop=live&scenario=ready&maintenance=0",
+  "shop-live-detail": "page=shop&sku=v-106948&shop=live&scenario=ready&maintenance=0",
+  "shop-live-bundle": "page=shop&sku=b-archmage-s-reliquary-bundle&shop=live&scenario=ready&maintenance=0",
+  "shop-live-scrolled": "page=shop&shopview=browse&cat=mounts&shop=live&scenario=ready&maintenance=0 | scroll:main=2000",
 };
 const SIZES = [
   [1280, 800],
@@ -137,6 +146,10 @@ try {
         await page.fill(sel, "");
         await page.type(sel, text, { delay: 30 });
         await page.waitForTimeout(700);
+      } else if (act?.startsWith("scroll:")) {
+        const [sel, y] = act.slice(7).split("=");
+        await page.evaluate(([s, top]) => document.querySelector(s)?.scrollTo({ top: Number(top), behavior: "instant" }), [sel, y]);
+        await page.waitForTimeout(600);
       } else if (act) {
         await page.click(act);
         await page.waitForTimeout(900);

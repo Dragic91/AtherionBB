@@ -180,6 +180,9 @@ export function shopRender(sku: string, kind: "card" | "hero"): string {
 const SIDE: Record<string, string> = {
   mounts: "mount", pets: "pet", toys: "toy", appearances: "vanity", weapons: "vanity", armor: "vanity", convenience: "item",
   services: "hearthstone", guild: "hearthstone", bundles: "special", "bazaar-tokens": "featured",
+  // bb-api's live slugs (sub-categories also fall back to their parent)
+  "character-services": "hearthstone", "guild-services": "hearthstone", "spell-visuals": "vanity", "misc-appearances": "vanity",
+  "scrolls-and-tomes": "item", "lp-items": "item",
 };
 export function shopSide(slug: string | null | undefined, parent?: string | null): string {
   return shopWebArt(`side-${SIDE[slug ?? ""] ?? SIDE[parent ?? ""] ?? "featured"}`);
@@ -188,7 +191,8 @@ export function shopSide(slug: string | null | undefined, parent?: string | null
 const CAT_KEY: Record<string, string> = {
   mounts: "ls-eastern-kingdoms", pets: "map-dunmorogh", toys: "ls-gnomeregan", appearances: "ls-blackrock-spire", weapons: "ls-blackrock-spire",
   armor: "ls-blackrock-spire", convenience: "map-ironforge", services: "ls-deeprun-tram", guild: "map-ironforge", bundles: "realm-bronzebeard",
-  "bazaar-tokens": "ls-uldaman",
+  "bazaar-tokens": "ls-uldaman", "character-services": "ls-deeprun-tram", "guild-services": "map-ironforge", "spell-visuals": "ls-blackrock-spire",
+  "misc-appearances": "ls-blackrock-spire", "scrolls-and-tomes": "map-ironforge", "lp-items": "map-ironforge",
 };
 export function shopKeyArt(slug: string | null | undefined, parent?: string | null): string {
   return art(CAT_KEY[slug ?? ""] ?? CAT_KEY[parent ?? ""] ?? "ls-snowgrave", true);

@@ -40,7 +40,7 @@
     "violations": []
   },
   "armory": {
-    "passes": 46,
+    "passes": 47,
     "violations": []
   },
   "database": {
@@ -84,7 +84,7 @@
     "violations": []
   },
   "shop-category-filters": {
-    "passes": 46,
+    "passes": 47,
     "violations": []
   },
   "shop-detail": {
@@ -100,7 +100,7 @@
     "violations": []
   },
   "shop-gift": {
-    "passes": 50,
+    "passes": 51,
     "violations": []
   },
   "shop-order-placed": {
@@ -108,15 +108,15 @@
     "violations": []
   },
   "shop-wishlist": {
-    "passes": 45,
+    "passes": 46,
     "violations": []
   },
   "shop-orders": {
-    "passes": 47,
+    "passes": 48,
     "violations": []
   },
   "shop-ledger": {
-    "passes": 50,
+    "passes": 51,
     "violations": []
   },
   "shop-points": {
@@ -132,7 +132,7 @@
     "violations": []
   },
   "shop-disabled": {
-    "passes": 43,
+    "passes": 44,
     "violations": []
   }
 }

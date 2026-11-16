@@ -2,10 +2,30 @@
 // the top-bar balance widget and the nav badge read it. Server-authoritative (spec §4.1): every number shown here
 // comes from bb-api through the shell; the cart only holds SKUs the API prices again on checkout.
 import * as engine from "./engine";
-import type { CharacterFull, CommandError, ShopConfig, ShopNotice, ShopOffer, ShopQuery, ShopWallet } from "./engine";
+import type { CharacterFull, CommandError, ShopCategory, ShopConfig, ShopNotice, ShopOffer, ShopQuery, ShopWallet } from "./engine";
 import { app } from "./app.svelte";
 
 export type ShopView = "home" | "browse" | "detail" | "wishlist" | "orders" | "points";
+
+/** bb-api's "New" and "Deals" categories hold no offers of their own (they are the store's dynamic tabs): the shop
+ *  shows them once, as the "new" / "on sale" filters, never as a second, empty category. */
+export const VIRTUAL_CATS: Record<string, ShopQuery> = { new: { new: true }, sales: { sale: true }, sale: { sale: true }, deals: { sale: true } };
+
+export interface CatNode {
+  c: ShopCategory;
+  kids: ShopCategory[];
+}
+/** The category rail: top-level categories by sort, each with its sub-categories; the dynamic tabs and categories with
+ *  nothing in them (count 0, no non-empty child) are left out. */
+export function catTree(cats: ShopCategory[]): CatNode[] {
+  const real = [...cats].filter((c) => !VIRTUAL_CATS[c.slug]).sort((a, b) => a.sort - b.sort);
+  const isKid = (k: ShopCategory, p: ShopCategory) => (k.parentId != null && k.parentId === p.id) || (!!k.parentSlug && k.parentSlug === p.slug);
+  const full = (c: ShopCategory) => c.count == null || c.count > 0;
+  return real
+    .filter((c) => c.parentId == null && !c.parentSlug)
+    .map((p) => ({ c: p, kids: real.filter((k) => isKid(k, p) && full(k)) }))
+    .filter((n) => full(n.c) || n.kids.length > 0);
+}
 
 const PUBLIC_BUILD = import.meta.env.VITE_PUBLIC_BUILD === "1";
 
@@ -176,6 +196,7 @@ class Shop {
 
   // ---- navigation inside the Shop page
   open(view: ShopView, q?: ShopQuery) {
+    if (q?.cat && VIRTUAL_CATS[q.cat]) q = { ...VIRTUAL_CATS[q.cat], sort: q.sort };
     if (q) this.query = q;
     this.view = view;
     if (view !== "detail") this.detailSku = null;

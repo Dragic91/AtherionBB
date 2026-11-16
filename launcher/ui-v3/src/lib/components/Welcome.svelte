@@ -18,7 +18,7 @@
   let password = $state("");
   let email = $state("");
   let confirm = $state("");
-  let remember = $state(true);
+  let remember = $state(app.settings?.rememberLogin ?? true);
   let busy = $state(false);
   let error = $state<CommandError | null>(null);
   let saved = $state<SavedAccount[]>([]);

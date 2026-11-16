@@ -75,7 +75,7 @@
           {/snippet}
           {#snippet children(close)}
             <div class="mi-head">Game version</div>
-            {#each [["stable", "Atherion Live", "3.3.5a · stable channel"], ["test", "Atherion PTR", "Public test realm · test channel"]] as [v, n, s]}
+            {#each [["stable", "Atherion Live", "Live realm · stable channel"], ["test", "Atherion PTR", "Public test realm · test channel"]] as [v, n, s]}
               <button class="mi" role="menuitemradio" aria-checked={channel === v} disabled={locked} onclick={() => { close(); app.switchChannel(v as "stable" | "test", "version-menu"); }}>
                 <Logo variant="mark" size={22} /><span class="grow"><b>{n}</b><br /><span class="dim">{s}</span></span>{#if channel === v}<Icon name="check" size={16} />{/if}
               </button>

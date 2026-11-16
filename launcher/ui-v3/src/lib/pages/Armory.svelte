@@ -65,7 +65,7 @@
             <span class="emblem" aria-hidden="true"><img src={crest(sel.cls)} use:artFallback alt="" /></span>
             <div>
               <h2>{sel.name}</h2>
-              <div class="sub">Level {sel.level} {sel.race} <span class="cc">{cap(sel.cls)}</span>{#if sel.guild} · &lt;{sel.guild}&gt;{/if}</div>
+              <div class="sub">Level {sel.level} {sel.race} <span class="cc">{cap(sel.cls)}</span>{#if sel.guild}{" · "}&lt;{sel.guild}&gt;{/if}</div>
             </div>
           </div>
           <dl class="facts">
@@ -130,5 +130,7 @@
   .ico img { display: block; width: 100%; height: 100%; }
   .item:hover { text-decoration: underline; text-underline-offset: 3px; }
   .eq .il { font-size: 0.86rem; }
-  @container page (max-width: 820px) { .split { grid-template-columns: 250px minmax(0, 1fr); } .eq { grid-template-columns: minmax(0, 1fr); } .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* two equipment columns only when item names fit (they were cut at 1280 and 1040 wide windows) */
+  @container page (max-width: 1100px) { .eq { grid-template-columns: minmax(0, 1fr); } }
+  @container page (max-width: 820px) { .split { grid-template-columns: 250px minmax(0, 1fr); } .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

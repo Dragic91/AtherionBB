@@ -352,14 +352,14 @@ export async function engineVerify(): Promise<VerifyReport> {
   };
 }
 
-export async function engineRepair(): Promise<void> {
+export async function engineRepair(_opts: { restoreToggles?: boolean; restoreUserEditable?: boolean } = {}): Promise<void> {
   repairMode = true;
   frac = 0;
   runUpdate();
 }
 
 /** Launch sequence §2.6. Rejects with a CommandError on a failed step. */
-export async function play(): Promise<void> {
+export async function play(_behavior?: FullSettings["launchBehavior"]): Promise<void> {
   if (engine.play !== "Ready") throw fail("BB-NOT-READY", "The client is not ready to play.");
   setEngine({ play: "Launching" });
   await wait(1800);
@@ -429,8 +429,8 @@ export async function openExternal(_key: ExternalKey | string): Promise<void> {}
 export async function wizardDetectClients(): Promise<{ path: string; version: string; sizeBytes: number }[]> {
   await wait(900);
   return [
-    { path: "E:\\Bronzebeard\\game\\client", version: "Ascension 3.3.5a (12340)", sizeBytes: 46_170_898_432 },
-    { path: "C:\\Games\\Ascension\\Launcher\\resources\\client", version: "Ascension 3.3.5a (12340)", sizeBytes: 45_600_000_000 },
+    { path: "E:\\Bronzebeard\\game\\client", version: "Game client found", sizeBytes: 46_170_898_432 },
+    { path: "D:\\Games\\Atherion\\Standard", version: "Game client found", sizeBytes: 45_600_000_000 },
   ];
 }
 
@@ -653,6 +653,20 @@ export async function characterRestore(guid: number): Promise<void> {
   const orig = data.characters.find((c) => c.guid === guid);
   chars = [...chars, orig ?? { guid, name: d.name, level: d.level, race: d.race, cls: d.cls, faction: "Alliance", zone: "Dun Morogh", guild: null, online: false, playedSec: 9_000, gold: 1, honorKills: 0, achievements: 1, honor: 0, arena: 0, lastSeen: Date.now(), pendingService: null, itemLevel: 8 }];
 }
+// unstuck: offline only, 30 min per character (bb-api accounts.unstuck_cooldown_secs)
+const unstuckAt = new Map<number, number>();
+export async function characterUnstuck(guid: number): Promise<{ zone: string | null }> {
+  await wait(500);
+  const c = chars.find((x) => x.guid === guid);
+  if (!c) throw fail("not_found", "Not found");
+  if (c.online) throw fail("character_online", "Leave the game (log out to the login screen) first");
+  const left = (unstuckAt.get(guid) ?? 0) + 1_800_000 - Date.now();
+  if (left > 0) throw fail("cooldown", `Unstuck was used for this character recently; try again in ${Math.ceil(left / 60_000)} min`);
+  unstuckAt.set(guid, Date.now());
+  const home = c.faction === "Horde" ? "Orgrimmar" : "Ironforge";
+  chars = chars.map((x) => (x.guid === guid ? { ...x, zone: home } : x));
+  return { zone: home };
+}
 
 export async function statsGet(): Promise<Stats> {
   await wait(400);
@@ -734,7 +748,10 @@ export async function presenceSet(_p: Friend["presence"]): Promise<void> {}
 export const trayMenu = ["Play Atherion", "Standard ▸ Ultra-HD", "Pause updates", "Check for updates", "Open launcher", "Quit"];
 
 // ---- window
-export async function windowAction(_a: "minimize" | "toggleMaximize" | "close"): Promise<void> {}
+export async function windowAction(_a: "minimize" | "toggleMaximize" | "close" | "hide" | "quit"): Promise<void> {}
+export async function windowIsMaximized(): Promise<boolean> {
+  return false;
+}
 
 // ---- Discord community card (D-028a). Invite URL comes from config; empty → card hidden.
 export async function discordGet(): Promise<import("./types").DiscordInfo> {
