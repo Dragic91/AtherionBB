@@ -85,6 +85,21 @@ fn error_mapping_pure() {
     assert_eq!(e.retry_after, Some(12));
     let e = error_from_response(429, Some("junk"), b"");
     assert_eq!(e.retry_after, Some(60));
+    // unstuck cooldown: own code + the server's message, Retry-After kept
+    let e = error_from_response(
+        429,
+        Some("1500"),
+        br#"{"error":{"code":"cooldown","message":"Unstuck was used for this character recently; try again in 25 min","retryAfter":1500}}"#,
+    );
+    assert_eq!((e.code.as_str(), e.retry_after), ("cooldown", Some(1500)));
+    assert!(e.message.contains("25 min"), "{}", e.message);
+    // any other code on a 429 is still a rate limit
+    let e = error_from_response(
+        429,
+        Some("5"),
+        br#"{"error":{"code":"weird","message":"x"}}"#,
+    );
+    assert_eq!(e.code, "rate_limited");
     let e = error_from_response(400, None, br#"{"error":{"code":"invalid_input","message":"q must be at least 3 characters","field":"q"}}"#);
     assert_eq!(
         (e.code.as_str(), e.field.as_deref()),

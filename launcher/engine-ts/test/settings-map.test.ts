@@ -2,7 +2,7 @@
 // Runs under plain Node (type stripping): `npm test` in engine-ts (ci.ps1 step).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ARGS_ALLOWED, changedKeys, toFull, toRaw } from "../src/facade/settings-map.ts";
+import { ARGS_ALLOWED, changedKeys, noticeWanted, toFull, toRaw, wtfBackupProfile } from "../src/facade/settings-map.ts";
 import { EXTRA_ARGS_ALLOWED } from "../src/facade/types.ts";
 
 // a stored settings.json as the shell returns it (only the keys the mapping touches matter here)
@@ -95,4 +95,19 @@ test("QoL settings map to the shell keys (schedule, limit while playing, window 
   for (const m of ["default", "windowed", "fullscreen", "borderless"] as const) {
     assert.equal(toFull({ ...stored(), ...toRaw({ ...ui, windowMode: m }) } as never).windowMode, m);
   }
+});
+
+test("notifyOnRelease off drops release notices only", () => {
+  assert.equal(noticeWanted("update-available", false), false);
+  assert.equal(noticeWanted("update-scheduled", false), false);
+  assert.equal(noticeWanted("crash", false), true);
+  assert.equal(noticeWanted("play-failed", false), true);
+  assert.equal(noticeWanted("update-available", true), true);
+});
+
+test("a WTF backup restores into the profile it was taken from", () => {
+  assert.equal(wtfBackupProfile("WTF-hd-20261116T101500Z.zip"), "hd");
+  assert.equal(wtfBackupProfile("WTF-pristine-20261116T101500Z.zip"), "pristine");
+  assert.equal(wtfBackupProfile("WTF-other-20261116T101500Z.zip"), null);
+  assert.equal(wtfBackupProfile("../WTF-hd-20261116T101500Z.zip"), null);
 });

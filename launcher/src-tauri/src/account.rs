@@ -561,6 +561,12 @@ pub async fn character_restore(app: AppHandle, guid: u32) -> Result<Value, ApiEr
     authed(&app, |c| async move { c.character_restore(guid).await }).await
 }
 
+/// `POST /v1/account/characters/{guid}/unstuck` (offline character → hearthstone bind point, per-character cooldown).
+#[tauri::command]
+pub async fn character_unstuck(app: AppHandle, guid: u32) -> Result<Value, ApiError> {
+    authed(&app, |c| async move { c.character_unstuck(guid).await }).await
+}
+
 /// `GET /v1/account/stats`
 #[tauri::command]
 pub async fn account_stats(app: AppHandle) -> Result<Value, ApiError> {

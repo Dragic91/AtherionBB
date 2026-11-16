@@ -13,7 +13,7 @@ pub mod shop;
 
 use std::sync::Mutex;
 
-use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 use crate::commands::AppState;
 
@@ -42,22 +42,45 @@ fn navigation_allowed(url: &url::Url) -> bool {
     own || dev
 }
 
+/// Reads the geometry of a `Window` or a `WebviewWindow` (same method names, no shared trait).
+macro_rules! window_geometry {
+    ($w:expr) => {{
+        let w = $w;
+        let scale = w.scale_factor().unwrap_or(1.0);
+        (
+            w.is_maximized().unwrap_or(false),
+            w.outer_position().ok().map(|p| p.to_logical::<f64>(scale)),
+            w.inner_size().ok().map(|z| z.to_logical::<f64>(scale)),
+        )
+    }};
+}
+
 fn save_window_geometry(window: &tauri::Window, state: &AppState) {
-    let scale = window.scale_factor().unwrap_or(1.0);
-    let maximized = window.is_maximized().unwrap_or(false);
+    save_geometry(window_geometry!(window), state);
+}
+
+type Geometry = (
+    bool,
+    Option<tauri::LogicalPosition<f64>>,
+    Option<tauri::LogicalSize<f64>>,
+);
+
+fn save_geometry((maximized, pos, size): Geometry, state: &AppState) {
     let mut s = state.settings.lock().expect("settings lock");
     let mut geom = s.window.clone();
     geom.maximized = maximized;
-    if !maximized {
-        if let Ok(pos) = window.outer_position() {
-            let p = pos.to_logical::<f64>(scale);
+    // a minimized window reports 0×0 at (-32000, -32000): keep the last real geometry then
+    let real = size.is_some_and(|z| {
+        z.width >= settings::MIN_W as f64 - 1.0 && z.height >= settings::MIN_H as f64 - 1.0
+    });
+    if !maximized && real {
+        if let Some(p) = pos {
             geom.x = Some(p.x.round() as i32);
             geom.y = Some(p.y.round() as i32);
         }
-        if let Ok(size) = window.inner_size() {
-            let sz = size.to_logical::<f64>(scale);
-            geom.w = sz.width.round() as u32;
-            geom.h = sz.height.round() as u32;
+        if let Some(sz) = size {
+            geom.w = (sz.width.round() as u32).max(settings::MIN_W);
+            geom.h = (sz.height.round() as u32).max(settings::MIN_H);
         }
     }
     let mut patch = settings::to_value(&s);
@@ -66,6 +89,42 @@ fn save_window_geometry(window: &tauri::Window, state: &AppState) {
         Ok((stored, _)) => *s = stored,
         Err(e) => tracing::error!("saving window geometry failed: {e}"),
     }
+}
+
+/// What the window close button (and Alt+F4 / taskbar "Close window") does, from `closeBehavior`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CloseAction {
+    Quit,
+    Minimize,
+    Tray,
+    /// The UI shows its "Close the launcher?" prompt (event `close-requested`); the window stays.
+    Ask,
+}
+
+pub(crate) fn close_action(close_behavior: &str) -> CloseAction {
+    match close_behavior {
+        "minimize" => CloseAction::Minimize,
+        "tray" => CloseAction::Tray,
+        "close" => CloseAction::Quit,
+        _ => CloseAction::Ask,
+    }
+}
+
+/// Quit for real (app menu "Exit", the close prompt's "Quit"): saves the window geometry, stops a running
+/// download (it resumes next time) and exits, whatever `closeBehavior` says.
+pub fn quit(app: &tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        save_geometry(window_geometry!(&w), &app.state::<AppState>());
+    }
+    let sh = app.state::<engine::Shell>();
+    if sh.op.lock().expect("op").is_some() {
+        sh.cancel
+            .lock()
+            .expect("cancel")
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+    tracing::info!("launcher quitting");
+    app.exit(0);
 }
 
 pub fn run() {
@@ -156,6 +215,7 @@ pub fn run() {
             commands::bootstrap,
             commands::settings_get,
             commands::settings_save,
+            commands::app_quit,
             commands::open_external,
             engine::feed_token_set,
             engine::feed_token_clear,
@@ -209,6 +269,7 @@ pub fn run() {
             account::character_service,
             account::character_delete,
             account::character_restore,
+            account::character_unstuck,
             account::account_stats,
             account::account_friends,
             account::armory_search,
@@ -287,24 +348,30 @@ pub fn run() {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 let state = window.state::<AppState>();
                 save_window_geometry(window, &state);
-                let (to_tray, to_min) = {
-                    let s = state.settings.lock().expect("settings lock");
-                    (
-                        s.launch_behavior == "tray" || s.close_behavior == "tray",
-                        s.close_behavior == "minimize",
-                    )
-                };
-                if to_min {
-                    api.prevent_close();
-                    let _ = window.minimize();
-                    tracing::info!("close button: minimized (closeBehavior)");
-                } else if to_tray {
-                    // tray mode: the close button hides; "Quit" in the tray menu exits
-                    api.prevent_close();
-                    let _ = window.hide();
-                    tracing::info!("window hidden to tray");
-                } else {
-                    tracing::info!("launcher closing");
+                // closeBehavior alone decides (launchBehavior = what happens when the game starts)
+                let action =
+                    close_action(&state.settings.lock().expect("settings lock").close_behavior);
+                match action {
+                    CloseAction::Minimize => {
+                        api.prevent_close();
+                        let _ = window.minimize();
+                        tracing::info!("close button: minimized (closeBehavior)");
+                    }
+                    CloseAction::Tray => {
+                        // tray mode: the close button hides; "Quit" in the tray menu exits
+                        api.prevent_close();
+                        let _ = window.hide();
+                        tracing::info!("window hidden to tray");
+                    }
+                    CloseAction::Ask => {
+                        api.prevent_close();
+                        let _ = window.unminimize();
+                        let _ = window.show();
+                        let _ = window.set_focus();
+                        let _ = window.emit("close-requested", ());
+                        tracing::info!("close requested: asking (closeBehavior = ask)");
+                    }
+                    CloseAction::Quit => tracing::info!("launcher closing"),
                 }
             }
         })
@@ -345,6 +412,43 @@ fn uninstall_game_files(s: &settings::Settings) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn close_button_follows_close_behavior_only() {
+        use super::{CloseAction, close_action};
+        assert_eq!(close_action("ask"), CloseAction::Ask);
+        assert_eq!(close_action("close"), CloseAction::Quit);
+        assert_eq!(close_action("minimize"), CloseAction::Minimize);
+        assert_eq!(close_action("tray"), CloseAction::Tray);
+    }
+
+    /// Every shell command is registered, named in build.rs (permissions) and allowed in the capability.
+    #[test]
+    fn commands_registered_in_build_and_capability() {
+        let lib = include_str!("lib.rs");
+        let build = include_str!("../build.rs");
+        let cap = include_str!("../capabilities/default.json");
+        let start = lib.find("generate_handler![").unwrap();
+        let end = start + lib[start..].find(']').unwrap();
+        let names: Vec<&str> = lib[start + 18..end]
+            .split(',')
+            .map(|n| n.trim())
+            .filter(|n| !n.is_empty())
+            .map(|n| n.rsplit("::").next().unwrap())
+            .collect();
+        assert!(names.len() > 50 && names.contains(&"app_quit"));
+        for n in names {
+            assert!(
+                build.contains(&format!("\"{n}\"")),
+                "{n} missing in build.rs"
+            );
+            let perm = format!("\"allow-{}\"", n.replace('_', "-"));
+            assert!(
+                cap.contains(&perm),
+                "{perm} missing in capabilities/default.json"
+            );
+        }
+    }
+
     #[test]
     fn navigation_policy() {
         let ok = |s: &str| super::navigation_allowed(&url::Url::parse(s).unwrap());

@@ -95,3 +95,15 @@ export function changedKeys(current: R.Settings, next: FullSettings, base?: Full
   return patch;
 }
 
+
+/** Shell notices that "Notify me about new releases and maintenance" (`notifyOnRelease`) switches off. */
+export const RELEASE_NOTICES = ["update-available", "update-scheduled"] as const;
+export function noticeWanted(kind: string, notifyOnRelease: boolean): boolean {
+  return notifyOnRelease || !(RELEASE_NOTICES as readonly string[]).includes(kind);
+}
+
+/** The profile a WTF backup belongs to, from its archive name `WTF-<profile>-<YYYYMMDDTHHMMSSZ>.zip`. */
+export function wtfBackupProfile(name: string): "pristine" | "hd" | null {
+  const m = /^WTF-(pristine|hd)-\d{8}T\d{6}Z\.zip$/.exec(name);
+  return m ? (m[1] as "pristine" | "hd") : null;
+}

@@ -94,6 +94,23 @@ fn mpq_toggle_kept_on_update_restored_on_repair() {
     assert_eq!(tree_hashes(d.path()), expected_tree(&files, &[]));
 }
 
+/// Repair dialog "Restore disabled patches" off: the renamed patch stays disabled, the rest is still repaired.
+#[test]
+fn repair_keeps_mpq_toggle_when_asked() {
+    let d = tmp();
+    let files = base_files(4);
+    let m = manifest_for("test", "1.0.0", 1, &files);
+    install(d.path(), &m, &files);
+    let f = rel_path(d.path(), "Data/common.MPQ");
+    std::fs::rename(&f, f.with_extension("MPQ.DISABLED")).unwrap();
+    let mut i = input(d.path(), &m, "pristine");
+    i.mode = PlanMode::Repair;
+    i.keep_toggles = true;
+    let p = plan_of(&i);
+    assert_eq!(keep_reason(&p, "Data/common.MPQ"), Some(KeepReason::Toggle));
+    assert!(p.add.is_empty() && p.delete.is_empty(), "{p:?}");
+}
+
 #[test]
 fn graphics_toggles_follow_settings_in_repair() {
     let d = tmp();

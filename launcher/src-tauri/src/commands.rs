@@ -109,6 +109,12 @@ pub fn settings_save(
     Ok(settings::to_value(&stored))
 }
 
+/// App menu "Exit" / close prompt "Quit": exits even when the close button is set to tray or minimize.
+#[tauri::command]
+pub fn app_quit(app: AppHandle) {
+    crate::quit(&app);
+}
+
 #[tauri::command]
 pub fn open_external(app: AppHandle, key: String) -> Result<(), CmdError> {
     // the configured community invite (feed.json, validated) is the only non-table link

@@ -312,7 +312,10 @@ pub fn validate(path: &Path, purpose: Purpose, ctx: &FolderCtx) -> FolderReport 
     match purpose {
         Purpose::AdoptSource => {
             if c != Contents::Client && c != Contents::Profile {
-                add("no_client", "no Ascension.exe in this folder".into());
+                add(
+                    "no_client",
+                    "no game client in this folder (the game executable is missing)".into(),
+                );
             }
         }
         Purpose::NewProfile => {
@@ -331,7 +334,10 @@ pub fn validate(path: &Path, purpose: Purpose, ctx: &FolderCtx) -> FolderReport 
         }
         Purpose::ManageInPlace => {
             if c != Contents::Client && c != Contents::Profile {
-                add("no_client", "no Ascension.exe in this folder".into());
+                add(
+                    "no_client",
+                    "no game client in this folder (the game executable is missing)".into(),
+                );
             }
             if coa {
                 add(

@@ -422,6 +422,22 @@ fn emit_state(app: &AppHandle, v: Value) {
     let _ = app.emit("engine-state", v);
 }
 
+/// Repair choices of the Repair dialog (defaults = what a plain Repair does).
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct RepairOpts {
+    pub restore_toggles: bool,
+    pub restore_user_editable: bool,
+}
+
+impl Default for RepairOpts {
+    fn default() -> Self {
+        Self {
+            restore_toggles: true,
+            restore_user_editable: false,
+        }
+    }
+}
+
 /// Start an engine op in the background. `kind`: install | update | repair.
 fn start_op(
     app: AppHandle,
@@ -429,9 +445,21 @@ fn start_op(
     profile: String,
     seeds: Vec<PathBuf>,
 ) -> Result<(), CmdError> {
+    start_op_with(app, kind, profile, seeds, RepairOpts::default())
+}
+
+fn start_op_with(
+    app: AppHandle,
+    kind: &str,
+    profile: String,
+    seeds: Vec<PathBuf>,
+    repair: RepairOpts,
+) -> Result<(), CmdError> {
     let s = settings_of(&app);
     let mut spec = spec_for(&s, &profile)?;
     spec.seeds = seeds;
+    spec.restore_toggles = repair.restore_toggles;
+    spec.restore_user_editable = repair.restore_user_editable;
     let cfg = feed_cfg(&app, &s)?;
     {
         let sh = app.state::<Shell>();
@@ -599,10 +627,22 @@ pub fn engine_update(app: AppHandle, profile: Option<String>) -> Result<(), CmdE
     start_op(app, "update", p, vec![])
 }
 
+/// Repair dialog options: `restoreToggles` (default true) puts back patches / DLLs renamed to `.DISABLED`
+/// (the graphics settings' own toggles always stay as set); `restoreUserEditable` (default false) also resets
+/// user-editable files such as dxvk.conf.
 #[tauri::command]
-pub fn engine_repair(app: AppHandle, profile: Option<String>) -> Result<(), CmdError> {
+pub fn engine_repair(
+    app: AppHandle,
+    profile: Option<String>,
+    restore_toggles: Option<bool>,
+    restore_user_editable: Option<bool>,
+) -> Result<(), CmdError> {
     let p = resolve_profile(&settings_of(&app), profile);
-    start_op(app, "repair", p, vec![])
+    let opts = RepairOpts {
+        restore_toggles: restore_toggles.unwrap_or(true),
+        restore_user_editable: restore_user_editable.unwrap_or(false),
+    };
+    start_op_with(app, "repair", p, vec![], opts)
 }
 
 #[tauri::command]
@@ -977,9 +1017,30 @@ async fn launch_ticket_for(
     }
 }
 
+/// What the launcher window does after the game started: the one-off `behavior` (the first-Play prompt without
+/// "remember my choice") wins over `launchBehavior`.
+pub(crate) fn launch_behavior_for(
+    setting: &str,
+    behavior: Option<&str>,
+) -> Result<String, CmdError> {
+    match behavior {
+        None => Ok(setting.to_string()),
+        Some(b @ ("close" | "minimize" | "tray" | "keep-open")) => Ok(b.to_string()),
+        Some(_) => Err(CmdError::new(
+            "invalid_input",
+            "behavior: close | minimize | tray | keep-open",
+        )),
+    }
+}
+
 #[tauri::command]
-pub async fn play(app: AppHandle, profile: Option<String>) -> Result<Value, CmdError> {
+pub async fn play(
+    app: AppHandle,
+    profile: Option<String>,
+    behavior: Option<String>,
+) -> Result<Value, CmdError> {
     let s = settings_of(&app);
+    let launch_behavior = launch_behavior_for(&s.launch_behavior, behavior.as_deref())?;
     let profile = resolve_profile(&s, profile);
     let spec = spec_for(&s, &profile)?;
     busy_check(&app)?;
@@ -1146,7 +1207,7 @@ pub async fn play(app: AppHandle, profile: Option<String>) -> Result<Value, CmdE
     });
     // step 9: launcher behaviour
     if let Some(w) = app.get_webview_window("main") {
-        match s.launch_behavior.as_str() {
+        match launch_behavior.as_str() {
             "minimize" => {
                 let _ = w.minimize();
             }
@@ -1517,7 +1578,7 @@ pub fn build_tray(app: &tauri::App) -> tauri::Result<()> {
             "play" => {
                 let a = app.clone();
                 tauri::async_runtime::spawn(async move {
-                    if let Err(e) = play(a.clone(), None).await {
+                    if let Err(e) = play(a.clone(), None, None).await {
                         let _ = a.emit("notice", json!({"kind": "play-failed", "error": e}));
                     }
                 });
@@ -1530,16 +1591,7 @@ pub fn build_tray(app: &tauri::App) -> tauri::Result<()> {
                     let _ = a.emit("notice", json!({"kind": "check", "result": r.ok()}));
                 });
             }
-            "quit" => {
-                let sh = app.state::<Shell>();
-                if sh.op.lock().expect("op").is_some() {
-                    sh.cancel
-                        .lock()
-                        .expect("cancel")
-                        .store(true, Ordering::Relaxed);
-                }
-                app.exit(0);
-            }
+            "quit" => crate::quit(app),
             _ => {}
         })
         .on_tray_icon_event(|tray, ev| {
@@ -1582,6 +1634,23 @@ mod tests {
         assert_eq!(m.last().map(String::as_str), Some("Quit"));
         assert!(m.iter().any(|l| l.starts_with("Profile ▸")));
         assert_eq!(m.len(), super::TRAY_MENU.len() - 1, "separator not listed");
+    }
+
+    #[test]
+    fn one_off_launch_behavior_wins_over_the_setting() {
+        assert_eq!(
+            super::launch_behavior_for("minimize", None).unwrap(),
+            "minimize"
+        );
+        assert_eq!(
+            super::launch_behavior_for("minimize", Some("tray")).unwrap(),
+            "tray"
+        );
+        assert_eq!(
+            super::launch_behavior_for("tray", Some("keep-open")).unwrap(),
+            "keep-open"
+        );
+        assert!(super::launch_behavior_for("minimize", Some("explode")).is_err());
     }
 
     #[test]

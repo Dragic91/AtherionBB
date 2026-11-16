@@ -204,6 +204,10 @@ pub struct ProfileSpec {
     /// Sibling profiles on the same volume (hard-link reuse).
     pub siblings: Vec<PathBuf>,
     pub allow_hardlinks: bool,
+    /// Repair: restore patches / DLLs the player renamed to `.DISABLED` (Repair dialog, default on).
+    pub restore_toggles: bool,
+    /// Repair: also put back every `user-editable` file (dxvk.conf, …; Repair dialog, default off).
+    pub restore_user_editable: bool,
 }
 
 impl ProfileSpec {
@@ -216,6 +220,8 @@ impl ProfileSpec {
             seeds: vec![],
             siblings: vec![],
             allow_hardlinks: true,
+            restore_toggles: true,
+            restore_user_editable: false,
         }
     }
 }
@@ -271,6 +277,17 @@ fn plan_input<'a>(p: &'a ProfileSpec, m: &'a Manifest, mode: PlanMode) -> PlanIn
     i.siblings = p.siblings.clone();
     i.seeds = p.seeds.clone();
     i.allow_hardlinks = p.allow_hardlinks;
+    if mode == PlanMode::Repair {
+        i.keep_toggles = !p.restore_toggles;
+        if p.restore_user_editable {
+            i.restore_user_editable = m
+                .files
+                .iter()
+                .filter(|f| f.mode() == bb_manifest::Mode::UserEditable)
+                .map(|f| f.path.clone())
+                .collect();
+        }
+    }
     i
 }
 
@@ -594,7 +611,7 @@ pub fn play(p: &ProfileSpec, o: &LaunchOptions) -> PlayResult {
         } else if !root.join("Ascension.exe").is_file() {
             Err(ClientError::new(
                 "no_game",
-                "Ascension.exe is missing; run Repair",
+                "the game executable is missing; run Repair",
             ))
         } else {
             Ok("game not running, journal clean".to_string())
@@ -762,6 +779,35 @@ pub fn uninstall(root: &Path, remove_user_data: bool) -> Result<UninstallReport>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Repair dialog switches reach the planner: "restore disabled patches" off keeps `.DISABLED` twins, "also
+    /// reset user-editable files" lists every user-editable file; Update ignores both.
+    #[test]
+    fn repair_dialog_options_reach_the_plan_input() {
+        use bb_testkit::{FixFile, manifest_for};
+        let files = vec![
+            FixFile::new("Ascension.exe", b"exe".to_vec()),
+            FixFile::new("dxvk.conf", b"conf".to_vec()).mode(bb_manifest::Mode::UserEditable),
+            FixFile::new("Data/common.MPQ", b"mpq".to_vec()),
+        ];
+        let m = manifest_for("stable", "1.0.0", 1, &files);
+        let mut p = ProfileSpec::new("pristine", Path::new("C:\\x"));
+        let i = plan_input(&p, &m, PlanMode::Repair);
+        assert!(
+            !i.keep_toggles && i.restore_user_editable.is_empty(),
+            "defaults = plain Repair"
+        );
+        p.restore_toggles = false;
+        p.restore_user_editable = true;
+        let i = plan_input(&p, &m, PlanMode::Repair);
+        assert!(i.keep_toggles);
+        assert_eq!(
+            i.restore_user_editable.iter().collect::<Vec<_>>(),
+            vec!["dxvk.conf"]
+        );
+        let i = plan_input(&p, &m, PlanMode::Update);
+        assert!(!i.keep_toggles && i.restore_user_editable.is_empty());
+    }
 
     /// QoL "launch options" (`-hd 0`, allow-listed extra arguments), audit L8.
     #[test]

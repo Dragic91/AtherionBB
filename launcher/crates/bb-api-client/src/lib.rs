@@ -129,6 +129,8 @@ pub fn error_from_response(status: u16, retry_after: Option<&str>, body: &[u8]) 
         None => (None, None, None, None),
     };
     let code = match status {
+        // a per-character cooldown (unstuck) keeps its own code and message; every other 429 is a rate limit
+        429 if code.as_deref() == Some("cooldown") => "cooldown".to_string(),
         429 => "rate_limited".to_string(),
         401 => code.unwrap_or_else(|| "unauthorized".into()),
         _ => code.unwrap_or_else(|| {
@@ -151,6 +153,7 @@ pub fn error_from_response(status: u16, retry_after: Option<&str>, body: &[u8]) 
         None
     };
     let message = match (&retry, message) {
+        (Some(_), Some(m)) if code == "cooldown" && !m.is_empty() => m,
         (Some(s), _) => format!("Too many attempts. Try again in {s} s."),
         (None, Some(m)) if !m.is_empty() => m,
         (None, _) => format!("The account server answered HTTP {status}."),
@@ -826,6 +829,19 @@ impl ApiClient {
         self.json(
             Method::POST,
             &["v1", "account", "characters", &g, "restore"],
+            &[],
+            None,
+            true,
+        )
+        .await
+    }
+    /// `POST /v1/account/characters/{guid}/unstuck` → `{guid, mapId, zoneId, zone, nextAvailableAt}`; 409
+    /// `character_online` / `no_homebind`, 429 `cooldown` (+ Retry-After), 404 (not this account's, or an older bb-api).
+    pub async fn character_unstuck(&self, guid: u32) -> Result<Value, ApiError> {
+        let g = guid.to_string();
+        self.json(
+            Method::POST,
+            &["v1", "account", "characters", &g, "unstuck"],
             &[],
             None,
             true,

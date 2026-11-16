@@ -76,7 +76,7 @@ import type {
   WtfBackup,
 } from "./types";
 import { NOT_CONNECTED } from "./types";
-import { changedKeys, hh, toFull } from "./settings-map";
+import { changedKeys, hh, noticeWanted, toFull, wtfBackupProfile } from "./settings-map";
 export { changedKeys, toFull } from "./settings-map";
 
 export * from "./types";
@@ -190,8 +190,19 @@ async function start(): Promise<void> {
     }
     pushState();
   });
+  await listen("close-requested", () => emit("close-requested", null));
+  {
+    const w = getCurrentWindow();
+    let max: boolean | null = null;
+    await w.onResized(async () => {
+      const m = await w.isMaximized().catch(() => false);
+      if (m !== max) emit("window-maximized", (max = m));
+    });
+  }
   await listen<R.ClientArtStatus>("client-art", (e) => emit("client-art", { ...e.payload }));
   await listen<R.Notice>("notice", (e) => {
+    // "Notify me about new releases and maintenance" off: release notices are dropped (the Play button still shows the update)
+    if (!noticeWanted(e.payload.kind, get(raw.settings)?.notifyOnRelease ?? true)) return;
     const n = mapNotice(e.payload);
     if (n) pushNotice(n);
   });
@@ -344,7 +355,13 @@ export async function settingsSave(next: FullSettings, base?: FullSettings, reas
   if (Object.keys(patch).length === 0) return toFull(prev);
   let stored = await raw.saveSettings(patch as Partial<R.Settings>, reason);
   if ("startWithWindows" in patch || "startMinimized" in patch) {
-    await raw.app.autostartSet(stored.startWithWindows, stored.startMinimized);
+    try {
+      // HKCU Run key; the shell stores the two keys again only when the registry write worked
+      await raw.app.autostartSet(stored.startWithWindows, stored.startMinimized);
+    } catch (e) {
+      await raw.saveSettings({ startWithWindows: prev.startWithWindows, startMinimized: prev.startMinimized }, "autostart-failed");
+      throw err(e);
+    }
     stored = await raw.app.settingsGet();
     raw.settings.set(stored);
   }
@@ -389,8 +406,10 @@ export async function engineResume(): Promise<void> {
   await raw.engine.resume();
   await raw.refresh();
 }
-export async function engineRepair(): Promise<void> {
-  await raw.engine.repair();
+/** Repair dialog: `restoreToggles` re-enables renamed `.DISABLED` patches (default), `restoreUserEditable` also resets
+ * user-editable files such as dxvk.conf. */
+export async function engineRepair(opts: { restoreToggles?: boolean; restoreUserEditable?: boolean } = {}): Promise<void> {
+  await raw.engine.repair(undefined, opts);
   await raw.refresh();
 }
 
@@ -406,12 +425,13 @@ export async function engineVerify(): Promise<VerifyReport> {
 }
 
 /** Launch sequence §2.6 (update first if needed, toggles, cache, realmlist, Config.wtf, spawn). */
-export async function play(): Promise<void> {
+/** `behavior`: what the launcher does once the game runs, for this launch only (default = settings.launchBehavior). */
+export async function play(behavior?: FullSettings["launchBehavior"]): Promise<void> {
   await ensureStarted();
   launching = true;
   pushState();
   try {
-    await raw.client.play();
+    await raw.client.play(undefined, behavior);
   } catch (e) {
     throw err(e);
   } finally {
@@ -525,11 +545,17 @@ export async function openExternal(key: ExternalKey | string): Promise<void> {
   }
 }
 
-export async function windowAction(a: "minimize" | "toggleMaximize" | "close"): Promise<void> {
+/** `close` = the close button (the shell applies closeBehavior), `hide` = to the tray, `quit` = exit for real. */
+export async function windowAction(a: "minimize" | "toggleMaximize" | "close" | "hide" | "quit"): Promise<void> {
   const w = getCurrentWindow();
   if (a === "minimize") await w.minimize();
   else if (a === "toggleMaximize") await w.toggleMaximize();
+  else if (a === "hide") await w.hide();
+  else if (a === "quit") await raw.app.quit();
   else await w.close();
+}
+export async function windowIsMaximized(): Promise<boolean> {
+  return raw.inTauri ? getCurrentWindow().isMaximized().catch(() => false) : false;
 }
 
 /** Native tray menu labels (refreshed from the shell after start). */
@@ -559,7 +585,7 @@ export async function wizardSuggestions(): Promise<WizardSuggestions> {
 
 export async function wizardDetectClients(): Promise<{ path: string; version: string; sizeBytes: number }[]> {
   const s = await wizardSuggestions();
-  return s.clients.map((path) => ({ path, version: "Ascension client (Ascension.exe found)", sizeBytes: 0 }));
+  return s.clients.map((path) => ({ path, version: "Game client found", sizeBytes: 0 }));
 }
 
 export async function wizardProbeFolder(path: string, mode: SourceMode): Promise<FolderProbe> {
@@ -805,7 +831,7 @@ export const ERROR_CODES: ErrorCodeHelp[] = [
   { code: "launcher_update_required", title: "Launcher update required", fix: "This release needs a newer launcher. Install it, then press Play again." },
   { code: "folder_rejected", title: "Folder not allowed", fix: "Pick a folder on a local disk outside Windows, Program Files, your user folders and OneDrive." },
   { code: "offline", title: "Download needed while offline", fix: "Reconnect to the feed; the update resumes where it stopped." },
-  { code: "no_game", title: "Ascension.exe is missing", fix: "Run Repair to restore the game files." },
+  { code: "no_game", title: "The game executable is missing", fix: "Run Repair to restore the game files." },
   { code: NOT_CONNECTED, title: "Not connected yet", fix: "This feature needs a server part that is not live yet. Everything else keeps working." },
 ];
 export async function errorHelp(code: string): Promise<ErrorCodeHelp | null> {
@@ -836,7 +862,8 @@ export async function wtfBackupCreate(_label: string): Promise<WtfBackup[]> {
 }
 /** The current WTF is moved aside first (nothing is lost). */
 export async function wtfRestore(id: string): Promise<void> {
-  await raw.client.wtfRestore(id);
+  // into the profile the backup was taken from (not whichever profile is active now)
+  await raw.client.wtfRestore(id, wtfBackupProfile(id) ?? undefined);
 }
 
 // ------------------------------------------------------------------ launcher self-update (§2.11, P16.6)
@@ -1078,6 +1105,19 @@ export async function characterDelete(guid: number): Promise<void> {
 }
 export async function characterRestore(guid: number): Promise<void> {
   await raw.account.characterRestore(guid);
+}
+/** "Unstuck": the offline character is moved to its hearthstone bind point; returns the zone name (if known). */
+export async function characterUnstuck(guid: number): Promise<{ zone: string | null }> {
+  try {
+    const r = await raw.account.characterUnstuck(guid);
+    return { zone: r.zone };
+  } catch (e) {
+    const ce = raw.asError(e);
+    // a bb-api without the route answers 404 for a character this account does own
+    if (ce.code === "not_found" && (ce.message === "No such endpoint" || charCache.some((c) => c.guid === guid)))
+      throw { code: "unavailable", message: "This service isn't available on the server yet." } as CommandError;
+    throw ce;
+  }
 }
 function played(sec: number): string {
   const d = Math.floor(sec / 86400);

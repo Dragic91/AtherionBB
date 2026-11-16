@@ -39,6 +39,9 @@ pub struct PlanInput<'a> {
     pub graphics: GraphicsToggles,
     /// Repair: `user-editable` files the user ticked individually.
     pub restore_user_editable: BTreeSet<String>,
+    /// Repair without "restore disabled patches": a renamed `X.MPQ` / `X.dll` (`.DISABLED` twin) is kept as in
+    /// Update mode instead of being restored.
+    pub keep_toggles: bool,
     /// Sibling profile roots on the same volume (hard-link / copy sources).
     pub siblings: Vec<PathBuf>,
     pub allow_hardlinks: bool,
@@ -61,6 +64,7 @@ impl<'a> PlanInput<'a> {
             mode: PlanMode::Update,
             graphics: GraphicsToggles::default(),
             restore_user_editable: BTreeSet::new(),
+            keep_toggles: false,
             siblings: vec![],
             allow_hardlinks: true,
             free_space_override: None,
@@ -304,7 +308,9 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
                     new_files.insert(t.path.clone(), kept_entry());
                     continue;
                 }
-                if mode == PlanMode::Update && (is_mpq(&t.path) || is_dll(&t.path)) {
+                if (mode == PlanMode::Update || input.keep_toggles)
+                    && (is_mpq(&t.path) || is_dll(&t.path))
+                {
                     keep.push(Keep {
                         path: t.path.clone(),
                         reason: KeepReason::Toggle,

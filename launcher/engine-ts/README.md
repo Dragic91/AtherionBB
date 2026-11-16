@@ -63,18 +63,19 @@ keeps working). Nothing invents data. Account errors carry `{code, message, stat
 | app | `openExternal(key)` | fixed https table, plus `"discord-invite"` (D-028a, configured in the installer's `feed.json`, `bootstrap().links.discordInvite`, hide when `null`) |
 | app | `openFolder(kind, profile?)` | `profile`, `addons`, `screenshots`, `wtf`, `logs`, `wtf-backups` |
 | app | `autostartSet(enabled, minimized)`, `autostartGet()`, `systemInfo()` | HKCU Run key, `--minimized` starts hidden in the tray |
+| app | `quit()` | `app_quit`: exit for real (app menu Exit, close prompt Quit) whatever `closeBehavior` says; saves the window geometry |
 | feed | `tokenSet(token)`, `tokenClear()`, `status()` | device token stored with DPAPI (never in settings); `status()` fetches + verifies the channel manifest |
 | wizard | `detectClients()`, `probeFolder(path, "new"\|"in-place"\|"source")` | folder rules of §2.2 step 4 (drive root, user/system dirs, OneDrive, network, junctions, length, contents, write + hard-link probe, baseline/CoA refusal) |
 | wizard | `createProfile(profile, path, mode, source?)` | `adopt` = seed read-only from `source` (files are COPIED, never hard-linked to the source, D-030; 0 bytes download for unchanged files), `in-place`, `full`; starts an `install` op |
 | wizard | `removeProfile(profile, removeFiles, removeUserData)` | clean uninstall keeps WTF/Screenshots/AddOns unless asked |
 | engine | `state()` | `EngineSnapshot`: op, progress, game, lastExit, resumable, bandwidth, profiles (installed version, running) |
 | engine | `check(profile?, "update"\|"repair")` | plan only: needsUpdate, files, download bytes, **space needed vs free** (disk-space check before download) |
-| engine | `update()`, `repair()`, `pause()`, `resume()` | background op; progress via `engine-progress`; resume re-uses finished objects and `.part` files |
+| engine | `update()`, `repair(profile?, {restoreToggles, restoreUserEditable})`, `pause()`, `resume()` | background op; progress via `engine-progress`; resume re-uses finished objects and `.part` files |
 | engine | `setBandwidth(kbps)` | live limit for the running download; settings `bandwidthLimitKbps` / `bandwidthLimitWhilePlayingKbps` apply automatically |
 | engine | `verify()` | full hash check + foreign MPQ scan, saved as `last-verify.json` |
 | engine | `rollbackPrevious()`, `unpin()` | pin `previousVersion` and install it / follow the channel again |
 | addons | `setComponents(ids)`, `applySet(name)`, `userAddons()` | components = addons inside the signed manifest; `settings.addonSets` = named sets ("addon profiles") |
-| client | `play(profile?)` | full Play sequence; refuses double launch; applies `launchBehavior`; watches the process; `returnOnGameExit` restores the window |
+| client | `play(profile?, behavior?)` | full Play sequence (`behavior` = one-off launchBehavior from the first-Play prompt); refuses double launch; applies `launchBehavior`; watches the process; `returnOnGameExit` restores the window |
 | client | `clearCache()`, `foreignScan()`, `foreignDisable(path)` | WDB cache; foreign `Data\*.MPQ` with `DBFilesClient\` flagged |
 | client | `wtfBackup()`, `wtfBackups()`, `wtfRestore(name)` | local zip archives of `WTF\` (keybinds, macros, layouts, SavedVariables) |
 | diagnostics | `preview()`, `export()`, `summary()` | redacted zip on the Desktop; nothing uploaded |
@@ -97,6 +98,7 @@ keeps working). Nothing invents data. Account errors carry `{code, message, stat
 | `game-state` | `{state: running, pid}` / `{state: exited, exit: GameExit}` | `lastExit` (+ snapshot) |
 | `notice` | `update-available`, `update-scheduled`, `crash`, `play-failed`, `check` | `notices` |
 | `settings-changed` | `Settings` (tray profile switch) | `settings` |
+| `close-requested` | none: close button / Alt+F4 while `closeBehavior = ask` (the window stays; the UI shows its prompt) | facade `on("close-requested")` |
 | `client-art` | `ClientArtStatus` (ready, files, missing, error, source) | facade `on("client-art")` |
 
 ## Settings keys added in P16.4 (QoL)

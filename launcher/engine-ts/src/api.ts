@@ -78,6 +78,8 @@ export const app = {
   /** Start with Windows (HKCU Run), optional --minimized. Also stored in settings. */
   autostartSet: (enabled: boolean, minimized: boolean) => call<void>("autostart_set", { enabled, minimized }),
   autostartGet: () => call<string | null>("autostart_get"),
+  /** Quit for real (saves the window geometry, stops a running download), whatever closeBehavior says. */
+  quit: () => call<void>("app_quit"),
   /** Labels of the native tray menu (top to bottom), for a preview in Settings. */
   trayMenu: () => call<string[]>("tray_menu"),
 };
@@ -120,7 +122,10 @@ export const engine = {
   check: (profile?: ProfileId, mode: "update" | "repair" = "update") =>
     call<CheckResult>("engine_check", { profile, mode }),
   update: (profile?: ProfileId) => call<void>("engine_update", { profile }),
-  repair: (profile?: ProfileId) => call<void>("engine_repair", { profile }),
+  /** Repair dialog options: restoreToggles (default true) re-enables `.DISABLED` patches / DLLs, restoreUserEditable
+   * (default false) also resets user-editable files (dxvk.conf, …). */
+  repair: (profile?: ProfileId, opts: { restoreToggles?: boolean; restoreUserEditable?: boolean } = {}) =>
+    call<void>("engine_repair", { profile, restoreToggles: opts.restoreToggles, restoreUserEditable: opts.restoreUserEditable }),
   /** Read-only full hash check + foreign MPQ scan. */
   verify: (profile?: ProfileId) => call<VerifyReport>("engine_verify", { profile }),
   /** Stops downloads, keeps .part files. */
@@ -151,7 +156,8 @@ export const addons = {
 // ---------------------------------------------------------------- play + client maintenance
 export const client = {
   /** Full Play sequence (update first if needed, toggles, cache, realmlist, Config.wtf, spawn). */
-  play: (profile?: ProfileId) => call<PlayResult>("play", { profile }),
+  /** `behavior` = a one-off launchBehavior for this launch (the first-Play prompt without "remember"). */
+  play: (profile?: ProfileId, behavior?: "close" | "minimize" | "tray" | "keep-open") => call<PlayResult>("play", { profile, behavior }),
   clearCache: (profile?: ProfileId) => call<{ existed: boolean; files: number; bytes: number }>("cache_clear", { profile }),
   foreignScan: (profile?: ProfileId) => call<ForeignReport>("foreign_scan", { profile }),
   /** Rename a foreign Data\*.MPQ to .DISABLED. Returns the new path. */
@@ -207,6 +213,9 @@ export const account = {
   characterDelete: (guid: number, confirmName: string) =>
     call<{ guid: number; restorableUntil: string | null }>("character_delete", { guid, confirmName }),
   characterRestore: (guid: number) => call<{ guid: number; name: string }>("character_restore", { guid }),
+  /** Moves the offline character to its hearthstone bind point (per-character cooldown). */
+  characterUnstuck: (guid: number) =>
+    call<{ guid: number; mapId: number; zoneId: number; zone: string | null; nextAvailableAt: string }>("character_unstuck", { guid }),
   stats: () => call<AccountStats>("account_stats"),
   friends: () => call<FriendList[]>("account_friends"),
   feedChannels: () => call<{ channels: FeedChannelInfo[] }>("feed_channels"),

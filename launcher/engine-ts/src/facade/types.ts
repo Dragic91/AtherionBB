@@ -313,6 +313,10 @@ export interface EngineEvents {
   "settings-changed": FullSettings;
   /** the shell polled /v1/shop/notices (badge + toasts; P20.16) */
   "shop-notices": import("./shop-types").ShopNotices;
+  /** the window close button / Alt+F4 was pressed while closeBehavior = "ask": the UI shows its close prompt */
+  "close-requested": null;
+  /** the window was maximized (true) or restored (false): the maximize button swaps its glyph */
+  "window-maximized": boolean;
 }
 
 /** Local client-art cache (D-032): extracted at runtime from the player's own client, never bundled. */
