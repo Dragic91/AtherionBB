@@ -1,0 +1,20 @@
+# Launcher-art layer 1.2.3 (D-036): as 1.2.2 with the realm bundle render under its renamed SKU
+# (b-atherion-original-9-class-realm-bundle, core rev_20261129_01).
+# Not a game release: it is published to the launcher-art/ SUB-FEED, never to the game feed root:
+#   powershell -File tools\publish\stage-launcher-art.ps1 -Version 1.2.3
+#   .\publish.ps1 build releases\launcher-art-1.2.3.toml --feed E:\Bronzebeard\feed\launcher-art --key E:\Bronzebeard\secrets\signing\bb-feed-2026a.key.json
+# The launcher (src-tauri art.rs) reads <feedUrl>launcher-art/channels/stable.json, accepts only flat
+# [a-z0-9-]+.(webm|png) files, and installs them into %LOCALAPPDATA%\Bronzebeard\Launcher\launcher-art.
+# Origin client: the loops are cut from the client's own Interface\Cinematics AVIs (D-032), private feed only,
+# refused by --public (D-011). The staged folder lives outside the repo.
+schema = 1
+product = "bronzebeard-launcher-art"
+version = "1.2.3"
+channel = "stable"
+minimumLauncherVersion = "0.3.5"
+clearCache = false
+notes = "Launcher art 1.2.3: as 1.2.2 with the realm bundle render under its renamed shop link."
+
+[[layer]]
+source = "E:/Bronzebeard/build/launcher-art/1.2.3"
+origin = "client"
