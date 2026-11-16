@@ -357,8 +357,8 @@ counts/chips/tables show only in staging/dev builds. Launcher installer: `produc
 **Kept on purpose** (renaming would orphan data or break running systems without a migration): Tauri identifier
 `bronzebeard.reborn.launcher` (WebView2 data, single-instance), data folders `%APPDATA%\Bronzebeard\Launcher` and
 `%LOCALAPPDATA%\Bronzebeard\Launcher`, the autostart value name `Bronzebeard`, DPAPI entropies, crate/package names, `bb_*`
-databases, API paths, env vars, feed product ids (`bronzebeard-client`, `bronzebeard-launcher-art`), the code-signing
-certificate `CN=Bronzebeard Code Signing 2026a`, the API user agent. In-game realm name/strings and bb-api e-mail texts are
+databases, API paths, env vars, feed product ids (`bronzebeard-client`, `bronzebeard-launcher-art`), the API user agent
+(the code-signing certificate became `CN=Atherion Code Signing 2026b` with launcher 0.5.1, 2026-11-16). In-game realm name/strings and bb-api e-mail texts are
 owned by other changes (client/realmlist and `server/api`).
 
 ## D-040 In-game identity: realm "Atherion - Warcraft Reborn", Atherion art in the client patch (owner, 2026-11-15)

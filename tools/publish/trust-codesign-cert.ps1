@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-  Trust the Bronzebeard private code-signing certificate on one of the owner's PCs (LAUNCHER.md §6.6, human gate).
+  Trust the Atherion private code-signing certificate on one of the owner's PCs (LAUNCHER.md §6.6, human gate).
 .DESCRIPTION
-  Imports the PUBLIC certificate launcher\keys\bb-codesign-2026a.cer into LocalMachine "Trusted Root Certification
+  Imports the PUBLIC certificate launcher\keys\atherion-codesign-2026b.cer into LocalMachine "Trusted Root Certification
   Authorities" and "Trusted Publishers" (run from an elevated PowerShell: right-click > Run as administrator). Then
-  `signtool verify /pa` passes and Windows shows "Bronzebeard Code Signing 2026a" as the verified publisher of the
+  `signtool verify /pa` passes and Windows shows "Atherion Code Signing 2026b" as the verified publisher of the
   launcher and its installer. Shows the thumbprint first: compare it with the one in the release notes /
   IMPLEMENTATION-NOTES before saying yes. -Remove undoes it.
   Only ever import this .cer from the owner's own repo/USB: a trusted root can vouch for any code.
@@ -13,7 +13,7 @@
   powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish\trust-codesign-cert.ps1 -Remove
 #>
 param(
-  [string] $Cer = (Join-Path $PSScriptRoot '..\..\launcher\keys\bb-codesign-2026a.cer'),
+  [string] $Cer = (Join-Path $PSScriptRoot '..\..\launcher\keys\atherion-codesign-2026b.cer'),
   [switch] $Remove
 )
 $ErrorActionPreference = 'Stop'

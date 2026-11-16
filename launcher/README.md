@@ -28,7 +28,7 @@ Client art (D-032) is **never bundled**: on first run the app extracts it from t
 | `ui-v3/` | Svelte 5 UI "Battle.net style" (embedded; `npm run dev` = in-browser mock on :1422, `dev:tauri` / `build` = real engine, `build:mock` = mock for shots/axe) |
 | `brand/atherion/` (repo root) | the Atherion logo sources the app ships (see its README; fonts are SIL OFL, bundled) |
 | `installer/` | NSIS hooks (`nsis-hooks.nsh`: clean uninstall, game files kept unless asked), pinned Tauri CLI (`package.json`), `feed.json` template; build = `tools/publish/build-launcher.ps1` |
-| `keys/` | pinned public keys: `feed-keys.pub.json` (bb-feed-2026a), `updater-keys.pub.json` (bb-updater-2026a, as Tauri minisign pubkey in `tauri.conf.json`), `bb-codesign-2026a.cer` (public Authenticode cert); private keys in `E:\Bronzebeard\secrets\signing\` (offline backup = owner task) |
+| `keys/` | pinned public keys: `feed-keys.pub.json` (bb-feed-2026a), `updater-keys.pub.json` (bb-updater-2026a, as Tauri minisign pubkey in `tauri.conf.json`), `atherion-codesign-2026b.cer` (public Authenticode cert; `bb-codesign-2026a.cer` signed 0.5.0 and older); private keys in `E:\Bronzebeard\secrets\signing\` (offline backup = owner task) |
 | `tests/e2e/` | E2E-0: publish → install → update → repair → rollback → crash → recover |
 
 The engine crates have no Tauri dependency, so the publisher builds on Linux too (P17).
@@ -65,9 +65,10 @@ Never point `--root` at `E:\Bronzebeard\game\client` (the baseline; the launcher
 adoption copies from the baseline, never hard-links (D-030, IMPLEMENTATION-NOTES 61). Profiles may share files with each other by hard link (Ultra-HD ← Standard), so a tool that writes into such a file changes both profiles; Repair restores it.
 
 ### Trusting the private code-signing certificate (owner, once per PC)
-The installer, `BronzebeardLauncher.exe` and `uninstall.exe` are Authenticode-signed by `CN=Bronzebeard Code Signing 2026a`
-(self-signed, private use; thumbprint `503DF7C57F07FB3FEC8A956EB9914845A27AEB0C`, valid to 2031-11-12), timestamped by DigiCert.
+The installer, `AtherionLauncher.exe` and `uninstall.exe` are Authenticode-signed by `CN=Atherion Code Signing 2026b`
+(self-signed, private use; thumbprint `323BC1DDE5FDB4D8809FE237CBE1D00643138C78`, valid to 2031-11-16; since 0.5.1), timestamped by DigiCert.
+Launchers up to 0.5.0 were signed by `CN=Bronzebeard Code Signing 2026a` (thumbprint `503DF7C57F07FB3FEC8A956EB9914845A27AEB0C`).
 Until a PC trusts it, Windows shows the signature as "not trusted" and SmartScreen may warn. To trust it: copy the repo (or just
-`launcher\keys\bb-codesign-2026a.cer` + `tools\publish\trust-codesign-cert.ps1`) to the PC, check the thumbprint above, then in an
+`launcher\keys\atherion-codesign-2026b.cer` + `tools\publish\trust-codesign-cert.ps1`) to the PC, check the thumbprint above, then in an
 elevated PowerShell run `tools\publish\trust-codesign-cert.ps1` (imports the public .cer into LocalMachine Trusted Root + Trusted
 Publishers; `-Remove` undoes it). Afterwards `signtool verify /pa <file>` passes. Never import any other .cer this way.

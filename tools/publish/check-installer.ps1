@@ -5,7 +5,7 @@
 .DESCRIPTION
   PASS only when the installed tree is exactly the allow-list (app exe, uninstaller, tools\mpqcli.exe, feed.json) with
   no raster image / BLP / MPQ / DBC bytes anywhere, the exe and installer carry an Authenticode signature by the
-  project code-signing certificate (CN=Bronzebeard Code Signing 2026a, kept after the Atherion rename; unless -AllowUnsigned), and the uninstaller removes the folder and the Add/Remove Programs
+  project code-signing certificate (CN=Atherion Code Signing 2026b; unless -AllowUnsigned), and the uninstaller removes the folder and the Add/Remove Programs
   entry again. Silent uninstall answers "keep game files" (the hook's default).
 .EXAMPLE
   powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish\check-installer.ps1 launcher\target\installer\Atherion-Launcher_0.4.0_x64-setup.exe
@@ -47,7 +47,7 @@ Write-Output "  tools\mpqcli.exe sha256 $($mpq.Hash.ToLower())"
 if ($mpq.Hash.ToLower() -ne '20dc64097026a1535c8586f618f3acfb0f4a9e96270ad6f959ac5d2fa4db9179') { $fail += 'mpqcli hash is not v0.12.0 (D-017a)' }
 foreach ($f in $Installer, (Join-Path $dir 'AtherionLauncher.exe'), (Join-Path $dir 'uninstall.exe')) {
   $s = Get-AuthenticodeSignature $f
-  $signed = $s.SignerCertificate -and $s.SignerCertificate.Subject -like 'CN=Bronzebeard Code Signing*'
+  $signed = $s.SignerCertificate -and $s.SignerCertificate.Subject -like 'CN=Atherion Code Signing*'
   Write-Output ("  signature {0}: {1} signer={2}" -f (Split-Path $f -Leaf), $s.Status, $s.SignerCertificate.Subject)
   if (-not $signed -and -not $AllowUnsigned) { $fail += "unsigned $(Split-Path $f -Leaf)" }
 }

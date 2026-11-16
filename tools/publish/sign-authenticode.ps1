@@ -11,7 +11,7 @@
 #>
 param(
   [Parameter(Mandatory, Position = 0)] [string] $File,
-  [string] $Pfx = 'E:\Bronzebeard\secrets\signing\bb-codesign-2026a.pfx',
+  [string] $Pfx = 'E:\Bronzebeard\secrets\signing\atherion-codesign-2026b.pfx',
   [string[]] $TimestampUrls = @('http://timestamp.digicert.com', 'http://timestamp.sectigo.com'),
   [switch] $AllowNoTimestamp
 )

@@ -360,8 +360,8 @@ site (chain = leaf + root; the default sends leaf + a 7-day intermediate, so a r
 ## 9a. Signing keys: offline backup, drill, restore (H10, audit L2)
 
 Keys in `E:\Bronzebeard\secrets\signing\`: `bb-feed-2026a.key.json` (feed manifests / news / realm), `bb-updater-2026a.key.json`
-(launcher self-update), both DPAPI for this Windows user (useless on another PC or account), and `bb-codesign-2026a.pfx`
-(Authenticode) with its DPAPI `.pfx.pass`. Losing them = no more releases the installed launchers accept (new keys need a new
+(launcher self-update), both DPAPI for this Windows user (useless on another PC or account), and `atherion-codesign-2026b.pfx`
+(Authenticode, since launcher 0.5.1; `bb-codesign-2026a.pfx` signed 0.5.0 and older) with its DPAPI `.pfx.pass`. Losing them = no more releases the installed launchers accept (new keys need a new
 launcher build and a manual reinstall everywhere).
 ```powershell
 cd E:\Bronzebeard\repo
@@ -377,8 +377,8 @@ passphrase never goes on the stick.
 **Real restore** (PC lost / new Windows account): the `.backup.key.json` files work directly with every signing command
 (`$env:BB_KEY_PASSPHRASE = '<passphrase>'; .\publish.ps1 build ... --key F:\bronzebeard-signing-backup-<ts>\bb-feed-2026a.backup.key.json`,
 clear the variable afterwards), or copy them into the new `secrets\signing\`. PFX (`sign-authenticode.ps1` reads
-`<pfx>.pass`, DPAPI): copy `bb-codesign-2026a.backup.pfx` to `secrets\signing\bb-codesign-2026a.pfx`, then
-`Read-Host -AsSecureString | ConvertFrom-SecureString | Set-Content -Encoding ascii secrets\signing\bb-codesign-2026a.pfx.pass`
+`<pfx>.pass`, DPAPI): copy `atherion-codesign-2026b.backup.pfx` to `secrets\signing\atherion-codesign-2026b.pfx`, then
+`Read-Host -AsSecureString | ConvertFrom-SecureString | Set-Content -Encoding ascii secrets\signing\atherion-codesign-2026b.pfx.pass`
 (type the backup passphrase; it is now the PFX password). Do NOT re-run `new-codesign-cert.ps1` (it makes a new certificate
 that no PC trusts yet).
 
