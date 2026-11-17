@@ -6,6 +6,11 @@
   .\publish.ps1 build releases\1.0.0.toml --feed E:\Bronzebeard\feed --dry-run
   .\publish.ps1 build releases\1.0.0.toml --feed E:\Bronzebeard\feed --key E:\Bronzebeard\secrets\signing\bb-feed-2026a.key.json --mpqcli E:\Bronzebeard\tools\mpqcli\v0.12.0\mpqcli.exe
   .\publish.ps1 verify --feed E:\Bronzebeard\feed --keys ..\..\launcher\keys\feed-keys.pub.json --deep
+.EXAMPLE
+  # pre-download (LAUNCHER.md 3.13): schedule, then move the channel pointer at/after go-live, or cancel
+  .\publish.ps1 build releases\1.1.0.toml --feed E:\Bronzebeard\feed --key E:\Bronzebeard\secrets\signing\bb-feed-2026a.key.json --go-live 2026-11-20T19:00:00+01:00
+  .\publish.ps1 go-live --feed E:\Bronzebeard\feed
+  .\publish.ps1 unschedule --feed E:\Bronzebeard\feed --channel test
 #>
 $ErrorActionPreference = 'Stop'
 $launcher = Resolve-Path (Join-Path $PSScriptRoot '..\..\launcher')

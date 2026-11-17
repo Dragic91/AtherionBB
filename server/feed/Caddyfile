@@ -56,6 +56,7 @@ http://:{$BB_FEED_PORT} {
 		}
 	}
 
+	# /channels/* includes the pre-download pointers channels/<c>.scheduled.json (LAUNCHER.md §3.13)
 	@nostore path /channels/* /realm/* /news/* /keys/* /launcher/*/update.json
 	header @nostore Cache-Control "no-store"
 	@immutable path /releases/* /objects/* /history/* /launcher/files/*

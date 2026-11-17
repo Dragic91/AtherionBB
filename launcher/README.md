@@ -51,6 +51,9 @@ Publisher: `tools\publish\publish.ps1 <command> …` (builds `bb-publish` in rel
 ```powershell
 server\feed\start-feed.ps1 -Background                                   # feed on http://127.0.0.1:8380/ + LAN
 tools\publish\publish.ps1 build tools\publish\releases\<v>.toml --feed E:\Bronzebeard\feed --key E:\Bronzebeard\secrets\signing\bb-feed-2026a.key.json
+tools\publish\publish.ps1 build tools\publish\releases\<v>.toml --feed E:\Bronzebeard\feed --key E:\Bronzebeard\secrets\signing\bb-feed-2026a.key.json --go-live 2026-11-20T19:00:00+01:00   # pre-download: players download now, it applies at go-live (LAUNCHER.md §3.13)
+tools\publish\publish.ps1 go-live --feed E:\Bronzebeard\feed           # at/after go-live: the channel pointer takes the scheduled release (no key; safe to repeat)
+tools\publish\publish.ps1 unschedule --feed E:\Bronzebeard\feed --channel test   # cancel a scheduled release
 $env:BB_FEED_TOKEN = '<device token>'                                    # bb-launch reads the token from the environment only
 launcher\target\release\bb-launch.exe install --feed http://127.0.0.1:8380/ --channel test --root E:\Bronzebeard\game\profiles\standard --seed E:\Bronzebeard\game\client
 launcher\target\release\bb-launch.exe verify --root E:\Bronzebeard\game\profiles\standard

@@ -641,3 +641,41 @@ toast / preview details). bb-api's shop is built in parallel (P20.11/P20.12): ev
    mirror of the parser is `engine-ts/src/facade/deeplink.ts` (tests `engine-ts/test/deeplink.test.ts`); the mock takes
    `?deeplink=atherion://…` as the pending link. `npm run deeplinktest` (mock build) checks cold start, running-window events
    and an invalid link; shots `deeplink-armory`, `deeplink-shop`, `deeplink-invalid`.
+
+## Pre-download of scheduled releases (2026-11-17, LAUNCHER.md §3.13)
+1. **Format choice.** A separate signed pointer `channels/<channel>.scheduled.json` (+ `.sig`) holding a full schema-1 manifest
+   with the new optional top-level field `goLive`, instead of a field in the channel pointer: old launchers read only the
+   channel pointer, so they cannot see (or pin by accident: no `releases/<v>/` yet) a release before go-live, and no schema
+   bump is needed. `goLive` is `skip_serializing_if = None`, so every manifest published before keeps its exact bytes. The
+   path sits under `channels/`, so Caddy's `no-store` rule, the token check and bb-api's `channel_of()` (it splits
+   `channels/<c>.…` at the first `.`) already gate it per channel.
+2. **Sequence.** A scheduled release takes the next channel sequence at build time; `next_sequence` also counts the scheduled
+   pointer and cancelled ones (`channels/.cancelled/`, hidden: never synced or served), so a sequence is never reused. The
+   launcher keeps its own anti-rollback key `"<ch>.scheduled"`; the channel's `highestSequence` is raised only by the channel
+   pointer, so applying a live scheduled release never makes the (older) channel pointer look like a rollback.
+3. **Validity rule** = version newer than the channel's release (not sequence): a hotfix 1.0.1 published while 1.1.0 is
+   scheduled keeps 1.1.0 scheduled; a regular 1.2.0 makes it stale. A rollback (old version) keeps it scheduled too
+   (`unschedule` if that is not wanted).
+4. **Clock.** `effective_now = min(local, feed Date header)` (`predownload::parse_http_date`, IMF-fixdate). A wrong-behind PC
+   clock only delays; the channel pointer move or the next check fixes it. Offline: no scheduled release is used.
+5. **Where it lives.** Objects in `downloads/` (the plan's `Source::Downloaded` already reuses them; no new staging format).
+   `predownload.json` records the objects (feed + already-downloaded ones) so `prune_parts` keeps their `.part` files;
+   `after_apply` / `reconcile` delete leftovers once applied, cancelled or superseded (only after an online answer for the
+   scheduled pointer: `Fetched::scheduled_checked`).
+6. **Shell.** Separate slot `Shell::predl` (+ cancel flag, progress, `Stopped` reason) so Play stays enabled; events
+   `predownload-progress` / `predownload-state`; commands `predownload_start` / `predownload_pause`; `engine_check` returns
+   `scheduled` (version, goLive, bytesTotal/bytesPresent, complete, running, stopped); `engine_state.predownload`. Any
+   update/repair/install stops it with reason `update`, waits ≤ 30 s, and resumes it afterwards. Tray "Pause / resume"
+   pauses it too; quit cancels it (resumes on the next scheduler round). Scheduler: pre-download when `autoPredownload` +
+   `backgroundDownloads` + window allow (also while the game runs: bandwidth "while playing" applies); wakes at `goLive` + 2 s;
+   applies a fully pre-downloaded release (`downloadBytes == 0`) outside the update window too.
+7. **`Engine::fetch` returns the live release** (scheduled once live), so update, Play, verify and version history agree.
+8. **Publisher go-live without the key**: the scheduled bytes and signature are copied verbatim (release, history, channel
+   pointer, in that order), so the signing key can stay offline on release day. Re-signing is needed only when the channel
+   moved to or past the scheduled sequence.
+9. **Tests.** `bb-manifest` (goLive validation, liveness, old-struct parse), `bb-update/tests/predownload.rs` (8: old path
+   ignores it, binding/replay/signature, clock, never touches the game, go-live from staged objects with 0 requests,
+   pointer move, pause/resume/Range/bandwidth, hotfix keeps `.part`, cancel discards), `bb-publish` T-SCHED (7 incl. CLI),
+   `bb-client/tests/predownload_service.rs` (3: façade selection, feed clock, pinned/broken pointer), `tests/e2e/predownload.rs`
+   (publisher → HTTP feed → engine), `src-tauri` `scheduler_wakes_at_go_live` + settings table + command registration,
+   `engine-ts/test/predownload-logic.test.ts` (5). Mock shots `game-predl-{available,downloading,paused,ready}`, `settings-predl`.
