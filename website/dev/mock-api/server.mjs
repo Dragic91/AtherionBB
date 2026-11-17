@@ -29,6 +29,7 @@ function reset() {
   db.failures = new Map(); // account → count
   db.usedCaptcha = new Set();
   db.realm = 'online';
+  db.bugs = []; // bug reports (POST /v1/bugs)
 }
 reset();
 
@@ -284,6 +285,34 @@ on('GET', '/v1/account', (req, res, { s }) => {
 on('GET', '/v1/account/characters', (req, res, { s }) => {
   const a = db.accounts[s.account];
   json(res, 200, db.characters.filter((c) => c.accountId === a.id).map((c) => ({ name: c.name, level: c.level, race: c.race, class: c.class, online: c.online, guid: c.guid })));
+}, 'web');
+
+// bug reports (bb-api routes/bugs.rs): same checks, in memory
+const BUG_CATEGORIES = ['gameplay', 'quest', 'item', 'npc', 'launcher', 'website', 'other'];
+on('POST', '/v1/bugs', (req, res, { b, s }) => {
+  const a = db.accounts[s.account];
+  const fields = [];
+  const category = String(b.category ?? '').trim().toLowerCase();
+  const title = String(b.title ?? '').replace(/\s+/g, ' ').trim();
+  const text = String(b.body ?? '').replace(/\r\n/g, '\n').trim();
+  if (!BUG_CATEGORIES.includes(category)) fields.push({ field: 'category', code: 'invalid_input', message: `Pick a category: ${BUG_CATEGORIES.join(', ')}.` });
+  if ([...title].length < 5 || [...title].length > 120) fields.push({ field: 'title', code: 'invalid_input', message: 'Use 5–120 characters.' });
+  if ([...text].length < 10 || [...text].length > 8000) fields.push({ field: 'body', code: 'invalid_input', message: 'Describe the problem in 10–8000 characters.' });
+  if (fields.length) return err(res, 400, 'invalid_input', fields[0].message, { field: fields[0].field, fields });
+  let character = null;
+  if (b.characterGuid) {
+    const c = db.characters.find((x) => x.guid === b.characterGuid && x.accountId === a.id);
+    if (!c) return err(res, 400, 'invalid_input', 'Pick one of your own characters', { field: 'characterGuid' });
+    character = c.name;
+  }
+  const recent = db.bugs.filter((x) => x.account === s.account && now() - x.t < 3_600_000).length;
+  if (recent >= 5) return err(res, 429, 'rate_limited', 'Too many attempts', { retryAfter: 3600 });
+  const r = { id: db.bugs.length + 1, account: s.account, t: now(), category, title, body: text, character, zone: String(b.zone ?? '').trim() || null, clientVersion: b.clientVersion ?? null, launcherVersion: b.launcherVersion ?? null, source: 'web', diagnosticsAttached: !!b.diagnostics, status: 'open', staffNote: null, createdAt: iso(now()), updatedAt: iso(now()) };
+  db.bugs.push(r);
+  json(res, 201, { id: r.id, status: r.status, createdAt: r.createdAt });
+}, 'web');
+on('GET', '/v1/bugs/mine', (req, res, { s }) => {
+  json(res, 200, { reports: db.bugs.filter((x) => x.account === s.account).reverse().map(({ account, t, ...r }) => r) });
 }, 'web');
 
 on('POST', '/v1/account/rules/accept', (req, res, { b, s }) => {
