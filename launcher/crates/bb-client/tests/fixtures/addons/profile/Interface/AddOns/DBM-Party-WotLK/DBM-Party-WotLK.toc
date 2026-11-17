@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: DBM - Party (WotLK)
+## Dependencies: DBM-Core
+## LoadOnDemand: 1
+## Version: 4.52
+PartyWotLK.lua

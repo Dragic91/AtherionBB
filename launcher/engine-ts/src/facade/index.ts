@@ -20,6 +20,9 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import * as raw from "../index";
 import type * as R from "../types";
 import type {
+  AddonCatalog,
+  AddonDeleteResult,
+  AddonEnableResult,
   AddonProfile,
   BugForm,
   BugReport,
@@ -90,6 +93,7 @@ export { parseDeepLink, type DeepLink } from "./deeplink";
 export { BUG_BODY, BUG_CATEGORIES, BUG_CATEGORY_LABEL, BUG_STATUS_LABEL, BUG_STATUSES, BUG_TITLE, bugFormErrors, normalizeBugReport } from "./bug-logic";
 export type { BugField } from "./bug-logic";
 import { bugFormErrors, normalizeBugReport } from "./bug-logic";
+export * from "./addon-logic";
 
 export * from "./types";
 
@@ -508,6 +512,30 @@ export async function componentsSet(ids: string[]): Promise<Component[]> {
 
 export async function userAddonsGet(): Promise<UserAddon[]> {
   return raw.addons.userAddons();
+}
+/** Every add-on folder of the active profile (.toc metadata, feed components marked) + the characters' AddOns.txt. */
+export async function addonsCatalog(): Promise<AddonCatalog> {
+  try {
+    return await raw.addons.catalog();
+  } catch (e) {
+    throw err(e);
+  }
+}
+/** Enable / disable for one character key ("ACCOUNT/Realm/Name") or null = all characters. WTF is backed up first. */
+export async function addonsEnable(character: string | null, changes: { folder: string; enabled: boolean }[]): Promise<AddonEnableResult> {
+  try {
+    return await raw.addons.enable(character, changes);
+  } catch (e) {
+    throw err(e);
+  }
+}
+/** Delete one of the player's own add-ons (Recycle Bin when possible). */
+export async function addonsDelete(folder: string): Promise<AddonDeleteResult> {
+  try {
+    return await raw.addons.remove(folder);
+  } catch (e) {
+    throw err(e);
+  }
 }
 /** Components update together with releases; there is no separate add-on catalog yet. */
 export async function addonUpdatesGet(): Promise<AddonUpdateInfo[]> {

@@ -4,6 +4,9 @@
 import * as data from "./mock-data";
 import { FRESH, setShopEmitter } from "./mock-shop";
 import type {
+  AddonCatalog,
+  AddonDeleteResult,
+  AddonEnableResult,
   AddonProfile,
   BugForm,
   BugReport,
@@ -459,6 +462,40 @@ export async function addonProfileSave(name: string, components: string[]): Prom
   addonProfiles = [...addonProfiles, { id: `ap-${Date.now()}`, name, components, active: false }];
   return clone(addonProfiles);
 }
+
+// ---- the player's own add-ons (AddOns.txt per character; mock keeps them in memory)
+let userCat: AddonCatalog = clone(data.addonCatalog);
+export async function addonsCatalog(): Promise<AddonCatalog> {
+  await wait(150);
+  return clone({ ...userCat, gameRunning: engine.play === "GameRunning" });
+}
+export async function addonsEnable(character: string | null, changes: { folder: string; enabled: boolean }[]): Promise<AddonEnableResult> {
+  await wait(400);
+  if (engine.play === "GameRunning") throw fail("game_running", "close the game first");
+  const cs = userCat.characters.filter((c) => character === null || c.key === character);
+  if (!cs.length) throw fail("no_character", "no character has logged in with this profile yet");
+  for (const c of cs) {
+    for (const ch of changes) {
+      const k = Object.keys(c.entries).find((x) => x.toLowerCase() === ch.folder.toLowerCase()) ?? ch.folder;
+      c.entries[k] = ch.enabled;
+    }
+    c.hasFile = true;
+  }
+  return { backup: { path: "C:\Users\you\AppData\Local\Atherion\wtf-backups\WTF-pristine-addons.zip", files: 41, bytes: 912_000 }, files: cs.map((c) => `WTF/Account/${c.key}/AddOns.txt`) };
+}
+export async function addonsDelete(folder: string): Promise<AddonDeleteResult> {
+  await wait(300);
+  if (engine.play === "GameRunning") throw fail("game_running", "close the game first");
+  const a = userCat.addons.find((x) => x.folder === folder);
+  if (!a || a.managed) throw fail("managed_addon", `${folder} is installed by the release`);
+  userCat.addons = userCat.addons.filter((x) => x !== a);
+  for (const x of userCat.addons) {
+    x.dependents = x.dependents.filter((d) => d !== folder);
+    if (x.deps.includes(folder)) x.missingDeps = [...new Set([...x.missingDeps, folder])];
+  }
+  return { folder, recycled: true, movedTo: null };
+}
+export * from "$engine/facade/addon-logic";
 
 export async function openFolder(_kind: FolderKind): Promise<void> {}
 export async function openExternal(_key: ExternalKey | string): Promise<void> {}

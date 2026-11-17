@@ -735,3 +735,70 @@ export interface PlaySessions {
 
 // P20.16 shop shapes (= the /v1/shop/* JSON)
 export type * from "./shop-types";
+
+// ---- the player's own add-ons (Interface\AddOns + WTF AddOns.txt; bb-client addons.rs)
+
+/** One folder in Interface\AddOns with its .toc header (colour codes stripped). */
+export interface AddonEntry {
+  folder: string;
+  /** <Folder>\<Folder>.toc exists (without it the client ignores the folder) */
+  hasToc: boolean;
+  title: string;
+  notes: string;
+  version: string;
+  author: string;
+  /** ## Interface: (null when missing) */
+  interface: number | null;
+  /** Dependencies / RequiredDeps / Dep* */
+  deps: string[];
+  optionalDeps: string[];
+  savedVariables: string[];
+  savedVariablesPerCharacter: string[];
+  loadOnDemand: boolean;
+  /** false: ## DefaultState: disabled */
+  defaultEnabled: boolean;
+  /** installed by a release (feed component or core folder): never deleted from the add-ons page */
+  managed: boolean;
+  /** the feed component that installed it */
+  component: string | null;
+  /** Interface missing or older than the game's (30300) */
+  outdated: boolean;
+  tooNew: boolean;
+  /** required dependencies that are not installed */
+  missingDeps: string[];
+  /** installed add-ons that require this one */
+  dependents: string[];
+}
+
+/** A character folder WTF\Account\<ACCOUNT>\<Realm>\<Name>\ and the lines of its AddOns.txt. */
+export interface AddonCharacter {
+  account: string;
+  realm: string;
+  name: string;
+  /** "ACCOUNT/Realm/Name", the target sent back to addonsEnable */
+  key: string;
+  hasFile: boolean;
+  entries: Record<string, boolean>;
+}
+
+export interface AddonCatalog {
+  /** the game's Interface version (30300) */
+  interface: number;
+  gameRunning: boolean;
+  addons: AddonEntry[];
+  characters: AddonCharacter[];
+}
+
+export interface AddonEnableResult {
+  /** the WTF backup made before writing */
+  backup: { path: string; files: number; bytes: number };
+  /** AddOns.txt files written (relative to the profile) */
+  files: string[];
+}
+
+export interface AddonDeleteResult {
+  folder: string;
+  recycled: boolean;
+  /** when the Recycle Bin was not possible: where the folder was moved inside the profile */
+  movedTo: string | null;
+}

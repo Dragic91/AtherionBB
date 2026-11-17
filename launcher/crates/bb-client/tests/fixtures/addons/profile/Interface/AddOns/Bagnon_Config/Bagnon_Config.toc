@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: Bagnon |cff00ffffConfig|r
+## Dep1: Bagnon
+## LoadOnDemand: 1
+## DefaultState: disabled
+config.lua

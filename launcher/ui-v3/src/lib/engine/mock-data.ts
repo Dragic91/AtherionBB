@@ -3,6 +3,8 @@
 // (website/dist-feed/news.json, docs/PROGRESS.md) instead of invented lore, so screenshots stay plausible; the
 // "Mock" pill (bottom-left) marks every mock screen.
 import type {
+  AddonCatalog,
+  AddonEntry,
   AddonProfile,
   ArmoryResult,
   CarouselSlide,
@@ -403,5 +405,38 @@ export const diagnostics: Diagnostics = {
     "system/free-space.txt",
     "client/Errors/ (newest 3)",
     "client/Logs/ (newest 3)",
+  ],
+};
+
+// ---- the player's own add-ons (Interface\AddOns + WTF AddOns.txt), invented sample folders
+const ua = (folder: string, o: Partial<AddonEntry> = {}): AddonEntry => ({
+  folder, hasToc: true, title: folder, notes: "", version: "", author: "", interface: 30300, deps: [], optionalDeps: [],
+  savedVariables: [], savedVariablesPerCharacter: [], loadOnDemand: false, defaultEnabled: true, managed: false, component: null,
+  outdated: false, tooNew: false, missingDeps: [], dependents: [], ...o,
+});
+export const ADDON_REALM = "Atherion - Warcraft Reborn";
+export const addonCatalog: AddonCatalog = {
+  interface: 30300,
+  gameRunning: false,
+  addons: [
+    ua("AtherionUI", { title: "Atherion UI Fixes", notes: "Interface fixes shipped with every release", version: "1.2.0", managed: true }),
+    ua("Bagnon", { notes: "Single window displays for your inventory and bank", version: "1.7.6", author: "Tuller", savedVariables: ["BagnonGlobalSettings"], dependents: ["Bagnon_Config", "Bagnon_Forever"] }),
+    ua("Bagnon_Config", { title: "Bagnon Config", notes: "Options panel for Bagnon", version: "1.7.6", author: "Tuller", deps: ["Bagnon"], loadOnDemand: true }),
+    ua("Bagnon_Forever", { title: "Bagnon Forever", notes: "View the bags of your other characters", version: "1.7.6", author: "Tuller", deps: ["Bagnon"], savedVariables: ["BagnonForeverDB"] }),
+    ua("DBM-Core", { title: "<DBM> Core", notes: "Deadly Boss Mods: warnings and timers for boss fights", version: "4.52", author: "Tandanu & Nitram", optionalDeps: ["DBM-GUI"], savedVariables: ["DBM_SavedOptions"], savedVariablesPerCharacter: ["DBM_UsedProfile"], dependents: ["DBM-GUI", "DBM-MC", "DBM-Party-Classic"] }),
+    ua("DBM-GUI", { title: "<DBM> GUI", notes: "Options for Deadly Boss Mods", version: "4.52", author: "Tandanu & Nitram", deps: ["DBM-Core"], loadOnDemand: true }),
+    ua("DBM-MC", { title: "<DBM> Molten Core", version: "4.52", deps: ["DBM-Core"], loadOnDemand: true }),
+    ua("DBM-Party-Classic", { title: "<DBM> Party (Classic)", version: "4.52", deps: ["DBM-Core"], loadOnDemand: true }),
+    ua("Gatherer", { notes: "Remembers where you found herbs, ore and treasure", version: "3.1.14", author: "Norganna", deps: ["LibSwag"], missingDeps: ["LibSwag"], savedVariables: ["GatherItems"] }),
+    ua("MyBagsLayout", { title: "My Bags Layout", notes: "Personal bag layout", version: "2.1", interface: 20400, outdated: true }),
+    ua("OldStuff", { hasToc: false, interface: null, outdated: true }),
+    ua("OmniCC", { notes: "Cooldown count for everything", version: "3.1.4", author: "Tuller", savedVariables: ["OmniCC4Config"] }),
+    ua("Questie", { notes: "Quest givers, objectives and turn-ins on your map", version: "9.4.1", managed: true, component: "addon.questie" }),
+    ua("Recount", { notes: "Damage and healing meter", version: "4.0.2", author: "Elsia", optionalDeps: ["Ace3"], savedVariables: ["RecountDB"] }),
+  ],
+  characters: [
+    { account: "THORGRIM", realm: ADDON_REALM, name: "Brannoc", key: `THORGRIM/${ADDON_REALM}/Brannoc`, hasFile: true, entries: { Recount: false, Gatherer: true } },
+    { account: "THORGRIM", realm: ADDON_REALM, name: "Hildra", key: `THORGRIM/${ADDON_REALM}/Hildra`, hasFile: false, entries: {} },
+    { account: "THORGRIM", realm: ADDON_REALM, name: "Thorgrim", key: `THORGRIM/${ADDON_REALM}/Thorgrim`, hasFile: true, entries: { "DBM-Core": true, "DBM-GUI": true, MyBagsLayout: false, Gatherer: false, Bagnon_Forever: false } },
   ],
 };

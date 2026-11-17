@@ -278,8 +278,12 @@ replacement for `client/scripts/05-apply-ultra-cvars.ps1`.
   component another enabled one depends on.
 - Ownership: files from a component are recorded in `state.json`; removal deletes only unmodified owned files and prunes
   empty dirs; modified owned files move to `.bronzebeard\preserved\<version>\…`.
-- Unmanaged folders in `Interface\AddOns\` are shown read-only as "Your addons" (Title/Version/Notes from the `.toc`,
-  colour escapes stripped). If a new component's folder collides with an unmanaged folder, that component is blocked
+- Unmanaged folders in `Interface\AddOns\` are listed under "Your addons" (`bb_client::addons`: `.toc` Title/Notes/
+  Version/Author/Interface/deps/SavedVariables, colour escapes stripped; grouped by family, search, missing-dependency
+  and out-of-date (≠ 30300) flags). On/off per character or all characters is written to
+  `WTF\Account\<ACC>\<Realm>\<Char>\AddOns.txt` (`Name: enabled|disabled`, unknown lines kept; an existing
+  account-level `AddOns.txt` is edited for "all") only while the game is closed and after a WTF backup; delete goes to
+  the Recycle Bin (else `.bronzebeard\deleted-addons\`); add-on sets travel as `ATHA1.` share codes. If a new component's folder collides with an unmanaged folder, that component is blocked
   with "a folder with this name already exists" + "Replace (keep a backup)".
 - "Open AddOns folder" creates it if needed. Addons are never auto-installed unless `components[].default` is true
   and this is the first install of the profile.
