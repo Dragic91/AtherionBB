@@ -204,6 +204,9 @@ const SCENE_CAT: Record<string, string> = {
   mounts: 'ls-eastern-kingdoms', pets: 'ls-zulgurub', toys: 'ls-gnomeregan', appearances: 'ls-blackwing-lair', weapons: 'ls-blackwing-lair',
   armor: 'ls-scholomance', convenience: 'ls-deeprun-tram', services: 'ls-uldaman', guild: 'ls-alterac-valley', bundles: 'ls-blackrock-depths',
   'bazaar-tokens': 'ls-blackrock-depths',
+  // bb-api's live slugs (the short ones above are the mock's)
+  'character-services': 'ls-uldaman', 'guild-services': 'ls-alterac-valley', 'spell-visuals': 'ls-blackwing-lair', 'misc-appearances': 'ls-blackwing-lair',
+  'pet-cosmetics': 'ls-zulgurub', 'scrolls-and-tomes': 'ls-deeprun-tram', 'lp-items': 'ls-deeprun-tram',
 };
 const SCENE_WORD: Array<[RegExp, string]> = [
   [/blizzard|snow|frost|glacial|ice|winter/i, 'ls-snowgrave'], [/fire|flam|molten|ember|infern/i, 'ls-molten-core'], [/fel|nightmar|risen|shadow|dusk|catacomb/i, 'ls-scholomance'],
@@ -214,9 +217,11 @@ const SCENE_WORD: Array<[RegExp, string]> = [
 export const SIDE_CAT: Record<string, string> = {
   mounts: 'mount', pets: 'pet', toys: 'toy', appearances: 'vanity', weapons: 'vanity', armor: 'oldvanity', convenience: 'hearthstone',
   guild: 'item', bundles: 'featured', 'bazaar-tokens': 'progressionbag', services: 'special',
+  'character-services': 'special', 'guild-services': 'item', 'spell-visuals': 'vanity', 'misc-appearances': 'oldvanity', 'pet-cosmetics': 'pet',
+  'scrolls-and-tomes': 'item', 'lp-items': 'item',
 };
 /** Lucide glyph standing in for product art in builds without client art. */
-export const GLYPH: Record<string, 'star' | 'package' | 'shield' | 'gift' | 'coins' | 'key' | 'user'> = { bundles: 'package', services: 'user', guild: 'shield', 'bazaar-tokens': 'coins', convenience: 'key', toys: 'gift' };
+export const GLYPH: Record<string, 'star' | 'package' | 'shield' | 'gift' | 'coins' | 'key' | 'user'> = { bundles: 'package', services: 'user', guild: 'shield', 'character-services': 'user', 'guild-services': 'shield', 'bazaar-tokens': 'coins', convenience: 'key', toys: 'gift' };
 
 export interface Visual { kind: 'render' | 'banner' | 'icon'; img: string | null; scene: string | null; icon: string | null; model: string | null; cut?: boolean }
 type Look = { sku: string; name: string; icon: string | null; category: string | null; kind?: string };
