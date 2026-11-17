@@ -317,6 +317,8 @@ export interface EngineEvents {
   "close-requested": null;
   /** the window was maximized (true) or restored (false): the maximize button swaps its glyph */
   "window-maximized": boolean;
+  /** a validated `atherion://` link opened the launcher (src-tauri/src/deeplink.rs); the UI navigates there */
+  "deep-link": import("./deeplink").DeepLink;
 }
 
 /** Local client-art cache (D-032): extracted at runtime from the player's own client, never bundled. */

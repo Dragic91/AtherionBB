@@ -51,6 +51,8 @@ import type {
   WtfBackup,
 } from "./types";
 export { isUnread, newsSeenId, newlySeen, patchSeenId, unreadNewsCount } from "$engine/facade/qol-logic";
+import { parseDeepLink, type DeepLink } from "$engine/facade/deeplink";
+export { parseDeepLink, type DeepLink };
 
 export const IS_MOCK = true;
 
@@ -583,6 +585,15 @@ let whatsNew: WhatsNew | null =
   MOCK_Q.get("dialog") === "whats-new" || MOCK_Q.has("whatsnew")
     ? { version: "0.4.0", previous: "0.3.0", notes: ["### New", "- **What's new** after every launcher update", "- Unread markers on news and patch notes", "- Play time and recent sessions on the Stats page", "", "### Fixed", "- The Shop badge no longer flickers after a delivery"].join("\n") }
     : null;
+// ?deeplink=atherion://armory/Thorgrim acts like a launcher started from that link (cold start); the same rules as
+// the shell (an invalid link is ignored). UI tests can push a running-window link with window.__bbMockEmit("deep-link", …).
+let pendingLink: DeepLink | null = MOCK_Q.get("deeplink") ? parseDeepLink(MOCK_Q.get("deeplink")!) : null;
+if (MOCK_Q.get("deeplink") && !pendingLink) console.warn("deep link ignored", MOCK_Q.get("deeplink"));
+export async function deepLinkTake(): Promise<DeepLink | null> {
+  const l = pendingLink;
+  pendingLink = null;
+  return l;
+}
 export async function whatsNewGet(): Promise<WhatsNew | null> {
   return clone(whatsNew);
 }

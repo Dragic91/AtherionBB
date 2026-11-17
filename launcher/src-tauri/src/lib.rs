@@ -4,6 +4,7 @@
 pub mod account;
 pub mod art;
 pub mod commands;
+pub mod deeplink;
 pub mod engine;
 pub mod logging;
 pub mod model;
@@ -191,6 +192,7 @@ pub fn run() {
     let mut builder = tauri::Builder::default();
     if !portable {
         // must be the first plugin: a second launch focuses the running window and exits
+        // feature `deep-link`: an `atherion://` argv of the second process reaches deeplink::handle (on_open_url below)
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             tracing::info!("second instance started; focusing the running launcher");
             if let Some(w) = app.get_webview_window("main") {
@@ -201,6 +203,8 @@ pub fn run() {
         }));
     }
     builder
+        // `atherion://` links (deeplink.rs); the scheme is registered by the installer, not at runtime
+        .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -212,6 +216,7 @@ pub fn run() {
         .manage(shop_state)
         .manage(qol_state)
         .manage(model::ModelState::new(&paths.local_dir))
+        .manage(deeplink::DeepLinkState::default())
         // client-origin art lives outside the bundle (D-032), served from %LOCALAPPDATA% only
         .register_uri_scheme_protocol(art::SCHEME, |ctx, req| {
             art::protocol(ctx.app_handle(), &req)
@@ -321,7 +326,8 @@ pub fn run() {
             qol::whats_new_dismiss,
             qol::news_seen_get,
             qol::news_seen_mark,
-            qol::play_sessions_get
+            qol::play_sessions_get,
+            deeplink::deep_link_take
         ])
         .setup(move |app| {
             let st = app.state::<AppState>();
@@ -357,6 +363,16 @@ pub fn run() {
             selfupdate::start_scheduler(app.handle().clone());
             art::ensure(app.handle());
             shop::start_poll(app.handle().clone());
+            {
+                use tauri_plugin_deep_link::DeepLinkExt as _;
+                let h = app.handle().clone();
+                app.deep_link()
+                    .on_open_url(move |e| deeplink::handle(&h, &e.urls()));
+                // cold start from a link: kept as pending until the UI takes it (deep_link_take)
+                if let Ok(Some(urls)) = app.deep_link().get_current() {
+                    deeplink::handle(app.handle(), &urls);
+                }
+            }
             Ok(())
         })
         .on_window_event(|window, event| {

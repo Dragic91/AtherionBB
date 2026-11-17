@@ -5,8 +5,9 @@
 .DESCRIPTION
   PASS only when the installed tree is exactly the allow-list (app exe, uninstaller, tools\mpqcli.exe, feed.json) with
   no raster image / BLP / MPQ / DBC bytes anywhere, the exe and installer carry an Authenticode signature by the
-  project code-signing certificate (CN=Atherion Code Signing 2026b; unless -AllowUnsigned), and the uninstaller removes the folder and the Add/Remove Programs
-  entry again. Silent uninstall answers "keep game files" (the hook's default).
+  project code-signing certificate (CN=Atherion Code Signing 2026b; unless -AllowUnsigned), the installer registers the atherion:// URL scheme
+  (HKCU\Software\Classes\atherion -> the installed exe; src-tauri/src/deeplink.rs), and the uninstaller removes the folder, the Add/Remove
+  Programs entry and the scheme again. An existing installation's keys (scheme included) are saved first and restored at the end. Silent uninstall answers "keep game files" (the hook's default).
 .EXAMPLE
   powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish\check-installer.ps1 launcher\target\installer\Atherion-Launcher_0.4.0_x64-setup.exe
 #>
@@ -16,9 +17,10 @@ $Installer = (Resolve-Path $Installer).Path
 $dir = Join-Path ([IO.Path]::GetTempPath()) ("bb-installer-check-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
 $uninstKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Atherion Launcher'
 $prevKey = Test-Path $uninstKey
-# a real installation on this PC shares these per-user keys (Add/Remove entry, install location): save and restore them
+$schemeKey = 'HKCU:\Software\Classes\atherion'
+# a real installation on this PC shares these per-user keys (Add/Remove entry, install location, URL scheme): save and restore them
 $saved = @{}
-foreach ($k in 'HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Atherion Launcher', 'HKCU\Software\Atherion\Atherion Launcher') {
+foreach ($k in 'HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Atherion Launcher', 'HKCU\Software\Atherion\Atherion Launcher', 'HKCU\Software\Classes\atherion') {
   if (-not (Test-Path ('Registry::HKEY_CURRENT_USER' + $k.Substring(4)))) { continue }
   $f = Join-Path ([IO.Path]::GetTempPath()) ("bb-reg-" + [guid]::NewGuid().ToString('N') + '.reg')
   cmd /c "reg.exe export `"$k`" `"$f`" /y >nul 2>&1"
@@ -51,6 +53,12 @@ foreach ($f in $Installer, (Join-Path $dir 'AtherionLauncher.exe'), (Join-Path $
   Write-Output ("  signature {0}: {1} signer={2}" -f (Split-Path $f -Leaf), $s.Status, $s.SignerCertificate.Subject)
   if (-not $signed -and -not $AllowUnsigned) { $fail += "unsigned $(Split-Path $f -Leaf)" }
 }
+# atherion:// deep links: the Tauri NSIS template writes the scheme declared in tauri.conf.json plugins.deep-link
+$cmd = (Get-ItemProperty -Path "$schemeKey\shell\open\command" -ErrorAction SilentlyContinue).'(default)'
+$want = '"' + (Join-Path $dir 'AtherionLauncher.exe') + '" "%1"'
+$proto = (Get-ItemProperty -Path $schemeKey -ErrorAction SilentlyContinue).'URL Protocol'
+Write-Output "  atherion:// scheme command: $cmd"
+if ($cmd -ne $want -or $null -eq $proto) { $fail += "atherion:// scheme not registered (want $want)" }
 $hadKey = Test-Path $uninstKey
 $u = Start-Process -FilePath (Join-Path $dir 'uninstall.exe') -ArgumentList '/S' -Wait -PassThru
 Start-Sleep 2   # the NSIS uninstaller copies itself to %TEMP% and returns early
@@ -58,6 +66,8 @@ for ($i = 0; $i -lt 30 -and (Test-Path $dir); $i++) { Start-Sleep 1 }
 Write-Output "uninstall exit $($u.ExitCode); folder left: $(Test-Path $dir); Add/Remove entry before $hadKey after $(Test-Path $uninstKey)"
 if (Test-Path $dir) { $fail += 'install folder not removed'; Get-ChildItem $dir -Recurse | ForEach-Object { "    left: $($_.FullName)" } }
 if (Test-Path $uninstKey) { $fail += 'uninstall entry left' }
+Write-Output "atherion:// scheme left after uninstall: $(Test-Path $schemeKey)"
+if (Test-Path $schemeKey) { $fail += 'atherion:// scheme left after uninstall' }
 # forget the temp install location so a later interactive install suggests the default folder again
 Remove-Item 'HKCU:\Software\Atherion\Atherion Launcher' -Recurse -ErrorAction SilentlyContinue
 if ((Test-Path 'HKCU:\Software\Atherion') -and -not (Get-ChildItem 'HKCU:\Software\Atherion')) { Remove-Item 'HKCU:\Software\Atherion' -ErrorAction SilentlyContinue }

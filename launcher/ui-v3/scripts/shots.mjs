@@ -45,6 +45,12 @@ export const SHOTS = {
   "armory": "page=armory&scenario=ready&maintenance=0",
   // armory 3D view: the mock has no client data, so the viewer shows its neutral placeholder
   "armory-3d": "page=armory&scenario=ready&maintenance=0 | scroll:main=300",
+  // atherion:// deep links (cold start: the mock's ?deeplink= acts like the shell's pending link). the link names one
+  // mock armory character (Thorgrim is the default first hit); no page= so the link beats the start page.
+  "deeplink-armory": "deeplink=atherion%3A%2F%2Farmory%2FYsolde&scenario=ready&maintenance=0",
+  "deeplink-shop": "deeplink=atherion%3A%2F%2Fshop%2Fmount-big-battle-bear&scenario=ready&maintenance=0",
+  // invalid (digit in the name): ignored, the launcher opens its start page as usual
+  "deeplink-invalid": "deeplink=atherion%3A%2F%2Farmory%2FYsolde1&scenario=ready&maintenance=0",
   "database": "page=database&scenario=ready&maintenance=0",
   "screenshots": "page=screenshots&scenario=ready&maintenance=0",
   "stats": "page=stats&scenario=ready&maintenance=0",

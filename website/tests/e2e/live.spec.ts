@@ -2,7 +2,7 @@
 // Real: the armory reads the synthetic BBWTEST fixtures (tests/e2e/real/fixtures.sh) and the realm state comes from
 // the real tables, so the forced-state tests (setRealm) run only against the mock.
 import { expect, test } from '@playwright/test';
-import { DEFAULT, FX, IS_REAL, expectedBeacon, resetMock, setRealm } from './helpers.ts';
+import { DEFAULT, FX, IS_REAL, PUBLIC, expectedBeacon, resetMock, setRealm } from './helpers.ts';
 
 test.beforeEach(async ({ request }) => resetMock(request));
 
@@ -27,6 +27,20 @@ test('armory search → character → guild; hidden and GM characters never show
   await expect(roster).not.toContainText('Secretalt'); // per-character hide
   await expect(roster).not.toContainText('Shadowmoss'); // account hidden
   await expect(roster).not.toContainText('Gamemaster'); // GM
+});
+
+test('character page opens the launcher (atherion:// deep link) with a get-the-launcher fallback @mobile', async ({ page }) => {
+  for (const [base, fallback, label] of [[DEFAULT, '/connect/', 'How to connect'], [PUBLIC, '/download/', 'Download']] as const) {
+    await page.goto(`${base}/armory/character/Thorgrim/`);
+    const cta = page.getByTestId('armory-launcher');
+    await expect(cta).toHaveText('View in 3D in the Atherion Launcher');
+    await expect(cta).toHaveAttribute('href', 'atherion://armory/Thorgrim');
+    await expect(cta).toHaveClass(/btn--primary/);
+    const fb = page.getByTestId('armory-launcher-fallback');
+    await expect(fb).toHaveAttribute('href', fallback);
+    await expect(fb).toHaveText(label);
+    expect((await page.request.get(base + fallback)).status()).toBe(200);
+  }
 });
 
 test('hidden, GM and unknown characters all look the same: not found', async ({ page }) => {

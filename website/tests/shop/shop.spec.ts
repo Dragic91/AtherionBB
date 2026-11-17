@@ -70,6 +70,8 @@ test('wishlist with sale alerts, owned flags and a bundle priced for what you ow
   await expect(page.locator('.lines .owned')).toHaveText("Rikki's Pith Helmet");
   await page.goto(`${SITE}/shop/item/?sku=v-176142`);
   await expect(page.getByText('In your collection')).toBeVisible();
+  // atherion:// deep link: the launcher opens the same offer
+  await expect(page.getByTestId('shop-launcher')).toHaveAttribute('href', 'atherion://shop/v-176142');
 });
 
 test('quick buy with one confirmation, then Undo returns the points', async ({ page }) => {

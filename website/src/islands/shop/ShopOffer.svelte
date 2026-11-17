@@ -12,6 +12,7 @@
   import OfferArt from './OfferArt.svelte';
   import ProductCard from './ProductCard.svelte';
   import SIcon from './SIcon.svelte';
+  import { shopLink } from '../../lib/launcher-link.ts';
   import { addToCart, apiErr, boot, cancelOrder, clock, CLASS_NAMES, iconUrl, KIND, left, loginHref, ORIGIN, placeOrder, shop, hasFemale, setGender, takeEarly, tick, toggleWish, visual, type Offer, type Order, type ShopArt } from './shop.svelte.ts';
 
   // 3D viewer slot: the P20 renders pipeline adds ./ModelViewer.svelte (three.js; props src = .glb URL, poster, label).
@@ -173,6 +174,7 @@
       </div>
       <div class="pbox__more">
         {#if o.traits.giftable}<button class="btn btn--small" type="button" onclick={() => openDlg('gift')}><SIcon name="gift" />Send as a gift</button>{/if}
+        {#if shopLink(o.sku)}<a class="btn btn--small" href={shopLink(o.sku)} data-testid="shop-launcher" title="Opens this offer in the Atherion launcher"><SIcon name="play" />Open in launcher</a>{/if}
         <button class="btn btn--small" type="button" aria-pressed={isWished} onclick={async () => { const r = await toggleWish({ ...o!, wishlisted: isWished }); if (r !== null) wished = r; }}><SIcon name="heart" />{isWished ? 'On your wishlist' : 'Wishlist'}</button>
       </div>
       <p class="pbox__fine">The price is in Donation Points and is what you pay: no hidden fees. You can undo an order for {shop.config?.cancelSecs ?? 60} seconds.</p>
