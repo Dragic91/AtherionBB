@@ -75,7 +75,13 @@ fn lists_body_attachments() {
     let client = std::env::var("BB_CLIENT").expect("BB_CLIENT");
     let mut files = ClientFiles::open(client.as_ref()).unwrap();
     let m = bb_model::m2::parse_model(&files.read("Character/Human/Male/HumanMale.m2").unwrap()).unwrap();
-    println!("bones {}", m.bone_pivots.len());
+    println!("bones {} stand {}", m.bone_pivots.len(), m.stand.len());
+    for (i, k) in m.stand.iter().enumerate() {
+        let big = k.translation.iter().chain(k.scale.iter()).any(|v| v.abs() > 10.0 || v.is_nan());
+        if big || i < 3 {
+            println!("bone {i} parent {} t {:?} r {:?} s {:?}", k.parent, k.translation, k.rotation, k.scale);
+        }
+    }
     for b in [0usize, 1, 147, 203, 209, 212, 218, 219] {
         println!("bone {b} pivot {:?}", m.bone_pivots.get(b));
     }

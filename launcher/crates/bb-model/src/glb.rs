@@ -184,7 +184,7 @@ mod tests {
 
     #[test]
     fn writes_a_valid_glb_with_only_visible_geosets() {
-        let v = |x: f32| Vertex { pos: [x, 0.0, 1.0], normal: [0.0, 0.0, 1.0], uv: [0.0, 0.0] };
+        let v = |x: f32| Vertex { pos: [x, 0.0, 1.0], normal: [0.0, 0.0, 1.0], uv: [0.0, 0.0], bones: [0; 4], weights: [0; 4] };
         let model = Model {
             vertices: vec![v(0.0), v(1.0), v(2.0)],
             textures: vec![Texture { kind: 1, file: String::new() }],
@@ -192,6 +192,7 @@ mod tests {
             attachments: vec![],
             bone_pivots: vec![],
             bone_parents: vec![],
+            stand: vec![],
         };
         let skin = Skin {
             indices: vec![0, 1, 2],

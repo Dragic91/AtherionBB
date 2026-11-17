@@ -13,6 +13,7 @@ use bb_client::blp::Rgba;
 use crate::compose::{self, Region};
 use crate::glb::Part;
 use crate::m2::{self, Model, Skin};
+use crate::pose;
 use crate::{CharSection, ClientFiles, ItemDisplayInfo, ModelError, char_sections, item_display_info};
 
 /// Equipment slots as the armory names them.
@@ -221,7 +222,13 @@ pub fn dress(files: &mut ClientFiles, t: &Tables, look: &Look) -> Result<(Vec<Lo
     let (dir, prefix) = race_files(look.race).ok_or_else(|| ModelError::Missing(format!("race {}", look.race)))?;
     let sex_name = if look.female { "Female" } else { "Male" };
     let body_path = format!("Character\\{dir}\\{sex_name}\\{dir}{sex_name}.m2");
-    let (model, skin) = load_model(files, &body_path).ok_or_else(|| ModelError::Missing(body_path.clone()))?;
+    let (mut model, skin) = load_model(files, &body_path).ok_or_else(|| ModelError::Missing(body_path.clone()))?;
+    let globals = pose::globals(&model.stand);
+    if !globals.is_empty() {
+        for v in &mut model.vertices {
+            (v.pos, v.normal) = pose::skin(&globals, v.pos, v.normal, v.bones, v.weights);
+        }
+    }
 
     let skin_row = t.section(look, 0, 0, look.skin).ok_or_else(|| ModelError::Missing("skin".into()))?;
     let mut body = files.texture(&skin_row.texture[0])?;
@@ -282,11 +289,18 @@ pub fn dress(files: &mut ClientFiles, t: &Tables, look: &Look) -> Result<(Vec<Lo
 
     let mut parts = vec![];
     let mut attach = |files: &mut ClientFiles, name: &str, path: String, tex: &str, folder: &str, attachment: u32| {
-        let Some(at) = model.attachment(attachment) else { return };
-        let Some((m, s)) = load_model(files, &path) else { return };
+        let Some(a) = model.attachments.iter().find(|a| a.id == attachment).copied() else { return };
+        let place = match globals.get(a.bone as usize) {
+            Some(g) => pose::mul(g, &pose::translate(a.pos)),
+            None => pose::translate(model.attachment(attachment).unwrap_or(a.pos)),
+        };
+        let Some((mut m, s)) = load_model(files, &path) else { return };
+        for v in &mut m.vertices {
+            (v.pos, v.normal) = (pose::point(&place, v.pos), pose::direction(&place, v.normal));
+        }
         let item_tex = files.texture(&format!("Item\\ObjectComponents\\{folder}\\{}.blp", stem(tex))).ok();
         let textures = m.textures.iter().map(|tx| if tx.kind == 0 { files.texture(&tx.file).ok() } else { item_tex.clone() }).collect();
-        parts.push(Loaded { name: name.into(), model: m, skin: s, textures, offset: at });
+        parts.push(Loaded { name: name.into(), model: m, skin: s, textures, offset: [0.0; 3] });
     };
     if let Some(i) = item(Slot::Head) {
         let suffix = format!("{prefix}{}", if look.female { "F" } else { "M" });
