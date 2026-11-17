@@ -144,6 +144,7 @@ pub async fn detail(State(st): State<AppState>, ClientIp(ip): ClientIp, Path((ki
 async fn item(st: &AppState, id: u32) -> ApiResult<Value> {
     let mut cols = vec![
         "entry",
+        "displayid",
         "name",
         "description",
         "Quality",
@@ -203,7 +204,7 @@ async fn item(st: &AppState, id: u32) -> ApiResult<Value> {
         "armor": r.i("armor"), "damage": {"min": r.of("dmg_min1"), "max": r.of("dmg_max1"), "type": r.i("dmg_type1"), "delayMs": r.i("delay")},
         "sellPrice": r.i("SellPrice"), "buyPrice": r.i("BuyPrice"), "maxDurability": r.i("MaxDurability"),
         "allowableClass": r.i("AllowableClass"), "allowableRace": r.i("AllowableRace"), "itemSet": r.i("itemset"), "stackable": r.i("stackable"),
-        "stats": stats, "spells": spells,
+        "stats": stats, "spells": spells, "displayId": r.i("displayid"),
     }))
 }
 
