@@ -152,7 +152,7 @@
   h2 { margin: 6px 0 6px; font-size: 1.62rem; font-weight: 700; line-height: 1.15; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6); }
   .copy p { margin: 0 0 14px; color: rgba(255, 255, 255, 0.82); font-size: 0.95rem; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
   .buy { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
-  .ends { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--scrim) 60%, transparent); color: var(--accent); font-size: 0.82rem; font-weight: 600; }
+  .ends { display: inline-flex; align-items: center; white-space: nowrap; gap: 5px; height: 26px; padding: 0 9px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--scrim) 60%, transparent); color: var(--accent); font-size: 0.82rem; font-weight: 600; }
   .cta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .ghosted { border-color: rgba(255, 255, 255, 0.4); background: color-mix(in srgb, var(--scrim) 45%, transparent); }
   .ghosted:hover:not(:disabled) { border-color: #fff; background: color-mix(in srgb, var(--scrim) 65%, transparent); }

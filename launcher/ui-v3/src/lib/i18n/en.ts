@@ -692,7 +692,7 @@ export const en = {
   "race.draenei": "Draenei",
   // ── shop: balance, cards, prices, search ──
   "bal.label": "{dp} balance",
-  "bal.labelPending": "{dp}, {n} on the way",
+  "bal.labelPending": "{dp} ({n} on the way)",
   "bal.yours": "Your balance",
   "bal.onTheWay": "On the way",
   "bal.orders": { one: "{n} order", other: "{n} orders" },

@@ -144,7 +144,7 @@
   .sub { color: var(--text-2); font-size: 0.94rem; }
   .cc { color: var(--cls); font-weight: 600; }
   .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 24px; }
-  .facts div { padding: 10px 12px; border-radius: var(--r-s); background: var(--bg-raised); }
+  .facts div { min-width: 0; padding: 10px 12px; border-radius: var(--r-s); background: var(--bg-raised); overflow-wrap: anywhere; hyphens: auto; }
   dt { font-family: var(--f-head); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
   dd { margin: 2px 0 0; font-weight: 600; color: var(--text); }
   /* 3D view left of the gear list (the 2D sheet stays the fallback: crest, facts, equipment) */

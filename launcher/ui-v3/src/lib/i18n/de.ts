@@ -691,7 +691,7 @@ export const de: Dict = {
   "race.draenei": "Draenei",
   // ── Shop: Guthaben, Karten, Preise, Suche ──
   "bal.label": "Guthaben {dp}",
-  "bal.labelPending": "{dp}, {n} unterwegs",
+  "bal.labelPending": "{dp} ({n} unterwegs)",
   "bal.yours": "Dein Guthaben",
   "bal.onTheWay": "Unterwegs",
   "bal.orders": { one: "{n} Bestellung", other: "{n} Bestellungen" },
@@ -1146,7 +1146,7 @@ export const de: Dict = {
   "game.realmOffline": "Realm offline",
   "game.realmUnknown": "Realmstatus unbekannt",
   "game.characters": "Charaktere",
-  "game.up": "seit {t} online",
+  "game.up": "seit {t}",
   "game.lastPlayed": "Zuletzt gespielt:",
   "game.viewMore": "Mehr",
   "game.viewLess": "Weniger",

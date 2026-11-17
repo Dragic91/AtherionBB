@@ -133,7 +133,8 @@
   .sq { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--r-xs); background: var(--surface); color: var(--text-2); }
   .sq:hover:not(:disabled) { background: var(--control); color: var(--text); }
   .sq:disabled { color: var(--text-4); cursor: default; }
-  .tabs { display: flex; height: 100%; gap: 4px; margin-left: 14px; }
+  /* long translations (es/fr/de/ru) shrink the tabs (ellipsis as the last resort) instead of pushing the bell off-screen */
+  .tabs { display: flex; height: 100%; gap: 4px; margin-left: 14px; min-width: 0; flex: 0 1 auto; }
   .tab {
     position: relative;
     padding: 0 12px;
@@ -146,6 +147,10 @@
     letter-spacing: 0.03em;
     text-transform: uppercase;
     white-space: nowrap;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     transition: color var(--t-fast);
   }
   .tab:hover { color: var(--text); }
@@ -163,5 +168,9 @@
     .tabs { margin-left: 4px; gap: 0; }
     .tab { padding: 0 9px; font-size: 0.98rem; }
     .tab.active::after { left: 9px; right: 9px; }
+  }
+  @media (max-width: 1100px) {
+    .tab { padding: 0 7px; letter-spacing: 0.01em; font-size: 0.94rem; }
+    .tab.active::after { left: 7px; right: 7px; }
   }
 </style>

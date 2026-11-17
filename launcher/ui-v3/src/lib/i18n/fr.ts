@@ -691,7 +691,7 @@ export const fr: Dict = {
   "race.draenei": "Draeneï",
   // ── shop: balance, cards, prices, search ──
   "bal.label": "Solde : {dp}",
-  "bal.labelPending": "{dp}, {n} en cours",
+  "bal.labelPending": "{dp} ({n} en cours)",
   "bal.yours": "Votre solde",
   "bal.onTheWay": "En cours",
   "bal.orders": { one: "{n} commande", other: "{n} commandes" },
