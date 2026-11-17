@@ -1,4 +1,6 @@
 <script lang="ts">
+  import ItemTooltip from "$lib/components/ItemTooltip.svelte";
+  import { itemTip } from "$lib/itemtip.svelte";
   import { icon as iconUrl, artFallback } from "$lib/art";
   import * as engine from "$lib/engine";
   import type { DbResult, DbType } from "$lib/engine";
@@ -60,7 +62,7 @@
           {#each results as r (r.type + r.id)}
             <tr>
               <td><span class="ty"><Icon name={icon[r.type]} size={14} />{r.type}</span></td>
-              <td><span class="nm-c"><span class="ico"><img src={iconUrl(r.icon)} use:artFallback alt="" loading="lazy" /></span><span class="nm {r.quality ? `q-${r.quality}` : ''}">{r.name}</span></span></td>
+              <td><span class="nm-c"><span class="ico"><img src={iconUrl(r.icon)} use:artFallback alt="" loading="lazy" /></span><span class="nm {r.quality ? `q-${r.quality}` : ''}" use:itemTip={r.type === "item" ? r.id : 0}>{r.name}</span></span></td>
               <td class="dim">{r.subtitle}</td>
               <td class="num">{r.level ?? "—"}</td>
               <td class="num mono dim">{r.id}</td>
@@ -71,6 +73,8 @@
     {/if}
   </section>
 </div>
+
+<ItemTooltip />
 
 <style>
   .res { padding: 8px 12px 12px; overflow-x: auto; }

@@ -39,8 +39,7 @@ import type {
   SystemInfo,
   UserAddon,
   VerifyReport,
-  WtfBackup,
-} from "./types";
+  WtfBackup, DbItemDetail } from "./types";
 import type * as S from "./facade/shop-types";
 import type { NewsSeen, PlaySessions, WhatsNew } from "./facade/types";
 
@@ -236,6 +235,7 @@ export const account = {
   armorySearchGuilds: (q: string) => call<ArmoryGuildHit[]>("armory_search", { q, kind: "guild" }),
   armoryCharacter: (name: string) => call<ArmoryCharacter>("armory_character", { name }),
   dbSearch: (kind: DbKind, q: string, page = 1) => call<DbSearchResult>("db_search", { kind, q, page }),
+  dbItem: (id: number) => call<DbItemDetail>("db_detail", { kind: "item", id }),
   content: (kind: ContentKind) => call<ContentFeed>("content_get", { kind }),
   realmStatus: () => call<ApiRealmStatus>("realm_status_api"),
 };

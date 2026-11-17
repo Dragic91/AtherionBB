@@ -1,4 +1,6 @@
 <script lang="ts">
+  import ItemTooltip from "$lib/components/ItemTooltip.svelte";
+  import { itemTip } from "$lib/itemtip.svelte";
   import Avatar from "$lib/components/Avatar.svelte";
   import { crest, crestIcon, specArt, icon as iconUrl, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
@@ -99,7 +101,7 @@
             {#each sel.equipment as e}
               <li>
                 <span class="slot">{e.slot}</span>
-                <button class="item q-{e.quality}" onclick={() => app.go("database")}><span class="ico">{#if !e.icon && inShell && itemIconUrl(e.displayId)}<img src={itemIconUrl(e.displayId)} use:clientIcon={iconUrl(undefined)} alt="" loading="lazy" />{:else}<img src={iconUrl(e.icon)} use:artFallback alt="" loading="lazy" />{/if}</span>{e.item}</button>
+                <button class="item q-{e.quality}" use:itemTip={e.itemId} onclick={() => app.go("database")}><span class="ico">{#if !e.icon && inShell && itemIconUrl(e.displayId)}<img src={itemIconUrl(e.displayId)} use:clientIcon={iconUrl(undefined)} alt="" loading="lazy" />{:else}<img src={iconUrl(e.icon)} use:artFallback alt="" loading="lazy" />{/if}</span>{e.item}</button>
                 <span class="il num">{e.itemLevel}</span>
               </li>
             {/each}
@@ -111,6 +113,8 @@
     {/if}
   </div>
 </div>
+
+<ItemTooltip />
 
 <style>
   .split { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }

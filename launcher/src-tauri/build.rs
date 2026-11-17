@@ -80,6 +80,7 @@ fn main() {
             "armory_search",
             "armory_character",
             "db_search",
+            "db_detail",
             "content_get",
             "feed_channels",
             "realm_status_api",

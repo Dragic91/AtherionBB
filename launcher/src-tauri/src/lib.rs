@@ -291,6 +291,7 @@ pub fn run() {
             account::armory_search,
             account::armory_character,
             account::db_search,
+            account::db_detail,
             account::content_get,
             account::feed_channels,
             account::realm_status_api,

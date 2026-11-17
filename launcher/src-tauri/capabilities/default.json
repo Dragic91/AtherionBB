@@ -79,6 +79,7 @@
     "allow-armory-search",
     "allow-armory-character",
     "allow-db-search",
+    "allow-db-detail",
     "allow-content-get",
     "allow-feed-channels",
     "allow-realm-status-api",
