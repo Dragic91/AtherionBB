@@ -187,6 +187,14 @@ _art = importlib.util.module_from_spec(_spec2)
 _spec2.loader.exec_module(_art)
 put('Interface\\Glues\\MainMenu\\AtherionLogo.blp', _art.blp_bytes(),
     'own: brand/atherion/client/AtherionLogo.png (owner logo) via build_client_art.py', 'bronzebeard')
+# (d) 0.4.5 (owner 2026-11-17, "in game it still shows the Ascension logo"): the Path to Ascension micro button's three
+#     textures carry Project Ascension's round logo. Same frame (patch-A original, resized x4), crest in the disc.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from blp2png import load_blp
+for _st in ('Up', 'Down', 'Disabled'):
+    _rel = f'Interface/BUTTONS/UI-MicroButton-Ascension-{_st}.blp'
+    put(_rel.replace('/', '\\'), _art.blp_bytes(image=_art.micro_button_image(load_blp(ci_find(f'{Z}/fromA', _rel)), _st)),
+        f'own: owner crest in the Data\\patch-A.MPQ micro button frame ({_st}), build_client_art.micro_button_image', 'client')
 put('Interface\\Glues\\RealmList\\Atherion.blp', read(ci_find(f'{Z}/fromA', 'Interface/GLUES/RealmList/Bronzebeard.blp')),
     'original: Data\\patch-A.MPQ Interface\\GLUES\\RealmList\\Bronzebeard.blp, byte copy under the Atherion card image key', 'client')
 cs_i = next(i for i, r in enumerate(rows) if r[0] == 'Interface\\GlueXML\\CharacterSelect.xml')

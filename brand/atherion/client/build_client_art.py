@@ -62,6 +62,43 @@ def wotlk_logo_image():
     return canvas
 
 
+CREST_MASTER = os.path.join(HERE, '..', 'atherion-crest-trim.png')    # the brand kit's trimmed crest (real alpha)
+MICRO_SCALE = 4                    # 32x64 original -> 128x256: the client stretches any size to the button, crest stays crisp
+MICRO_DISC = (15.5, 43.0, 11.0)    # centre x, centre y, radius (32x64 px) of the round logo inside the button frame
+
+
+def micro_button_image(original, state):
+    """Atherion version of Interface\\Buttons\\UI-MicroButton-Ascension-<state>.blp (the Path to Ascension micro button,
+    which showed Project Ascension's logo). `original` is the client's own 32x64 texture (RGBA); its frame is kept
+    (resized x4) and only the round logo disc is replaced by the owner's crest. state: 'Up', 'Down' (pressed: crest
+    25 % darker, where the pressed original draws its disc) or 'Disabled' (greyscale, dimmed, like the original)."""
+    from PIL import ImageDraw, ImageEnhance, ImageOps
+    s = MICRO_SCALE
+    cx, cy, r = (v * s for v in MICRO_DISC)
+    if state == 'Down':                # the pressed original draws its disc at (13, 45), measured from its warm pixels
+        cx, cy, r = 13.0 * s, 45.0 * s, 11.5 * s
+    base = original.convert('RGBA').resize((original.width * s, original.height * s), Image.LANCZOS)
+    mask = Image.new('L', base.size, 0)
+    ImageDraw.Draw(mask).ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+    dark = Image.new('RGBA', base.size, (14, 11, 9, 255))
+    base = Image.composite(dark, base, mask)
+    crest = Image.open(CREST_MASTER).convert('RGBA')
+    crest = crest.crop(crest.getchannel('A').getbbox())
+    d = round(2 * r * 0.98)
+    crest = crest.convert('RGBa').resize((round(d * crest.width / crest.height), d), Image.LANCZOS).convert('RGBA')
+    off = 0
+    if state == 'Down':
+        crest = Image.merge('RGBA', (*ImageEnhance.Brightness(crest.convert('RGB')).enhance(0.75).split(), crest.getchannel('A')))
+    elif state == 'Disabled':
+        g = ImageEnhance.Brightness(ImageOps.grayscale(crest.convert('RGB'))).enhance(0.7)
+        crest = Image.merge('RGBA', (g, g, g, crest.getchannel('A')))
+    layer = Image.new('RGBA', base.size, (0, 0, 0, 0))
+    layer.paste(crest, (round(cx - crest.width / 2) + off, round(cy - crest.height / 2) + off))
+    clipped = Image.new('RGBA', base.size, (0, 0, 0, 0))
+    clipped.paste(layer, (0, 0), Image.composite(layer.getchannel('A'), Image.new('L', base.size, 0), mask))
+    return Image.alpha_composite(base, clipped)
+
+
 def blp_bytes(png_path=PNG, image=None):
     im = (image if image is not None else Image.open(png_path)).convert('RGBA')
     W, H = im.size

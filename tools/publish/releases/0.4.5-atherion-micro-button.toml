@@ -1,0 +1,32 @@
+# Client patch 0.4.5: 0.4.4 + the Path to Ascension micro button (Interface\BUTTONS\UI-MicroButton-Ascension-Up/Down/
+# Disabled.blp) shows the owner's Atherion crest instead of Project Ascension's round logo (owner 2026-11-17: "in game it
+# still shows the Ascension logo"). The patch-A frame is kept (resized x4 to 128x256), only the disc is replaced
+# (brand/atherion/client/build_client_art.micro_button_image). Build: client/patches/z03/build_mpq.sh 0.4.5 (mpqcli
+# 0.12.0, D-017a): 388 members (0.4.4: 385), read-back 0 mismatches, 0 extra, DBFilesClient 0 (unchanged DBC set).
+# Origin "client": the archive holds Ascension-derived members -> private feed only, --public refuses (D-011).
+schema = 1
+version = "0.4.5"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "The Path to Ascension button on the action bar now shows the Atherion crest."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "e863e57"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.5"   # Data/patch-ZYBB.MPQ (sha256 9430a025…9792e97)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"
