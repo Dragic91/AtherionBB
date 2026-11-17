@@ -509,6 +509,7 @@ fn start_op_with(
     // one writer in downloads/: a running pre-download pauses now and resumes after this op (§3.13)
     let interrupted = crate::predownload::stop(&app, "update");
     let kind = kind.to_string();
+    crate::taskbar::started(&app);
     emit_state(
         &app,
         json!({"event": "started", "kind": kind, "profile": profile}),
@@ -524,6 +525,7 @@ fn start_op_with(
         match r {
             Ok(v) => {
                 tracing::info!(kind, profile = spec.id, "engine op finished");
+                crate::taskbar::ended(&app, crate::taskbar::Outcome::Done);
                 // first install on a fresh PC: the client art (D-032) can be extracted only now
                 crate::art::ensure(&app);
                 emit_state(
@@ -533,6 +535,14 @@ fn start_op_with(
             }
             Err(e) => {
                 tracing::warn!(kind, code = e.code, "engine op failed: {}", e.message);
+                crate::taskbar::ended(
+                    &app,
+                    if e.code == "paused" {
+                        crate::taskbar::Outcome::Paused
+                    } else {
+                        crate::taskbar::Outcome::Failed
+                    },
+                );
                 if matches!(
                     e.code,
                     "paused" | "feed_unreachable" | "download_failed" | "feed_busy"
@@ -585,6 +595,7 @@ async fn run_op(
                 o.phase = p.phase.to_string();
             }
             *shp.last_progress.lock().expect("progress") = Some(v.clone());
+            crate::taskbar::progress(&app2, p.bytes_done, p.bytes_total);
             let _ = app2.emit("engine-progress", v);
         });
     let playing = sh.game.lock().expect("game").is_some();

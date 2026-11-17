@@ -14,6 +14,7 @@ pub mod qol;
 pub mod selfupdate;
 pub mod settings;
 pub mod shop;
+pub mod taskbar;
 
 use std::sync::Mutex;
 
