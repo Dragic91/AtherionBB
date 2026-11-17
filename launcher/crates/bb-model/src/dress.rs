@@ -12,6 +12,7 @@ use bb_client::blp::Rgba;
 
 use crate::compose::{self, Region};
 use crate::glb::{Part, Rider, Skeleton};
+use crate::glow::{self, Glow, VisualTables};
 use crate::m2::{self, Model, Skin};
 use crate::pose;
 use crate::{
@@ -112,6 +113,8 @@ pub struct Look {
     pub hair_color: u32,
     pub facial_style: u32,
     pub items: Vec<(Slot, u32)>,
+    /// SpellItemEnchantment id per weapon slot (its ItemVisual replaces the item's own glow).
+    pub enchants: Vec<(Slot, u32)>,
 }
 
 /// The client tables dressing needs, read once.
@@ -122,6 +125,8 @@ pub struct Tables {
     pub hair: HashMap<(u32, u32, u32), (u32, bool)>,
     /// (race, sex, variation) -> facial hair geosets [group 1, group 3, group 2]
     pub facial: HashMap<(u32, u32, u32), [u32; 3]>,
+    /// Enchant / item visual chain (weapon glows).
+    pub visuals: VisualTables,
 }
 
 impl Tables {
@@ -148,6 +153,7 @@ impl Tables {
             sections,
             hair,
             facial,
+            visuals: VisualTables::load(files),
         })
     }
 
@@ -249,6 +255,8 @@ pub struct Loaded {
     pub offset: [f32; 3],
     /// For riders (helm, shoulders, weapons): the body bone they hang on and their origin relative to its pivot.
     pub bone: Option<(u16, [f32; 3])>,
+    /// Weapons: the enchant (or the item's own) glow.
+    pub glow: Option<Glow>,
 }
 
 fn load_model(files: &mut ClientFiles, path: &str) -> Option<(Model, Skin)> {
@@ -438,6 +446,7 @@ pub fn dress(
             textures,
             offset: [0.0; 3],
             bone,
+            glow: None,
         });
     };
     if let Some(i) = item(Slot::Head) {
@@ -467,10 +476,26 @@ pub fn dress(
             }
         }
     }
+    let mut glows: Vec<(&str, Glow)> = vec![];
     for (slot, attachment) in [(Slot::MainHand, 1u32), (Slot::OffHand, 2)] {
         if let Some(i) = item(slot)
             && !i.model[0].is_empty()
         {
+            let enchant = look
+                .enchants
+                .iter()
+                .find(|(s, _)| *s == slot)
+                .map_or(0, |e| e.1);
+            if let Some(g) = glow::resolve(files, &t.visuals, i.item_visual, enchant) {
+                glows.push((
+                    if slot == Slot::MainHand {
+                        "main-hand"
+                    } else {
+                        "off-hand"
+                    },
+                    g,
+                ));
+            }
             let weapon = format!("Item\\ObjectComponents\\Weapon\\{}.m2", stem(&i.model[0]));
             let shield = format!("Item\\ObjectComponents\\Shield\\{}.m2", stem(&i.model[0]));
             let (path, folder, at) = if files.read(&weapon).is_ok() {
@@ -492,6 +517,12 @@ pub fn dress(
             );
         }
     }
+    for p in &mut parts {
+        p.glow = glows
+            .iter()
+            .find(|(n, _)| *n == p.name)
+            .map(|(_, g)| g.clone());
+    }
     let mut all = vec![Loaded {
         name: "body".into(),
         model,
@@ -499,6 +530,7 @@ pub fn dress(
         textures,
         offset: [0.0; 3],
         bone: None,
+        glow: None,
     }];
     all.extend(parts);
     Ok((all, groups))
@@ -522,6 +554,7 @@ pub fn glb(files: &mut ClientFiles, t: &Tables, look: &Look) -> Result<Vec<u8>, 
             textures: l.textures.clone(),
             offset: l.offset,
             scale: 1.0,
+            extras: glow_extras(l),
         })
         .collect();
     Ok(crate::glb::export(&parts))
@@ -602,7 +635,14 @@ fn part_of<'a>(l: &'a Loaded, geosets: Option<&'a dyn Fn(u16) -> bool>) -> Part<
         textures: l.textures.clone(),
         offset: l.offset,
         scale: 1.0,
+        extras: glow_extras(l),
     }
+}
+
+/// `{"bbGlow": {color, intensity, kind, source, visual, enchant, effects}}` for a glowing weapon node.
+fn glow_extras(l: &Loaded) -> Option<serde_json::Value> {
+    let g = l.glow.as_ref()?;
+    Some(serde_json::json!({ "bbGlow": serde_json::to_value(g).ok()? }))
 }
 
 #[cfg(test)]
@@ -615,6 +655,7 @@ mod tests {
             sections: vec![],
             hair: [((1, 0, 4), (5, false))].into(),
             facial: [((1, 0, 2), [2, 0, 3])].into(),
+            visuals: VisualTables::default(),
         }
     }
 

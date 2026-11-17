@@ -44,6 +44,33 @@ pub fn item_display_info(dbc: &Dbc) -> HashMap<u32, ItemDisplayInfo> {
         .collect()
 }
 
+/// SpellItemEnchantment.dbc (38 fields in 12340): enchant id -> its ItemVisuals row (0 = no glow), every row.
+/// Field 31 is ItemVisual: 14-29 are the localised name, 30 its locale flags (0x00FF01FE in the Ascension client),
+/// checked on the real table (Crusader 1900 -> ItemVisual 103 -> WhiteGlow_Low; Fiery Weapon 803 -> 25 -> RedFlame_Low).
+pub const ENCHANT_ITEM_VISUAL: usize = 31;
+
+pub fn enchant_visuals(dbc: &Dbc) -> HashMap<u32, u32> {
+    dbc.iter()
+        .map(|r| (r.u32(0), r.u32(ENCHANT_ITEM_VISUAL)))
+        .filter(|(_, v)| *v > 0)
+        .collect()
+}
+
+/// ItemVisuals.dbc (6 fields): id + 5 ItemVisualEffects ids, one per weapon effect attachment slot (0 = none).
+pub fn item_visuals(dbc: &Dbc) -> HashMap<u32, [u32; 5]> {
+    dbc.iter()
+        .map(|r| (r.u32(0), std::array::from_fn(|i| r.u32(1 + i))))
+        .collect()
+}
+
+/// ItemVisualEffects.dbc (2 fields): id + effect model path (`Spells\Enchantments\WhiteGlow_Low.mdx`).
+pub fn item_visual_effects(dbc: &Dbc) -> HashMap<u32, String> {
+    dbc.iter()
+        .map(|r| (r.u32(0), r.str(1).to_string()))
+        .filter(|(_, p)| !p.is_empty())
+        .collect()
+}
+
 /// CharSections.dbc (10 fields in 12340): skin, face, facial hair, hair and underwear textures per race/sex/colour.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CharSection {
@@ -104,6 +131,34 @@ mod tests {
         assert_eq!(info.helmet_geoset_vis, [31, 32]);
         assert_eq!(info.texture[3], "Plate_A_01Silver_Chest_TU");
         assert_eq!(info.item_visual, 155);
+    }
+
+    #[test]
+    fn enchant_visual_chain_by_position() {
+        let mut crusader = vec![0u32; 38];
+        crusader[0] = 1900;
+        crusader[14] = 1;
+        crusader[30] = 0x00FF_01FE;
+        crusader[31] = 103;
+        let mut plain = vec![0u32; 38];
+        plain[0] = 1891;
+        let sie = Dbc::parse(build(38, &[crusader, plain], b"\0Crusader\0")).unwrap();
+        let v = enchant_visuals(&sie);
+        assert_eq!(v.get(&1900), Some(&103));
+        assert!(!v.contains_key(&1891), "no visual, no entry");
+
+        let iv = Dbc::parse(build(6, &[vec![103, 123, 123, 0, 0, 123]], b"\0")).unwrap();
+        assert_eq!(item_visuals(&iv)[&103], [123, 123, 0, 0, 123]);
+
+        let ive = Dbc::parse(build(
+            2,
+            &[vec![123, 1], vec![124, 0]],
+            b"\0Spells\\Enchantments\\WhiteGlow_Low.mdx\0",
+        ))
+        .unwrap();
+        let e = item_visual_effects(&ive);
+        assert_eq!(e[&123], "Spells\\Enchantments\\WhiteGlow_Low.mdx");
+        assert!(!e.contains_key(&124), "empty path dropped");
     }
 
     #[test]

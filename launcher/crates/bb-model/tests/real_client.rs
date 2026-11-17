@@ -99,6 +99,7 @@ fn dresses_a_full_look() {
             (Slot::Waist, 26919),
             (Slot::MainHand, 25360),
         ],
+        enchants: vec![],
     };
     let (parts, groups) = dress::dress(&mut files, &t, &look, true).unwrap();
     for p in &parts {
@@ -171,6 +172,7 @@ fn dresses_every_race_and_sex() {
                     (Slot::Feet, 26925),
                     (Slot::MainHand, 25360),
                 ],
+                enchants: vec![],
             };
             match dress::glb(&mut files, &t, &look) {
                 Ok(glb) => std::fs::write(
@@ -275,6 +277,7 @@ fn dresses_capes_and_tabards() {
             hair_color: 1,
             facial_style: 1,
             items,
+            enchants: vec![],
         };
         let glb = dress::glb(&mut files, &t, &look).unwrap();
         std::fs::write(format!("{dir}/{name}.glb"), glb).unwrap();
@@ -346,10 +349,86 @@ fn exports_an_animated_look() {
             (Slot::Back, 20389),
             (Slot::MainHand, 25360),
         ],
+        enchants: vec![(Slot::MainHand, 1900)],
     };
     let glb = dress::glb_animated(&mut files, &t, &look).unwrap();
     println!("animated GLB {} bytes", glb.len());
     std::fs::write(format!("{dir}/animated.glb"), glb).unwrap();
+}
+
+/// Enchant glows (docs/systems/ARMORY-3D.md "Enchant glows"): the SpellItemEnchantment -> ItemVisuals ->
+/// ItemVisualEffects chain and the colour each effect model's particles give.
+#[test]
+#[ignore = "needs the player's client (BB_CLIENT)"]
+fn resolves_enchant_glows() {
+    use bb_model::glow::{self, GlowKind, VisualTables};
+    let client = std::env::var("BB_CLIENT").expect("BB_CLIENT");
+    let mut files = ClientFiles::open(client.as_ref()).unwrap();
+    let sie = files.dbc("SpellItemEnchantment").unwrap();
+    println!(
+        "SpellItemEnchantment: {} rows x {} fields",
+        sie.len(),
+        sie.field_count()
+    );
+    let crusader = sie.iter().find(|r| r.u32(0) == 1900).unwrap();
+    assert_eq!(
+        crusader.u32(bb_model::ENCHANT_ITEM_VISUAL),
+        103,
+        "Crusader's ItemVisual"
+    );
+    assert!(crusader.str(14).contains("Crusader"));
+    let t = VisualTables::load(&mut files);
+    println!(
+        "{} enchant visuals, {} ItemVisuals, {} effects",
+        t.enchant_visual.len(),
+        t.item_visuals.len(),
+        t.effects.len()
+    );
+    // (enchant, expectation on the colour)
+    type Check = fn([f32; 3]) -> bool;
+    let cases: [(u32, &str, Check); 5] = [
+        (1900, "Crusader: white", |c| c.iter().all(|v| *v > 0.8)),
+        (803, "Fiery: red-orange", |c| {
+            c[0] == 1.0 && c[1] < 0.6 && c[2] < 0.2
+        }),
+        (1894, "Icy Chill: white-blue", |c| c[2] == 1.0 && c[0] > 0.6),
+        (1898, "Lifestealing: purple", |c| {
+            c[0] > 0.4 && c[1] < 0.6 && c[2] > 0.4
+        }),
+        (2564, "Agility: green", |c| {
+            c[1] == 1.0 && c[0] < 0.5 && c[2] < 0.5
+        }),
+    ];
+    for (enchant, what, ok) in cases {
+        let g = glow::resolve(&mut files, &t, 0, enchant).unwrap();
+        println!("{enchant} {what}: {g:?}");
+        assert_eq!(g.source, "particles", "{what}");
+        assert!(ok(g.color), "{what}: {:?}", g.color);
+    }
+    let fiery = glow::resolve(&mut files, &t, 0, 803).unwrap();
+    assert_eq!(fiery.kind, GlowKind::Flame);
+    assert!(
+        glow::resolve(&mut files, &t, 0, 0).is_none(),
+        "no visual, no glow"
+    );
+    // every effect model the tables name: how many give a particle colour
+    let (mut particles, mut other) = (0, vec![]);
+    let mut visuals: Vec<u32> = t.item_visuals.keys().copied().collect();
+    visuals.sort();
+    for v in visuals {
+        match glow::resolve(&mut files, &t, v, 0) {
+            Some(g) if g.source == "particles" => particles += 1,
+            Some(g) => other.push(format!("{v} {} {:?}", g.source, g.effects)),
+            None => {}
+        }
+    }
+    println!(
+        "{particles} item visuals coloured from particles, {} otherwise:",
+        other.len()
+    );
+    for o in &other {
+        println!("  {o}");
+    }
 }
 
 /// Talent Builder data (docs/systems/TALENT-BUILDER.md): the field layouts and what the Reborn trees look like.

@@ -1,6 +1,7 @@
 //! Armory 3D models at runtime (docs/systems/ARMORY-3D.md, D-032). The UI asks for a dressed character as one GLB:
 //! `http://bbmodel.localhost/look.glb?race=3&female=0&skin=2&face=5&hair=7&haircolor=2&facial=4&items=head:17805,chest:27266`
-//! (the `bbmodel` URI scheme, next to `bbart`). The shell builds it with `bb-model` from the player's own client
+//! (the `bbmodel` URI scheme, next to `bbart`). A weapon may carry its enchant as a third part, `mainhand:23543:1900`
+//! (SpellItemEnchantment id): its glow is written into the GLB as `extras.bbGlow` on the weapon node (bb-model `glow`). The shell builds it with `bb-model` from the player's own client
 //! (the profile `art::source_profile` picks), read-only. Nothing of it is bundled or uploaded: GLBs live in memory
 //! (LRU, [`MEM_CAP`]) and in `%LOCALAPPDATA%\Bronzebeard\Launcher\model-cache\` only.
 //!
@@ -27,7 +28,7 @@ pub const MEM_CAP: usize = 20;
 /// GLB files kept in the disk cache (oldest dropped first).
 pub const DISK_CAP: usize = 200;
 /// Disk cache entries are tied to this launcher build (a new dressing recipe never serves an old GLB).
-const RECIPE: &str = concat!(env!("CARGO_PKG_VERSION"), "-animated");
+const RECIPE: &str = concat!(env!("CARGO_PKG_VERSION"), "-animated-glow1");
 
 /// Query key per slot, in the canonical order (also the order the cache key lists them).
 const SLOTS: [(&str, Slot); 13] = [
@@ -73,17 +74,28 @@ pub fn parse_look(query: &str) -> Result<Look, String> {
             "haircolor" => look.hair_color = num("haircolor", &v, 255)?,
             "facial" => look.facial_style = num("facial", &v, 255)?,
             "items" => {
+                // `slot:display` or `slot:display:enchant` (SpellItemEnchantment id; weapon slots only draw it)
                 for pair in v.split(',').filter(|p| !p.is_empty()) {
-                    let (s, d) = pair.split_once(':').ok_or("bad item")?;
+                    let mut it = pair.split(':');
+                    let (s, d) = (it.next().unwrap_or(""), it.next().ok_or("bad item")?);
+                    let e = it.next();
+                    if it.next().is_some() {
+                        return Err("bad item".into());
+                    }
                     let slot = SLOTS
                         .iter()
                         .find(|(k, _)| *k == s)
                         .map(|(_, s)| *s)
                         .ok_or("bad slot")?;
                     let display = num("displayId", d, 10_000_000)?;
+                    let enchant = e.map_or(Ok(0), |e| num("enchantId", e, 10_000_000))?;
                     look.items.retain(|(x, _)| *x != slot);
+                    look.enchants.retain(|(x, _)| *x != slot);
                     if display > 0 {
                         look.items.push((slot, display));
+                        if enchant > 0 && matches!(slot, Slot::MainHand | Slot::OffHand) {
+                            look.enchants.push((slot, enchant));
+                        }
                     }
                 }
             }
@@ -94,6 +106,8 @@ pub fn parse_look(query: &str) -> Result<Look, String> {
     dress::race_files(look.race).ok_or("unknown race")?;
     look.items
         .sort_by_key(|(s, _)| SLOTS.iter().position(|(_, x)| x == s));
+    look.enchants
+        .sort_by_key(|(s, _)| SLOTS.iter().position(|(_, x)| x == s));
     Ok(look)
 }
 
@@ -102,7 +116,10 @@ pub fn look_key(l: &Look) -> String {
     let items: Vec<String> = l
         .items
         .iter()
-        .map(|(s, d)| format!("{}:{d}", slot_key(*s)))
+        .map(|(s, d)| match l.enchants.iter().find(|(x, _)| x == s) {
+            Some((_, e)) => format!("{}:{d}:{e}", slot_key(*s)),
+            None => format!("{}:{d}", slot_key(*s)),
+        })
         .collect();
     format!(
         "r{}f{}s{}fa{}h{}hc{}fs{}|{}",
@@ -656,6 +673,57 @@ mod tests {
         );
         let dup = parse_look("race=1&items=head:5,head:9,feet:0").unwrap();
         assert_eq!(dup.items, [(Slot::Head, 9)], "last wins, 0 = empty");
+    }
+
+    #[test]
+    fn weapons_carry_an_enchant() {
+        let l = parse_look("race=1&items=offhand:7:803,mainhand:23543:1900,chest:5:1891,head:6")
+            .unwrap();
+        assert_eq!(
+            l.items,
+            [
+                (Slot::Head, 6),
+                (Slot::Chest, 5),
+                (Slot::MainHand, 23543),
+                (Slot::OffHand, 7)
+            ]
+        );
+        assert_eq!(
+            l.enchants,
+            [(Slot::MainHand, 1900), (Slot::OffHand, 803)],
+            "only weapon slots keep an enchant"
+        );
+        assert_eq!(
+            look_key(&l),
+            "r1f0s0fa0h0hc0fs0|head:6,chest:5,mainhand:23543:1900,offhand:7:803"
+        );
+        let enc = parse_look("race=1&items=mainhand%3A23543%3A1900").unwrap();
+        assert_eq!(enc.enchants, [(Slot::MainHand, 1900)], "url-encoded colons");
+        let plain = parse_look("race=1&items=mainhand:23543:0").unwrap();
+        assert!(plain.enchants.is_empty(), "0 = no enchant");
+        assert_eq!(
+            look_key(&plain),
+            "r1f0s0fa0h0hc0fs0|mainhand:23543",
+            "same key as the 2-part form"
+        );
+        let re = parse_look("race=1&items=mainhand:5:1900,mainhand:6").unwrap();
+        assert!(
+            re.enchants.is_empty(),
+            "a later entry for the slot drops the old enchant"
+        );
+        let gone = parse_look("race=1&items=mainhand:0:1900").unwrap();
+        assert!(
+            gone.items.is_empty() && gone.enchants.is_empty(),
+            "no weapon, no enchant"
+        );
+        for bad in [
+            "race=1&items=mainhand:5:x",
+            "race=1&items=mainhand:5:1:2",
+            "race=1&items=mainhand:5:-1",
+            "race=1&items=mainhand:5:99999999",
+        ] {
+            assert!(parse_look(bad).is_err(), "{bad}");
+        }
     }
 
     #[test]

@@ -12,6 +12,7 @@
   import { app } from "$lib/app.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { art } from "$lib/art";
+  import { addGlows, glowClock } from "$lib/enchant-glow";
 
   let { query, name }: { query: string | null; name: string } = $props();
 
@@ -44,6 +45,9 @@
   let actions = new Map<string, THREE.AnimationAction>();
   let raf = 0;
   let clips = $state<string[]>([]);
+  // enchant glows (lib/enchant-glow.ts): animated while any weapon glows, frozen under prefers-reduced-motion
+  const glow = glowClock();
+  let glowing = false;
   let clip = $state("");
   let playing = $state(false);
   // backdrops: the client's own loading screens from the local art cache (bbart, D-032), or the plain gradient
@@ -165,6 +169,8 @@
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    // spark sprite size: drawing-buffer pixels per world unit at distance 1
+    glow.px.value = (h * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360));
     render();
   }
 
@@ -199,8 +205,14 @@
       clearModel();
       model = gltf.scene;
       scene.add(model);
+      clock = new T!.Clock();
       setupAnimations(gltf.animations);
       frame();
+      glowing = addGlows(T!, model, glow) > 0;
+      if (glowing) {
+        render();
+        kick();
+      }
       shown = q;
       view = "model";
     } catch (e) {
@@ -216,7 +228,6 @@
   function setupAnimations(list: THREE.AnimationClip[]) {
     if (!T || !model) return;
     mixer = new T.AnimationMixer(model);
-    clock = new T.Clock();
     actions = new Map(list.map((c) => [c.name, mixer!.clipAction(c)]));
     clips = list.map((c) => c.name);
     if (clips.length) selectClip(clips.includes("Stand") ? "Stand" : clips[0], !reduced);
@@ -235,14 +246,23 @@
 
   function setPlaying(on: boolean) {
     playing = on && !!mixer;
+    kick();
+  }
+
+  /** The render loop runs while an animation plays or a weapon glow shimmers (not under reduced motion). */
+  const looping = () => playing || (glowing && !reduced);
+
+  function kick() {
     cancelAnimationFrame(raf);
     clock?.getDelta();
-    if (playing) raf = requestAnimationFrame(tick);
+    if (looping()) raf = requestAnimationFrame(tick);
   }
 
   function tick() {
-    if (!playing || destroyed || !mixer || !clock) return;
-    mixer.update(clock.getDelta());
+    if (destroyed || !clock || !looping()) return;
+    const dt = Math.min(clock.getDelta(), 0.1);
+    if (playing && mixer) mixer.update(dt);
+    if (glowing && !reduced) glow.time.value += dt;
     render();
     raf = requestAnimationFrame(tick);
   }
@@ -276,8 +296,9 @@
   function disposeObject(o: THREE.Object3D) {
     o.traverse((n) => {
       const mesh = n as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      mesh.geometry?.dispose();
+      if (!mesh.isMesh && !(n as THREE.Points).isPoints) return;
+      // a glow shell draws the weapon's own geometry: the weapon mesh disposes it
+      if (!n.userData.bbGlowShared) mesh.geometry?.dispose();
       for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
         for (const v of Object.values(m)) if (v && typeof v === "object" && "isTexture" in v) (v as THREE.Texture).dispose();
         m.dispose();
@@ -290,6 +311,7 @@
     playing = false;
     mixer?.stopAllAction();
     mixer = undefined;
+    glowing = false;
     actions = new Map();
     clips = [];
     clip = "";
