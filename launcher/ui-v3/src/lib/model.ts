@@ -1,6 +1,7 @@
 // Armory 3D: an armory character -> the shell's `bbmodel` URL (src-tauri/src/model.rs). The GLB is built on the
 // player's PC from their own client (D-032); this file only names the look.
 import type { ArmoryResult } from "$lib/engine";
+import type { TextKey } from "$lib/i18n";
 
 /** ChrRaces ids (bb-model `dress::race_id`). */
 const RACES: Record<string, number> = {
@@ -47,6 +48,9 @@ const INVTYPE_SLOT: Record<number, string> = {
   16: "back", 19: "tabard", 13: "mainhand", 17: "mainhand", 21: "mainhand", 14: "offhand", 22: "offhand", 23: "offhand",
 };
 export const tryOnSlot = (inventoryType: number) => INVTYPE_SLOT[inventoryType] ?? null;
+/** The dressing room offers an enchant glow for weapons (one-hand, two-hand, main hand, off hand; not shields or
+ *  held-in-off-hand items, which take no weapon enchant). */
+export const tryOnGlows = (inventoryType: number) => [13, 17, 21, 22].includes(inventoryType);
 
 /** Playable races of the dressing room (ChrRaces id, i18n race key). */
 export const TRY_ON_RACES: [number, string][] = [
@@ -54,11 +58,30 @@ export const TRY_ON_RACES: [number, string][] = [
   [2, "orc"], [5, "undead"], [6, "tauren"], [8, "troll"], [10, "bloodelf"],
 ];
 
-/** `look.glb?...` for one item worn by a default character of `race`/sex; null when the item has no 3D slot. */
-export function tryOnQuery(race: number, female: boolean, inventoryType: number, displayId: number | undefined): string | null {
+/** Slots whose `items=` entry may carry a third part, the enchant (`mainhand:23543:1900`): its glow shows in 3D. */
+const GLOW_SLOTS = new Set(["mainhand", "offhand"]);
+
+/** One `items=` entry: `slot:display`, or `slot:display:enchant` for an enchanted weapon. */
+export function itemEntry(slot: string, displayId: number, enchantId?: number | null): string {
+  return GLOW_SLOTS.has(slot) && enchantId && enchantId > 0 ? `${slot}:${displayId}:${enchantId}` : `${slot}:${displayId}`;
+}
+
+/** Weapon enchants the dressing room offers as a glow preview (SpellItemEnchantment id, i18n key). Their
+ *  ItemVisuals were checked in the client tables (2026-11-17): white, red flame, white flame, purple, green. */
+export const TRY_ON_ENCHANTS: [number, TextKey][] = [
+  [1900, "dressing.enchant.crusader"],
+  [803, "dressing.enchant.fiery"],
+  [1894, "dressing.enchant.icyChill"],
+  [1898, "dressing.enchant.lifestealing"],
+  [2564, "dressing.enchant.agility"],
+];
+
+/** `look.glb?...` for one item worn by a default character of `race`/sex; null when the item has no 3D slot.
+ *  `enchantId` (weapons only) adds that enchant's glow. */
+export function tryOnQuery(race: number, female: boolean, inventoryType: number, displayId: number | undefined, enchantId = 0): string | null {
   const slot = tryOnSlot(inventoryType);
   if (!slot || !displayId) return null;
-  const p = new URLSearchParams({ race: String(race), female: female ? "1" : "0", skin: "0", face: "0", hair: "1", haircolor: "0", facial: "0", items: `${slot}:${displayId}` });
+  const p = new URLSearchParams({ race: String(race), female: female ? "1" : "0", skin: "0", face: "0", hair: "1", haircolor: "0", facial: "0", items: itemEntry(slot, displayId, enchantId) });
   return `look.glb?${p.toString()}`;
 }
 
@@ -72,9 +95,9 @@ export function lookQuery(c: Pick<ArmoryResult, "race" | "gender" | "appearance"
   if (!race || !c.appearance) return null;
   const a = c.appearance;
   const items = c.equipment
-    .map((e) => [SLOTS[e.slot.toLowerCase()], e.displayId] as const)
+    .map((e) => [SLOTS[e.slot.toLowerCase()], e.displayId, e.enchantId] as const)
     .filter(([s, d]) => s && d && d > 0)
-    .map(([s, d]) => `${s}:${d}`);
+    .map(([s, d, en]) => itemEntry(s, d!, en));
   const p = new URLSearchParams({
     race: String(race),
     female: c.gender === "female" ? "1" : "0",

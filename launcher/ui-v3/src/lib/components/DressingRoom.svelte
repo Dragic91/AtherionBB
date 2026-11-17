@@ -4,7 +4,7 @@
   import * as engine from "$lib/engine";
   import { t } from "$lib/i18n";
   import { raceName } from "$lib/i18n/engine-text";
-  import { TRY_ON_RACES, tryOnQuery } from "$lib/model";
+  import { TRY_ON_ENCHANTS, TRY_ON_RACES, tryOnGlows, tryOnQuery } from "$lib/model";
   import CharacterViewer from "./CharacterViewer.svelte";
   import Modal from "./Modal.svelte";
 
@@ -15,6 +15,8 @@
   let loading = $state(true);
   let race = $state(1);
   let female = $state(false);
+  /** enchant glow preview on a weapon (SpellItemEnchantment id, 0 = none) */
+  let enchant = $state(0);
 
   $effect(() => {
     const id = itemId;
@@ -26,7 +28,8 @@
     });
   });
 
-  const query = $derived(item ? tryOnQuery(race, female, item.inventoryType, item.displayId) : null);
+  const glows = $derived(!!item && tryOnGlows(item.inventoryType));
+  const query = $derived(item ? tryOnQuery(race, female, item.inventoryType, item.displayId, glows ? enchant : 0) : null);
 </script>
 
 <Modal title={item?.name ?? t("dressing.title")} eyebrow={t("dressing.title")} {onclose} width={620}>
@@ -38,6 +41,15 @@
           {#each TRY_ON_RACES as [id, key]}<option value={id}>{raceName(key)}</option>{/each}
         </select>
       </label>
+      {#if glows}
+        <label class="field">
+          <span>{t("dressing.enchant")}</span>
+          <select class="input" bind:value={enchant}>
+            <option value={0}>{t("dressing.enchant.none")}</option>
+            {#each TRY_ON_ENCHANTS as [id, key]}<option value={id}>{t(key)}</option>{/each}
+          </select>
+        </label>
+      {/if}
       <div class="sex" role="group" aria-label={t("dressing.race")}>
         <button class="chip" aria-pressed={!female} onclick={() => (female = false)}>{t("dressing.male")}</button>
         <button class="chip" aria-pressed={female} onclick={() => (female = true)}>{t("dressing.female")}</button>

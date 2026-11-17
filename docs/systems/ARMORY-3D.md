@@ -62,3 +62,31 @@ ItemDisplayInfo/CharSections rows (read from the client chain, never a server co
   reset view, screenshot to clipboard or a saved PNG; renderer disposed on destroy). Armory page: viewer left of the
   equipment list, stacked under 820 px; mock/browser builds show a neutral placeholder (`modelStatus` = unavailable).
 - Not yet verified in the real app (needs the owner's client): GLB load, framing, texture colour space, load time.
+
+## Enchant glows (2026-11-17, branch feat/enchant-glow)
+- Query: an `items=` entry may carry a third part, the enchant: `mainhand:23543:1900` (SpellItemEnchantment id). Only
+  `mainhand`/`offhand` keep it; the 2-part form still works and keys the cache the same way. `lib/model.ts`
+  `lookQuery` adds `ArmoryResult.equipment[].enchantId` for weapons; the dressing room offers an "Enchant glow" pick
+  for weapons (Crusader, Fiery Weapon, Icy Chill, Lifestealing, Agility). Model cache recipe bumped (`-animated-glow1`).
+- Chain (bb-model `glow.rs`, `tables.rs`): SpellItemEnchantment field **31** = ItemVisual (verified on the real
+  table: 38 fields, 14-29 name, 30 = name locale flags `0x00FF01FE`; Crusader 1900 -> 103, Fiery 803 -> 25);
+  without an enchant (or for an enchant without a visual) the item's own ItemDisplayInfo field 23 is used.
+  ItemVisuals (id + 5 ItemVisualEffects ids) -> ItemVisualEffects (id + model path, `.mdx` read as `.m2`).
+  A visual row the client lacks (Mongoose 2673 -> 155 in this client) gives no glow, as in game.
+- Colour: the effect model's particle emitters (v264, 476-byte records at header 0x128; colour keys at +268,
+  opacity keys at +284, texture index at +22, offsets measured on the real enchant models), colour keys weighted
+  by opacity, tinted by the particle texture's average colour, brightest channel normalised to 1; intensity
+  0.6 + 0.6 x peak opacity. Real client: 202 of 217 item visuals are coloured this way (Crusader blue-white
+  [0.81, 0.87, 1.0], Fiery red-orange [1.0, 0.34, 0.0], Agility green). The rest (black glows, spell-effect reuse
+  like `Holy_Precast_Low_Hand`) use a keyword table on the model name - **INFERRED** colours (`glow::KEYWORDS`) -
+  and a soft blue-white default. `kind` = flame when the model name says flame/fire/lava, else glow (INFERRED).
+- GLB: the weapon node gets `extras.bbGlow = {color, intensity, kind, source, visual, enchant, effects}`.
+- Viewer (`ui-v3/src/lib/enchant-glow.ts`, used by `CharacterViewer.svelte`): per glowing weapon an additive
+  fresnel shell over the weapon's own geometry (pushed out along normals, bands flowing along the long axis) and
+  30-55 sprite sparks (flames rise in world space). One shared time uniform; the render loop runs while a glow
+  shows; under `prefers-reduced-motion` the glow is drawn frozen and no loop runs. The client's real particle
+  systems, ribbons and the 5 effect attachment points are not reproduced (INFERRED look, not a port).
+- Checks: `cargo test -p bb-model` (DBC field reads, emitter parsing, colour maths, chain), `cargo test --lib model::`
+  in src-tauri (query parsing), real client `BB_CLIENT=... cargo test -p bb-model --test real_client resolves_enchant_glows -- --ignored`.
+  Visual check so far: headless Chromium (SwiftShader) render of a real animated GLB with Crusader and a forced
+  Fiery colour; not yet seen in the running launcher.

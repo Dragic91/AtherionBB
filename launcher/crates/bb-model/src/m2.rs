@@ -379,6 +379,78 @@ pub fn clips(bytes: &[u8], wanted: &[u32]) -> Vec<Clip> {
         .collect()
 }
 
+/// M2 particle emitters (v264): array header at 0x128, 476-byte records. Offsets inside a record were measured on
+/// the 3.3.5a enchant models (Spells\Enchantments\*Glow_Low.m2: the colour keys of WhiteGlow are white, RedFlame
+/// red-orange): texture index u16 at +22, blend mode u8 at +40, the colour FBlock (timestamps +260, C3Vector values
+/// 0-255 at +268), the opacity FBlock (fixed16 values at +284).
+const V264_PARTICLES: usize = 0x128;
+pub const PARTICLE_SIZE: usize = 476;
+const PARTICLE_TEXTURE: usize = 22;
+const PARTICLE_BLEND: usize = 40;
+const PARTICLE_COLORS: usize = 268;
+const PARTICLE_ALPHA: usize = 284;
+
+/// The colour of one particle emitter over a particle's life.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Emitter {
+    /// Index into the model's textures.
+    pub texture: u16,
+    /// 0 opaque, 1 alpha key, 2 alpha, 3 no alpha add, 4 additive, ...
+    pub blend: u8,
+    /// Colour keys, 0-255 per channel.
+    pub colors: Vec<[f32; 3]>,
+    /// Opacity keys, 0-1.
+    pub alpha: Vec<f32>,
+}
+
+/// The particle emitters of a v264 model; emitters with implausible colour data are dropped (not an error, so a
+/// model from another layout only loses its glow colour). Errors only for a file that is no v264 M2.
+pub fn particle_emitters(bytes: &[u8]) -> Result<Vec<Emitter>, M2Error> {
+    let r = Reader(bytes);
+    if bytes.get(..4) != Some(b"MD20") {
+        return Err(M2Error::Magic);
+    }
+    let version = r.u32(4)?;
+    if version != 264 {
+        return Err(M2Error::Version(version));
+    }
+    let Ok((n, off)) = r.array(V264_PARTICLES, PARTICLE_SIZE, "particle emitters") else {
+        return Ok(vec![]);
+    };
+    Ok((0..n.min(64))
+        .filter_map(|i| {
+            let o = off + i * PARTICLE_SIZE;
+            let (nc, oc) = r.array(o + PARTICLE_COLORS, 12, "particle colours").ok()?;
+            if nc == 0 || nc > 16 {
+                return None;
+            }
+            let colors: Vec<[f32; 3]> = (0..nc)
+                .map(|k| [0, 4, 8].map(|c| r.f32(oc + k * 12 + c).unwrap_or(f32::NAN)))
+                .collect();
+            if colors
+                .iter()
+                .flatten()
+                .any(|v| !v.is_finite() || !(-0.5..=255.5).contains(v))
+            {
+                return None;
+            }
+            let alpha = match r.array(o + PARTICLE_ALPHA, 2, "particle alpha") {
+                Ok((na, oa)) if na <= 16 => (0..na)
+                    .filter_map(|k| r.u16(oa + k * 2).ok())
+                    .map(|v| (v as i16).max(0) as f32 / 32767.0)
+                    .collect(),
+                _ => vec![],
+            };
+            Some(Emitter {
+                texture: r.u16(o + PARTICLE_TEXTURE).ok()?,
+                blend: *bytes.get(o + PARTICLE_BLEND)?,
+                colors,
+                alpha,
+            })
+        })
+        .collect())
+}
+
 pub fn parse_skin(bytes: &[u8]) -> Result<Skin, M2Error> {
     let r = Reader(bytes);
     if bytes.get(..4) != Some(b"SKIN") {
@@ -434,6 +506,73 @@ mod tests {
             b.resize(o + v.len(), 0);
         }
         b[o..o + v.len()].copy_from_slice(v);
+    }
+
+    #[test]
+    fn reads_particle_emitter_colours() {
+        let mut m = b"MD20".to_vec();
+        put(&mut m, 4, &264u32.to_le_bytes());
+        put(
+            &mut m,
+            V264_PARTICLES,
+            &[2u32.to_le_bytes(), 0x200u32.to_le_bytes()].concat(),
+        );
+        let e0 = 0x200;
+        let e1 = 0x200 + PARTICLE_SIZE;
+        let data = 0x200 + 2 * PARTICLE_SIZE;
+        put(&mut m, e0 + PARTICLE_TEXTURE, &1u16.to_le_bytes());
+        put(&mut m, e0 + PARTICLE_BLEND, &[4]);
+        put(
+            &mut m,
+            e0 + PARTICLE_COLORS,
+            &[2u32.to_le_bytes(), (data as u32).to_le_bytes()].concat(),
+        );
+        let cols: Vec<u8> = [195.0f32, 14.0, 0.0, 242.0, 177.0, 0.0]
+            .iter()
+            .flat_map(|f| f.to_le_bytes())
+            .collect();
+        put(&mut m, data, &cols);
+        put(
+            &mut m,
+            e0 + PARTICLE_ALPHA,
+            &[3u32.to_le_bytes(), ((data + 24) as u32).to_le_bytes()].concat(),
+        );
+        put(
+            &mut m,
+            data + 24,
+            &[
+                0u16.to_le_bytes(),
+                32767u16.to_le_bytes(),
+                0u16.to_le_bytes(),
+            ]
+            .concat(),
+        );
+        // the second emitter's colours are garbage (another layout): dropped
+        put(
+            &mut m,
+            e1 + PARTICLE_COLORS,
+            &[1u32.to_le_bytes(), ((data + 32) as u32).to_le_bytes()].concat(),
+        );
+        put(
+            &mut m,
+            data + 32,
+            &[
+                f32::NAN.to_le_bytes(),
+                9999.0f32.to_le_bytes(),
+                0f32.to_le_bytes(),
+            ]
+            .concat(),
+        );
+        let em = particle_emitters(&m).unwrap();
+        assert_eq!(em.len(), 1);
+        assert_eq!((em[0].texture, em[0].blend), (1, 4));
+        assert_eq!(em[0].colors, [[195.0, 14.0, 0.0], [242.0, 177.0, 0.0]]);
+        assert_eq!(em[0].alpha, [0.0, 1.0, 0.0]);
+        assert!(particle_emitters(b"MD21").is_err());
+        let mut none = b"MD20".to_vec();
+        put(&mut none, 4, &264u32.to_le_bytes());
+        put(&mut none, 0x140, &[0]);
+        assert!(particle_emitters(&none).unwrap().is_empty());
     }
 
     #[test]

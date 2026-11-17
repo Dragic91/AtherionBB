@@ -38,6 +38,8 @@ pub struct Part<'a> {
     pub offset: [f32; 3],
     /// Uniform scale (attachment models are authored at the body's scale: 1.0).
     pub scale: f32,
+    /// glTF `extras` of the part's node (a weapon's `bbGlow`).
+    pub extras: Option<Value>,
 }
 
 struct Writer {
@@ -140,8 +142,15 @@ impl Writer {
             (aj, aw)
         });
 
-        let mut material_of: std::collections::HashMap<(Option<usize>, bool), usize> = Default::default();
-        let reflective: std::collections::HashSet<u16> = part.skin.batches.iter().filter(|b| b.layer > 0).map(|b| b.submesh).collect();
+        let mut material_of: std::collections::HashMap<(Option<usize>, bool), usize> =
+            Default::default();
+        let reflective: std::collections::HashSet<u16> = part
+            .skin
+            .batches
+            .iter()
+            .filter(|b| b.layer > 0)
+            .map(|b| b.submesh)
+            .collect();
         let mut drawn = std::collections::HashSet::new();
         let mut primitives = vec![];
         for batch in &part.skin.batches {
@@ -313,9 +322,12 @@ pub fn export_animated(
     }
     for (r, rider) in riders.iter().enumerate() {
         let node = nodes.len();
-        nodes.push(
-            json!({"name": rider.part.name, "mesh": 1 + r, "translation": axes(rider.offset)}),
-        );
+        let mut rn =
+            json!({"name": rider.part.name, "mesh": 1 + r, "translation": axes(rider.offset)});
+        if let Some(x) = &rider.part.extras {
+            rn["extras"] = x.clone();
+        }
+        nodes.push(rn);
         if (rider.bone as usize) < n {
             children[rider.bone as usize].push(node);
         } else {
@@ -442,10 +454,12 @@ pub fn export(parts: &[Part]) -> Vec<u8> {
     let mut nodes = vec![];
     for (i, part) in parts.iter().enumerate() {
         meshes.push(w.mesh(part));
-        nodes.push(
-            json!({"name": part.name, "mesh": i, "translation": axes(part.offset),
-                          "scale": [part.scale, part.scale, part.scale]}),
-        );
+        let mut n = json!({"name": part.name, "mesh": i, "translation": axes(part.offset),
+                           "scale": [part.scale, part.scale, part.scale]});
+        if let Some(x) = &part.extras {
+            n["extras"] = x.clone();
+        }
+        nodes.push(n);
     }
     let doc = json!({"scene": 0, "scenes": [{"nodes": (0..nodes.len()).collect::<Vec<_>>()}], "nodes": nodes, "meshes": meshes});
     pack(w, doc)
@@ -520,6 +534,7 @@ mod tests {
                 textures: vec![Some(white)],
                 offset: [0.0; 3],
                 scale: 1.0,
+                extras: None,
             },
             Part {
                 name: "helm".into(),
@@ -529,6 +544,7 @@ mod tests {
                 textures: vec![None],
                 offset: [0.0, 0.0, 2.0],
                 scale: 1.0,
+                extras: Some(json!({"bbGlow": {"color": [1.0, 0.5, 0.0]}})),
             },
         ]);
         assert_eq!(&glb[..4], b"glTF");
@@ -555,5 +571,10 @@ mod tests {
             "z-up turned y-up"
         );
         assert_eq!(doc["nodes"][1]["translation"], json!([0.0, 2.0, 0.0]));
+        assert_eq!(
+            doc["nodes"][1]["extras"]["bbGlow"]["color"],
+            json!([1.0, 0.5, 0.0])
+        );
+        assert!(doc["nodes"][0].get("extras").is_none());
     }
 }

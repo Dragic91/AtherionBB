@@ -9,6 +9,7 @@ pub mod compose;
 mod dbc;
 pub mod dress;
 pub mod glb;
+pub mod glow;
 pub mod m2;
 pub mod pose;
 pub mod spelltext;
@@ -17,7 +18,10 @@ pub mod talentcalc;
 pub mod talents;
 
 pub use dbc::{Dbc, DbcError, Record};
-pub use tables::{CharSection, ItemDisplayInfo, char_sections, item_display_info};
+pub use tables::{
+    CharSection, ENCHANT_ITEM_VISUAL, ItemDisplayInfo, char_sections, enchant_visuals,
+    item_display_info, item_visual_effects, item_visuals,
+};
 
 use std::path::Path;
 
