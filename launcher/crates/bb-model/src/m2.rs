@@ -1,0 +1,228 @@
+//! The subset of the WotLK M2 (MD20, version 264) and .skin formats a static character render needs: vertices,
+//! textures with their type, the texture lookup, and the skin profile's indices, triangles, sub-meshes (geosets)
+//! and batches (which texture a sub-mesh draws with).
+
+#[derive(Debug, thiserror::Error, PartialEq)]
+pub enum M2Error {
+    #[error("not an MD20 model")]
+    Magic,
+    #[error("M2 version {0} (expected 264, WotLK)")]
+    Version(u32),
+    #[error("not a SKIN profile")]
+    SkinMagic,
+    #[error("{0} out of range")]
+    Range(&'static str),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Vertex {
+    pub pos: [f32; 3],
+    pub normal: [f32; 3],
+    pub uv: [f32; 2],
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Texture {
+    /// 0 = the file name below; 1 = character body skin; 2 = cape; 6 = hair; 8 = skin extra (fur), ...
+    pub kind: u32,
+    pub file: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct Model {
+    pub vertices: Vec<Vertex>,
+    pub textures: Vec<Texture>,
+    pub texture_lookup: Vec<u16>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Submesh {
+    /// Geoset id: group * 100 + variant (0 = always-on body).
+    pub id: u16,
+    pub triangle_start: u32,
+    pub triangle_count: u32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Batch {
+    pub submesh: u16,
+    pub texture_combo: u16,
+}
+
+#[derive(Debug, Clone)]
+pub struct Skin {
+    /// Skin vertex index -> model vertex.
+    pub indices: Vec<u16>,
+    /// Triangle corners as skin vertex indices.
+    pub triangles: Vec<u16>,
+    pub submeshes: Vec<Submesh>,
+    pub batches: Vec<Batch>,
+}
+
+struct Reader<'a>(&'a [u8]);
+
+impl Reader<'_> {
+    fn u16(&self, o: usize) -> Result<u16, M2Error> {
+        self.0.get(o..o + 2).map(|b| u16::from_le_bytes([b[0], b[1]])).ok_or(M2Error::Range("u16"))
+    }
+    fn u32(&self, o: usize) -> Result<u32, M2Error> {
+        self.0.get(o..o + 4).map(|b| u32::from_le_bytes(b.try_into().unwrap())).ok_or(M2Error::Range("u32"))
+    }
+    fn f32(&self, o: usize) -> Result<f32, M2Error> {
+        Ok(f32::from_bits(self.u32(o)?))
+    }
+    /// An M2Array header (count, offset) at `o`, checked against the file for `stride`-byte elements.
+    fn array(&self, o: usize, stride: usize, what: &'static str) -> Result<(usize, usize), M2Error> {
+        let (n, off) = (self.u32(o)? as usize, self.u32(o + 4)? as usize);
+        if off.checked_add(n.checked_mul(stride).ok_or(M2Error::Range(what))?).is_none_or(|end| end > self.0.len()) {
+            return Err(M2Error::Range(what));
+        }
+        Ok((n, off))
+    }
+    fn u16s(&self, o: usize, what: &'static str) -> Result<Vec<u16>, M2Error> {
+        let (n, off) = self.array(o, 2, what)?;
+        (0..n).map(|i| self.u16(off + i * 2)).collect()
+    }
+}
+
+const V264_VERTICES: usize = 0x3C;
+const V264_TEXTURES: usize = 0x50;
+const V264_TEXTURE_LOOKUP: usize = 0x80;
+
+pub fn parse_model(bytes: &[u8]) -> Result<Model, M2Error> {
+    let r = Reader(bytes);
+    if bytes.get(..4) != Some(b"MD20") {
+        return Err(M2Error::Magic);
+    }
+    let version = r.u32(4)?;
+    if version != 264 {
+        return Err(M2Error::Version(version));
+    }
+    let (nv, ov) = r.array(V264_VERTICES, 48, "vertices")?;
+    let vertices = (0..nv)
+        .map(|i| {
+            let o = ov + i * 48;
+            Ok(Vertex {
+                pos: [r.f32(o)?, r.f32(o + 4)?, r.f32(o + 8)?],
+                normal: [r.f32(o + 20)?, r.f32(o + 24)?, r.f32(o + 28)?],
+                uv: [r.f32(o + 32)?, r.f32(o + 36)?],
+            })
+        })
+        .collect::<Result<_, M2Error>>()?;
+    let (nt, ot) = r.array(V264_TEXTURES, 16, "textures")?;
+    let textures = (0..nt)
+        .map(|i| {
+            let o = ot + i * 16;
+            let (len, at) = r.array(o + 8, 1, "texture name")?;
+            let name = &bytes[at..at + len];
+            let end = name.iter().position(|&b| b == 0).unwrap_or(len);
+            Ok(Texture { kind: r.u32(o)?, file: String::from_utf8_lossy(&name[..end]).into_owned() })
+        })
+        .collect::<Result<_, M2Error>>()?;
+    Ok(Model { vertices, textures, texture_lookup: r.u16s(V264_TEXTURE_LOOKUP, "texture lookup")? })
+}
+
+pub fn parse_skin(bytes: &[u8]) -> Result<Skin, M2Error> {
+    let r = Reader(bytes);
+    if bytes.get(..4) != Some(b"SKIN") {
+        return Err(M2Error::SkinMagic);
+    }
+    let (ns, os) = r.array(28, 48, "submeshes")?;
+    let submeshes = (0..ns)
+        .map(|i| {
+            let o = os + i * 48;
+            // triangle_start is a u16 that wraps on big models; level (+2) carries the high part
+            let level = r.u16(o + 2)? as u32;
+            Ok(Submesh {
+                id: r.u16(o)?,
+                triangle_start: r.u16(o + 8)? as u32 + (level << 16),
+                triangle_count: r.u16(o + 10)? as u32,
+            })
+        })
+        .collect::<Result<_, M2Error>>()?;
+    let (nb, ob) = r.array(36, 24, "batches")?;
+    let batches = (0..nb)
+        .map(|i| {
+            let o = ob + i * 24;
+            Ok(Batch { submesh: r.u16(o + 4)?, texture_combo: r.u16(o + 16)? })
+        })
+        .collect::<Result<_, M2Error>>()?;
+    Ok(Skin { indices: r.u16s(4, "skin indices")?, triangles: r.u16s(12, "triangles")?, submeshes, batches })
+}
+
+/// Default geosets of a naked character: the body (0), hairstyle `hair` in group 0, and variant 1 of every other
+/// group (bare hands, feet, no cape ...). The full dressing rules replace this per equipped item.
+pub fn default_geoset(id: u16, hair: u16) -> bool {
+    match id / 100 {
+        0 => id == 0 || id == hair,
+        _ => id % 100 == 1,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn put(b: &mut Vec<u8>, o: usize, v: &[u8]) {
+        if b.len() < o + v.len() {
+            b.resize(o + v.len(), 0);
+        }
+        b[o..o + v.len()].copy_from_slice(v);
+    }
+
+    #[test]
+    fn parses_a_minimal_model_and_skin() {
+        let mut m = b"MD20".to_vec();
+        put(&mut m, 4, &264u32.to_le_bytes());
+        put(&mut m, V264_VERTICES, &[1u32.to_le_bytes(), 0x100u32.to_le_bytes()].concat());
+        put(&mut m, V264_TEXTURES, &[1u32.to_le_bytes(), 0x200u32.to_le_bytes()].concat());
+        put(&mut m, V264_TEXTURE_LOOKUP, &[1u32.to_le_bytes(), 0x300u32.to_le_bytes()].concat());
+        let vert: Vec<u8> = [1.0f32, 2.0, 3.0].iter().flat_map(|f| f.to_le_bytes()).collect();
+        put(&mut m, 0x100, &vert);
+        put(&mut m, 0x100 + 32, &[0.25f32.to_le_bytes(), 0.75f32.to_le_bytes()].concat());
+        put(&mut m, 0x200, &[1u32.to_le_bytes(), 0u32.to_le_bytes(), 5u32.to_le_bytes(), 0x280u32.to_le_bytes()].concat());
+        put(&mut m, 0x280, b"Body\0");
+        put(&mut m, 0x300, &0u16.to_le_bytes());
+        let model = parse_model(&m).unwrap();
+        assert_eq!(model.vertices[0].pos, [1.0, 2.0, 3.0]);
+        assert_eq!(model.vertices[0].uv, [0.25, 0.75]);
+        assert_eq!(model.textures, [Texture { kind: 1, file: "Body".into() }]);
+        assert_eq!(model.texture_lookup, [0]);
+
+        let mut s = b"SKIN".to_vec();
+        put(&mut s, 4, &[1u32.to_le_bytes(), 0x100u32.to_le_bytes()].concat());
+        put(&mut s, 12, &[3u32.to_le_bytes(), 0x110u32.to_le_bytes()].concat());
+        put(&mut s, 28, &[1u32.to_le_bytes(), 0x120u32.to_le_bytes()].concat());
+        put(&mut s, 36, &[1u32.to_le_bytes(), 0x160u32.to_le_bytes()].concat());
+        put(&mut s, 0x100, &0u16.to_le_bytes());
+        put(&mut s, 0x110, &[0u8, 0, 0, 0, 0, 0]);
+        put(&mut s, 0x120, &[&401u16.to_le_bytes()[..], &[0, 0, 0, 0, 0, 0], &0u16.to_le_bytes(), &1u16.to_le_bytes()].concat());
+        put(&mut s, 0x160, &[0u8; 24]);
+        put(&mut s, 0x177, &[0]);
+        let skin = parse_skin(&s).unwrap();
+        assert_eq!(skin.submeshes[0], Submesh { id: 401, triangle_start: 0, triangle_count: 1 });
+        assert_eq!(skin.batches.len(), 1);
+        assert_eq!(skin.triangles.len(), 3);
+    }
+
+    #[test]
+    fn refuses_other_versions_and_bad_offsets() {
+        let mut m = b"MD20".to_vec();
+        put(&mut m, 4, &256u32.to_le_bytes());
+        assert_eq!(parse_model(&m).err(), Some(M2Error::Version(256)));
+        let mut m = b"MD20".to_vec();
+        put(&mut m, 4, &264u32.to_le_bytes());
+        put(&mut m, V264_VERTICES, &[1000u32.to_le_bytes(), 0x10u32.to_le_bytes()].concat());
+        put(&mut m, V264_TEXTURE_LOOKUP + 8, &[0u8; 8]);
+        assert_eq!(parse_model(&m).err(), Some(M2Error::Range("vertices")));
+    }
+
+    #[test]
+    fn naked_geosets() {
+        assert!(default_geoset(0, 5));
+        assert!(default_geoset(5, 5));
+        assert!(!default_geoset(4, 5));
+        assert!(default_geoset(401, 5));
+        assert!(!default_geoset(402, 5));
+    }
+}

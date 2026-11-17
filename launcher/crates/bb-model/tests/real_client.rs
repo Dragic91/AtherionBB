@@ -1,7 +1,7 @@
 //! Against the player's real client (never in CI): `BB_CLIENT=E:\Bronzebeard\game\profiles\standard
 //! cargo test -p bb-model --test real_client -- --ignored --nocapture`.
 
-use bb_model::{ClientFiles, char_sections, item_display_info};
+use bb_model::{ClientFiles, char_sections, glb, item_display_info, m2};
 
 #[test]
 #[ignore = "needs the player's client (BB_CLIENT)"]
@@ -38,5 +38,24 @@ fn reads_models_and_tables_from_the_client() {
     if let Ok(out) = std::env::var("BB_OUT") {
         bb_client::clientart::write_png(std::path::Path::new(&out), &body).unwrap();
         println!("wrote {out}");
+    }
+
+    // the dressed human male as GLB: body skin = composited texture, hair = CharSections section 3
+    let model = m2::parse_model(&files.read("Character/Human/Male/HumanMale.m2").unwrap()).unwrap();
+    let skin = m2::parse_skin(&files.read("Character/Human/Male/HumanMale00.skin").unwrap()).unwrap();
+    println!("HumanMale: {} vertices, {} textures, {} submeshes, {} batches", model.vertices.len(), model.textures.len(), skin.submeshes.len(), skin.batches.len());
+    let hair = sections.iter().find(|s| s.race == 1 && s.sex == 0 && s.section == 3 && s.variation == 1 && s.color == 0).map(|s| s.texture[0].clone());
+    let kinds: Vec<u32> = model.textures.iter().map(|t| t.kind).collect();
+    let files_ref = std::cell::RefCell::new(files);
+    let out = glb::export(&model, &skin, |id| m2::default_geoset(id, 1), |i| match kinds[i] {
+        1 => Some(body.clone()),
+        6 => hair.as_deref().and_then(|h| files_ref.borrow_mut().texture(h).ok()),
+        0 => files_ref.borrow_mut().texture(&model.textures[i].file).ok(),
+        _ => None,
+    });
+    println!("GLB {} bytes", out.len());
+    if let Ok(dir) = std::env::var("BB_GLB") {
+        std::fs::write(&dir, &out).unwrap();
+        println!("wrote {dir}");
     }
 }

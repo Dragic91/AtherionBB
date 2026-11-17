@@ -7,6 +7,8 @@
 
 pub mod compose;
 mod dbc;
+pub mod glb;
+pub mod m2;
 mod tables;
 
 pub use dbc::{Dbc, DbcError, Record};
