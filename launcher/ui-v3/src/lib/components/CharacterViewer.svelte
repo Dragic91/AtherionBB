@@ -50,6 +50,69 @@
   let glowing = false;
   let clip = $state("");
   let playing = $state(false);
+  let spinning = $state(false);
+  let full = $state(false);
+  // lighting moods: hemisphere sky/ground, key, fill, rim (colour, intensity) and the reflection strength
+  type Mood = { sky: number; ground: number; hemi: number; key: [number, number]; fill: [number, number]; rim: [number, number]; env: number; exposure: number };
+  const MOODS: Record<string, Mood> = {
+    studio: { sky: 0xdfe6ff, ground: 0x2a1d14, hemi: 0.9, key: [0xfff1e0, 2.0], fill: [0xbfd2ff, 0.7], rim: [0xffc98f, 1.3], env: 0.55, exposure: 1.05 },
+    torch: { sky: 0xffd2a0, ground: 0x2a1408, hemi: 0.7, key: [0xffa860, 2.4], fill: [0x5a6aa0, 0.35], rim: [0xff7a2a, 1.8], env: 0.4, exposure: 1.0 },
+    moon: { sky: 0x9fb4e0, ground: 0x0a0e18, hemi: 0.6, key: [0xb0c8ff, 1.7], fill: [0x304070, 0.5], rim: [0xd0e0ff, 2.0], env: 0.45, exposure: 1.0 },
+    dramatic: { sky: 0xffffff, ground: 0x000000, hemi: 0.2, key: [0xfff1e0, 3.2], fill: [0x8090b0, 0.12], rim: [0xffffff, 2.6], env: 0.25, exposure: 1.1 },
+  };
+  const MOOD_LABELS = $derived<[string, string][]>([
+    ["studio", t("viewer.lightStudio")],
+    ["torch", t("viewer.lightTorch")],
+    ["moon", t("viewer.lightMoon")],
+    ["dramatic", t("viewer.lightDramatic")],
+  ]);
+  let mood = $state(readPref("bb:viewer-light", "studio"));
+  let lights: { hemi: THREE.HemisphereLight; key: THREE.DirectionalLight; fill: THREE.DirectionalLight; rim: THREE.DirectionalLight } | undefined;
+  function readPref(k: string, d: string): string {
+    try {
+      return localStorage.getItem(k) ?? d;
+    } catch {
+      return d;
+    }
+  }
+  function applyMood() {
+    const m = MOODS[mood] ?? MOODS.studio;
+    if (!lights || !scene || !renderer) return;
+    lights.hemi.color.setHex(m.sky);
+    lights.hemi.groundColor.setHex(m.ground);
+    lights.hemi.intensity = m.hemi;
+    lights.key.color.setHex(m.key[0]);
+    lights.key.intensity = m.key[1];
+    lights.fill.color.setHex(m.fill[0]);
+    lights.fill.intensity = m.fill[1];
+    lights.rim.color.setHex(m.rim[0]);
+    lights.rim.intensity = m.rim[1];
+    scene.environmentIntensity = m.env;
+    renderer.toneMappingExposure = m.exposure;
+    render();
+  }
+  function setMood(k: string) {
+    mood = MOODS[k] ? k : "studio";
+    try {
+      localStorage.setItem("bb:viewer-light", mood);
+    } catch {
+      /* storage blocked */
+    }
+    applyMood();
+  }
+  function setSpinning(on: boolean) {
+    spinning = on;
+    if (controls) controls.autoRotate = on;
+    kick();
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await host.requestFullscreen();
+    } catch {
+      /* fullscreen refused */
+    }
+  }
   // backdrops: the client's own loading screens from the local art cache (bbart, D-032), or the plain gradient
   const BACKDROPS = $derived<[string, string][]>([
     ["", t("viewer.plain")],
@@ -95,6 +158,11 @@
   }
 
   onMount(() => {
+    const onFull = () => {
+      full = document.fullscreenElement === host;
+      requestAnimationFrame(resize);
+    };
+    document.addEventListener("fullscreenchange", onFull);
     (async () => {
       const s = await engine.modelStatus(false);
       if (destroyed) return;
@@ -102,7 +170,10 @@
       if (s.state === "idle") void poll(true);
       else if (s.state === "loading") void poll();
     })();
-    return dispose;
+    return () => {
+      document.removeEventListener("fullscreenchange", onFull);
+      dispose();
+    };
   });
 
   // a new character, or the service became ready: fetch its look
@@ -141,7 +212,8 @@
     pmrem.dispose();
     camera = new three.PerspectiveCamera(30, 1, 0.01, 100);
     // soft three-point light: warm key, cool fill, rim from behind, plus a dim sky/ground ambient
-    scene.add(new three.HemisphereLight(0xdfe6ff, 0x2a1d14, 0.9));
+    const hemi = new three.HemisphereLight(0xdfe6ff, 0x2a1d14, 0.9);
+    scene.add(hemi);
     const key = new three.DirectionalLight(0xfff1e0, 2.0);
     key.position.set(2.5, 3, 4);
     const fill = new three.DirectionalLight(0xbfd2ff, 0.7);
@@ -149,17 +221,24 @@
     const rim = new three.DirectionalLight(0xffc98f, 1.3);
     rim.position.set(0, 3, -4);
     scene.add(key, fill, rim);
+    lights = { hemi, key, fill, rim };
     controls = new OrbitControls(camera, canvas);
     controls.enablePan = false;
     controls.minPolarAngle = 0.35;
     controls.maxPolarAngle = 1.95;
     controls.rotateSpeed = 0.7;
     controls.zoomSpeed = 0.8;
+    controls.autoRotateSpeed = 1.6;
+    controls.autoRotate = spinning;
     controls.addEventListener("change", render);
+    controls.addEventListener("start", () => {
+      if (spinning) setSpinning(false);
+    });
     loader = new GLTFLoader();
     ro = new ResizeObserver(resize);
     ro.observe(host);
     resize();
+    applyMood();
   }
 
   function resize() {
@@ -250,7 +329,7 @@
   }
 
   /** The render loop runs while an animation plays or a weapon glow shimmers (not under reduced motion). */
-  const looping = () => playing || (glowing && !reduced);
+  const looping = () => playing || spinning || (glowing && !reduced);
 
   function kick() {
     cancelAnimationFrame(raf);
@@ -263,6 +342,7 @@
     const dt = Math.min(clock.getDelta(), 0.1);
     if (playing && mixer) mixer.update(dt);
     if (glowing && !reduced) glow.time.value += dt;
+    if (spinning) controls?.update(dt);
     render();
     raf = requestAnimationFrame(tick);
   }
@@ -441,9 +521,14 @@
       <select class="input sm bd" aria-label={t("viewer.backdrop")} value={backdrop} onchange={(e) => setBackdrop((e.currentTarget as HTMLSelectElement).value)}>
         {#each BACKDROPS as [k, l]}<option value={k}>{l}</option>{/each}
       </select>
+      <select class="input sm bd" aria-label={t("viewer.lighting")} value={mood} onchange={(e) => setMood((e.currentTarget as HTMLSelectElement).value)}>
+        {#each MOOD_LABELS as [k, l]}<option value={k}>{l}</option>{/each}
+      </select>
+      <button class="icon-btn" aria-pressed={spinning} onclick={() => setSpinning(!spinning)} title={t("viewer.turntable")} aria-label={t("viewer.turntable")}><Icon name="turntable" size={16} /></button>
       <button class="icon-btn" onclick={resetView} title={t("viewer.reset")} aria-label={t("viewer.reset")}><Icon name="undo" size={16} /></button>
       <button class="icon-btn" onclick={copyShot} title={t("viewer.copy")} aria-label={t("viewer.copy")}><Icon name="copy" size={16} /></button>
       <button class="icon-btn" onclick={saveShot} title={t("viewer.save")} aria-label={t("viewer.save")}><Icon name="download" size={16} /></button>
+      <button class="icon-btn" onclick={toggleFull} title={full ? t("viewer.exitFullscreen") : t("viewer.fullscreen")} aria-label={full ? t("viewer.exitFullscreen") : t("viewer.fullscreen")}><Icon name={full ? "shrink" : "expand"} size={16} /></button>
     </div>
     {#if clips.length}
       <div class="anim">
@@ -470,7 +555,9 @@
     box-shadow: inset 0 0 0 1px var(--line);
   }
   .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.65) saturate(0.9); pointer-events: none; }
-  .tools .bd { width: 118px; height: 28px; padding: 0 6px; font-size: 0.74rem; }
+  .viewer:fullscreen { border-radius: 0; }
+  .icon-btn[aria-pressed="true"] { color: var(--accent); background: var(--accent-tint); }
+  .tools .bd { flex: 1 1 104px; max-width: 130px; min-width: 0; width: 118px; height: 28px; padding: 0 6px; font-size: 0.74rem; }
   canvas { position: relative; display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
   canvas:active { cursor: grabbing; }
   canvas.hidden { position: absolute; visibility: hidden; }
@@ -483,7 +570,7 @@
   .spin { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
-  .tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; padding: 2px; border-radius: var(--r-s); background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .tools { position: absolute; top: 8px; right: 8px; max-width: calc(100% - 16px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; padding: 2px; border-radius: var(--r-s); background: color-mix(in srgb, var(--bg) 70%, transparent); }
   .anim { position: absolute; left: 8px; right: 8px; bottom: 28px; display: flex; align-items: center; gap: 4px; padding: 2px; border-radius: var(--r-s); background: color-mix(in srgb, var(--bg) 70%, transparent); }
   .anim select { flex: 1; min-width: 0; height: 28px; padding: 0 8px; font-size: 0.78rem; }
   .hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 0.72rem; color: var(--text-4); pointer-events: none; }

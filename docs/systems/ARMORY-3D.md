@@ -90,3 +90,11 @@ ItemDisplayInfo/CharSections rows (read from the client chain, never a server co
   in src-tauri (query parsing), real client `BB_CLIENT=... cargo test -p bb-model --test real_client resolves_enchant_glows -- --ignored`.
   Visual check so far: headless Chromium (SwiftShader) render of a real animated GLB with Crusader and a forced
   Fiery colour; not yet seen in the running launcher.
+
+## Viewer controls (2026-11-17, launcher 0.6.9)
+- Lighting moods (Studio, Torchlight, Moonlight, Dramatic): hemisphere + key/fill/rim colours and intensities, reflection
+  strength and exposure per mood (`MOODS` in `CharacterViewer.svelte`, values INFERRED); remembered in `bb:viewer-light`.
+- Turntable: OrbitControls auto-rotate, stops when the player drags; the render loop runs only while it spins.
+- Full screen: the viewer element itself (Fullscreen API), Esc or the button leaves it.
+- Checked in the installed launcher on a real character: four moods, turntable rotation, full screen in and out;
+  toolbar wraps to two rows in narrow viewers.
