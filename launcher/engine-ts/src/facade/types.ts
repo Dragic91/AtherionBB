@@ -576,5 +576,47 @@ export interface FeedTest {
   error: CommandError | null;
 }
 
+/** What's new after a launcher self-update (shell qol.rs; shown once per version). */
+export interface WhatsNew {
+  version: string;
+  /** the version seen before (null when unknown) */
+  previous: string | null;
+  /** release notes (Markdown) of the installed update; null = none published / not this version */
+  notes: string | null;
+}
+
+/** Seen news (`news:<id>`) and patch notes (`pn:<version>`) of the active account. */
+export interface NewsSeen {
+  ids: string[];
+  /** false = this account has no seen list yet */
+  initialized: boolean;
+}
+
+/** One game session the launcher watched (wall clock, unix ms). */
+export interface PlaySession {
+  start: number;
+  /** null = the launcher did not see the game exit (it closed on Play): length unknown */
+  end: number | null;
+  profile: string;
+  account: string | null;
+  realm: string | null;
+  /** the character that logged out during the session (account API), if known */
+  character: string | null;
+  crashed: boolean;
+  /** the game is running in this session right now */
+  running: boolean;
+}
+
+/** Play time recorded on this PC (play-sessions.json). */
+export interface PlaySessions {
+  /** known session lengths + the running session so far */
+  totalSec: number;
+  count: number;
+  /** sessions without an end (length unknown) */
+  unknown: number;
+  /** newest first, at most 10 */
+  recent: PlaySession[];
+}
+
 // P20.16 shop shapes (= the /v1/shop/* JSON)
 export type * from "./shop-types";
