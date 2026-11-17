@@ -3,6 +3,13 @@
   import { t, type MessageKey } from '../i18n/index.ts';
   import { ApiError, errorText, request } from './api.ts';
   import { armoryLink } from '../lib/launcher-link.ts';
+  import { CLASS_ICONS } from '../lib/class-icons.ts';
+  // class colours as in lib/classes.ts (kept here so the island does not pull the class pages' texts)
+  const CLASS_COLOR: Record<string, string> = { warrior: '#C79C6E', paladin: '#F58CBA', hunter: '#ABD473', rogue: '#FFF569', priest: '#FFFFFF', shaman: '#0070DE', mage: '#69CCF0', warlock: '#9482C9', druid: '#FF7D0A' };
+  const avgItemLevel = (eq: Array<{ slot: string; itemLevel: number }>) => {
+    const worn = eq.filter((i) => i.slot !== 'Shirt' && i.slot !== 'Tabard' && i.itemLevel > 0);
+    return worn.length ? Math.round(worn.reduce((a, i) => a + i.itemLevel, 0) / worn.length) : 0;
+  };
   import { itemTip } from './itemtip.svelte.ts';
   import ItemTip from './ItemTip.svelte';
 
@@ -33,8 +40,19 @@
 {:else if state === 'error'}<div class="notice notice--err"><p>{error}</p></div>
 {:else if c}
   <article data-testid="armory-character">
-    <h2 class="char-name">{c.name}</h2>
-    <p class="lead">{t('armory.level')} {c.level} {c.race} {c.class}{#if c.guild}{' · '}<a href={`/armory/guild/${encodeURIComponent(c.guild)}/`}>&lt;{c.guild}&gt;</a>{/if}</p>
+    <header class="char-head" style="--cls: {CLASS_COLOR[c.class.toLowerCase()] ?? 'var(--bb-color-accent)'}">
+      {#if CLASS_ICONS[c.class.toLowerCase()]}<svg class="char-crest" viewBox="0 0 512 512" aria-hidden="true"><path d={CLASS_ICONS[c.class.toLowerCase()].d} /></svg>{/if}
+      <div>
+        <h2 class="char-name">{c.name}</h2>
+        <p class="lead">{t('armory.level')} {c.level} {c.race} {c.class}{#if c.guild}{' · '}<a href={`/armory/guild/${encodeURIComponent(c.guild)}/`}>&lt;{c.guild}&gt;</a>{/if}</p>
+      </div>
+    </header>
+    <ul class="char-stats">
+      <li><span>{t('armory.level')}</span><b>{c.level}</b></li>
+      <li><span>{t('armory.itemLevel')}</span><b>{avgItemLevel(c.equipment) || '—'}</b></li>
+      <li><span>Achievement points</span><b>{c.achievementPoints}</b></li>
+      <li><span>Honorable kills</span><b>{c.honorKills}</b></li>
+    </ul>
     <p class="meta">{t(`armory.lastSeen.${c.lastSeen}` as MessageKey)}{#each c.badges as b}{' '}<span class="chip">{b}</span>{/each}</p>
     {#if armoryLink(c.name)}
       <div class="launcher-cta">
@@ -66,7 +84,14 @@
 <ItemTip />
 
 <style>
-  .char-name { font-size: var(--bb-size-3xl); margin-bottom: var(--bb-space-1); }
+  .char-name { font-size: var(--bb-size-3xl); margin-bottom: var(--bb-space-1); color: var(--cls); }
+  .char-head { display: flex; align-items: center; gap: var(--bb-space-4); }
+  .char-head .lead { margin: 0; }
+  .char-crest { flex: none; width: 64px; height: 64px; padding: 10px; border-radius: 50%; fill: var(--cls); background: radial-gradient(circle, color-mix(in srgb, var(--cls) 22%, transparent), transparent 70%); border: 1px solid color-mix(in srgb, var(--cls) 45%, transparent); }
+  .char-stats { list-style: none; padding: 0; margin: var(--bb-space-4) 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--bb-space-2); }
+  .char-stats li { padding: var(--bb-space-3); border: 1px solid var(--bb-color-border, rgba(255,255,255,.1)); border-radius: 8px; background: var(--bb-color-surface, rgba(255,255,255,.03)); }
+  .char-stats span { display: block; font-size: var(--bb-size-xs, .75rem); text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+  .char-stats b { font-size: var(--bb-size-xl, 1.25rem); }
   .char-grid { margin-top: var(--bb-space-6); }
   .launcher-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bb-space-2) var(--bb-space-4); margin-top: var(--bb-space-4); }
   .launcher-cta .meta { margin: 0; }
