@@ -7,7 +7,15 @@ targets = ["x86_64-pc-windows-msvc"]
 [advisories]
 version = 2
 yanked = "deny"
-ignore = []
+ignore = [
+    # rsa (via wow-mpq, bb-model's read-only MPQ reader): the Marvin timing attack recovers *private* keys from
+    # decryption/signing. wow-mpq only verifies MPQ signatures with public keys; the launcher holds no RSA private
+    # key. No fixed rsa release exists. Re-check when wow-mpq updates.
+    { id = "RUSTSEC-2023-0071", reason = "public-key verification only (wow-mpq MPQ signatures); no private keys" },
+    # number_prefix (via indicatif <- pklib <- wow-mpq): unmaintained, not a vulnerability; formats progress bars
+    # in wow-mpq's CLI paths the launcher never calls.
+    { id = "RUSTSEC-2025-0119", reason = "unmaintained, not a vulnerability; unused progress-bar formatting" },
+]
 
 [licenses]
 version = 2
@@ -24,6 +32,8 @@ allow = [
     "MPL-2.0",
     "Unlicense",
     "0BSD",
+    # libbz2-rs-sys (bzip2 decompression for MPQ members, via wow-mpq): the permissive bzip2 1.0.6 licence
+    "bzip2-1.0.6",
 ]
 
 [licenses.private]
