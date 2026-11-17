@@ -37,6 +37,7 @@ import type {
   RealmStatus,
   Settings,
   SystemInfo,
+  WineStatus,
   UserAddon,
   VerifyReport,
   WtfBackup, DbItemDetail } from "./types";
@@ -75,6 +76,8 @@ export const app = {
   openExternal: (key: string) => call<void>("open_external", { key }),
   openFolder: (kind: FolderKind, profile?: ProfileId) => call<void>("open_folder", { kind, profile }),
   systemInfo: () => call<SystemInfo>("system_info"),
+  /** Linux: detected Wine runners and the one Play would use (supported:false on Windows). */
+  wineStatus: () => call<WineStatus>("wine_status"),
   /** Start with Windows (HKCU Run), optional --minimized. Also stored in settings. */
   autostartSet: (enabled: boolean, minimized: boolean) => call<void>("autostart_set", { enabled, minimized }),
   autostartGet: () => call<string | null>("autostart_get"),

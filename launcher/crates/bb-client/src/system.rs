@@ -52,8 +52,46 @@ pub fn reg_string(_hklm: bool, _key: &str, _value: &str) -> Option<String> {
 }
 
 /// The command line registered for autostart, if any.
+#[cfg(windows)]
 pub fn autostart_get() -> Option<String> {
     reg_string(false, RUN_KEY, RUN_VALUE)
+}
+
+/// Linux: `$XDG_CONFIG_HOME/autostart/atherion-launcher.desktop` (default `~/.config/autostart/`).
+#[cfg(not(windows))]
+fn autostart_file() -> Option<std::path::PathBuf> {
+    let v = |k: &str| {
+        std::env::var_os(k)
+            .filter(|s| !s.is_empty())
+            .map(std::path::PathBuf::from)
+    };
+    let base = v("XDG_CONFIG_HOME").or_else(|| v("HOME").map(|h| h.join(".config")))?;
+    Some(base.join("autostart").join("atherion-launcher.desktop"))
+}
+
+/// Linux: the `Exec=` line of the XDG autostart entry, if any.
+#[cfg(not(windows))]
+pub fn autostart_get() -> Option<String> {
+    let text = std::fs::read_to_string(autostart_file()?).ok()?;
+    text.lines()
+        .find_map(|l| l.strip_prefix("Exec="))
+        .map(str::to_string)
+}
+
+/// The XDG autostart entry for `exe` (Desktop Entry spec: the path quoted, `"`, `` ` ``, `$`, `\` escaped).
+pub fn autostart_desktop_entry(exe: &std::path::Path, minimized: bool) -> String {
+    let mut q = String::from("\"");
+    for c in exe.display().to_string().chars() {
+        if matches!(c, '"' | '`' | '$' | '\\') {
+            q.push('\\');
+        }
+        q.push(c);
+    }
+    q.push('"');
+    format!(
+        "[Desktop Entry]\nType=Application\nName=Atherion Launcher\nExec={q}{}\nX-GNOME-Autostart-enabled=true\nTerminal=false\n",
+        if minimized { " --minimized" } else { "" }
+    )
 }
 
 /// Enable / disable start with Windows for `exe` (`--minimized` when `minimized`).
@@ -94,12 +132,20 @@ pub fn autostart_set(enabled: bool, exe: &std::path::Path, minimized: bool) -> R
     Ok(())
 }
 
+/// Linux: write / remove the XDG autostart entry (an AppImage: `$APPIMAGE`, the image itself, not the mount path).
 #[cfg(not(windows))]
-pub fn autostart_set(_enabled: bool, _exe: &std::path::Path, _minimized: bool) -> Result<()> {
-    Err(ClientError::new(
-        "unsupported",
-        "start with Windows is Windows-only",
-    ))
+pub fn autostart_set(enabled: bool, exe: &std::path::Path, minimized: bool) -> Result<()> {
+    let f = autostart_file()
+        .ok_or_else(|| ClientError::new("autostart", "no HOME / XDG_CONFIG_HOME"))?;
+    if !enabled {
+        return match std::fs::remove_file(&f) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(ClientError::io(&f, e)),
+            _ => Ok(()),
+        };
+    }
+    let appimage = std::env::var_os("APPIMAGE").map(std::path::PathBuf::from);
+    let exe = appimage.as_deref().unwrap_or(exe);
+    crate::replace_file(&f, autostart_desktop_entry(exe, minimized).as_bytes())
 }
 
 /// Local wall-clock hour 0-23 (update schedule window).
@@ -144,9 +190,65 @@ fn ram_bytes() -> u64 {
 }
 #[cfg(not(windows))]
 fn ram_bytes() -> u64 {
-    0
+    // /proc/meminfo: "MemTotal:  16314560 kB"
+    std::fs::read_to_string("/proc/meminfo")
+        .ok()
+        .and_then(|t| {
+            t.lines()
+                .find_map(|l| l.strip_prefix("MemTotal:"))
+                .and_then(|v| v.trim().trim_end_matches("kB").trim().parse::<u64>().ok())
+        })
+        .map(|kb| kb * 1024)
+        .unwrap_or(0)
 }
 
+/// Linux: distribution (`/etc/os-release` PRETTY_NAME), kernel, CPU model, RAM, GPUs (DRM vendor:device ids; the
+/// names would need pciutils, not used).
+#[cfg(not(windows))]
+pub fn info() -> SystemInfo {
+    let read = |p: &str| std::fs::read_to_string(p).unwrap_or_default();
+    let os = read("/etc/os-release")
+        .lines()
+        .find_map(|l| l.strip_prefix("PRETTY_NAME="))
+        .map(|v| v.trim_matches('"').to_string())
+        .unwrap_or_else(|| std::env::consts::OS.into());
+    let os_build = read("/proc/sys/kernel/osrelease").trim().to_string();
+    let cpu = read("/proc/cpuinfo")
+        .lines()
+        .find_map(|l| {
+            l.strip_prefix("model name")
+                .and_then(|r| r.split_once(':'))
+                .map(|(_, v)| v.trim().to_string())
+        })
+        .unwrap_or_default();
+    let mut gpus = vec![];
+    for i in 0..8 {
+        let dev = format!("/sys/class/drm/card{i}/device");
+        let (v, d) = (
+            read(&format!("{dev}/vendor")),
+            read(&format!("{dev}/device")),
+        );
+        if !v.is_empty() {
+            let drv = std::fs::read_link(format!("{dev}/driver"))
+                .ok()
+                .and_then(|p| p.file_name().map(|n| n.to_string_lossy().to_string()))
+                .unwrap_or_default();
+            gpus.push(format!("PCI {}:{} (driver {drv})", v.trim(), d.trim()));
+        }
+    }
+    SystemInfo {
+        os,
+        os_build,
+        cpu,
+        logical_cpus: std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(1),
+        ram_bytes: ram_bytes(),
+        gpus,
+    }
+}
+
+#[cfg(windows)]
 pub fn info() -> SystemInfo {
     let nt = "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
     let os = [
@@ -231,5 +333,27 @@ mod tests {
             )
             .unwrap();
         }
+    }
+}
+
+#[cfg(test)]
+mod entry_tests {
+    #[test]
+    fn autostart_desktop_entry_quotes_the_path() {
+        let e = super::autostart_desktop_entry(std::path::Path::new("/opt/A $x/Atherion"), true);
+        assert!(
+            e.contains("Exec=\"/opt/A \\$x/Atherion\" --minimized\n"),
+            "{e}"
+        );
+        assert!(e.starts_with("[Desktop Entry]\n"));
+        let e = super::autostart_desktop_entry(std::path::Path::new("/opt/Atherion"), false);
+        assert!(e.contains("Exec=\"/opt/Atherion\"\n"), "{e}");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_system_info_has_ram_and_cpus() {
+        let i = super::info();
+        assert!(i.ram_bytes > 0 && i.logical_cpus > 0, "{i:?}");
     }
 }

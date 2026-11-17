@@ -18,6 +18,7 @@ pub struct RunningGame {
     pub image: String,
 }
 
+#[cfg(windows)]
 fn fold(p: &str) -> String {
     p.replace('/', "\\").to_ascii_lowercase()
 }
@@ -75,9 +76,85 @@ pub fn running_in(root: &Path) -> Vec<RunningGame> {
     out
 }
 
-#[cfg(not(windows))]
+/// Linux: game processes under Wine / Proton whose image lies inside `root`. Wine names a Windows process after its
+/// Windows path (`/proc/<pid>/cmdline` argv[0] = `Z:\home\…\Ascension.exe`, `Z:` = `/`); a process whose argv[0]
+/// names the game and whose working folder is `root` (the launcher starts it there) also counts.
+/// UNVERIFIED on a real desktop (argv[0] / cwd under every runner).
+#[cfg(target_os = "linux")]
+pub fn running_in(root: &Path) -> Vec<RunningGame> {
+    let root = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
+    let mut out = vec![];
+    let Ok(rd) = std::fs::read_dir("/proc") else {
+        return out;
+    };
+    for e in rd.flatten() {
+        let Some(pid) = e.file_name().to_str().and_then(|n| n.parse::<u32>().ok()) else {
+            continue;
+        };
+        let Ok(cmd) = std::fs::read(e.path().join("cmdline")) else {
+            continue;
+        };
+        let arg0 =
+            String::from_utf8_lossy(cmd.split(|b| *b == 0).next().unwrap_or_default()).to_string();
+        if !is_game_image(&arg0) {
+            continue;
+        }
+        let unix = wine_to_unix(&arg0);
+        let in_root = unix.as_deref().is_some_and(|p| p.starts_with(&root))
+            || std::fs::read_link(e.path().join("cwd")).is_ok_and(|c| c == root);
+        if in_root {
+            out.push(RunningGame { pid, image: arg0 });
+        }
+    }
+    out
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 pub fn running_in(_root: &Path) -> Vec<RunningGame> {
     vec![]
+}
+
+/// argv[0] (a Windows or Unix path) ends in one of [`GAME_EXES`].
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn is_game_image(arg0: &str) -> bool {
+    let name = arg0
+        .rsplit(['\\', '/'])
+        .next()
+        .unwrap_or(arg0)
+        .to_ascii_lowercase();
+    GAME_EXES.contains(&name.as_str())
+}
+
+/// `Z:\a\b` (Wine's default mapping of `/`) or an absolute Unix path → the Unix path; other drives → None.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn wine_to_unix(p: &str) -> Option<PathBuf> {
+    if p.starts_with('/') {
+        return Some(PathBuf::from(p));
+    }
+    let rest = p.strip_prefix("Z:").or_else(|| p.strip_prefix("z:"))?;
+    Some(PathBuf::from(rest.replace('\\', "/")))
+}
+
+/// Whether the game started as `pid` is still running (the login-ticket scrubber's "alive" check). Windows: a game
+/// process with that pid inside `root`. Elsewhere `pid` is the runner process (`wine`, `umu-run`, `proton`), which
+/// lives as long as the game: alive = `/proc/<pid>` exists and is not a zombie.
+pub fn game_alive(root: &Path, pid: u32) -> bool {
+    #[cfg(windows)]
+    {
+        running_in(root).iter().any(|g| g.pid == pid)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = root;
+        match std::fs::read_to_string(format!("/proc/{pid}/stat")) {
+            // state is the first field after the ")" that closes the command name
+            Ok(st) => st
+                .rsplit_once(')')
+                .and_then(|(_, r)| r.split_whitespace().next())
+                .is_some_and(|state| state != "Z" && state != "X"),
+            Err(_) => false,
+        }
+    }
 }
 
 /// Files in `<profile>\Errors\` (crash dumps / reports), newest first.
@@ -116,9 +193,22 @@ pub struct GameHandle {
     errors_before: Vec<PathBuf>,
 }
 
+/// How the game executable is started: directly (Windows) or through a Wine runner (Linux, [`crate::wine`]).
+#[derive(Debug, Clone, Copy, Default)]
+pub enum Launcher<'a> {
+    #[default]
+    Direct,
+    Wine(&'a crate::wine::Runner, &'a crate::wine::WineSettings),
+}
+
 /// Spawn `<root>\Ascension.exe` with cwd = root, `args`; detached, new process group, no
 /// console, stdio closed, no shell, no elevation.
 pub fn spawn(root: &Path, args: &[String]) -> Result<GameHandle> {
+    spawn_with(root, args, Launcher::Direct)
+}
+
+/// [`spawn`] through `how` (the Wine runner on Linux).
+pub fn spawn_with(root: &Path, args: &[String], how: Launcher<'_>) -> Result<GameHandle> {
     let exe = root.join("Ascension.exe");
     if !exe.is_file() {
         return Err(ClientError::new(
@@ -137,10 +227,18 @@ pub fn spawn(root: &Path, args: &[String]) -> Result<GameHandle> {
         ));
     }
     let errors_before = error_files(root).into_iter().map(|e| e.0).collect();
-    let mut c = std::process::Command::new(&exe);
-    c.args(args)
-        .current_dir(root)
-        .stdin(std::process::Stdio::null())
+    let mut c = match how {
+        Launcher::Direct => {
+            let mut c = std::process::Command::new(&exe);
+            c.args(args).current_dir(root);
+            c
+        }
+        Launcher::Wine(r, ws) => {
+            crate::wine::ensure_prefix(ws)?;
+            crate::wine::command(r, ws, root, &exe, args)
+        }
+    };
+    c.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
     #[cfg(windows)]
@@ -149,9 +247,16 @@ pub fn spawn(root: &Path, args: &[String]) -> Result<GameHandle> {
         // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
         c.creation_flags(0x0000_0008 | 0x0000_0200);
     }
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        // own process group: closing the launcher (or its terminal) does not take the game down
+        c.process_group(0);
+    }
+    let program = PathBuf::from(c.get_program());
     let child = c
         .spawn()
-        .map_err(|e| ClientError::new("launch_failed", format!("{}: {e}", exe.display())))?;
+        .map_err(|e| ClientError::new("launch_failed", format!("{}: {e}", program.display())))?;
     Ok(GameHandle {
         pid: child.id(),
         started: Instant::now(),
@@ -182,6 +287,79 @@ impl GameHandle {
             run_secs,
             new_error_files,
         }
+    }
+}
+
+#[cfg(test)]
+mod path_tests {
+    use super::*;
+
+    #[test]
+    fn wine_image_names_and_paths() {
+        assert!(is_game_image(
+            r"Z:\home\bob\Games\Atherion\Standard\Ascension.exe"
+        ));
+        assert!(is_game_image("/home/bob/x/WOW.EXE"));
+        assert!(!is_game_image(r"C:\windows\system32\explorer.exe"));
+        assert_eq!(
+            wine_to_unix(r"Z:\home\bob\Ascension.exe"),
+            Some(PathBuf::from("/home/bob/Ascension.exe"))
+        );
+        assert_eq!(wine_to_unix(r"C:\Games\Ascension.exe"), None);
+    }
+
+    /// The Wine path end to end with a stand-in runner script: argv (pre-args, the exe, game args), cwd = profile,
+    /// the prefix created and passed, WINEDEBUG set, the exit code forwarded.
+    #[cfg(unix)]
+    #[test]
+    fn spawn_through_a_runner_script() {
+        use std::os::unix::fs::PermissionsExt;
+        let t = tempfile::tempdir().unwrap();
+        let root = t.path().join("profile");
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("Ascension.exe"), b"MZ").unwrap();
+        let script = t.path().join("fake-wine");
+        std::fs::write(
+            &script,
+            "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$WINEPREFIX/argv\"\npwd > \"$WINEPREFIX/cwd\"\necho \"$WINEDEBUG\" > \"$WINEPREFIX/dbg\"\nexit 3\n",
+        )
+        .unwrap();
+        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let r = crate::wine::Runner {
+            kind: crate::wine::RunnerKind::Custom,
+            program: script,
+            pre_args: vec!["--pre".into()],
+            steam_root: None,
+        };
+        let ws = crate::wine::WineSettings {
+            runner: "custom".into(),
+            command: String::new(),
+            prefix: t.path().join("prefix"),
+            dxvk_hud_off: true,
+        };
+        let h = spawn_with(&root, &["-hd".into(), "0".into()], Launcher::Wine(&r, &ws)).unwrap();
+        let exit = h.wait();
+        assert_eq!(exit.exit_code, Some(3));
+        assert!(exit.crashed, "non-zero exit counts as a crash");
+        let argv = std::fs::read_to_string(ws.prefix.join("argv")).unwrap();
+        let exe = root.join("Ascension.exe").display().to_string();
+        assert_eq!(argv, format!("--pre\n{exe}\n-hd\n0\n"));
+        let cwd = std::fs::read_to_string(ws.prefix.join("cwd")).unwrap();
+        assert_eq!(
+            std::fs::canonicalize(cwd.trim()).unwrap(),
+            std::fs::canonicalize(&root).unwrap()
+        );
+        let dbg = std::fs::read_to_string(ws.prefix.join("dbg")).unwrap();
+        if std::env::var_os("WINEDEBUG").is_none() {
+            assert_eq!(dbg.trim(), "-all");
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn own_pid_is_alive_and_a_bogus_one_is_not() {
+        assert!(game_alive(Path::new("/"), std::process::id()));
+        assert!(!game_alive(Path::new("/"), u32::MAX - 1));
     }
 }
 

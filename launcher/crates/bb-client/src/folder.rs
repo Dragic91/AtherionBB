@@ -77,6 +77,20 @@ pub struct EnvDirs {
 }
 
 impl EnvDirs {
+    /// Linux / other Unix: `HOME` stands for the user folder; the system folders take the Program Files rule
+    /// (no write rights); no Windows folder, no OneDrive.
+    #[cfg(not(windows))]
+    pub fn from_env() -> EnvDirs {
+        EnvDirs {
+            user_profile: std::env::var_os("HOME")
+                .filter(|s| !s.is_empty())
+                .map(PathBuf::from),
+            windir: None,
+            program_files: UNIX_SYSTEM_DIRS.iter().map(PathBuf::from).collect(),
+            onedrive: vec![],
+        }
+    }
+    #[cfg(windows)]
     pub fn from_env() -> EnvDirs {
         let v = |k: &str| {
             std::env::var_os(k)
@@ -100,6 +114,7 @@ impl EnvDirs {
 
 /// Default known baselines: `<drive>:\Bronzebeard\game\client` on every fixed drive letter that
 /// has one (the project's snapshot location, D-010).
+#[cfg(windows)]
 pub fn default_baselines() -> Vec<PathBuf> {
     ('C'..='Z')
         .map(|d| PathBuf::from(format!("{d}:\\Bronzebeard\\game\\client")))
@@ -107,18 +122,89 @@ pub fn default_baselines() -> Vec<PathBuf> {
         .collect()
 }
 
+/// Unix system folders a profile may not be placed in.
+#[cfg_attr(windows, allow(dead_code))]
+const UNIX_SYSTEM_DIRS: [&str; 11] = [
+    "/bin", "/boot", "/dev", "/etc", "/lib", "/lib64", "/proc", "/sbin", "/sys", "/usr", "/var",
+];
+
+/// Linux: `~/Bronzebeard/game/client` when it holds the client.
+#[cfg(not(windows))]
+pub fn default_baselines() -> Vec<PathBuf> {
+    std::env::var_os("HOME")
+        .map(|h| {
+            PathBuf::from(h)
+                .join("Bronzebeard")
+                .join("game")
+                .join("client")
+        })
+        .filter(|p| p.join("Ascension.exe").is_file())
+        .into_iter()
+        .collect()
+}
+
+#[cfg(windows)]
 fn fold(p: &Path) -> String {
     let s = p.to_string_lossy().replace('/', "\\").to_ascii_lowercase();
     s.trim_end_matches('\\').to_string()
 }
+/// Unix paths are case-sensitive and `/`-separated.
+#[cfg(not(windows))]
+fn fold(p: &Path) -> String {
+    let s = p.to_string_lossy();
+    let t = s.trim_end_matches('/');
+    if t.is_empty() {
+        "/".into()
+    } else {
+        t.to_string()
+    }
+}
 
-/// `a` is `b` or inside `b` (case-insensitive, `\`-separated).
+#[cfg(windows)]
+const SEP: char = '\\';
+#[cfg(not(windows))]
+const SEP: char = '/';
+
+/// `a` is `b` or inside `b` (Windows: case-insensitive, `\`-separated; Unix: exact, `/`-separated).
 pub fn is_within(a: &Path, b: &Path) -> bool {
     let (a, b) = (fold(a), fold(b));
-    a == b || a.starts_with(&format!("{b}\\"))
+    a == b || a.starts_with(&format!("{}{SEP}", b.trim_end_matches(SEP)))
+}
+
+/// Linux / Unix: absolute `/a/b` form, not `/` itself, no `.`/`..`, no empty segment or trailing `/`, and none of
+/// the characters Windows (and so Wine, which maps the folder to `Z:\…`) cannot name: `\ : * ? " < > |`.
+#[cfg(not(windows))]
+pub fn normal_path_problem(s: &str) -> Option<&'static str> {
+    if s.starts_with("//") {
+        return Some("network");
+    }
+    if !s.starts_with('/') {
+        return Some("not_absolute");
+    }
+    if s.trim_end_matches('/').is_empty() {
+        return Some("drive_root");
+    }
+    if s.len() > MAX_PATH_LEN {
+        return Some("too_long");
+    }
+    let rest = &s[1..];
+    if rest.ends_with('/')
+        || !rest.split('/').all(|seg| {
+            !seg.is_empty()
+                && seg != "."
+                && seg != ".."
+                && seg.chars().all(|c| {
+                    !c.is_control() && !matches!(c, '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|')
+                })
+        })
+    {
+        return Some("not_normalised");
+    }
+    None
 }
 
 /// Absolute `X:\a\b` form, no `.`/`..`, no trailing separator, no forbidden characters.
+#[cfg(windows)]
 pub fn normal_path_problem(s: &str) -> Option<&'static str> {
     let b = s.as_bytes();
     if s.starts_with("\\\\") || s.starts_with("//") {
@@ -246,8 +332,14 @@ pub fn validate(path: &Path, purpose: Purpose, ctx: &FolderCtx) -> FolderReport 
     if let Some(code) = normal_path_problem(&s) {
         let m = match code {
             "network" => "network shares are not supported".to_string(),
-            "not_absolute" => "use a full path like D:\\Games\\Atherion\\Standard".into(),
-            "drive_root" => "a drive root cannot be used; pick a folder on it".into(),
+            "not_absolute" if cfg!(windows) => {
+                "use a full path like D:\\Games\\Atherion\\Standard".into()
+            }
+            "not_absolute" => "use a full path like /home/you/Games/Atherion/Standard".into(),
+            "drive_root" if cfg!(windows) => {
+                "a drive root cannot be used; pick a folder on it".into()
+            }
+            "drive_root" => "the file system root cannot be used; pick a folder".into(),
             "too_long" => format!("path is longer than {MAX_PATH_LEN} characters"),
             _ => "path is not in normal form (no .., no trailing \\)".into(),
         };
@@ -279,7 +371,14 @@ pub fn validate(path: &Path, purpose: Purpose, ctx: &FolderCtx) -> FolderReport 
         if is_within(path, pf) {
             add(
                 "program_files",
-                "Program Files needs admin rights; use another folder".into(),
+                if cfg!(windows) {
+                    "Program Files needs admin rights; use another folder".into()
+                } else {
+                    format!(
+                        "{} is a system folder; use one in your home folder",
+                        pf.display()
+                    )
+                },
             );
         }
     }
@@ -388,7 +487,29 @@ pub fn validate(path: &Path, purpose: Purpose, ctx: &FolderCtx) -> FolderReport 
     }
 }
 
+/// Linux: the same common places below `HOME`, plus the default Wine prefix's `C:` drive.
+#[cfg(not(windows))]
+pub fn detect_clients() -> Vec<PathBuf> {
+    let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else {
+        return vec![];
+    };
+    let c_drive = home.join(".wine").join("drive_c");
+    [
+        home.join("Bronzebeard/game/client"),
+        home.join("Bronzebeard/Client"),
+        home.join("Games/Atherion/Standard"),
+        home.join("Games/Bronzebeard/Standard"),
+        home.join("Games/Ascension/client"),
+        c_drive.join("Games/Atherion/Standard"),
+        c_drive.join("Games/Ascension/client"),
+    ]
+    .into_iter()
+    .filter(|p| p.join("Ascension.exe").is_file())
+    .collect()
+}
+
 /// Folders worth offering as adoption sources (§2.2 "found in common places").
+#[cfg(windows)]
 pub fn detect_clients() -> Vec<PathBuf> {
     let mut out = vec![];
     for d in 'C'..='Z' {
@@ -432,6 +553,52 @@ mod tests {
         r.problems.iter().map(|p| p.code).collect()
     }
 
+    #[cfg(not(windows))]
+    #[test]
+    fn forbidden_locations_table_unix() {
+        let t = tempfile::tempdir().unwrap();
+        let c = FolderCtx {
+            launcher_dir: Some(t.path().join("Launcher")),
+            baselines: vec![],
+            env: Some(EnvDirs {
+                user_profile: Some(PathBuf::from("/home/bob")),
+                windir: None,
+                program_files: UNIX_SYSTEM_DIRS.iter().map(PathBuf::from).collect(),
+                onedrive: vec![],
+            }),
+        };
+        let cases: &[(&str, &str)] = &[
+            ("/", "drive_root"),
+            ("relative/x", "not_absolute"),
+            ("C:\\Games\\x", "not_absolute"),
+            ("//nas/share", "network"),
+            ("/home/bob", "user_profile"),
+            ("/home/bob/Documents/WoW", "user_folder"),
+            ("/home/bob/Desktop/WoW", "user_folder"),
+            ("/usr/games/atherion", "program_files"),
+            ("/home/bob/Games/a/../b", "not_normalised"),
+            ("/home/bob/Games/b/", "not_normalised"),
+            ("/home/bob/Games/b?", "not_normalised"),
+            ("/home/bob/Games/a\\b", "not_normalised"),
+        ];
+        for (p, code) in cases {
+            let r = validate(Path::new(p), Purpose::NewProfile, &c);
+            assert!(codes(&r).contains(code), "{p}: {:?}", codes(&r));
+            assert!(!r.ok);
+        }
+        // case-sensitive, whole segments
+        assert!(!is_within(Path::new("/home/Bob/x"), Path::new("/home/bob")));
+        assert!(is_within(Path::new("/home/bob/x"), Path::new("/home/bob")));
+        assert!(!is_within(Path::new("/home/bobby"), Path::new("/home/bob")));
+        let long = format!("/{}", "a".repeat(130));
+        assert!(codes(&validate(Path::new(&long), Purpose::NewProfile, &c)).contains(&"too_long"));
+        assert_eq!(
+            normal_path_problem("/home/bob/Games/Atherion/Standard"),
+            None
+        );
+    }
+
+    #[cfg(windows)]
     #[test]
     fn forbidden_locations_table() {
         let t = tempfile::tempdir().unwrap();
@@ -468,7 +635,7 @@ mod tests {
     fn contents_rules_and_probe() {
         let t = tempfile::tempdir().unwrap();
         let c = ctx(t.path());
-        let fresh = t.path().join("new\\Standard");
+        let fresh = t.path().join("new").join("Standard");
         let r = validate(&fresh, Purpose::NewProfile, &c);
         assert!(r.ok, "{:?}", r.problems);
         assert_eq!(r.contents, Contents::Missing);

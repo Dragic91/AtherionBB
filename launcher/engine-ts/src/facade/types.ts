@@ -235,6 +235,29 @@ export interface Settings {
   logLevel: "info" | "debug" | "trace";
   dismissedNotices: string[];
   window: { x: number | null; y: number | null; w: number; h: number; maximized: boolean };
+  /** Linux (Wine / Proton) launch, docs/systems/LINUX.md; ignored on Windows. */
+  wineRunner: WineRunnerChoice;
+  wineCommand: string;
+  /** "" = the launcher-managed prefix. */
+  winePrefix: string;
+  wineDxvkHudOff: boolean;
+}
+
+export type WineRunnerChoice = "auto" | "umu" | "wine" | "proton" | "custom";
+export interface WineRunner {
+  kind: "umu" | "wine" | "proton" | "custom";
+  program: string;
+  preArgs: string[];
+  steamRoot?: string;
+}
+/** wine_status (Linux): what is installed and what Play would use with the stored settings. */
+export interface WineStatus {
+  supported: boolean;
+  detected: WineRunner[];
+  chosen: WineRunner | null;
+  error: { code: string; message: string } | null;
+  defaultPrefix: string;
+  prefix?: string;
 }
 
 /** Exactly the shell sanitiser's allow-list (settings.rs LAUNCH_ARGS). */
@@ -250,6 +273,8 @@ export interface Bootstrap {
   logDir: string;
   feedConfigured: boolean;
   firstRun: boolean;
+  /** "windows" / "linux" / "macos" (the Wine settings show on Linux only). */
+  platform: string;
 }
 
 export type SourceMode = "adopt" | "in-place" | "full";

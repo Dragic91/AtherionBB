@@ -501,6 +501,8 @@ async fn main() {
                 extra_args: vec![],
                 window_mode: "default".into(),
                 resolution: String::new(),
+                // non-Windows: through Wine; BB_WINE_RUNNER / BB_WINE_COMMAND / WINEPREFIX pick the runner
+                wine: (!cfg!(windows)).then(cli_wine_settings),
             };
             let (h, steps) = match service::play(&spec, &o) {
                 Ok(x) => x,
@@ -521,9 +523,15 @@ async fn main() {
             let waiter = std::thread::spawn(move || h.wait());
             if let Some(secs) = kill_after {
                 std::thread::sleep(std::time::Duration::from_secs(secs));
-                let _ = std::process::Command::new("taskkill")
-                    .args(["/PID", &pid.to_string()])
-                    .status();
+                let _ = if cfg!(windows) {
+                    std::process::Command::new("taskkill")
+                        .args(["/PID", &pid.to_string()])
+                        .status()
+                } else {
+                    std::process::Command::new("kill")
+                        .arg(pid.to_string())
+                        .status()
+                };
             }
             let exit = waiter.join().expect("watch thread");
             println!(
@@ -582,5 +590,28 @@ async fn main() {
         Cmd::Realm { host } => {
             println!("{host}: {:?}", service::probe_realm(&host).await);
         }
+    }
+}
+
+/// `play` on Linux: the runner from `BB_WINE_RUNNER` (default `auto`) / `BB_WINE_COMMAND`, the prefix from
+/// `WINEPREFIX` (default `~/.local/share/Bronzebeard/Launcher/wine-prefix`, the launcher's managed prefix).
+fn cli_wine_settings() -> bb_client::wine::WineSettings {
+    let v = |k: &str| std::env::var(k).ok().filter(|s| !s.is_empty());
+    let prefix = v("WINEPREFIX")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| {
+            let data = v("XDG_DATA_HOME")
+                .map(std::path::PathBuf::from)
+                .unwrap_or_else(|| {
+                    std::path::PathBuf::from(v("HOME").unwrap_or_else(|| ".".into()))
+                        .join(".local/share")
+                });
+            data.join("Bronzebeard/Launcher/wine-prefix")
+        });
+    bb_client::wine::WineSettings {
+        runner: v("BB_WINE_RUNNER").unwrap_or_else(|| "auto".into()),
+        command: v("BB_WINE_COMMAND").unwrap_or_default(),
+        prefix,
+        dxvk_hud_off: true,
     }
 }

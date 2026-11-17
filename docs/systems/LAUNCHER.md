@@ -197,6 +197,11 @@ Launch sequence (all steps logged; any failure → `Error` with the step name):
    code and run time; a non-zero exit or a new file in `Errors\` offers "Export diagnostics".
 9. `launchBehavior`: `close` (quit 250 ms after a successful spawn), `minimize`, `tray`, `keep-open`.
 
+Linux build (branch `feat/linux-wine`): step 7 runs `Ascension.exe` through a Wine runner (umu-run → wine → Steam Proton,
+or a custom command; settings `wineRunner` / `wineCommand` / `winePrefix` / `wineDxvkHudOff`) after a `runner` step that
+fails with `no_runner` / `bad_runner_command`; step 1's process check reads `/proc`. Details and what is unverified:
+`docs/systems/LINUX.md`.
+
 ### 2.7 Profile switch (pristine / HD)
 - Header selector "Standard | Ultra-HD"; each profile has its own folder, state, toggles and play button. Switching never
   moves files; it only changes `activeProfile`. Disabled while an operation or the game runs.

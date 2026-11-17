@@ -55,6 +55,7 @@ fn main() {
             "autostart_set",
             "autostart_get",
             "system_info",
+            "wine_status",
             "realm_status",
             "diagnostics_preview",
             "diagnostics_summary",

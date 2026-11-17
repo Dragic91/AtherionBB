@@ -54,6 +54,7 @@
     "allow-autostart-set",
     "allow-autostart-get",
     "allow-system-info",
+    "allow-wine-status",
     "allow-realm-status",
     "allow-diagnostics-preview",
     "allow-diagnostics-summary",

@@ -53,7 +53,15 @@ pub fn find_mpqcli(launcher_dir: Option<&Path>) -> Option<MpqCli> {
     }
     if let Some(d) = launcher_dir {
         c.push(d.join("tools").join("mpqcli.exe"));
+        // Linux build: the native mpqcli beside the launcher (bundle resource), else one in PATH
+        #[cfg(not(windows))]
+        c.push(d.join("tools").join("mpqcli"));
     }
+    #[cfg(not(windows))]
+    if let Some(path) = std::env::var_os("PATH") {
+        c.extend(std::env::split_paths(&path).map(|d| d.join("mpqcli")));
+    }
+    #[cfg(windows)]
     for d in 'C'..='Z' {
         c.push(PathBuf::from(format!(
             "{d}:\\Bronzebeard\\tools\\mpqcli\\v0.12.0\\mpqcli-windows-x86_64.exe"

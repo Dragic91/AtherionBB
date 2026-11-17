@@ -111,3 +111,16 @@ test("a WTF backup restores into the profile it was taken from", () => {
   assert.equal(wtfBackupProfile("WTF-other-20261116T101500Z.zip"), null);
   assert.equal(wtfBackupProfile("../WTF-hd-20261116T101500Z.zip"), null);
 });
+
+test("the Linux Wine keys pass through unchanged and are sent only when edited", () => {
+  const s = stored({ wineRunner: "auto", wineCommand: "", winePrefix: "", wineDxvkHudOff: true });
+  const f = toFull(s);
+  const raw = toRaw(f) as Record<string, unknown>;
+  assert.equal(raw.wineRunner, "auto");
+  assert.equal(raw.wineDxvkHudOff, true);
+  assert.deepEqual(changedKeys(s, { ...f, wineRunner: "custom", wineCommand: "gamemoderun wine" }, f), {
+    wineRunner: "custom",
+    wineCommand: "gamemoderun wine",
+  });
+  assert.deepEqual(changedKeys(s, f, f), {});
+});

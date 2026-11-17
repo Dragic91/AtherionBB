@@ -299,14 +299,18 @@ fn sample() -> StoredSession {
     }
 }
 
-#[cfg(windows)]
 #[test]
 fn store_round_trip_and_tamper() {
     let d = tempfile::tempdir().unwrap();
+    // non-Windows: the userseal key file goes to a temp folder, never the real config folder
+    bb_sign::userseal::set_key_dir(&std::env::temp_dir().join("bb-userseal-test"));
     let p = d.path().join("session.bin");
     let mut st = SessionStore::new(&p);
     assert_eq!(st.load().unwrap(), None);
-    assert!(st.save(&sample(), true).unwrap(), "persisted with DPAPI");
+    assert!(
+        st.save(&sample(), true).unwrap(),
+        "persisted (DPAPI / userseal)"
+    );
     assert!(st.warning().is_none());
     assert_eq!(read_file(&p).unwrap(), Some(sample()));
     assert_eq!(SessionStore::new(&p).load().unwrap(), Some(sample()));
@@ -326,11 +330,11 @@ fn store_round_trip_and_tamper() {
     std::fs::write(&p, &t).unwrap();
     assert!(matches!(read_file(&p), Err(StoreError::Unprotect(_))));
     // a blob made with another entropy (another app) is refused too
-    let other = bb_sign::dpapi::protect(br#"{"schema":1}"#, b"bronzebeard-feed-token-v1").unwrap();
+    let other = bb_sign::userseal::seal(br#"{"schema":1}"#, b"bronzebeard-feed-token-v1").unwrap();
     std::fs::write(&p, other).unwrap();
     assert!(matches!(read_file(&p), Err(StoreError::Unprotect(_))));
     // valid DPAPI, wrong content
-    let junk = bb_sign::dpapi::protect(b"not json", store::SESSION_ENTROPY).unwrap();
+    let junk = bb_sign::userseal::seal(b"not json", store::SESSION_ENTROPY).unwrap();
     std::fs::write(&p, junk).unwrap();
     assert_eq!(read_file(&p), Err(StoreError::Corrupt));
     write_file(&p, &sample()).unwrap();
