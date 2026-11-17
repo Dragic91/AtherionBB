@@ -42,6 +42,7 @@ import type {
   WtfBackup,
 } from "./types";
 import type * as S from "./facade/shop-types";
+import type { NewsSeen, PlaySessions, WhatsNew } from "./facade/types";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -225,6 +226,18 @@ export const account = {
   dbSearch: (kind: DbKind, q: string, page = 1) => call<DbSearchResult>("db_search", { kind, q, page }),
   content: (kind: ContentKind) => call<ContentFeed>("content_get", { kind }),
   realmStatus: () => call<ApiRealmStatus>("realm_status_api"),
+};
+
+// ---------------------------------------------------------------- launcher QoL (src-tauri/src/qol.rs, local files only)
+export const qol = {
+  /** What's new for the running launcher version (once, after a self-update); null = nothing to show. */
+  whatsNewGet: () => call<WhatsNew | null>("whats_new_get"),
+  whatsNewDismiss: () => call<void>("whats_new_dismiss"),
+  /** seen news / patch-note ids of the active account */
+  newsSeenGet: () => call<NewsSeen>("news_seen_get"),
+  newsSeenMark: (ids: string[]) => call<void>("news_seen_mark", { ids }),
+  /** play time recorded on this PC */
+  playSessions: () => call<PlaySessions>("play_sessions_get"),
 };
 
 // ---------------------------------------------------------------- shop (P20.16, src-tauri/src/shop.rs → bb-api /v1/shop/*)

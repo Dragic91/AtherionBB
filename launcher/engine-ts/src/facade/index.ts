@@ -56,9 +56,11 @@ import type {
   LauncherUpdate,
   Maintenance,
   NewsItem,
+  NewsSeen,
   Notice,
   PatchNote,
   Phase,
+  PlaySessions,
   PlayState,
   ProfileId,
   Progress,
@@ -72,12 +74,14 @@ import type {
   Unlisten,
   UserAddon,
   VerifyReport,
+  WhatsNew,
   WizardSuggestions,
   WtfBackup,
 } from "./types";
 import { NOT_CONNECTED } from "./types";
 import { changedKeys, hh, noticeWanted, toFull, wtfBackupProfile } from "./settings-map";
 export { changedKeys, toFull } from "./settings-map";
+export { isUnread, newsSeenId, newlySeen, patchSeenId, unreadNewsCount } from "./qol-logic";
 
 export * from "./types";
 
@@ -894,6 +898,38 @@ export async function launcherInstall(): Promise<void> {
     await raw.app.launcherUpdateInstall();
   } catch (e) {
     throw err(e);
+  }
+}
+
+// ------------------------------------------------------------------ what's new, unread markers, play time (local)
+/** What's new after a launcher self-update (once per version); null outside the launcher or when nothing is new. */
+export async function whatsNewGet(): Promise<WhatsNew | null> {
+  try {
+    return await raw.qol.whatsNewGet();
+  } catch {
+    return null;
+  }
+}
+export async function whatsNewDismiss(): Promise<void> {
+  await raw.qol.whatsNewDismiss().catch(() => {});
+}
+/** Seen news / patch notes of the active account (outside the launcher: none, nothing unread is invented). */
+export async function newsSeenGet(): Promise<NewsSeen> {
+  try {
+    return await raw.qol.newsSeenGet();
+  } catch {
+    return { ids: [], initialized: false };
+  }
+}
+export async function newsSeenMark(ids: string[]): Promise<void> {
+  if (!ids.length) return;
+  await raw.qol.newsSeenMark(ids).catch(() => {});
+}
+export async function playSessionsGet(): Promise<PlaySessions> {
+  try {
+    return await raw.qol.playSessions();
+  } catch {
+    return { totalSec: 0, count: 0, unknown: 0, recent: [] };
   }
 }
 

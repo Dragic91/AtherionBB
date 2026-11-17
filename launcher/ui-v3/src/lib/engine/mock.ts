@@ -30,9 +30,11 @@ import type {
   LauncherUpdate,
   Maintenance,
   NewsItem,
+  NewsSeen,
   Notice,
   PatchNote,
   Phase,
+  PlaySessions,
   ProfileId,
   Progress,
   RealmStatus,
@@ -45,8 +47,10 @@ import type {
   Unlisten,
   UserAddon,
   VerifyReport,
+  WhatsNew,
   WtfBackup,
 } from "./types";
+export { isUnread, newsSeenId, newlySeen, patchSeenId, unreadNewsCount } from "$engine/facade/qol-logic";
 
 export const IS_MOCK = true;
 
@@ -571,6 +575,51 @@ export async function launcherInstall(): Promise<void> {
   launcherUpdate = { available: false, version: null, downloaded: false };
 }
 export const launcherReleaseNotes = "- Battle.net-style game rail with realm status and channel picker\n- Saved accounts with quick switch\n- WTF backup and restore\n- Faster news loading and offline cache";
+
+// ---- what's new, unread markers, play time (shell qol.rs)
+const MOCK_Q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
+// shown only on request (?dialog=whats-new or ?whatsnew=1), as after a real self-update
+let whatsNew: WhatsNew | null =
+  MOCK_Q.get("dialog") === "whats-new" || MOCK_Q.has("whatsnew")
+    ? { version: "0.4.0", previous: "0.3.0", notes: ["### New", "- **What's new** after every launcher update", "- Unread markers on news and patch notes", "- Play time and recent sessions on the Stats page", "", "### Fixed", "- The Shop badge no longer flickers after a delivery"].join("\n") }
+    : null;
+export async function whatsNewGet(): Promise<WhatsNew | null> {
+  return clone(whatsNew);
+}
+export async function whatsNewDismiss(): Promise<void> {
+  whatsNew = null;
+}
+let seenIds = FRESH ? [] : ["news:n-maint", "pn:1.1.3"];
+export async function newsSeenGet(): Promise<NewsSeen> {
+  return { ids: [...seenIds], initialized: !FRESH };
+}
+export async function newsSeenMark(ids: string[]): Promise<void> {
+  seenIds = [...new Set([...seenIds, ...ids])];
+}
+const MIN = 60_000;
+export async function playSessionsGet(): Promise<PlaySessions> {
+  await wait(200);
+  if (FRESH) return { totalSec: 0, count: 0, unknown: 0, recent: [] };
+  const t = data.NOW;
+  const s = (agoMin: number, lenMin: number | null, character: string | null, extra: Partial<PlaySessions["recent"][number]> = {}) => ({
+    start: t - agoMin * MIN, end: lenMin === null ? null : t - (agoMin - lenMin) * MIN, profile: "pristine", account: "THORGRIM",
+    realm: "Atherion", character, crashed: false, running: false, ...extra,
+  });
+  const recent = [
+    s(95, 87, "Thorgrim"),
+    s(26 * 60, 132, "Emberly"),
+    s(30 * 60, 41, "Hildra", { crashed: true }),
+    s(2 * 1440, null, null),
+    s(2 * 1440 + 300, 214, "Brannoc", { profile: "hd" }),
+    s(3 * 1440, 64, "Thorgrim"),
+    s(4 * 1440, 18, null, { realm: null }),
+    s(5 * 1440, 176, "Thorgrim"),
+    s(6 * 1440, 95, "Kazrek"),
+    s(8 * 1440, 251, "Thorgrim"),
+  ];
+  const known = recent.reduce((a, x) => a + (x.end === null ? 0 : (x.end - x.start) / 1000), 0);
+  return { totalSec: Math.round(known + 61 * 3600), count: 37, unknown: 2, recent };
+}
 
 // ---- notifications
 export async function noticesGet(): Promise<Notice[]> {

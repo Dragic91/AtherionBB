@@ -27,6 +27,9 @@
     [shop.unseen ? `${shop.unseen} update${shop.unseen > 1 ? "s" : ""}` : "", shop.newCount ? `${shop.newCount} new item${shop.newCount > 1 ? "s" : ""}` : ""].filter(Boolean).join(", "),
   );
 
+  // NEWS tab badge: unread articles of the signed-in account
+  const newsBadge = $derived(engine.shopBadge(app.newsUnread));
+
   async function check(close: () => void) {
     close();
     await engine.engineCheck();
@@ -68,7 +71,7 @@
 
   <nav class="tabs" aria-label="Main">
     {#each tabs as t}
-      <button class="tab" class:active={active === t.id} aria-current={active === t.id ? "page" : undefined} onclick={() => app.go(t.id)}>{t.label}{#if t.id === "shop" && badge}<span class="tab-badge" data-testid="shop-badge"><span aria-hidden="true">{badge}</span><span class="sr-only">, {badgeSr}</span></span>{/if}</button>
+      <button class="tab" class:active={active === t.id} aria-current={active === t.id ? "page" : undefined} onclick={() => app.go(t.id)}>{t.label}{#if t.id === "shop" && badge}<span class="tab-badge" data-testid="shop-badge"><span aria-hidden="true">{badge}</span><span class="sr-only">, {badgeSr}</span></span>{/if}{#if t.id === "news" && newsBadge}<span class="tab-badge" data-testid="news-badge"><span aria-hidden="true">{newsBadge}</span><span class="sr-only">, {app.newsUnread} unread</span></span>{/if}</button>
     {/each}
   </nav>
 

@@ -108,6 +108,11 @@
     "allow-shop-checkout",
     "allow-shop-payments",
     "allow-shop-payment",
-    "allow-shop-art-ensure"
+    "allow-shop-art-ensure",
+    "allow-whats-new-get",
+    "allow-whats-new-dismiss",
+    "allow-news-seen-get",
+    "allow-news-seen-mark",
+    "allow-play-sessions-get"
   ]
 }

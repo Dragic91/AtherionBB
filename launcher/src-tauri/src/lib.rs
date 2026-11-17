@@ -7,6 +7,7 @@ pub mod commands;
 pub mod engine;
 pub mod logging;
 pub mod paths;
+pub mod qol;
 pub mod selfupdate;
 pub mod settings;
 pub mod shop;
@@ -178,6 +179,7 @@ pub fn run() {
     let accounts = account::AccountState::load(&paths.config_dir);
     let art_state = art::ArtState::new(&paths.local_dir);
     let shop_state = shop::ShopState::new(&paths.local_dir, &paths.config_dir);
+    let qol_state = qol::QolState::new(&paths.config_dir, &paths.local_dir);
     let state = AppState {
         paths: paths.clone(),
         defaults,
@@ -207,6 +209,7 @@ pub fn run() {
         .manage(accounts)
         .manage(art_state)
         .manage(shop_state)
+        .manage(qol_state)
         // client-origin art lives outside the bundle (D-032), served from %LOCALAPPDATA% only
         .register_uri_scheme_protocol(art::SCHEME, |ctx, req| {
             art::protocol(ctx.app_handle(), &req)
@@ -306,7 +309,12 @@ pub fn run() {
             shop::shop_art_ensure,
             selfupdate::launcher_update_check,
             selfupdate::launcher_update_status,
-            selfupdate::launcher_update_install
+            selfupdate::launcher_update_install,
+            qol::whats_new_get,
+            qol::whats_new_dismiss,
+            qol::news_seen_get,
+            qol::news_seen_mark,
+            qol::play_sessions_get
         ])
         .setup(move |app| {
             let st = app.state::<AppState>();

@@ -14,6 +14,7 @@ import type {
   ProfileId,
   RealmStatus,
   Session,
+  WhatsNew,
 } from "./engine";
 import { setSoundEnabled, sfx } from "./sound";
 import { distinctArt, retryArt } from "./art";
@@ -75,6 +76,7 @@ export type DialogKind =
   | { kind: "launch-prompt" }
   | { kind: "close-prompt" }
   | { kind: "launcher-update" }
+  | { kind: "whats-new" }
   | { kind: "rollback"; version: string }
   | { kind: "crash"; exitCode: number }
   | { kind: "uninstall" };
@@ -100,6 +102,12 @@ class App {
   discord = $state<DiscordInfo | null>(null);
   news = $state<NewsItem[] | null>(null);
   slides = $state<CarouselSlide[]>([]);
+  /** What's new after a launcher self-update (shown once per version, shell qol.rs). */
+  whatsNew = $state<WhatsNew | null>(null);
+  /** Seen news (`news:<id>`) / patch notes (`pn:<version>`) of the active account; markers hidden until loaded. */
+  seen = $state<Set<string>>(new Set());
+  seenLoaded = $state(false);
+  private markedSinceLoad = new Set<string>();
 
   page = $state<Page>("home");
   newsId = $state<string | null>(null);
@@ -137,6 +145,14 @@ class App {
   }
   get unread(): number {
     return this.notices.filter((n) => !n.read).length;
+  }
+  /** Unread news articles (NEWS tab badge). */
+  get newsUnread(): number {
+    return this.seenLoaded && this.news ? engine.unreadNewsCount(this.news, this.seen, this.now) : 0;
+  }
+  /** Unread marker of one item (`engine.newsSeenId` / `engine.patchSeenId`). */
+  isNew(seenId: string, date: string): boolean {
+    return this.seenLoaded && engine.isUnread(seenId, date, this.seen, this.now);
   }
   get backdrop(): string {
     if (this.page === "home" && this.slides.length) return this.slides[this.slideIndex % this.slides.length].image;
@@ -205,6 +221,12 @@ class App {
       if (opts.scenario === "signed-out") this.session = null;
     }
     void engine.newsGet().then((n) => (this.news = distinctArt(n)));
+    // first start after a self-update: the notes of that update, once (a fresh install shows nothing)
+    void engine.whatsNewGet().then((w) => {
+      if (!w) return;
+      this.whatsNew = w;
+      if (!this.dialog) this.dialog = { kind: "whats-new" };
+    });
     if (!opts.freeze) {
       setInterval(() => (this.now = Date.now()), 1000);
     }
@@ -338,6 +360,29 @@ class App {
     } catch (err) {
       this.toast("warn", (err as CommandError).message);
     }
+  }
+
+  async dismissWhatsNew() {
+    this.dialog = null;
+    this.whatsNew = null;
+    await engine.whatsNewDismiss();
+  }
+
+  /** (Re)load the seen ids, e.g. for another account; marks made while loading are kept. */
+  async loadSeen() {
+    const marked = (this.markedSinceLoad = new Set());
+    const r = await engine.newsSeenGet();
+    this.seen = new Set([...r.ids, ...marked]);
+    this.seenLoaded = true;
+  }
+
+  /** Mark news / patch notes read (opened on screen). */
+  markSeen(ids: string[]) {
+    const fresh = engine.newlySeen(ids, this.seen);
+    if (!fresh.length) return;
+    fresh.forEach((i) => this.markedSinceLoad.add(i));
+    this.seen = new Set([...this.seen, ...fresh]);
+    void engine.newsSeenMark(fresh);
   }
 
   async markNoticesRead() {

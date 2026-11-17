@@ -25,6 +25,13 @@
     open = s;
   }
   const pinned = $derived(app.settings?.pinnedVersion);
+  // unread when the page opened (the dots stay for this visit); an expanded note counts as read
+  let unread = $state<Set<string> | null>(null);
+  $effect(() => {
+    if (!notes || !app.seenLoaded) return;
+    unread ??= new Set(notes.filter((n) => app.isNew(engine.patchSeenId(n.version), n.date)).map((n) => n.version));
+    app.markSeen(shown.filter((n) => open.has(n.version)).map((n) => engine.patchSeenId(n.version)));
+  });
 </script>
 
 <div class="page">
@@ -47,7 +54,7 @@
         <article class="note panel" class:open={open.has(n.version)}>
           <button class="nh" aria-expanded={open.has(n.version)} onclick={() => toggle(n.version)}>
             <span class="ver">{n.version}</span>
-            <span class="nt"><b>{n.title}</b><span class="dim">{date(n.date)}</span></span>
+            <span class="nt"><b>{n.title}{#if unread?.has(n.version)}<span class="dot unread" title="Unread"></span><span class="sr-only">, unread</span>{/if}</b><span class="dim">{date(n.date)}</span></span>
             <span class="tags">{#each n.tags as t}<span class="mini-tag">{t}</span>{/each}</span>
             <Icon name={open.has(n.version) ? "chevUp" : "chevDown"} size={16} />
           </button>
@@ -93,6 +100,7 @@
   .nh:hover { background: rgba(255, 255, 255, 0.03); }
   .ver { font-family: var(--f-head); font-weight: 700; font-size: 1.1rem; color: var(--text); min-width: 62px; }
   .nt { flex: 1; display: grid; font-size: 0.84rem; }
+  .nt .dot { margin-left: 8px; vertical-align: middle; }
   .nt b { font-family: var(--f-head); color: var(--text); font-size: 1rem; font-weight: 700; }
   .tags { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
   .mini-tag { padding: 1px 7px; border-radius: var(--r-xs); background: var(--control); font-size: 0.74rem; font-weight: 600; color: var(--text-2); }
