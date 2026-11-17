@@ -200,6 +200,7 @@ const crest = (slug: string) => art(`crest-${slug}`);
   .hh__video { opacity: 0; transition: opacity 1.2s var(--bb-motion-ease); }
   .hh__video.is-playing { opacity: 1; }
   .hh__media :global(.hh__empty) { background: linear-gradient(90deg, rgb(11 11 14 / .2), rgb(11 11 14 / .45)), url("/brand/atherion-crest-512.webp") no-repeat right 6% center / min(64vh, 640px), radial-gradient(ellipse 50% 60% at 78% 45%, rgb(248 183 0 / .09), transparent 70%), radial-gradient(ellipse 100% 100% at 20% 10%, #1c1c23, #0b0b0e 70%); }
+  @media (max-width: 760px) { .hh__media :global(.hh__empty) { background: linear-gradient(90deg, rgb(11 11 14 / .2), rgb(11 11 14 / .45)), url("/brand/atherion-crest-384.webp") no-repeat right 6% center / min(64vh, 640px), radial-gradient(ellipse 50% 60% at 78% 45%, rgb(248 183 0 / .09), transparent 70%), radial-gradient(ellipse 100% 100% at 20% 10%, #1c1c23, #0b0b0e 70%); } }
   .hh__shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
     linear-gradient(180deg, rgb(6 7 10 / .55) 0%, rgb(6 7 10 / 0) 22%, rgb(6 7 10 / 0) 40%, rgb(8 8 11 / .72) 70%, var(--bb-surface-bg) 100%),
     radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgb(0 0 0 / .45) 100%); }

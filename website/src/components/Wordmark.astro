@@ -20,7 +20,7 @@ const { size = 'nav', as: Tag = 'span' } = Astro.props;
   ) : (
     <picture>
       <source srcset="/brand/atherion-emblem-480.webp 480w, /brand/atherion-emblem-960.webp 960w" sizes={size === 'hero' ? '(max-width: 480px) 70vw, 320px' : '220px'} type="image/webp" />
-      <img class="wordmark__emblem" src="/brand/atherion-emblem-480.png" alt="Atherion WoW" width="480" height="311" decoding="async" />
+      <img class="wordmark__emblem" src="/brand/atherion-emblem-480.png" alt="Atherion WoW" width="480" height="311" decoding="async" fetchpriority={size === 'hero' ? 'high' : undefined} loading={size === 'footer' ? 'lazy' : undefined} />
     </picture>
   )}
 </Tag>
