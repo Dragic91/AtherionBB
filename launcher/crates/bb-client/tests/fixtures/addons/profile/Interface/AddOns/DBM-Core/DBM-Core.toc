@@ -1,0 +1,13 @@
+﻿## Interface: 30300
+## Title: |cffffe00a<|r|cffff7d0aDBM|r|cffffe00a>|r |cff69ccf0Core|r
+## Title-deDE: DBM Kern
+## Notes: Deadly Boss Mods |cff00ff00core|r
+## Author: Tandanu & Nitram
+## Version: 4.52 r4442
+## OptionalDeps: DBM-GUI
+## SavedVariables: DBM_SavedOptions, DBT_SavedOptions
+## SavedVariablesPerCharacter: DBM_UsedProfile
+## X-Website: https://example.invalid/dbm
+
+localization.en.lua
+DBM-Core.lua

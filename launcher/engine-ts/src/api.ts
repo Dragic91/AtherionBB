@@ -41,7 +41,7 @@ import type {
   VerifyReport,
   WtfBackup, DbItemDetail } from "./types";
 import type * as S from "./facade/shop-types";
-import type { NewsSeen, PlaySessions, WhatsNew } from "./facade/types";
+import type { AddonCatalog, AddonDeleteResult, AddonEnableResult, NewsSeen, PlaySessions, WhatsNew } from "./facade/types";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -151,6 +151,13 @@ export const addons = {
   applySet: (name: string, profile?: ProfileId) => call<void>("addon_set_apply", { profile, name }),
   /** Folders in Interface\AddOns the release does not own ("Your addons", read-only). */
   userAddons: (profile?: ProfileId) => call<UserAddon[]>("addons_user", { profile }),
+  /** Every Interface\AddOns folder with its .toc, plus the characters' AddOns.txt entries. */
+  catalog: (profile?: ProfileId) => call<AddonCatalog>("addons_catalog", { profile }),
+  /** Write AddOns.txt for one character ("ACCOUNT/Realm/Name") or, with null, every character. Backs up WTF first; refused while the game runs. */
+  enable: (character: string | null, changes: { folder: string; enabled: boolean }[], profile?: ProfileId) =>
+    call<AddonEnableResult>("addons_enable", { profile, character, changes }),
+  /** Delete a user add-on folder (Recycle Bin, else moved into .bronzebeard). Refused for release-installed folders. */
+  remove: (folder: string, profile?: ProfileId) => call<AddonDeleteResult>("addons_delete", { profile, folder }),
 };
 
 // ---------------------------------------------------------------- play + client maintenance

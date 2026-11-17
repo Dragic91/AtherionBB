@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: Bagnon
+## Notes: Single window displays for your inventory and bank
+## Author: Tuller
+## Version: 1.7.6
+## OptionalDeps: Ace3, LibDataBroker-1.1
+## SavedVariables: BagnonGlobalSettings
+Bagnon.lua

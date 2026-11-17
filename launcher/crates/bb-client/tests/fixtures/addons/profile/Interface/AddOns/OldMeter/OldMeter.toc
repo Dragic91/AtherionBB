@@ -1,0 +1,7 @@
+## Interface: 20400
+## Title: Old Meter
+## Author: Someone
+## Version: 0.9
+## Dependencies: LibStub, MissingLib
+## SavedVariables: OldMeterDB
+OldMeter.lua

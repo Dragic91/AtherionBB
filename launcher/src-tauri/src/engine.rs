@@ -926,68 +926,111 @@ pub fn addon_set_apply(
     components_set(app, profile, list)
 }
 
+/// Add-on folders a release installed (from `state.json`): lowercase folder → component id.
+fn owned_addons(root: &Path) -> bb_client::addons::Owned {
+    let st = bb_update::state::State::load(&bb_update::state::Meta::new(root))
+        .ok()
+        .flatten();
+    let mut m = bb_client::addons::Owned::new();
+    for (p, f) in st.iter().flat_map(|s| s.files.iter()) {
+        if let Some(folder) = bb_manifest::path::addon_folder(p) {
+            let e = m.entry(folder.to_ascii_lowercase()).or_insert(None);
+            if e.is_none() {
+                e.clone_from(&f.component);
+            }
+        }
+    }
+    m
+}
+
 /// User-installed addons (`Interface\AddOns` folders not owned by the release), read-only.
 #[tauri::command]
 pub fn addons_user(app: AppHandle, profile: Option<String>) -> Result<Value, CmdError> {
     let s = settings_of(&app);
     let spec = spec_for(&s, &resolve_profile(&s, profile))?;
-    let st = bb_update::state::State::load(&bb_update::state::Meta::new(&spec.root))
-        .ok()
-        .flatten();
-    let owned: BTreeSet<String> = st
-        .map(|s| {
-            s.files
-                .keys()
-                .filter_map(|p| bb_manifest::path::addon_folder(p).map(|f| f.to_ascii_lowercase()))
-                .collect()
-        })
-        .unwrap_or_default();
-    let dir = spec.root.join("Interface").join("AddOns");
-    let mut out = vec![];
-    for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
-        let name = e.file_name().to_string_lossy().to_string();
-        if !e.file_type().is_ok_and(|t| t.is_dir())
-            || owned.contains(&name.to_ascii_lowercase())
-            || name.starts_with("Blizzard_")
-        {
-            continue;
-        }
-        let toc = std::fs::read_to_string(e.path().join(format!("{name}.toc"))).unwrap_or_default();
-        let field = |k: &str| {
-            toc.lines()
-                .find_map(|l| l.strip_prefix(&format!("## {k}:")))
-                .map(|v| strip_colour(v.trim()))
-                .unwrap_or_default()
-        };
-        out.push(json!({"folder": name, "title": field("Title"), "version": field("Version"), "notes": field("Notes")}));
-    }
+    let out: Vec<Value> = bb_client::addons::scan(&spec.root, &owned_addons(&spec.root))
+        .into_iter()
+        .filter(|a| !a.managed)
+        .map(|a| json!({"folder": a.folder, "title": a.toc.title, "version": a.toc.version, "notes": a.toc.notes}))
+        .collect();
     Ok(json!(out))
 }
 
-/// Remove WoW colour escapes (`|cffRRGGBB…|r`) from .toc fields.
-fn strip_colour(s: &str) -> String {
-    let mut out = String::new();
-    let mut it = s.chars().peekable();
-    while let Some(c) = it.next() {
-        if c == '|' {
-            match it.peek() {
-                Some('c') | Some('C') => {
-                    it.next();
-                    for _ in 0..8 {
-                        it.next();
-                    }
-                    continue;
-                }
-                Some('r') | Some('R') => {
-                    it.next();
-                    continue;
-                }
-                _ => {}
-            }
-        }
-        out.push(c);
+/// The add-on catalog of a profile: every `Interface\AddOns` folder with its `.toc` (feed
+/// components marked `managed`), the characters below `WTF\Account` with their AddOns.txt
+/// entries, the game's Interface version and whether the game runs from this profile.
+#[tauri::command]
+pub fn addons_catalog(app: AppHandle, profile: Option<String>) -> Result<Value, CmdError> {
+    let s = settings_of(&app);
+    let spec = spec_for(&s, &resolve_profile(&s, profile))?;
+    Ok(json!({
+        "interface": bb_client::addons::GAME_INTERFACE,
+        "gameRunning": !bb_client::process::running_in(&spec.root).is_empty(),
+        "addons": bb_client::addons::scan(&spec.root, &owned_addons(&spec.root)),
+        "characters": bb_client::addons::characters(&spec.root),
+    }))
+}
+
+#[derive(Debug, serde::Deserialize)]
+pub struct AddonState {
+    folder: String,
+    enabled: bool,
+}
+
+/// Enable / disable add-ons in AddOns.txt for one character (`ACCOUNT/Realm/Name`) or, without
+/// `character`, for every character. Only while the game is not running; `WTF\` is backed up
+/// first (same archive as Settings → backup), the backup is returned with the files written.
+#[tauri::command]
+pub fn addons_enable(
+    app: AppHandle,
+    profile: Option<String>,
+    character: Option<String>,
+    changes: Vec<AddonState>,
+) -> Result<Value, CmdError> {
+    let s = settings_of(&app);
+    let id = resolve_profile(&s, profile);
+    let spec = spec_for(&s, &id)?;
+    if changes.is_empty() || changes.len() > 2000 {
+        return Err(CmdError::new("invalid_input", "no add-on changes"));
     }
-    out
+    if !bb_client::process::running_in(&spec.root).is_empty() {
+        return Err(CmdError::new("game_running", "close the game first"));
+    }
+    let changes: Vec<(String, bool)> = changes.into_iter().map(|c| (c.folder, c.enabled)).collect();
+    if let Some((bad, _)) = changes
+        .iter()
+        .find(|(n, _)| !bb_client::addons::valid_folder(n))
+    {
+        return Err(CmdError::new(
+            "invalid_input",
+            format!("add-on folder {bad:?}"),
+        ));
+    }
+    let backup = bb_client::wtf::backup(&spec.root, &wtf_backup_dir(&app), &format!("{id}-addons"))
+        .map_err(err)?;
+    let r =
+        bb_client::addons::set_enabled(&spec.root, character.as_deref(), &changes).map_err(err)?;
+    tracing::info!(profile = %id, files = r.files.len(), changes = changes.len(), "add-on states written");
+    Ok(json!({"backup": backup, "files": r.files}))
+}
+
+/// Delete one of the player's own add-ons (Recycle Bin, else moved into `.bronzebeard\`).
+/// Refuses release-installed folders and while the game is running.
+#[tauri::command]
+pub fn addons_delete(
+    app: AppHandle,
+    profile: Option<String>,
+    folder: String,
+) -> Result<Value, CmdError> {
+    let s = settings_of(&app);
+    let spec = spec_for(&s, &resolve_profile(&s, profile))?;
+    if !bb_client::process::running_in(&spec.root).is_empty() {
+        return Err(CmdError::new("game_running", "close the game first"));
+    }
+    let d = bb_client::addons::delete(&spec.root, &folder, &owned_addons(&spec.root), true)
+        .map_err(err)?;
+    tracing::info!(folder = %d.folder, recycled = d.recycled, "user add-on deleted");
+    Ok(serde_json::to_value(d).expect("json"))
 }
 
 // ------------------------------------------------------------------ play
@@ -1667,12 +1710,6 @@ feed: Authorization: Bearer sekret-123 x
         let s = v.to_string();
         assert!(!s.contains("sekret-123") && s.contains("[redacted]"), "{s}");
         assert!(s.len() < 32 * 1024, "fits bb-api's 32 KiB limit");
-    }
-
-    #[test]
-    fn colour_escapes_stripped() {
-        assert_eq!(super::strip_colour("|cff00ff00Questie|r v9"), "Questie v9");
-        assert_eq!(super::strip_colour("plain"), "plain");
     }
 
     #[test]

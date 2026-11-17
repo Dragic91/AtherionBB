@@ -1,0 +1,2 @@
+# Synthetic add-on fixtures (not client data): keep bytes exact (CRLF, BOM).
+* -text

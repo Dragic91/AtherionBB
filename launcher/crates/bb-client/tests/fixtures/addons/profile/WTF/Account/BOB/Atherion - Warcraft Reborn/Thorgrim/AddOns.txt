@@ -1,0 +1,6 @@
+DBM-Core: enabled
+DBM-GUI: enabled
+OldMeter: disabled
+SomethingUninstalled: enabled
+not an addon line
+Bagnon: enabled
