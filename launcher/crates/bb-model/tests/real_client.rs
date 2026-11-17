@@ -55,7 +55,7 @@ fn dresses_a_full_look() {
                     (Slot::Feet, 26925), (Slot::Hands, 26922), (Slot::Wrists, 26920), (Slot::Waist, 26919),
                     (Slot::MainHand, 25360)],
     };
-    let (parts, groups) = dress::dress(&mut files, &t, &look).unwrap();
+    let (parts, groups) = dress::dress(&mut files, &t, &look, true).unwrap();
     for p in &parts {
         println!("{}: {} vertices at {:?}", p.name, p.model.vertices.len(), p.offset);
     }
@@ -132,4 +132,66 @@ fn inspects_a_weapon() {
     ids.sort();
     ids.dedup();
     println!("gnome female group-0 submeshes {ids:?}");
+}
+
+#[test]
+#[ignore = "needs the player's client (BB_CLIENT) and BB_GLB_DIR"]
+fn dresses_capes_and_tabards() {
+    use bb_model::dress::{self, Look, Slot};
+    let client = std::env::var("BB_CLIENT").expect("BB_CLIENT");
+    let dir = std::env::var("BB_GLB_DIR").expect("BB_GLB_DIR");
+    let mut files = ClientFiles::open(client.as_ref()).unwrap();
+    let t = dress::Tables::load(&mut files).unwrap();
+    for (name, race, female, items) in [
+        ("cape-hm", 1, false, vec![(Slot::Chest, 26921), (Slot::Legs, 26923), (Slot::Back, 20389), (Slot::Tabard, 52438)]),
+        ("cape-of", 2, true, vec![(Slot::Chest, 26921), (Slot::Legs, 26923), (Slot::Back, 23074), (Slot::Tabard, 28598)]),
+    ] {
+        let look = Look { race, female, skin: 1, face: 1, hair_style: 2, hair_color: 1, facial_style: 1, items };
+        let glb = dress::glb(&mut files, &t, &look).unwrap();
+        std::fs::write(format!("{dir}/{name}.glb"), glb).unwrap();
+        let g = dress::geosets(&t, &look);
+        println!("{name}: cape group {:?}, tabard group {:?}", g.get(&15), g.get(&12));
+    }
+}
+
+#[test]
+#[ignore = "needs the player's client (BB_CLIENT)"]
+fn lists_embedded_sequences() {
+    let client = std::env::var("BB_CLIENT").expect("BB_CLIENT");
+    let mut files = ClientFiles::open(client.as_ref()).unwrap();
+    let names: std::collections::HashMap<u32, String> =
+        files.dbc("AnimationData").unwrap().iter().map(|r| (r.u32(0), r.str(1).to_string())).collect();
+    let m = files.read("Character/Human/Male/HumanMale.m2").unwrap();
+    let u = |o: usize| u32::from_le_bytes(m[o..o + 4].try_into().unwrap());
+    let (n, off) = (u(0x1C) as usize, u(0x20) as usize);
+    let mut out = vec![];
+    for i in 0..n {
+        let o = off + i * 64;
+        let id = u16::from_le_bytes([m[o], m[o + 1]]) as u32;
+        let var = u16::from_le_bytes([m[o + 2], m[o + 3]]);
+        let flags = u(o + 12);
+        if var == 0 && flags & 0x20 != 0 {
+            out.push(format!("{id}:{}({}ms)", names.get(&id).cloned().unwrap_or_default(), u(o + 4)));
+        }
+    }
+    println!("{} embedded: {}", out.len(), out.join(" "));
+}
+
+#[test]
+#[ignore = "needs the player's client (BB_CLIENT) and BB_GLB_DIR"]
+fn exports_an_animated_look() {
+    use bb_model::dress::{self, Look, Slot};
+    let client = std::env::var("BB_CLIENT").expect("BB_CLIENT");
+    let dir = std::env::var("BB_GLB_DIR").expect("BB_GLB_DIR");
+    let mut files = ClientFiles::open(client.as_ref()).unwrap();
+    let t = dress::Tables::load(&mut files).unwrap();
+    let look = Look {
+        race: 1, female: false, skin: 2, face: 3, hair_style: 5, hair_color: 2, facial_style: 3,
+        items: vec![(Slot::Head, 38853), (Slot::Shoulders, 27540), (Slot::Chest, 26921), (Slot::Legs, 26923),
+                    (Slot::Feet, 26925), (Slot::Hands, 26922), (Slot::Wrists, 26920), (Slot::Waist, 26919),
+                    (Slot::Back, 20389), (Slot::MainHand, 25360)],
+    };
+    let glb = dress::glb_animated(&mut files, &t, &look).unwrap();
+    println!("animated GLB {} bytes", glb.len());
+    std::fs::write(format!("{dir}/animated.glb"), glb).unwrap();
 }

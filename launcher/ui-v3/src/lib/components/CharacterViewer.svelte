@@ -36,6 +36,15 @@
   let shown = "";
   let failed = "";
   let abort: AbortController | undefined;
+  // animation: the GLB carries one clip per animation (Stand first); the loop runs only while one plays
+  let mixer: THREE.AnimationMixer | undefined;
+  let clock: THREE.Clock | undefined;
+  let actions = new Map<string, THREE.AnimationAction>();
+  let raf = 0;
+  let clips = $state<string[]>([]);
+  let clip = $state("");
+  let playing = $state(false);
+  const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   async function poll(start = false) {
     clearTimeout(pollTimer);
@@ -148,6 +157,7 @@
       clearModel();
       model = gltf.scene;
       scene.add(model);
+      setupAnimations(gltf.animations);
       frame();
       shown = q;
       view = "model";
@@ -159,6 +169,40 @@
     } finally {
       if (inflight === q) inflight = "";
     }
+  }
+
+  function setupAnimations(list: THREE.AnimationClip[]) {
+    if (!T || !model) return;
+    mixer = new T.AnimationMixer(model);
+    clock = new T.Clock();
+    actions = new Map(list.map((c) => [c.name, mixer!.clipAction(c)]));
+    clips = list.map((c) => c.name);
+    if (clips.length) selectClip(clips.includes("Stand") ? "Stand" : clips[0], !reduced);
+  }
+
+  function selectClip(name: string, play = true) {
+    const next = actions.get(name);
+    if (!next || !mixer) return;
+    for (const [n, a] of actions) if (n !== name) a.stop();
+    next.reset().play();
+    clip = name;
+    mixer.update(0);
+    setPlaying(play);
+    render();
+  }
+
+  function setPlaying(on: boolean) {
+    playing = on && !!mixer;
+    cancelAnimationFrame(raf);
+    clock?.getDelta();
+    if (playing) raf = requestAnimationFrame(tick);
+  }
+
+  function tick() {
+    if (!playing || destroyed || !mixer || !clock) return;
+    mixer.update(clock.getDelta());
+    render();
+    raf = requestAnimationFrame(tick);
   }
 
   /** Fit the camera to the model (front view, a little above the waist) and limit the zoom around it. */
@@ -200,6 +244,13 @@
   }
 
   function clearModel() {
+    cancelAnimationFrame(raf);
+    playing = false;
+    mixer?.stopAllAction();
+    mixer = undefined;
+    actions = new Map();
+    clips = [];
+    clip = "";
     if (model) {
       scene?.remove(model);
       disposeObject(model);
@@ -212,6 +263,7 @@
 
   function dispose() {
     destroyed = true;
+    cancelAnimationFrame(raf);
     clearTimeout(pollTimer);
     abort?.abort();
     ro?.disconnect();
@@ -315,6 +367,14 @@
       <button class="icon-btn" onclick={copyShot} title="Copy screenshot" aria-label="Copy screenshot"><Icon name="copy" size={16} /></button>
       <button class="icon-btn" onclick={saveShot} title="Save screenshot" aria-label="Save screenshot"><Icon name="download" size={16} /></button>
     </div>
+    {#if clips.length}
+      <div class="anim">
+        <button class="icon-btn" onclick={() => setPlaying(!playing)} title={playing ? "Pause" : "Play"} aria-label={playing ? "Pause animation" : "Play animation"}><Icon name={playing ? "pause" : "play"} size={16} /></button>
+        <select class="input sm" aria-label="Animation" value={clip} onchange={(e) => selectClip((e.currentTarget as HTMLSelectElement).value)}>
+          {#each clips as c}<option value={c}>{c}</option>{/each}
+        </select>
+      </div>
+    {/if}
     <div class="hint" aria-hidden="true">Drag to turn · scroll to zoom</div>
   {/if}
 </div>
@@ -344,5 +404,7 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
   .tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; padding: 2px; border-radius: var(--r-s); background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .anim { position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 4px; padding: 2px; border-radius: var(--r-s); background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .anim select { max-width: 150px; height: 28px; padding: 0 8px; font-size: 0.78rem; }
   .hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 0.72rem; color: var(--text-4); pointer-events: none; }
 </style>
