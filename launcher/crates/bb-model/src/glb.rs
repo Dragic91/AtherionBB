@@ -104,7 +104,7 @@ impl Writer {
         let mut primitives = vec![];
         for batch in &part.skin.batches {
             let Some(sub) = part.skin.submeshes.get(batch.submesh as usize) else { continue };
-            if part.geosets.is_some_and(|g| !g(sub.id)) || !drawn.insert((batch.submesh, batch.texture_combo)) {
+            if batch.layer > 0 || part.geosets.is_some_and(|g| !g(sub.id)) || !drawn.insert((batch.submesh, batch.texture_combo)) {
                 continue;
             }
             let (s, c) = (sub.triangle_start as usize, sub.triangle_count as usize);
@@ -201,7 +201,7 @@ mod tests {
                 Submesh { id: 0, triangle_start: 0, triangle_count: 3 },
                 Submesh { id: 402, triangle_start: 3, triangle_count: 3 },
             ],
-            batches: vec![Batch { submesh: 0, texture_combo: 0 }, Batch { submesh: 1, texture_combo: 0 }],
+            batches: vec![Batch { submesh: 0, texture_combo: 0, layer: 0 }, Batch { submesh: 1, texture_combo: 0, layer: 0 }],
         };
         let only_body = |id: u16| id == 0;
         let white = Rgba { width: 1, height: 1, rgba: vec![255; 4] };

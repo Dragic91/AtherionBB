@@ -88,6 +88,8 @@ pub struct Submesh {
 pub struct Batch {
     pub submesh: u16,
     pub texture_combo: u16,
+    /// 0 = the base pass; higher layers are extra passes over the same geometry (reflections, glows).
+    pub layer: u16,
 }
 
 #[derive(Debug, Clone)]
@@ -261,7 +263,7 @@ pub fn parse_skin(bytes: &[u8]) -> Result<Skin, M2Error> {
     let batches = (0..nb)
         .map(|i| {
             let o = ob + i * 24;
-            Ok(Batch { submesh: r.u16(o + 4)?, texture_combo: r.u16(o + 16)? })
+            Ok(Batch { submesh: r.u16(o + 4)?, texture_combo: r.u16(o + 16)?, layer: r.u16(o + 12)? })
         })
         .collect::<Result<_, M2Error>>()?;
     Ok(Skin { indices: r.u16s(4, "skin indices")?, triangles: r.u16s(12, "triangles")?, submeshes, batches })

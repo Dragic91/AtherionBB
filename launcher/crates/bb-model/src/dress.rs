@@ -273,15 +273,21 @@ pub fn dress(files: &mut ClientFiles, t: &Tables, look: &Look) -> Result<(Vec<Lo
     let cape_tex = item(Slot::Back)
         .and_then(|i| files.texture(&format!("Item\\ObjectComponents\\Cape\\{}.blp", stem(&i.model_texture[0]))).ok());
     let fur = t.section(look, 0, 0, look.skin).and_then(|s| files.texture(&s.texture[1]).ok());
+    let opaque = |img: Option<Rgba>| {
+        img.map(|mut i| {
+            i.rgba.iter_mut().skip(3).step_by(4).for_each(|a| *a = 255);
+            i
+        })
+    };
     let textures = model
         .textures
         .iter()
         .map(|tx| match tx.kind {
             0 => files.texture(&tx.file).ok(),
-            1 => Some(body.clone()),
+            1 => opaque(Some(body.clone())),
             2 => cape_tex.clone(),
-            6 => hair_tex.clone(),
-            8 => fur.clone(),
+            6 => opaque(hair_tex.clone()),
+            8 => opaque(fur.clone()),
             _ => None,
         })
         .collect();
