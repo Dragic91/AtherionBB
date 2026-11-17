@@ -9,6 +9,7 @@ pub mod engine;
 pub mod logging;
 pub mod model;
 pub mod paths;
+pub mod predownload;
 pub mod qol;
 pub mod selfupdate;
 pub mod settings;
@@ -126,6 +127,11 @@ pub fn quit(app: &tauri::AppHandle) {
             .expect("cancel")
             .store(true, std::sync::atomic::Ordering::Relaxed);
     }
+    // a pre-download keeps its .part files and resumes on the next start (scheduler)
+    sh.predl_cancel
+        .lock()
+        .expect("predl")
+        .store(true, std::sync::atomic::Ordering::Relaxed);
     tracing::info!("launcher quitting");
     app.exit(0);
 }
@@ -243,6 +249,8 @@ pub fn run() {
             engine::engine_update,
             engine::engine_repair,
             engine::engine_pause,
+            predownload::predownload_start,
+            predownload::predownload_pause,
             engine::engine_resume,
             engine::engine_set_bandwidth,
             engine::engine_verify,

@@ -39,6 +39,12 @@ export const SHOTS = {
   "game-blocked-launcher": "page=game&scenario=blocked-launcher&maintenance=0",
   "game-realm-offline": "page=game&scenario=realm-offline&maintenance=0",
   "game-view-less": "page=game&scenario=ready&hero=less&maintenance=0",
+  // pre-download of the next patch (LAUNCHER.md §3.13): offered, downloading, paused, ready with the go-live countdown
+  "game-predl-available": "page=game&scenario=predl-available&maintenance=0",
+  "game-predl-downloading": "page=game&scenario=predl-downloading&maintenance=0",
+  "game-predl-paused": "page=game&scenario=predl-paused&maintenance=0",
+  "game-predl-ready": "page=game&scenario=predl-ready&maintenance=0",
+  "settings-predl": "page=settings&scenario=ready&maintenance=0 | text=Updates & downloads",
   "welcome-signin": "scenario=signed-out",
   "news-list": "page=news&scenario=ready&maintenance=0",
   "news-article": "page=news&news=n-restoration&scenario=ready&maintenance=0",

@@ -53,6 +53,7 @@ import type {
   WtfBackup,
 } from "./types";
 export { isUnread, newsSeenId, newlySeen, patchSeenId, unreadNewsCount } from "$engine/facade/qol-logic";
+export { derivePredownload, goLiveCountdown, predownloadPct } from "$engine/facade/predownload-logic";
 import { parseDeepLink, type DeepLink } from "$engine/facade/deeplink";
 import { mockTalentTree } from "./mock-talents";
 export { parseDeepLink, type DeepLink };
@@ -160,6 +161,7 @@ let engine: EngineState = {
   lastVerifiedAt: Date.now() - 2 * 60_000,
   channel: "stable",
   installedChannel: "stable",
+  predownload: null,
 };
 
 let realm: RealmStatus = {
@@ -242,6 +244,59 @@ function runUpdate() {
   }, 200);
 }
 
+// ------------------------------------------------------------------ pre-download (LAUNCHER.md §3.13)
+const PREDL_BYTES = 512 * 1024 * 1024;
+/** The next patch, scheduled for Friday 19:00 local time two days and a bit from now. */
+function predlGoLive(): number {
+  const d = new Date(Date.now() + 2 * 86_400_000 + 5 * 3_600_000);
+  d.setMinutes(0, 0, 0);
+  return d.getTime();
+}
+let predlTimer: ReturnType<typeof setInterval> | null = null;
+function setPredl(patch: Partial<NonNullable<EngineState["predownload"]>> | null) {
+  if (patch === null) return setEngine({ predownload: null });
+  const cur = engine.predownload ?? {
+    version: "1.3.0",
+    goLiveAt: predlGoLive(),
+    phase: "available" as const,
+    bytesTotal: PREDL_BYTES,
+    bytesDone: 0,
+    rateBps: 0,
+    etaSec: 0,
+    reason: null,
+    message: null,
+    notes: "Pre-patch: the Highmaul raid wing and the new Reborn talent rows.",
+  };
+  setEngine({ predownload: { ...cur, ...patch } });
+}
+function stopPredl() {
+  if (predlTimer) clearInterval(predlTimer);
+  predlTimer = null;
+}
+function runPredl() {
+  stopPredl();
+  setPredl({ phase: "downloading", reason: null, message: null });
+  predlTimer = setInterval(() => {
+    if (frozen || !engine.predownload) return;
+    const r = 9e6 + Math.sin(Date.now() / 700) * 1.5e6;
+    const done = Math.min(PREDL_BYTES, engine.predownload.bytesDone + r / 5);
+    if (done >= PREDL_BYTES) {
+      stopPredl();
+      setPredl({ phase: "ready", bytesDone: PREDL_BYTES, rateBps: 0, etaSec: 0 });
+    } else setPredl({ bytesDone: done, rateBps: r, etaSec: Math.round((PREDL_BYTES - done) / r) });
+  }, 200);
+}
+
+export async function predownloadStart(): Promise<void> {
+  await wait(80);
+  runPredl();
+}
+
+export async function predownloadPause(): Promise<void> {
+  stopPredl();
+  setPredl({ phase: "paused", rateBps: 0, reason: "paused" });
+}
+
 function pushNotice(n: Omit<Notice, "id" | "at" | "read">) {
   const notice: Notice = { ...n, id: `nt${Date.now()}${Math.random()}`, at: Date.now(), read: false };
   notices = [notice, ...notices];
@@ -274,11 +329,16 @@ export type Scenario =
   | "blocked-login"
   | "blocked-launcher"
   | "realm-offline"
-  | "signed-out";
+  | "signed-out"
+  | "predl-available"
+  | "predl-downloading"
+  | "predl-paused"
+  | "predl-ready";
 
 export const scenarios: Scenario[] = [
   "noprofile", "checking", "update", "downloading", "paused", "verifying", "applying", "ready", "launching",
   "playing", "error", "repair", "blocked-login", "blocked-launcher", "realm-offline", "signed-out",
+  "predl-available", "predl-downloading", "predl-paused", "predl-ready",
 ];
 
 export const mockControl = {
@@ -286,6 +346,8 @@ export const mockControl = {
   setScenario(s: Scenario, freeze = false) {
     frozen = freeze;
     stopTimer();
+    stopPredl();
+    setPredl(null);
     repairMode = false;
     const base: Partial<EngineState> = { error: null, blocked: null, gameStartedAt: null, progress: null, targetVersion: "1.2.0", installedVersion: "1.1.3", updateBytes: UPDATE_BYTES, updateFiles: UPDATE_FILES };
     switch (s) {
@@ -311,6 +373,16 @@ export const mockControl = {
         setEngine({ ...base, play: "Ready", installedVersion: "1.2.0", updateBytes: 0 });
         break;
       case "signed-out": session = null; setEngine({ ...base, play: "Blocked", blocked: "login" }); break;
+      // pre-download of the next patch (1.3.0) while 1.2.0 is installed and playable
+      case "predl-available": setEngine({ ...base, play: "Ready", installedVersion: "1.2.0", updateBytes: 0, updateFiles: 0 }); setPredl({}); break;
+      case "predl-downloading":
+        setEngine({ ...base, play: "Ready", installedVersion: "1.2.0", updateBytes: 0, updateFiles: 0 });
+        setPredl({ bytesDone: 0.42 * PREDL_BYTES });
+        if (freeze) setPredl({ phase: "downloading", rateBps: 9.4e6, etaSec: Math.round((0.58 * PREDL_BYTES) / 9.4e6) });
+        else runPredl();
+        break;
+      case "predl-paused": setEngine({ ...base, play: "Ready", installedVersion: "1.2.0", updateBytes: 0, updateFiles: 0 }); setPredl({ phase: "paused", bytesDone: 0.42 * PREDL_BYTES, reason: "paused" }); break;
+      case "predl-ready": setEngine({ ...base, play: "Ready", installedVersion: "1.2.0", updateBytes: 0, updateFiles: 0 }); setPredl({ phase: "ready", bytesDone: PREDL_BYTES }); break;
     }
     if (s !== "realm-offline" && realm.online !== "online") {
       realm = { ...realm, online: "online", playersOnline: FRESH ? 0 : 47, uptimeSec: 15_120, latencyMs: 2 };

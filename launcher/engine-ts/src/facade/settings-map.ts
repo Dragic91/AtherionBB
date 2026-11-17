@@ -37,6 +37,7 @@ export function toFull(s: R.Settings): FullSettings {
     limitWhilePlayingKbps: s.bandwidthLimitWhilePlayingKbps,
     updateSchedule: { enabled: s.updateWindow.enabled, from: hh(s.updateWindow.startHour), to: hh(s.updateWindow.endHour) },
     backgroundDownloads: s.backgroundDownloads,
+    autoPredownload: s.autoPredownload,
     windowMode: WINDOW_TO_UI[s.launchWindowMode] ?? "default",
     resolution: s.launchResolution,
     returnToLauncherOnExit: s.returnOnGameExit,

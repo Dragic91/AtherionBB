@@ -86,6 +86,8 @@ import { NOT_CONNECTED } from "./types";
 import { changedKeys, hh, noticeWanted, toFull, wtfBackupProfile } from "./settings-map";
 export { changedKeys, toFull } from "./settings-map";
 export { isUnread, newsSeenId, newlySeen, patchSeenId, unreadNewsCount } from "./qol-logic";
+export { derivePredownload, goLiveCountdown, predownloadPct } from "./predownload-logic";
+import { derivePredownload } from "./predownload-logic";
 export { parseDeepLink, type DeepLink } from "./deeplink";
 export { BUG_BODY, BUG_CATEGORIES, BUG_CATEGORY_LABEL, BUG_STATUS_LABEL, BUG_STATUSES, BUG_TITLE, bugFormErrors, normalizeBugReport } from "./bug-logic";
 export type { BugField } from "./bug-logic";
@@ -179,7 +181,7 @@ function ensureStarted(): Promise<void> {
 async function start(): Promise<void> {
   if (!raw.inTauri) return;
   await raw.startEngine();
-  for (const s of [raw.settings, raw.snapshot, raw.check, raw.progress, raw.lastError]) {
+  for (const s of [raw.settings, raw.snapshot, raw.check, raw.progress, raw.lastError, raw.predownloadProgress]) {
     (s as { subscribe: (f: () => void) => void }).subscribe(() => pushState());
   }
   // every stored-settings change (UI save, tray profile switch, shell) reaches the UI's copy, so no screen keeps
@@ -189,6 +191,10 @@ async function start(): Promise<void> {
   });
   raw.progress.subscribe((p) => {
     if (p) emit("engine-progress", mapProgress(p));
+  });
+  // a pre-download finished / stopped: re-check so `scheduled` (complete, bytes on disk) is current
+  raw.predownloadEvent.subscribe((ev) => {
+    if (ev && ev.event !== "started") void raw.checkNow();
   });
   await listen<R.GameEvent>("game-state", (e) => {
     const g = e.payload;
@@ -294,6 +300,7 @@ export function deriveState(): EngineState {
     lastVerifiedAt: prof?.updatedAt ? Date.parse(prof.updatedAt) : null,
     channel,
     installedChannel: (prof?.channel ?? null) as EngineState["installedChannel"],
+    predownload: derivePredownload(c?.scheduled, snap?.predownload, get(raw.predownloadProgress), profile),
   };
 }
 
@@ -409,6 +416,16 @@ export async function engineUpdate(): Promise<void> {
   await raw.refresh();
   if (get(raw.snapshot)?.op) return;
   await raw.engine.update();
+  await raw.refresh();
+}
+/** Pre-download the channel's scheduled release (game page button; Resume after a pause). */
+export async function predownloadStart(): Promise<void> {
+  await ensureStarted();
+  await raw.engine.predownloadStart();
+  await raw.refresh();
+}
+export async function predownloadPause(): Promise<void> {
+  await raw.engine.predownloadPause();
   await raw.refresh();
 }
 export async function enginePause(): Promise<void> {

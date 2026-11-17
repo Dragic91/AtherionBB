@@ -78,6 +78,7 @@ export const defaultSettings: FullSettings = {
   limitWhilePlayingKbps: 2048,
   updateSchedule: { enabled: false, from: "02:00", to: "06:00" },
   backgroundDownloads: true,
+  autoPredownload: true,
   windowMode: "fullscreen",
   resolution: "2560x1440",
   syncWtfBetweenPcs: false,

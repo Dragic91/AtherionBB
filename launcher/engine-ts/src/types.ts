@@ -93,6 +93,8 @@ export interface Settings {
   fontScale: number;
   /** Scheduler may download in the background (else notify only). */
   backgroundDownloads: boolean;
+  /** "Pre-download upcoming patches automatically" (LAUNCHER.md §3.13; default on). */
+  autoPredownload: boolean;
 }
 
 export interface Bootstrap {
@@ -128,6 +130,8 @@ export interface ReleaseInfo {
   bytes: number;
   previousVersion: string | null;
   rollbackOf: string | null;
+  /** Set on a release that was scheduled (pre-download): when it went / goes live (RFC 3339 UTC). */
+  goLive?: string | null;
   minimumLauncherVersion: string | null;
   clearCache: boolean;
   components: Component[];
@@ -204,9 +208,42 @@ export interface EngineSnapshot {
   lastExit: GameExit | null;
   resumable: { kind: OpKind; profile: ProfileId } | null;
   bandwidthKbps: number;
+  /** Pre-download of a scheduled release (§3.13): its own op slot, so Play stays available. */
+  predownload?: PredownloadSnapshot;
   activeProfile: ProfileId;
   profiles: ProfileStatus[];
 }
+
+export interface PredownloadSnapshot {
+  op: { kind: "predownload"; profile: ProfileId; startedMs: number; phase: Phase } | null;
+  progress: Progress | null;
+  /** Why the last pre-download stopped: `paused` (player), `update` (an update needed the downloads), or an error code. */
+  stopped: { profile: ProfileId; reason: string; message: string } | null;
+}
+
+/** `engine_check`'s `scheduled`: the channel's upcoming release (not live yet) for the checked profile. */
+export interface ScheduledInfo {
+  version: string;
+  /** RFC 3339 UTC. */
+  goLive: string;
+  notes: string;
+  sequence: number;
+  /** Bytes this release takes from the feed (downloaded ones included). */
+  bytesTotal: number;
+  /** Of those, already in the profile's downloads (complete objects + partial ones). */
+  bytesPresent: number;
+  /** Every object downloaded and verified: it applies at go-live without downloading. */
+  complete: boolean;
+  running: boolean;
+  stopped: { reason: string; message: string } | null;
+  minimumLauncherVersion: string | null;
+}
+
+/** `predownload-state` event. */
+export type PredownloadEvent =
+  | { event: "started"; profile: ProfileId }
+  | { event: "finished"; profile: ProfileId; result: { version: string; goLive: string; bytes: number; objects: number } }
+  | { event: "paused" | "failed"; profile: ProfileId; reason: string; error: CommandError };
 
 export interface OpResult {
   version: string;
@@ -246,6 +283,8 @@ export type Notice =
 
 export interface CheckResult {
   release: ReleaseInfo;
+  /** Upcoming scheduled release (pre-download), null when none. */
+  scheduled?: ScheduledInfo | null;
   needsUpdate: boolean;
   add: string[];
   replace: string[];
