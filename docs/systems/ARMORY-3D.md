@@ -119,4 +119,11 @@ current site: a 2026-11-17 web search found no current description of its viewer
 | Talent builder linked from the armory | separate site | yes (atherion://talents) |
 | Works offline / from the player's own client | n/a | yes (D-032) |
 | Mount / pet on the model | no | no |
-| Side-by-side compare of two characters | no | no (planned) |
+| Side-by-side compare of two characters | no | yes (launcher 0.7.1: two 3D views, item levels, slot-by-slot gear with differences) |
+
+## Compare (2026-11-17, launcher 0.7.1)
+- Armory sheet "Compare" pins the character; picking another result shows both: two `CharacterViewer`s, item levels
+  and a slot table (union of both characters' slots, item level difference second minus first, green/red).
+- Checked: mock build screenshots (`armory-compare`, `armory-compare-gear`), axe 0 violations on the compare state;
+  installed launcher: pin + hint on Zthreetest. Two real models side by side not seen yet: the realm has only one
+  armory-visible character (Testiko and Kira are on GM accounts, hidden by the armory).

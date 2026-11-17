@@ -25,6 +25,7 @@ const PAGES = {
   news: "page=news&news=n-restoration&scenario=ready&maintenance=0",
   patchnotes: "page=patchnotes&scenario=ready&maintenance=0",
   armory: "page=armory&scenario=ready&maintenance=0",
+  "armory-compare": "page=armory&scenario=ready&maintenance=0 | .cmp | wait:.hint | .results .row:nth-child(2) | wait:.compare",
   database: "page=database&scenario=ready&maintenance=0",
   talents: "page=talents&talents=1-53253121-5&scenario=ready&maintenance=0",
   screenshots: "page=screenshots&scenario=ready&maintenance=0",

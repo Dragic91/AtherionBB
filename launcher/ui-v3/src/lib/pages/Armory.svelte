@@ -20,6 +20,17 @@
   let q = $state("");
   let results = $state<ArmoryResult[] | null>(null);
   let sel = $state<ArmoryResult | null>(null);
+  /** compare: the pinned character; picking another one in the list shows both side by side */
+  let pinned = $state<ArmoryResult | null>(null);
+  const comparing = $derived(!!pinned && !!sel && pinned.name !== sel.name);
+  type Eq = ArmoryResult["equipment"][number];
+  const rows = $derived.by(() => {
+    if (!pinned || !sel) return [] as { slot: Eq["slot"]; a?: Eq; b?: Eq }[];
+    const order: Eq["slot"][] = [];
+    for (const e of [...pinned.equipment, ...sel.equipment]) if (!order.includes(e.slot)) order.push(e.slot);
+    return order.map((slot) => ({ slot, a: pinned!.equipment.find((e) => e.slot === slot), b: sel!.equipment.find((e) => e.slot === slot) }));
+  });
+  const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** `want` = a character name to select (deep link); otherwise the first hit. */
   async function search(want?: string) {
@@ -78,7 +89,37 @@
       {/if}
     </div>
 
-    {#if sel}
+    {#if comparing && pinned && sel}
+      <article class="compare panel" in:fade={{ duration: 220 }} aria-label={t("armory.compareTitle", { a: pinned.name, b: sel.name })}>
+        <div class="c-head">
+          <h2 class="h-title">{t("armory.compareTitle", { a: pinned.name, b: sel.name })}</h2>
+          <button class="btn sm" onclick={() => (pinned = null)}><Icon name="close" size={15} />{t("armory.stopCompare")}</button>
+        </div>
+        <div class="c-cols">
+          {#each [pinned, sel] as c (c.name)}
+            <div class="c-col cls-{c.cls}">
+              <div class="c-name"><b>{c.name}</b><span>{c.level} {raceName(c.race)} {className(c.cls)}</span></div>
+              <div class="c-view"><CharacterViewer query={lookQuery(c)} name={c.name} /></div>
+              <div class="c-il"><span>{t("armory.itemLevel")}</span><b class="num">{c.itemLevel}</b></div>
+            </div>
+          {/each}
+        </div>
+        <table class="data c-table">
+          <thead><tr><th scope="col">{t("armory.slot")}</th><th scope="col">{pinned.name}</th><th scope="col">{sel.name}</th><th scope="col" class="r">{t("armory.diff")}</th></tr></thead>
+          <tbody>
+            {#each rows as r}
+              {@const d = (r.b?.itemLevel ?? 0) - (r.a?.itemLevel ?? 0)}
+              <tr>
+                <th scope="row" class="slot">{slotLabel(r.slot)}</th>
+                <td>{#if r.a}<button class="item q-{r.a.quality}" use:itemTip={r.a.itemId}>{r.a.item}</button> <span class="num dim">{r.a.itemLevel}</span>{:else}<span class="dim">—</span>{/if}</td>
+                <td>{#if r.b}<button class="item q-{r.b.quality}" use:itemTip={r.b.itemId}>{r.b.item}</button> <span class="num dim">{r.b.itemLevel}</span>{:else}<span class="dim">—</span>{/if}</td>
+                <td class="r num" class:up={d > 0} class:down={d < 0}>{d ? signed(d) : "="}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </article>
+    {:else if sel}
       {#key sel.name}
         <article class="sheet panel cls-{sel.cls}" in:fade={{ duration: 220 }}>
           <div class="banner" aria-hidden="true"><img src={specArt(sel.cls)} use:artFallback alt="" /></div>
@@ -88,7 +129,9 @@
               <h2>{sel.name}</h2>
               <div class="sub">{t("armory.level", { n: sel.level })} {raceName(sel.race)} <span class="cc">{className(sel.cls)}</span>{#if sel.guild}{" · "}&lt;{sel.guild}&gt;{/if}</div>
             </div>
+            <button class="btn sm cmp" aria-pressed={pinned?.name === sel.name} onclick={() => (pinned = pinned?.name === sel!.name ? null : sel)}><Icon name="swap" size={15} />{t("armory.compare")}</button>
           </div>
+          {#if pinned?.name === sel.name}<p class="hint" role="status">{t("armory.compareHint", { name: sel.name })}</p>{/if}
           <dl class="facts">
             <div><dt>{t("armory.itemLevel")}</dt><dd class="num">{sel.itemLevel}</dd></div>
             <div><dt>{t("stats.tile.achievements")}</dt><dd class="num">{int(sel.achievementPoints)}</dd></div>
@@ -167,6 +210,26 @@
   .ico img { display: block; width: 100%; height: 100%; }
   .item:hover { text-decoration: underline; text-underline-offset: 3px; }
   .eq .il { font-size: 0.86rem; }
+  .cmp { margin-left: auto; align-self: flex-start; }
+  .cmp[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .hint { margin: 10px 24px 0; padding: 8px 12px; border-radius: var(--r-s); background: var(--accent-tint); color: var(--text); font-size: 0.88rem; }
+  .compare { padding: 18px 20px 20px; display: grid; gap: 14px; }
+  .c-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .c-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .c-col { display: grid; gap: 8px; min-width: 0; }
+  .c-name { display: grid; }
+  .c-name b { color: var(--cls); font-family: var(--f-head); font-size: 1.15rem; }
+  .c-name span { color: var(--text-3); font-size: 0.86rem; }
+  .c-view { height: 360px; min-width: 0; }
+  .c-il { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px; border-radius: var(--r-s); background: var(--bg-raised); }
+  .c-il span { font-family: var(--f-head); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+  .c-il b { font-family: var(--f-head); font-size: 1.2rem; }
+  .c-table td, .c-table th { white-space: normal; }
+  .c-table .slot { color: var(--text-3); font-weight: 400; text-transform: none; letter-spacing: 0; font-family: var(--f-ui); font-size: 0.82rem; }
+  .c-table .item { font-size: 0.88rem; white-space: normal; }
+  .c-table .r { text-align: right; }
+  .up { color: var(--ok); }
+  .down { color: var(--err-text); }
   /* narrow windows: the 3D view stacks above the equipment list */
   @container page (max-width: 820px) { .split { grid-template-columns: 250px minmax(0, 1fr); } .body { grid-template-columns: minmax(0, 1fr); } .view3d { height: 340px; } .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

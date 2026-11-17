@@ -52,6 +52,8 @@ export const SHOTS = {
   "armory": "page=armory&scenario=ready&maintenance=0",
   // armory 3D view: the mock has no client data, so the viewer shows its neutral placeholder
   "armory-3d": "page=armory&scenario=ready&maintenance=0 | scroll:main=300",
+  "armory-compare": "page=armory&scenario=ready&maintenance=0 | .cmp && .results .row:nth-child(2)",
+  "armory-compare-gear": "page=armory&scenario=ready&maintenance=0 | .cmp && .results .row:nth-child(2) && scroll:main=520",
   // atherion:// deep links (cold start: the mock's ?deeplink= acts like the shell's pending link). the link names one
   // mock armory character (Thorgrim is the default first hit); no page= so the link beats the start page.
   "deeplink-armory": "deeplink=atherion%3A%2F%2Farmory%2FYsolde&scenario=ready&maintenance=0",
@@ -203,8 +205,14 @@ try {
         await page.evaluate(([s, top]) => document.querySelector(s)?.scrollTo({ top: Number(top), behavior: "instant" }), [sel, y]);
         await page.waitForTimeout(600);
       } else if (act) {
-        await page.click(act);
-        await page.waitForTimeout(900);
+        // "a && b": click each in turn
+        for (const sel of act.split(" && ")) {
+          if (sel.startsWith("scroll:")) {
+            const [el, y] = sel.slice(7).split("=");
+            await page.evaluate(([s, top]) => document.querySelector(s)?.scrollTo({ top: Number(top), behavior: "instant" }), [el, y]);
+          } else await page.click(sel);
+          await page.waitForTimeout(900);
+        }
       }
       const file = path.join(out, `${name}${process.env.NOART ? "-noart" : ""}${process.env.FRESH ? "-fresh" : ""}${lang ? `-${lang}` : ""}-${w}x${h}.png`);
       await page.screenshot({ path: file });

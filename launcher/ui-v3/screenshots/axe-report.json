@@ -55,6 +55,10 @@
     "passes": 47,
     "violations": []
   },
+  "armory-compare": {
+    "passes": 48,
+    "violations": []
+  },
   "database": {
     "passes": 46,
     "violations": []
