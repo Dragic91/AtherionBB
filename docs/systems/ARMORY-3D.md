@@ -100,8 +100,10 @@ ItemDisplayInfo/CharSections rows (read from the client chain, never a server co
   toolbar wraps to two rows in narrow viewers.
 
 ## Compared with the retail armory (2026-11-17)
-Retail = the worldofwarcraft.com character page; its features are from general knowledge of that page, **UNVERIFIED**
-against the live site in this session.
+Retail = the worldofwarcraft.com character page. Drag to rotate, wheel/button zoom and the equipped-gear model are
+sourced (2010 Armory model viewer launch: engadget.com 2010-01-13 "Armory gets updated with a model viewer"); the other
+retail cells (no animation picker, backdrops, lighting, turntable, full screen, screenshots) are **UNVERIFIED** for the
+current site: a 2026-11-17 web search found no current description of its viewer controls.
 | Feature | Retail armory | Atherion launcher |
 |---|---|---|
 | 3D character, drag to turn | yes | yes |
