@@ -1,4 +1,8 @@
 <script lang="ts">
+  import DressingRoom from "$lib/components/DressingRoom.svelte";
+  // the 3D preview needs the shell (the mock build has no client)
+  const inShell = import.meta.env.MODE !== "mock";
+  let tryOn = $state(0);
   import { t, tk } from "$lib/i18n";
   import ItemTooltip from "$lib/components/ItemTooltip.svelte";
   import { itemTip } from "$lib/itemtip.svelte";
@@ -67,7 +71,7 @@
               <td><span class="nm-c"><span class="ico"><img src={iconUrl(r.icon)} use:artFallback alt="" loading="lazy" /></span><span class="nm {r.quality ? `q-${r.quality}` : ''}" use:itemTip={r.type === "item" ? r.id : 0}>{r.name}</span></span></td>
               <td class="dim">{r.subtitle}</td>
               <td class="num">{r.level ?? "—"}</td>
-              <td class="num mono dim">{r.id}</td>
+              <td class="num mono dim">{r.id}{#if inShell && r.type === "item"}<button class="icon-btn tryon" title={t("dressing.preview")} aria-label={t("dressing.preview")} onclick={() => (tryOn = r.id)}><Icon name="helm" size={15} /></button>{/if}</td>
             </tr>
           {/each}
         </tbody>
@@ -76,6 +80,7 @@
   </section>
 </div>
 
+{#if tryOn}<DressingRoom itemId={tryOn} onclose={() => (tryOn = 0)} />{/if}
 <ItemTooltip />
 
 <style>
@@ -89,4 +94,5 @@
   .ty :global(svg) { color: var(--text-3); }
   .nm { font-weight: 600; }
   td.dim { color: var(--text-3); }
+  .tryon { margin-left: 6px; vertical-align: middle; }
 </style>

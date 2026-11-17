@@ -37,6 +37,27 @@ export function clientIcon(img: HTMLImageElement, fallback: string) {
   return { destroy: () => { img.removeEventListener("error", onError); clearTimeout(timer); } };
 }
 
+/** item_template.InventoryType -> `items=` slot key (the dressing room); null for what the 3D view does not draw. */
+const INVTYPE_SLOT: Record<number, string> = {
+  1: "head", 3: "shoulders", 4: "shirt", 5: "chest", 20: "chest", 6: "waist", 7: "legs", 8: "feet", 9: "wrists", 10: "hands",
+  16: "back", 19: "tabard", 13: "mainhand", 17: "mainhand", 21: "mainhand", 14: "offhand", 22: "offhand", 23: "offhand",
+};
+export const tryOnSlot = (inventoryType: number) => INVTYPE_SLOT[inventoryType] ?? null;
+
+/** Playable races of the dressing room (ChrRaces id, i18n race key). */
+export const TRY_ON_RACES: [number, string][] = [
+  [1, "human"], [3, "dwarf"], [4, "nightelf"], [7, "gnome"], [11, "draenei"],
+  [2, "orc"], [5, "undead"], [6, "tauren"], [8, "troll"], [10, "bloodelf"],
+];
+
+/** `look.glb?...` for one item worn by a default character of `race`/sex; null when the item has no 3D slot. */
+export function tryOnQuery(race: number, female: boolean, inventoryType: number, displayId: number | undefined): string | null {
+  const slot = tryOnSlot(inventoryType);
+  if (!slot || !displayId) return null;
+  const p = new URLSearchParams({ race: String(race), female: female ? "1" : "0", skin: "0", face: "0", hair: "1", haircolor: "0", facial: "0", items: `${slot}:${displayId}` });
+  return `look.glb?${p.toString()}`;
+}
+
 export function raceId(race: string): number | undefined {
   return RACES[race.toLowerCase().replace(/[\s-]/g, "")];
 }
