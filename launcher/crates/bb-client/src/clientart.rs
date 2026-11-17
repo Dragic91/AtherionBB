@@ -770,7 +770,10 @@ mod tests {
         let out = d.path().join("art").join("client-art");
         std::fs::create_dir_all(&out).unwrap();
         std::fs::write(out.join("stale.png"), b"old").unwrap();
-        assert!(!cache_current(&out), "a cache without a list digest is stale");
+        assert!(
+            !cache_current(&out),
+            "a cache without a list digest is stale"
+        );
         let calls = AtomicUsize::new(0);
         let r = extract(&client, &Fake, &entries, &out, &|_, t| {
             assert_eq!(t, 3);
@@ -783,7 +786,10 @@ mod tests {
         assert_eq!(r.files["a"].archive, "Data/patch-A.MPQ");
         assert_eq!(r.files["b"].archive, "Data/patch.MPQ");
         assert!(!out.join("stale.png").exists(), "old cache replaced");
-        assert!(cache_current(&out), "a fresh cache records this launcher's list");
+        assert!(
+            cache_current(&out),
+            "a fresh cache records this launcher's list"
+        );
         assert!(
             out.join("a.png").exists()
                 && out.join("a-sm.png").exists()

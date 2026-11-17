@@ -14,7 +14,9 @@ use crate::compose::{self, Region};
 use crate::glb::{Part, Rider, Skeleton};
 use crate::m2::{self, Model, Skin};
 use crate::pose;
-use crate::{CharSection, ClientFiles, ItemDisplayInfo, ModelError, char_sections, item_display_info};
+use crate::{
+    CharSection, ClientFiles, ItemDisplayInfo, ModelError, char_sections, item_display_info,
+};
 
 /// Equipment slots as the armory names them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -56,8 +58,16 @@ impl Slot {
 }
 
 /// Texture drawing order on the body: later covers earlier, as in game.
-const BODY_ORDER: [Slot; 8] =
-    [Slot::Shirt, Slot::Wrists, Slot::Legs, Slot::Feet, Slot::Chest, Slot::Hands, Slot::Tabard, Slot::Waist];
+const BODY_ORDER: [Slot; 8] = [
+    Slot::Shirt,
+    Slot::Wrists,
+    Slot::Legs,
+    Slot::Feet,
+    Slot::Chest,
+    Slot::Hands,
+    Slot::Tabard,
+    Slot::Waist,
+];
 
 /// (directory, model-file prefix suffix) per playable race id (ChrRaces).
 pub fn race_files(race: u32) -> Option<(&'static str, &'static str)> {
@@ -126,17 +136,41 @@ impl Tables {
         let facial = files
             .dbc("CharacterFacialHairStyles")?
             .iter()
-            .map(|r| ((r.u32(0), r.u32(1), r.u32(2)), [r.u32(3), r.u32(4), r.u32(5)]))
+            .map(|r| {
+                (
+                    (r.u32(0), r.u32(1), r.u32(2)),
+                    [r.u32(3), r.u32(4), r.u32(5)],
+                )
+            })
             .collect();
-        Ok(Tables { display, sections, hair, facial })
+        Ok(Tables {
+            display,
+            sections,
+            hair,
+            facial,
+        })
     }
 
-    fn section(&self, look: &Look, section: u32, variation: u32, color: u32) -> Option<&CharSection> {
+    fn section(
+        &self,
+        look: &Look,
+        section: u32,
+        variation: u32,
+        color: u32,
+    ) -> Option<&CharSection> {
         let sex = u32::from(look.female);
         let pick = |v: u32, c: u32| {
-            self.sections.iter().find(|s| s.race == look.race && s.sex == sex && s.section == section && s.variation == v && s.color == c)
+            self.sections.iter().find(|s| {
+                s.race == look.race
+                    && s.sex == sex
+                    && s.section == section
+                    && s.variation == v
+                    && s.color == c
+            })
         };
-        pick(variation, color).or_else(|| pick(variation, 0)).or_else(|| pick(0, 0))
+        pick(variation, color)
+            .or_else(|| pick(variation, 0))
+            .or_else(|| pick(0, 0))
     }
 }
 
@@ -144,14 +178,23 @@ impl Tables {
 pub fn geosets(t: &Tables, look: &Look) -> HashMap<u32, u32> {
     let sex = u32::from(look.female);
     let mut g: HashMap<u32, u32> = (1..=18).map(|group| (group, 1)).collect();
-    let (hair, _) = t.hair.get(&(look.race, sex, look.hair_style)).copied().unwrap_or((1, false));
+    let (hair, _) = t
+        .hair
+        .get(&(look.race, sex, look.hair_style))
+        .copied()
+        .unwrap_or((1, false));
     g.insert(0, hair);
     if let Some(f) = t.facial.get(&(look.race, sex, look.facial_style)) {
         g.insert(1, f[0].max(1));
         g.insert(3, f[1].max(1));
         g.insert(2, f[2].max(1));
     }
-    let item = |slot: Slot| look.items.iter().find(|(s, _)| *s == slot).and_then(|(_, d)| t.display.get(d));
+    let item = |slot: Slot| {
+        look.items
+            .iter()
+            .find(|(s, _)| *s == slot)
+            .and_then(|(_, d)| t.display.get(d))
+    };
     let set = |g: &mut HashMap<u32, u32>, group: u32, value: u32| {
         if value > 0 {
             g.insert(group, 1 + value);
@@ -227,18 +270,26 @@ pub fn dress(
     look: &Look,
     posed: bool,
 ) -> Result<(Vec<Loaded>, HashMap<u32, u32>), ModelError> {
-    let (dir, prefix) = race_files(look.race).ok_or_else(|| ModelError::Missing(format!("race {}", look.race)))?;
+    let (dir, prefix) =
+        race_files(look.race).ok_or_else(|| ModelError::Missing(format!("race {}", look.race)))?;
     let sex_name = if look.female { "Female" } else { "Male" };
     let body_path = format!("Character\\{dir}\\{sex_name}\\{dir}{sex_name}.m2");
-    let (mut model, skin) = load_model(files, &body_path).ok_or_else(|| ModelError::Missing(body_path.clone()))?;
-    let globals = if posed { pose::globals(&model.stand) } else { vec![] };
+    let (mut model, skin) =
+        load_model(files, &body_path).ok_or_else(|| ModelError::Missing(body_path.clone()))?;
+    let globals = if posed {
+        pose::globals(&model.stand)
+    } else {
+        vec![]
+    };
     if !globals.is_empty() {
         for v in &mut model.vertices {
             (v.pos, v.normal) = pose::skin(&globals, v.pos, v.normal, v.bones, v.weights);
         }
     }
 
-    let skin_row = t.section(look, 0, 0, look.skin).ok_or_else(|| ModelError::Missing("skin".into()))?;
+    let skin_row = t
+        .section(look, 0, 0, look.skin)
+        .ok_or_else(|| ModelError::Missing("skin".into()))?;
     let mut body = files.texture(&skin_row.texture[0])?;
     let layer = |files: &mut ClientFiles, body: &mut Rgba, region: Region, path: &str| {
         if !path.is_empty()
@@ -259,12 +310,19 @@ pub fn dress(
         layer(files, &mut body, Region::FaceLower, &f.texture[0].clone());
         layer(files, &mut body, Region::FaceUpper, &f.texture[1].clone());
     }
-    let hair_row = t.section(look, 3, look.hair_style, look.hair_color).cloned();
+    let hair_row = t
+        .section(look, 3, look.hair_style, look.hair_color)
+        .cloned();
     if let Some(h) = &hair_row {
         layer(files, &mut body, Region::FaceLower, &h.texture[1]);
         layer(files, &mut body, Region::FaceUpper, &h.texture[2]);
     }
-    let item = |slot: Slot| look.items.iter().find(|(s, _)| *s == slot).and_then(|(_, d)| t.display.get(d));
+    let item = |slot: Slot| {
+        look.items
+            .iter()
+            .find(|(s, _)| *s == slot)
+            .and_then(|(_, d)| t.display.get(d))
+    };
     for slot in BODY_ORDER {
         if let Some(i) = item(slot) {
             for (n, region) in Region::ALL.into_iter().enumerate() {
@@ -277,10 +335,20 @@ pub fn dress(
             }
         }
     }
-    let hair_tex = hair_row.as_ref().and_then(|h| files.texture(&h.texture[0]).ok());
-    let cape_tex = item(Slot::Back)
-        .and_then(|i| files.texture(&format!("Item\\ObjectComponents\\Cape\\{}.blp", stem(&i.model_texture[0]))).ok());
-    let fur = t.section(look, 0, 0, look.skin).and_then(|s| files.texture(&s.texture[1]).ok());
+    let hair_tex = hair_row
+        .as_ref()
+        .and_then(|h| files.texture(&h.texture[0]).ok());
+    let cape_tex = item(Slot::Back).and_then(|i| {
+        files
+            .texture(&format!(
+                "Item\\ObjectComponents\\Cape\\{}.blp",
+                stem(&i.model_texture[0])
+            ))
+            .ok()
+    });
+    let fur = t
+        .section(look, 0, 0, look.skin)
+        .and_then(|s| files.texture(&s.texture[1]).ok());
     let opaque = |img: Option<Rgba>| {
         img.map(|mut i| {
             i.rgba.iter_mut().skip(3).step_by(4).for_each(|a| *a = 255);
@@ -302,36 +370,100 @@ pub fn dress(
     let groups = geosets(t, look);
 
     let mut parts = vec![];
-    let mut attach = |files: &mut ClientFiles, name: &str, path: String, tex: &str, folder: &str, attachment: u32| {
-        let Some(a) = model.attachments.iter().find(|a| a.id == attachment).copied() else { return };
-        let Some((mut m, s)) = load_model(files, &path) else { return };
+    let mut attach = |files: &mut ClientFiles,
+                      name: &str,
+                      path: String,
+                      tex: &str,
+                      folder: &str,
+                      attachment: u32| {
+        let Some(a) = model
+            .attachments
+            .iter()
+            .find(|a| a.id == attachment)
+            .copied()
+        else {
+            return;
+        };
+        let Some((mut m, s)) = load_model(files, &path) else {
+            return;
+        };
         let bone = if posed {
             let place = match globals.get(a.bone as usize) {
                 Some(g) => pose::mul(g, &pose::translate(a.pos)),
                 None => pose::translate(model.attachment(attachment).unwrap_or(a.pos)),
             };
             for v in &mut m.vertices {
-                (v.pos, v.normal) = (pose::point(&place, v.pos), pose::direction(&place, v.normal));
+                (v.pos, v.normal) = (
+                    pose::point(&place, v.pos),
+                    pose::direction(&place, v.normal),
+                );
             }
             None
         } else {
-            let pivot = model.bone_pivots.get(a.bone as usize).copied().unwrap_or([0.0; 3]);
-            Some((a.bone, [a.pos[0] - pivot[0], a.pos[1] - pivot[1], a.pos[2] - pivot[2]]))
+            let pivot = model
+                .bone_pivots
+                .get(a.bone as usize)
+                .copied()
+                .unwrap_or([0.0; 3]);
+            Some((
+                a.bone,
+                [
+                    a.pos[0] - pivot[0],
+                    a.pos[1] - pivot[1],
+                    a.pos[2] - pivot[2],
+                ],
+            ))
         };
-        let item_tex = files.texture(&format!("Item\\ObjectComponents\\{folder}\\{}.blp", stem(tex))).ok();
-        let textures = m.textures.iter().map(|tx| if tx.kind == 0 { files.texture(&tx.file).ok() } else { item_tex.clone() }).collect();
-        parts.push(Loaded { name: name.into(), model: m, skin: s, textures, offset: [0.0; 3], bone });
+        let item_tex = files
+            .texture(&format!(
+                "Item\\ObjectComponents\\{folder}\\{}.blp",
+                stem(tex)
+            ))
+            .ok();
+        let textures = m
+            .textures
+            .iter()
+            .map(|tx| {
+                if tx.kind == 0 {
+                    files.texture(&tx.file).ok()
+                } else {
+                    item_tex.clone()
+                }
+            })
+            .collect();
+        parts.push(Loaded {
+            name: name.into(),
+            model: m,
+            skin: s,
+            textures,
+            offset: [0.0; 3],
+            bone,
+        });
     };
     if let Some(i) = item(Slot::Head) {
         let suffix = format!("{prefix}{}", if look.female { "F" } else { "M" });
-        let path = format!("Item\\ObjectComponents\\Head\\{}_{suffix}.m2", stem(&i.model[0]));
+        let path = format!(
+            "Item\\ObjectComponents\\Head\\{}_{suffix}.m2",
+            stem(&i.model[0])
+        );
         attach(files, "helm", path, &i.model_texture[0], "Head", 11);
     }
     if let Some(i) = item(Slot::Shoulders) {
         for (n, attachment) in [(0usize, 6u32), (1, 5)] {
             if !i.model[n].is_empty() {
                 let path = format!("Item\\ObjectComponents\\Shoulder\\{}.m2", stem(&i.model[n]));
-                attach(files, if n == 0 { "shoulder-left" } else { "shoulder-right" }, path, &i.model_texture[n], "Shoulder", attachment);
+                attach(
+                    files,
+                    if n == 0 {
+                        "shoulder-left"
+                    } else {
+                        "shoulder-right"
+                    },
+                    path,
+                    &i.model_texture[n],
+                    "Shoulder",
+                    attachment,
+                );
             }
         }
     }
@@ -341,11 +473,33 @@ pub fn dress(
         {
             let weapon = format!("Item\\ObjectComponents\\Weapon\\{}.m2", stem(&i.model[0]));
             let shield = format!("Item\\ObjectComponents\\Shield\\{}.m2", stem(&i.model[0]));
-            let (path, folder, at) = if files.read(&weapon).is_ok() { (weapon, "Weapon", attachment) } else { (shield, "Shield", 0) };
-            attach(files, if slot == Slot::MainHand { "main-hand" } else { "off-hand" }, path, &i.model_texture[0], folder, at);
+            let (path, folder, at) = if files.read(&weapon).is_ok() {
+                (weapon, "Weapon", attachment)
+            } else {
+                (shield, "Shield", 0)
+            };
+            attach(
+                files,
+                if slot == Slot::MainHand {
+                    "main-hand"
+                } else {
+                    "off-hand"
+                },
+                path,
+                &i.model_texture[0],
+                folder,
+                at,
+            );
         }
     }
-    let mut all = vec![Loaded { name: "body".into(), model, skin, textures, offset: [0.0; 3], bone: None }];
+    let mut all = vec![Loaded {
+        name: "body".into(),
+        model,
+        skin,
+        textures,
+        offset: [0.0; 3],
+        bone: None,
+    }];
     all.extend(parts);
     Ok((all, groups))
 }
@@ -360,7 +514,11 @@ pub fn glb(files: &mut ClientFiles, t: &Tables, look: &Look) -> Result<Vec<u8>, 
             name: l.name.clone(),
             model: &l.model,
             skin: &l.skin,
-            geosets: if l.name == "body" { Some(&body_geosets) } else { None },
+            geosets: if l.name == "body" {
+                Some(&body_geosets)
+            } else {
+                None
+            },
             textures: l.textures.clone(),
             offset: l.offset,
             scale: 1.0,
@@ -387,8 +545,13 @@ pub const CLIPS: [(u32, &str); 12] = [
 
 /// The whole look as an animated GLB: skinned body, riders on their bones, one animation per CLIPS entry the model
 /// embeds (Stand first, so a viewer starts there).
-pub fn glb_animated(files: &mut ClientFiles, t: &Tables, look: &Look) -> Result<Vec<u8>, ModelError> {
-    let (dir, _) = race_files(look.race).ok_or_else(|| ModelError::Missing(format!("race {}", look.race)))?;
+pub fn glb_animated(
+    files: &mut ClientFiles,
+    t: &Tables,
+    look: &Look,
+) -> Result<Vec<u8>, ModelError> {
+    let (dir, _) =
+        race_files(look.race).ok_or_else(|| ModelError::Missing(format!("race {}", look.race)))?;
     let sex_name = if look.female { "Female" } else { "Male" };
     let raw = files.read(&format!("Character\\{dir}\\{sex_name}\\{dir}{sex_name}.m2"))?;
     let (loaded, groups) = dress(files, t, look, false)?;
@@ -396,15 +559,38 @@ pub fn glb_animated(files: &mut ClientFiles, t: &Tables, look: &Look) -> Result<
     let body = &loaded[0];
     let riders: Vec<Rider> = loaded[1..]
         .iter()
-        .filter_map(|l| l.bone.map(|(bone, offset)| Rider { part: part_of(l, None), bone, offset }))
+        .filter_map(|l| {
+            l.bone.map(|(bone, offset)| Rider {
+                part: part_of(l, None),
+                bone,
+                offset,
+            })
+        })
         .collect();
     let ids: Vec<u32> = CLIPS.iter().map(|c| c.0).collect();
     let clips: Vec<(String, m2::Clip)> = m2::clips(&raw, &ids)
         .into_iter()
-        .map(|c| (CLIPS.iter().find(|x| x.0 == c.anim_id).map_or("", |x| x.1).to_string(), c))
+        .map(|c| {
+            (
+                CLIPS
+                    .iter()
+                    .find(|x| x.0 == c.anim_id)
+                    .map_or("", |x| x.1)
+                    .to_string(),
+                c,
+            )
+        })
         .collect();
-    let skel = Skeleton { parents: &body.model.bone_parents, pivots: &body.model.bone_pivots };
-    Ok(crate::glb::export_animated(&part_of(body, Some(&body_geosets)), &skel, &riders, &clips))
+    let skel = Skeleton {
+        parents: &body.model.bone_parents,
+        pivots: &body.model.bone_pivots,
+    };
+    Ok(crate::glb::export_animated(
+        &part_of(body, Some(&body_geosets)),
+        &skel,
+        &riders,
+        &clips,
+    ))
 }
 
 fn part_of<'a>(l: &'a Loaded, geosets: Option<&'a dyn Fn(u16) -> bool>) -> Part<'a> {
@@ -449,14 +635,31 @@ mod tests {
     #[test]
     fn naked_look_uses_hair_and_facial_tables() {
         let t = tables(vec![]);
-        let g = geosets(&t, &Look { race: 1, hair_style: 4, facial_style: 2, ..Default::default() });
+        let g = geosets(
+            &t,
+            &Look {
+                race: 1,
+                hair_style: 4,
+                facial_style: 2,
+                ..Default::default()
+            },
+        );
         assert_eq!((g[&0], g[&1], g[&2], g[&3], g[&4]), (5, 2, 3, 1, 1));
-        assert!(geoset_visible(&g, 0) && geoset_visible(&g, 5) && geoset_visible(&g, 401) && !geoset_visible(&g, 402));
+        assert!(
+            geoset_visible(&g, 0)
+                && geoset_visible(&g, 5)
+                && geoset_visible(&g, 401)
+                && !geoset_visible(&g, 402)
+        );
     }
 
     #[test]
     fn items_switch_their_groups_and_a_helm_hides_hair() {
-        let t = tables(vec![display(10, [2, 0, 0]), display(11, [1, 0, 1]), display(12, [0, 0, 0])]);
+        let t = tables(vec![
+            display(10, [2, 0, 0]),
+            display(11, [1, 0, 1]),
+            display(12, [0, 0, 0]),
+        ]);
         let look = Look {
             race: 1,
             hair_style: 4,

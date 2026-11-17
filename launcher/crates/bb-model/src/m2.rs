@@ -62,11 +62,16 @@ impl Model {
         if zero(&a.pos) {
             let mut bone = a.bone as i32;
             for _ in 0..self.bone_pivots.len() {
-                let Some(p) = self.bone_pivots.get(bone as usize) else { break };
+                let Some(p) = self.bone_pivots.get(bone as usize) else {
+                    break;
+                };
                 if !zero(p) {
                     return Some(*p);
                 }
-                bone = self.bone_parents.get(bone as usize).map_or(-1, |&b| b as i32);
+                bone = self
+                    .bone_parents
+                    .get(bone as usize)
+                    .map_or(-1, |&b| b as i32);
                 if bone < 0 {
                     break;
                 }
@@ -106,18 +111,32 @@ struct Reader<'a>(&'a [u8]);
 
 impl Reader<'_> {
     fn u16(&self, o: usize) -> Result<u16, M2Error> {
-        self.0.get(o..o + 2).map(|b| u16::from_le_bytes([b[0], b[1]])).ok_or(M2Error::Range("u16"))
+        self.0
+            .get(o..o + 2)
+            .map(|b| u16::from_le_bytes([b[0], b[1]]))
+            .ok_or(M2Error::Range("u16"))
     }
     fn u32(&self, o: usize) -> Result<u32, M2Error> {
-        self.0.get(o..o + 4).map(|b| u32::from_le_bytes(b.try_into().unwrap())).ok_or(M2Error::Range("u32"))
+        self.0
+            .get(o..o + 4)
+            .map(|b| u32::from_le_bytes(b.try_into().unwrap()))
+            .ok_or(M2Error::Range("u32"))
     }
     fn f32(&self, o: usize) -> Result<f32, M2Error> {
         Ok(f32::from_bits(self.u32(o)?))
     }
     /// An M2Array header (count, offset) at `o`, checked against the file for `stride`-byte elements.
-    fn array(&self, o: usize, stride: usize, what: &'static str) -> Result<(usize, usize), M2Error> {
+    fn array(
+        &self,
+        o: usize,
+        stride: usize,
+        what: &'static str,
+    ) -> Result<(usize, usize), M2Error> {
         let (n, off) = (self.u32(o)? as usize, self.u32(o + 4)? as usize);
-        if off.checked_add(n.checked_mul(stride).ok_or(M2Error::Range(what))?).is_none_or(|end| end > self.0.len()) {
+        if off
+            .checked_add(n.checked_mul(stride).ok_or(M2Error::Range(what))?)
+            .is_none_or(|end| end > self.0.len())
+        {
             return Err(M2Error::Range(what));
         }
         Ok((n, off))
@@ -165,14 +184,21 @@ pub fn parse_model(bytes: &[u8]) -> Result<Model, M2Error> {
             let (len, at) = r.array(o + 8, 1, "texture name")?;
             let name = &bytes[at..at + len];
             let end = name.iter().position(|&b| b == 0).unwrap_or(len);
-            Ok(Texture { kind: r.u32(o)?, file: String::from_utf8_lossy(&name[..end]).into_owned() })
+            Ok(Texture {
+                kind: r.u32(o)?,
+                file: String::from_utf8_lossy(&name[..end]).into_owned(),
+            })
         })
         .collect::<Result<_, M2Error>>()?;
     let attachments = match r.array(V264_ATTACHMENTS, 40, "attachments") {
         Ok((na, oa)) => (0..na)
             .map(|i| {
                 let o = oa + i * 40;
-                Ok(Attachment { id: r.u32(o)?, bone: r.u16(o + 4)?, pos: [r.f32(o + 8)?, r.f32(o + 12)?, r.f32(o + 16)?] })
+                Ok(Attachment {
+                    id: r.u32(o)?,
+                    bone: r.u16(o + 4)?,
+                    pos: [r.f32(o + 8)?, r.f32(o + 12)?, r.f32(o + 16)?],
+                })
             })
             .collect::<Result<_, M2Error>>()?,
         Err(_) => vec![],
@@ -185,7 +211,9 @@ pub fn parse_model(bytes: &[u8]) -> Result<Model, M2Error> {
                     Ok([r.f32(o)?, r.f32(o + 4)?, r.f32(o + 8)?])
                 })
                 .collect::<Result<_, M2Error>>()?;
-            let parents = (0..nb).map(|i| Ok(r.u16(ob + i * V264_BONE_SIZE + 8)? as i16)).collect::<Result<_, M2Error>>()?;
+            let parents = (0..nb)
+                .map(|i| Ok(r.u16(ob + i * V264_BONE_SIZE + 8)? as i16))
+                .collect::<Result<_, M2Error>>()?;
             (pivots, parents)
         }
         Err(_) => (vec![], vec![]),
@@ -206,10 +234,18 @@ const SEQUENCE_SIZE: usize = 64;
 const SEQUENCE_EMBEDDED: u32 = 0x20;
 
 /// The first embedded sequence of animation 0 (Stand), keyframe 0 of every bone track.
-fn stand_pose(r: &Reader, pivots: &[[f32; 3]], parents: &[i16]) -> Result<Vec<crate::pose::BoneKey>, M2Error> {
+fn stand_pose(
+    r: &Reader,
+    pivots: &[[f32; 3]],
+    parents: &[i16],
+) -> Result<Vec<crate::pose::BoneKey>, M2Error> {
     let (ns, os) = r.array(V264_SEQUENCES, SEQUENCE_SIZE, "sequences")?;
     let seq = (0..ns)
-        .find(|&i| r.u16(os + i * SEQUENCE_SIZE).ok() == Some(0) && r.u32(os + i * SEQUENCE_SIZE + 12).is_ok_and(|f| f & SEQUENCE_EMBEDDED != 0))
+        .find(|&i| {
+            r.u16(os + i * SEQUENCE_SIZE).ok() == Some(0)
+                && r.u32(os + i * SEQUENCE_SIZE + 12)
+                    .is_ok_and(|f| f & SEQUENCE_EMBEDDED != 0)
+        })
         .ok_or(M2Error::Range("stand sequence"))?;
     let (nb, ob) = r.array(V264_BONES, V264_BONE_SIZE, "bones")?;
     let first = |track: usize, size: usize| -> Option<usize> {
@@ -225,12 +261,21 @@ fn stand_pose(r: &Reader, pivots: &[[f32; 3]], parents: &[i16]) -> Result<Vec<cr
     (0..nb)
         .map(|i| {
             let b = ob + i * V264_BONE_SIZE;
-            let mut key = crate::pose::BoneKey { parent: parents[i], pivot: pivots[i], ..Default::default() };
+            let mut key = crate::pose::BoneKey {
+                parent: parents[i],
+                pivot: pivots[i],
+                ..Default::default()
+            };
             if let Some(at) = first(b + 16, 12) {
                 key.translation = [r.f32(at)?, r.f32(at + 4)?, r.f32(at + 8)?];
             }
             if let Some(at) = first(b + 36, 8) {
-                let q = [r.u16(at)? as i16, r.u16(at + 2)? as i16, r.u16(at + 4)? as i16, r.u16(at + 6)? as i16];
+                let q = [
+                    r.u16(at)? as i16,
+                    r.u16(at + 2)? as i16,
+                    r.u16(at + 4)? as i16,
+                    r.u16(at + 6)? as i16,
+                ];
                 key.rotation = crate::pose::comp_quat(q);
             }
             if let Some(at) = first(b + 56, 12) {
@@ -261,8 +306,12 @@ pub struct Clip {
 /// or keeps in external .anim files are skipped.
 pub fn clips(bytes: &[u8], wanted: &[u32]) -> Vec<Clip> {
     let r = Reader(bytes);
-    let Ok((ns, os)) = r.array(V264_SEQUENCES, SEQUENCE_SIZE, "sequences") else { return vec![] };
-    let Ok((nb, ob)) = r.array(V264_BONES, V264_BONE_SIZE, "bones") else { return vec![] };
+    let Ok((ns, os)) = r.array(V264_SEQUENCES, SEQUENCE_SIZE, "sequences") else {
+        return vec![];
+    };
+    let Ok((nb, ob)) = r.array(V264_BONES, V264_BONE_SIZE, "bones") else {
+        return vec![];
+    };
     let keys = |track: usize, seq: usize, size: usize| -> Option<(Vec<u32>, usize)> {
         let global = r.u16(track + 2).ok()? as i16;
         let s = if global >= 0 { 0 } else { seq };
@@ -285,7 +334,8 @@ pub fn clips(bytes: &[u8], wanted: &[u32]) -> Vec<Clip> {
         .filter_map(|&id| {
             let seq = (0..ns).find(|&i| {
                 let o = os + i * SEQUENCE_SIZE;
-                r.u16(o).ok() == Some(id as u16) && r.u32(o + 12).is_ok_and(|f| f & SEQUENCE_EMBEDDED != 0)
+                r.u16(o).ok() == Some(id as u16)
+                    && r.u32(o + 12).is_ok_and(|f| f & SEQUENCE_EMBEDDED != 0)
             })?;
             let duration_ms = r.u32(os + seq * SEQUENCE_SIZE + 4).ok()?;
             let bones = (0..nb)
@@ -293,25 +343,38 @@ pub fn clips(bytes: &[u8], wanted: &[u32]) -> Vec<Clip> {
                     let o = ob + b * V264_BONE_SIZE;
                     let mut t = BoneTrack::default();
                     if let Some((times, at)) = keys(o + 16, seq, 12) {
-                        t.translation = times.iter().enumerate().map(|(i, &ms)| (ms, vec3(at + i * 12))).collect();
+                        t.translation = times
+                            .iter()
+                            .enumerate()
+                            .map(|(i, &ms)| (ms, vec3(at + i * 12)))
+                            .collect();
                     }
                     if let Some((times, at)) = keys(o + 36, seq, 8) {
                         t.rotation = times
                             .iter()
                             .enumerate()
                             .map(|(i, &ms)| {
-                                let q = [0, 2, 4, 6].map(|k| r.u16(at + i * 8 + k).unwrap_or(0) as i16);
+                                let q =
+                                    [0, 2, 4, 6].map(|k| r.u16(at + i * 8 + k).unwrap_or(0) as i16);
                                 (ms, crate::pose::comp_quat(q))
                             })
                             .collect();
                     }
                     if let Some((times, at)) = keys(o + 56, seq, 12) {
-                        t.scale = times.iter().enumerate().map(|(i, &ms)| (ms, vec3(at + i * 12))).collect();
+                        t.scale = times
+                            .iter()
+                            .enumerate()
+                            .map(|(i, &ms)| (ms, vec3(at + i * 12)))
+                            .collect();
                     }
                     t
                 })
                 .collect();
-            Some(Clip { anim_id: id, duration_ms, bones })
+            Some(Clip {
+                anim_id: id,
+                duration_ms,
+                bones,
+            })
         })
         .collect()
 }
@@ -338,10 +401,19 @@ pub fn parse_skin(bytes: &[u8]) -> Result<Skin, M2Error> {
     let batches = (0..nb)
         .map(|i| {
             let o = ob + i * 24;
-            Ok(Batch { submesh: r.u16(o + 4)?, texture_combo: r.u16(o + 16)?, layer: r.u16(o + 12)? })
+            Ok(Batch {
+                submesh: r.u16(o + 4)?,
+                texture_combo: r.u16(o + 16)?,
+                layer: r.u16(o + 12)?,
+            })
         })
         .collect::<Result<_, M2Error>>()?;
-    Ok(Skin { indices: r.u16s(4, "skin indices")?, triangles: r.u16s(12, "triangles")?, submeshes, batches })
+    Ok(Skin {
+        indices: r.u16s(4, "skin indices")?,
+        triangles: r.u16s(12, "triangles")?,
+        submeshes,
+        batches,
+    })
 }
 
 /// Default geosets of a naked character: the body (0), hairstyle `hair` in group 0, and variant 1 of every other
@@ -368,33 +440,101 @@ mod tests {
     fn parses_a_minimal_model_and_skin() {
         let mut m = b"MD20".to_vec();
         put(&mut m, 4, &264u32.to_le_bytes());
-        put(&mut m, V264_VERTICES, &[1u32.to_le_bytes(), 0x100u32.to_le_bytes()].concat());
-        put(&mut m, V264_TEXTURES, &[1u32.to_le_bytes(), 0x200u32.to_le_bytes()].concat());
-        put(&mut m, V264_TEXTURE_LOOKUP, &[1u32.to_le_bytes(), 0x300u32.to_le_bytes()].concat());
-        let vert: Vec<u8> = [1.0f32, 2.0, 3.0].iter().flat_map(|f| f.to_le_bytes()).collect();
+        put(
+            &mut m,
+            V264_VERTICES,
+            &[1u32.to_le_bytes(), 0x100u32.to_le_bytes()].concat(),
+        );
+        put(
+            &mut m,
+            V264_TEXTURES,
+            &[1u32.to_le_bytes(), 0x200u32.to_le_bytes()].concat(),
+        );
+        put(
+            &mut m,
+            V264_TEXTURE_LOOKUP,
+            &[1u32.to_le_bytes(), 0x300u32.to_le_bytes()].concat(),
+        );
+        let vert: Vec<u8> = [1.0f32, 2.0, 3.0]
+            .iter()
+            .flat_map(|f| f.to_le_bytes())
+            .collect();
         put(&mut m, 0x100, &vert);
-        put(&mut m, 0x100 + 32, &[0.25f32.to_le_bytes(), 0.75f32.to_le_bytes()].concat());
-        put(&mut m, 0x200, &[1u32.to_le_bytes(), 0u32.to_le_bytes(), 5u32.to_le_bytes(), 0x280u32.to_le_bytes()].concat());
+        put(
+            &mut m,
+            0x100 + 32,
+            &[0.25f32.to_le_bytes(), 0.75f32.to_le_bytes()].concat(),
+        );
+        put(
+            &mut m,
+            0x200,
+            &[
+                1u32.to_le_bytes(),
+                0u32.to_le_bytes(),
+                5u32.to_le_bytes(),
+                0x280u32.to_le_bytes(),
+            ]
+            .concat(),
+        );
         put(&mut m, 0x280, b"Body\0");
         put(&mut m, 0x300, &0u16.to_le_bytes());
         let model = parse_model(&m).unwrap();
         assert_eq!(model.vertices[0].pos, [1.0, 2.0, 3.0]);
         assert_eq!(model.vertices[0].uv, [0.25, 0.75]);
-        assert_eq!(model.textures, [Texture { kind: 1, file: "Body".into() }]);
+        assert_eq!(
+            model.textures,
+            [Texture {
+                kind: 1,
+                file: "Body".into()
+            }]
+        );
         assert_eq!(model.texture_lookup, [0]);
 
         let mut s = b"SKIN".to_vec();
-        put(&mut s, 4, &[1u32.to_le_bytes(), 0x100u32.to_le_bytes()].concat());
-        put(&mut s, 12, &[3u32.to_le_bytes(), 0x110u32.to_le_bytes()].concat());
-        put(&mut s, 28, &[1u32.to_le_bytes(), 0x120u32.to_le_bytes()].concat());
-        put(&mut s, 36, &[1u32.to_le_bytes(), 0x160u32.to_le_bytes()].concat());
+        put(
+            &mut s,
+            4,
+            &[1u32.to_le_bytes(), 0x100u32.to_le_bytes()].concat(),
+        );
+        put(
+            &mut s,
+            12,
+            &[3u32.to_le_bytes(), 0x110u32.to_le_bytes()].concat(),
+        );
+        put(
+            &mut s,
+            28,
+            &[1u32.to_le_bytes(), 0x120u32.to_le_bytes()].concat(),
+        );
+        put(
+            &mut s,
+            36,
+            &[1u32.to_le_bytes(), 0x160u32.to_le_bytes()].concat(),
+        );
         put(&mut s, 0x100, &0u16.to_le_bytes());
         put(&mut s, 0x110, &[0u8, 0, 0, 0, 0, 0]);
-        put(&mut s, 0x120, &[&401u16.to_le_bytes()[..], &[0, 0, 0, 0, 0, 0], &0u16.to_le_bytes(), &1u16.to_le_bytes()].concat());
+        put(
+            &mut s,
+            0x120,
+            &[
+                &401u16.to_le_bytes()[..],
+                &[0, 0, 0, 0, 0, 0],
+                &0u16.to_le_bytes(),
+                &1u16.to_le_bytes(),
+            ]
+            .concat(),
+        );
         put(&mut s, 0x160, &[0u8; 24]);
         put(&mut s, 0x177, &[0]);
         let skin = parse_skin(&s).unwrap();
-        assert_eq!(skin.submeshes[0], Submesh { id: 401, triangle_start: 0, triangle_count: 1 });
+        assert_eq!(
+            skin.submeshes[0],
+            Submesh {
+                id: 401,
+                triangle_start: 0,
+                triangle_count: 1
+            }
+        );
         assert_eq!(skin.batches.len(), 1);
         assert_eq!(skin.triangles.len(), 3);
     }
@@ -406,7 +546,11 @@ mod tests {
         assert_eq!(parse_model(&m).err(), Some(M2Error::Version(256)));
         let mut m = b"MD20".to_vec();
         put(&mut m, 4, &264u32.to_le_bytes());
-        put(&mut m, V264_VERTICES, &[1000u32.to_le_bytes(), 0x10u32.to_le_bytes()].concat());
+        put(
+            &mut m,
+            V264_VERTICES,
+            &[1000u32.to_le_bytes(), 0x10u32.to_le_bytes()].concat(),
+        );
         put(&mut m, V264_TEXTURE_LOOKUP + 8, &[0u8; 8]);
         assert_eq!(parse_model(&m).err(), Some(M2Error::Range("vertices")));
     }

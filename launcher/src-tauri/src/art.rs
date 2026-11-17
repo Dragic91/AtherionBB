@@ -182,7 +182,10 @@ pub fn respond(dirs: &[&Path], path: &str, range: Option<&str>) -> Response<Vec<
             .header(header::ACCEPT_RANGES, "bytes")
             .header("X-Content-Type-Options", "nosniff")
             // the app may draw art into a canvas it exports (3D viewer screenshot over a loading-screen backdrop)
-            .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "http://tauri.localhost")
+            .header(
+                header::ACCESS_CONTROL_ALLOW_ORIGIN,
+                "http://tauri.localhost",
+            )
     };
     // ranges for media; images and the manifest are small and always sent whole
     let r = if ct == "video/webm" {
@@ -393,7 +396,9 @@ pub fn layer_start(app: &AppHandle) {
 /// At start-up / after an engine op: extract when the cache is missing or was made from another art list (a
 /// launcher update that adds art) and a profile exists; check the launcher-art layer.
 pub fn ensure(app: &AppHandle) {
-    if !bb_client::clientart::cache_current(&app.state::<ArtState>().dir) && source_profile(app).is_some() {
+    if !bb_client::clientart::cache_current(&app.state::<ArtState>().dir)
+        && source_profile(app).is_some()
+    {
         let _ = start(app);
     }
     layer_start(app);

@@ -65,7 +65,11 @@ pub fn char_sections(dbc: &Dbc) -> Vec<CharSection> {
             race: r.u32(1),
             sex: r.u32(2),
             section: r.u32(3),
-            texture: [r.str(4).to_string(), r.str(5).to_string(), r.str(6).to_string()],
+            texture: [
+                r.str(4).to_string(),
+                r.str(5).to_string(),
+                r.str(6).to_string(),
+            ],
             flags: r.u32(7),
             variation: r.u32(8),
             color: r.u32(9),
@@ -104,9 +108,17 @@ mod tests {
 
     #[test]
     fn char_sections_by_position() {
-        let dbc = Dbc::parse(build(10, &[vec![1, 1, 0, 3, 1, 0, 0, 0, 4, 7]], b"\0Character\\Human\\Hair00_07.blp\0")).unwrap();
+        let dbc = Dbc::parse(build(
+            10,
+            &[vec![1, 1, 0, 3, 1, 0, 0, 0, 4, 7]],
+            b"\0Character\\Human\\Hair00_07.blp\0",
+        ))
+        .unwrap();
         let s = &char_sections(&dbc)[0];
-        assert_eq!((s.race, s.sex, s.section, s.variation, s.color), (1, 0, 3, 4, 7));
+        assert_eq!(
+            (s.race, s.sex, s.section, s.variation, s.color),
+            (1, 0, 3, 4, 7)
+        );
         assert_eq!(s.texture[0], "Character\\Human\\Hair00_07.blp");
     }
 }

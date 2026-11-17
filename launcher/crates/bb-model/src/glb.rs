@@ -72,7 +72,8 @@ impl Writer {
                            "alphaMode": "MASK", "alphaCutoff": 0.5, "doubleSided": true});
         if let Some(img) = image {
             let view = self.view(&png_bytes(img), None);
-            self.images.push(json!({"bufferView": view, "mimeType": "image/png"}));
+            self.images
+                .push(json!({"bufferView": view, "mimeType": "image/png"}));
             m["pbrMetallicRoughness"]["baseColorTexture"] = json!({"index": self.images.len() - 1});
         } else {
             m["pbrMetallicRoughness"]["baseColorFactor"] = json!([0.6, 0.6, 0.6, 1.0]);
@@ -86,7 +87,8 @@ impl Writer {
     }
 
     fn mesh_with(&mut self, part: &Part, skinned: bool) -> Value {
-        let f32s = |it: &mut dyn Iterator<Item = f32>| it.flat_map(f32::to_le_bytes).collect::<Vec<u8>>();
+        let f32s =
+            |it: &mut dyn Iterator<Item = f32>| it.flat_map(f32::to_le_bytes).collect::<Vec<u8>>();
         let pos: Vec<[f32; 3]> = part.model.vertices.iter().map(|v| axes(v.pos)).collect();
         let (mut lo, mut hi) = ([f32::MAX; 3], [f32::MIN; 3]);
         for p in &pos {
@@ -97,11 +99,19 @@ impl Writer {
         }
         let n = pos.len();
         let vp = self.view(&f32s(&mut pos.iter().flatten().copied()), Some(34962));
-        let vn = self.view(&f32s(&mut part.model.vertices.iter().flat_map(|v| axes(v.normal))), Some(34962));
-        let vt = self.view(&f32s(&mut part.model.vertices.iter().flat_map(|v| v.uv)), Some(34962));
+        let vn = self.view(
+            &f32s(&mut part.model.vertices.iter().flat_map(|v| axes(v.normal))),
+            Some(34962),
+        );
+        let vt = self.view(
+            &f32s(&mut part.model.vertices.iter().flat_map(|v| v.uv)),
+            Some(34962),
+        );
         let ap = self.accessor(json!({"bufferView": vp, "componentType": 5126, "count": n, "type": "VEC3", "min": lo, "max": hi}));
-        let an = self.accessor(json!({"bufferView": vn, "componentType": 5126, "count": n, "type": "VEC3"}));
-        let at = self.accessor(json!({"bufferView": vt, "componentType": 5126, "count": n, "type": "VEC2"}));
+        let an = self
+            .accessor(json!({"bufferView": vn, "componentType": 5126, "count": n, "type": "VEC3"}));
+        let at = self
+            .accessor(json!({"bufferView": vt, "componentType": 5126, "count": n, "type": "VEC2"}));
         let skin_attrs = skinned.then(|| {
             let mut joints = Vec::with_capacity(n * 4);
             let mut weights = Vec::with_capacity(n * 4);
@@ -131,8 +141,13 @@ impl Writer {
         let mut drawn = std::collections::HashSet::new();
         let mut primitives = vec![];
         for batch in &part.skin.batches {
-            let Some(sub) = part.skin.submeshes.get(batch.submesh as usize) else { continue };
-            if batch.layer > 0 || part.geosets.is_some_and(|g| !g(sub.id)) || !drawn.insert((batch.submesh, batch.texture_combo)) {
+            let Some(sub) = part.skin.submeshes.get(batch.submesh as usize) else {
+                continue;
+            };
+            if batch.layer > 0
+                || part.geosets.is_some_and(|g| !g(sub.id))
+                || !drawn.insert((batch.submesh, batch.texture_combo))
+            {
                 continue;
             }
             let (s, c) = (sub.triangle_start as usize, sub.triangle_count as usize);
@@ -147,17 +162,28 @@ impl Writer {
             if idx.is_empty() {
                 continue;
             }
-            let tex = part.model.texture_lookup.get(batch.texture_combo as usize).map(|&t| t as usize);
+            let tex = part
+                .model
+                .texture_lookup
+                .get(batch.texture_combo as usize)
+                .map(|&t| t as usize);
             let mat = match material_of.get(&tex) {
                 Some(&m) => m,
                 None => {
-                    let img = tex.and_then(|t| part.textures.get(t)).and_then(Option::as_ref);
+                    let img = tex
+                        .and_then(|t| part.textures.get(t))
+                        .and_then(Option::as_ref);
                     let m = self.material(img);
                     material_of.insert(tex, m);
                     m
                 }
             };
-            let view = self.view(&idx.iter().flat_map(|i| i.to_le_bytes()).collect::<Vec<u8>>(), Some(34963));
+            let view = self.view(
+                &idx.iter()
+                    .flat_map(|i| i.to_le_bytes())
+                    .collect::<Vec<u8>>(),
+                Some(34963),
+            );
             let ai = self.accessor(json!({"bufferView": view, "componentType": 5125, "count": idx.len(), "type": "SCALAR"}));
             let mut attributes = json!({"POSITION": ap, "NORMAL": an, "TEXCOORD_0": at});
             if let Some((aj, aw)) = skin_attrs {
@@ -175,12 +201,15 @@ fn pack(w: Writer, mut doc: Value) -> Vec<u8> {
     while !bin.len().is_multiple_of(4) {
         bin.push(0);
     }
-    let textures: Vec<Value> = (0..w.images.len()).map(|i| json!({"source": i, "sampler": 0})).collect();
+    let textures: Vec<Value> = (0..w.images.len())
+        .map(|i| json!({"source": i, "sampler": 0}))
+        .collect();
     doc["asset"] = json!({"version": "2.0", "generator": "Atherion launcher bb-model"});
     doc["materials"] = json!(w.materials);
     doc["textures"] = json!(textures);
     doc["images"] = json!(w.images);
-    doc["samplers"] = json!([{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}]);
+    doc["samplers"] =
+        json!([{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}]);
     doc["accessors"] = json!(w.accessors);
     doc["bufferViews"] = json!(w.views);
     doc["buffers"] = json!([{"byteLength": bin.len()}]);
@@ -236,8 +265,19 @@ fn key_arrays(list: &Keys, dur: u32) -> (Vec<f32>, Vec<f32>) {
 
 /// The body as a skinned mesh on a joint hierarchy, riders parented to their joints, and one glTF animation per
 /// clip (named), so a viewer can play Stand, Walk, attacks ... Joint origins sit at the bone pivots.
-pub fn export_animated(body: &Part, skel: &Skeleton, riders: &[Rider], clips: &[(String, crate::m2::Clip)]) -> Vec<u8> {
-    let mut w = Writer { bin: vec![], views: vec![], accessors: vec![], images: vec![], materials: vec![] };
+pub fn export_animated(
+    body: &Part,
+    skel: &Skeleton,
+    riders: &[Rider],
+    clips: &[(String, crate::m2::Clip)],
+) -> Vec<u8> {
+    let mut w = Writer {
+        bin: vec![],
+        views: vec![],
+        accessors: vec![],
+        images: vec![],
+        materials: vec![],
+    };
     let n = skel.pivots.len();
     let parent_of = |i: usize| -> Option<usize> {
         let p = skel.parents.get(i).copied().unwrap_or(-1);
@@ -252,8 +292,10 @@ pub fn export_animated(body: &Part, skel: &Skeleton, riders: &[Rider], clips: &[
     for rider in riders {
         meshes.push(w.mesh(&rider.part));
     }
-    let mut nodes: Vec<Value> =
-        vec![json!({"name": "character", "children": []}), json!({"name": body.name, "mesh": 0, "skin": 0})];
+    let mut nodes: Vec<Value> = vec![
+        json!({"name": "character", "children": []}),
+        json!({"name": body.name, "mesh": 0, "skin": 0}),
+    ];
     let joint0 = nodes.len();
     let mut children: Vec<Vec<usize>> = vec![vec![]; n];
     let mut roots = vec![];
@@ -266,7 +308,9 @@ pub fn export_animated(body: &Part, skel: &Skeleton, riders: &[Rider], clips: &[
     }
     for (r, rider) in riders.iter().enumerate() {
         let node = nodes.len();
-        nodes.push(json!({"name": rider.part.name, "mesh": 1 + r, "translation": axes(rider.offset)}));
+        nodes.push(
+            json!({"name": rider.part.name, "mesh": 1 + r, "translation": axes(rider.offset)}),
+        );
         if (rider.bone as usize) < n {
             children[rider.bone as usize].push(node);
         } else {
@@ -284,13 +328,18 @@ pub fn export_animated(body: &Part, skel: &Skeleton, riders: &[Rider], clips: &[
     let ibm: Vec<u8> = (0..n)
         .flat_map(|i| {
             let p = axes(skel.pivots[i]);
-            [1.0f32, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -p[0], -p[1], -p[2], 1.0]
+            [
+                1.0f32, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -p[0], -p[1], -p[2],
+                1.0,
+            ]
         })
         .flat_map(f32::to_le_bytes)
         .collect();
     let vi = w.view(&ibm, None);
-    let ai = w.accessor(json!({"bufferView": vi, "componentType": 5126, "count": n, "type": "MAT4"}));
-    let skin = json!({"joints": (joint0..joint0 + n).collect::<Vec<_>>(), "inverseBindMatrices": ai});
+    let ai =
+        w.accessor(json!({"bufferView": vi, "componentType": 5126, "count": n, "type": "MAT4"}));
+    let skin =
+        json!({"joints": (joint0..joint0 + n).collect::<Vec<_>>(), "inverseBindMatrices": ai});
 
     let mut animations = vec![];
     for (name, clip) in clips {
@@ -302,13 +351,27 @@ pub fn export_animated(body: &Part, skel: &Skeleton, riders: &[Rider], clips: &[
             if times.is_empty() {
                 return;
             }
-            let tv = w.view(&times.iter().flat_map(|t| t.to_le_bytes()).collect::<Vec<u8>>(), None);
+            let tv = w.view(
+                &times
+                    .iter()
+                    .flat_map(|t| t.to_le_bytes())
+                    .collect::<Vec<u8>>(),
+                None,
+            );
             let ta = w.accessor(json!({"bufferView": tv, "componentType": 5126, "count": times.len(), "type": "SCALAR",
                                       "min": [times[0]], "max": [times[times.len() - 1]]}));
-            let vv = w.view(&values.iter().flat_map(|t| t.to_le_bytes()).collect::<Vec<u8>>(), None);
+            let vv = w.view(
+                &values
+                    .iter()
+                    .flat_map(|t| t.to_le_bytes())
+                    .collect::<Vec<u8>>(),
+                None,
+            );
             let va = w.accessor(json!({"bufferView": vv, "componentType": 5126, "count": times.len(), "type": kind}));
             samplers.push(json!({"input": ta, "output": va, "interpolation": "LINEAR"}));
-            channels.push(json!({"sampler": samplers.len() - 1, "target": {"node": node, "path": path}}));
+            channels.push(
+                json!({"sampler": samplers.len() - 1, "target": {"node": node, "path": path}}),
+            );
         };
         for (i, track) in clip.bones.iter().enumerate().take(n) {
             let node = joint0 + i;
@@ -316,7 +379,16 @@ pub fn export_animated(body: &Part, skel: &Skeleton, riders: &[Rider], clips: &[
             let tr: Keys = if track.translation.is_empty() {
                 vec![(0, axes(base).to_vec())]
             } else {
-                track.translation.iter().map(|(ms, t)| (*ms, axes([base[0] + t[0], base[1] + t[1], base[2] + t[2]]).to_vec())).collect()
+                track
+                    .translation
+                    .iter()
+                    .map(|(ms, t)| {
+                        (
+                            *ms,
+                            axes([base[0] + t[0], base[1] + t[1], base[2] + t[2]]).to_vec(),
+                        )
+                    })
+                    .collect()
             };
             add(&mut w, node, "translation", &tr, "VEC3");
             let mut prev = [0.0f32, 0.0, 0.0, 1.0];
@@ -338,7 +410,11 @@ pub fn export_animated(body: &Part, skel: &Skeleton, riders: &[Rider], clips: &[
             };
             add(&mut w, node, "rotation", &rot, "VEC4");
             if !track.scale.is_empty() {
-                let sc: Keys = track.scale.iter().map(|(ms, s)| (*ms, axes(*s).to_vec())).collect();
+                let sc: Keys = track
+                    .scale
+                    .iter()
+                    .map(|(ms, s)| (*ms, axes(*s).to_vec()))
+                    .collect();
                 add(&mut w, node, "scale", &sc, "VEC3");
             }
         }
@@ -350,13 +426,21 @@ pub fn export_animated(body: &Part, skel: &Skeleton, riders: &[Rider], clips: &[
 }
 
 pub fn export(parts: &[Part]) -> Vec<u8> {
-    let mut w = Writer { bin: vec![], views: vec![], accessors: vec![], images: vec![], materials: vec![] };
+    let mut w = Writer {
+        bin: vec![],
+        views: vec![],
+        accessors: vec![],
+        images: vec![],
+        materials: vec![],
+    };
     let mut meshes = vec![];
     let mut nodes = vec![];
     for (i, part) in parts.iter().enumerate() {
         meshes.push(w.mesh(part));
-        nodes.push(json!({"name": part.name, "mesh": i, "translation": axes(part.offset),
-                          "scale": [part.scale, part.scale, part.scale]}));
+        nodes.push(
+            json!({"name": part.name, "mesh": i, "translation": axes(part.offset),
+                          "scale": [part.scale, part.scale, part.scale]}),
+        );
     }
     let doc = json!({"scene": 0, "scenes": [{"nodes": (0..nodes.len()).collect::<Vec<_>>()}], "nodes": nodes, "meshes": meshes});
     pack(w, doc)
@@ -369,10 +453,19 @@ mod tests {
 
     #[test]
     fn writes_a_valid_glb_with_only_visible_geosets() {
-        let v = |x: f32| Vertex { pos: [x, 0.0, 1.0], normal: [0.0, 0.0, 1.0], uv: [0.0, 0.0], bones: [0; 4], weights: [0; 4] };
+        let v = |x: f32| Vertex {
+            pos: [x, 0.0, 1.0],
+            normal: [0.0, 0.0, 1.0],
+            uv: [0.0, 0.0],
+            bones: [0; 4],
+            weights: [0; 4],
+        };
         let model = Model {
             vertices: vec![v(0.0), v(1.0), v(2.0)],
-            textures: vec![Texture { kind: 1, file: String::new() }],
+            textures: vec![Texture {
+                kind: 1,
+                file: String::new(),
+            }],
             texture_lookup: vec![0],
             attachments: vec![],
             bone_pivots: vec![],
@@ -383,25 +476,79 @@ mod tests {
             indices: vec![0, 1, 2],
             triangles: vec![0, 1, 2, 2, 1, 0],
             submeshes: vec![
-                Submesh { id: 0, triangle_start: 0, triangle_count: 3 },
-                Submesh { id: 402, triangle_start: 3, triangle_count: 3 },
+                Submesh {
+                    id: 0,
+                    triangle_start: 0,
+                    triangle_count: 3,
+                },
+                Submesh {
+                    id: 402,
+                    triangle_start: 3,
+                    triangle_count: 3,
+                },
             ],
-            batches: vec![Batch { submesh: 0, texture_combo: 0, layer: 0 }, Batch { submesh: 1, texture_combo: 0, layer: 0 }],
+            batches: vec![
+                Batch {
+                    submesh: 0,
+                    texture_combo: 0,
+                    layer: 0,
+                },
+                Batch {
+                    submesh: 1,
+                    texture_combo: 0,
+                    layer: 0,
+                },
+            ],
         };
         let only_body = |id: u16| id == 0;
-        let white = Rgba { width: 1, height: 1, rgba: vec![255; 4] };
+        let white = Rgba {
+            width: 1,
+            height: 1,
+            rgba: vec![255; 4],
+        };
         let glb = export(&[
-            Part { name: "body".into(), model: &model, skin: &skin, geosets: Some(&only_body), textures: vec![Some(white)], offset: [0.0; 3], scale: 1.0 },
-            Part { name: "helm".into(), model: &model, skin: &skin, geosets: None, textures: vec![None], offset: [0.0, 0.0, 2.0], scale: 1.0 },
+            Part {
+                name: "body".into(),
+                model: &model,
+                skin: &skin,
+                geosets: Some(&only_body),
+                textures: vec![Some(white)],
+                offset: [0.0; 3],
+                scale: 1.0,
+            },
+            Part {
+                name: "helm".into(),
+                model: &model,
+                skin: &skin,
+                geosets: None,
+                textures: vec![None],
+                offset: [0.0, 0.0, 2.0],
+                scale: 1.0,
+            },
         ]);
         assert_eq!(&glb[..4], b"glTF");
-        assert_eq!(u32::from_le_bytes(glb[8..12].try_into().unwrap()) as usize, glb.len());
+        assert_eq!(
+            u32::from_le_bytes(glb[8..12].try_into().unwrap()) as usize,
+            glb.len()
+        );
         let json_len = u32::from_le_bytes(glb[12..16].try_into().unwrap()) as usize;
         let doc: Value = serde_json::from_slice(&glb[20..20 + json_len]).unwrap();
-        assert_eq!(doc["meshes"][0]["primitives"].as_array().unwrap().len(), 1, "geoset 402 hidden on the body");
-        assert_eq!(doc["meshes"][1]["primitives"].as_array().unwrap().len(), 2, "the helm part draws every sub-mesh");
+        assert_eq!(
+            doc["meshes"][0]["primitives"].as_array().unwrap().len(),
+            1,
+            "geoset 402 hidden on the body"
+        );
+        assert_eq!(
+            doc["meshes"][1]["primitives"].as_array().unwrap().len(),
+            2,
+            "the helm part draws every sub-mesh"
+        );
         assert_eq!(doc["images"].as_array().unwrap().len(), 1);
-        assert_eq!(doc["accessors"][0]["max"], json!([0.0, 1.0, 2.0]), "z-up turned y-up");
+        assert_eq!(
+            doc["accessors"][0]["max"],
+            json!([0.0, 1.0, 2.0]),
+            "z-up turned y-up"
+        );
         assert_eq!(doc["nodes"][1]["translation"], json!([0.0, 2.0, 0.0]));
     }
 }

@@ -912,7 +912,11 @@ mod tests {
         own.title = Some("Winter Veil sale".into());
         assert_eq!(toast_text(&own, &[]).0, "Winter Veil sale");
         assert_eq!(toast_text(&n("balance"), &[]).0, "Balance updated");
-        assert!(toast_text(&n("preview"), &["Swift Spectral Tiger".into()]).1.starts_with("Swift Spectral Tiger will show"));
+        assert!(
+            toast_text(&n("preview"), &["Swift Spectral Tiger".into()])
+                .1
+                .starts_with("Swift Spectral Tiger will show")
+        );
     }
 
     #[test]

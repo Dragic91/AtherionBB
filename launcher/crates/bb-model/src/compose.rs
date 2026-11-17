@@ -68,7 +68,10 @@ impl Region {
             return vec![];
         }
         let dir = format!("Item\\TextureComponents\\{}\\{name}", self.folder());
-        vec![format!("{dir}_{}.blp", if female { "F" } else { "M" }), format!("{dir}_U.blp")]
+        vec![
+            format!("{dir}_{}.blp", if female { "F" } else { "M" }),
+            format!("{dir}_U.blp"),
+        ]
     }
 }
 
@@ -102,7 +105,11 @@ mod tests {
     use super::*;
 
     fn solid(w: u32, h: u32, px: [u8; 4]) -> Rgba {
-        Rgba { width: w, height: h, rgba: px.repeat((w * h) as usize) }
+        Rgba {
+            width: w,
+            height: h,
+            rgba: px.repeat((w * h) as usize),
+        }
     }
 
     #[test]
@@ -117,16 +124,28 @@ mod tests {
             }
         }
         assert!(cover.iter().all(|&c| c <= 1), "regions overlap");
-        assert_eq!(cover.iter().filter(|&&c| c == 1).count(), 256 * 256 - 128 * 96, "face area left free");
+        assert_eq!(
+            cover.iter().filter(|&&c| c == 1).count(),
+            256 * 256 - 128 * 96,
+            "face area left free"
+        );
         let (_, fy, _, fh) = Region::FaceUpper.rect();
         let (_, ly, _, lh) = Region::FaceLower.rect();
-        assert_eq!((fy, fh + lh, ly + lh), (160, 96, 256), "face regions fill that area");
+        assert_eq!(
+            (fy, fh + lh, ly + lh),
+            (160, 96, 256),
+            "face regions fill that area"
+        );
     }
 
     #[test]
     fn draws_into_the_scaled_region_only() {
         let mut base = solid(512, 512, [10, 10, 10, 255]);
-        draw(&mut base, Region::TorsoUpper, &solid(4, 4, [200, 0, 0, 255]));
+        draw(
+            &mut base,
+            Region::TorsoUpper,
+            &solid(4, 4, [200, 0, 0, 255]),
+        );
         let at = |x: u32, y: u32| base.rgba[((y * 512 + x) * 4) as usize];
         assert_eq!(at(256, 0), 200, "torso upper starts at x=256 on a 512 skin");
         assert_eq!(at(511, 127), 200);
@@ -138,11 +157,18 @@ mod tests {
     fn blends_by_layer_alpha_and_skips_names() {
         let mut base = solid(256, 256, [100, 100, 100, 255]);
         draw(&mut base, Region::Foot, &solid(1, 1, [200, 200, 200, 0]));
-        assert_eq!(base.rgba[((230 * 256 + 130) * 4) as usize], 100, "transparent layer keeps skin");
+        assert_eq!(
+            base.rgba[((230 * 256 + 130) * 4) as usize],
+            100,
+            "transparent layer keeps skin"
+        );
         assert!(Region::Hand.item_texture_candidates("", false).is_empty());
         assert_eq!(
             Region::Hand.item_texture_candidates("Plate_A_01", true),
-            ["Item\\TextureComponents\\HandTexture\\Plate_A_01_F.blp", "Item\\TextureComponents\\HandTexture\\Plate_A_01_U.blp"]
+            [
+                "Item\\TextureComponents\\HandTexture\\Plate_A_01_F.blp",
+                "Item\\TextureComponents\\HandTexture\\Plate_A_01_U.blp"
+            ]
         );
     }
 }
