@@ -69,7 +69,10 @@
   }
 
   onMount(async () => {
-    const s = await getSession().catch(() => null);
+    // only ask for a session when this browser has signed in before (site.ts hint): no 401 noise for visitors
+    let hinted = false;
+    try { hinted = localStorage.getItem('bb:signed-in') === '1'; } catch { /* storage blocked */ }
+    const s = hinted ? await getSession().catch(() => null) : null;
     if (!s) { state = 'out'; return; }
     state = 'in';
     request<Character[]>('GET', '/account/characters').then((c) => (chars = c)).catch(() => (chars = []));
