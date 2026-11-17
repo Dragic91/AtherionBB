@@ -36,7 +36,8 @@ GRANT SELECT (id, name, flag, population, gamebuild) ON `@DB_AUTH@`.`realmlist` 
 GRANT SELECT (realmid, starttime, uptime) ON `@DB_AUTH@`.`uptime` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
 
 -- ---------------------------------------------------------------- characters (bb_characters)
-GRANT SELECT (guid, account, name, race, class, gender, level, zone, map, online, totaltime, money, totalKills, logout_time,
+GRANT SELECT (guid, account, name, race, class, gender, skin, face, hairStyle, hairColor, facialStyle, level, zone, map, online,
+              totaltime, money, totalKills, logout_time,
               at_login, deleteInfos_Account, deleteInfos_Name, deleteDate),
       UPDATE (at_login, name, account, deleteInfos_Name, deleteInfos_Account, deleteDate,
               position_x, position_y, position_z, orientation, map, zone, trans_x, trans_y, trans_z, transguid, taxi_path, cinematic)
@@ -46,7 +47,7 @@ GRANT SELECT (guildid, name, createdate) ON `@DB_CHARS@`.`guild` TO '@API_USER@'
 GRANT SELECT (guildid, guid, `rank`) ON `@DB_CHARS@`.`guild_member` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
 GRANT SELECT (guildid, rid, rname) ON `@DB_CHARS@`.`guild_rank` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
 GRANT SELECT (guid, bag, slot, item) ON `@DB_CHARS@`.`character_inventory` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
-GRANT SELECT (guid, itemEntry) ON `@DB_CHARS@`.`item_instance` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (guid, itemEntry, enchantments) ON `@DB_CHARS@`.`item_instance` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
 GRANT SELECT (guid, skill, value, max) ON `@DB_CHARS@`.`character_skills` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
 GRANT SELECT (guid, achievement) ON `@DB_CHARS@`.`character_achievement` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
 GRANT SELECT (guid, friend, flags, note) ON `@DB_CHARS@`.`character_social` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';

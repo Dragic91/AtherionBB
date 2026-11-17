@@ -1164,10 +1164,10 @@ export async function armorySearch(q: string): Promise<ArmoryResult[]> {
       if (i >= 8) return base;
       try {
         const c = await raw.account.armoryCharacter(h.name);
-        const eq = c.equipment.map((e) => ({ slot: e.slot, item: e.name, quality: quality(e.quality), itemLevel: e.itemLevel, itemId: e.itemId }));
+        const eq = c.equipment.map((e) => ({ slot: e.slot, item: e.name, quality: quality(e.quality), itemLevel: e.itemLevel, itemId: e.itemId, displayId: e.displayId, enchantId: e.enchantId }));
         const ilvl = eq.length ? Math.round(eq.reduce((a, e) => a + e.itemLevel, 0) / eq.length) : 0;
         const age = LAST_SEEN_AGE[c.lastSeen];
-        return { ...base, guild: c.guild ?? base.guild, itemLevel: ilvl, achievementPoints: c.achievementPoints, lastSeen: age === null ? 0 : Date.now() - age, equipment: eq };
+        return { ...base, guild: c.guild ?? base.guild, itemLevel: ilvl, achievementPoints: c.achievementPoints, lastSeen: age === null ? 0 : Date.now() - age, equipment: eq, appearance: c.appearance };
       } catch {
         return base;
       }

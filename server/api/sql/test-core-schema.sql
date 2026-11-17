@@ -605,5 +605,18 @@ CREATE TABLE `creature_template` (
   KEY `idx_name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Creature System';
 
+-- CoA transmog (mod-ascension data/sql/db-characters/2026_08_26_00_ascension_collections.sql), read by the armory
+CREATE TABLE IF NOT EXISTS `account_appearance_collection` (
+  `account_id` int unsigned NOT NULL,
+  `appearance_id` int unsigned NOT NULL,
+  `source_item` int unsigned NOT NULL DEFAULT '0',
+  PRIMARY KEY (`account_id`,`appearance_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `character_appearance` (
+  `guid` int unsigned NOT NULL,
+  `category_id` tinyint unsigned NOT NULL,
+  `appearance_id` int unsigned NOT NULL,
+  PRIMARY KEY (`guid`,`category_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 SET FOREIGN_KEY_CHECKS=1;

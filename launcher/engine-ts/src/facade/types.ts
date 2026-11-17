@@ -412,6 +412,19 @@ export interface EquipmentSlot {
   itemId: number;
   /** Client icon key (Interface/Icons basename, lower-kebab), drawn from client-art/icon-<key>.webp (ui-v3). */
   icon?: string;
+  /** ItemDisplayInfo id for a 3D viewer (transmog already applied); absent from older bb-api builds. */
+  displayId?: number;
+  /** Permanent enchant (SpellItemEnchantment id), 0 = none; absent from older bb-api builds. */
+  enchantId?: number;
+}
+
+/** Character customisation for a 3D viewer (indices into the client's CharSections / CharHairGeosets). */
+export interface CharacterAppearance {
+  skin: number;
+  face: number;
+  hairStyle: number;
+  hairColor: number;
+  facialStyle: number;
 }
 
 export interface ArmoryResult {
@@ -425,6 +438,8 @@ export interface ArmoryResult {
   achievementPoints: number;
   lastSeen: number;
   equipment: EquipmentSlot[];
+  /** Absent from search hits beyond the first 8 and from older bb-api builds. */
+  appearance?: CharacterAppearance;
 }
 
 export type DbType = "item" | "quest" | "npc" | "spell" | "zone";

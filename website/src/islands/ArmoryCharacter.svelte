@@ -3,7 +3,7 @@
   import { t, type MessageKey } from '../i18n/index.ts';
   import { ApiError, errorText, request } from './api.ts';
 
-  interface Char { name: string; level: number; race: string; class: string; gender: string; guild?: string; lastSeen: 'today' | 'week' | 'earlier'; equipment: Array<{ slot: string; itemId: number; name: string; quality: number; itemLevel: number }>; professions: Array<{ name: string; skill: number; max: number }>; achievementPoints: number; honorKills: number; badges: string[] }
+  interface Char { name: string; level: number; race: string; class: string; gender: string; guild?: string; lastSeen: 'today' | 'week' | 'earlier'; equipment: Array<{ slot: string; itemId: number; name: string; quality: number; itemLevel: number; displayId?: number; enchantId?: number }>; appearance?: { skin: number; face: number; hairStyle: number; hairColor: number; facialStyle: number }; professions: Array<{ name: string; skill: number; max: number }>; achievementPoints: number; honorKills: number; badges: string[] }
   let c = $state<Char | null>(null);
   let state = $state<'loading' | 'ok' | 'notfound' | 'error'>('loading');
   let error = $state('');
