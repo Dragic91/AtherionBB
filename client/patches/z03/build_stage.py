@@ -348,6 +348,20 @@ reword('Interface\\AddOns\\Ascension_ChallengesUI\\Tabs\\ChallengesStoreTab.lua'
     local buildMasterStoreName = C_CustomStore.GetCustomStoreTypeInfo(Enum.CustomStores.BuildMasters)
     if buildMasterStoreName then self.StoreButtonLayout.BuildMasterButton:SetText(buildMasterStoreName) end
     CustomVendorMixin.OnShow(self)''', 1)], 'Rewards store button label refreshed on show')
+# 0.4.7: in game the label was still blank after the OnShow refresh (checked 2026-11-17); UpdatePage runs on every list
+# draw (it sets the "1 / 1" page text), so the label is refreshed there as well.
+reword('Interface\\AddOns\\Ascension_ChallengesUI\\Tabs\\ChallengesStoreTab.lua', [(
+    '''function ChallengesStoreTabMixin:UpdatePage()''',
+    '''function ChallengesStoreTabMixin:UpdatePage()
+    local trialMasterLabel = C_CustomStore.GetCustomStoreTypeInfo(Enum.CustomStores.TrialMasters)
+    if trialMasterLabel then self.StoreButtonLayout.TrialMasterButton:SetText(trialMasterLabel) end''', 1)],
+    'Rewards store button label refreshed on page update')
+# 0.4.8: still blank in game with the UpdatePage refresh; OnLoad now falls back to the store's name when the server's
+# type list has not arrived yet (Enum.CustomStores.TrialMasters = 1, named by the server "Trial Master's Rewards").
+reword('Interface\\AddOns\\Ascension_ChallengesUI\\Tabs\\ChallengesStoreTab.lua', [(
+    '''    self.StoreButtonLayout.TrialMasterButton:SetText(trialMasterStoreName)''',
+    '''    self.StoreButtonLayout.TrialMasterButton:SetText(trialMasterStoreName or "Trial Master's Rewards")''', 1)],
+    'Rewards store button label falls back to the store name')
 
 # 10. Atherion wording of the texts the client draws from DBC tables itself (0.4.3: loading-screen tips, start-up
 #     messages, achievement titles/descriptions/rewards, criteria, the realm chat channel). Text fields only (atherion_dbc.py); the same five

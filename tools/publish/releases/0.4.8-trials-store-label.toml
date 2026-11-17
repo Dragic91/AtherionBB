@@ -1,0 +1,30 @@
+# Client patch 0.4.8: 0.4.7 + OnLoad falls back to the store name "Trial Master's Rewards" when the server type list has not arrived.
+# every list draw). In game 0.4.6's OnShow refresh left the label blank (C_CustomStore.GetCustomStoreTypeInfo(1)
+# returned "Trial Master's Rewards", the button text stayed nil). Build: build_mpq.sh 0.4.8: 389 members, read-back 0.
+# Origin "client": the archive holds Ascension-derived members -> private feed only, --public refuses (D-011).
+schema = 1
+version = "0.4.8"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "The Rewards tab of the Trials window names the Trial Master's Rewards store."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "e863e57"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.8"   # Data/patch-ZYBB.MPQ (sha256 afc77497…57244dc0)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"

@@ -144,3 +144,15 @@ run 2). Evidence docs/evidence/<ID>-inventory-closure.txt; closure sections in d
 2026-11-17 | launcher 0.6.3 + bb-api | dressing room (Database > Preview in 3D: any item on any race/sex; checked live: dwarf in Judgement Crown), client item icons in the Database (bb-api search + detail return displayId, deployed), tab fitting reliable (tick + fonts + step-down check; English labels whole in the installed launcher). Published test+stable.
 2026-11-17 | launcher pre-download (branch feat/predownload, not released) | publisher `build --go-live` / `go-live` / `unschedule` writes a signed scheduled pointer channels/<ch>.scheduled.json (old launchers never read it); launcher pre-downloads its objects into .bronzebeard/downloads (bandwidth limit, pause/resume, hash-verified, game folder untouched), applies at goLive (min of PC clock and feed Date) or when the channel pointer moves, with 0 downloads; game page card (available / progress / paused / ready + countdown), setting "Pre-download upcoming patches automatically" (default on), 5 languages. Tests: bb-update 8, bb-publish 7, bb-client 3, e2e 1, engine-ts 5, src-tauri lib; mock shots game-predl-*. Not yet checked against the live feed / installed launcher.
 2026-11-17 | launcher 0.6.4 + client 0.4.6 | pre-download of scheduled patches (feed: optional goLive + signed channels/<ch>.scheduled.json, old launchers ignore it; publisher build --go-live / go-live / unschedule; engine stages objects into .bronzebeard\downloads, applies at go-live with zero downloads), user add-on manager (toc catalog, deps, per-character AddOns.txt after WTF backup, delete to Recycle Bin, ATHA1 share codes; checked in the installed launcher), 3D metal shine (reflection passes -> metallic + RoomEnvironment). Workspace tests 327 passed, cargo deny clean. Client 0.4.6 (Trials Rewards store button label refreshed on show) on test; in-game check pending owner OK. Published launcher 0.6.4 test+stable; publisher rebuilt, VERIFY FEED OK.
+
+## 2026-11-17 — client 0.4.7 / 0.4.8 (Trials > Rewards banner label), test channel only
+
+- 0.4.6 in game (Kira, PTR): the Rewards tab lists the 9 Trial Master's Plate pieces, but the store button
+  (orange `storyheader-bg` plank) has no label. `/run print(C_CustomStore.GetCustomStoreTypeInfo(1))` → "Trial Master's
+  Rewards"; `ChallengesFrameStoreTabStoreButtonLayoutTrialMasterButton:GetText()` → nil.
+- 0.4.7: label also set in `ChallengesStoreTabMixin:UpdatePage` (runs on every list draw). In game: still blank.
+- 0.4.8: OnLoad falls back to "Trial Master's Rewards" (INFERRED: the server's store name) when the type list is
+  not there yet. Built (389 members, read-back 0), published to **test**; **not seen in game yet**.
+- Only patch-B (Ascension) and patch-ZYBB carry `ChallengesStoreTab.lua`; no loose override on disk.
+- Stopped the in-game check: the owner's own `Wow.exe` was open and the SendKeys helper typed into it. Stable stays 0.4.5.
+- Next in-game step: one manual `SetText` on the button to tell "code not running" from "font string not drawing".
