@@ -3,7 +3,9 @@
 //!
 //! Targets: a local / UNC directory (copied by this binary) or an rsync destination
 //! (`user@host:/path`, `rsync://…`; runs the system `rsync`, Linux/P17). Nothing is ever deleted on
-//! the target (`gc` is a separate, explicit step), dot-files (e.g. `.publish-cache.json`, which
+//! the target (`gc` is a separate, explicit step) except a scheduled pointer
+//! (`channels/<ch>.scheduled.json`, §3.13) that the source no longer has (gone live or unscheduled), so a
+//! cancelled release cannot go live on the target; dot-files (e.g. `.publish-cache.json`, which
 //! holds local source paths) and `*.tmp` files are never sent, and an existing object of the right
 //! size is never re-sent (objects are immutable, content-addressed).
 //!
@@ -147,6 +149,25 @@ fn copy_atomic(src: &Path, dst: &Path) -> Result<()> {
     std::fs::rename(&tmp, dst).map_err(io(dst.display()))
 }
 
+/// Delete `<ch>.scheduled.json` (+ `.sig`) in `to` when `from` has no such file. Returns files removed.
+fn remove_stale_scheduled(from: &Path, to: &Path, dry_run: bool) -> Result<usize> {
+    let Ok(rd) = std::fs::read_dir(to) else {
+        return Ok(0);
+    };
+    let mut n = 0;
+    for e in rd.flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        let ptr = name.strip_suffix(".sig").unwrap_or(&name);
+        if ptr.ends_with(".scheduled.json") && !from.join(ptr).exists() {
+            if !dry_run {
+                std::fs::remove_file(e.path()).map_err(io(e.path().display()))?;
+            }
+            n += 1;
+        }
+    }
+    Ok(n)
+}
+
 fn same_file(src: &Path, dst: &Path) -> bool {
     match (std::fs::read(src), std::fs::read(dst)) {
         (Ok(a), Ok(b)) => a == b,
@@ -223,6 +244,9 @@ fn sync_one(feed: &FeedDir, target: &SyncTarget, dry_run: bool) -> Result<SyncRe
                     n += 1;
                     bytes += len;
                 }
+                if sec == "channels" {
+                    n += remove_stale_scheduled(&feed.root.join(sec), &to.join(sec), dry_run)?;
+                }
                 rep.sections.push((sec.to_string(), n, bytes));
             }
         }
@@ -238,6 +262,15 @@ fn sync_one(feed: &FeedDir, target: &SyncTarget, dry_run: bool) -> Result<SyncRe
                     c.arg("--ignore-existing");
                 } else {
                     c.arg("--checksum");
+                }
+                if sec == "channels" {
+                    // delete only stale scheduled pointers on the target (§3.13), protect everything else
+                    c.args([
+                        "--delete",
+                        "--filter=R /*.scheduled.json",
+                        "--filter=R /*.scheduled.json.sig",
+                        "--filter=P /**",
+                    ]);
                 }
                 if dry_run {
                     c.arg("--dry-run");

@@ -28,6 +28,7 @@ fn base() -> Manifest {
         sequence: 1,
         created_at: "2026-11-20T18:04:11Z".into(),
         expires_at: None,
+        go_live: None,
         minimum_launcher_version: Some("0.3.0".into()),
         previous_version: None,
         rollback_of: None,
@@ -468,4 +469,66 @@ fn launcher_art_product() {
     let mut prof = art(&["hero-a.webm"]);
     prof.files[0].profile = Some(vec!["hd".into()]);
     assert!(validate(&prof, &opts).is_err());
+}
+
+#[test]
+fn go_live_field_round_trip_validation_and_liveness() {
+    // absent: not serialised, so every release published before pre-download keeps its exact bytes
+    let m = base();
+    assert!(
+        !String::from_utf8(m.to_json_bytes())
+            .unwrap()
+            .contains("goLive")
+    );
+    assert!(m.is_live_at(OffsetDateTime::UNIX_EPOCH));
+
+    let mut s = base();
+    s.go_live = Some("2026-11-20T18:00:00Z".into());
+    let b = s.to_json_bytes();
+    assert!(
+        String::from_utf8(b.clone())
+            .unwrap()
+            .contains("\"goLive\": \"2026-11-20T18:00:00Z\"")
+    );
+    let back = parse_validated(&b, &ValidateOptions::default()).unwrap();
+    assert_eq!(back, s);
+    let at = |t: &str| OffsetDateTime::parse(t, &Rfc3339).unwrap();
+    assert!(!back.is_live_at(at("2026-11-20T17:59:59Z")));
+    assert!(back.is_live_at(at("2026-11-20T18:00:00Z")));
+    assert!(back.is_live_at(at("2026-11-21T00:00:00Z")));
+
+    // UTC "Z" only, like every other timestamp
+    for bad in ["2026-11-20T19:00:00+01:00", "tomorrow", ""] {
+        let mut x = base();
+        x.go_live = Some(bad.into());
+        assert!(
+            matches!(
+                validate(&x, &ValidateOptions::default()),
+                Err(ManifestError::Timestamp {
+                    field: "goLive",
+                    ..
+                })
+            ),
+            "{bad}"
+        );
+        assert!(
+            !x.is_live_at(at("2100-01-01T00:00:00Z")),
+            "an unreadable goLive never counts as live"
+        );
+    }
+}
+
+#[test]
+fn launcher_without_go_live_reads_a_scheduled_manifest_as_an_ordinary_one() {
+    // what a launcher built before the field sees: an unknown top-level key, ignored (forward compatibility)
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct OldManifest {
+        version: String,
+        sequence: u64,
+    }
+    let mut s = base();
+    s.go_live = Some("2026-11-20T18:00:00Z".into());
+    let old: OldManifest = serde_json::from_slice(&s.to_json_bytes()).unwrap();
+    assert_eq!((old.version.as_str(), old.sequence), ("1.0.0", 1));
 }

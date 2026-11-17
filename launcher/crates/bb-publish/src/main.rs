@@ -82,6 +82,11 @@ enum Cmd {
         /// Write the report as JSON here.
         #[arg(long)]
         report: Option<PathBuf>,
+        /// Pre-download: publish as a scheduled release that goes live at this time (ISO 8601 with a zone,
+        /// e.g. 2026-11-20T18:00:00Z or 2026-11-20T19:00:00+01:00). Launchers download it in the background
+        /// and apply it at that time; the channel pointer moves with `go-live`.
+        #[arg(long)]
+        go_live: Option<String>,
     },
     /// Compare a release.toml or published version with another version or a channel.
     Diff {
@@ -120,6 +125,27 @@ enum Cmd {
         to: String,
         #[command(flatten)]
         key: KeyArgs,
+    },
+    /// Move a scheduled release onto its channel once its goLive has passed (copies the signed bytes; no key
+    /// needed unless the channel moved since). Safe to run repeatedly (e.g. from Task Scheduler).
+    GoLive {
+        #[arg(long)]
+        feed: PathBuf,
+        /// One channel (default: every channel with a scheduled release).
+        #[arg(long)]
+        channel: Option<String>,
+        /// Signing key: only needed when the channel got a newer sequence after scheduling.
+        #[arg(long)]
+        key: Option<PathBuf>,
+        #[arg(long, default_value = "BB_KEY_PASSPHRASE")]
+        passphrase_env: String,
+    },
+    /// Cancel a scheduled release (pre-downloads are discarded by launchers on their next check).
+    Unschedule {
+        #[arg(long)]
+        feed: PathBuf,
+        #[arg(long)]
+        channel: String,
     },
     /// Check every signature and that every referenced object exists (--deep: re-hash).
     Verify {
@@ -281,6 +307,7 @@ fn run(cli: Cli) -> Result<()> {
             passphrase_env,
             mpqcli,
             report,
+            go_live,
         } => {
             let signer = match (key, dry_run) {
                 (Some(k), false) => Some(
@@ -305,6 +332,7 @@ fn run(cli: Cli) -> Result<()> {
                 signer: signer.as_ref(),
                 mpq: lister.as_ref().map(|l| l as &dyn MpqLister),
                 now: None,
+                go_live,
             };
             let p = build(&release, &opts)?;
             p.report.print();
@@ -330,6 +358,7 @@ fn run(cli: Cli) -> Result<()> {
                     signer: None,
                     mpq: lister.as_ref().map(|l| l as &dyn MpqLister),
                     now: None,
+                    go_live: None,
                 };
                 prepare(Path::new(&target), &opts)?.manifest
             } else {
@@ -384,6 +413,61 @@ fn run(cli: Cli) -> Result<()> {
                 m.channel, m.version, m.sequence
             );
         }
+        Cmd::GoLive {
+            feed,
+            channel,
+            key,
+            passphrase_env,
+        } => {
+            let fd = FeedDir::new(&feed);
+            let signer = key
+                .map(|k| {
+                    KeyArgs {
+                        key: k,
+                        passphrase_env,
+                    }
+                    .signer()
+                })
+                .transpose()?;
+            let chans = match channel {
+                Some(c) => vec![c],
+                None => fd.scheduled_channels()?,
+            };
+            if chans.is_empty() {
+                println!("go-live: nothing scheduled");
+            }
+            for ch in chans {
+                match ops::go_live(&fd, &ch, signer.as_ref(), None)? {
+                    ops::GoLive::NothingScheduled => println!("{ch}: nothing scheduled"),
+                    ops::GoLive::NotYet { version, go_live } => {
+                        println!("{ch}: {version} goes live at {go_live}; nothing changed")
+                    }
+                    ops::GoLive::Published {
+                        version,
+                        sequence,
+                        resigned,
+                    } => println!(
+                        "{ch} now serves {version} as sequence {sequence}{}",
+                        if resigned { " (re-signed)" } else { "" }
+                    ),
+                    ops::GoLive::Superseded {
+                        version,
+                        channel_version,
+                    } => println!(
+                        "{ch}: scheduled {version} is not newer than {channel_version}; scheduled pointer cancelled"
+                    ),
+                }
+            }
+        }
+        Cmd::Unschedule { feed, channel } => match ops::unschedule(&FeedDir::new(&feed), &channel)?
+        {
+            Some(m) => println!(
+                "{channel}: scheduled {} (goLive {}) cancelled",
+                m.version,
+                m.go_live.unwrap_or_default()
+            ),
+            None => println!("{channel}: nothing scheduled"),
+        },
         Cmd::Verify { feed, keys, deep } => {
             let kb = std::fs::read(&keys)
                 .map_err(|e| PublishError::Io(format!("{}: {e}", keys.display())))?;
@@ -405,7 +489,7 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::List { feed } => {
             for e in ops::list(&FeedDir::new(&feed))? {
                 println!(
-                    "{:<7} seq {:>4}  {:<12} {}  {:>14} bytes{}{}",
+                    "{:<7} seq {:>4}  {:<12} {}  {:>14} bytes{}{}{}",
                     e.channel,
                     e.sequence,
                     e.version,
@@ -414,7 +498,10 @@ fn run(cli: Cli) -> Result<()> {
                     e.rollback_of
                         .map(|r| format!("  rollbackOf {r}"))
                         .unwrap_or_default(),
-                    if e.current { "  â† current" } else { "" }
+                    if e.current { "  â† current" } else { "" },
+                    e.scheduled_go_live
+                        .map(|g| format!("  scheduled, goes live {g}"))
+                        .unwrap_or_default()
                 );
             }
         }

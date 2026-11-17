@@ -163,6 +163,7 @@ pub fn manifest_for(channel: &str, version: &str, sequence: u64, files: &[FixFil
         sequence,
         created_at: "2026-11-11T12:00:00Z".into(),
         expires_at: None,
+        go_live: None,
         minimum_launcher_version: None,
         previous_version: None,
         rollback_of: None,
@@ -211,6 +212,15 @@ impl FixtureFeed {
         std::fs::write(&p, bytes).unwrap();
         let sig = bb_sign::sign(bytes, &self.key, &self.key_id).to_json_bytes();
         std::fs::write(rel_path(&self.root, &format!("{rel}.sig")), sig).unwrap();
+    }
+
+    /// Publish a scheduled release (pre-download, §3.13): objects + `channels/<ch>.scheduled.json` only.
+    pub fn schedule(&self, m: &Manifest, files: &[FixFile]) -> Vec<u8> {
+        assert!(m.go_live.is_some(), "a scheduled release needs goLive");
+        self.put_objects(files);
+        let bytes = m.to_json_bytes();
+        self.write_signed(&format!("channels/{}.scheduled.json", m.channel), &bytes);
+        bytes
     }
 
     /// Publish a manifest: objects, release copy, channel pointer last. Returns the manifest bytes.
@@ -272,6 +282,8 @@ struct Shared {
     inflight: AtomicUsize,
     max_inflight: AtomicUsize,
     chunk_delay: Mutex<Option<Duration>>,
+    /// `Date` header on every 200/206 (the feed's clock, pre-download go-live tests).
+    date: Mutex<Option<String>>,
 }
 
 pub struct FeedServer {
@@ -300,6 +312,7 @@ impl FeedServer {
             inflight: AtomicUsize::new(0),
             max_inflight: AtomicUsize::new(0),
             chunk_delay: Mutex::new(None),
+            date: Mutex::new(None),
         });
         let sh = shared.clone();
         let task = tokio::spawn(async move {
@@ -335,6 +348,11 @@ impl FeedServer {
     }
 
     /// Sleep between 8 KiB body chunks (makes concurrency and pause observable).
+    /// Send `Date: <value>` (IMF-fixdate, e.g. `Fri, 20 Nov 2026 18:00:00 GMT`) on every file response.
+    pub fn set_date(&self, d: Option<&str>) {
+        *self.shared.date.lock().unwrap() = d.map(str::to_string);
+    }
+
     pub fn set_chunk_delay(&self, d: Option<Duration>) {
         *self.shared.chunk_delay.lock().unwrap() = d;
     }
@@ -555,6 +573,9 @@ async fn handle(mut sock: TcpStream, sh: Arc<Shared>) -> std::io::Result<()> {
         body.extend(std::iter::repeat_n(0xAAu8, n));
     }
     hdrs.push(("Content-Length".into(), body.len().to_string()));
+    if let Some(d) = sh.date.lock().unwrap().clone() {
+        hdrs.push(("Date".into(), d));
+    }
     log(status);
     write_head(&mut sock, status, &hdrs).await?;
 

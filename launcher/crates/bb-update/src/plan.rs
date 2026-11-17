@@ -132,7 +132,7 @@ pub struct Keep {
     pub reason: KeepReason,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ObjectReq {
     pub sha256: String,

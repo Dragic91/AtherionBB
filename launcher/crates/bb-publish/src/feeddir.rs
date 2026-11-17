@@ -150,17 +150,97 @@ impl FeedDir {
         Ok(out)
     }
 
+    /// Channel names with a pointer (`channels/<ch>.json`); scheduled pointers are not channels.
     pub fn channels(&self) -> Result<Vec<String>> {
         Ok(list_dir(&self.root.join("channels"), false)?
             .into_iter()
             .filter_map(|n| n.strip_suffix(".json").map(str::to_string))
+            .filter(|n| !n.contains('.'))
             .collect())
     }
 
+    /// `channels/<ch>.scheduled.json`: a release signed with a future `goLive` (pre-download, §3.13).
+    pub fn scheduled_rel(ch: &str) -> String {
+        bb_update::predownload::scheduled_rel(ch)
+    }
+
+    pub fn scheduled(&self, ch: &str) -> Result<Option<Manifest>> {
+        self.manifest(&Self::scheduled_rel(ch))
+    }
+
+    /// Channels that have a scheduled pointer.
+    pub fn scheduled_channels(&self) -> Result<Vec<String>> {
+        Ok(list_dir(&self.root.join("channels"), false)?
+            .into_iter()
+            .filter_map(|n| n.strip_suffix(".scheduled.json").map(str::to_string))
+            .collect())
+    }
+
+    /// `channels/.cancelled/`: scheduled pointers removed by `unschedule` (audit; never synced or served).
+    pub fn cancelled_dir(&self) -> PathBuf {
+        self.root.join("channels").join(".cancelled")
+    }
+
+    /// Highest sequence a cancelled scheduled pointer of `ch` used (sequences are never reused).
+    fn cancelled_max(&self, ch: &str) -> Result<u64> {
+        let pre = format!("{ch}-");
+        Ok(list_dir(&self.cancelled_dir(), false)?
+            .iter()
+            .filter_map(|n| n.strip_prefix(&pre)?.strip_suffix(".json")?.parse().ok())
+            .max()
+            .unwrap_or(0))
+    }
+
+    /// Next channel sequence: above every history entry, the pointer, a scheduled pointer and every
+    /// cancelled scheduled pointer of the channel.
     pub fn next_sequence(&self, ch: &str) -> Result<u64> {
         let h = self.history(ch)?.last().map(|(s, _)| *s).unwrap_or(0);
         let c = self.channel(ch)?.map(|m| m.sequence).unwrap_or(0);
-        Ok(h.max(c) + 1)
+        let s = self.scheduled(ch)?.map(|m| m.sequence).unwrap_or(0);
+        Ok(h.max(c).max(s).max(self.cancelled_max(ch)?) + 1)
+    }
+
+    /// Publish a scheduled release: only `channels/<ch>.scheduled.json` (+ sig). The channel pointer,
+    /// history and `releases/` are written at go-live ([`crate::ops::go_live`]).
+    pub fn publish_scheduled(&self, m: &Manifest, signer: &Signer) -> Result<()> {
+        if m.go_live.is_none() {
+            return Err(PublishError::Validation(
+                "a scheduled release needs goLive".into(),
+            ));
+        }
+        for f in &m.files {
+            if !self.has_object(&f.sha256, f.size) {
+                return Err(PublishError::Inconsistent(format!(
+                    "object for {} ({}) missing; refusing to schedule a manifest whose objects are absent",
+                    f.path, f.sha256
+                )));
+            }
+        }
+        self.write_signed(&Self::scheduled_rel(&m.channel), &m.to_json_bytes(), signer)
+    }
+
+    /// Copy `rel` + `rel.sig` (exact bytes) to `to` + `to.sig`, json first.
+    pub fn copy_signed(&self, rel: &str, to: &str) -> Result<()> {
+        for (a, b) in [
+            (rel.to_string(), to.to_string()),
+            (format!("{rel}.sig"), format!("{to}.sig")),
+        ] {
+            let bytes = self
+                .read(&a)?
+                .ok_or_else(|| PublishError::Inconsistent(format!("{a} missing")))?;
+            bb_update::fsx::atomic_write(&self.path(&b), &bytes)
+                .map_err(|e| PublishError::Io(e.to_string()))?;
+        }
+        Ok(())
+    }
+
+    /// Remove `rel` and then `rel.sig`.
+    pub fn remove_signed(&self, rel: &str) -> Result<()> {
+        for r in [rel.to_string(), format!("{rel}.sig")] {
+            bb_update::fsx::remove_file_if_exists(&self.path(&r))
+                .map_err(|e| PublishError::Io(e.to_string()))?;
+        }
+        Ok(())
     }
 
     /// Publish a manifest to a channel: history entry, then the channel pointer (written LAST).

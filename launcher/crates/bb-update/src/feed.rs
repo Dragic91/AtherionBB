@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use bb_manifest::{MAX_BODY_BYTES, Manifest};
 use bb_sign::TrustedKeys;
-use reqwest::header::{AUTHORIZATION, CACHE_CONTROL};
+use reqwest::header::{AUTHORIZATION, CACHE_CONTROL, DATE};
 use time::OffsetDateTime;
 
 use crate::error::{Error, Result};
@@ -41,6 +41,11 @@ impl FeedClient {
 
     /// GET a small file: no-store, no redirects, 30 s timeout, 32 MiB cap.
     pub async fn get(&self, rel: &str) -> Result<Vec<u8>> {
+        Ok(self.get_dated(rel).await?.0)
+    }
+
+    /// [`Self::get`] plus the response's `Date` header (the feed's clock, used for go-live, §3.13).
+    pub async fn get_dated(&self, rel: &str) -> Result<(Vec<u8>, Option<OffsetDateTime>)> {
         let url = self
             .base_url
             .join(rel)
@@ -63,6 +68,11 @@ impl FeedClient {
                 300..=399 => return Err(Error::FeedMisconfigured(format!("redirect {st}"))),
                 _ => return Err(Error::Network(format!("HTTP {st}"))),
             }
+            let date = resp
+                .headers()
+                .get(DATE)
+                .and_then(|v| v.to_str().ok())
+                .and_then(crate::predownload::parse_http_date);
             if resp
                 .content_length()
                 .is_some_and(|l| l as usize > MAX_BODY_BYTES)
@@ -80,7 +90,7 @@ impl FeedClient {
                 }
                 out.extend_from_slice(&c);
             }
-            Ok(out)
+            Ok((out, date))
         };
         tokio::time::timeout(self.timeout, fut)
             .await
@@ -111,5 +121,51 @@ impl FeedClient {
         let m =
             trust::accept_product(&bytes, &sig, keys, req, trust, now, self.product.as_deref())?;
         Ok((m, bytes))
+    }
+}
+
+/// An accepted scheduled release (§3.13) with its exact signed bytes.
+#[derive(Debug, Clone)]
+pub struct ScheduledFetch {
+    pub manifest: Manifest,
+    pub bytes: Vec<u8>,
+    pub sig: Vec<u8>,
+    /// The feed's `Date` header when it sent the pointer.
+    pub server_time: Option<OffsetDateTime>,
+}
+
+impl FeedClient {
+    /// Fetch + verify `channels/<channel>.scheduled.json` against the channel's `current` release.
+    /// `Ok(None)`: nothing scheduled (404) or the scheduled release is not newer than `current`.
+    pub async fn fetch_scheduled(
+        &self,
+        current: &Manifest,
+        keys: &TrustedKeys,
+        trust: &mut TrustStore,
+        now: OffsetDateTime,
+    ) -> Result<Option<ScheduledFetch>> {
+        let rel = crate::predownload::scheduled_rel(&current.channel);
+        let (bytes, server_time) = match self.get_dated(&rel).await {
+            Err(Error::NoRelease) => return Ok(None),
+            r => r?,
+        };
+        let sig = match self.get(&format!("{rel}.sig")).await {
+            Err(Error::NoRelease) => {
+                return Err(Error::Signature(bb_sign::SignError::Malformed(
+                    "missing .sig".into(),
+                )));
+            }
+            r => r?,
+        };
+        Ok(
+            crate::predownload::accept_scheduled(&bytes, &sig, keys, current, trust, now)?.map(
+                |manifest| ScheduledFetch {
+                    manifest,
+                    bytes,
+                    sig,
+                    server_time,
+                },
+            ),
+        )
     }
 }

@@ -1,6 +1,6 @@
 [package]
 name = "bb-publish"
-description = "Bronzebeard publisher: build/diff/promote/rollback/verify/list/gc/keygen/sign-file for the update feed"
+description = "Bronzebeard publisher: build/diff/promote/rollback/go-live/unschedule/verify/list/gc/keygen/sign-file for the update feed"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -27,11 +27,11 @@ walkdir.workspace = true
 clap.workspace = true
 zeroize.workspace = true
 base64.workspace = true
+time.workspace = true
 
 [dev-dependencies]
 bb-testkit.workspace = true
 tempfile.workspace = true
-time.workspace = true
 
 [lints]
 workspace = true
