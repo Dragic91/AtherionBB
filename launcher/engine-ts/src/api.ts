@@ -217,8 +217,10 @@ export const realm = {
 // been cleared; `invalid_credentials` = wrong name/password; `rate_limited` + retryAfter (s); `api_unreachable` =
 // offline (update/play keep working on the stored feed token).
 export const account = {
-  /** POST /v1/auth/login. The password is wiped in Rust after the request body is built; `remember` = DPAPI. */
-  login: (account: string, password: string, remember: boolean) => call<Session>("auth_login", { account, password, remember }),
+  /** POST /v1/auth/login. The password is wiped in Rust after the request body is built; `remember` = DPAPI.
+   *  2FA accounts: 401 `otp_required` without a code (no `field`) or with a wrong one (`field` "otp" / "recoveryCode"). */
+  login: (account: string, password: string, remember: boolean, otp?: string, recoveryCode?: string) =>
+    call<Session>("auth_login", { account, password, remember, otp: otp ?? null, recoveryCode: recoveryCode ?? null }),
   /** Stored session checked with the API (+ refresh / feed-token rotation when < 3 days are left); null = none. */
   session: () => call<Session | null>("auth_session"),
   logout: () => call<void>("auth_logout"),

@@ -210,6 +210,43 @@ impl fmt::Debug for Password {
     }
 }
 
+/// The second factor sent with a login to an account with two-factor authentication (zeroed on drop, never
+/// printed). Without one such an account answers 401 `otp_required` (no `field`); a wrong or reused code answers
+/// 401 `otp_required` with `field` = `otp` / `recoveryCode` and counts toward the failure lockout.
+#[derive(Debug)]
+pub enum SecondFactor {
+    /// The 6-digit authenticator (TOTP) code.
+    Otp(Password),
+    /// A single-use recovery code (`ABCDE-FGH23`).
+    RecoveryCode(Password),
+}
+
+impl SecondFactor {
+    /// An authenticator code: spaces are dropped, then exactly 6 ASCII digits. `None` (input wiped) otherwise.
+    pub fn otp(mut s: String) -> Option<Self> {
+        s.retain(|c| !c.is_whitespace());
+        if s.len() == 6 && s.bytes().all(|b| b.is_ascii_digit()) {
+            return Some(SecondFactor::Otp(Password(s)));
+        }
+        s.zeroize();
+        None
+    }
+    /// A recovery code: spaces are dropped and letters upper-cased, then 8–32 of `A–Z 0–9 -`. `None` (input
+    /// wiped) otherwise.
+    pub fn recovery_code(mut s: String) -> Option<Self> {
+        s.retain(|c| !c.is_whitespace());
+        s.make_ascii_uppercase();
+        if (8..=32).contains(&s.len())
+            && s.bytes()
+                .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'-')
+        {
+            return Some(SecondFactor::RecoveryCode(Password(s)));
+        }
+        s.zeroize();
+        None
+    }
+}
+
 // ------------------------------------------------------------------ launch ticket
 
 /// A one-time game login ticket (P21, LAUNCHER §2.3.2, `POST /v1/launch/ticket`): 26 upper-case base32
@@ -461,6 +498,10 @@ struct LoginBody<'a> {
     password: &'a str,
     device_id: &'a str,
     device_name: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    otp: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    recovery_code: Option<&'a str>,
 }
 
 #[derive(Serialize)]
@@ -644,17 +685,43 @@ impl ApiClient {
         device_id: &str,
         device_name: &str,
     ) -> Result<LoginResponse, ApiError> {
+        self.login_2fa(account, password, None, device_id, device_name)
+            .await
+    }
+    /// `POST /v1/auth/login` with an optional second factor (`otp` / `recoveryCode`). The password and the code
+    /// are wiped as soon as the request body is built.
+    pub async fn login_2fa(
+        &self,
+        account: &str,
+        password: Password,
+        second: Option<SecondFactor>,
+        device_id: &str,
+        device_name: &str,
+    ) -> Result<LoginResponse, ApiError> {
+        let (otp, recovery_code) = match &second {
+            Some(SecondFactor::Otp(c)) => (Some(c.expose()), None),
+            Some(SecondFactor::RecoveryCode(c)) => (None, Some(c.expose())),
+            None => (None, None),
+        };
         let body = LoginBody {
             account,
             password: password.expose(),
             device_id,
             device_name,
+            otp,
+            recovery_code,
         };
+        let code_len = otp.or(recovery_code).map_or(0, str::len);
         let buf = secret_body(
             &body,
-            256 + account.len() + 6 * password.0.len() + device_id.len() + device_name.len(),
+            256 + account.len()
+                + 6 * password.0.len()
+                + 6 * code_len
+                + device_id.len()
+                + device_name.len(),
         );
         drop(password);
+        drop(second);
         self.json(
             Method::POST,
             &["v1", "auth", "login"],

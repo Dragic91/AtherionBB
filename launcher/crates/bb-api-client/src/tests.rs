@@ -208,6 +208,87 @@ async fn http_401_and_429_over_the_wire() {
     );
 }
 
+#[test]
+fn second_factor_format() {
+    assert!(matches!(
+        SecondFactor::otp(" 123 456 ".into()),
+        Some(SecondFactor::Otp(_))
+    ));
+    for bad in ["", "12345", "1234567", "12a456", "١٢٣٤٥٦"] {
+        assert!(SecondFactor::otp(bad.into()).is_none(), "{bad}");
+    }
+    assert!(matches!(
+        SecondFactor::recovery_code(" abcde-fgh23 ".into()),
+        Some(SecondFactor::RecoveryCode(_))
+    ));
+    for bad in ["", "ABC-12", "ABCDE_FGH23", &"A".repeat(33)] {
+        assert!(SecondFactor::recovery_code(bad.into()).is_none(), "{bad}");
+    }
+}
+
+#[tokio::test]
+async fn login_second_factor() {
+    let (base, h) = fake(
+        "401 Unauthorized",
+        "",
+        r#"{"error":{"code":"otp_required","message":"Two-factor code required"}}"#,
+    )
+    .await;
+    let c = ApiClient::new(&base).unwrap();
+    let e = c
+        .login("TOTP", Password::new(PW.into()), "d", "n")
+        .await
+        .unwrap_err();
+    assert_eq!(
+        (e.code.as_str(), e.status, e.field.as_deref()),
+        ("otp_required", Some(401), None)
+    );
+    let req = String::from_utf8(h.await.unwrap()).unwrap();
+    assert!(!req.contains(r#""otp""#) && !req.contains("recoveryCode"));
+
+    let (base, h) = fake(
+        "401 Unauthorized",
+        "",
+        r#"{"error":{"code":"otp_required","message":"Invalid two-factor code","field":"otp"}}"#,
+    )
+    .await;
+    let c = ApiClient::new(&base).unwrap();
+    let e = c
+        .login_2fa(
+            "TOTP",
+            Password::new(PW.into()),
+            Some(SecondFactor::Otp(Password::new("123456".into()))),
+            "d",
+            "n",
+        )
+        .await
+        .unwrap_err();
+    assert_eq!(
+        (e.code.as_str(), e.field.as_deref()),
+        ("otp_required", Some("otp"))
+    );
+    let req = String::from_utf8(h.await.unwrap()).unwrap();
+    assert!(req.contains(r#""otp":"123456""#) && !req.contains("recoveryCode"));
+
+    let (base, h) = fake(
+        "401 Unauthorized",
+        "",
+        r#"{"error":{"code":"otp_required","message":"Invalid two-factor code","field":"recoveryCode"}}"#,
+    )
+    .await;
+    let c = ApiClient::new(&base).unwrap();
+    let f = SecondFactor::RecoveryCode(Password::new("ABCDE-FGH23".into()));
+    assert!(!format!("{f:?}").contains("ABCDE"));
+    let e = c
+        .login_2fa("TOTP", Password::new(PW.into()), Some(f), "d", "n")
+        .await
+        .unwrap_err();
+    assert_eq!(e.field.as_deref(), Some("recoveryCode"));
+    assert!(!format!("{e:?} {e}").contains("ABCDE"));
+    let req = String::from_utf8(h.await.unwrap()).unwrap();
+    assert!(req.contains(r#""recoveryCode":"ABCDE-FGH23""#) && !req.contains(r#""otp""#));
+}
+
 #[tokio::test]
 async fn success_decodes_typed_login() {
     let body = r#"{"session":{"token":"bbs_SESSION","expiresAt":"2026-12-11T00:00:00Z"},"feedToken":{"token":"bbf_FEED","expiresAt":"2026-12-11T00:00:00Z","channels":["stable","test"]},"account":{"id":7,"name":"THORGRIM"}}"#;
@@ -273,6 +354,8 @@ fn password_never_in_debug() {
             password: p.expose(),
             device_id: "d",
             device_name: "n",
+            otp: None,
+            recovery_code: None,
         },
         64,
     );

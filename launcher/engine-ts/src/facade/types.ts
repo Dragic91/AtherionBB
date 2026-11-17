@@ -79,7 +79,14 @@ export interface CommandError {
   details?: string;
   /** Launch-sequence step or engine phase that failed. */
   step?: string;
+  /** Account API: the input the error is about (`otp_required` with a field = the sent code was wrong). */
+  field?: string;
+  /** Account API: seconds to wait (`rate_limited`). */
+  retryAfter?: number;
 }
+
+/** The second factor of a sign-in to an account with two-factor authentication (one of the two). */
+export type SecondFactor = { otp: string; recoveryCode?: undefined } | { recoveryCode: string; otp?: undefined };
 
 export type BlockedReason = "launcher-update" | "login" | "feed-unreachable";
 
