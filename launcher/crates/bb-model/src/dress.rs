@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use bb_client::blp::Rgba;
 
 use crate::compose::{self, Region};
-use crate::glb::Part;
+use crate::glb::{Part, Rider, Skeleton};
 use crate::m2::{self, Model, Skin};
 use crate::pose;
 use crate::{CharSection, ClientFiles, ItemDisplayInfo, ModelError, char_sections, item_display_info};
@@ -204,6 +204,8 @@ pub struct Loaded {
     pub skin: Skin,
     pub textures: Vec<Option<Rgba>>,
     pub offset: [f32; 3],
+    /// For riders (helm, shoulders, weapons): the body bone they hang on and their origin relative to its pivot.
+    pub bone: Option<(u16, [f32; 3])>,
 }
 
 fn load_model(files: &mut ClientFiles, path: &str) -> Option<(Model, Skin)> {
@@ -217,13 +219,19 @@ fn stem(model: &str) -> &str {
     model.rsplit_once('.').map_or(model, |(s, _)| s)
 }
 
-/// Body skin (with face, scalp, underwear and armour), hair texture and the item models of a look.
-pub fn dress(files: &mut ClientFiles, t: &Tables, look: &Look) -> Result<(Vec<Loaded>, HashMap<u32, u32>), ModelError> {
+/// Body skin (with face, scalp, underwear and armour), hair texture and the item models of a look. `posed`: bake
+/// the Stand pose into the vertices (static export); otherwise keep the bind pose for a skinned, animated export.
+pub fn dress(
+    files: &mut ClientFiles,
+    t: &Tables,
+    look: &Look,
+    posed: bool,
+) -> Result<(Vec<Loaded>, HashMap<u32, u32>), ModelError> {
     let (dir, prefix) = race_files(look.race).ok_or_else(|| ModelError::Missing(format!("race {}", look.race)))?;
     let sex_name = if look.female { "Female" } else { "Male" };
     let body_path = format!("Character\\{dir}\\{sex_name}\\{dir}{sex_name}.m2");
     let (mut model, skin) = load_model(files, &body_path).ok_or_else(|| ModelError::Missing(body_path.clone()))?;
-    let globals = pose::globals(&model.stand);
+    let globals = if posed { pose::globals(&model.stand) } else { vec![] };
     if !globals.is_empty() {
         for v in &mut model.vertices {
             (v.pos, v.normal) = pose::skin(&globals, v.pos, v.normal, v.bones, v.weights);
@@ -296,17 +304,23 @@ pub fn dress(files: &mut ClientFiles, t: &Tables, look: &Look) -> Result<(Vec<Lo
     let mut parts = vec![];
     let mut attach = |files: &mut ClientFiles, name: &str, path: String, tex: &str, folder: &str, attachment: u32| {
         let Some(a) = model.attachments.iter().find(|a| a.id == attachment).copied() else { return };
-        let place = match globals.get(a.bone as usize) {
-            Some(g) => pose::mul(g, &pose::translate(a.pos)),
-            None => pose::translate(model.attachment(attachment).unwrap_or(a.pos)),
-        };
         let Some((mut m, s)) = load_model(files, &path) else { return };
-        for v in &mut m.vertices {
-            (v.pos, v.normal) = (pose::point(&place, v.pos), pose::direction(&place, v.normal));
-        }
+        let bone = if posed {
+            let place = match globals.get(a.bone as usize) {
+                Some(g) => pose::mul(g, &pose::translate(a.pos)),
+                None => pose::translate(model.attachment(attachment).unwrap_or(a.pos)),
+            };
+            for v in &mut m.vertices {
+                (v.pos, v.normal) = (pose::point(&place, v.pos), pose::direction(&place, v.normal));
+            }
+            None
+        } else {
+            let pivot = model.bone_pivots.get(a.bone as usize).copied().unwrap_or([0.0; 3]);
+            Some((a.bone, [a.pos[0] - pivot[0], a.pos[1] - pivot[1], a.pos[2] - pivot[2]]))
+        };
         let item_tex = files.texture(&format!("Item\\ObjectComponents\\{folder}\\{}.blp", stem(tex))).ok();
         let textures = m.textures.iter().map(|tx| if tx.kind == 0 { files.texture(&tx.file).ok() } else { item_tex.clone() }).collect();
-        parts.push(Loaded { name: name.into(), model: m, skin: s, textures, offset: [0.0; 3] });
+        parts.push(Loaded { name: name.into(), model: m, skin: s, textures, offset: [0.0; 3], bone });
     };
     if let Some(i) = item(Slot::Head) {
         let suffix = format!("{prefix}{}", if look.female { "F" } else { "M" });
@@ -331,14 +345,14 @@ pub fn dress(files: &mut ClientFiles, t: &Tables, look: &Look) -> Result<(Vec<Lo
             attach(files, if slot == Slot::MainHand { "main-hand" } else { "off-hand" }, path, &i.model_texture[0], folder, at);
         }
     }
-    let mut all = vec![Loaded { name: "body".into(), model, skin, textures, offset: [0.0; 3] }];
+    let mut all = vec![Loaded { name: "body".into(), model, skin, textures, offset: [0.0; 3], bone: None }];
     all.extend(parts);
     Ok((all, groups))
 }
 
 /// The whole look as GLB bytes.
 pub fn glb(files: &mut ClientFiles, t: &Tables, look: &Look) -> Result<Vec<u8>, ModelError> {
-    let (loaded, groups) = dress(files, t, look)?;
+    let (loaded, groups) = dress(files, t, look, true)?;
     let body_geosets = |id: u16| geoset_visible(&groups, id);
     let parts: Vec<Part> = loaded
         .iter()
@@ -353,6 +367,56 @@ pub fn glb(files: &mut ClientFiles, t: &Tables, look: &Look) -> Result<Vec<u8>, 
         })
         .collect();
     Ok(crate::glb::export(&parts))
+}
+
+/// The animations the viewer offers (AnimationData ids embedded in the 3.3.5a character models), with labels.
+pub const CLIPS: [(u32, &str); 12] = [
+    (0, "Stand"),
+    (4, "Walk"),
+    (5, "Run"),
+    (25, "Ready (unarmed)"),
+    (26, "Ready (one-hand)"),
+    (27, "Ready (two-hand)"),
+    (17, "Attack (one-hand)"),
+    (18, "Attack (two-hand)"),
+    (54, "Cast"),
+    (55, "Battle roar"),
+    (115, "Kneel"),
+    (1, "Death"),
+];
+
+/// The whole look as an animated GLB: skinned body, riders on their bones, one animation per CLIPS entry the model
+/// embeds (Stand first, so a viewer starts there).
+pub fn glb_animated(files: &mut ClientFiles, t: &Tables, look: &Look) -> Result<Vec<u8>, ModelError> {
+    let (dir, _) = race_files(look.race).ok_or_else(|| ModelError::Missing(format!("race {}", look.race)))?;
+    let sex_name = if look.female { "Female" } else { "Male" };
+    let raw = files.read(&format!("Character\\{dir}\\{sex_name}\\{dir}{sex_name}.m2"))?;
+    let (loaded, groups) = dress(files, t, look, false)?;
+    let body_geosets = |id: u16| geoset_visible(&groups, id);
+    let body = &loaded[0];
+    let riders: Vec<Rider> = loaded[1..]
+        .iter()
+        .filter_map(|l| l.bone.map(|(bone, offset)| Rider { part: part_of(l, None), bone, offset }))
+        .collect();
+    let ids: Vec<u32> = CLIPS.iter().map(|c| c.0).collect();
+    let clips: Vec<(String, m2::Clip)> = m2::clips(&raw, &ids)
+        .into_iter()
+        .map(|c| (CLIPS.iter().find(|x| x.0 == c.anim_id).map_or("", |x| x.1).to_string(), c))
+        .collect();
+    let skel = Skeleton { parents: &body.model.bone_parents, pivots: &body.model.bone_pivots };
+    Ok(crate::glb::export_animated(&part_of(body, Some(&body_geosets)), &skel, &riders, &clips))
+}
+
+fn part_of<'a>(l: &'a Loaded, geosets: Option<&'a dyn Fn(u16) -> bool>) -> Part<'a> {
+    Part {
+        name: l.name.clone(),
+        model: &l.model,
+        skin: &l.skin,
+        geosets,
+        textures: l.textures.clone(),
+        offset: l.offset,
+        scale: 1.0,
+    }
 }
 
 #[cfg(test)]

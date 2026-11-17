@@ -241,6 +241,81 @@ fn stand_pose(r: &Reader, pivots: &[[f32; 3]], parents: &[i16]) -> Result<Vec<cr
         .collect()
 }
 
+/// One bone's keyframes in one sequence (milliseconds from the sequence start).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct BoneTrack {
+    pub translation: Vec<(u32, [f32; 3])>,
+    pub rotation: Vec<(u32, [f32; 4])>,
+    pub scale: Vec<(u32, [f32; 3])>,
+}
+
+/// An embedded animation sequence with every bone's keyframes.
+#[derive(Debug, Clone)]
+pub struct Clip {
+    pub anim_id: u32,
+    pub duration_ms: u32,
+    pub bones: Vec<BoneTrack>,
+}
+
+/// The first embedded (flag 0x20) variation of each wanted animation id, in the order asked; ids the model lacks
+/// or keeps in external .anim files are skipped.
+pub fn clips(bytes: &[u8], wanted: &[u32]) -> Vec<Clip> {
+    let r = Reader(bytes);
+    let Ok((ns, os)) = r.array(V264_SEQUENCES, SEQUENCE_SIZE, "sequences") else { return vec![] };
+    let Ok((nb, ob)) = r.array(V264_BONES, V264_BONE_SIZE, "bones") else { return vec![] };
+    let keys = |track: usize, seq: usize, size: usize| -> Option<(Vec<u32>, usize)> {
+        let global = r.u16(track + 2).ok()? as i16;
+        let s = if global >= 0 { 0 } else { seq };
+        let (nt, ot) = r.array(track + 4, 8, "track times").ok()?;
+        let (nv, ov) = r.array(track + 12, 8, "track values").ok()?;
+        if s >= nt || s >= nv {
+            return None;
+        }
+        let (ct, at) = r.array(ot + s * 8, 4, "times").ok()?;
+        let (cv, av) = r.array(ov + s * 8, size, "values").ok()?;
+        let n = ct.min(cv);
+        if n == 0 {
+            return None;
+        }
+        Some(((0..n).filter_map(|i| r.u32(at + i * 4).ok()).collect(), av))
+    };
+    let vec3 = |at: usize| -> [f32; 3] { [0, 4, 8].map(|o| r.f32(at + o).unwrap_or(0.0)) };
+    wanted
+        .iter()
+        .filter_map(|&id| {
+            let seq = (0..ns).find(|&i| {
+                let o = os + i * SEQUENCE_SIZE;
+                r.u16(o).ok() == Some(id as u16) && r.u32(o + 12).is_ok_and(|f| f & SEQUENCE_EMBEDDED != 0)
+            })?;
+            let duration_ms = r.u32(os + seq * SEQUENCE_SIZE + 4).ok()?;
+            let bones = (0..nb)
+                .map(|b| {
+                    let o = ob + b * V264_BONE_SIZE;
+                    let mut t = BoneTrack::default();
+                    if let Some((times, at)) = keys(o + 16, seq, 12) {
+                        t.translation = times.iter().enumerate().map(|(i, &ms)| (ms, vec3(at + i * 12))).collect();
+                    }
+                    if let Some((times, at)) = keys(o + 36, seq, 8) {
+                        t.rotation = times
+                            .iter()
+                            .enumerate()
+                            .map(|(i, &ms)| {
+                                let q = [0, 2, 4, 6].map(|k| r.u16(at + i * 8 + k).unwrap_or(0) as i16);
+                                (ms, crate::pose::comp_quat(q))
+                            })
+                            .collect();
+                    }
+                    if let Some((times, at)) = keys(o + 56, seq, 12) {
+                        t.scale = times.iter().enumerate().map(|(i, &ms)| (ms, vec3(at + i * 12))).collect();
+                    }
+                    t
+                })
+                .collect();
+            Some(Clip { anim_id: id, duration_ms, bones })
+        })
+        .collect()
+}
+
 pub fn parse_skin(bytes: &[u8]) -> Result<Skin, M2Error> {
     let r = Reader(bytes);
     if bytes.get(..4) != Some(b"SKIN") {
