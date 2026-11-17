@@ -1,7 +1,7 @@
 //! Against the player's real client (never in CI): `BB_CLIENT=E:\Bronzebeard\game\profiles\standard
 //! cargo test -p bb-model --test real_client -- --ignored --nocapture`.
 
-use bb_model::{ClientFiles, char_sections, glb, item_display_info, m2};
+use bb_model::{ClientFiles, char_sections, item_display_info};
 
 #[test]
 #[ignore = "needs the player's client (BB_CLIENT)"]
@@ -39,23 +39,44 @@ fn reads_models_and_tables_from_the_client() {
         bb_client::clientart::write_png(std::path::Path::new(&out), &body).unwrap();
         println!("wrote {out}");
     }
+}
 
-    // the dressed human male as GLB: body skin = composited texture, hair = CharSections section 3
-    let model = m2::parse_model(&files.read("Character/Human/Male/HumanMale.m2").unwrap()).unwrap();
-    let skin = m2::parse_skin(&files.read("Character/Human/Male/HumanMale00.skin").unwrap()).unwrap();
-    println!("HumanMale: {} vertices, {} textures, {} submeshes, {} batches", model.vertices.len(), model.textures.len(), skin.submeshes.len(), skin.batches.len());
-    let hair = sections.iter().find(|s| s.race == 1 && s.sex == 0 && s.section == 3 && s.variation == 1 && s.color == 0).map(|s| s.texture[0].clone());
-    let kinds: Vec<u32> = model.textures.iter().map(|t| t.kind).collect();
-    let files_ref = std::cell::RefCell::new(files);
-    let out = glb::export(&model, &skin, |id| m2::default_geoset(id, 1), |i| match kinds[i] {
-        1 => Some(body.clone()),
-        6 => hair.as_deref().and_then(|h| files_ref.borrow_mut().texture(h).ok()),
-        0 => files_ref.borrow_mut().texture(&model.textures[i].file).ok(),
-        _ => None,
-    });
-    println!("GLB {} bytes", out.len());
-    if let Ok(dir) = std::env::var("BB_GLB") {
-        std::fs::write(&dir, &out).unwrap();
-        println!("wrote {dir}");
+#[test]
+#[ignore = "needs the player's client (BB_CLIENT)"]
+fn dresses_a_full_look() {
+    use bb_model::dress::{self, Look, Slot};
+    let client = std::env::var("BB_CLIENT").expect("BB_CLIENT");
+    let mut files = ClientFiles::open(client.as_ref()).unwrap();
+    let t = dress::Tables::load(&mut files).unwrap();
+    // Judgement (paladin tier 2) + Ashkandi, display ids from bb_world item_template
+    let look = Look {
+        race: 1, female: false, skin: 2, face: 3, hair_style: 5, hair_color: 2, facial_style: 3,
+        items: vec![(Slot::Head, 38853), (Slot::Shoulders, 27540), (Slot::Chest, 26921), (Slot::Legs, 26923),
+                    (Slot::Feet, 26925), (Slot::Hands, 26922), (Slot::Wrists, 26920), (Slot::Waist, 26919),
+                    (Slot::MainHand, 25360)],
+    };
+    let (parts, groups) = dress::dress(&mut files, &t, &look).unwrap();
+    for p in &parts {
+        println!("{}: {} vertices at {:?}", p.name, p.model.vertices.len(), p.offset);
+    }
+    let mut g: Vec<_> = groups.iter().map(|(k, v)| (*k, *v)).collect();
+    g.sort();
+    println!("geosets {g:?}");
+    let glb = dress::glb(&mut files, &t, &look).unwrap();
+    if let Ok(out) = std::env::var("BB_GLB") {
+        std::fs::write(&out, &glb).unwrap();
+        println!("wrote {out} ({} bytes)", glb.len());
+    }
+}
+
+#[test]
+#[ignore = "needs the player's client (BB_CLIENT)"]
+fn lists_body_attachments() {
+    let client = std::env::var("BB_CLIENT").expect("BB_CLIENT");
+    let mut files = ClientFiles::open(client.as_ref()).unwrap();
+    let m = bb_model::m2::parse_model(&files.read("Character/Human/Male/HumanMale.m2").unwrap()).unwrap();
+    println!("bones {}", m.bone_pivots.len());
+    for b in [0usize, 1, 147, 203, 209, 212, 218, 219] {
+        println!("bone {b} pivot {:?}", m.bone_pivots.get(b));
     }
 }

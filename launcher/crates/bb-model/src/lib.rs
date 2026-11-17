@@ -6,6 +6,7 @@
 //! into the repository, the installer or any upload (D-032): the launcher only renders it on the player's PC.
 
 pub mod compose;
+pub mod dress;
 mod dbc;
 pub mod glb;
 pub mod m2;
