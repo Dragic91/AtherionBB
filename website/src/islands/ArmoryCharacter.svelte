@@ -2,6 +2,10 @@
   import { onMount } from 'svelte';
   import { t, type MessageKey } from '../i18n/index.ts';
   import { ApiError, errorText, request } from './api.ts';
+  import { armoryLink } from '../lib/launcher-link.ts';
+
+  interface Props { publicMode?: boolean }
+  let { publicMode = false }: Props = $props();
 
   interface Char { name: string; level: number; race: string; class: string; gender: string; guild?: string; lastSeen: 'today' | 'week' | 'earlier'; equipment: Array<{ slot: string; itemId: number; name: string; quality: number; itemLevel: number; displayId?: number; enchantId?: number }>; appearance?: { skin: number; face: number; hairStyle: number; hairColor: number; facialStyle: number }; professions: Array<{ name: string; skill: number; max: number }>; achievementPoints: number; honorKills: number; badges: string[] }
   let c = $state<Char | null>(null);
@@ -30,6 +34,12 @@
     <h2 class="char-name">{c.name}</h2>
     <p class="lead">{t('armory.level')} {c.level} {c.race} {c.class}{#if c.guild}{' · '}<a href={`/armory/guild/${encodeURIComponent(c.guild)}/`}>&lt;{c.guild}&gt;</a>{/if}</p>
     <p class="meta">{t(`armory.lastSeen.${c.lastSeen}` as MessageKey)}{#each c.badges as b}{' '}<span class="chip">{b}</span>{/each}</p>
+    {#if armoryLink(c.name)}
+      <div class="launcher-cta">
+        <a class="btn btn--primary" href={armoryLink(c.name)} data-testid="armory-launcher">{t('armory.openLauncher')}</a>
+        <p class="meta">{t('launcher.missing')} <a href={publicMode ? '/download/' : '/connect/'} data-testid="armory-launcher-fallback">{publicMode ? t('nav.download') : t('nav.connect')}</a></p>
+      </div>
+    {/if}
     <div class="grid grid--2 char-grid">
       <section class="card" aria-labelledby="eq-h">
         <h3 id="eq-h">{t('armory.equipment')}</h3>
@@ -55,6 +65,9 @@
 <style>
   .char-name { font-size: var(--bb-size-3xl); margin-bottom: var(--bb-space-1); }
   .char-grid { margin-top: var(--bb-space-6); }
+  .launcher-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bb-space-2) var(--bb-space-4); margin-top: var(--bb-space-4); }
+  .launcher-cta .meta { margin: 0; }
+  @media (max-width: 480px) { .launcher-cta .btn { width: 100%; white-space: normal; text-align: center; } }
   .profs { list-style: none; padding: 0; margin: 0 0 var(--bb-space-4); display: grid; gap: var(--bb-space-1); }
   .profs li { display: flex; justify-content: space-between; }
   .kv { display: grid; grid-template-columns: 1fr auto; gap: var(--bb-space-1) var(--bb-space-4); margin: 0; }

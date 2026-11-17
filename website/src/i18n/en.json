@@ -165,6 +165,8 @@
   "armory.professions": "Professions",
   "armory.achievementPoints": "Achievement points",
   "armory.honorKills": "Honorable kills",
+  "armory.openLauncher": "View in 3D in the Atherion Launcher",
+  "launcher.missing": "Don't have the launcher?",
   "armory.members": "Members",
   "armory.created": "Founded",
   "armory.rank": "Rank",

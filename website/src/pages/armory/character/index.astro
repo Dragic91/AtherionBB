@@ -2,12 +2,13 @@
 // One shell for every /armory/character/<name>/ (Caddy rewrite; dev/serve.mjs mimics it). noindex (§2.3.8).
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ArmoryCharacter from '../../../islands/ArmoryCharacter.svelte';
+import { PUBLIC_MODE } from '../../../lib/config.ts';
 ---
 <BaseLayout title="Character" description="An Atherion character in the Armory." noindex>
   <div class="container armory-shell">
     <nav class="meta" aria-label="Breadcrumb"><a href="/armory/">Armory</a> › Character</nav>
     <h1 class="visually-hidden">Character</h1>
-    <ArmoryCharacter client:load />
+    <ArmoryCharacter client:load publicMode={PUBLIC_MODE} />
   </div>
 </BaseLayout>
 <style>.armory-shell { padding-top: calc(var(--bb-nav-total) + 40px); padding-bottom: var(--bb-section); }</style>
