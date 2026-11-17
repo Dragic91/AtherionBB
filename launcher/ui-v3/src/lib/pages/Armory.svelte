@@ -9,7 +9,9 @@
   import { fade } from "svelte/transition";
   import Icon from "$lib/components/Icon.svelte";
   import CharacterViewer from "$lib/components/CharacterViewer.svelte";
-  import { lookQuery } from "$lib/model";
+  import { clientIcon, itemIconUrl, lookQuery } from "$lib/model";
+  // the mock build has no client: item icons from the player's client only in the real app
+  const inShell = import.meta.env.MODE !== "mock";
 
   let q = $state("");
   let results = $state<ArmoryResult[] | null>(null);
@@ -84,7 +86,7 @@
             {#each sel.equipment as e}
               <li>
                 <span class="slot">{e.slot}</span>
-                <button class="item q-{e.quality}" onclick={() => app.go("database")}><span class="ico"><img src={iconUrl(e.icon)} use:artFallback alt="" loading="lazy" /></span>{e.item}</button>
+                <button class="item q-{e.quality}" onclick={() => app.go("database")}><span class="ico">{#if !e.icon && inShell && itemIconUrl(e.displayId)}<img src={itemIconUrl(e.displayId)} use:clientIcon={iconUrl(undefined)} alt="" loading="lazy" />{:else}<img src={iconUrl(e.icon)} use:artFallback alt="" loading="lazy" />{/if}</span>{e.item}</button>
                 <span class="il num">{e.itemLevel}</span>
               </li>
             {/each}

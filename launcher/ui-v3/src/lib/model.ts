@@ -14,6 +14,29 @@ const SLOTS: Record<string, string> = {
   "off hand": "offhand", tabard: "tabard",
 };
 
+/** Item icon from the player's own client (bbmodel scheme, ItemDisplayInfo -> Interface\Icons), or null. */
+export function itemIconUrl(displayId: number | undefined | null): string | null {
+  return displayId && displayId > 0 ? `http://bbmodel.localhost/icon/${displayId}.png` : null;
+}
+
+/** Svelte action for a client item icon: while the shell is still opening the client (503), retry every 3 s
+ *  (at most 20 times), then show the unknown-item icon. */
+export function clientIcon(img: HTMLImageElement, fallback: string) {
+  let tries = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const onError = () => {
+    if (!img.src.startsWith("http://bbmodel.localhost/")) return;
+    if (tries++ >= 20) {
+      img.src = fallback;
+      return;
+    }
+    const base = img.src.split("?")[0];
+    timer = setTimeout(() => (img.src = `${base}?r=${tries}`), 3000);
+  };
+  img.addEventListener("error", onError);
+  return { destroy: () => { img.removeEventListener("error", onError); clearTimeout(timer); } };
+}
+
 export function raceId(race: string): number | undefined {
   return RACES[race.toLowerCase().replace(/[\s-]/g, "")];
 }

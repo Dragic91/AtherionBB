@@ -497,7 +497,7 @@ mod tests {
         assert_eq!(dir("media-src "), ["'self'", "http://bbart.localhost"]);
         assert_eq!(
             dir("img-src "),
-            ["'self'", "data:", "blob:", "http://bbart.localhost"]
+            ["'self'", "data:", "blob:", "http://bbart.localhost", "http://bbmodel.localhost"]
         );
         // armory 3D: the GLB comes from the bbmodel scheme, its embedded textures are unpacked through blob: URLs
         assert_eq!(
@@ -520,7 +520,7 @@ mod tests {
             "ui-v3 svelte.config.js media-src differs from the shell CSP"
         );
         assert!(
-            svelte.contains(r#""img-src": ["self", "data:", "blob:", "http://bbart.localhost"]"#)
+            svelte.contains(r#""img-src": ["self", "data:", "blob:", "http://bbart.localhost", "http://bbmodel.localhost"]"#)
                 && svelte.contains(r#""connect-src": ["self", "ipc:", "http://ipc.localhost", "http://bbmodel.localhost", "blob:"]"#),
             "ui-v3 svelte.config.js img-src / connect-src differ from the shell CSP"
         );

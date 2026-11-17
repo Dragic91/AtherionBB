@@ -19,7 +19,7 @@ const config = {
         // http://bbart.localhost = the shell's local client-art cache (D-032, src-tauri/src/art.rs)
         // blob: = textures three.js unpacks from a GLB; http://bbmodel.localhost = the shell's 3D armory models
         // (src-tauri/src/model.rs, built from the player's own client at run time, D-032)
-        "img-src": ["self", "data:", "blob:", "http://bbart.localhost"],
+        "img-src": ["self", "data:", "blob:", "http://bbart.localhost", "http://bbmodel.localhost"],
         "media-src": ["self", "http://bbart.localhost"],
         "font-src": ["self"],
         "connect-src": ["self", "ipc:", "http://ipc.localhost", "http://bbmodel.localhost", "blob:"],

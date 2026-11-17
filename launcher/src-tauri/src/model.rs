@@ -354,15 +354,50 @@ fn text(code: StatusCode, origin: &'static str, msg: &str) -> Response<Vec<u8>> 
 }
 
 fn glb(origin: &'static str, bytes: &[u8]) -> Response<Vec<u8>> {
+    body(origin, "model/gltf-binary", bytes)
+}
+
+fn body(origin: &'static str, kind: &str, bytes: &[u8]) -> Response<Vec<u8>> {
     Response::builder()
         .status(StatusCode::OK)
-        .header(header::CONTENT_TYPE, "model/gltf-binary")
+        .header(header::CONTENT_TYPE, kind)
         .header(header::CONTENT_LENGTH, bytes.len())
         .header(header::CACHE_CONTROL, "no-store")
         .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin)
         .header("X-Content-Type-Options", "nosniff")
         .body(bytes.to_vec())
         .expect("response")
+}
+
+/// `/icon/<displayId>.png`: the item icon of an ItemDisplayInfo row, from the player's client.
+pub fn request_icon(path: &str) -> Option<u32> {
+    path.strip_prefix("/icon/")?.strip_suffix(".png")?.parse().ok().filter(|&d| d > 0)
+}
+
+fn respond_icon(app: &AppHandle, origin: &'static str, display: u32) -> Response<Vec<u8>> {
+    let Some(source) = crate::art::source_profile(app) else {
+        return text(StatusCode::SERVICE_UNAVAILABLE, origin, "no client folder");
+    };
+    let st = app.state::<ModelState>();
+    let key = format!("icon|{}|{display}", source.display());
+    if let Some(b) = st.cache.get(&key) {
+        return body(origin, "image/png", &b);
+    }
+    let mut client = st.client.lock().expect("model client lock");
+    let ready = st.info.lock().expect("model info lock").source.as_deref() == Some(source.as_path());
+    let Some(c) = client.as_mut().filter(|_| ready) else {
+        return text(StatusCode::SERVICE_UNAVAILABLE, origin, "client not open yet");
+    };
+    let Some(icon) = c.tables.display.get(&display).map(|d| d.icon.clone()).filter(|i| !i.is_empty()) else {
+        return text(StatusCode::NOT_FOUND, origin, "no icon");
+    };
+    match c.files.texture(&format!("Interface/Icons/{icon}.blp")) {
+        Ok(img) => {
+            let b = st.cache.put(&key, bb_model::glb::png_bytes(&img));
+            body(origin, "image/png", &b)
+        }
+        Err(e) => text(StatusCode::NOT_FOUND, origin, &e.to_string()),
+    }
 }
 
 /// The look a request names, or the error status and text (only `/look.glb?...`).
@@ -379,6 +414,9 @@ fn respond(app: &AppHandle, req: &Request<Vec<u8>>) -> Response<Vec<u8>> {
             .get(header::ORIGIN)
             .and_then(|v| v.to_str().ok()),
     );
+    if let Some(display) = request_icon(req.uri().path()) {
+        return respond_icon(app, origin, display);
+    }
     let look = match request_look(req.uri().path(), req.uri().query()) {
         Ok(l) => l,
         Err((code, msg)) => return text(code, origin, &msg),
@@ -494,6 +532,10 @@ mod tests {
             StatusCode::NOT_FOUND
         );
         assert!(request_look("/look.glb", Some("race=1")).is_ok());
+        assert_eq!(request_icon("/icon/7083.png"), Some(7083));
+        assert_eq!(request_icon("/icon/0.png"), None);
+        assert_eq!(request_icon("/icon/../x.png"), None);
+        assert_eq!(request_icon("/icon/12.blp"), None);
         assert_eq!(
             request_look("/look.glb", Some("race=0")).unwrap_err().0,
             StatusCode::BAD_REQUEST
