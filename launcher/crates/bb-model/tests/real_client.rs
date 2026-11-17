@@ -75,8 +75,61 @@ fn lists_body_attachments() {
     let client = std::env::var("BB_CLIENT").expect("BB_CLIENT");
     let mut files = ClientFiles::open(client.as_ref()).unwrap();
     let m = bb_model::m2::parse_model(&files.read("Character/Human/Male/HumanMale.m2").unwrap()).unwrap();
-    println!("bones {}", m.bone_pivots.len());
+    println!("bones {} stand {}", m.bone_pivots.len(), m.stand.len());
+    for (i, k) in m.stand.iter().enumerate() {
+        let big = k.translation.iter().chain(k.scale.iter()).any(|v| v.abs() > 10.0 || v.is_nan());
+        if big || i < 3 {
+            println!("bone {i} parent {} t {:?} r {:?} s {:?}", k.parent, k.translation, k.rotation, k.scale);
+        }
+    }
     for b in [0usize, 1, 147, 203, 209, 212, 218, 219] {
         println!("bone {b} pivot {:?}", m.bone_pivots.get(b));
     }
+}
+
+#[test]
+#[ignore = "needs the player's client (BB_CLIENT) and BB_GLB_DIR"]
+fn dresses_every_race_and_sex() {
+    use bb_model::dress::{self, Look, Slot};
+    let client = std::env::var("BB_CLIENT").expect("BB_CLIENT");
+    let dir = std::env::var("BB_GLB_DIR").expect("BB_GLB_DIR");
+    let mut files = ClientFiles::open(client.as_ref()).unwrap();
+    let t = dress::Tables::load(&mut files).unwrap();
+    for race in [1, 2, 3, 4, 5, 6, 7, 8, 10, 11] {
+        for female in [false, true] {
+            let look = Look {
+                race, female, skin: 1, face: 1, hair_style: 2, hair_color: 1, facial_style: 1,
+                items: vec![(Slot::Shoulders, 27540), (Slot::Chest, 26921), (Slot::Legs, 26923), (Slot::Hands, 26922),
+                            (Slot::Feet, 26925), (Slot::MainHand, 25360)],
+            };
+            match dress::glb(&mut files, &t, &look) {
+                Ok(glb) => std::fs::write(format!("{dir}/r{race}{}.glb", if female { "f" } else { "m" }), glb).unwrap(),
+                Err(e) => println!("race {race} female {female}: {e}"),
+            }
+        }
+    }
+}
+
+#[test]
+#[ignore = "needs the player's client (BB_CLIENT)"]
+fn inspects_a_weapon() {
+    let client = std::env::var("BB_CLIENT").expect("BB_CLIENT");
+    let mut files = ClientFiles::open(client.as_ref()).unwrap();
+    let t = bb_model::dress::Tables::load(&mut files).unwrap();
+    let d = &t.display[&25360];
+    println!("display 25360: model {:?} tex {:?}", d.model, d.model_texture);
+    let stem = d.model[0].rsplit_once('.').map_or(d.model[0].as_str(), |(s, _)| s).to_string();
+    let m = bb_model::m2::parse_model(&files.read(&format!("Item/ObjectComponents/Weapon/{stem}.m2")).unwrap()).unwrap();
+    for (i, tx) in m.textures.iter().enumerate() {
+        println!("texture {i}: kind {} file {:?}", tx.kind, tx.file);
+    }
+    println!("lookup {:?}", m.texture_lookup);
+    let mut g: Vec<_> = t.hair.iter().filter(|((r, s, _), _)| *r == 7 && *s == 1).map(|(k, v)| (k.2, v.0, v.1)).collect();
+    g.sort();
+    println!("gnome female hair (variation, geoset, scalp): {g:?}");
+    let sk = bb_model::m2::parse_skin(&files.read("Character/Gnome/Female/GnomeFemale00.skin").unwrap()).unwrap();
+    let mut ids: Vec<u16> = sk.submeshes.iter().map(|s| s.id).filter(|id| *id < 100).collect();
+    ids.sort();
+    ids.dedup();
+    println!("gnome female group-0 submeshes {ids:?}");
 }

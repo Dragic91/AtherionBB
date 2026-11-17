@@ -10,6 +10,7 @@ pub mod dress;
 mod dbc;
 pub mod glb;
 pub mod m2;
+pub mod pose;
 mod tables;
 
 pub use dbc::{Dbc, DbcError, Record};

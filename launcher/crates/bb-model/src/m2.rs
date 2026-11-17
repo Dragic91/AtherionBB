@@ -19,6 +19,8 @@ pub struct Vertex {
     pub pos: [f32; 3],
     pub normal: [f32; 3],
     pub uv: [f32; 2],
+    pub bones: [u8; 4],
+    pub weights: [u8; 4],
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -47,6 +49,8 @@ pub struct Model {
     pub bone_pivots: Vec<[f32; 3]>,
     /// Parent bone per bone (-1: root).
     pub bone_parents: Vec<i16>,
+    /// Every bone at the first keyframe of the Stand animation (empty: no bones / no embedded Stand).
+    pub stand: Vec<crate::pose::BoneKey>,
 }
 
 impl Model {
@@ -84,6 +88,8 @@ pub struct Submesh {
 pub struct Batch {
     pub submesh: u16,
     pub texture_combo: u16,
+    /// 0 = the base pass; higher layers are extra passes over the same geometry (reflections, glows).
+    pub layer: u16,
 }
 
 #[derive(Debug, Clone)]
@@ -147,6 +153,8 @@ pub fn parse_model(bytes: &[u8]) -> Result<Model, M2Error> {
                 pos: [r.f32(o)?, r.f32(o + 4)?, r.f32(o + 8)?],
                 normal: [r.f32(o + 20)?, r.f32(o + 24)?, r.f32(o + 28)?],
                 uv: [r.f32(o + 32)?, r.f32(o + 36)?],
+                weights: [bytes[o + 12], bytes[o + 13], bytes[o + 14], bytes[o + 15]],
+                bones: [bytes[o + 16], bytes[o + 17], bytes[o + 18], bytes[o + 19]],
             })
         })
         .collect::<Result<_, M2Error>>()?;
@@ -187,9 +195,50 @@ pub fn parse_model(bytes: &[u8]) -> Result<Model, M2Error> {
         textures,
         texture_lookup: r.u16s(V264_TEXTURE_LOOKUP, "texture lookup")?,
         attachments,
+        stand: stand_pose(&r, &bone_pivots, &bone_parents).unwrap_or_default(),
         bone_pivots,
         bone_parents,
     })
+}
+
+const V264_SEQUENCES: usize = 0x1C;
+const SEQUENCE_SIZE: usize = 64;
+const SEQUENCE_EMBEDDED: u32 = 0x20;
+
+/// The first embedded sequence of animation 0 (Stand), keyframe 0 of every bone track.
+fn stand_pose(r: &Reader, pivots: &[[f32; 3]], parents: &[i16]) -> Result<Vec<crate::pose::BoneKey>, M2Error> {
+    let (ns, os) = r.array(V264_SEQUENCES, SEQUENCE_SIZE, "sequences")?;
+    let seq = (0..ns)
+        .find(|&i| r.u16(os + i * SEQUENCE_SIZE).ok() == Some(0) && r.u32(os + i * SEQUENCE_SIZE + 12).is_ok_and(|f| f & SEQUENCE_EMBEDDED != 0))
+        .ok_or(M2Error::Range("stand sequence"))?;
+    let (nb, ob) = r.array(V264_BONES, V264_BONE_SIZE, "bones")?;
+    let first = |track: usize, size: usize| -> Option<usize> {
+        let global = r.u16(track + 2).ok()? as i16;
+        let (n, off) = r.array(track + 12, 8, "track values").ok()?;
+        let s = if global >= 0 { 0 } else { seq };
+        if s >= n {
+            return None;
+        }
+        let (count, at) = r.array(off + s * 8, size, "keyframes").ok()?;
+        (count > 0).then_some(at)
+    };
+    (0..nb)
+        .map(|i| {
+            let b = ob + i * V264_BONE_SIZE;
+            let mut key = crate::pose::BoneKey { parent: parents[i], pivot: pivots[i], ..Default::default() };
+            if let Some(at) = first(b + 16, 12) {
+                key.translation = [r.f32(at)?, r.f32(at + 4)?, r.f32(at + 8)?];
+            }
+            if let Some(at) = first(b + 36, 8) {
+                let q = [r.u16(at)? as i16, r.u16(at + 2)? as i16, r.u16(at + 4)? as i16, r.u16(at + 6)? as i16];
+                key.rotation = crate::pose::comp_quat(q);
+            }
+            if let Some(at) = first(b + 56, 12) {
+                key.scale = [r.f32(at)?, r.f32(at + 4)?, r.f32(at + 8)?];
+            }
+            Ok(key)
+        })
+        .collect()
 }
 
 pub fn parse_skin(bytes: &[u8]) -> Result<Skin, M2Error> {
@@ -214,7 +263,7 @@ pub fn parse_skin(bytes: &[u8]) -> Result<Skin, M2Error> {
     let batches = (0..nb)
         .map(|i| {
             let o = ob + i * 24;
-            Ok(Batch { submesh: r.u16(o + 4)?, texture_combo: r.u16(o + 16)? })
+            Ok(Batch { submesh: r.u16(o + 4)?, texture_combo: r.u16(o + 16)?, layer: r.u16(o + 12)? })
         })
         .collect::<Result<_, M2Error>>()?;
     Ok(Skin { indices: r.u16s(4, "skin indices")?, triangles: r.u16s(12, "triangles")?, submeshes, batches })
