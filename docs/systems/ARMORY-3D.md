@@ -98,3 +98,23 @@ ItemDisplayInfo/CharSections rows (read from the client chain, never a server co
 - Full screen: the viewer element itself (Fullscreen API), Esc or the button leaves it.
 - Checked in the installed launcher on a real character: four moods, turntable rotation, full screen in and out;
   toolbar wraps to two rows in narrow viewers.
+
+## Compared with the retail armory (2026-11-17)
+Retail = the worldofwarcraft.com character page; its features are from general knowledge of that page, **UNVERIFIED**
+against the live site in this session.
+| Feature | Retail armory | Atherion launcher |
+|---|---|---|
+| 3D character, drag to turn | yes | yes |
+| Zoom | limited | yes (scroll, clamped) |
+| Animations | idle only | 12 clips with picker, play/pause |
+| Backdrops | fixed scene | plain + 11 loading screens |
+| Lighting | fixed | 4 moods |
+| Turntable spin | no | yes |
+| Full screen | no | yes |
+| Screenshot (copy / save PNG) | no | yes |
+| Weapon enchant glows | yes (in game look) | yes (colour from the client's effect models; shape INFERRED) |
+| Try any item on any race/sex (dressing room) | no (Wowhead does it) | yes, with enchant picker |
+| Talent builder linked from the armory | separate site | yes (atherion://talents) |
+| Works offline / from the player's own client | n/a | yes (D-032) |
+| Mount / pet on the model | no | no |
+| Side-by-side compare of two characters | no | no (planned) |
