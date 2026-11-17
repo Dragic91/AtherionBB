@@ -7,29 +7,29 @@
 :root {
   color-scheme: dark;
   /* surfaces (sampled from the Battle.net app, DESIGN-RESEARCH.md §2) */
-  --bg: #15171e;          /* app window */
-  --bg-raised: #1b1d24;   /* hover rows, popovers' base */
-  --surface: #23262e;     /* favourites bar, inputs, panels */
-  --surface-2: #2b2e36;   /* nested panels */
-  --control: #313339;     /* grey buttons, card footers, scrollbar */
-  --control-hover: #3a3c43;
-  --control-active: #43464d;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-2: rgba(255, 255, 255, 0.14);
-  --outline: #525459;     /* outlined (secondary) buttons */
-  --outline-hover: #8c8e91;
+  --bg: #160e0d;          /* app window (warm Conquest-style dark, owner 2026-11-17) */
+  --bg-raised: #1c1310;   /* hover rows, popovers' base */
+  --surface: #221714;     /* favourites bar, inputs, panels */
+  --surface-2: #2c1e18;   /* nested panels */
+  --control: #35251c;     /* grey buttons, card footers, scrollbar */
+  --control-hover: #412e22;
+  --control-active: #4d3628;
+  --line: rgba(183, 136, 84, 0.19);
+  --line-2: rgba(183, 136, 84, 0.34);
+  --outline: #795c35;     /* outlined (secondary) buttons */
+  --outline-hover: #c99550;
   /* Battle.net-style blue: primary buttons + accents */
-  --blue: #e8731c;
-  --blue-hover: #ff8a2e;
-  --blue-active: #c75d0f;
-  --blue-disabled: #7a3d0e;
-  --accent: #ff8a2e;      /* active tab underline, progress, toggles */
-  --link: #ffc98f;        /* friend names, links */
+  --blue: #b84d21;
+  --blue-hover: #c95a26;
+  --blue-active: #95391a;
+  --blue-disabled: #5a2a14;
+  --accent: #efb768;      /* active tab underline, progress, toggles */
+  --link: #f3d6a0;        /* friend names, links */
   /* text */
-  --text: #ffffff;
-  --text-2: #bebec0;
-  --text-3: #8c8e91;
-  --text-4: #66686d;
+  --text: #f8e8cc;
+  --text-2: #d8c1a4;
+  --text-3: #a58e73;
+  --text-4: #7d654d;
   /* status */
   --ok: #6cdb00;
   --warn: #ffb400;
@@ -73,7 +73,7 @@
   --ember-400: var(--accent);
   --ember-500: #e0402d;
   --frost-300: var(--accent);
-  --ink-0: #0f1015;
+  --ink-0: #100b08;
   --ink-1: var(--bg);
   --ink-2: var(--bg-raised);
   --ink-3: var(--surface);
@@ -90,7 +90,11 @@
   --primary: var(--blue);               /* filled primary buttons (Play, Play Now, chips, badges) */
   --primary-hover: var(--blue-hover);
   --primary-active: var(--blue-active);
-  --on-primary: var(--ink-0);           /* text and icons on the primary fill; dark ink = WCAG AA on the orange (white is 3.0:1, large text only) */
+  --on-primary: #fff4e2;                /* text and icons on the primary fill (cream on the ember red: 5.4:1) */
+  --primary-fill: linear-gradient(108deg, #7c2918, #b84d21 52%, #aa4f23);   /* Play button, Conquest-style ember */
+  --primary-edge: #dc8b4e;
+  --shell-bg: radial-gradient(ellipse 80% 55% at 50% -12%, #3b2416 0%, transparent 70%), var(--bg);
+  --tab-glow: 0 0 9px #cc8a53;
   --accent-hover: var(--blue-hover);
   --accent-tint: color-mix(in srgb, var(--accent) 12%, transparent);   /* selected option / profile card */
   --selection: color-mix(in srgb, var(--accent) 40%, transparent);
@@ -159,7 +163,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.005em; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ---------- surfaces ---------- */
-.panel { position: relative; background: var(--surface); border-radius: var(--r-s); }
+.panel { position: relative; background: var(--surface); border-radius: var(--r-s); box-shadow: inset 0 0 0 1px var(--line); }
 .panel.strong { background: var(--surface); box-shadow: var(--shadow-2); border: 1px solid var(--line); }
 .rule { height: 1px; border: 0; background: var(--line); margin: 0; }
 
@@ -341,6 +345,10 @@ select.input option { background: var(--surface); color: var(--text); }
   --tint-btn: #e0d1c4;
   --tint-btn-hover: #d4c2b3;
   --tint-line: rgba(80, 50, 20, 0.18);
+  --primary-fill: var(--primary);
+  --primary-edge: transparent;
+  --shell-bg: var(--bg);
+  --tab-glow: none;
 }
 
 /* skeleton sizes (no inline style attributes: strict CSP) */

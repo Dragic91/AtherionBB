@@ -2,8 +2,8 @@
   import { tick } from "svelte";
   import { notConnectedText } from "$lib/i18n/engine-text";
   import { i18n, LANGS, LANG_NAMES, t, tn } from "$lib/i18n";
-  // Top bar (Battle.net layout): app mark + menu chevron, back/forward, uppercase nav with the current game as the
-  // last tab, then download activity + notifications bell on the right.
+  // Header (Conquest-style layout, owner 2026-11-17): a utility row (realm menu + back/forward left; balance, download,
+  // bell right) over the main nav, whose tabs split around the centred Atherion emblem.
   import { app, GAME_PAGES, progressPct, type Page } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import Icon from "./Icon.svelte";
@@ -23,6 +23,9 @@
     { id: "database", label: t("nav.database") },
     { id: "game", label: `Atherion${e?.channel === "test" ? ": PTR" : ""}` },
   ]);
+  const half = $derived(Math.ceil(tabs.length / 2) - 1);
+  const leftTabs = $derived(tabs.slice(0, half + 1));
+  const rightTabs = $derived(tabs.slice(half + 1));
   const downloading = $derived(e?.play === "Updating" || e?.play === "Paused");
   const pct = $derived(progressPct(e?.progress));
   // Shop tab badge: unseen notices (deliveries, gifts, refunds, wishlist sales) + items new since the last visit (P20.16)
@@ -72,10 +75,12 @@
   }
 </script>
 
-<header class="bar" data-tauri-drag-region>
-  <Popover label={t("menu.label")} width={248} align="left" buttonClass="brand">
+<header class="hdr">
+<div class="bar" data-tauri-drag-region>
+  <Popover label={`Atherion Warcraft Reborn, ${t("menu.label")}`} width={248} align="left" buttonClass="brand">
     {#snippet trigger()}
-      <Logo variant="glyph" size={30} />
+      <Logo variant="glyph" size={28} />
+      <span class="realm">Atherion <span class="realm-sub">Warcraft Reborn</span></span>
       <Icon name="chevDown" size={14} stroke={2.2} />
     {/snippet}
     {#snippet children(close)}
@@ -107,11 +112,6 @@
     <button class="sq" aria-label={t("nav.forward")} title={t("nav.forwardTip")} disabled={!app.future.length} onclick={() => app.forward()}><Icon name="arrowRight" size={15} /></button>
   </div>
 
-  <nav class="tabs fit-{fit}" aria-label={t("nav.main")} use:fitTabs>
-    {#each tabs as tb}
-      <button class="tab" class:active={active === tb.id} aria-current={active === tb.id ? "page" : undefined} onclick={() => app.go(tb.id)}>{tb.label}{#if tb.id === "shop" && badge}<span class="tab-badge" data-testid="shop-badge"><span aria-hidden="true">{badge}</span><span class="sr-only">, {badgeSr}</span></span>{/if}{#if tb.id === "news" && newsBadge}<span class="tab-badge" data-testid="news-badge"><span aria-hidden="true">{newsBadge}</span><span class="sr-only">, {tn("common.unread", app.newsUnread)}</span></span>{/if}</button>
-    {/each}
-  </nav>
 
   <div class="spacer" data-tauri-drag-region></div>
 
@@ -132,41 +132,48 @@
     <Icon name="bell" size={20} />
     {#if app.unread}<span class="badge-dot">{app.unread}</span>{/if}
   </button>
+</div>
+<nav class="tabs fit-{fit}" aria-label={t("nav.main")} use:fitTabs>
+  {#snippet tab(tb: { id: Page; label: string })}<button class="tab" class:active={active === tb.id} aria-current={active === tb.id ? "page" : undefined} onclick={() => app.go(tb.id)}>{tb.label}{#if tb.id === "shop" && badge}<span class="tab-badge" data-testid="shop-badge"><span aria-hidden="true">{badge}</span><span class="sr-only">, {badgeSr}</span></span>{/if}{#if tb.id === "news" && newsBadge}<span class="tab-badge" data-testid="news-badge"><span aria-hidden="true">{newsBadge}</span><span class="sr-only">, {tn("common.unread", app.newsUnread)}</span></span>{/if}</button>{/snippet}
+  <div class="grp left">{#each leftTabs as tb}{@render tab(tb)}{/each}</div>
+  <button class="emblem" aria-label={`Atherion · ${t("nav.home")}`} onclick={() => app.go("home")}><img src="/brand/atherion-emblem-480.webp" alt="" /></button>
+  <div class="grp right">{#each rightTabs as tb}{@render tab(tb)}{/each}</div>
+</nav>
 </header>
 
 <style>
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    height: 52px;
-    margin-top: 18px;
-    padding-right: 12px;
-    flex: none;
-  }
+  .hdr { flex: none; padding-right: 12px; }
+  .bar { display: flex; align-items: center; gap: 12px; height: 46px; margin-top: 6px; border-bottom: 1px solid var(--line); }
   :global(.brand) {
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 40px;
-    padding: 0 6px 0 4px;
+    gap: 9px;
+    height: 38px;
+    padding: 0 8px 0 4px;
     margin-left: -4px;
     border: 0;
     border-radius: var(--r-xs);
     background: none;
     color: var(--text-2);
   }
-  :global(.brand:hover) { color: var(--text); background: rgba(255, 255, 255, 0.04); }
-  :global(.brand[aria-expanded="true"]) { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+  :global(.brand:hover) { color: var(--text); background: rgba(255, 220, 170, 0.05); }
+  :global(.brand[aria-expanded="true"]) { color: var(--text); background: rgba(255, 220, 170, 0.08); }
+  .realm { font-family: var(--f-head); font-weight: 700; font-size: 0.86rem; color: var(--text); letter-spacing: 0.02em; white-space: nowrap; }
+  .realm-sub { margin-left: 4px; font-weight: 600; color: var(--text-3); }
   .new { font-size: 0.7rem; font-weight: 700; color: var(--on-primary); background: var(--primary); padding: 1px 6px; border-radius: var(--r-xs); }
   .ver { padding: 8px 12px 4px; font-size: 0.76rem; color: var(--text-3); }
   .credit { padding-top: 0; font-size: 0.7rem; }
-  .hist { display: flex; gap: 4px; margin-left: 2px; }
+  .hist { display: flex; gap: 4px; }
   .sq { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--r-xs); background: var(--surface); color: var(--text-2); }
   .sq:hover:not(:disabled) { background: var(--control); color: var(--text); }
   .sq:disabled { color: var(--text-4); cursor: default; }
-  /* long translations (es/fr/de/ru) shrink the tabs (ellipsis as the last resort) instead of pushing the bell off-screen */
-  .tabs { display: flex; height: 100%; gap: 4px; margin-left: 14px; min-width: 0; flex: 0 1 auto; }
+  .tabs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; height: 70px; border-bottom: 1px solid var(--line); }
+  .grp { display: flex; gap: 6px; min-width: 0; }
+  .grp.left { justify-content: flex-end; }
+  .grp.right { justify-content: flex-start; }
+  .emblem { display: grid; place-items: center; width: 168px; padding: 0 14px; border: 0; background: none; }
+  .emblem img { height: 62px; width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); transition: filter var(--t); }
+  .emblem:hover img { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)) brightness(1.12); }
   .tab {
     position: relative;
     padding: 0 12px;
@@ -175,8 +182,8 @@
     color: var(--text-2);
     font-family: var(--f-head);
     font-weight: 600;
-    font-size: 1.07rem;
-    letter-spacing: 0.03em;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     white-space: nowrap;
     flex: 0 1 auto;
@@ -186,8 +193,8 @@
     transition: color var(--t-fast);
   }
   .tab:hover { color: var(--text); }
-  .tab.active { color: var(--text); }
-  .tab.active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 10px; height: 2px; border-radius: 1px; background: var(--accent); }
+  .tab.active { color: var(--accent); }
+  .tab.active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 1px; background: var(--accent); box-shadow: var(--tab-glow); }
   .tab:focus-visible { outline-offset: -4px; }
   .tab-badge { position: relative; top: -8px; margin-left: 3px; display: inline-block; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--primary); color: var(--on-primary); font-family: var(--f-ui); font-size: 10px; font-weight: 700; line-height: 16px; letter-spacing: 0; text-align: center; vertical-align: top; }
   .spacer { flex: 1; align-self: stretch; }
@@ -196,19 +203,23 @@
   .dl-bar { width: 72px; height: 4px; border-radius: 2px; background: var(--control); overflow: hidden; }
   .dl-fill { display: block; height: 100%; background: var(--accent); }
   .bell { width: 36px; height: 36px; color: var(--text-2); }
-  .tabs.fit-1 { gap: 0; }
-  .tabs.fit-1 .tab { padding: 0 7px; font-size: 0.92rem; letter-spacing: 0.01em; }
+  .tabs.fit-1 .grp { gap: 0; }
+  .tabs.fit-1 .tab { padding: 0 7px; font-size: 0.88rem; letter-spacing: 0.01em; }
   .tabs.fit-1 .tab.active::after { left: 7px; right: 7px; }
-  .tabs.fit-2 { gap: 0; margin-left: 4px; }
-  .tabs.fit-2 .tab { padding: 0 5px; font-size: 0.82rem; letter-spacing: 0; }
+  .tabs.fit-1 .emblem { width: 140px; }
+  .tabs.fit-2 .grp { gap: 0; }
+  .tabs.fit-2 .tab { padding: 0 5px; font-size: 0.8rem; letter-spacing: 0; }
   .tabs.fit-2 .tab.active::after { left: 5px; right: 5px; }
+  .tabs.fit-2 .emblem { width: 116px; padding: 0 8px; }
   @media (max-width: 1180px) {
-    .tabs { margin-left: 4px; gap: 0; }
-    .tab { padding: 0 9px; font-size: 0.98rem; }
+    .grp { gap: 0; }
+    .tab { padding: 0 9px; font-size: 0.94rem; }
     .tab.active::after { left: 9px; right: 9px; }
+    .emblem { width: 148px; }
   }
   @media (max-width: 1100px) {
-    .tab { padding: 0 7px; letter-spacing: 0.01em; font-size: 0.94rem; }
+    .tab { padding: 0 7px; letter-spacing: 0.01em; font-size: 0.9rem; }
     .tab.active::after { left: 7px; right: 7px; }
+    .realm-sub { display: none; }
   }
 </style>

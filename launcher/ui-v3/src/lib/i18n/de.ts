@@ -35,6 +35,7 @@ export const de: Dict = {
   "page.bugs": "Fehler melden",
   // ── Shell (routes/+page.svelte) ──
   "shell.skip": "Zum Inhalt springen",
+  "shell.statusBar": "Launcher-Status",
   "shell.ncScreenshots": "Die Screenshot-Galerie (Tags, Notizen, Posten) hat noch keinen Serverteil. „Ordner öffnen“ funktioniert bereits.",
   // ── „Noch nicht verbunden“ (engine-ts NOT_CONNECTED_TEXT, je Funktion übersetzt) ──
   "nc.title": "Noch nicht verbunden.",

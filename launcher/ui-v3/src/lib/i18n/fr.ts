@@ -35,6 +35,7 @@ export const fr: Dict = {
   "page.bugs": "Signaler un bug",
   // ── shell (routes/+page.svelte) ──
   "shell.skip": "Aller au contenu",
+  "shell.statusBar": "État du lanceur",
   "shell.ncScreenshots": "La galerie de captures (tags, notes, publication) n'a pas encore de partie serveur. « Ouvrir le dossier » fonctionne déjà.",
   // ── "not connected yet" (engine-ts NOT_CONNECTED_TEXT, translated by feature) ──
   "nc.title": "Pas encore connecté.",

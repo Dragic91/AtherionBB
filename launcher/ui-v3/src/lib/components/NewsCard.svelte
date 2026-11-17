@@ -18,11 +18,10 @@
 </button>
 
 <style>
-  .card { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; border-radius: var(--r-xs); overflow: hidden; background: var(--control); text-align: left; color: var(--text); transition: background var(--t-fast), transform var(--t) var(--ease); }
+  .card { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 1px solid rgba(140, 96, 63, 0.35); border-radius: var(--r-l); overflow: hidden; background: linear-gradient(var(--surface-2), var(--surface)); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3); text-align: left; color: var(--text); transition: border-color var(--t), box-shadow var(--t), transform var(--t) var(--ease); }
   .card:active { transform: translateY(1px); }
-  .card:hover { background: var(--control-hover); }
-  .card.tinted { background: var(--tint-card); }
-  .card.tinted:hover { background: color-mix(in srgb, var(--tint-card) 85%, white); }
+  .card:hover { transform: translateY(-2px); border-color: rgba(194, 138, 93, 0.65); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.4); }
+  .card.tinted { background: linear-gradient(var(--tint-card), var(--tint-hero)); }
   .art { display: block; height: 118px; overflow: hidden; background: var(--surface); }
   .lg .art { height: 172px; }
   .art img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) var(--ease); }

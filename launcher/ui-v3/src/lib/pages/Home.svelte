@@ -166,7 +166,7 @@
   }
   .copy { position: absolute; left: 0; top: 0; bottom: 0; width: min(46%, 470px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 32px 8px 64px; }
   .multi .copy { padding-bottom: 32px; }
-  h1 { margin: 20px 0 8px; font-size: 1.72rem; font-weight: 700; line-height: 1.16; letter-spacing: -0.01em; color: #fff; text-wrap: balance; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5); }
+  h1 { margin: 20px 0 8px; font-size: 1.66rem; font-weight: 700; line-height: 1.14; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text); text-wrap: balance; text-shadow: 0 2px 2px #150a06, 0 4px 10px rgba(0, 0, 0, 0.8); }
   .copy p { margin: 0 0 20px; color: rgba(255, 255, 255, 0.86); font-size: 1rem; line-height: 1.5; text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
   .cta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
   .cta .btn { min-width: 132px; }

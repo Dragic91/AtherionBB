@@ -8,6 +8,7 @@
   import * as engine from "$lib/engine";
   import TitleBar from "$lib/components/TitleBar.svelte";
   import FavBar from "$lib/components/FavBar.svelte";
+  import StatusBar from "$lib/components/StatusBar.svelte";
   import SocialPanel from "$lib/components/SocialPanel.svelte";
   import WindowControls from "$lib/components/WindowControls.svelte";
   import MaintenanceBanner from "$lib/components/MaintenanceBanner.svelte";
@@ -165,6 +166,7 @@
             </div>
           {/key}
         </main>
+        <StatusBar />
       </div>
       <SocialPanel />
     </div>
@@ -184,9 +186,9 @@
 <style>
   .skip { position: fixed; left: 12px; top: -60px; z-index: 200; padding: 8px 14px; border-radius: var(--r-s); background: var(--primary); color: var(--on-primary); font-weight: 700; }
   .skip:focus { top: 10px; }
-  .shell { display: flex; height: 100vh; background: var(--bg); }
+  .shell { display: flex; height: 100vh; background: var(--shell-bg); }
   .col { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0 0 0 20px; }
-  main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; padding-right: 12px; margin-top: 16px; scrollbar-gutter: stable; }
+  main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; padding-right: 12px; margin-top: 14px; scrollbar-gutter: stable; }
   main:focus { outline: none; }
   .pagewrap { min-height: 100%; container-type: inline-size; container-name: page; }
   .nc { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--surface); color: var(--text-2); font-size: 0.88rem; }
