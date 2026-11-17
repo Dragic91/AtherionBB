@@ -25,6 +25,7 @@ export type Page =
   | "news"
   | "patchnotes"
   | "armory"
+  | "talents"
   | "database"
   | "shop"
   | "screenshots"
@@ -40,6 +41,7 @@ export const PAGE_TITLES: Record<Page, string> = {
   news: "News",
   patchnotes: "Patch Notes",
   armory: "Armory",
+  talents: "Talent Builder",
   database: "Database",
   shop: "Shop",
   screenshots: "Screenshots",
@@ -57,6 +59,7 @@ export const PAGE_ART: Record<Page, string> = {
   news: "ls-eastern-kingdoms",
   patchnotes: "ls-blackrock-depths",
   armory: "ls-blackrock-spire",
+  talents: "ls-molten-core",
   database: "ls-uldaman",
   shop: "ls-blackwing-lair",
   screenshots: "ls-zulgurub",
@@ -132,6 +135,8 @@ class App {
   maximized = $state(false);
   /** Character name an `atherion://armory/<name>` link asked for; the Armory page searches + selects it, then clears it. */
   armoryQuery = $state<string | null>(null);
+  /** Build code an `atherion://talents/<code>` link (or ?talents= in the mock) asked for; the Talents page loads it, then clears it. */
+  talentCode = $state<string | null>(null);
 
   get socialCollapsed(): boolean {
     if (this.socialPref !== null) return this.socialPref;
@@ -271,6 +276,10 @@ class App {
         break;
       case "play":
         this.go("game");
+        break;
+      case "talents":
+        this.talentCode = l.code;
+        this.go("talents");
         break;
     }
   }

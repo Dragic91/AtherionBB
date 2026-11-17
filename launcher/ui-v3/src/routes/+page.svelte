@@ -20,6 +20,7 @@
   import News from "$lib/pages/News.svelte";
   import PatchNotes from "$lib/pages/PatchNotes.svelte";
   import Armory from "$lib/pages/Armory.svelte";
+  import Talents from "$lib/pages/Talents.svelte";
   import Database from "$lib/pages/Database.svelte";
   import Screenshots from "$lib/pages/Screenshots.svelte";
   import Stats from "$lib/pages/Stats.svelte";
@@ -31,7 +32,7 @@
   import { shop } from "$lib/shop.svelte";
   import { startGamepad } from "$lib/gamepad";
 
-  const pages = { home: Home, game: Game, news: News, patchnotes: PatchNotes, armory: Armory, database: Database, screenshots: Screenshots, stats: Stats, account: Account, addons: Addons, settings: Settings, diagnostics: Diagnostics, shop: Shop };
+  const pages = { home: Home, game: Game, news: News, patchnotes: PatchNotes, armory: Armory, talents: Talents, database: Database, screenshots: Screenshots, stats: Stats, account: Account, addons: Addons, settings: Settings, diagnostics: Diagnostics, shop: Shop };
 
   // Deep links for review/screenshots: ?page=&scenario=&freeze=1&dialog=&wizard=&social=collapsed&panel=notifications|chat&news=<id>&hero=less
   const q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
@@ -43,6 +44,8 @@
     if (q.get("shop")) engine.mockShop.setScenario(q.get("shop")!, q.get("freeze") === "1");
     await app.init({ scenario, freeze: q.get("freeze") === "1", page: (q.get("page") as Page) ?? undefined });
     if (q.get("news")) app.newsId = q.get("news");
+    // Talent Builder review/shots: ?page=talents&talents=<build code>
+    if (q.get("talents")) app.talentCode = q.get("talents");
     if (q.get("social") === "collapsed") app.socialCollapsed = true;
     if (q.get("social") === "open") app.socialCollapsed = false;
     if (q.get("panel") === "notifications") app.notificationsOpen = true;

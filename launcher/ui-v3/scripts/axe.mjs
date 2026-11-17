@@ -22,6 +22,7 @@ const PAGES = {
   patchnotes: "page=patchnotes&scenario=ready&maintenance=0",
   armory: "page=armory&scenario=ready&maintenance=0",
   database: "page=database&scenario=ready&maintenance=0",
+  talents: "page=talents&talents=1-53253121-5&scenario=ready&maintenance=0",
   screenshots: "page=screenshots&scenario=ready&maintenance=0",
   stats: "page=stats&scenario=ready&maintenance=0",
   "game-view-less": "page=game&scenario=ready&hero=less&maintenance=0",

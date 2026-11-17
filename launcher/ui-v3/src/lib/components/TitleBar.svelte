@@ -15,6 +15,7 @@
     { id: "home", label: "Home" },
     { id: "news", label: "News" },
     { id: "armory", label: "Armory" },
+    { id: "talents", label: "Talents" },
     { id: "shop", label: "Shop" },
     { id: "database", label: "Database" },
     { id: "game", label: `Atherion${e?.channel === "test" ? ": PTR" : ""}` },

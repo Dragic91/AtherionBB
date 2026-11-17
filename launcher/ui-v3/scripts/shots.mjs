@@ -51,6 +51,14 @@ export const SHOTS = {
   "deeplink-shop": "deeplink=atherion%3A%2F%2Fshop%2Fmount-big-battle-bear&scenario=ready&maintenance=0",
   // invalid (digit in the name): ignored, the launcher opens its start page as usual
   "deeplink-invalid": "deeplink=atherion%3A%2F%2Farmory%2FYsolde1&scenario=ready&maintenance=0",
+  // Talent Builder (mock: one invented tree layout for every class; the app reads the real trees from the client)
+  "talents": "page=talents&scenario=ready&maintenance=0",
+  "talents-build": "page=talents&talents=1-53253121-5&scenario=ready&maintenance=0",
+  "talents-tooltip": "page=talents&talents=1-53253121-5&scenario=ready&maintenance=0 | hover:[aria-label^='Battle Rhythm']",
+  "talents-tooltip-locked": "page=talents&talents=1-53253121-5&scenario=ready&maintenance=0 | hover:.tree:nth-child(3) [aria-label^='Rising Tide']",
+  "talents-level": "page=talents&talents=8-532.20&scenario=ready&maintenance=0",
+  "talents-import-error": "page=talents&scenario=ready&maintenance=0 | enter:#talent-import=1-0009",
+  "deeplink-talents": "deeplink=atherion%3A%2F%2Ftalents%2F11-5325-53&scenario=ready&maintenance=0",
   "database": "page=database&scenario=ready&maintenance=0",
   "screenshots": "page=screenshots&scenario=ready&maintenance=0",
   "stats": "page=stats&scenario=ready&maintenance=0",
@@ -159,6 +167,15 @@ try {
         await page.fill(sel, "");
         await page.type(sel, text, { delay: 30 });
         await page.waitForTimeout(700);
+      } else if (act?.startsWith("hover:")) {
+        await page.hover(act.slice(6));
+        await page.waitForTimeout(400);
+      } else if (act?.startsWith("enter:")) {
+        const [sel, text] = act.slice(6).split("=");
+        await page.fill(sel, text);
+        await page.press(sel, "Enter");
+        await page.evaluate(() => document.querySelector("[role=alert]")?.scrollIntoView({ block: "center" }));
+        await page.waitForTimeout(500);
       } else if (act?.startsWith("scroll:")) {
         const [sel, y] = act.slice(7).split("=");
         await page.evaluate(([s, top]) => document.querySelector(s)?.scrollTo({ top: Number(top), behavior: "instant" }), [sel, y]);
