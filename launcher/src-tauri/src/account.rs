@@ -715,6 +715,18 @@ pub async fn db_search(
     client(&app)?.db_search(&kind, &q, page).await
 }
 
+/// `GET /v1/db/{kind}s/{id}`: one world-database record (item tooltips in the Armory and Database pages).
+#[tauri::command]
+pub async fn db_detail(app: AppHandle, kind: String, id: u32) -> Result<Value, ApiError> {
+    if !bb_api_client::DB_KINDS.contains(&kind.as_str()) {
+        return Err(err("invalid_input", "kind must be item, quest, npc, spell or zone").with_field("kind"));
+    }
+    if id == 0 {
+        return Err(err("invalid_input", "id must be positive").with_field("id"));
+    }
+    client(&app)?.db_detail(&kind, id).await
+}
+
 /// `GET /v1/content/{news|patch-notes|timeline|dev-feed}`
 #[tauri::command]
 pub async fn content_get(app: AppHandle, kind: String) -> Result<Value, ApiError> {

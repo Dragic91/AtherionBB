@@ -60,6 +60,32 @@ export type { BugField } from "$engine/facade/bug-logic";
 import { bugFormErrors } from "$engine/facade/bug-logic";
 
 export const IS_MOCK = true;
+export type { DbItemDetail } from "$engine/facade";
+
+/** Mock world-database item tooltips: a plausible record for any item id (the mock has no API). */
+export async function dbItem(id: number): Promise<import("$engine/facade").DbItemDetail | null> {
+  if (!id) return null;
+  await wait(120);
+  return {
+    id,
+    name: id === 16955 ? "Judgement Crown" : `Item ${id}`,
+    description: null,
+    quality: 4,
+    itemLevel: 72,
+    requiredLevel: 60,
+    class: 4,
+    subclass: 4,
+    inventoryType: 1,
+    bonding: 1,
+    armor: 582,
+    damage: { min: 0, max: 0, type: 0, delayMs: 0 },
+    stats: [{ type: 4, value: 17 }, { type: 7, value: 20 }, { type: 32, value: 14 }],
+    spells: [{ id: 101638, name: "PvE Power (+38)", trigger: 1 }],
+    itemSet: 217,
+    maxDurability: 100,
+    sellPrice: 25990,
+  };
+}
 
 // ------------------------------------------------------------------ events
 type Handler<K extends keyof EngineEvents> = (payload: EngineEvents[K]) => void;

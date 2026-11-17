@@ -1293,6 +1293,23 @@ export async function dbSearch(q: string, type: DbType | "all"): Promise<DbResul
   );
 }
 
+import type { DbItemDetail } from "../types";
+/** One item's tooltip data (world database), cached for the session; null when the API has no such item. */
+const itemDetails = new Map<number, Promise<DbItemDetail | null>>();
+export function dbItem(id: number): Promise<DbItemDetail | null> {
+  if (!id || id < 0) return Promise.resolve(null);
+  let p = itemDetails.get(id);
+  if (!p) {
+    p = raw.account.dbItem(id).catch(() => {
+      itemDetails.delete(id);
+      return null;
+    });
+    itemDetails.set(id, p);
+  }
+  return p;
+}
+export type { DbItemDetail } from "../types";
+
 // ------------------------------------------------------------------ screenshots (local gallery: later), social
 export async function screenshotsGet(): Promise<Screenshot[]> {
   return [];

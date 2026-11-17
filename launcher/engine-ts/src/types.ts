@@ -478,6 +478,29 @@ export interface DbHit {
   rank?: number | string | null;
   parent?: string | null;
 }
+/** `GET /v1/db/items/{id}` (bb-api worlddb.rs item()). */
+export interface DbItemDetail {
+  id: number;
+  name: string;
+  description: string | null;
+  quality: number;
+  itemLevel: number;
+  requiredLevel: number;
+  class: number;
+  subclass: number;
+  inventoryType: number;
+  bonding: number;
+  armor: number;
+  damage: { min: number; max: number; type: number; delayMs: number };
+  stats: { type: number; value: number }[];
+  spells: { id: number; name: string; trigger: number }[];
+  itemSet?: number | null;
+  maxDurability?: number;
+  sellPrice?: number;
+  allowableClass?: number;
+  stackable?: number;
+}
+
 export interface DbSearchResult {
   type: DbKind;
   q: string;
