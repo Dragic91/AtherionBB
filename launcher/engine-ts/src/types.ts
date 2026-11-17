@@ -499,6 +499,8 @@ export interface DbItemDetail {
   sellPrice?: number;
   allowableClass?: number;
   stackable?: number;
+  /** item_template.displayid (bb-api >= 2026-11-17): the dressing room's 3D preview. */
+  displayId?: number;
 }
 
 export interface DbSearchResult {
