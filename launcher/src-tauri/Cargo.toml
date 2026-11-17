@@ -1,7 +1,7 @@
 [package]
 name = "bronzebeard-launcher"
 description = "Bronzebeard launcher (Tauri 2 shell)"
-version = "0.6.0"
+version = "0.6.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
