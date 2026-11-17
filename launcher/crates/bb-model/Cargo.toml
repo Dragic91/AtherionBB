@@ -1,0 +1,13 @@
+[package]
+name = "bb-model"
+description = "Atherion launcher 3D armory: read-only file access to the player's own client MPQ chain and the 3.3.5a model tables (ItemDisplayInfo, CharSections). Nothing it reads is ever bundled or uploaded (D-032)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bb-client.workspace = true
+thiserror.workspace = true
+wow-mpq = "=0.7.0"
