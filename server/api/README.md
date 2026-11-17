@@ -46,12 +46,13 @@ over a cookie.
 | Area | Endpoints |
 |---|---|
 | meta | `GET /v1/health` · `GET /v1/captcha/challenge` (ALTCHA, 30/min/IP) |
-| launcher auth | `POST /v1/auth/login` {account,password,deviceId,deviceName} → session + feedToken + account · `POST /v1/auth/logout` (B) · `POST /v1/auth/refresh` (B, session rotation) · `GET /v1/auth/session` (B or W; csrfToken for W) |
+| launcher auth | `POST /v1/auth/login` {account,password,deviceId,deviceName,otp?,recoveryCode?} → session + feedToken + account · `POST /v1/auth/logout` (B) · `POST /v1/auth/refresh` (B, session rotation) · `GET /v1/auth/session` (B or W; csrfToken for W) |
 | feed | `POST /v1/feed/token` (B, rotate) · `GET|POST /v1/feed/authorize` (Caddy forward_auth: 204 / 401 / 403 for an ungranted `channels/<c>.json`) · `GET /v1/feed/channels` (Live=stable, PTR=test; staff get test) |
 | launch (P21) | `POST /v1/launch/ticket` (B only) {realmId?} → {account, ticket, realmId, realmName, expiresAt, ttlSecs}: one-time game login ticket, see "Launch tickets" below |
 | bug reports | `POST /v1/bugs` (B or W) {category: gameplay\|quest\|item\|npc\|launcher\|website\|other, title 5–120, body 10–8000, characterGuid?, zone?, clientVersion?, launcherVersion?, diagnostics? (JSON object ≤ 32 KiB)} → 201 {id, status, createdAt}; 96 KiB body limit; `[bugs]` 5/h + 20/day per account · `GET /v1/bugs/mine` → {reports:[{id, category, title, body, character, zone, clientVersion, launcherVersion, source, diagnosticsAttached, status: open\|confirmed\|fixed\|wontfix, staffNote, createdAt, updatedAt}]} (newest 50) · staff (gmlevel ≥ `bugs.staff_min_gmlevel`, default 2, or `bugs.staff_accounts`): `GET /v1/bugs/admin?status=&category=&account=&page=` → {page, pageSize, total, reports:[… + account, accountId, characterGuid, diagnostics]} · `PATCH /v1/bugs/admin/{id}` {status?, staffNote?} |
-| web auth | `POST /v1/auth/web/login` (captcha from the 3rd failure) · `POST /v1/auth/web/logout` (W) |
+| web auth | `POST /v1/auth/web/login` (captcha from the 3rd failure; otp?/recoveryCode? like the launcher login) · `POST /v1/auth/web/logout` (W) |
 | account | `POST /v1/account/register` · `/verify-email` · `/verify-email/resend` · `/password/forgot` · `/password/reset` · `/password/change` · `/email/change` · `/email/confirm` · `GET /v1/account` · `POST /v1/account/rules/accept` · `GET /v1/account/sessions` · `DELETE /v1/account/sessions/{id}` · `POST /v1/account/sessions/revoke-others` · `GET|PATCH /v1/account/privacy` · `GET /v1/account/export` · `POST /v1/account/delete` · `/delete/cancel` |
+| two-factor | `GET /v1/account/2fa` → {enabled, enabledAt, pending, recoveryCodesLeft} · `POST /v1/account/2fa/setup` → {secret (base32), otpauthUri, issuer, account, digits, period, algorithm} (pending until confirmed; 409 `2fa_enabled`) · `POST /v1/account/2fa/confirm` {code} → {enabled, enabledAt, recoveryCodes[10]} (shown once) · `POST /v1/account/2fa/disable` {password, code \| recoveryCode} → 204. Logins of a 2FA account without a valid code: 401 `otp_required` (with `field` = `otp`/`recoveryCode` when the sent code was refused). See "Two-factor authentication" below |
 | characters | `GET /v1/account/characters` (class/race/level/zone/guild/played/gold/pending services) · `GET /v1/account/characters/deleted` · `POST /v1/account/characters/{guid}/services` {rename\|customize\|faction\|race} · `POST …/{guid}/delete` {confirmName} · `POST …/{guid}/restore` · `POST …/{guid}/unstuck` (hearthstone bind point, 30 min cooldown) · `GET /v1/account/stats` · `GET /v1/account/friends` (friend lists + presence) |
 | realm | `GET /v1/realm/status` (15 s cache, `public, max-age=15`) · `GET /v1/realm/status/history?range=24h\|7d` |
 | armory | `GET /v1/armory/search?q=&type=character\|guild` · `GET /v1/armory/characters/{name}` · `GET /v1/armory/guilds/{name}` |
@@ -111,6 +112,18 @@ CSP `default-src 'none'; frame-ancestors 'none'`, nosniff, DENY, no-referrer, CO
 Body limit 16 KiB, 15 s request timeout, X-Forwarded-For honoured only from `trusted_proxies`, graceful shutdown on
 SIGINT/SIGTERM. Banned accounts can use the website (status page) but get `403 locked` for launcher logins, feed
 tokens and email change; `account.locked` (the core's IP lock) is enforced for launcher logins.
+
+## Two-factor authentication
+
+Contract and scope: `docs/systems/TWO-FACTOR.md`. Optional TOTP (RFC 6238: HMAC-SHA-1, 6 digits, 30 s, ±1 step) for the
+**website and launcher sign-in only**; the game login and the core's `account.totp_secret` are untouched (the 3.3.5a client
+cannot send a token). `src/totp.rs` (hmac + sha1, no auth framework; RFC 6238/4226 vectors in its unit tests),
+`src/routes/two_factor.rs`, migration 0007 (`account_totp`: secret sealed with ChaCha20-Poly1305 under `Keys::totp`, a key
+derived from `BB_API_MASTER_KEY`, AAD = account id; `enabled_at`; `last_step`, so a code never works twice;
+`account_recovery_code`: 10 one-time codes as HMAC-SHA-256 under `Keys::recovery`). A wrong code counts as a failed login
+(lockout, web captcha); audit events `2fa_enabled`, `2fa_disabled`, `2fa_disable_failed`, `login_otp_failed`,
+`recovery_code_used`. Changing `BB_API_MASTER_KEY` makes the sealed secrets unreadable: logins of 2FA accounts then fail
+closed (503) until the key is restored. Tests: `tests/two_factor.rs`.
 
 ## Launch tickets (P21 automatic game login)
 

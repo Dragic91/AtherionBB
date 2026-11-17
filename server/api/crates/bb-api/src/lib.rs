@@ -13,6 +13,7 @@ pub mod ratelimit;
 pub mod routes;
 pub mod security;
 pub mod shop;
+pub mod totp;
 pub mod validate;
 
 use crate::config::{Config, Secrets};

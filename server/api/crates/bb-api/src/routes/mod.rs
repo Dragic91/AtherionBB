@@ -9,6 +9,7 @@ pub mod dev;
 pub mod launch;
 pub mod login;
 pub mod realm;
+pub mod two_factor;
 pub mod worlddb;
 
 use crate::db::RowExt;
@@ -58,6 +59,11 @@ pub fn v1(_st: &AppState) -> Router<AppState> {
         .route("/v1/account/export", get(account::export))
         .route("/v1/account/delete", post(account::delete_account))
         .route("/v1/account/delete/cancel", post(account::cancel_delete))
+        // two-factor authentication (website + launcher sign-in only)
+        .route("/v1/account/2fa", get(two_factor::status))
+        .route("/v1/account/2fa/setup", post(two_factor::setup))
+        .route("/v1/account/2fa/confirm", post(two_factor::confirm))
+        .route("/v1/account/2fa/disable", post(two_factor::disable))
         // characters, services, stats, social
         .route("/v1/account/characters", get(characters::list))
         .route("/v1/account/characters/deleted", get(characters::deleted))

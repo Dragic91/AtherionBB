@@ -49,6 +49,10 @@ pub struct Keys {
     /// Signs payment receipt links: the checkout return URL carries `r`, so the receipt opens in a browser whose website
     /// login differs from the account that paid (launcher purchases).
     pub receipt: [u8; 32],
+    /// Seals the per-account TOTP secrets at rest (ChaCha20-Poly1305, see `totp::seal`).
+    pub totp: [u8; 32],
+    /// Keyed hash of the two-factor recovery codes.
+    pub recovery: [u8; 32],
 }
 
 impl Keys {
@@ -59,6 +63,8 @@ impl Keys {
             ratelimit: hmac(master, b"bb-api/ratelimit/v1"),
             vote: hmac(master, b"bb-api/shop-vote/v1"),
             receipt: hmac(master, b"bb-api/shop-receipt/v1"),
+            totp: hmac(master, b"bb-api/totp-secret/v1"),
+            recovery: hmac(master, b"bb-api/totp-recovery/v1"),
         }
     }
 

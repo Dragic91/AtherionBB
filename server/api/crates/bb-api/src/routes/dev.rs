@@ -100,6 +100,8 @@ pub async fn seed_fixtures(st: &AppState) -> ApiResult<()> {
         "{web}.launch_ticket",
         "{web}.character_unstuck",
         "{web}.bug_report",
+        "{web}.account_totp",
+        "{web}.account_recovery_code",
         "{auth}.account_launch_ticket",
         "{auth}.account",
         "{auth}.account_access",
