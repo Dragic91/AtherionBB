@@ -289,28 +289,34 @@ export const chat = [
   { id: "c3", from: "Brannoc", text: "Bring Fear Ward for the Emperor.", at: NOW - 15 * 60_000, mine: false },
 ];
 
-const eq = (slot: string, item: string, quality: ArmoryResult["equipment"][number]["quality"], itemLevel: number, itemId: number, icon?: string) => ({ slot, item, quality, itemLevel, itemId, icon });
+// displayId = the item's item_template.displayid in bb_world (looked up 2026-11-17); enchantId values are
+// INFERRED mock picks (1900 Crusader, 1891 +4 All Stats chest), 0 = no enchant.
+const eq = (slot: string, item: string, quality: ArmoryResult["equipment"][number]["quality"], itemLevel: number, itemId: number, icon: string | undefined, displayId: number, enchantId = 0) => ({ slot, item, quality, itemLevel, itemId, icon, displayId, enchantId });
 
 export const armory: ArmoryResult[] = [
   {
     name: "Thorgrim", level: 60, race: "Dwarf", cls: "paladin", guild: "Anvilmar Wardens", zone: "Ironforge", itemLevel: 71, achievementPoints: 1180, lastSeen: NOW,
     equipment: [
-      eq("Head", "Lionheart Helm", "epic", 72, 12640, "lionheart-helm"), eq("Shoulder", "Pauldrons of Might", "epic", 66, 16868, "pauldrons-might"),
-      eq("Chest", "Breastplate of Wrath", "epic", 76, 16966, "breastplate-wrath"), eq("Hands", "Gauntlets of Might", "epic", 66, 16863, "gauntlets-might"),
-      eq("Legs", "Legplates of Wrath", "epic", 76, 16962, "legplates-wrath"), eq("Two-hand", "Sulfuras, Hand of Ragnaros", "legendary", 80, 17182, "sulfuras"),
+      eq("Head", "Lionheart Helm", "epic", 72, 12640, "lionheart-helm", 17805), eq("Shoulder", "Pauldrons of Might", "epic", 66, 16868, "pauldrons-might", 24469),
+      eq("Chest", "Breastplate of Wrath", "epic", 76, 16966, "breastplate-wrath", 27266, 1891), eq("Hands", "Gauntlets of Might", "epic", 66, 16863, "gauntlets-might", 24467),
+      eq("Legs", "Legplates of Wrath", "epic", 76, 16962, "legplates-wrath", 27269), eq("Two-hand", "Sulfuras, Hand of Ragnaros", "legendary", 80, 17182, "sulfuras", 23543, 1900),
     ],
+    appearance: { skin: 3, face: 5, hairStyle: 7, hairColor: 2, facialStyle: 4 },
   },
   {
     name: "Brannoc", level: 60, race: "Dwarf", cls: "hunter", guild: "Anvilmar Wardens", zone: "Searing Gorge", itemLevel: 66, achievementPoints: 860, lastSeen: NOW - 2 * D,
-    equipment: [eq("Head", "Beaststalker's Cap", "rare", 60, 16677, "beaststalker-cap"), eq("Ranged", "Rhok'delar", "legendary", 75, 18713, "rhokdelar"), eq("Chest", "Beaststalker's Tunic", "rare", 60, 16674, "beaststalker-tunic")],
+    equipment: [eq("Head", "Beaststalker's Cap", "rare", 60, 16677, "beaststalker-cap", 24842), eq("Ranged", "Rhok'delar", "legendary", 75, 18713, "rhokdelar", 24770), eq("Chest", "Beaststalker's Tunic", "rare", 60, 16674, "beaststalker-tunic", 24834, 1891)],
+    appearance: { skin: 1, face: 2, hairStyle: 4, hairColor: 6, facialStyle: 1 },
   },
   {
     name: "Ysolde", level: 60, race: "Dwarf", cls: "priest", guild: "Anvilmar Wardens", zone: "Blackrock Depths", itemLevel: 74, achievementPoints: 1420, lastSeen: NOW - 3 * H,
-    equipment: [eq("Head", "Circlet of Prophecy", "epic", 76, 16813, "circlet-prophecy"), eq("Main hand", "Benediction", "epic", 75, 18608, "benediction")],
+    equipment: [eq("Head", "Circlet of Prophecy", "epic", 76, 16813, "circlet-prophecy", 24803), eq("Main hand", "Benediction", "epic", 75, 18608, "benediction", 24779)],
+    appearance: { skin: 2, face: 6, hairStyle: 3, hairColor: 1, facialStyle: 0 },
   },
   {
     name: "Gimbrand", level: 41, race: "Gnome", cls: "warlock", guild: null, zone: "Arathi Highlands", itemLevel: 38, achievementPoints: 210, lastSeen: NOW - 6 * D,
-    equipment: [eq("Head", "Embersilk Coronet", "uncommon", 40, 7054, "embersilk-coronet")],
+    equipment: [eq("Head", "Embersilk Coronet", "uncommon", 40, 14228, "embersilk-coronet", 20526)],
+    appearance: { skin: 0, face: 3, hairStyle: 5, hairColor: 3, facialStyle: 2 },
   },
 ];
 

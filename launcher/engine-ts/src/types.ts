@@ -438,12 +438,31 @@ export interface ArmoryCharacter {
   gender: string;
   lastSeen: "today" | "week" | "earlier";
   guild?: string;
-  equipment: { slot: string; itemId: number; name: string; quality: number; itemLevel: number }[];
+  equipment: {
+    slot: string;
+    itemId: number;
+    name: string;
+    quality: number;
+    itemLevel: number;
+    /** ItemDisplayInfo id for a 3D viewer: item_template.displayid, or the active CoA transmog's (newer bb-api). */
+    displayId?: number;
+    /** Permanent enchant (SpellItemEnchantment id), 0 = none (newer bb-api). */
+    enchantId?: number;
+  }[];
+  /** Character customisation (characters table), for a 3D viewer (newer bb-api). */
+  appearance?: ArmoryAppearance;
   professions: { name: string; skill: number; max: number }[];
   achievementPoints: number;
   achievements: number;
   honorKills: number;
   badges: string[];
+}
+export interface ArmoryAppearance {
+  skin: number;
+  face: number;
+  hairStyle: number;
+  hairColor: number;
+  facialStyle: number;
 }
 export type DbKind = "item" | "quest" | "npc" | "spell" | "zone";
 export interface DbHit {
