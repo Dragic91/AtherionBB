@@ -181,6 +181,8 @@ pub fn respond(dirs: &[&Path], path: &str, range: Option<&str>) -> Response<Vec<
             .header(header::CACHE_CONTROL, "no-cache")
             .header(header::ACCEPT_RANGES, "bytes")
             .header("X-Content-Type-Options", "nosniff")
+            // the app may draw art into a canvas it exports (3D viewer screenshot over a loading-screen backdrop)
+            .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "http://tauri.localhost")
     };
     // ranges for media; images and the manifest are small and always sent whole
     let r = if ct == "video/webm" {
