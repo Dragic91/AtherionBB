@@ -26,6 +26,7 @@ fn opts<'a>(feed: &'a Path, signer: &'a Signer) -> BuildOptions<'a> {
         signer: Some(signer),
         mpq: Some(&FakeMpq),
         now: None,
+        go_live: None,
     }
 }
 

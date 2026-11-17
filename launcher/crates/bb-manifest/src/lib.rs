@@ -158,6 +158,12 @@ pub struct Manifest {
     pub created_at: String,
     #[serde(default)]
     pub expires_at: Option<String>,
+    /// Pre-download (scheduled release): RFC 3339 UTC time from which the release may be applied. Only a
+    /// scheduled pointer (`channels/<channel>.scheduled.json`, see `bb_update::predownload`) uses it to hold the
+    /// release back; launchers that predate the field ignore it (unknown top-level field) and never fetch the
+    /// scheduled pointer. Absent = live as soon as published.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub go_live: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub minimum_launcher_version: Option<String>,
     #[serde(default)]
@@ -370,6 +376,9 @@ pub fn validate(m: &Manifest, opts: &ValidateOptions) -> Result<(), ManifestErro
         }
     }
     parse_ts("createdAt", &m.created_at)?;
+    if let Some(g) = &m.go_live {
+        parse_ts("goLive", g)?;
+    }
     if let Some(e) = &m.expires_at {
         let t = parse_ts("expiresAt", e)?;
         if let Some(now) = opts.now
@@ -621,6 +630,21 @@ impl Manifest {
 
     pub fn total_size(&self) -> u64 {
         self.files.iter().map(|f| f.size).sum()
+    }
+
+    /// `goLive` as a time (`None` when absent or not RFC 3339 UTC; [`validate`] rejects the latter).
+    pub fn go_live_time(&self) -> Option<OffsetDateTime> {
+        self.go_live
+            .as_deref()
+            .and_then(|g| parse_ts("goLive", g).ok())
+    }
+
+    /// True when the release may be applied at `now`: no `goLive`, or `goLive` ≤ `now`.
+    pub fn is_live_at(&self, now: OffsetDateTime) -> bool {
+        match &self.go_live {
+            None => true,
+            Some(_) => self.go_live_time().is_some_and(|t| t <= now),
+        }
     }
 }
 

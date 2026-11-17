@@ -35,6 +35,7 @@ impl Env {
             signer: Some(&self.signer),
             mpq: Some(&FakeMpq),
             now: Some("2026-11-11T12:00:00Z".into()),
+            go_live: None,
         }
     }
     fn toml(&self, name: &str, body: &str) -> PathBuf {
@@ -992,4 +993,465 @@ fn verify_file_checks_a_detached_signature() {
     assert!(ops::verify_file(&f, &e.keys()).is_err());
     std::fs::remove_file(e.root.join("probe.json.sig")).unwrap();
     assert!(ops::verify_file(&f, &e.keys()).is_err());
+}
+
+// ------------------------------------------------------------------ T-SCHED: pre-download (§3.13)
+
+impl Env {
+    fn schedule(
+        &self,
+        toml: &Path,
+        go_live: &str,
+    ) -> Result<bb_publish::build::Prepared, PublishError> {
+        let mut o = self.opts(false);
+        o.go_live = Some(go_live.into());
+        build(toml, &o)
+    }
+    /// A release that differs from 1.0.0 (its own Ascension.exe).
+    fn next(&self, version: &str, seed: u64) -> PathBuf {
+        write_tree(
+            &self.root.join(format!("overlay-{version}")),
+            &[("Ascension.exe", det_bytes(seed, 4100))],
+        );
+        self.toml(
+            &format!("r-{version}.toml"),
+            &release_toml(version, "test", "", "").replace(
+                "source = \"overlay\"",
+                &format!("source = \"overlay-{version}\""),
+            ),
+        )
+    }
+    fn read(&self, rel: &str) -> Vec<u8> {
+        std::fs::read(self.feed.join(rel)).unwrap()
+    }
+    fn first(&self) {
+        self.build(&self.toml("r1.toml", &release_toml("1.0.0", "test", "", "")))
+            .unwrap();
+    }
+}
+
+#[test]
+fn scheduled_build_writes_only_the_scheduled_pointer() {
+    let e = env();
+    e.first();
+    let ch_before = e.read("channels/test.json");
+    // ISO 8601 with an offset is normalised to UTC
+    let p = e
+        .schedule(&e.next("1.1.0", 21), "2026-11-20T19:00:00+01:00")
+        .unwrap();
+    let m = &p.manifest;
+    assert_eq!(m.go_live.as_deref(), Some("2026-11-20T18:00:00Z"));
+    assert_eq!(p.report.go_live.as_deref(), Some("2026-11-20T18:00:00Z"));
+    assert_eq!(
+        (m.sequence, m.previous_version.as_deref()),
+        (2, Some("1.0.0"))
+    );
+    let fd = e.fd();
+    for f in &m.files {
+        assert!(
+            fd.has_object(&f.sha256, f.size),
+            "objects are uploaded at schedule time"
+        );
+    }
+    assert!(e.feed.join("channels/test.scheduled.json.sig").exists());
+    assert!(
+        !e.feed.join("releases/1.1.0").exists(),
+        "no release folder before go-live"
+    );
+    assert!(!e.feed.join("history/test/00000002.json").exists());
+    assert_eq!(
+        e.read("channels/test.json"),
+        ch_before,
+        "channel pointer untouched"
+    );
+    assert_eq!(
+        fd.channels().unwrap(),
+        vec!["test".to_string()],
+        "a scheduled pointer is not a channel"
+    );
+
+    // what an old launcher accepts: still 1.0.0
+    let old = accept(
+        &e.read("channels/test.json"),
+        &e.read("channels/test.json.sig"),
+        &e.keys(),
+        Request::Channel("test"),
+        &mut TrustStore::default(),
+        time::OffsetDateTime::now_utc(),
+    )
+    .unwrap();
+    assert_eq!(old.version, "1.0.0");
+    // what a new launcher accepts from the scheduled pointer
+    let s = bb_update::predownload::accept_scheduled(
+        &e.read("channels/test.scheduled.json"),
+        &e.read("channels/test.scheduled.json.sig"),
+        &e.keys(),
+        &old,
+        &mut TrustStore::default(),
+        time::OffsetDateTime::now_utc(),
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(&s, m);
+
+    // verify covers it; list shows it
+    let r = ops::verify(&fd, &e.keys(), true).unwrap();
+    r.result().unwrap();
+    assert_eq!(r.manifests, 4, "release + channel + history + scheduled");
+    let l = ops::list(&fd).unwrap();
+    let sl = l.iter().find(|x| x.version == "1.1.0").unwrap();
+    assert_eq!(
+        sl.scheduled_go_live.as_deref(),
+        Some("2026-11-20T18:00:00Z")
+    );
+    assert!(!sl.current);
+
+    // gc keeps the scheduled objects
+    let g = ops::gc(&fd, 1, false).unwrap();
+    assert_eq!(g.removed_objects, 0, "{g:?}");
+
+    // refusals: a second schedule on the channel, a past time, a bad time, the same version again
+    let (c, t) = err_text(e.schedule(&e.next("1.2.0", 22), "2026-12-01T00:00:00Z"));
+    assert!(
+        c == 1 && t.contains("already has release 1.1.0 scheduled"),
+        "{t}"
+    );
+    ops::unschedule(&fd, "test").unwrap();
+    let (c, t) = err_text(e.schedule(&e.next("1.2.0", 22), "2026-11-01T00:00:00Z"));
+    assert!(c == 1 && t.contains("not in the future"), "{t}");
+    let (c, t) = err_text(e.schedule(&e.next("1.2.0", 22), "next friday"));
+    assert!(c == 1 && t.contains("ISO 8601"), "{t}");
+    e.schedule(&e.next("1.2.0", 22), "2026-12-01T00:00:00Z")
+        .unwrap();
+    let (c, t) = err_text(e.build(&e.next("1.2.0", 22)));
+    assert!(c == 1 && t.contains("already scheduled"), "{t}");
+}
+
+#[test]
+fn go_live_copies_the_signed_bytes_and_removes_the_pointer() {
+    let e = env();
+    e.first();
+    e.schedule(&e.next("1.1.0", 21), "2026-11-20T18:00:00Z")
+        .unwrap();
+    let fd = e.fd();
+    let sb = e.read("channels/test.scheduled.json");
+    let ss = e.read("channels/test.scheduled.json.sig");
+    // before goLive: nothing changes
+    let r = ops::go_live(&fd, "test", None, Some("2026-11-20T17:59:59Z".into())).unwrap();
+    assert_eq!(
+        r,
+        ops::GoLive::NotYet {
+            version: "1.1.0".into(),
+            go_live: "2026-11-20T18:00:00Z".into()
+        }
+    );
+    assert!(e.feed.join("channels/test.scheduled.json").exists());
+    // at goLive, without any key: exact bytes and signature move to release, history and channel
+    let r = ops::go_live(&fd, "test", None, Some("2026-11-20T18:00:00Z".into())).unwrap();
+    assert_eq!(
+        r,
+        ops::GoLive::Published {
+            version: "1.1.0".into(),
+            sequence: 2,
+            resigned: false
+        }
+    );
+    for rel in [
+        "channels/test.json",
+        "history/test/00000002.json",
+        "releases/1.1.0/manifest.json",
+    ] {
+        assert_eq!(e.read(rel), sb, "{rel}");
+        assert_eq!(e.read(&format!("{rel}.sig")), ss, "{rel}.sig");
+    }
+    assert!(!e.feed.join("channels/test.scheduled.json").exists());
+    assert!(!e.feed.join("channels/test.scheduled.json.sig").exists());
+    ops::verify(&fd, &e.keys(), true).unwrap().result().unwrap();
+    // an old launcher now gets 1.1.0 (goLive is an unknown field to it, and in the past)
+    let m = accept(
+        &e.read("channels/test.json"),
+        &e.read("channels/test.json.sig"),
+        &e.keys(),
+        Request::Channel("test"),
+        &mut TrustStore::default(),
+        time::OffsetDateTime::now_utc(),
+    )
+    .unwrap();
+    assert_eq!((m.version.as_str(), m.sequence), ("1.1.0", 2));
+    // idempotent
+    assert_eq!(
+        ops::go_live(&fd, "test", None, None).unwrap(),
+        ops::GoLive::NothingScheduled
+    );
+    // the next build continues the sequence
+    assert_eq!(e.build(&e.next("1.2.0", 23)).unwrap().manifest.sequence, 3);
+}
+
+#[test]
+fn hotfix_before_go_live_then_go_live_resigns() {
+    let e = env();
+    e.first();
+    e.schedule(&e.next("1.1.0", 21), "2026-11-20T18:00:00Z")
+        .unwrap();
+    // hotfix 1.0.1 on the live channel: sequence 3, above the scheduled 2
+    let hf = e.build(&e.next("1.0.1", 24)).unwrap();
+    assert_eq!(hf.manifest.sequence, 3);
+    let fd = e.fd();
+    ops::verify(&fd, &e.keys(), false)
+        .unwrap()
+        .result()
+        .unwrap();
+    // copying would lower the channel's sequence: refused without a key …
+    let err = ops::go_live(&fd, "test", None, Some("2026-11-21T00:00:00Z".into())).unwrap_err();
+    assert_eq!(err.exit_code(), 3, "{err}");
+    assert!(e.feed.join("channels/test.scheduled.json").exists());
+    // … re-signed as the next sequence with one
+    let r = ops::go_live(
+        &fd,
+        "test",
+        Some(&e.signer),
+        Some("2026-11-21T00:00:00Z".into()),
+    )
+    .unwrap();
+    assert_eq!(
+        r,
+        ops::GoLive::Published {
+            version: "1.1.0".into(),
+            sequence: 4,
+            resigned: true
+        }
+    );
+    let c = fd.channel("test").unwrap().unwrap();
+    assert_eq!(
+        (c.version.as_str(), c.previous_version.as_deref()),
+        ("1.1.0", Some("1.0.1"))
+    );
+    ops::verify(&fd, &e.keys(), true).unwrap().result().unwrap();
+}
+
+#[test]
+fn unschedule_never_reuses_the_sequence_and_superseded_is_reported() {
+    let e = env();
+    e.first();
+    e.schedule(&e.next("1.1.0", 21), "2026-11-20T18:00:00Z")
+        .unwrap();
+    let fd = e.fd();
+    let m = ops::unschedule(&fd, "test").unwrap().unwrap();
+    assert_eq!(m.version, "1.1.0");
+    assert!(!e.feed.join("channels/test.scheduled.json").exists());
+    assert!(
+        e.feed
+            .join("channels/.cancelled/test-00000002.json.sig")
+            .exists()
+    );
+    assert!(ops::unschedule(&fd, "test").unwrap().is_none());
+    ops::verify(&fd, &e.keys(), false)
+        .unwrap()
+        .result()
+        .unwrap();
+    // a cancelled sequence is never handed out again
+    let p = e
+        .schedule(&e.next("1.1.1", 25), "2026-11-20T18:00:00Z")
+        .unwrap();
+    assert_eq!(p.manifest.sequence, 3);
+
+    // a regular release above the scheduled version makes it stale: verify says so, go-live cancels it
+    e.build(&e.next("1.2.0", 26)).unwrap();
+    let r = ops::verify(&fd, &e.keys(), false).unwrap();
+    assert!(
+        r.problems.iter().any(|p| p.contains("not newer")),
+        "{:?}",
+        r.problems
+    );
+    let g = ops::go_live(&fd, "test", None, Some("2026-11-21T00:00:00Z".into())).unwrap();
+    assert_eq!(
+        g,
+        ops::GoLive::Superseded {
+            version: "1.1.1".into(),
+            channel_version: "1.2.0".into()
+        }
+    );
+    ops::verify(&fd, &e.keys(), false)
+        .unwrap()
+        .result()
+        .unwrap();
+}
+
+#[test]
+fn verify_rejects_a_tampered_or_incomplete_scheduled_pointer() {
+    let e = env();
+    e.first();
+    let p = e
+        .schedule(&e.next("1.1.0", 21), "2026-11-20T18:00:00Z")
+        .unwrap();
+    let fd = e.fd();
+    // missing object
+    let exe = p
+        .manifest
+        .files
+        .iter()
+        .find(|f| f.path == "Ascension.exe")
+        .unwrap();
+    let obj = fd.object(&exe.sha256);
+    let keep = std::fs::read(&obj).unwrap();
+    std::fs::remove_file(&obj).unwrap();
+    let r = ops::verify(&fd, &e.keys(), false).unwrap();
+    assert!(
+        r.problems
+            .iter()
+            .any(|x| x.contains("scheduled") && x.contains("missing")),
+        "{:?}",
+        r.problems
+    );
+    std::fs::write(&obj, keep).unwrap();
+    // tampered pointer
+    let rel = e.feed.join("channels/test.scheduled.json");
+    let mut b = std::fs::read(&rel).unwrap();
+    let i = b.windows(7).position(|w| w == b"Release").unwrap();
+    b[i] = b'r';
+    std::fs::write(&rel, b).unwrap();
+    let r = ops::verify(&fd, &e.keys(), false).unwrap();
+    assert!(!r.bad_signatures.is_empty(), "{r:?}");
+}
+
+#[test]
+fn sync_removes_a_scheduled_pointer_the_source_no_longer_has() {
+    let e = env();
+    e.first();
+    e.schedule(&e.next("1.1.0", 21), "2026-11-20T18:00:00Z")
+        .unwrap();
+    let fd = e.fd();
+    let to = e.root.join("mirror");
+    let target = bb_publish::sync::SyncTarget::Dir(to.clone());
+    bb_publish::sync::sync(&fd, &target, false).unwrap();
+    assert!(to.join("channels/test.scheduled.json").exists());
+    ops::verify(&FeedDir::new(&to), &e.keys(), true)
+        .unwrap()
+        .result()
+        .unwrap();
+    // cancelled at the source → gone on the target after the next sync (it cannot go live there)
+    ops::unschedule(&fd, "test").unwrap();
+    assert!(!to.join("channels/.cancelled").exists());
+    let dry = bb_publish::sync::sync(&fd, &target, true).unwrap();
+    assert!(
+        to.join("channels/test.scheduled.json").exists(),
+        "dry run deletes nothing"
+    );
+    let r = bb_publish::sync::sync(&fd, &target, false).unwrap();
+    assert_eq!(dry.sections, r.sections);
+    assert!(!to.join("channels/test.scheduled.json").exists());
+    assert!(!to.join("channels/test.scheduled.json.sig").exists());
+    assert!(
+        !to.join("channels/.cancelled").exists(),
+        "audit stays local"
+    );
+    assert!(
+        to.join("channels/test.json").exists(),
+        "the channel pointer stays"
+    );
+    ops::verify(&FeedDir::new(&to), &e.keys(), true)
+        .unwrap()
+        .result()
+        .unwrap();
+}
+
+#[test]
+fn cli_schedule_go_live_unschedule() {
+    let e = env();
+    let exe = env!("CARGO_BIN_EXE_bb-publish");
+    let run = |args: &[&str]| {
+        std::process::Command::new(exe)
+            .args(args)
+            .env("BB_KEY_PASSPHRASE", "cli test passphrase")
+            .output()
+            .unwrap()
+    };
+    let out = |o: &std::process::Output| String::from_utf8_lossy(&o.stdout).to_string();
+    let secrets = e.root.join("secrets");
+    let pubf = e.root.join("feed-keys.pub.json");
+    let o = run(&[
+        "keygen",
+        "--key-id",
+        "bb-feed-cli",
+        "--out",
+        secrets.to_str().unwrap(),
+        "--protection",
+        "passphrase",
+        "--pub-file",
+        pubf.to_str().unwrap(),
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let key = secrets.join("bb-feed-cli.key.json");
+    write_tree(
+        &e.root.join("ownbase"),
+        &[("Extensions.dll", b"ours".to_vec())],
+    );
+    std::fs::remove_file(e.root.join("overlay/Data/patch-BB.MPQ")).unwrap();
+    let own = |v: &str| {
+        e.toml(
+            &format!("own-{v}.toml"),
+            &format!(
+                "schema = 1\nversion = \"{v}\"\nchannel = \"test\"\n[[layer]]\nsource = \"overlay\"\norigin = \"own\"\n[[layer]]\nsource = \"ownbase\"\norigin = \"own\"\n"
+            ),
+        )
+    };
+    let feed = e.feed.to_str().unwrap();
+    let k = key.to_str().unwrap();
+    let t1 = own("0.1.0");
+    let o = run(&["build", t1.to_str().unwrap(), "--feed", feed, "--key", k]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let t2 = own("0.2.0");
+    let o = run(&[
+        "build",
+        t2.to_str().unwrap(),
+        "--feed",
+        feed,
+        "--key",
+        k,
+        "--go-live",
+        "2099-01-01T00:00:00+01:00",
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    assert!(
+        out(&o).contains("scheduled, goes live 2098-12-31T23:00:00Z"),
+        "{}",
+        out(&o)
+    );
+    let o = run(&["verify", "--feed", feed, "--keys", pubf.to_str().unwrap()]);
+    assert!(o.status.success(), "{}", out(&o));
+    assert!(out(&o).contains("VERIFY FEED: OK"));
+    let o = run(&["list", "--feed", feed]);
+    assert!(
+        out(&o).contains("0.2.0") && out(&o).contains("scheduled, goes live 2098-12-31T23:00:00Z"),
+        "{}",
+        out(&o)
+    );
+    let o = run(&["go-live", "--feed", feed]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    assert!(
+        out(&o).contains("test: 0.2.0 goes live at 2098-12-31T23:00:00Z; nothing changed"),
+        "{}",
+        out(&o)
+    );
+    let o = run(&["unschedule", "--feed", feed, "--channel", "test"]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    assert!(out(&o).contains("cancelled"), "{}", out(&o));
+    let o = run(&["go-live", "--feed", feed]);
+    assert!(out(&o).contains("nothing scheduled"), "{}", out(&o));
+    let t3 = own("0.3.0");
+    let o = run(&[
+        "build",
+        t3.to_str().unwrap(),
+        "--feed",
+        feed,
+        "--key",
+        k,
+        "--go-live",
+        "2000-01-01T00:00:00Z",
+    ]);
+    assert_eq!(
+        o.status.code(),
+        Some(1),
+        "a past goLive is a validation error"
+    );
 }

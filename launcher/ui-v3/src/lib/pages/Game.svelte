@@ -16,6 +16,7 @@
   import Logo from "$lib/components/Logo.svelte";
   import NewsCard from "$lib/components/NewsCard.svelte";
   import PlayButton from "$lib/components/PlayButton.svelte";
+  import PreDownload from "$lib/components/PreDownload.svelte";
   import Popover from "$lib/components/Popover.svelte";
   import type { Page } from "$lib/app.svelte";
 
@@ -93,6 +94,7 @@
           {/snippet}
         </Popover>
         <PlayButton />
+        <PreDownload />
       </div>
     </div>
 

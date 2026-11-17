@@ -172,6 +172,7 @@
         <div class="sw-list">
           <Switch bind:checked={draft.autoCheckUpdates} label={t("settings.autoCheck")} />
           <Switch bind:checked={draft.backgroundDownloads} label={t("settings.bgDownload")} hint={t("settings.bgDownloadHint")} />
+          <Switch bind:checked={draft.autoPredownload} label={t("settings.autoPredl")} hint={t("settings.autoPredlHint")} />
         </div>
         {#snippet u3()}<input id="ci" class="input short num" type="number" min="15" max="1440" bind:value={draft.checkIntervalMinutes} aria-invalid={!!errors.checkIntervalMinutes} /><span class="unit">{t("settings.minutes")}</span>{/snippet}
         {@render row(t("settings.checkEvery"), undefined, u3, errors.checkIntervalMinutes, "ci")}

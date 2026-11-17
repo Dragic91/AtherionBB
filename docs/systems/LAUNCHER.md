@@ -328,6 +328,7 @@ launcher: fetch channel → verify sig → anti-rollback check → plan → down
 | `news/news.json` (+ `.sig`) | none | `no-store` | §2.5 |
 | `launcher/<channel>/update.json`, `launcher/files/*` | none | `no-store` / immutable | Tauri updater feed |
 | `keys/feed-keys.json` | none | `no-store` | informational list of key ids (trust comes only from the pins in the binary) |
+| `channels/<channel>.scheduled.json` (+ `.sig`) | token | `no-store` | pre-download (§3.13): the channel's next release, signed with a future `goLive`; absent when nothing is scheduled |
 
 ### 3.3 Manifest schema (`schema: 1`)
 ```json
@@ -377,6 +378,7 @@ Top-level fields:
 | `previousVersion`, `rollbackOf` | informational; `rollbackOf` set when this release re-publishes older content |
 | `requires` | `dbcSet` compared with `realm.json` (§2.4); `serverCore` shown in About |
 | `clearCache` | delete `Cache\` once after this release is applied (WDB cache goes stale when server data changes) |
+| `goLive` | optional RFC 3339 UTC; set on a scheduled release (§3.13): it is not applied before this time. Not serialised when absent |
 | `notes` | ≤ 64 KiB Markdown |
 | `components[]` | ids `^[a-z0-9][a-z0-9._-]{0,63}$`, unique, acyclic `dependsOn` |
 | `files[]` | 1 – 200 000 entries, sorted by path (byte order) |
@@ -554,6 +556,39 @@ fixed table only), `auth_login/logout/session`, `realm_status`, `news_get`, `lau
 | Foreign data check | none | flags foreign MPQs overriding `DBFilesClient\` |
 | Binary size / runtime | Electron (~150+ MB, Chromium bundled) | Tauri (system WebView2), target installer < 15 MB |
 
+### 3.13 Pre-download (scheduled releases, 2026-11-17)
+Players download the next patch before release day and it is applied the moment it goes live.
+- **Feed.** `bb-publish build <release.toml> --go-live <ISO 8601>` signs the release as usual (next channel `sequence`,
+  `goLive` set) and writes only its objects and `channels/<channel>.scheduled.json` (+ `.sig`). The channel pointer,
+  `history/` and `releases/<v>/` are untouched until go-live. One scheduled release per channel.
+- **Old launchers** fetch only `channels/<channel>.json` (and `releases/<v>/` for a pin), so they never see a scheduled
+  release; once the channel pointer carries it, `goLive` is an unknown top-level field to them (ignored, §3.3).
+- **Launcher.** After the channel pointer, it fetches the scheduled pointer and accepts it only when the signature is valid,
+  it is bound to the channel and product, carries `goLive`, its version is newer (semver) than the channel's release and its
+  sequence is not below `highestSequence["<channel>.scheduled"]` (own anti-rollback key; the channel's key is not raised). A
+  404 = nothing scheduled; any other failure is logged and ignored (the check still succeeds). Pinned versions and the
+  launcher-art sub-feed never use it.
+- **Before go-live** the profile plans the scheduled release and downloads the objects it needs into
+  `.bronzebeard/downloads/<sha256>.obj` (§3.6: streaming SHA-256, resumable `.part`, shared bandwidth limit incl. "while
+  playing", pause/resume), recorded in `.bronzebeard/predownload.json`. Nothing is staged into the game folder and
+  `state.json` is untouched, so the game cannot load unreleased content. It runs in its own slot (Play stays available); an
+  update/repair pauses it and it resumes afterwards; `prune_parts` keeps its `.part` files. Setting
+  `autoPredownload` (default on, with `backgroundDownloads` and the update window) starts it automatically; the game page
+  offers it with a button.
+- **Go-live.** "Now" = the earlier of the PC clock and the feed's `Date` header (a clock set forward never applies early).
+  At or after `goLive` the scheduled release *is* the channel's current release for this launcher; the scheduler wakes at
+  `goLive` (+2 s) and the normal update applies it: every object is `Source::Downloaded`, so nothing is downloaded and no
+  update window applies. If the owner moves the channel pointer to that version first, the same objects are used.
+- **Publisher go-live.** `bb-publish go-live --feed <dir>` (any time, idempotent; e.g. Task Scheduler at `goLive`) copies the
+  scheduled bytes + signature to `releases/<v>/`, `history/<ch>/<seq>.json` and `channels/<ch>.json` (last), then removes
+  the scheduled pointer — no key needed. If the channel got a newer sequence since (a hotfix), `--key` re-signs it as the next
+  sequence. `unschedule --channel <ch>` cancels (pointer kept as `channels/.cancelled/<ch>-<seq>.json`, the sequence is never
+  reused); launchers discard the downloaded objects on their next check. A regular release with a higher version makes the
+  scheduled one stale (ignored by launchers, reported by `verify`, cancelled by `go-live`). `sync` deletes a scheduled pointer
+  on the target that the source no longer has.
+- **Limits.** The downloaded objects are raw content on the player's disk before go-live (hash-named, outside the game
+  folder); someone who extracts them by hand can read them early. Server-side content must still be enabled at go-live.
+
 ---
 
 ## 4. Publisher tool (`bb-publish`)
@@ -612,7 +647,10 @@ The layered input avoids copying the 43 GB client per release; the "release fold
 | `diff <release.toml\|version> [--against <version>\|--channel test]` | table + JSON: added / changed / removed / mode changes / origin counts / new object bytes |
 | `promote --from test --to stable --version X` | re-sign X for stable with next stable sequence |
 | `rollback --channel stable --to X` | publish X's file list as a new sequence, `rollbackOf: X` |
-| `verify --feed <dir> [--deep]` | every manifest signature valid, every referenced object present (deep: re-hash) |
+| `build <release.toml> --feed <dir> --key <k> --go-live <ISO 8601>` | pre-download (§3.13): objects + `channels/<ch>.scheduled.json` only; refuses a past time or a second scheduled release on the channel |
+| `go-live --feed <dir> [--channel ch] [--key k]` | move a scheduled release onto its channel once `goLive` has passed (exact signed bytes; `--key` only if the channel moved since); prints "goes live at …" otherwise |
+| `unschedule --feed <dir> --channel ch` | cancel a scheduled release |
+| `verify --feed <dir> [--deep]` | every manifest signature valid, every referenced object present (deep: re-hash); scheduled pointers: `goLive` present, newer than the channel, version not yet published |
 | `list --feed <dir>` | releases per channel with sequence, date, size |
 | `gc --feed <dir> --keep N [--dry-run]` | remove unreferenced objects |
 | `sign-file <realm.json\|news.json>` | sign the auxiliary files |

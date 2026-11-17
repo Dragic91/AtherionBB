@@ -106,6 +106,7 @@ origin = "own"
             signer: Some(&self.signer),
             mpq: Some(&FakeMpq),
             now: None,
+            go_live: None,
         };
         build(&p, &o).unwrap().manifest
     }

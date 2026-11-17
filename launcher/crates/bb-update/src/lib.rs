@@ -9,6 +9,7 @@ pub mod failpoint;
 pub mod feed;
 pub mod fsx;
 pub mod plan;
+pub mod predownload;
 pub mod state;
 pub mod tlspin;
 pub mod trust;

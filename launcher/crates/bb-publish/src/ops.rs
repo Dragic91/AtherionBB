@@ -1,4 +1,4 @@
-//! diff / promote / rollback / verify / list / gc / keygen / sign-file (§4.3).
+//! diff / promote / rollback / go-live / unschedule / verify / list / gc / keygen / sign-file (§4.3, §3.13).
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -170,6 +170,143 @@ pub fn rollback(
     Ok(m)
 }
 
+// ------------------------------------------------------------------- scheduled releases (§3.13)
+
+/// `--go-live` value → canonical RFC 3339 UTC (`2026-11-20T18:00:00Z`). Accepts any RFC 3339 / ISO 8601
+/// timestamp with a zone (`Z` or `+01:00`); sub-seconds are dropped.
+pub fn parse_go_live(s: &str) -> Result<String> {
+    use time::format_description::well_known::Rfc3339;
+    let t = time::OffsetDateTime::parse(s.trim(), &Rfc3339).map_err(|_| {
+        PublishError::Validation(format!(
+            "--go-live {s:?}: expected an ISO 8601 / RFC 3339 time with a zone, e.g. 2026-11-20T18:00:00Z or 2026-11-20T19:00:00+01:00"
+        ))
+    })?;
+    let utc = t
+        .to_offset(time::UtcOffset::UTC)
+        .replace_nanosecond(0)
+        .expect("valid");
+    Ok(utc.format(&Rfc3339).expect("formats"))
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase", tag = "result")]
+pub enum GoLive {
+    /// No scheduled pointer on the channel.
+    NothingScheduled,
+    /// `goLive` is still in the future; nothing changed.
+    NotYet { version: String, go_live: String },
+    /// The channel pointer now serves the scheduled release (exact scheduled bytes unless `resigned`).
+    Published {
+        version: String,
+        sequence: u64,
+        resigned: bool,
+    },
+    /// The channel already serves this or a newer version; the stale scheduled pointer was cancelled.
+    Superseded {
+        version: String,
+        channel_version: String,
+    },
+}
+
+/// Move a scheduled release onto its channel once `goLive` has passed (`now`, RFC 3339; default the clock):
+/// `releases/<v>/manifest.json`, `history/<ch>/<seq>.json`, then `channels/<ch>.json` (last), then the
+/// scheduled pointer is removed. The scheduled bytes and signature are copied as they are, so no key is
+/// needed; only when the channel moved to the scheduled sequence or past it since (a hotfix) is the release
+/// re-signed with the next sequence, which needs `signer`. Launchers with pre-download applied it at
+/// `goLive` already; this is what launchers without it (and offline / pinned ones) get.
+pub fn go_live(
+    feed: &FeedDir,
+    channel: &str,
+    signer: Option<&Signer>,
+    now: Option<String>,
+) -> Result<GoLive> {
+    let rel = FeedDir::scheduled_rel(channel);
+    let Some(s) = feed.scheduled(channel)? else {
+        return Ok(GoLive::NothingScheduled);
+    };
+    let go = s
+        .go_live
+        .clone()
+        .ok_or_else(|| PublishError::Inconsistent(format!("{rel} has no goLive")))?;
+    let cur = feed.channel(channel)?;
+    if let Some(c) = &cur
+        && bb_manifest::parse_version(&c.version) >= bb_manifest::parse_version(&s.version)
+    {
+        unschedule(feed, channel)?;
+        return Ok(GoLive::Superseded {
+            version: s.version,
+            channel_version: c.version.clone(),
+        });
+    }
+    let now = parse_go_live(&now.unwrap_or_else(bb_update::now_rfc3339))?;
+    if now < go {
+        return Ok(GoLive::NotYet {
+            version: s.version,
+            go_live: go,
+        });
+    }
+    require_objects(feed, &s)?;
+    let behind = cur.as_ref().is_some_and(|c| c.sequence >= s.sequence)
+        || feed
+            .history(channel)?
+            .last()
+            .is_some_and(|(q, _)| *q >= s.sequence);
+    let out = if behind {
+        let signer = signer.ok_or_else(|| {
+            PublishError::Signing(format!(
+                "channel {channel} moved to sequence {} or past it since {} was scheduled; pass --key to re-sign it as the next sequence",
+                s.sequence, s.version
+            ))
+        })?;
+        let mut m = s.clone();
+        m.sequence = feed.next_sequence(channel)?;
+        m.previous_version = cur.map(|c| c.version);
+        bb_manifest::validate(&m, &bb_manifest::ValidateOptions::for_product_of(&m))?;
+        if feed.release(&m.version)?.is_none() {
+            feed.write_signed(
+                &FeedDir::release_rel(&m.version),
+                &m.to_json_bytes(),
+                signer,
+            )?;
+        }
+        feed.publish_channel(&m, signer)?;
+        GoLive::Published {
+            version: m.version,
+            sequence: m.sequence,
+            resigned: true,
+        }
+    } else {
+        if feed.release(&s.version)?.is_none() {
+            feed.copy_signed(&rel, &FeedDir::release_rel(&s.version))?;
+        }
+        feed.copy_signed(&rel, &FeedDir::history_rel(channel, s.sequence))?;
+        feed.copy_signed(&rel, &format!("channels/{channel}.json"))?;
+        GoLive::Published {
+            version: s.version.clone(),
+            sequence: s.sequence,
+            resigned: false,
+        }
+    };
+    feed.remove_signed(&rel)?;
+    Ok(out)
+}
+
+/// Cancel a scheduled release: the pointer moves to `channels/.cancelled/<ch>-<seq>.json` (audit; the
+/// sequence is never reused). Launchers that pre-downloaded it discard the objects on their next check;
+/// `sync` deletes the pointer on the target too. Objects stay in the feed until `gc`.
+pub fn unschedule(feed: &FeedDir, channel: &str) -> Result<Option<Manifest>> {
+    let rel = FeedDir::scheduled_rel(channel);
+    let Some(s) = feed.scheduled(channel)? else {
+        return Ok(None);
+    };
+    let dir = feed.cancelled_dir();
+    std::fs::create_dir_all(&dir).map_err(io(dir.display()))?;
+    let to = format!("channels/.cancelled/{channel}-{:08}.json", s.sequence);
+    feed.copy_signed(&rel, &to)?;
+    feed.remove_signed(&rel)?;
+    Ok(Some(s))
+}
+
 // ---------------------------------------------------------------------------------------- verify
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -215,6 +352,43 @@ pub fn verify(feed: &FeedDir, keys: &TrustedKeys, deep: bool) -> Result<VerifyRe
                 "channels/{ch}.json is not the newest history entry"
             ));
         }
+    }
+    // scheduled pointers (§3.13): signed like a channel pointer, carry goLive, newer than the channel, a
+    // version not yet in releases/, every object present (checked with the manifests below)
+    for ch in feed.scheduled_channels()? {
+        let rel = FeedDir::scheduled_rel(&ch);
+        let s = match feed.scheduled(&ch) {
+            Ok(Some(s)) => s,
+            Ok(None) => continue,
+            Err(e) => {
+                // still signature-checked below
+                r.problems.push(e.to_string());
+                rels.push((rel, true));
+                continue;
+            }
+        };
+        if s.channel != ch {
+            r.problems
+                .push(format!("{rel} is for channel {:?}, not {ch}", s.channel));
+        }
+        if s.go_live.is_none() {
+            r.problems.push(format!("{rel} has no goLive"));
+        }
+        if feed.release(&s.version)?.is_some() {
+            r.problems.push(format!(
+                "{rel}: release {} is already published (run go-live or unschedule)",
+                s.version
+            ));
+        }
+        if let Some(c) = feed.channel(&ch)?
+            && bb_manifest::parse_version(&c.version) >= bb_manifest::parse_version(&s.version)
+        {
+            r.problems.push(format!(
+                "{rel}: {} is not newer than the channel's {} (stale; run go-live or unschedule)",
+                s.version, c.version
+            ));
+        }
+        rels.push((rel, true));
     }
     let mut checked: HashSet<String> = HashSet::new();
     for (rel, objects_required) in rels {
@@ -287,6 +461,9 @@ pub struct ListEntry {
     pub bytes: u64,
     pub rollback_of: Option<String>,
     pub current: bool,
+    /// Scheduled (pre-download) release: when it goes live; it is not on the channel yet.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scheduled_go_live: Option<String>,
 }
 
 pub fn list(feed: &FeedDir) -> Result<Vec<ListEntry>> {
@@ -303,8 +480,23 @@ pub fn list(feed: &FeedDir) -> Result<Vec<ListEntry>> {
                     bytes: m.total_size(),
                     rollback_of: m.rollback_of.clone(),
                     current: cur == Some(seq),
+                    scheduled_go_live: None,
                 });
             }
+        }
+    }
+    for ch in feed.scheduled_channels()? {
+        if let Some(m) = feed.scheduled(&ch)? {
+            out.push(ListEntry {
+                channel: ch,
+                sequence: m.sequence,
+                bytes: m.total_size(),
+                version: m.version,
+                created_at: m.created_at,
+                rollback_of: m.rollback_of,
+                current: false,
+                scheduled_go_live: m.go_live,
+            });
         }
     }
     Ok(out)
@@ -341,6 +533,12 @@ pub fn gc(feed: &FeedDir, keep: usize, dry_run: bool) -> Result<GcReport> {
     for ch in feed.channels()? {
         if let Some(m) = feed.channel(&ch)? {
             kept.insert(m.version.clone());
+            referenced.extend(m.files.iter().map(|f| f.sha256.clone()));
+        }
+    }
+    // a scheduled release has no releases/ folder yet; its objects are live data
+    for ch in feed.scheduled_channels()? {
+        if let Some(m) = feed.scheduled(&ch)? {
             referenced.extend(m.files.iter().map(|f| f.sha256.clone()));
         }
     }

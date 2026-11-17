@@ -149,6 +149,9 @@ pub struct Settings {
     pub font_scale: f64,
     /// Scheduler may download updates in the background (else it only notifies).
     pub background_downloads: bool,
+    /// "Pre-download upcoming patches automatically" (§3.13): the scheduler downloads a scheduled release
+    /// ahead of its go-live (with `backgroundDownloads` and the update window), never applying it early.
+    pub auto_predownload: bool,
 }
 
 /// Defaults that depend on the machine / installer (`feed.json`).
@@ -214,6 +217,7 @@ impl Settings {
             close_behavior: "ask".into(),
             font_scale: 1.0,
             background_downloads: true,
+            auto_predownload: true,
         }
     }
 }
@@ -559,6 +563,7 @@ pub fn sanitize(raw: &Value, d: &Defaults) -> (Settings, Vec<String>) {
                 .map(|x| s.font_scale = x)
                 .is_some(),
             "backgroundDownloads" => v.as_bool().map(|x| s.background_downloads = x).is_some(),
+            "autoPredownload" => v.as_bool().map(|x| s.auto_predownload = x).is_some(),
             _ => {
                 issues.push(format!("{k} (unknown, dropped)"));
                 continue;

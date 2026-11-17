@@ -82,6 +82,18 @@ pub struct Release {
     pub offline: bool,
 }
 
+/// The channel's current release plus the scheduled one (pre-download, LAUNCHER.md §3.13).
+#[derive(Debug, Clone)]
+pub struct Fetched {
+    /// What to install now: the channel pointer, or the scheduled release once its `goLive` has passed.
+    pub current: Release,
+    /// A scheduled release that is not live yet (pre-download candidate).
+    pub upcoming: Option<Release>,
+    /// The feed answered for the scheduled pointer (found, absent or ignored); false when that request
+    /// failed, so a pre-download is not discarded on a network error.
+    pub scheduled_checked: bool,
+}
+
 impl Engine {
     pub fn new(keys: TrustedKeys, config_dir: &Path) -> Self {
         Self {
@@ -99,8 +111,16 @@ impl Engine {
         }
     }
 
-    /// Fetch, verify signature + anti-rollback, persist `trust.json`, cache for offline use.
+    /// Fetch, verify signature + anti-rollback, persist `trust.json`, cache for offline use. Returns the
+    /// release to install now: once a scheduled release's `goLive` has passed, that release (§3.13).
     pub async fn fetch(&self, feed: &FeedConfig) -> Result<Release> {
+        Ok(self.fetch_full(feed).await?.current)
+    }
+
+    /// [`Self::fetch`] plus the scheduled release (§3.13). A pinned version or the launcher-art sub-feed has none.
+    /// "Now" for `goLive` is the earlier of this PC's clock and the feed's `Date` header, so a clock set
+    /// forward never applies a release early. The scheduled pointer's own failures never fail the fetch.
+    pub async fn fetch_full(&self, feed: &FeedConfig) -> Result<Fetched> {
         let mut client = bb_update::feed::FeedClient::with_ca_pin(
             feed.url.clone(),
             feed.token.clone(),
@@ -119,19 +139,59 @@ impl Engine {
             Request::Channel(c) => format!("channels/{c}.json"),
             Request::Pinned { version, .. } => format!("releases/{version}/manifest.json"),
         };
+        let local = time::OffsetDateTime::now_utc();
         let (m, bytes) = client
-            .fetch_manifest(req, &self.keys, &mut trust, time::OffsetDateTime::now_utc())
+            .fetch_manifest(req, &self.keys, &mut trust, local)
             .await?;
         let sig = client.get(&format!("{rel}.sig")).await?;
-        trust.save(&self.trust_file)?;
-        let name = Self::cache_name(feed);
-        bb_update::fsx::atomic_write(&self.cache_dir.join(format!("{name}.json")), &bytes)?;
-        bb_update::fsx::atomic_write(&self.cache_dir.join(format!("{name}.json.sig")), &sig)?;
-        Ok(Release {
+        let mut current = Release {
             manifest: m,
             bytes,
             sig,
             offline: false,
+        };
+        let mut upcoming = None;
+        let mut scheduled_checked = false;
+        if feed.pinned.is_none() && self.product.is_none() {
+            match client
+                .fetch_scheduled(&current.manifest, &self.keys, &mut trust, local)
+                .await
+            {
+                Ok(None) => scheduled_checked = true,
+                Ok(Some(s)) => {
+                    scheduled_checked = true;
+                    let now = bb_update::predownload::effective_now(local, s.server_time);
+                    let r = Release {
+                        manifest: s.manifest,
+                        bytes: s.bytes,
+                        sig: s.sig,
+                        offline: false,
+                    };
+                    match bb_update::predownload::select(Some(&r.manifest), now) {
+                        bb_update::predownload::Selection::ScheduledLive => {
+                            tracing::info!(
+                                version = r.manifest.version,
+                                "scheduled release is live"
+                            );
+                            current = r;
+                        }
+                        _ => upcoming = Some(r),
+                    }
+                }
+                Err(e) => tracing::warn!(code = e.code(), "scheduled release ignored: {e}"),
+            }
+        }
+        trust.save(&self.trust_file)?;
+        let name = Self::cache_name(feed);
+        bb_update::fsx::atomic_write(&self.cache_dir.join(format!("{name}.json")), &current.bytes)?;
+        bb_update::fsx::atomic_write(
+            &self.cache_dir.join(format!("{name}.json.sig")),
+            &current.sig,
+        )?;
+        Ok(Fetched {
+            current,
+            upcoming,
+            scheduled_checked,
         })
     }
 
@@ -353,13 +413,7 @@ pub async fn run(
                 "files must be downloaded but the feed is unreachable",
             )
         })?;
-        let mut o = DownloadOptions::new(f.url.clone());
-        o.token = f.token.clone();
-        o.ca_pin = f.ca_pin.clone();
-        o.parallel = t.parallel.clamp(1, 8);
-        o.bandwidth_live = Some(t.bandwidth_kbps.clone());
-        o.cancel = t.cancel.clone();
-        o.progress = t.progress.clone();
+        let o = download_options(f, t);
         let meta = Meta::new(&p.root);
         dl = Some(download::download_objects(&meta.downloads(), &plan.objects, o).await?);
     }
@@ -370,6 +424,7 @@ pub async fn run(
         let allow = p.allow_hardlinks;
         let bytes = rel.bytes.clone();
         let sig = rel.sig.clone();
+        let m_applied = rel.manifest.clone();
         tokio::task::spawn_blocking(move || -> Result<Plan> {
             let meta = Meta::new(&root);
             let ao = ApplyOptions {
@@ -377,6 +432,7 @@ pub async fn run(
                 ..Default::default()
             };
             apply::apply(&meta, &plan, &ao)?;
+            bb_update::predownload::after_apply(&meta, &m_applied)?;
             // the release this profile now holds (offline verify / diagnostics)
             bb_update::fsx::atomic_write(&meta.dir.join("release.json"), &bytes)?;
             bb_update::fsx::atomic_write(&meta.dir.join("release.json.sig"), &sig)?;
@@ -395,6 +451,81 @@ pub async fn run(
         applied,
         elapsed_ms: started.elapsed().as_millis(),
     })
+}
+
+fn download_options(f: &FeedConfig, t: &Transfer) -> DownloadOptions {
+    let mut o = DownloadOptions::new(f.url.clone());
+    o.token = f.token.clone();
+    o.ca_pin = f.ca_pin.clone();
+    o.parallel = t.parallel.clamp(1, 8);
+    o.bandwidth_live = Some(t.bandwidth_kbps.clone());
+    o.cancel = t.cancel.clone();
+    o.progress = t.progress.clone();
+    o
+}
+
+/// Pre-download state of a profile for an upcoming (scheduled) release, LAUNCHER.md §3.13.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PredownloadStatus {
+    pub version: String,
+    pub go_live: String,
+    /// Bytes this release takes from the feed (already downloaded ones included).
+    pub bytes_total: u64,
+    /// Of those, bytes already in `downloads/` (complete objects + `.part` prefixes).
+    pub bytes_present: u64,
+    /// Every object downloaded and hash-verified: go-live applies without downloading.
+    pub complete: bool,
+    pub notes: String,
+}
+
+/// What pre-downloading `up` would take / has taken for this profile (plan only, no download).
+pub async fn predownload_status(p: &ProfileSpec, up: &Release) -> Result<PredownloadStatus> {
+    let p = p.clone();
+    let m = up.manifest.clone();
+    tokio::task::spawn_blocking(move || -> Result<PredownloadStatus> {
+        let meta = Meta::new(&p.root);
+        let st = State::load(&meta)?;
+        let plan = plan::plan(&plan_input(&p, &m, PlanMode::Update), st.as_ref())?;
+        let rec = bb_update::predownload::Record::for_plan(&m, &plan);
+        let present = rec.bytes_present(&meta);
+        Ok(PredownloadStatus {
+            version: m.version.clone(),
+            go_live: m.go_live.clone().unwrap_or_default(),
+            bytes_total: rec.bytes,
+            bytes_present: present,
+            complete: plan.objects.is_empty(),
+            notes: m.notes.clone(),
+        })
+    })
+    .await
+    .map_err(|e| ClientError::new("internal", e.to_string()))?
+}
+
+/// Download `up`'s objects into the profile's `downloads/` without applying anything (§3.13). Pause =
+/// `t.cancel` (the `.part` files stay); progress through `t.progress` with phase `downloading`.
+pub async fn predownload(
+    p: &ProfileSpec,
+    up: &Release,
+    feed: &FeedConfig,
+    t: &Transfer,
+) -> Result<bb_update::engine::PredownloadOutcome> {
+    std::fs::create_dir_all(&p.root).map_err(|e| ClientError::io(&p.root, e))?;
+    let input = plan_input(p, &up.manifest, PlanMode::Update);
+    let out = bb_update::engine::predownload(&input, download_options(feed, t)).await?;
+    emit(t, "done");
+    Ok(out)
+}
+
+/// Drop a pre-download the feed no longer schedules (or that is installed). Only call after an online
+/// fetch whose `scheduled_checked` is true.
+pub fn reconcile_predownload(p: &ProfileSpec, f: &Fetched) -> Result<bool> {
+    let meta = Meta::new(&p.root);
+    Ok(bb_update::predownload::reconcile(
+        &meta,
+        &f.current.manifest,
+        f.upcoming.as_ref().map(|u| &u.manifest),
+    )?)
 }
 
 /// Folded paths of every manifest file for this profile (foreign check).

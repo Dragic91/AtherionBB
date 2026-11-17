@@ -24,8 +24,20 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
         ),
         (
             "language",
-            vec![json!("en"), json!("de"), json!("fr"), json!("es"), json!("ru")],
-            vec![json!("it"), json!("DE"), json!("de-DE"), json!(""), json!(1)],
+            vec![
+                json!("en"),
+                json!("de"),
+                json!("fr"),
+                json!("es"),
+                json!("ru"),
+            ],
+            vec![
+                json!("it"),
+                json!("DE"),
+                json!("de-DE"),
+                json!(""),
+                json!(1),
+            ],
         ),
         (
             "languageSelected",
@@ -324,6 +336,7 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
             vec![json!(0.5), json!(2), json!("1")],
         ),
         ("backgroundDownloads", vec![json!(false)], vec![json!("no")]),
+        ("autoPredownload", vec![json!(false)], vec![json!(1)]),
     ]
 }
 

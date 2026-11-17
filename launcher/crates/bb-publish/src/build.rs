@@ -22,6 +22,9 @@ pub struct BuildOptions<'a> {
     pub mpq: Option<&'a dyn MpqLister>,
     /// Override `createdAt` (tests); default now.
     pub now: Option<String>,
+    /// Pre-download (§3.13): publish as a scheduled release that goes live at this RFC 3339 UTC time
+    /// (`channels/<ch>.scheduled.json` only; see [`crate::ops::go_live`]). Must be in the future.
+    pub go_live: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -37,6 +40,8 @@ pub struct BuildReport {
     pub version: String,
     pub channel: String,
     pub sequence: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub go_live: Option<String>,
     pub dry_run: bool,
     pub files: usize,
     pub total_bytes: u64,
@@ -53,10 +58,14 @@ pub struct BuildReport {
 impl BuildReport {
     pub fn print(&self) {
         println!(
-            "release {} → {} (sequence {}){}",
+            "release {} → {} (sequence {}){}{}",
             self.version,
             self.channel,
             self.sequence,
+            self.go_live
+                .as_deref()
+                .map(|g| format!(" scheduled, goes live {g}"))
+                .unwrap_or_default(),
             if self.dry_run { " [dry run]" } else { "" }
         );
         println!("  files: {}  total: {} bytes", self.files, self.total_bytes);
@@ -440,6 +449,45 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
             def.version
         )));
     }
+    for ch in feed.scheduled_channels()? {
+        if let Some(s) = feed.scheduled(&ch)?
+            && s.version == def.version
+        {
+            return Err(PublishError::Validation(format!(
+                "release {} is already scheduled on {ch} (goes live {})",
+                def.version,
+                s.go_live.unwrap_or_default()
+            )));
+        }
+    }
+    let go_live = match &opts.go_live {
+        None => None,
+        Some(g) => {
+            let g = crate::ops::parse_go_live(g)?;
+            let now = opts
+                .now
+                .as_deref()
+                .map(crate::ops::parse_go_live)
+                .transpose()?;
+            let now = now.unwrap_or_else(bb_update::now_rfc3339);
+            if g <= now {
+                return Err(PublishError::Validation(format!(
+                    "--go-live {g} is not in the future (now {now}); publish without it to release now"
+                )));
+            }
+            if let Some(s) = feed.scheduled(&def.channel)? {
+                return Err(PublishError::Validation(format!(
+                    "channel {} already has release {} scheduled (goes live {}); run `unschedule --channel {}` first",
+                    def.channel,
+                    s.version,
+                    s.go_live.unwrap_or_default(),
+                    def.channel
+                )));
+            }
+            report.go_live = Some(g.clone());
+            Some(g)
+        }
+    };
 
     let notes = match (&def.notes_file, &def.notes) {
         (Some(f), _) => std::fs::read_to_string(resolve(&base, f)).map_err(io(f))?,
@@ -457,6 +505,7 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
         sequence,
         created_at: opts.now.clone().unwrap_or_else(bb_update::now_rfc3339),
         expires_at: def.expires_at.clone(),
+        go_live,
         minimum_launcher_version: def.minimum_launcher_version.clone(),
         previous_version: current.map(|c| c.version),
         rollback_of: None,
@@ -561,7 +610,8 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
     })
 }
 
-/// Full build: prepare, then (unless dry run) objects → release → history → channel pointer.
+/// Full build: prepare, then (unless dry run) objects → release → history → channel pointer; with
+/// `go_live`, objects → scheduled pointer.
 pub fn build(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
     let p = prepare(def_path, opts)?;
     if opts.dry_run {
@@ -573,6 +623,11 @@ pub fn build(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
     let feed = FeedDir::new(opts.feed);
     for f in &p.manifest.files {
         feed.put_object(&p.sources[&f.sha256], &f.sha256, f.size)?;
+    }
+    if p.manifest.go_live.is_some() {
+        // scheduled: objects + scheduled pointer only; release, history and channel pointer at go-live
+        feed.publish_scheduled(&p.manifest, signer)?;
+        return Ok(p);
     }
     let bytes = p.manifest.to_json_bytes();
     feed.write_signed(&FeedDir::release_rel(&p.manifest.version), &bytes, signer)?;

@@ -2,6 +2,8 @@
 // (first written for ui-v2 "Forgelight"). The facade maps the raw shell commands/events
 // (`../types.ts`) onto these. Fields that only a P16.5 server API can fill are documented as such.
 
+import type { PredownloadState } from "./predownload-logic";
+export type { PredownloadPhase, PredownloadState } from "./predownload-logic";
 export type ProfileId = "pristine" | "hd";
 export type Channel = "stable" | "test";
 /** UI languages (ui-v3 src/lib/i18n; the shell validates the same list, src-tauri settings.rs LANGUAGES). */
@@ -100,6 +102,8 @@ export interface EngineState {
   /** The channel the installed client release came from (state.json); null = nothing installed. When it differs
    *  from `channel` the installed build is NOT the selected channel's (P16.6: the card read "Live" over a PTR build). */
   installedChannel: Channel | null;
+  /** The channel's next release, scheduled for a later go-live (pre-download, LAUNCHER.md §3.13); null = none. */
+  predownload: PredownloadState | null;
 }
 
 export type RealmOnline = "online" | "login-only" | "offline" | "unknown";
@@ -445,6 +449,8 @@ export interface QolSettings {
   limitWhilePlayingKbps: number;
   updateSchedule: { enabled: boolean; from: string; to: string };
   backgroundDownloads: boolean;
+  /** "Pre-download upcoming patches automatically" (default on). */
+  autoPredownload: boolean;
   /** "default" = leave Config.wtf as it is. */
   windowMode: "default" | "fullscreen" | "windowed" | "borderless";
   resolution: string;

@@ -132,6 +132,10 @@ export const engine = {
   pause: () => call<void>("engine_pause"),
   /** Re-runs the paused / failed op; finished objects are not downloaded again. */
   resume: () => call<void>("engine_resume"),
+  /** Pre-download the channel's scheduled release in the background (never applied before its go-live). */
+  predownloadStart: (profile?: ProfileId) => call<void>("predownload_start", { profile }),
+  /** Pause the pre-download; the partial files stay and `predownloadStart` resumes. */
+  predownloadPause: () => call<void>("predownload_pause"),
   /** Live limit for the running download (KiB/s, 0 = unlimited); settings unchanged. */
   setBandwidth: (kbps: number) => call<void>("engine_set_bandwidth", { kbps }),
   /** Pin the previous release and install it (one-PC rollback). */

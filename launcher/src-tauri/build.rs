@@ -32,6 +32,8 @@ fn main() {
             "engine_update",
             "engine_repair",
             "engine_pause",
+            "predownload_start",
+            "predownload_pause",
             "engine_resume",
             "engine_set_bandwidth",
             "engine_verify",

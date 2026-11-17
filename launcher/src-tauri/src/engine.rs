@@ -56,6 +56,12 @@ pub struct Shell {
     pub last_exit: Mutex<Option<bb_client::process::GameExit>>,
     pub epoch: Instant,
     pub launcher_dir: Option<PathBuf>,
+    /// Pre-download of a scheduled release (§3.13, `crate::predownload`): its own slot, cancel flag and
+    /// progress, so Play stays available while it runs.
+    pub predl: Mutex<Option<OpInfo>>,
+    pub predl_cancel: Mutex<Arc<AtomicBool>>,
+    pub predl_progress: Mutex<Option<Value>>,
+    pub predl_stopped: Mutex<Option<crate::predownload::Stopped>>,
 }
 
 impl Shell {
@@ -71,6 +77,10 @@ impl Shell {
             last_exit: Mutex::new(None),
             epoch: Instant::now(),
             launcher_dir,
+            predl: Mutex::new(None),
+            predl_cancel: Mutex::new(Arc::new(AtomicBool::new(false))),
+            predl_progress: Mutex::new(None),
+            predl_stopped: Mutex::new(None),
         }
     }
     fn ms(&self) -> u128 {
@@ -180,7 +190,7 @@ pub(crate) fn feed_cfg(app: &AppHandle, s: &Settings) -> Result<FeedConfig, CmdE
     })
 }
 
-fn spec_for(s: &Settings, profile: &str) -> Result<ProfileSpec, CmdError> {
+pub(crate) fn spec_for(s: &Settings, profile: &str) -> Result<ProfileSpec, CmdError> {
     let p = s
         .profiles
         .get(profile)
@@ -201,7 +211,7 @@ fn spec_for(s: &Settings, profile: &str) -> Result<ProfileSpec, CmdError> {
     Ok(spec)
 }
 
-fn resolve_profile(s: &Settings, p: Option<String>) -> String {
+pub(crate) fn resolve_profile(s: &Settings, p: Option<String>) -> String {
     p.unwrap_or_else(|| s.active_profile.clone())
 }
 
@@ -233,7 +243,7 @@ fn release_info(r: &Release) -> Value {
         "notes": m.notes, "files": m.files.len(), "bytes": m.total_size(),
         "previousVersion": m.previous_version, "rollbackOf": m.rollback_of,
         "minimumLauncherVersion": m.minimum_launcher_version, "clearCache": m.clear_cache,
-        "components": m.components, "offline": r.offline,
+        "components": m.components, "offline": r.offline, "goLive": m.go_live,
     })
 }
 
@@ -266,6 +276,12 @@ pub fn engine_state(app: AppHandle) -> Value {
         "lastExit": *sh.last_exit.lock().expect("exit"),
         "resumable": sh.resumable.lock().expect("res").as_ref().map(|(k, p)| json!({"kind": k, "profile": p})),
         "bandwidthKbps": sh.bandwidth.load(Ordering::Relaxed),
+        "predownload": {
+            "op": *sh.predl.lock().expect("predl"),
+            "progress": *sh.predl_progress.lock().expect("predl"),
+            "stopped": sh.predl_stopped.lock().expect("predl").as_ref()
+                .map(|x| json!({"profile": x.profile, "reason": x.reason, "message": x.message})),
+        },
         "activeProfile": s.active_profile,
         "profiles": profiles,
     })
@@ -490,15 +506,21 @@ fn start_op_with(
         *sh.cancel.lock().expect("cancel") = Arc::new(AtomicBool::new(false));
         *sh.resumable.lock().expect("res") = None;
     }
+    // one writer in downloads/: a running pre-download pauses now and resumes after this op (§3.13)
+    let interrupted = crate::predownload::stop(&app, "update");
     let kind = kind.to_string();
     emit_state(
         &app,
         json!({"event": "started", "kind": kind, "profile": profile}),
     );
     tauri::async_runtime::spawn(async move {
+        if interrupted {
+            crate::predownload::wait_idle(&app, Duration::from_secs(30)).await;
+        }
         let r = run_op(&app, &kind, &spec, &cfg, &s).await;
         let sh = app.state::<Shell>();
         *sh.op.lock().expect("op") = None;
+        crate::predownload::resume_after_op(&app);
         match r {
             Ok(v) => {
                 tracing::info!(kind, profile = spec.id, "engine op finished");
@@ -604,13 +626,34 @@ pub async fn engine_check(
     let spec = spec_for(&s, &profile)?;
     let cfg = feed_cfg(&app, &s)?;
     let sh = app.state::<Shell>();
-    let rel = sh.engine.fetch_or_cached(&cfg).await.map_err(err)?;
+    let fetched = match sh.engine.fetch_full(&cfg).await {
+        Ok(f) => f,
+        Err(e) if e.code == "feed_unreachable" || e.code == "feed_busy" => {
+            tracing::warn!(error = %e, "feed unreachable; using the cached release");
+            service::Fetched {
+                current: sh.engine.cached(&cfg).map_err(err)?,
+                upcoming: None,
+                scheduled_checked: false,
+            }
+        }
+        Err(e) => return Err(err(e)),
+    };
+    // a pre-download the feed no longer schedules (cancelled / superseded / installed) is discarded
+    if fetched.scheduled_checked
+        && sh.predl.lock().expect("predl").is_none()
+        && let Err(e) = service::reconcile_predownload(&spec, &fetched)
+    {
+        tracing::warn!(code = e.code, "pre-download reconcile: {}", e.message);
+    }
+    let scheduled = crate::predownload::status_json(&app, &profile, &fetched).await;
+    let rel = fetched.current;
     let mode = match mode.as_deref() {
         Some("repair") => PlanMode::Repair,
         _ => PlanMode::Update,
     };
     let plan = service::check(&spec, &rel, mode).await.map_err(err)?;
     Ok(json!({
+        "scheduled": scheduled,
         "release": release_info(&rel),
         "needsUpdate": plan.needs_update,
         "add": plan.add.iter().map(|c| &c.path).collect::<Vec<_>>(),
@@ -1505,18 +1548,22 @@ pub fn open_folder(app: AppHandle, kind: String, profile: Option<String>) -> Res
 
 /// Every `checkIntervalMinutes`: check the active profile; if an update exists, notify, and
 /// download it in the background when inside the update window and the game is not running.
+/// A scheduled release (§3.13) is pre-downloaded when `autoPredownload` allows, and the loop wakes at its
+/// `goLive`, so a fully pre-downloaded release (nothing left to download) is applied right away, outside
+/// the update window too.
 pub fn start_scheduler(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(Duration::from_secs(5)).await;
         loop {
             let s = settings_of(&app);
+            let mut checked = None;
             if s.auto_check_updates
                 && !s.feed_url.is_empty()
                 && s.profiles.contains_key(&s.active_profile)
                 && let Ok(v) = engine_check(app.clone(), None, None).await
-                && v["needsUpdate"] == json!(true)
             {
-                {
+                let hour = bb_client::system::local_hour();
+                if v["needsUpdate"] == json!(true) {
                     let _ = app.emit(
                         "notice",
                         json!({"kind": "update-available", "release": v["release"]}),
@@ -1524,8 +1571,9 @@ pub fn start_scheduler(app: AppHandle) {
                     let sh = app.state::<Shell>();
                     let idle = sh.op.lock().expect("op").is_none()
                         && sh.game.lock().expect("game").is_none();
-                    let hour = bb_client::system::local_hour();
-                    if idle && s.background_downloads && s.update_window.allows(hour) {
+                    // pre-downloaded: nothing to fetch, so the window (a download rule) does not apply
+                    let staged = v["downloadBytes"] == json!(0);
+                    if idle && s.background_downloads && (staged || s.update_window.allows(hour)) {
                         let _ = start_op(app.clone(), "update", s.active_profile.clone(), vec![]);
                     } else if idle && s.background_downloads {
                         let _ = app.emit(
@@ -1533,10 +1581,16 @@ pub fn start_scheduler(app: AppHandle) {
                             json!({"kind": "update-scheduled", "window": s.update_window}),
                         );
                     }
+                } else {
+                    crate::predownload::scheduler_step(&app, &v, hour);
                 }
+                checked = Some(v);
             }
-            tokio::time::sleep(Duration::from_secs(
-                s.check_interval_minutes.max(15) as u64 * 60,
+            let interval = Duration::from_secs(s.check_interval_minutes.max(15) as u64 * 60);
+            tokio::time::sleep(crate::predownload::next_wake(
+                checked.as_ref(),
+                interval,
+                time::OffsetDateTime::now_utc(),
             ))
             .await;
         }
@@ -1594,8 +1648,11 @@ fn tray_switch_profile(app: &AppHandle, profile: &str) {
     }
 }
 
-/// Tray "Pause / resume updates".
+/// Tray "Pause / resume updates" (a running pre-download pauses too).
 fn tray_pause_resume(app: &AppHandle) {
+    if crate::predownload::stop(app, "paused") {
+        return;
+    }
     let running = app.state::<Shell>().op.lock().expect("op").is_some();
     let r = if running {
         engine_pause(app.clone())

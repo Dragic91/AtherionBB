@@ -13,6 +13,7 @@ import type {
   GameExit,
   Notice,
   OpResult,
+  PredownloadEvent,
   ProfileId,
   Progress,
   Settings,
@@ -22,6 +23,10 @@ export const bootstrapInfo = writable<Bootstrap | null>(null);
 export const settings = writable<Settings | null>(null);
 export const snapshot = writable<EngineSnapshot | null>(null);
 export const progress = writable<Progress | null>(null);
+/** Pre-download progress (`predownload-progress`), separate from the update's. */
+export const predownloadProgress = writable<Progress | null>(null);
+/** Last `predownload-state` event (the facade re-checks on it). */
+export const predownloadEvent = writable<PredownloadEvent | null>(null);
 export const lastResult = writable<OpResult | null>(null);
 export const lastError = writable<CommandError | null>(null);
 export const lastExit = writable<GameExit | null>(null);
@@ -43,6 +48,7 @@ export async function refresh(): Promise<void> {
     const snap = await engine.state();
     snapshot.set(snap);
     if (snap.progress && snap.op) progress.set(snap.progress);
+    predownloadProgress.set(snap.predownload?.op ? (snap.predownload.progress ?? null) : null);
   } catch (e) {
     lastError.set(asError(e));
   }
@@ -68,6 +74,14 @@ export async function startEngine(pollMs = 2000): Promise<() => void> {
       } else if (p.event === "failed") {
         lastError.set(p.error);
       }
+      void refresh();
+    }),
+  );
+  un.push(await listen<Progress>("predownload-progress", (e) => predownloadProgress.set(e.payload)));
+  un.push(
+    await listen<PredownloadEvent>("predownload-state", (e) => {
+      predownloadEvent.set(e.payload);
+      if (e.payload.event !== "started") predownloadProgress.set(null);
       void refresh();
     }),
   );

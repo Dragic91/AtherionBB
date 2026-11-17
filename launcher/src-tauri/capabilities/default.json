@@ -31,6 +31,8 @@
     "allow-engine-update",
     "allow-engine-repair",
     "allow-engine-pause",
+    "allow-predownload-start",
+    "allow-predownload-pause",
     "allow-engine-resume",
     "allow-engine-set-bandwidth",
     "allow-engine-verify",
