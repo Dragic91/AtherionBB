@@ -49,6 +49,7 @@ if (-not $SkipUi) {
     $ui3 = Join-Path $PSScriptRoot 'ui-v3'
     Run 'ui-v3: npm ci' 'npm ci --no-audit --no-fund' $ui3
     Run 'ui-v3: svelte-check' 'npm run check' $ui3
+    Run 'ui-v3: i18n dictionaries (every key in de/fr/es/ru, placeholders, plurals)' 'npm run i18n' $ui3
     # P20.16 shop: the mock build drives the shop UI tests (buy, gift, wishlist, badge, keyboard-only purchase, offline,
     # test payment, public build) and the axe check of every page and shop state; the real build below replaces it
     Run 'ui-v3: build:mock (shop tests + axe)' 'npm run build:mock' $ui3
