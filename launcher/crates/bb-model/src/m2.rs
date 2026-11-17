@@ -28,11 +28,48 @@ pub struct Texture {
     pub file: String,
 }
 
+/// A point where another model attaches (helm, shoulders, weapons ...), in model space at the bind pose.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Attachment {
+    /// 0 shield/left wrist, 1 right hand, 2 left hand, 5 right shoulder, 6 left shoulder, 11 helm, ...
+    pub id: u32,
+    pub bone: u16,
+    pub pos: [f32; 3],
+}
+
 #[derive(Debug, Clone)]
 pub struct Model {
     pub vertices: Vec<Vertex>,
     pub textures: Vec<Texture>,
     pub texture_lookup: Vec<u16>,
+    pub attachments: Vec<Attachment>,
+    /// Bone pivots (model space, bind pose).
+    pub bone_pivots: Vec<[f32; 3]>,
+    /// Parent bone per bone (-1: root).
+    pub bone_parents: Vec<i16>,
+}
+
+impl Model {
+    /// An attachment's model-space position. Some attachments (the hands, for one) store (0, 0, 0) on a bone whose
+    /// own pivot is also 0 in the bind pose: their position is then the nearest ancestor bone's pivot.
+    pub fn attachment(&self, id: u32) -> Option<[f32; 3]> {
+        let a = self.attachments.iter().find(|a| a.id == id)?;
+        let zero = |p: &[f32; 3]| p.iter().all(|v| v.abs() < 1e-5);
+        if zero(&a.pos) {
+            let mut bone = a.bone as i32;
+            for _ in 0..self.bone_pivots.len() {
+                let Some(p) = self.bone_pivots.get(bone as usize) else { break };
+                if !zero(p) {
+                    return Some(*p);
+                }
+                bone = self.bone_parents.get(bone as usize).map_or(-1, |&b| b as i32);
+                if bone < 0 {
+                    break;
+                }
+            }
+        }
+        Some(a.pos)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -88,6 +125,10 @@ impl Reader<'_> {
 const V264_VERTICES: usize = 0x3C;
 const V264_TEXTURES: usize = 0x50;
 const V264_TEXTURE_LOOKUP: usize = 0x80;
+const V264_ATTACHMENTS: usize = 0xF0;
+const V264_BONES: usize = 0x2C;
+const V264_BONE_SIZE: usize = 88;
+const V264_BONE_PIVOT: usize = 76;
 
 pub fn parse_model(bytes: &[u8]) -> Result<Model, M2Error> {
     let r = Reader(bytes);
@@ -119,7 +160,36 @@ pub fn parse_model(bytes: &[u8]) -> Result<Model, M2Error> {
             Ok(Texture { kind: r.u32(o)?, file: String::from_utf8_lossy(&name[..end]).into_owned() })
         })
         .collect::<Result<_, M2Error>>()?;
-    Ok(Model { vertices, textures, texture_lookup: r.u16s(V264_TEXTURE_LOOKUP, "texture lookup")? })
+    let attachments = match r.array(V264_ATTACHMENTS, 40, "attachments") {
+        Ok((na, oa)) => (0..na)
+            .map(|i| {
+                let o = oa + i * 40;
+                Ok(Attachment { id: r.u32(o)?, bone: r.u16(o + 4)?, pos: [r.f32(o + 8)?, r.f32(o + 12)?, r.f32(o + 16)?] })
+            })
+            .collect::<Result<_, M2Error>>()?,
+        Err(_) => vec![],
+    };
+    let (bone_pivots, bone_parents) = match r.array(V264_BONES, V264_BONE_SIZE, "bones") {
+        Ok((nb, ob)) => {
+            let pivots = (0..nb)
+                .map(|i| {
+                    let o = ob + i * V264_BONE_SIZE + V264_BONE_PIVOT;
+                    Ok([r.f32(o)?, r.f32(o + 4)?, r.f32(o + 8)?])
+                })
+                .collect::<Result<_, M2Error>>()?;
+            let parents = (0..nb).map(|i| Ok(r.u16(ob + i * V264_BONE_SIZE + 8)? as i16)).collect::<Result<_, M2Error>>()?;
+            (pivots, parents)
+        }
+        Err(_) => (vec![], vec![]),
+    };
+    Ok(Model {
+        vertices,
+        textures,
+        texture_lookup: r.u16s(V264_TEXTURE_LOOKUP, "texture lookup")?,
+        attachments,
+        bone_pivots,
+        bone_parents,
+    })
 }
 
 pub fn parse_skin(bytes: &[u8]) -> Result<Skin, M2Error> {

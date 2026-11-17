@@ -13,6 +13,9 @@ pub enum Region {
     LegUpper,
     LegLower,
     Foot,
+    /// Face and scalp textures (CharSections), not item regions.
+    FaceUpper,
+    FaceLower,
 }
 
 impl Region {
@@ -39,6 +42,8 @@ impl Region {
             Region::LegUpper => (128, 96, 128, 64),
             Region::LegLower => (128, 160, 128, 64),
             Region::Foot => (128, 224, 128, 32),
+            Region::FaceUpper => (0, 160, 128, 32),
+            Region::FaceLower => (0, 192, 128, 64),
         }
     }
 
@@ -52,6 +57,7 @@ impl Region {
             Region::LegUpper => "LegUpperTexture",
             Region::LegLower => "LegLowerTexture",
             Region::Foot => "FootTexture",
+            Region::FaceUpper | Region::FaceLower => "",
         }
     }
 
@@ -112,6 +118,9 @@ mod tests {
         }
         assert!(cover.iter().all(|&c| c <= 1), "regions overlap");
         assert_eq!(cover.iter().filter(|&&c| c == 1).count(), 256 * 256 - 128 * 96, "face area left free");
+        let (_, fy, _, fh) = Region::FaceUpper.rect();
+        let (_, ly, _, lh) = Region::FaceLower.rect();
+        assert_eq!((fy, fh + lh, ly + lh), (160, 96, 256), "face regions fill that area");
     }
 
     #[test]
