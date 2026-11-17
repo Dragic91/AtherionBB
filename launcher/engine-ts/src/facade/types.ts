@@ -41,6 +41,35 @@ export interface Progress {
   current: string[];
 }
 
+// ---------------------------------------------------------------- bug reports (bb-api POST /v1/bugs, GET /v1/bugs/mine)
+export type BugCategory = "gameplay" | "quest" | "item" | "npc" | "launcher" | "website" | "other";
+export type BugStatus = "open" | "confirmed" | "fixed" | "wontfix";
+/** The "Report a bug" form. `characterGuid` = one of the account's characters (null = none). */
+export interface BugForm {
+  category: BugCategory | "";
+  title: string;
+  body: string;
+  characterGuid: number | null;
+  zone?: string;
+  /** Installed client release (engine state `installedVersion`); the shell adds the launcher version itself. */
+  clientVersion?: string | null;
+}
+export interface BugReport {
+  id: number;
+  category: BugCategory;
+  title: string;
+  body: string;
+  character: string | null;
+  zone: string | null;
+  status: BugStatus;
+  /** Short public answer from the team. */
+  staffNote: string | null;
+  source: "launcher" | "web";
+  diagnosticsAttached: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface CommandError {
   code: string;
   message: string;

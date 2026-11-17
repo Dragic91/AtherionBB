@@ -103,6 +103,14 @@ per_account_per_min = 6
 per_account_per_hour = 60
 per_ip_per_min = 20
 
+[bugs]
+# Bug reports from the launcher and the website (POST /v1/bugs; table bb_web.bug_report, migration 0006).
+enabled = true
+per_account_per_hour = 5
+per_account_per_day = 20
+staff_min_gmlevel = 2                    # GET/PATCH /v1/bugs/admin*: gmlevel >= this (2 = SEC_GAMEMASTER) …
+staff_accounts = []                      # … or one of these account names
+
 [dev]
 endpoints = false                       # /__dev/outbox, /__mock/* (loopback + outbox mode only)
 allow_fixture_reset = false              # /__mock/reset re-seeds fixtures (only when every schema ends in _test)

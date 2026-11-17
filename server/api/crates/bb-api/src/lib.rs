@@ -186,8 +186,16 @@ pub fn router(st: AppState) -> Router {
         .nest("/api", hook)
         .layer(axum::extract::DefaultBodyLimit::max(WEBHOOK_BODY_LIMIT))
         .layer(tower_http::limit::RequestBodyLimitLayer::new(WEBHOOK_BODY_LIMIT));
+    // bug reports: description (≤ 8000 code points) + diagnostics summary (≤ 32 KiB) need more than the default limit
+    let bugs = routes::bugs::router();
+    let bugs = Router::new()
+        .merge(bugs.clone())
+        .nest("/api", bugs)
+        .layer(axum::extract::DefaultBodyLimit::max(routes::bugs::BODY_LIMIT_BYTES))
+        .layer(tower_http::limit::RequestBodyLimitLayer::new(routes::bugs::BODY_LIMIT_BYTES));
     let app = app
         .merge(hook)
+        .merge(bugs)
         .fallback(|| async { ApiError::new(StatusCode::NOT_FOUND, "not_found", "No such endpoint") })
         .with_state(st);
     security_headers(app)

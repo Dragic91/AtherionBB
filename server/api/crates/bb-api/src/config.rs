@@ -30,6 +30,7 @@ pub struct Config {
     pub worlddb: WorldDbCfg,
     pub shop: ShopCfg,
     pub launch: LaunchCfg,
+    pub bugs: BugsCfg,
     pub dev: DevCfg,
 }
 
@@ -268,6 +269,19 @@ pub struct LaunchCfg {
     pub per_ip_per_min: u32,
 }
 
+/// Bug reports from the launcher and the website (POST /v1/bugs, GET /v1/bugs/mine, staff /v1/bugs/admin*).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct BugsCfg {
+    /// Off → POST /v1/bugs answers 503 `unavailable` (listing your own reports keeps working).
+    pub enabled: bool,
+    pub per_account_per_hour: u32,
+    pub per_account_per_day: u32,
+    /// Staff listing / status changes: gmlevel ≥ this (default 2 = SEC_GAMEMASTER) or an account named here.
+    pub staff_min_gmlevel: u8,
+    pub staff_accounts: Vec<String>,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct DevCfg {
@@ -296,6 +310,7 @@ impl Default for Config {
             worlddb: WorldDbCfg::default(),
             shop: ShopCfg::default(),
             launch: LaunchCfg::default(),
+            bugs: BugsCfg::default(),
             dev: DevCfg::default(),
         }
     }
@@ -513,6 +528,18 @@ impl Default for LimitsCfg {
             reads_per_min: 120,
             services_per_hour: 10,
             lockout_after_failures: 10,
+        }
+    }
+}
+
+impl Default for BugsCfg {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            per_account_per_hour: 5,
+            per_account_per_day: 20,
+            staff_min_gmlevel: 2,
+            staff_accounts: vec![],
         }
     }
 }
@@ -764,6 +791,9 @@ impl Config {
         }
         if self.launch.per_account_per_min == 0 || self.launch.per_account_per_hour == 0 || self.launch.per_ip_per_min == 0 {
             return Err("launch.* rate limits must be > 0".into());
+        }
+        if self.bugs.per_account_per_hour == 0 || self.bugs.per_account_per_day == 0 {
+            return Err("bugs.* rate limits must be > 0".into());
         }
         if self.captcha.maxnumber < 1000 {
             return Err("captcha.maxnumber must be ≥ 1000".into());

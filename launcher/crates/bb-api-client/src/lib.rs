@@ -848,6 +848,20 @@ impl ApiClient {
         )
         .await
     }
+    // ---- bug reports
+    /// `POST /v1/bugs {category, title, body, characterGuid?, zone?, clientVersion?, launcherVersion?, diagnostics?}`
+    /// → 201 `{id, status, createdAt}`; 400 `invalid_input` (+ field/fields), 429 `rate_limited`, 503 `unavailable`
+    /// (reports closed), 404 (an older bb-api without the route).
+    pub async fn bug_submit(&self, report: &Value) -> Result<Value, ApiError> {
+        let body = serde_json::to_vec(report)
+            .map_err(|e| ApiError::new("invalid_input", e.to_string()))?;
+        self.json(Method::POST, &["v1", "bugs"], &[], Some(body), true)
+            .await
+    }
+    /// `GET /v1/bugs/mine` → `{reports:[{id, category, title, body, character, zone, status, staffNote, createdAt, …}]}`.
+    pub async fn bugs_mine(&self) -> Result<Value, ApiError> {
+        self.get(&["v1", "bugs", "mine"], &[], true).await
+    }
     /// `GET /v1/account/stats` → `{characters, maxLevel, maxLevelCount, playedSec, money, honorKills, achievements,
     /// byClass:[{name,count}], byRace, byLevelBand:[{band,count}], table:[character]}`.
     pub async fn stats(&self) -> Result<Value, ApiError> {

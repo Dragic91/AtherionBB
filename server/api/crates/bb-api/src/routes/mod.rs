@@ -2,6 +2,7 @@
 
 pub mod account;
 pub mod armory;
+pub mod bugs;
 pub mod characters;
 pub mod content;
 pub mod dev;

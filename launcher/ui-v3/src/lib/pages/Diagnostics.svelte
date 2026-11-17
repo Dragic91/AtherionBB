@@ -47,6 +47,7 @@
     </div>
     <div class="toolbar">
       <button class="btn" onclick={load}><Icon name="refresh" size={15} />Run checks again</button>
+      <button class="btn" onclick={() => app.go("bugs")}><Icon name="bug" size={15} />Report a bug</button>
       <button class="btn" onclick={async () => copy(await engine.diagnosticsSummary(), "Summary")}><Icon name="copy" size={15} />Copy summary</button>
       <button class="btn gold" onclick={() => (showExport = !showExport)} aria-expanded={showExport}><Icon name="download" size={15} />Export diagnostics</button>
     </div>

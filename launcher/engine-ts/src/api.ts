@@ -222,6 +222,13 @@ export const account = {
   /** Moves the offline character to its hearthstone bind point (per-character cooldown). */
   characterUnstuck: (guid: number) =>
     call<{ guid: number; mapId: number; zoneId: number; zone: string | null; nextAvailableAt: string }>("character_unstuck", { guid }),
+  /** POST /v1/bugs. `attachDiagnostics` = the shell adds the redacted 10-line diagnostics summary (never logs/files). */
+  bugSubmit: (
+    report: { category: string; title: string; body: string; characterGuid?: number; zone?: string; clientVersion?: string },
+    attachDiagnostics: boolean,
+  ) => call<{ id: number; status: string; createdAt: string }>("bug_report_submit", { report, attachDiagnostics }),
+  /** GET /v1/bugs/mine: the account's reports (newest 50) with status. */
+  bugsMine: () => call<{ reports: Record<string, unknown>[] }>("bug_reports_mine"),
   stats: () => call<AccountStats>("account_stats"),
   friends: () => call<FriendList[]>("account_friends"),
   feedChannels: () => call<{ channels: FeedChannelInfo[] }>("feed_channels"),

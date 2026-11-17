@@ -256,6 +256,9 @@ value, never hard-coded in content.
 - **Bug report:** what makes a good report (steps, character name, time, launcher diagnostics export — LAUNCHER §2.12),
   template to copy, link to the tracker (config `BUG_TRACKER_URL`; Discord forum channel or a Git issue tracker — owner
   decision P18.2), security issues → `security.txt` contact, never in public.
+  CHANGED 2026-11-17: logged-in players also get a form on `/bugs` (island `BugReport.svelte`: category, title, description,
+  optional character + zone) that posts to bb-api `POST /v1/bugs`, plus "My reports" with status (`GET /v1/bugs/mine`); the
+  launcher has the same flow ("Report a bug", with an optional redacted diagnostics summary). Contract: `server/api/README.md`.
 - **Legal / Privacy:** owner-supplied text (P17.6); the privacy page is generated in part from §6.3's data table so it can
   not drift.
 - **404:** carved-stone "This passage is sealed" illustration, search box (features + news static index), links home.

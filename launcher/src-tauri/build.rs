@@ -73,6 +73,8 @@ fn main() {
             "character_delete",
             "character_restore",
             "character_unstuck",
+            "bug_report_submit",
+            "bug_reports_mine",
             "account_stats",
             "account_friends",
             "armory_search",
