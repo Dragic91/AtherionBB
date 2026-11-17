@@ -295,6 +295,7 @@ pub fn run() {
             art::client_art_status,
             art::client_art_extract,
             model::model_status,
+            model::talent_data,
             shop::shop_config,
             shop::shop_catalog,
             shop::shop_offer,

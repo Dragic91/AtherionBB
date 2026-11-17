@@ -14,6 +14,7 @@
 //! | `atherion://shop/<sku>` | Shop offer (`sku` = `[a-z0-9-]{1,64}`) |
 //! | `atherion://news/<id>` | News article (`id` = `[a-z0-9-]{1,64}`) |
 //! | `atherion://play` | Game page |
+//! | `atherion://talents/<code>` | Talent Builder with that build (`code` = a bb-model `talentcalc` build code, e.g. `1-3052-55.45`) |
 //!
 //! One trailing `/` is tolerated (some browsers add it); a query, fragment, user, port or extra path segment is not.
 //! The accepted link is kept as "pending" (the UI takes it with `deep_link_take` once it has loaded, so a cold start
@@ -28,7 +29,7 @@ use tauri::{AppHandle, Emitter, Manager};
 pub const SCHEME: &str = "atherion";
 /// Event the UI listens to; payload = [`DeepLink`].
 pub const EVENT: &str = "deep-link";
-/// Longest raw link looked at (the longest valid one is `atherion://shop/` + 64 + `/` = 81 chars).
+/// Longest raw link looked at (`atherion://talents/` + a build code of up to 109 characters; shop/news links are 81 at most).
 pub const MAX_LEN: usize = 128;
 
 /// A validated deep link, serialised as `{ "kind": "armory", "name": "Thorgrim" }` etc.
@@ -39,6 +40,7 @@ pub enum DeepLink {
     Shop { sku: String },
     News { id: String },
     Play,
+    Talents { code: String },
 }
 
 /// Why a link was ignored (logged only).
@@ -99,7 +101,10 @@ pub fn parse(raw: &str) -> Result<DeepLink, Rejected> {
             .ok_or(Rejected::BadArgument),
         ("shop", Some(a)) if slug_ok(a) => Ok(DeepLink::Shop { sku: a.to_string() }),
         ("news", Some(a)) if slug_ok(a) => Ok(DeepLink::News { id: a.to_string() }),
-        ("play" | "armory" | "shop" | "news", _) => Err(Rejected::BadArgument),
+        ("talents", Some(a)) if bb_model::talentcalc::decode(a).is_ok() => Ok(DeepLink::Talents {
+            code: a.to_string(),
+        }),
+        ("play" | "armory" | "shop" | "news" | "talents", _) => Err(Rejected::BadArgument),
         _ => Err(Rejected::UnknownTarget),
     }
 }
@@ -185,6 +190,28 @@ mod tests {
         );
         assert!(parse(&format!("atherion://armory/{}", "A".repeat(12))).is_ok());
         assert!(parse(&format!("atherion://shop/{}", "a".repeat(64))).is_ok());
+        assert_eq!(
+            parse("atherion://talents/1-3052-55.45"),
+            Ok(DeepLink::Talents {
+                code: "1-3052-55.45".into()
+            })
+        );
+        assert_eq!(
+            parse("atherion://talents/11/"),
+            Ok(DeepLink::Talents { code: "11".into() })
+        );
+    }
+
+    #[test]
+    fn rejects_bad_talent_codes() {
+        for c in ["", "6-55", "1-5a", "1-5.61", "1-1-1-1-1", "1%2D5", "1-5/x"] {
+            assert!(parse(&format!("atherion://talents/{c}")).is_err(), "{c}");
+        }
+        assert_eq!(parse("atherion://talents"), Err(Rejected::BadArgument));
+        assert_eq!(
+            parse(&format!("atherion://talents/1-{}", "5".repeat(120))),
+            Err(Rejected::TooLong)
+        );
     }
 
     #[test]
@@ -274,6 +301,10 @@ mod tests {
         assert_eq!(
             v(DeepLink::News { id: "n".into() }),
             serde_json::json!({"kind": "news", "id": "n"})
+        );
+        assert_eq!(
+            v(DeepLink::Talents { code: "1-5".into() }),
+            serde_json::json!({"kind": "talents", "code": "1-5"})
         );
     }
 
