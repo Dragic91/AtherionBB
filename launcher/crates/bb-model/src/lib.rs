@@ -6,12 +6,15 @@
 //! into the repository, the installer or any upload (D-032): the launcher only renders it on the player's PC.
 
 pub mod compose;
-pub mod dress;
 mod dbc;
+pub mod dress;
 pub mod glb;
 pub mod m2;
 pub mod pose;
+pub mod spelltext;
 mod tables;
+pub mod talentcalc;
+pub mod talents;
 
 pub use dbc::{Dbc, DbcError, Record};
 pub use tables::{CharSection, ItemDisplayInfo, char_sections, item_display_info};
@@ -64,7 +67,9 @@ impl ClientFiles {
     /// The winning copy of `path` (forward or back slashes, any case).
     pub fn read(&mut self, path: &str) -> Result<Vec<u8>, ModelError> {
         let name = path.replace('/', "\\");
-        self.chain.read_file(&name).map_err(|_| ModelError::Missing(name))
+        self.chain
+            .read_file(&name)
+            .map_err(|_| ModelError::Missing(name))
     }
 
     /// A BLP texture, decoded to RGBA (mip 0).
@@ -88,8 +93,14 @@ impl ClientFiles {
         let skin = sections
             .iter()
             .find(|s| s.race == race && s.sex == sex && s.section == 0 && s.color == skin_color)
-            .or_else(|| sections.iter().find(|s| s.race == race && s.sex == sex && s.section == 0))
-            .ok_or_else(|| ModelError::Missing(format!("CharSections skin race {race} sex {sex}")))?;
+            .or_else(|| {
+                sections
+                    .iter()
+                    .find(|s| s.race == race && s.sex == sex && s.section == 0)
+            })
+            .ok_or_else(|| {
+                ModelError::Missing(format!("CharSections skin race {race} sex {sex}"))
+            })?;
         let mut body = self.texture(&skin.texture[0])?;
         for item in items {
             for (i, region) in compose::Region::ALL.into_iter().enumerate() {

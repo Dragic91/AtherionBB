@@ -10,6 +10,7 @@ publish.workspace = true
 [dependencies]
 bb-client.workspace = true
 thiserror.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 png.workspace = true
 wow-mpq = "=0.7.0"

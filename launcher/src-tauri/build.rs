@@ -87,6 +87,7 @@ fn main() {
             "client_art_status",
             "client_art_extract",
             "model_status",
+            "talent_data",
             "launcher_update_check",
             "launcher_update_status",
             "launcher_update_install",

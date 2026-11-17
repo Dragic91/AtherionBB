@@ -4,10 +4,13 @@
 //! (the profile `art::source_profile` picks), read-only. Nothing of it is bundled or uploaded: GLBs live in memory
 //! (LRU, [`MEM_CAP`]) and in `%LOCALAPPDATA%\Bronzebeard\Launcher\model-cache\` only.
 //!
+//! The Talent Builder reads its trees from the same open client (`talent_data`, bb-model `talents`; Spell.dbc is
+//! read once, then dropped) and its icons from `http://bbmodel.localhost/spellicon/<SpellIcon id>.png`.
+//!
 //! Opening the client's MPQ chain takes ~30 s, so it happens once, on a background thread, the first time the
 //! Armory asks (`model_status { start: true }`); until it is ready a look that is not cached answers 503.
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -226,6 +229,10 @@ struct Info {
 struct Client {
     files: ClientFiles,
     tables: Tables,
+    /// Talent Builder trees of the 9 classes (built on first use)
+    talents: Option<Arc<Vec<Value>>>,
+    /// SpellIcon id -> texture path (loaded on first use)
+    spell_icons: Option<HashMap<u32, String>>,
 }
 
 pub struct ModelState {
@@ -267,8 +274,14 @@ fn start(app: &AppHandle, source: &Path) {
     let (app2, client) = (app.clone(), source.to_path_buf());
     std::thread::spawn(move || {
         let t = Instant::now();
-        let r = ClientFiles::open(&client)
-            .and_then(|mut files| Tables::load(&mut files).map(|tables| Client { files, tables }));
+        let r = ClientFiles::open(&client).and_then(|mut files| {
+            Tables::load(&mut files).map(|tables| Client {
+                files,
+                tables,
+                talents: None,
+                spell_icons: None,
+            })
+        });
         let st = app2.state::<ModelState>();
         let ms = t.elapsed().as_millis() as u64;
         let load = match r {
@@ -371,7 +384,11 @@ fn body(origin: &'static str, kind: &str, bytes: &[u8]) -> Response<Vec<u8>> {
 
 /// `/icon/<displayId>.png`: the item icon of an ItemDisplayInfo row, from the player's client.
 pub fn request_icon(path: &str) -> Option<u32> {
-    path.strip_prefix("/icon/")?.strip_suffix(".png")?.parse().ok().filter(|&d| d > 0)
+    path.strip_prefix("/icon/")?
+        .strip_suffix(".png")?
+        .parse()
+        .ok()
+        .filter(|&d| d > 0)
 }
 
 fn respond_icon(app: &AppHandle, origin: &'static str, display: u32) -> Response<Vec<u8>> {
@@ -384,11 +401,22 @@ fn respond_icon(app: &AppHandle, origin: &'static str, display: u32) -> Response
         return body(origin, "image/png", &b);
     }
     let mut client = st.client.lock().expect("model client lock");
-    let ready = st.info.lock().expect("model info lock").source.as_deref() == Some(source.as_path());
+    let ready =
+        st.info.lock().expect("model info lock").source.as_deref() == Some(source.as_path());
     let Some(c) = client.as_mut().filter(|_| ready) else {
-        return text(StatusCode::SERVICE_UNAVAILABLE, origin, "client not open yet");
+        return text(
+            StatusCode::SERVICE_UNAVAILABLE,
+            origin,
+            "client not open yet",
+        );
     };
-    let Some(icon) = c.tables.display.get(&display).map(|d| d.icon.clone()).filter(|i| !i.is_empty()) else {
+    let Some(icon) = c
+        .tables
+        .display
+        .get(&display)
+        .map(|d| d.icon.clone())
+        .filter(|i| !i.is_empty())
+    else {
         return text(StatusCode::NOT_FOUND, origin, "no icon");
     };
     match c.files.texture(&format!("Interface/Icons/{icon}.blp")) {
@@ -398,6 +426,127 @@ fn respond_icon(app: &AppHandle, origin: &'static str, display: u32) -> Response
         }
         Err(e) => text(StatusCode::NOT_FOUND, origin, &e.to_string()),
     }
+}
+
+/// `/spellicon/<id>.png`: a SpellIcon.dbc icon (talents, spells), from the player's client.
+pub fn request_spell_icon(path: &str) -> Option<u32> {
+    path.strip_prefix("/spellicon/")?
+        .strip_suffix(".png")?
+        .parse()
+        .ok()
+        .filter(|&d| d > 0)
+}
+
+fn respond_spell_icon(app: &AppHandle, origin: &'static str, id: u32) -> Response<Vec<u8>> {
+    let Some(source) = crate::art::source_profile(app) else {
+        return text(StatusCode::SERVICE_UNAVAILABLE, origin, "no client folder");
+    };
+    let st = app.state::<ModelState>();
+    let key = format!("spellicon|{}|{id}", source.display());
+    if let Some(b) = st.cache.get(&key) {
+        return body(origin, "image/png", &b);
+    }
+    let mut client = st.client.lock().expect("model client lock");
+    let ready =
+        st.info.lock().expect("model info lock").source.as_deref() == Some(source.as_path());
+    let Some(c) = client.as_mut().filter(|_| ready) else {
+        return text(
+            StatusCode::SERVICE_UNAVAILABLE,
+            origin,
+            "client not open yet",
+        );
+    };
+    if c.spell_icons.is_none() {
+        match c.files.dbc("SpellIcon") {
+            Ok(d) => c.spell_icons = Some(bb_model::talents::spell_icons(&d)),
+            Err(e) => return text(StatusCode::NOT_FOUND, origin, &e.to_string()),
+        }
+    }
+    let Some(path) = c
+        .spell_icons
+        .as_ref()
+        .and_then(|m| m.get(&id))
+        .filter(|p| !p.is_empty())
+        .cloned()
+    else {
+        return text(StatusCode::NOT_FOUND, origin, "no icon");
+    };
+    match c.files.texture(&format!("{path}.blp")) {
+        Ok(img) => {
+            let b = st.cache.put(&key, bb_model::glb::png_bytes(&img));
+            body(origin, "image/png", &b)
+        }
+        Err(e) => text(StatusCode::NOT_FOUND, origin, &e.to_string()),
+    }
+}
+
+fn talent_reply(state: &Value, error: &Value, tree: Value, base: &Value) -> Value {
+    json!({ "state": state, "error": error, "tree": tree, "baseUrl": base })
+}
+
+/// The trees of one class from the open client, or the model service's state while it is not open yet:
+/// `{ state: "ready", tree: {...}, baseUrl }` / `{ state: "loading" | "idle" | "noclient" | "error", error }`.
+fn talents_for(app: &AppHandle, class_id: u8) -> Result<Value, String> {
+    if !bb_model::talents::CLASSES.iter().any(|c| c.0 == class_id) {
+        return Err(format!("unknown class {class_id}"));
+    }
+    let status = model_status(app.clone(), Some(true));
+    let base = &status["baseUrl"];
+    if status["state"] != "ready" {
+        return Ok(talent_reply(
+            &status["state"],
+            &status["error"],
+            Value::Null,
+            base,
+        ));
+    }
+    let st = app.state::<ModelState>();
+    let mut client = st.client.lock().expect("model client lock");
+    let Some(c) = client.as_mut() else {
+        return Ok(talent_reply(
+            &json!("loading"),
+            &Value::Null,
+            Value::Null,
+            base,
+        ));
+    };
+    if c.talents.is_none() {
+        let t = Instant::now();
+        match bb_model::talents::load(&mut c.files) {
+            Ok(classes) => {
+                let sources: Vec<&str> = classes.iter().map(|c| c.source.as_str()).collect();
+                tracing::info!(ms = t.elapsed().as_millis() as u64, sources = ?sources, "talent trees built");
+                let values = classes
+                    .iter()
+                    .map(|c| serde_json::to_value(c).expect("talent trees serialise"))
+                    .collect();
+                c.talents = Some(Arc::new(values));
+            }
+            Err(e) => {
+                tracing::warn!(error = %e, "talent trees could not be read");
+                return Ok(talent_reply(
+                    &json!("error"),
+                    &json!(e.to_string()),
+                    Value::Null,
+                    base,
+                ));
+            }
+        }
+    }
+    let tree = c
+        .talents
+        .as_ref()
+        .and_then(|all| all.iter().find(|t| t["classId"] == class_id).cloned())
+        .unwrap_or(Value::Null);
+    Ok(talent_reply(&json!("ready"), &Value::Null, tree, base))
+}
+
+/// Talent Builder data of one class (`classId` 1-11, the 9 realm classes), read from the player's own client.
+#[tauri::command]
+pub async fn talent_data(app: AppHandle, class_id: u8) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || talents_for(&app, class_id))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 /// The look a request names, or the error status and text (only `/look.glb?...`).
@@ -416,6 +565,9 @@ fn respond(app: &AppHandle, req: &Request<Vec<u8>>) -> Response<Vec<u8>> {
     );
     if let Some(display) = request_icon(req.uri().path()) {
         return respond_icon(app, origin, display);
+    }
+    if let Some(id) = request_spell_icon(req.uri().path()) {
+        return respond_spell_icon(app, origin, id);
     }
     let look = match request_look(req.uri().path(), req.uri().query()) {
         Ok(l) => l,
@@ -536,6 +688,11 @@ mod tests {
         assert_eq!(request_icon("/icon/0.png"), None);
         assert_eq!(request_icon("/icon/../x.png"), None);
         assert_eq!(request_icon("/icon/12.blp"), None);
+        assert_eq!(request_spell_icon("/spellicon/1462.png"), Some(1462));
+        assert_eq!(request_spell_icon("/spellicon/0.png"), None);
+        assert_eq!(request_spell_icon("/spellicon/../1.png"), None);
+        assert_eq!(request_spell_icon("/icon/1462.png"), None);
+        assert_eq!(request_icon("/spellicon/1462.png"), None);
         assert_eq!(
             request_look("/look.glb", Some("race=0")).unwrap_err().0,
             StatusCode::BAD_REQUEST

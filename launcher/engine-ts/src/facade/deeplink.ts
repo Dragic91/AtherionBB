@@ -6,12 +6,15 @@ export type DeepLink =
   | { kind: "armory"; name: string }
   | { kind: "shop"; sku: string }
   | { kind: "news"; id: string }
-  | { kind: "play" };
+  | { kind: "play" }
+  | { kind: "talents"; code: string };
 
 export const DEEP_LINK_SCHEME = "atherion";
 const MAX_LEN = 128;
 const SLUG = /^[a-z0-9-]{1,64}$/;
 const NAME = /^[A-Za-z]{2,12}$/;
+/** A Talent Builder code (talents.ts `decodeTalents` syntax: class, up to 3 trees, level 10-60). */
+const TALENT_CODE = /^(1|2|3|4|5|7|8|9|11)(-[0-9]*){0,3}(\.([1-5][0-9]|60))?$/;
 
 /** Strict parser (same rules as the shell): null = ignored. */
 export function parseDeepLink(raw: string): DeepLink | null {
@@ -27,5 +30,6 @@ export function parseDeepLink(raw: string): DeepLink | null {
   if (target === "armory" && NAME.test(arg)) return { kind: "armory", name: arg[0].toUpperCase() + arg.slice(1).toLowerCase() };
   if (target === "shop" && SLUG.test(arg)) return { kind: "shop", sku: arg };
   if (target === "news" && SLUG.test(arg)) return { kind: "news", id: arg };
+  if (target === "talents" && arg.length <= 120 && TALENT_CODE.test(arg)) return { kind: "talents", code: arg };
   return null;
 }

@@ -86,6 +86,7 @@
     "allow-client-art-status",
     "allow-client-art-extract",
     "allow-model-status",
+    "allow-talent-data",
     "allow-launcher-update-check",
     "allow-launcher-update-status",
     "allow-launcher-update-install",

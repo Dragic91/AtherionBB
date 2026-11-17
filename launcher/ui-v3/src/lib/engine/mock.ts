@@ -54,6 +54,7 @@ import type {
 } from "./types";
 export { isUnread, newsSeenId, newlySeen, patchSeenId, unreadNewsCount } from "$engine/facade/qol-logic";
 import { parseDeepLink, type DeepLink } from "$engine/facade/deeplink";
+import { mockTalentTree } from "./mock-talents";
 export { parseDeepLink, type DeepLink };
 export { BUG_BODY, BUG_CATEGORIES, BUG_CATEGORY_LABEL, BUG_STATUS_LABEL, BUG_STATUSES, BUG_TITLE, bugFormErrors, normalizeBugReport } from "$engine/facade/bug-logic";
 export type { BugField } from "$engine/facade/bug-logic";
@@ -896,6 +897,13 @@ export async function wizardSuggestions(): Promise<import("./types").WizardSugge
 export async function modelStatus(_start = false): Promise<import("./types").ModelStatus> {
   return { state: "unavailable", error: null, baseUrl: null };
 }
+/** Mock: invented Talent Builder trees (mock-talents.ts); the app reads the real ones from the player's client. */
+export async function talentData(classId: number): Promise<import("./types").TalentData> {
+  await wait(120);
+  const tree = mockTalentTree(classId);
+  return tree ? { state: "ready", error: null, tree, baseUrl: null } : { state: "error", error: "unknown class", tree: null, baseUrl: null };
+}
+export * from "$engine/facade/talents";
 /** Mock: the dev server serves static/client-art itself (no runtime cache). */
 export async function clientArtStatus(): Promise<import("./types").ClientArtInfo> {
   return { ready: false, running: false, files: 0, done: 0, total: 0, error: null, source: null, baseUrl: null };
