@@ -36,7 +36,7 @@ pub fn export(
     let mut views: Vec<Value> = vec![];
     let mut accessors: Vec<Value> = vec![];
     let mut push_view = |bin: &mut Vec<u8>, data: &[u8], target: Option<u32>| -> usize {
-        while bin.len() % 4 != 0 {
+        while !bin.len().is_multiple_of(4) {
             bin.push(0);
         }
         let mut v = json!({"buffer": 0, "byteOffset": bin.len(), "byteLength": data.len()});
@@ -112,7 +112,7 @@ pub fn export(
         primitives.push(json!({"attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2},
                                "indices": accessors.len() - 1, "material": mat}));
     }
-    while bin.len() % 4 != 0 {
+    while !bin.len().is_multiple_of(4) {
         bin.push(0);
     }
     let textures: Vec<Value> = (0..images.len()).map(|i| json!({"source": i, "sampler": 0})).collect();
@@ -126,7 +126,7 @@ pub fn export(
         "buffers": [{"byteLength": bin.len()}],
     });
     let mut text = serde_json::to_vec(&doc).expect("gltf json");
-    while text.len() % 4 != 0 {
+    while !text.len().is_multiple_of(4) {
         text.push(b' ');
     }
     let total = 12 + 8 + text.len() + 8 + bin.len();
