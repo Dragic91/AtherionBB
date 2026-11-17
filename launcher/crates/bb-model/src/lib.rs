@@ -5,6 +5,7 @@
 //! [`ItemDisplayInfo`] / [`CharSection`] give the 3.3.5a rows the dressing step needs. Nothing read here is written
 //! into the repository, the installer or any upload (D-032): the launcher only renders it on the player's PC.
 
+pub mod compose;
 mod dbc;
 mod tables;
 
@@ -21,6 +22,8 @@ pub enum ModelError {
     Archive(String, String),
     #[error("{0}: not in the client archives")]
     Missing(String),
+    #[error("{0}: {1}")]
+    Texture(String, String),
     #[error(transparent)]
     Dbc(#[from] DbcError),
 }
@@ -58,6 +61,43 @@ impl ClientFiles {
     pub fn read(&mut self, path: &str) -> Result<Vec<u8>, ModelError> {
         let name = path.replace('/', "\\");
         self.chain.read_file(&name).map_err(|_| ModelError::Missing(name))
+    }
+
+    /// A BLP texture, decoded to RGBA (mip 0).
+    pub fn texture(&mut self, path: &str) -> Result<bb_client::blp::Rgba, ModelError> {
+        let bytes = self.read(path)?;
+        bb_client::blp::decode(&bytes).map_err(|e| ModelError::Texture(path.to_string(), e))
+    }
+
+    /// The character body texture: the race/sex skin (CharSections section 0, `skin_color`) with every armour
+    /// region of `items` drawn over it in slot order (the caller passes them shirt, chest, wrists, gloves, legs,
+    /// boots, tabard order, so later ones cover earlier ones like in game). Missing textures are skipped.
+    pub fn body_texture(
+        &mut self,
+        sections: &[CharSection],
+        race: u32,
+        female: bool,
+        skin_color: u32,
+        items: &[&ItemDisplayInfo],
+    ) -> Result<bb_client::blp::Rgba, ModelError> {
+        let sex = u32::from(female);
+        let skin = sections
+            .iter()
+            .find(|s| s.race == race && s.sex == sex && s.section == 0 && s.color == skin_color)
+            .or_else(|| sections.iter().find(|s| s.race == race && s.sex == sex && s.section == 0))
+            .ok_or_else(|| ModelError::Missing(format!("CharSections skin race {race} sex {sex}")))?;
+        let mut body = self.texture(&skin.texture[0])?;
+        for item in items {
+            for (i, region) in compose::Region::ALL.into_iter().enumerate() {
+                for path in region.item_texture_candidates(&item.texture[i], female) {
+                    if let Ok(layer) = self.texture(&path) {
+                        compose::draw(&mut body, region, &layer);
+                        break;
+                    }
+                }
+            }
+        }
+        Ok(body)
     }
 
     /// `DBFilesClient\<table>.dbc`, parsed.

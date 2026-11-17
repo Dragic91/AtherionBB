@@ -29,4 +29,14 @@ fn reads_models_and_tables_from_the_client() {
     let human_male_skin = sections.iter().find(|s| s.race == 1 && s.sex == 0 && s.section == 0).unwrap();
     println!("human male skin texture: {}", human_male_skin.texture[0]);
     files.read(&human_male_skin.texture[0]).unwrap();
+
+    // a dressed body texture: the first display row with a plate chest + legs texture
+    let chest = rows.values().filter(|r| r.texture[3].contains("Plate") && !r.texture[5].is_empty()).min_by_key(|r| r.id).unwrap();
+    println!("dressing display {}: torso {} / legs {}", chest.id, chest.texture[3], chest.texture[5]);
+    let body = files.body_texture(&sections, 1, false, 0, &[chest]).unwrap();
+    println!("body texture {}x{}", body.width, body.height);
+    if let Ok(out) = std::env::var("BB_OUT") {
+        bb_client::clientart::write_png(std::path::Path::new(&out), &body).unwrap();
+        println!("wrote {out}");
+    }
 }
