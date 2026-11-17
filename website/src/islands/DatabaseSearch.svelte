@@ -3,6 +3,8 @@
   // spells and zones from the server DBCs. Read-only, paginated, rate-limited by the API.
   import { onMount } from 'svelte';
   import { errorText, request } from './api.ts';
+  import { itemTip } from './itemtip.svelte.ts';
+  import ItemTip from './ItemTip.svelte';
 
   type Kind = 'item' | 'npc' | 'quest' | 'spell' | 'zone';
   interface Row { id: number; name: string; quality?: number; itemLevel?: number; requiredLevel?: number; subname?: string | null; minLevel?: number; maxLevel?: number; level?: number; rank?: string | number | null; parent?: string | null }
@@ -70,7 +72,7 @@
         {#each data.results as r}
           <tr>
             <td data-label="ID" class="num">{r.id}</td>
-            <td data-label="Name"><span class={kind === 'item' && r.quality !== undefined ? `q-${r.quality}` : ''}>{r.name}</span></td>
+            <td data-label="Name"><span class={kind === 'item' && r.quality !== undefined ? `q-${r.quality}` : ''} use:itemTip={kind === 'item' ? r.id : 0}>{r.name}</span></td>
             <td data-label="Details" class="muted">{detail(r) || '—'}</td>
           </tr>
         {/each}
@@ -83,6 +85,7 @@
     </nav>
   {/if}
 </div>
+<ItemTip />
 
 <style>
   .db-form { display: grid; gap: var(--bb-space-4); margin-bottom: var(--bb-space-6); }

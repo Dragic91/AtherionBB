@@ -3,6 +3,8 @@
   import { t, type MessageKey } from '../i18n/index.ts';
   import { ApiError, errorText, request } from './api.ts';
   import { armoryLink } from '../lib/launcher-link.ts';
+  import { itemTip } from './itemtip.svelte.ts';
+  import ItemTip from './ItemTip.svelte';
 
   interface Props { publicMode?: boolean }
   let { publicMode = false }: Props = $props();
@@ -45,7 +47,7 @@
         <h3 id="eq-h">{t('armory.equipment')}</h3>
         {#if c.equipment.length === 0}<p class="muted">—</p>{:else}
           <table class="data-table"><thead><tr><th scope="col">{t('armory.slot')}</th><th scope="col">{t('armory.item')}</th><th scope="col">{t('armory.itemLevel')}</th></tr></thead>
-            <tbody>{#each c.equipment as i}<tr><td data-label={t('armory.slot')}>{i.slot}</td><td data-label={t('armory.item')} class={`q-${i.quality}`}>{i.name}</td><td data-label={t('armory.itemLevel')} class="num">{i.itemLevel}</td></tr>{/each}</tbody></table>
+            <tbody>{#each c.equipment as i}<tr><td data-label={t('armory.slot')}>{i.slot}</td><td data-label={t('armory.item')} class={`q-${i.quality}`}><span tabindex="0" role="button" class="itip-anchor" use:itemTip={i.itemId}>{i.name}</span></td><td data-label={t('armory.itemLevel')} class="num">{i.itemLevel}</td></tr>{/each}</tbody></table>
         {/if}
       </section>
       <section class="card" aria-labelledby="prof-h">
@@ -61,6 +63,7 @@
     </div>
   </article>
 {/if}
+<ItemTip />
 
 <style>
   .char-name { font-size: var(--bb-size-3xl); margin-bottom: var(--bb-space-1); }
