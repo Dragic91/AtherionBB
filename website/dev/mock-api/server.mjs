@@ -136,6 +136,37 @@ function history(range) {
   return { range, step, points: Array.from({ length: n }, (_, i) => { const t = end - (n - 1 - i) * step; const down = i % 37 === 5; return { t: iso(t * 1000), online: !down, playersOnline: down ? 0 : 2 + ((i * 7) % 11) }; }) };
 }
 
+// TOTP (RFC 6238: HMAC-SHA1, 6 digits, 30 s, ±1 step). A step that was used once is rejected afterwards.
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const base32 = (buf) => { let bits = '', out = ''; for (const b of buf) bits += b.toString(2).padStart(8, '0'); for (let i = 0; i < bits.length; i += 5) out += B32[parseInt(bits.slice(i, i + 5).padEnd(5, '0'), 2)]; return out; };
+const unbase32 = (s) => { let bits = ''; for (const c of s.replace(/=+$/, '').toUpperCase()) bits += B32.indexOf(c).toString(2).padStart(5, '0'); const out = []; for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2)); return Buffer.from(out); };
+function totpAt(secret, step) {
+  const msg = Buffer.alloc(8);
+  msg.writeBigUInt64BE(BigInt(step));
+  const h = createHmac('sha1', unbase32(secret)).update(msg).digest();
+  const o = h[19] & 15;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
+function checkTotp(tf, secret, code) {
+  if (!/^\d{6}$/.test(String(code ?? ''))) return false;
+  const cur = Math.floor(now() / 30_000);
+  tf.usedSteps ??= [];
+  for (const step of [cur - 1, cur, cur + 1]) {
+    if (totpAt(secret, step) !== code || tf.usedSteps.includes(step)) continue;
+    tf.usedSteps = [...tf.usedSteps.filter((x) => x >= cur - 2), step];
+    return true;
+  }
+  return false;
+}
+const normRecovery = (c) => String(c ?? '').toUpperCase().replace(/[\s-]/g, '');
+function useRecovery(tf, code) {
+  const i = tf.recoveryCodes.findIndex((r) => normRecovery(r) === normRecovery(code));
+  if (!normRecovery(code) || i < 0) return false;
+  tf.recoveryCodes.splice(i, 1);
+  return true;
+}
+const recoveryCodes = () => Array.from({ length: 10 }, () => { const s = base32(randomBytes(7)).slice(0, 10); return `${s.slice(0, 5)}-${s.slice(5)}`; });
+
 // ---------- router ----------
 const routes = [];
 const on = (method, pattern, fn, auth = null) => routes.push({ method, re: new RegExp(`^${pattern.replace(/\{(\w+)\}/g, '(?<$1>[^/]+)')}$`), fn, auth });
@@ -212,6 +243,15 @@ on('POST', '/v1/auth/web/login', (req, res, { b }) => {
     db.failures.set(name, (db.failures.get(name) ?? 0) + 1);
     return err(res, 401, 'invalid_credentials', 'Invalid credentials');
   }
+  const tf = a.twoFactor;
+  if (tf?.enabled) {
+    if (!b.otp && !b.recoveryCode) return err(res, 401, 'otp_required', 'Two-factor code required');
+    const ok = b.otp ? checkTotp(tf, tf.secret, String(b.otp)) : useRecovery(tf, b.recoveryCode);
+    if (!ok) {
+      db.failures.set(name, (db.failures.get(name) ?? 0) + 1);
+      return err(res, 401, 'otp_required', 'Invalid two-factor code', { field: b.otp ? 'otp' : 'recoveryCode' });
+    }
+  }
   db.failures.delete(name);
   const s = newSession(res, a.name);
   json(res, 200, { account: { id: a.id, name: a.name }, csrfToken: s.csrf, rulesAccepted: a.rulesAcceptedVersion === RULES_VERSION });
@@ -254,6 +294,40 @@ on('POST', '/v1/account/password/change', (req, res, { b, s }) => {
   revokeWhere((x) => x.account === s.account && x.token !== s.token);
   db.accounts[s.account].devices = [];
   mail(db.accounts[s.account].email, 'Your password was changed', 'If this was not you, reset it.', null);
+  noContent(res);
+}, 'web');
+
+on('GET', '/v1/account/2fa', (req, res, { s }) => {
+  const tf = db.accounts[s.account].twoFactor;
+  json(res, 200, { enabled: !!tf?.enabled, enabledAt: tf?.enabled ? tf.enabledAt : null, pending: !tf?.enabled && !!tf?.pendingSecret, recoveryCodesLeft: tf?.enabled ? tf.recoveryCodes.length : 0 });
+}, 'web');
+
+on('POST', '/v1/account/2fa/setup', (req, res, { s }) => {
+  const a = db.accounts[s.account];
+  if (a.twoFactor?.enabled) return err(res, 409, '2fa_enabled', 'Two-factor authentication is already on');
+  const secret = base32(randomBytes(20));
+  a.twoFactor = { enabled: false, enabledAt: null, secret: null, pendingSecret: secret, recoveryCodes: [], usedSteps: [] };
+  json(res, 200, { secret, otpauthUri: `otpauth://totp/Atherion:${a.name}?secret=${secret}&issuer=Atherion&algorithm=SHA1&digits=6&period=30`, issuer: 'Atherion', account: a.name, digits: 6, period: 30, algorithm: 'SHA1' });
+}, 'web');
+
+on('POST', '/v1/account/2fa/confirm', (req, res, { b, s }) => {
+  const tf = db.accounts[s.account].twoFactor;
+  if (tf?.enabled) return err(res, 409, '2fa_enabled', 'Two-factor authentication is already on');
+  if (!tf?.pendingSecret) return err(res, 409, '2fa_not_pending', 'Start the setup first');
+  if (!checkTotp(tf, tf.pendingSecret, String(b.code ?? ''))) return err(res, 400, 'invalid_input', 'Invalid two-factor code', { field: 'code' });
+  const codes = recoveryCodes();
+  Object.assign(tf, { enabled: true, enabledAt: iso(now()), secret: tf.pendingSecret, pendingSecret: null, recoveryCodes: [...codes] });
+  json(res, 200, { enabled: true, enabledAt: tf.enabledAt, recoveryCodes: codes });
+}, 'web');
+
+on('POST', '/v1/account/2fa/disable', (req, res, { b, s }) => {
+  const a = db.accounts[s.account];
+  const tf = a.twoFactor;
+  if (!tf?.enabled) return err(res, 409, '2fa_not_enabled', 'Two-factor authentication is off');
+  if (!b.password || String(b.password).startsWith('wrong')) return err(res, 401, 'invalid_credentials', 'Password is wrong', { field: 'password' });
+  if (b.recoveryCode) { if (!useRecovery(tf, b.recoveryCode)) return err(res, 400, 'invalid_input', 'Invalid recovery code', { field: 'recoveryCode' }); }
+  else if (!checkTotp(tf, tf.secret, String(b.code ?? ''))) return err(res, 400, 'invalid_input', 'Invalid two-factor code', { field: 'code' });
+  delete a.twoFactor;
   noContent(res);
 }, 'web');
 

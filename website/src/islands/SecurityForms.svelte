@@ -3,6 +3,7 @@
   import { t } from '../i18n/index.ts';
   import { ApiError, errorText, readFragmentToken, request, requireSession } from './api.ts';
   import Field from './Field.svelte';
+  import TwoFactor from './TwoFactor.svelte';
   import ErrorSummary from './ErrorSummary.svelte';
   import { toast } from './toast.ts';
   import { confirmError, emailError, passwordError } from './validate.ts';
@@ -82,6 +83,7 @@
       <div class="btn-row"><button class="btn btn--primary" type="submit">{t('security.changePassword')}</button></div>
     </form>
   </section>
+  <div class="sec-block"><TwoFactor /></div>
   <section aria-labelledby="em-h" class="sec-block">
     <h2 id="em-h">{t('security.changeEmail')}</h2>
     {#if emDone}<div class="notice notice--ok" role="status"><p>{t('security.emailSent')}</p></div>{/if}

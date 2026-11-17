@@ -9,6 +9,9 @@ export const fixtures = {
     OLDRULES: { id: 3, name: 'OLDRULES', email: 'oldrules@example.test', verified: true, createdAt: daysAgo(90), lastLogin: daysAgo(30), locked: false, banUntil: null, gm: false, rulesAcceptedVersion: '0', armoryVisibility: 'public', hiddenCharacters: [], deleteAfter: null, devices: [] },
     SUSPENDED: { id: 4, name: 'SUSPENDED', email: 'suspended@example.test', verified: true, createdAt: daysAgo(60), lastLogin: daysAgo(5), locked: false, banUntil: '2026-12-31T00:00:00Z', gm: false, rulesAcceptedVersion: '1', armoryVisibility: 'public', hiddenCharacters: [], deleteAfter: null, devices: [] },
     SHYPLAYER: { id: 5, name: 'SHYPLAYER', email: 'shy@example.test', verified: true, createdAt: daysAgo(10), lastLogin: daysAgo(2), locked: false, banUntil: null, gm: false, rulesAcceptedVersion: '1', armoryVisibility: 'hidden', hiddenCharacters: [], deleteAfter: null, devices: [] },
+    // 2FA on, fixed secret so tests can compute codes (RFC 6238); recovery codes are single use.
+    BBTOTP: { id: 6, name: 'BBTOTP', email: 'totp@example.test', verified: true, createdAt: daysAgo(30), lastLogin: daysAgo(3), locked: false, banUntil: null, gm: false, rulesAcceptedVersion: '1', armoryVisibility: 'public', hiddenCharacters: [], deleteAfter: null, devices: [],
+      twoFactor: { enabled: true, enabledAt: daysAgo(30), secret: 'JBSWY3DPEHPK3PXP', recoveryCodes: ['TOTPA-AAAA2', 'TOTPB-BBBB3', 'TOTPC-CCCC4', 'TOTPD-DDDD5', 'TOTPE-EEEE6', 'TOTPF-FFFF7', 'TOTPG-GGGG2', 'TOTPH-HHHH3', 'TOTPJ-JJJJ4', 'TOTPK-KKKK5'] } },
     BBADMIN: { id: 1, name: 'BBADMIN', email: 'admin@example.test', verified: true, createdAt: daysAgo(100), lastLogin: daysAgo(0), locked: false, banUntil: null, gm: true, rulesAcceptedVersion: '1', armoryVisibility: 'public', hiddenCharacters: [], deleteAfter: null, devices: [] },
   },
   guilds: [

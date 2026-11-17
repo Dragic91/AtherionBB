@@ -3,6 +3,6 @@ import AccountLayout from '../../../layouts/AccountLayout.astro';
 import SecurityForms from '../../../islands/SecurityForms.svelte';
 import { t } from '../../../i18n/index.ts';
 ---
-<AccountLayout title={t('account.security')} description="Change your password or email.">
+<AccountLayout title={t('account.security')} description="Change your password or email, and turn on two-factor authentication.">
   <SecurityForms client:load />
 </AccountLayout>
