@@ -197,6 +197,14 @@ export function noticeText(n: ShopNotice, names: string[] = []): { title: string
       t = "A wishlist item is on sale";
       b = what ? `${what} is on sale now.` : "Something on your wishlist is on sale now.";
       break;
+    case "balance": // Donation Points bought, granted or earned by voting
+      t = "Balance updated";
+      b = "Your Donation Points balance changed. Your orders page shows the details.";
+      break;
+    case "preview": // "Preview in game": the worldserver shows the try-on at the next login
+      t = "Preview queued";
+      b = what ? `${what} will show on your character the next time you log in.` : "Your preview will show on your character the next time you log in.";
+      break;
   }
   return { title: n.title || t, body: n.body || b };
 }

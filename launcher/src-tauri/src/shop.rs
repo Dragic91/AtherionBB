@@ -515,6 +515,19 @@ pub fn toast_text(n: &shop::Notice, names: &[String]) -> (String, String) {
                 None => "Something on your wishlist is on sale now.".into(),
             },
         ),
+        // Donation Points bought, granted by a GM or earned by voting (bb-api payments.rs, admin.rs, vote.rs)
+        "balance" => (
+            "Balance updated",
+            "Your Donation Points balance changed. Your orders page shows the details.".into(),
+        ),
+        // "Preview in game" (bb-api wallet.rs): the worldserver shows the try-on at the next login
+        "preview" => (
+            "Preview queued",
+            match &what {
+                Some(w) => format!("{w} will show on your character the next time you log in."),
+                None => "Your preview will show on your character the next time you log in.".into(),
+            },
+        ),
         _ => (
             "Atherion Shop",
             "Something changed in your shop account.".into(),
@@ -898,6 +911,8 @@ mod tests {
         let mut own = n("sale");
         own.title = Some("Winter Veil sale".into());
         assert_eq!(toast_text(&own, &[]).0, "Winter Veil sale");
+        assert_eq!(toast_text(&n("balance"), &[]).0, "Balance updated");
+        assert!(toast_text(&n("preview"), &["Swift Spectral Tiger".into()]).1.starts_with("Swift Spectral Tiger will show"));
     }
 
     #[test]
