@@ -104,3 +104,7 @@ creatures), the ascension-data-catalogue sightings and the CoA export (secondary
 | Rylan (or another Scadeald stable master) | Scadeald | with a lost Sprite Darter etc. (quest done, item gone) the "lost companion" option gives it back |
 | Jes'rimon | Orgrimmar | "Where is Un'Goro Crater?" shows the troll's directions, not "Greetings" |
 | Spirit Healer | outside the Stormwind gate graveyard (-9152, 411) | stands on the ground (not in the air or under it), resurrects a ghost; adjust the post if it clips |
+
+## Decisions taken while the owner slept (2026-11-17)
+- EotS/SotA/IoC battlemasters, emissaries and envoys on maps 0/1 removed (rev_20261202_05): those battlegrounds are refused on Atherion.
+- New race/class combos keep the capital trainers; the 34 cached starting-zone trainers stay unspawned (no recorded positions; placing them would be guessed).
