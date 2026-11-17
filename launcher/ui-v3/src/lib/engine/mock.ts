@@ -5,6 +5,8 @@ import * as data from "./mock-data";
 import { FRESH, setShopEmitter } from "./mock-shop";
 import type {
   AddonProfile,
+  BugForm,
+  BugReport,
   ArmoryResult,
   Bootstrap,
   CarouselSlide,
@@ -51,6 +53,9 @@ import type {
   WtfBackup,
 } from "./types";
 export { isUnread, newsSeenId, newlySeen, patchSeenId, unreadNewsCount } from "$engine/facade/qol-logic";
+export { BUG_BODY, BUG_CATEGORIES, BUG_CATEGORY_LABEL, BUG_STATUS_LABEL, BUG_STATUSES, BUG_TITLE, bugFormErrors, normalizeBugReport } from "$engine/facade/bug-logic";
+export type { BugField } from "$engine/facade/bug-logic";
+import { bugFormErrors } from "$engine/facade/bug-logic";
 
 export const IS_MOCK = true;
 
@@ -715,6 +720,34 @@ export async function characterUnstuck(guid: number): Promise<{ zone: string | n
   const home = c.faction === "Horde" ? "Orgrimmar" : "Ironforge";
   chars = chars.map((x) => (x.guid === guid ? { ...x, zone: home } : x));
   return { zone: home };
+}
+
+// bug reports (bb-api POST /v1/bugs, GET /v1/bugs/mine): same checks, 5 per hour, invented sample history
+const DAY = 86_400_000;
+let bugs: BugReport[] = FRESH
+  ? []
+  : [
+      { id: 41, category: "quest", title: "Hogger does not respawn after the escort", body: "Waited 20 minutes at the camp in Elwynn Forest.", character: "Thorgrim", zone: "Elwynn Forest", status: "confirmed", staffNote: "Reproduced. Fix planned for the next patch.", source: "launcher", diagnosticsAttached: false, createdAt: new Date(Date.now() - 2 * DAY).toISOString(), updatedAt: new Date(Date.now() - DAY).toISOString() },
+      { id: 27, category: "launcher", title: "Repair stops at 99 %", body: "Repair of the Standard profile stopped at 99 % twice.", character: null, zone: null, status: "fixed", staffNote: "Fixed in launcher 0.5.8.", source: "launcher", diagnosticsAttached: true, createdAt: new Date(Date.now() - 9 * DAY).toISOString(), updatedAt: new Date(Date.now() - 4 * DAY).toISOString() },
+      { id: 19, category: "item", title: "Tooltip shows the wrong armor value", body: "Chestplate of the Forge shows 312 armor, the character sheet 298.", character: "Elyndra", zone: "Ironforge", status: "wontfix", staffNote: "Matches the live game.", source: "web", diagnosticsAttached: false, createdAt: new Date(Date.now() - 20 * DAY).toISOString(), updatedAt: new Date(Date.now() - 18 * DAY).toISOString() },
+    ];
+const bugTimes: number[] = [];
+export async function bugReportSubmit(f: BugForm, attachDiagnostics: boolean): Promise<{ id: number }> {
+  const first = Object.entries(bugFormErrors(f))[0];
+  if (first) throw fail("invalid_input", first[1], first[0]);
+  await wait(600);
+  const now = Date.now();
+  while (bugTimes.length && now - bugTimes[0] > 3_600_000) bugTimes.shift();
+  if (bugTimes.length >= 5) throw fail("rate_limited", "Too many reports in a short time. Try again in an hour.");
+  bugTimes.push(now);
+  const c = f.characterGuid ? chars.find((x) => x.guid === f.characterGuid) : undefined;
+  const id = Math.max(50, ...bugs.map((b) => b.id)) + 1;
+  bugs = [{ id, category: f.category || "other", title: f.title.trim(), body: f.body.trim(), character: c?.name ?? null, zone: f.zone?.trim() || c?.zone || null, status: "open", staffNote: null, source: "launcher", diagnosticsAttached: attachDiagnostics, createdAt: new Date(now).toISOString(), updatedAt: new Date(now).toISOString() }, ...bugs];
+  return { id };
+}
+export async function bugReportsMine(): Promise<BugReport[]> {
+  await wait(300);
+  return bugs;
 }
 
 export async function statsGet(): Promise<Stats> {

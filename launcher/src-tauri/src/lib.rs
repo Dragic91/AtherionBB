@@ -279,6 +279,8 @@ pub fn run() {
             account::character_delete,
             account::character_restore,
             account::character_unstuck,
+            account::bug_report_submit,
+            account::bug_reports_mine,
             account::account_stats,
             account::account_friends,
             account::armory_search,
@@ -497,7 +499,13 @@ mod tests {
         assert_eq!(dir("media-src "), ["'self'", "http://bbart.localhost"]);
         assert_eq!(
             dir("img-src "),
-            ["'self'", "data:", "blob:", "http://bbart.localhost", "http://bbmodel.localhost"]
+            [
+                "'self'",
+                "data:",
+                "blob:",
+                "http://bbart.localhost",
+                "http://bbmodel.localhost"
+            ]
         );
         // armory 3D: the GLB comes from the bbmodel scheme, its embedded textures are unpacked through blob: URLs
         assert_eq!(

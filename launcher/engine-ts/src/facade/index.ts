@@ -21,6 +21,8 @@ import * as raw from "../index";
 import type * as R from "../types";
 import type {
   AddonProfile,
+  BugForm,
+  BugReport,
   AddonUpdateInfo,
   ArmoryResult,
   BlockedReason,
@@ -83,6 +85,9 @@ import { NOT_CONNECTED } from "./types";
 import { changedKeys, hh, noticeWanted, toFull, wtfBackupProfile } from "./settings-map";
 export { changedKeys, toFull } from "./settings-map";
 export { isUnread, newsSeenId, newlySeen, patchSeenId, unreadNewsCount } from "./qol-logic";
+export { BUG_BODY, BUG_CATEGORIES, BUG_CATEGORY_LABEL, BUG_STATUS_LABEL, BUG_STATUSES, BUG_TITLE, bugFormErrors, normalizeBugReport } from "./bug-logic";
+export type { BugField } from "./bug-logic";
+import { bugFormErrors, normalizeBugReport } from "./bug-logic";
 
 export * from "./types";
 
@@ -1153,6 +1158,41 @@ export async function characterUnstuck(guid: number): Promise<{ zone: string | n
     // a bb-api without the route answers 404 for a character this account does own
     if (ce.code === "not_found" && (ce.message === "No such endpoint" || charCache.some((c) => c.guid === guid)))
       throw { code: "unavailable", message: "This service isn't available on the server yet." } as CommandError;
+    throw ce;
+  }
+}
+// ------------------------------------------------------------------ bug reports (bb-api /v1/bugs)
+/** Send a bug report; returns its id. Checks the form first (same limits as bb-api); `details` = the bad field. */
+export async function bugReportSubmit(f: BugForm, attachDiagnostics: boolean): Promise<{ id: number }> {
+  const first = Object.entries(bugFormErrors(f))[0];
+  if (first) throw { code: "invalid_input", message: first[1], details: first[0] } as CommandError;
+  try {
+    const r = await raw.account.bugSubmit(
+      {
+        category: f.category,
+        title: f.title.trim(),
+        body: f.body.trim(),
+        characterGuid: f.characterGuid ?? undefined,
+        zone: f.zone?.trim() || undefined,
+        clientVersion: f.clientVersion ?? undefined,
+      },
+      attachDiagnostics,
+    );
+    return { id: r.id };
+  } catch (err) {
+    const ce = raw.asError(err);
+    // a bb-api without the route answers 404
+    if (ce.code === "not_found") throw { code: "unavailable", message: "Bug reports aren't available on the server yet." } as CommandError;
+    throw ce;
+  }
+}
+/** "My reports" (newest first). An older bb-api without the route → empty list. */
+export async function bugReportsMine(): Promise<BugReport[]> {
+  try {
+    return (await raw.account.bugsMine()).reports.map(normalizeBugReport);
+  } catch (err) {
+    const ce = raw.asError(err);
+    if (ce.code === "not_found") return [];
     throw ce;
   }
 }

@@ -567,6 +567,80 @@ pub async fn character_unstuck(app: AppHandle, guid: u32) -> Result<Value, ApiEr
     authed(&app, |c| async move { c.character_unstuck(guid).await }).await
 }
 
+/// One "Report a bug" form as the UI sends it. The launcher adds its own version and, when asked, the diagnostics
+/// summary itself (the UI never passes diagnostics text, so nothing else can ride along).
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BugReportInput {
+    pub category: String,
+    pub title: String,
+    pub body: String,
+    #[serde(default)]
+    pub character_guid: Option<u32>,
+    #[serde(default)]
+    pub zone: Option<String>,
+    #[serde(default)]
+    pub client_version: Option<String>,
+}
+
+/// The JSON body of `POST /v1/bugs` (pure; unit-tested).
+pub(crate) fn bug_report_body(
+    r: &BugReportInput,
+    launcher_version: &str,
+    diagnostics: Option<Value>,
+) -> Value {
+    let mut b = json!({
+        "category": r.category.trim(),
+        "title": r.title.trim(),
+        "body": r.body.trim(),
+        "launcherVersion": launcher_version,
+    });
+    if let Some(g) = r.character_guid.filter(|g| *g != 0) {
+        b["characterGuid"] = json!(g);
+    }
+    if let Some(z) = r.zone.as_deref().map(str::trim).filter(|z| !z.is_empty()) {
+        b["zone"] = json!(z);
+    }
+    if let Some(v) = r
+        .client_version
+        .as_deref()
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+    {
+        b["clientVersion"] = json!(v);
+    }
+    if let Some(d) = diagnostics {
+        b["diagnostics"] = d;
+    }
+    b
+}
+
+/// `POST /v1/bugs`: "Report a bug". `attachDiagnostics` adds the redacted 10-line diagnostics summary (the same text
+/// as "Copy summary"; never logs, dumps or files).
+#[tauri::command]
+pub async fn bug_report_submit(
+    app: AppHandle,
+    report: BugReportInput,
+    attach_diagnostics: bool,
+) -> Result<Value, ApiError> {
+    if report.title.trim().chars().count() > 120 || report.body.trim().chars().count() > 8000 {
+        return Err(err(
+            "invalid_input",
+            "The title or the description is too long.",
+        ));
+    }
+    let diag = attach_diagnostics.then(|| crate::engine::diagnostics_summary_json(&app));
+    let body = bug_report_body(&report, &app.package_info().version.to_string(), diag);
+    tracing::info!(category = %report.category, diagnostics = attach_diagnostics, "bug report");
+    authed(&app, |c| async move { c.bug_submit(&body).await }).await
+}
+
+/// `GET /v1/bugs/mine` ("My reports" with status).
+#[tauri::command]
+pub async fn bug_reports_mine(app: AppHandle) -> Result<Value, ApiError> {
+    authed(&app, |c| async move { c.bugs_mine().await }).await
+}
+
 /// `GET /v1/account/stats`
 #[tauri::command]
 pub async fn account_stats(app: AppHandle) -> Result<Value, ApiError> {
@@ -672,6 +746,43 @@ impl WithField for ApiError {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn bug_report_body_shape() {
+        let r = super::BugReportInput {
+            category: "quest".into(),
+            title: "  Hogger does not respawn ".into(),
+            body: "Waited 20 minutes.
+"
+            .into(),
+            character_guid: Some(0),
+            zone: Some("  ".into()),
+            client_version: Some("0.4.5".into()),
+        };
+        let b = super::bug_report_body(&r, "0.5.8", None);
+        assert_eq!(
+            b,
+            serde_json::json!({"category": "quest", "title": "Hogger does not respawn", "body": "Waited 20 minutes.",
+                "launcherVersion": "0.5.8", "clientVersion": "0.4.5"})
+        );
+        let r = super::BugReportInput {
+            character_guid: Some(102),
+            zone: Some("Elwynn Forest".into()),
+            client_version: None,
+            ..r
+        };
+        let d = serde_json::json!({"format": "atherion-summary-1", "lines": ["os: x"]});
+        let b = super::bug_report_body(&r, "0.5.8", Some(d.clone()));
+        assert_eq!(
+            (&b["characterGuid"], &b["zone"], &b["diagnostics"]),
+            (
+                &serde_json::json!(102),
+                &serde_json::json!("Elwynn Forest"),
+                &d
+            )
+        );
+        assert!(b.get("clientVersion").is_none());
+    }
+
     #[test]
     fn saved_account_names_are_file_safe() {
         assert!(super::name_ok("THORGRIM"));

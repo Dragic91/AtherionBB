@@ -52,6 +52,11 @@ export const SHOTS = {
   "addons": "page=addons&scenario=ready&maintenance=0",
   "settings": "page=settings&scenario=ready&maintenance=0",
   "diagnostics": "page=diagnostics&scenario=ready&maintenance=0",
+  // Report a bug (bb-api POST /v1/bugs, GET /v1/bugs/mine): form + My reports, empty-form errors, summary preview, logo menu entry
+  "bugs": "page=bugs&scenario=ready&maintenance=0",
+  "bugs-errors": "page=bugs&scenario=ready&maintenance=0 | form[data-testid=bug-form] button[type=submit]",
+  "bugs-summary": "page=bugs&scenario=ready&maintenance=0 | .attach .btn",
+  "bugs-menu": "page=home&scenario=ready&maintenance=0 | .brand",
   "wizard-source": "page=game&scenario=noprofile&wizard=3&maintenance=0",
   "wizard-folder": "page=game&scenario=noprofile&wizard=4&maintenance=0",
   "wizard-review": "page=game&scenario=noprofile&wizard=6&maintenance=0",

@@ -72,6 +72,8 @@
     "allow-character-delete",
     "allow-character-restore",
     "allow-character-unstuck",
+    "allow-bug-report-submit",
+    "allow-bug-reports-mine",
     "allow-account-stats",
     "allow-account-friends",
     "allow-armory-search",

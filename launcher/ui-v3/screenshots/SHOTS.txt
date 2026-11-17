@@ -16,3 +16,5 @@ shop-home shop-badge shop-balance shop-browse shop-category shop-deals shop-sear
 shop-detail shop-detail-owned shop-detail-locked shop-detail-bundle shop-detail-service shop-checkout shop-cart shop-gift
 shop-order-placed shop-lowfunds shop-wishlist shop-orders shop-ledger shop-payments shop-points shop-points-paying
 shop-points-public shop-offline shop-locked shop-empty shop-disabled   (-1280x800.png / -1040x680.png)
+# Report a bug, shot 2026-11-17, 1280x800 + 1040x680, mock engine (no client art in the worktree: neutral surfaces)
+bugs bugs-errors bugs-summary bugs-menu diagnostics   (-1280x800.png / -1040x680.png)

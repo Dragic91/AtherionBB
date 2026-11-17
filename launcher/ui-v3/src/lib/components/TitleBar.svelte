@@ -57,6 +57,7 @@
       <button class="mi" role="menuitemradio" aria-checked="true" onclick={close}><Icon name="globe" size={16} /><span class="grow">English</span><Icon name="check" size={16} /></button>
       <div class="mi-sep"></div>
       <button class="mi" onclick={() => { close(); engine.openExternal("support"); }}><Icon name="external" size={16} /><span class="grow">Support</span></button>
+      <button class="mi" onclick={() => { close(); app.go("bugs"); }}><Icon name="bug" size={16} /><span class="grow">Report a bug</span></button>
       <button class="mi" onclick={async () => { close(); await engine.authLogout(); app.session = null; }}><Icon name="logout" size={16} /><span class="grow">Log out</span></button>
       <button class="mi" onclick={() => { close(); void app.attempt(() => engine.windowAction("quit")); }}><Icon name="power" size={16} /><span class="grow">Exit</span></button>
       <div class="ver num">Launcher v{app.boot?.version ?? "0.3.0"}</div>

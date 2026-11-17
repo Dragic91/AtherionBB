@@ -1405,6 +1405,21 @@ pub fn diagnostics_summary(app: AppHandle) -> String {
     bb_client::diag::summary_text(&diag_input(&app))
 }
 
+/// The diagnostics summary as the JSON object a bug report carries: `{format, lines}` with the same (redacted) lines
+/// as "Copy summary". Nothing else from the diagnostics zip (logs, settings, profile files, dumps) is ever included.
+pub(crate) fn diagnostics_summary_json(app: &AppHandle) -> Value {
+    summary_json(&bb_client::diag::summary_text(&diag_input(app)))
+}
+
+pub(crate) fn summary_json(text: &str) -> Value {
+    let lines: Vec<String> = bb_client::diag::redact(text)
+        .lines()
+        .take(10)
+        .map(|l| l.chars().take(300).collect())
+        .collect();
+    json!({"format": "atherion-summary-1", "lines": lines})
+}
+
 #[tauri::command]
 pub fn diagnostics_export(app: AppHandle) -> Result<String, CmdError> {
     let desktop = std::env::var_os("USERPROFILE")
@@ -1626,6 +1641,34 @@ pub fn show_main(app: &AppHandle) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn bug_report_summary_is_redacted_and_bounded() {
+        let mut text = String::from(
+            "Atherion diagnostics 2026
+feed: Authorization: Bearer sekret-123 x
+",
+        );
+        for i in 0..20 {
+            text.push_str(&format!(
+                "line {i}: {}
+",
+                "y".repeat(400)
+            ));
+        }
+        let v = super::summary_json(&text);
+        let lines = v["lines"].as_array().unwrap();
+        assert_eq!(v["format"], "atherion-summary-1");
+        assert_eq!(lines.len(), 10);
+        assert!(
+            lines
+                .iter()
+                .all(|l| l.as_str().unwrap().chars().count() <= 300)
+        );
+        let s = v.to_string();
+        assert!(!s.contains("sekret-123") && s.contains("[redacted]"), "{s}");
+        assert!(s.len() < 32 * 1024, "fits bb-api's 32 KiB limit");
+    }
+
     #[test]
     fn colour_escapes_stripped() {
         assert_eq!(super::strip_colour("|cff00ff00Questie|r v9"), "Questie v9");

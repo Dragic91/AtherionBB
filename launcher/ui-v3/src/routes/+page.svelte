@@ -27,11 +27,12 @@
   import Addons from "$lib/pages/Addons.svelte";
   import Settings from "$lib/pages/Settings.svelte";
   import Diagnostics from "$lib/pages/Diagnostics.svelte";
+  import Bugs from "$lib/pages/Bugs.svelte";
   import Shop from "$lib/pages/Shop.svelte";
   import { shop } from "$lib/shop.svelte";
   import { startGamepad } from "$lib/gamepad";
 
-  const pages = { home: Home, game: Game, news: News, patchnotes: PatchNotes, armory: Armory, database: Database, screenshots: Screenshots, stats: Stats, account: Account, addons: Addons, settings: Settings, diagnostics: Diagnostics, shop: Shop };
+  const pages = { home: Home, game: Game, news: News, patchnotes: PatchNotes, armory: Armory, database: Database, screenshots: Screenshots, stats: Stats, account: Account, addons: Addons, settings: Settings, diagnostics: Diagnostics, bugs: Bugs, shop: Shop };
 
   // Deep links for review/screenshots: ?page=&scenario=&freeze=1&dialog=&wizard=&social=collapsed&panel=notifications|chat&news=<id>&hero=less
   const q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
@@ -126,7 +127,7 @@
   }
   const Current = $derived(pages[app.page]);
   // Pages whose data needs a server part that is not live yet: say so instead of showing nothing.
-  const NEEDS: Partial<Record<Page, keyof engine.Connected>> = { news: "news", armory: "armory", database: "armory", stats: "armory", account: "accounts", screenshots: "social" };
+  const NEEDS: Partial<Record<Page, keyof engine.Connected>> = { news: "news", armory: "armory", database: "armory", stats: "armory", account: "accounts", bugs: "accounts", screenshots: "social" };
   const notConnected = $derived.by(() => {
     const k = NEEDS[app.page];
     if (!k || engine.connected[k]) return "";

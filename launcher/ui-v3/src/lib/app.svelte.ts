@@ -32,7 +32,8 @@ export type Page =
   | "account"
   | "addons"
   | "settings"
-  | "diagnostics";
+  | "diagnostics"
+  | "bugs";
 
 export const PAGE_TITLES: Record<Page, string> = {
   home: "Home",
@@ -48,6 +49,7 @@ export const PAGE_TITLES: Record<Page, string> = {
   addons: "Add-ons",
   settings: "Settings",
   diagnostics: "Tools & Diagnostics",
+  bugs: "Report a bug",
 };
 
 /** Backdrop art per page (keys map to client-art names, see art.ts; client-origin, D-032). */
@@ -65,10 +67,11 @@ export const PAGE_ART: Record<Page, string> = {
   addons: "ls-gnomeregan",
   settings: "ls-snowgrave",
   diagnostics: "ls-molten-core",
+  bugs: "ls-molten-core",
 };
 
 /** Pages that belong to the game (the current-game tab stays active on them, as in Battle.net). */
-export const GAME_PAGES: Page[] = ["game", "patchnotes", "addons", "screenshots", "stats", "account", "diagnostics"];
+export const GAME_PAGES: Page[] = ["game", "patchnotes", "addons", "screenshots", "stats", "account", "diagnostics", "bugs"];
 
 export type DialogKind =
   | { kind: "error"; error: CommandError }
