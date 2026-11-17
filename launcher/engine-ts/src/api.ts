@@ -185,6 +185,8 @@ export const diagnostics = {
 export const model = {
   /** `start: true` opens the client in the background when it is not open yet. */
   status: (start = false) => call<import("./types").ModelServiceStatus>("model_status", { start }),
+  /** Talent Builder trees of one class; opens the client in the background like `status(true)`. */
+  talents: (classId: number) => call<import("./types").TalentDataReply>("talent_data", { classId }),
 };
 
 export const clientArt = {

@@ -28,6 +28,7 @@ import type {
   CarouselSlide,
   CharacterFull,
   CharService,
+  TalentData,
   ChatMessage,
   ClassId,
   CommandError,
@@ -1299,6 +1300,18 @@ export async function modelStatus(start = false): Promise<ModelStatus> {
     return { state: "error", error: err(e).message, baseUrl: null };
   }
 }
+
+/** Talent Builder trees of one class from the player's client (D-032); poll while `state` is "loading". */
+export async function talentData(classId: number): Promise<TalentData> {
+  if (!raw.inTauri) return { state: "unavailable", error: null, tree: null, baseUrl: null };
+  try {
+    const r = await raw.model.talents(classId);
+    return { state: r.state, error: r.error, tree: r.tree, baseUrl: r.baseUrl };
+  } catch (e) {
+    return { state: "error", error: err(e).message, tree: null, baseUrl: null };
+  }
+}
+export * from "./talents";
 
 // ------------------------------------------------------------------ client art (D-032, real)
 /** Status of the local client-art cache; outside the app (browser dev) the UI serves static/client-art itself. */

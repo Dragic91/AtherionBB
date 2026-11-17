@@ -557,6 +557,13 @@ export interface ModelServiceStatus {
   /** `http://bbmodel.localhost/` */
   baseUrl: string;
 }
+/** `talent_data` (src-tauri/src/model.rs). */
+export interface TalentDataReply {
+  state: ModelServiceStatus["state"];
+  error: string | null;
+  tree: import("./facade/types").TalentTree | null;
+  baseUrl: string;
+}
 export interface ClientArtStatus {
   ready: boolean;
   running: boolean;

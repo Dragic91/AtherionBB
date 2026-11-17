@@ -330,6 +330,62 @@ export interface ModelStatus {
   baseUrl: string | null;
 }
 
+/** Talent Builder trees of one class (bb-model `talents::ClassTalents`), read from the player's own client (D-032). */
+export interface TalentTree {
+  classId: number;
+  /** class token, e.g. "warrior" */
+  class: string;
+  name: string;
+  /** "reborn" = Warcraft Reborn Character Advancement, "stock" = Talent.dbc */
+  source: "reborn" | "stock";
+  maxLevel: number;
+  /** talent points at each level (index = level) */
+  budget: number[];
+  tabs: TalentTab[];
+}
+export interface TalentTab {
+  id: number;
+  name: string;
+  /** SpellIcon id */
+  icon: number;
+  background: string;
+  /** in build-code order (row, column) */
+  talents: TalentNode[];
+}
+export interface TalentNode {
+  id: number;
+  row: number;
+  col: number;
+  name: string;
+  /** SpellIcon id of the first rank */
+  icon: number;
+  /** character level needed */
+  level: number;
+  /** points needed in this tab's earlier rows */
+  points: number;
+  /** points per rank */
+  cost: number;
+  /** grants an ability */
+  ability: boolean;
+  requires: { id: number; rank: number }[];
+  ranks: { spell: number; text: string }[];
+}
+/** Why a rank cannot be added (talents.ts). */
+export type TalentBlock =
+  | { kind: "max-rank" }
+  | { kind: "level"; level: number }
+  | { kind: "tab-points"; points: number }
+  | { kind: "requires"; id: number; rank: number }
+  | { kind: "no-points" };
+/** `talentData`: the trees once the client is open; until then the model service's state. */
+export interface TalentData {
+  state: ModelStatus["state"];
+  error: string | null;
+  tree: TalentTree | null;
+  /** `http://bbmodel.localhost/` (icons at `spellicon/<id>.png`), null outside the app */
+  baseUrl: string | null;
+}
+
 export interface ClientArtInfo {
   ready: boolean;
   running: boolean;
