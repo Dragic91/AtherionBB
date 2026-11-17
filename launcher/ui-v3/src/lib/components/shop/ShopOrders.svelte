@@ -1,4 +1,7 @@
 <script lang="ts">
+  import * as et from "$lib/i18n/engine-text";
+  import { dateTime } from "$lib/format";
+  import { num, t, tk } from "$lib/i18n";
   // Orders & history (spec §13.5 #12-13, #20): orders with their live delivery state per line (refreshed while one is on
   // its way), Undo while the API allows it, refund requests (14 days, unused, not for delivered gifts: spec §8.6), the
   // Donation Points ledger and the point purchases, every test row marked TEST.
@@ -28,36 +31,36 @@
       ledger = l.items;
       payments = p.items;
     } catch (e) {
-      err = engine.shopErrorText(e as CommandError);
+      err = et.shopErrorText(e as CommandError);
     }
   }
   onMount(() => {
     void load();
-    const t = setInterval(() => {
+    const timer = setInterval(() => {
       if (orders?.some((o) => ["created", "paid", "delivering"].includes(o.state))) void load();
     }, 3000);
-    return () => clearInterval(t);
+    return () => clearInterval(timer);
   });
-  const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
-  const REASON: Record<string, string> = { payment: "Points bought", pack_bonus: "Pack bonus", promo: "Promotion", vote: "Vote reward", gm_grant: "Granted by the realm team", purchase: "Purchase", refund: "Refund", chargeback: "Chargeback", gift_sent: "Gift sent", gift_received: "Gift received", correction: "Correction" };
+  const fmt = (iso?: string | null) => (iso ? dateTime(iso, true) : "");
+  const reasonLabel = (r: string) => tk(`ledger.${r}`, r);
   const refundable = (o: ShopOrder) => !o.gift && ["delivered", "partially_delivered"].includes(o.state) && Date.now() - Date.parse(o.createdAt) < 14 * 86400_000;
   async function undo(o: ShopOrder) {
     try {
       await engine.shopOrderCancel(o.id);
-      app.toast("info", "Order cancelled. The Donation Points are back in your wallet.");
+      app.toast("info", t("co.cancelledToast"));
       void shop.refreshWallet();
       await load();
     } catch (e) {
-      app.toast("error", engine.shopErrorText(e as CommandError));
+      app.toast("error", et.shopErrorText(e as CommandError));
     }
   }
   async function resend(o: ShopOrder) {
     try {
       await engine.shopOrderResend(o.id);
-      app.toast("success", "Asked to deliver the failed items again.");
+      app.toast("success", t("orders.resent"));
       await load();
     } catch (e) {
-      app.toast("error", engine.shopErrorText(e as CommandError));
+      app.toast("error", et.shopErrorText(e as CommandError));
     }
   }
   async function sendRefund() {
@@ -65,7 +68,7 @@
     refundErr = null;
     try {
       await engine.shopRefundRequest(refundFor.id, reason.trim());
-      app.toast("success", "Refund requested. The realm team answers in game or by mail.");
+      app.toast("success", t("orders.refundRequested"));
       refundFor = null;
       reason = "";
       await load();
@@ -79,52 +82,52 @@
 <section class="orders" aria-labelledby="so-title">
   <div class="head">
     <div>
-      <div class="eyebrow">Your shop</div>
-      <h1 id="so-title" class="h-display">Orders &amp; history</h1>
+      <div class="eyebrow">{t("shop.yourShop")}</div>
+      <h1 id="so-title" class="h-display">{t("orders.title")}</h1>
     </div>
     {#if w}
       <dl class="spend">
-        <div><dt>Balance</dt><dd class="num">{engine.fmtDp(w.dp)}</dd></div>
-        {#if w.spentThisMonth != null}<div><dt>Spent this month</dt><dd class="num">{engine.fmtDp(w.spentThisMonth)}{w.monthlyLimit ? ` of ${w.monthlyLimit}` : ""}</dd></div>{/if}
-        <div><dt>On the way</dt><dd class="num">{w.pending}</dd></div>
+        <div><dt>{t("orders.balance")}</dt><dd class="num">{et.fmtDp(w.dp)}</dd></div>
+        {#if w.spentThisMonth != null}<div><dt>{t("bal.spentMonth")}</dt><dd class="num">{et.fmtDp(w.spentThisMonth)}{w.monthlyLimit ? ` ${t("orders.ofLimit", { n: w.monthlyLimit })}` : ""}</dd></div>{/if}
+        <div><dt>{t("bal.onTheWay")}</dt><dd class="num">{w.pending}</dd></div>
       </dl>
     {/if}
   </div>
-  <Segmented label="History" value={tab} options={[{ value: "orders", label: "Orders" }, { value: "ledger", label: "Donation Points" }, { value: "payments", label: "Point purchases" }]} onchange={(v) => (tab = v)} />
+  <Segmented label={t("orders.history")} value={tab} options={[{ value: "orders", label: t("orders.tabOrders") }, { value: "ledger", label: "Donation Points" }, { value: "payments", label: t("orders.tabPayments") }]} onchange={(v) => (tab = v)} />
 
   {#if err}
-    <div class="empty" role="alert"><Icon name="alert" size={24} />{err}<button class="btn sm" onclick={load}>Try again</button></div>
+    <div class="empty" role="alert"><Icon name="alert" size={24} />{err}<button class="btn sm" onclick={load}>{t("common.tryAgain")}</button></div>
   {:else if tab === "orders"}
     {#if !orders}
       {#each [0, 1, 2] as _}<div class="skel osk"></div>{/each}
     {:else if !orders.length}
-      <div class="empty"><Icon name="receipt" size={26} /><b>No orders yet.</b><span>What you buy here, on the website or in game shows up in this list.</span></div>
+      <div class="empty"><Icon name="receipt" size={26} /><b>{t("orders.none")}</b><span>{t("orders.noneHint")}</span></div>
     {:else}
       <ul class="olist">
         {#each orders as o (o.id)}
-          {@const s = engine.ORDER_STATE[o.state]}
+          {@const s = et.orderState(o.state)}
           <li class="ord">
             <div class="oh">
               <span class="state"><span class="dot" class:ok={s.tone === "ok"} class:warn={s.tone === "warn"} class:err={s.tone === "err"}></span>{s.label}</span>
-              {#if o.test}<span class="tt">Test</span>{/if}
+              {#if o.test}<span class="tt">{t("badge.test")}</span>{/if}
               <span class="grow"></span>
               <span class="dim num">{fmt(o.createdAt)}</span>
             </div>
             <div class="ob">
               <div class="ol">
-                {#each o.lines as l (l.lineNo)}<div class="line"><span class="ln">{l.name}{l.count > 1 ? ` ×${l.count}` : ""}</span><span class="lst">{l.detail && l.detail.toLowerCase().startsWith((engine.LINE_STATE[l.state] ?? "").toLowerCase()) ? l.detail : `${engine.LINE_STATE[l.state]}${l.detail ? ` · ${l.detail}` : ""}`}</span></div>{/each}
+                {#each o.lines as l (l.lineNo)}<div class="line"><span class="ln">{l.name}{l.count > 1 ? ` ×${l.count}` : ""}</span><span class="lst">{l.detail && l.detail.toLowerCase().startsWith((engine.LINE_STATE[l.state] ?? "").toLowerCase()) ? l.detail : `${et.lineState(l.state)}${l.detail ? ` · ${l.detail}` : ""}`}</span></div>{/each}
               </div>
               <div class="om">
-                <b class="num">{engine.fmtDp(o.totalDp)}</b>
-                <span class="dim">{o.gift ? (o.gift.toCharacter ? `Gift to ${o.gift.toCharacter}` : o.gift.from ? `Gift from ${o.gift.from}` : "Gift") :o.target ? `To ${o.target.name}` : "Account-wide"} · {o.surface === "ingame" ? "in game" : o.surface === "gm" ? "realm team" : o.surface}</span>
+                <b class="num">{et.fmtDp(o.totalDp)}</b>
+                <span class="dim">{o.gift ? (o.gift.toCharacter ? t("orders.giftTo", { name: o.gift.toCharacter }) : o.gift.from ? t("orders.giftFrom", { name: o.gift.from }) : t("badge.gift")) : o.target ? t("orders.to", { name: o.target.name }) : t("orders.accountWide")} · {o.surface === "ingame" ? t("orders.inGame") : o.surface === "gm" ? t("orders.realmTeam") : o.surface === "launcher" ? t("orders.launcher") : o.surface === "web" ? t("orders.web") : o.surface}</span>
                 {#if o.gift?.message}<span class="msg">“{o.gift.message}”</span>{/if}
               </div>
             </div>
             <div class="oa">
-              <span class="dim num oid">Order {o.id}</span>
-              {#if o.state === "paid" && o.cancellableUntil && Date.parse(o.cancellableUntil) > app.now}<button class="btn sm" onclick={() => undo(o)}><Icon name="undo" size={14} />Undo</button>{/if}
-              {#if o.canResend}<button class="btn sm" onclick={() => resend(o)}><Icon name="refresh" size={14} />Ask to resend</button>{/if}
-              {#if o.canRequestRefund ?? refundable(o)}<button class="btn sm ghost" onclick={() => { refundFor = o; reason = ""; refundErr = null; }}>Request a refund</button>{/if}
+              <span class="dim num oid">{t("co.orderNo", { id: o.id })}</span>
+              {#if o.state === "paid" && o.cancellableUntil && Date.parse(o.cancellableUntil) > app.now}<button class="btn sm" onclick={() => undo(o)}><Icon name="undo" size={14} />{t("orders.undo")}</button>{/if}
+              {#if o.canResend}<button class="btn sm" onclick={() => resend(o)}><Icon name="refresh" size={14} />{t("orders.resend")}</button>{/if}
+              {#if o.canRequestRefund ?? refundable(o)}<button class="btn sm ghost" onclick={() => { refundFor = o; reason = ""; refundErr = null; }}>{t("orders.refund")}</button>{/if}
             </div>
           </li>
         {/each}
@@ -135,12 +138,12 @@
     {:else}
       <div class="panel tw">
         <table class="data">
-          <caption class="sr-only">Donation Points history</caption>
-          <thead><tr><th scope="col">Date</th><th scope="col">What</th><th scope="col" class="r">Change</th><th scope="col" class="r">Balance</th></tr></thead>
+          <caption class="sr-only">{t("orders.ledgerCaption")}</caption>
+          <thead><tr><th scope="col">{t("orders.date")}</th><th scope="col">{t("orders.what")}</th><th scope="col" class="r">{t("orders.change")}</th><th scope="col" class="r">{t("orders.balance")}</th></tr></thead>
           <tbody>
             {#each ledger as r (r.id)}
-              <tr><td class="num">{fmt(r.createdAt)}</td><td>{REASON[r.reason] ?? r.reason}{#if r.note?.startsWith("test")}<span class="tt">Test</span>{/if}</td><td class="r num" class:pos={r.delta > 0}>{r.delta > 0 ? "+" : ""}{r.delta} {r.currency === "VP" ? "LP" : "DP"}</td><td class="r num">{r.balanceAfter}</td></tr>
-            {:else}<tr><td colspan="4" class="dim">No changes yet.</td></tr>{/each}
+              <tr><td class="num">{fmt(r.createdAt)}</td><td>{reasonLabel(r.reason)}{#if r.note?.startsWith("test")}<span class="tt">{t("badge.test")}</span>{/if}</td><td class="r num" class:pos={r.delta > 0}>{r.delta > 0 ? "+" : ""}{num(r.delta)} {r.currency === "VP" ? "LP" : "DP"}</td><td class="r num">{num(r.balanceAfter)}</td></tr>
+            {:else}<tr><td colspan="4" class="dim">{t("orders.noChanges")}</td></tr>{/each}
           </tbody>
         </table>
       </div>
@@ -150,12 +153,12 @@
     {:else}
       <div class="panel tw">
         <table class="data">
-          <caption class="sr-only">Point purchases</caption>
-          <thead><tr><th scope="col">Date</th><th scope="col">Pack</th><th scope="col" class="r">Paid</th><th scope="col" class="r">Points</th><th scope="col">State</th></tr></thead>
+          <caption class="sr-only">{t("orders.tabPayments")}</caption>
+          <thead><tr><th scope="col">{t("orders.date")}</th><th scope="col">{t("orders.pack")}</th><th scope="col" class="r">{t("orders.paid")}</th><th scope="col" class="r">{t("orders.points")}</th><th scope="col">{t("orders.state")}</th></tr></thead>
           <tbody>
             {#each payments as p (p.id)}
-              <tr><td class="num">{fmt(p.createdAt)}</td><td>{p.dp} DP{#if p.test}<span class="tt">Test payment</span>{/if}</td><td class="r num">{engine.fmtMoney(p.amountMinor, p.currency)}</td><td class="r num">{p.dp} + {p.bonusDp} bonus</td><td>{p.state.replace("_", " ")}</td></tr>
-            {:else}<tr><td colspan="5" class="dim">No point purchases yet.</td></tr>{/each}
+              <tr><td class="num">{fmt(p.createdAt)}</td><td>{et.fmtDp(p.dp)}{#if p.test}<span class="tt">{t("points.testPayment")}</span>{/if}</td><td class="r num">{et.fmtMoney(p.amountMinor, p.currency)}</td><td class="r num">{t("points.plusBonus", { dp: num(p.dp), bonus: num(p.bonusDp) })}</td><td>{tk(`payState.${p.state}`, p.state.replace("_", " "))}</td></tr>
+            {:else}<tr><td colspan="5" class="dim">{t("orders.noPayments")}</td></tr>{/each}
           </tbody>
         </table>
       </div>
@@ -164,16 +167,16 @@
 </section>
 
 {#if refundFor}
-  <Modal title="Request a refund" eyebrow={`Order ${refundFor.id}`} onclose={() => (refundFor = null)} width={480}>
-    <p>Unused items can be refunded as Donation Points within 14 days. The realm team checks the request and answers in game or by mail.</p>
+  <Modal title={t("orders.refund")} eyebrow={t("co.orderNo", { id: refundFor.id })} onclose={() => (refundFor = null)} width={480}>
+    <p>{t("orders.refundIntro")}</p>
     <div class="field">
-      <label for="rf-r">Why?</label>
+      <label for="rf-r">{t("orders.why")}</label>
       <textarea id="rf-r" class="input ta" rows="3" maxlength="500" bind:value={reason}></textarea>
     </div>
-    {#if refundErr}<p class="err" role="alert">{engine.shopErrorText(refundErr)}</p>{/if}
+    {#if refundErr}<p class="err" role="alert">{et.shopErrorText(refundErr)}</p>{/if}
     {#snippet actions()}
-      <button class="btn ghost" onclick={() => (refundFor = null)}>Cancel</button>
-      <button class="btn primary" disabled={!reason.trim()} onclick={sendRefund}>Send request</button>
+      <button class="btn ghost" onclick={() => (refundFor = null)}>{t("common.cancel")}</button>
+      <button class="btn primary" disabled={!reason.trim()} onclick={sendRefund}>{t("orders.sendRequest")}</button>
     {/snippet}
   </Modal>
 {/if}

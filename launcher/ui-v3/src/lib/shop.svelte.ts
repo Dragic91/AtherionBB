@@ -1,6 +1,8 @@
 // Shop state (P20.16): wallet, config, notices badge, new-items count, wishlist, cart. One instance; the Shop page,
 // the top-bar balance widget and the nav badge read it. Server-authoritative (spec §4.1): every number shown here
 // comes from bb-api through the shell; the cart only holds SKUs the API prices again on checkout.
+import { t } from "./i18n";
+import * as et from "./i18n/engine-text";
 import * as engine from "./engine";
 import type { CharacterFull, CommandError, ShopCategory, ShopConfig, ShopNotice, ShopOffer, ShopQuery, ShopWallet } from "./engine";
 import { app } from "./app.svelte";
@@ -143,8 +145,8 @@ class Shop {
     void this.refreshWallet();
     for (const n of fresh.slice(0, 3)) {
       const names = [n.name ?? (n.sku ? this.nameOf(n.sku) : "")].filter(Boolean);
-      const t = engine.noticeText(n, names as string[]);
-      app.toast(n.kind === "refund" ? "info" : "success", `${t.title}${names.length ? `: ${names[0]}` : ""}`);
+      const nt = et.noticeText(n, names as string[]);
+      app.toast(n.kind === "refund" ? "info" : "success", `${nt.title}${names.length ? `: ${names[0]}` : ""}`);
     }
   }
   private names = new Map<string, string>();
@@ -208,7 +210,7 @@ class Shop {
 
   // ---- wishlist
   async toggleWish(o: ShopOffer) {
-    if (!this.signedIn) return app.toast("info", "Sign in to keep a wishlist.");
+    if (!this.signedIn) return app.toast("info", t("wish.signIn"));
     const on = !this.wish.has(o.sku);
     const next = new Set(this.wish);
     if (on) next.add(o.sku);
@@ -216,13 +218,13 @@ class Shop {
     this.wish = next;
     try {
       await engine.shopWishlistSet(o.sku, on, true);
-      app.toast("success", on ? `${o.name} is on your wishlist. You'll hear when it goes on sale.` : `${o.name} removed from your wishlist`);
+      app.toast("success", on ? t("wish.added", { name: o.name }) : t("wish.removed", { name: o.name }));
     } catch (e) {
       const back = new Set(this.wish);
       if (on) back.delete(o.sku);
       else back.add(o.sku);
       this.wish = back;
-      app.toast("error", engine.shopErrorText(e as CommandError));
+      app.toast("error", et.shopErrorText(e as CommandError));
     }
   }
 
@@ -246,11 +248,11 @@ class Shop {
     return this.cart.some((o) => o.sku === sku);
   }
   addToCart(o: ShopOffer) {
-    if (this.inCart(o.sku)) return app.toast("info", `${o.name} is already in your cart.`);
-    if (this.cart.length >= 20) return app.toast("warn", "A cart holds up to 20 items.");
+    if (this.inCart(o.sku)) return app.toast("info", t("cart.already", { name: o.name }));
+    if (this.cart.length >= 20) return app.toast("warn", t("cart.full"));
     this.cart = [...this.cart, o];
     this.saveCart();
-    app.toast("success", `${o.name} added to your cart`);
+    app.toast("success", t("cart.added", { name: o.name }));
   }
   removeFromCart(sku: string) {
     this.cart = this.cart.filter((o) => o.sku !== sku);
@@ -261,7 +263,7 @@ class Shop {
     this.saveCart();
   }
   buyState(o: ShopOffer, gift = false, inCartAlready = false) {
-    return engine.buyState(o, { wallet: this.wallet, signedIn: this.signedIn, offline: this.offline, gift, cartDp: inCartAlready ? 0 : 0 });
+    return et.buyState(o, { wallet: this.wallet, signedIn: this.signedIn, offline: this.offline, gift, cartDp: inCartAlready ? 0 : 0 });
   }
 }
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { notConnectedText } from "$lib/i18n/engine-text";
+  import { t } from "$lib/i18n";
   import Avatar from "$lib/components/Avatar.svelte";
   // Notifications drawer (bell) and the chat drawer (social panel → Chats).
   import { app } from "$lib/app.svelte";
@@ -39,23 +41,23 @@
 
 {#if app.notificationsOpen}
   <div class="veil" transition:fade={{ duration: 150 }} onpointerdown={() => (app.notificationsOpen = false)} role="presentation"></div>
-  <section class="drawer" class:narrow={app.socialCollapsed} aria-label="Notifications" transition:fly={{ y: -6, duration: 140 }}>
+  <section class="drawer" class:narrow={app.socialCollapsed} aria-label={t("notif.title")} transition:fly={{ y: -6, duration: 140 }}>
     <header>
-      <h2 class="h-section">Notifications</h2>
-      <button class="btn ghost sm" onclick={() => app.markNoticesRead()} disabled={!app.unread}>Mark all read</button>
-      <button class="icon-btn" aria-label="Close notifications" onclick={() => (app.notificationsOpen = false)}><Icon name="close" /></button>
+      <h2 class="h-section">{t("notif.title")}</h2>
+      <button class="btn ghost sm" onclick={() => app.markNoticesRead()} disabled={!app.unread}>{t("notif.markRead")}</button>
+      <button class="icon-btn" aria-label={t("notif.close")} onclick={() => (app.notificationsOpen = false)}><Icon name="close" /></button>
     </header>
     <div class="items">
       {#if app.launcherUpdate?.available}
         <button class="n act" onclick={() => { app.notificationsOpen = false; app.dialog = { kind: "launcher-update" }; }}>
           <span class="ni ember"><Icon name="spark" size={16} /></span>
-          <span class="nt"><b>Launcher {app.launcherUpdate.version} is ready</b><span>Install now — takes a few seconds, then relaunches.</span></span>
+          <span class="nt"><b>{t("launcher.ready", { v: app.launcherUpdate.version ?? "" })}</b><span>{t("notif.launcherInstall")}</span></span>
         </button>
       {/if}
       {#if !engine.connected.launcherUpdate}
         <div class="n">
           <span class="ni"><Icon name="info" size={16} /></span>
-          <span class="nt"><b>Not connected yet</b><span>{engine.NOT_CONNECTED_TEXT.launcherUpdate} Maintenance alerts appear here once the realm API publishes a schedule.</span></span>
+          <span class="nt"><b>{t("nc.short")}</b><span>{notConnectedText("launcherUpdate")} {t("notif.maintLater")}</span></span>
         </div>
       {/if}
       {#if app.maintenance}
@@ -75,26 +77,26 @@
 {/if}
 
 {#if app.chatOpen}
-  <section class="chat" class:narrow={app.socialCollapsed} aria-label={peer ? `Chat with ${peer.name}` : "Chat"} transition:fly={{ y: 8, duration: 160 }}>
+  <section class="chat" class:narrow={app.socialCollapsed} aria-label={peer ? t("chat.with", { name: peer.name }) : t("chat.label")} transition:fly={{ y: 8, duration: 160 }}>
     <header>
       {#if chatLive && peer}
         <span class="avatar"><Avatar size={18} /></span>
         <div class="who"><b>{peer.name}</b><span><i class="pres {peer.presence}"></i>{peer.status}</span></div>
       {:else}
-        <div class="who"><b>Chats and Groups</b><span>Not connected yet</span></div>
+        <div class="who"><b>{t("social.chats")}</b><span>{t("nc.short")}</span></div>
       {/if}
-      <button class="icon-btn" aria-label="Close chat" onclick={() => (app.chatOpen = false)}><Icon name="close" /></button>
+      <button class="icon-btn" aria-label={t("chat.close")} onclick={() => (app.chatOpen = false)}><Icon name="close" /></button>
     </header>
     <div class="log" aria-live="polite">
-      {#if !chatLive}<p class="nc" role="note"><b>Not connected yet.</b> {engine.NOT_CONNECTED_TEXT.social}</p>{/if}
+      {#if !chatLive}<p class="nc" role="note"><b>{t("nc.title")}</b> {notConnectedText("social")}</p>{/if}
       {#each msgs as m (m.id)}
         <div class="msg" class:mine={m.mine}><p>{m.text}</p><time>{ago(m.at, app.now)}</time></div>
       {/each}
     </div>
     <form class="compose" onsubmit={send}>
-      <label class="sr-only" for="chatin">Message</label>
-      <input id="chatin" class="input" placeholder={chatLive ? (peer ? `Message ${peer.name}…` : "No friends online") : "Chat is not connected yet"} bind:value={draft} autocomplete="off" disabled={!chatLive} />
-      <button class="btn gold sm" aria-label="Send" disabled={!chatLive}><Icon name="send" size={15} /></button>
+      <label class="sr-only" for="chatin">{t("chat.message")}</label>
+      <input id="chatin" class="input" placeholder={chatLive ? (peer ? t("chat.messageTo", { name: peer.name }) : t("chat.noFriends")) : t("chat.nc")} bind:value={draft} autocomplete="off" disabled={!chatLive} />
+      <button class="btn gold sm" aria-label={t("chat.send")} disabled={!chatLive}><Icon name="send" size={15} /></button>
     </form>
   </section>
 {/if}

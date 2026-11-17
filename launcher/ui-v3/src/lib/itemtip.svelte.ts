@@ -1,5 +1,6 @@
 // Item tooltips (Armory, Database): one floating tooltip per page, fed by the world database (bb-api /v1/db/items).
 // `use:itemTip={id}` on any element shows it on hover or keyboard focus; ItemTooltip.svelte renders it.
+import { t, type TextKey } from "./i18n";
 
 export const tip = $state<{ id: number; x: number; y: number; w: number; open: boolean }>({ id: 0, x: 0, y: 0, w: 0, open: false });
 
@@ -41,50 +42,33 @@ export function itemTip(el: HTMLElement, id: number | null | undefined) {
   };
 }
 
-// ---- 3.3.5a item text (the client's own wording)
-
+// ---- 3.3.5a item text (the client's own wording, in the chosen language: dictionary keys item.*)
 export const QUALITY = ["poor", "common", "uncommon", "rare", "epic", "legendary", "artifact", "heirloom"] as const;
 
-export const BONDING: Record<number, string> = {
-  1: "Binds when picked up",
-  2: "Binds when equipped",
-  3: "Binds when used",
-  4: "Quest Item",
-};
+const ids = (list: number[]) => new Set(list);
+const BONDING_IDS = ids([1, 2, 3, 4]);
+const SLOT_IDS = ids([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 26, 28]);
+const ARMOR_IDS = ids([1, 2, 3, 4, 6]);
+const WEAPON_IDS = ids([0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 13, 15, 16, 18, 19, 20]);
+const PRIMARY_IDS = ids([3, 4, 5, 6, 7]);
+const RATING_IDS = ids([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 28, 29, 30, 31, 32, 35, 36, 37, 38, 39, 43, 44, 45, 46, 47, 48]);
+const TRIGGER_IDS = ids([0, 1, 2, 4, 5, 6]);
+const look = (set: Set<number>, prefix: string, n: number): string => (set.has(n) ? t(`${prefix}${n}` as TextKey) : "");
 
-export const SLOT: Record<number, string> = {
-  1: "Head", 2: "Neck", 3: "Shoulder", 4: "Shirt", 5: "Chest", 6: "Waist", 7: "Legs", 8: "Feet", 9: "Wrist",
-  10: "Hands", 11: "Finger", 12: "Trinket", 13: "One-Hand", 14: "Off Hand", 15: "Ranged", 16: "Back", 17: "Two-Hand",
-  18: "Bag", 19: "Tabard", 20: "Chest", 21: "Main Hand", 22: "Off Hand", 23: "Held In Off-hand", 25: "Thrown",
-  26: "Ranged", 28: "Relic",
-};
-
-export const ARMOR_TYPE: Record<number, string> = { 1: "Cloth", 2: "Leather", 3: "Mail", 4: "Plate", 6: "Shield" };
-
-export const WEAPON_TYPE: Record<number, string> = {
-  0: "Axe", 1: "Axe", 2: "Bow", 3: "Gun", 4: "Mace", 5: "Mace", 6: "Polearm", 7: "Sword", 8: "Sword", 10: "Staff",
-  13: "Fist Weapon", 15: "Dagger", 16: "Thrown", 18: "Crossbow", 19: "Wand", 20: "Fishing Pole",
-};
-
+export const bonding = (n: number) => look(BONDING_IDS, "item.bond.", n);
+export const slotName = (n: number) => look(SLOT_IDS, "item.slot.", n);
+export const armorType = (n: number) => look(ARMOR_IDS, "item.armor.", n);
+export const weaponType = (n: number) => look(WEAPON_IDS, "item.weapon.", n);
 /** Primary stats shown as "+N Stat"; everything else as a green "Equip:" line. */
-export const PRIMARY: Record<number, string> = { 3: "Agility", 4: "Strength", 5: "Intellect", 6: "Spirit", 7: "Stamina" };
-
-export const RATING: Record<number, string> = {
-  12: "defense rating", 13: "dodge rating", 14: "parry rating", 15: "shield block rating", 16: "melee hit rating",
-  17: "ranged hit rating", 18: "spell hit rating", 19: "melee critical strike rating", 20: "ranged critical strike rating",
-  21: "spell critical strike rating", 28: "melee haste rating", 29: "ranged haste rating", 30: "spell haste rating",
-  31: "hit rating", 32: "critical strike rating", 35: "resilience rating", 36: "haste rating", 37: "expertise rating",
-  38: "attack power", 39: "ranged attack power", 43: "mana every 5 sec", 44: "armor penetration rating",
-  45: "spell power", 46: "health every 5 sec", 47: "spell penetration", 48: "the block value of your shield",
-};
-
-export const SPELL_TRIGGER: Record<number, string> = { 0: "Use:", 1: "Equip:", 2: "Chance on hit:", 4: "Soulstone:", 5: "Use:", 6: "Learn:" };
+export const isPrimary = (n: number) => PRIMARY_IDS.has(n);
+export const primaryLine = (n: number, value: number) => t("item.primary", { n: value, stat: look(PRIMARY_IDS, "item.stat.", n) });
+export const spellTrigger = (n: number) => look(TRIGGER_IDS, "item.trigger.", n) || t("item.trigger.1");
 
 export function equipLine(type: number, value: number): string {
-  const what = RATING[type];
-  if (!what) return `Equip: Increases stat ${type} by ${value}.`;
-  if (type === 43 || type === 46) return `Equip: Restores ${value} ${what}.`;
-  return `Equip: Increases ${what} by ${value}.`;
+  if (!RATING_IDS.has(type)) return t("item.equipStat", { type, n: value });
+  const what = look(RATING_IDS, "item.rating.", type);
+  if (type === 43 || type === 46) return t("item.equipRestores", { n: value, what });
+  return t("item.equipIncreases", { n: value, what });
 }
 
 export function money(copper: number): { g: number; s: number; c: number } {

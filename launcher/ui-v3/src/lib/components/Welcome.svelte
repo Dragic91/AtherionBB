@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, tn } from "$lib/i18n";
   import Avatar from "$lib/components/Avatar.svelte";
   // Welcome / sign-in / register (Kalibros parity, LAUNCHER.md addendum). Password is sent once
   // and never stored; saved accounts are DPAPI sessions, one click to continue.
@@ -33,7 +34,7 @@
       app.session = mode === "signin" ? await engine.authLogin(account, password, remember) : await engine.authRegister(account, email, password, confirm);
       password = "";
       confirm = "";
-      app.toast("success", `Welcome back, ${app.session.account.name}`);
+      app.toast("success", t("welcome.back", { name: app.session.account.name }));
     } catch (err) {
       error = err as CommandError;
     } finally {
@@ -61,66 +62,66 @@
   <main class="stage" id="main" tabindex="-1">
     <section class="card" aria-labelledby="wh" in:fly={{ y: 8, duration: app.reducedMotion ? 0 : 200 }}>
       <div class="brand"><Logo variant="emblem" size={124} align="center" /></div>
-      <div class="tabs" role="tablist" aria-label="Account">
-        <button role="tab" aria-selected={mode === "signin"} onclick={() => { mode = "signin"; error = null; }}>Log in</button>
-        <button role="tab" aria-selected={mode === "register"} onclick={() => { mode = "register"; error = null; }}>Create account</button>
+      <div class="tabs" role="tablist" aria-label={t("welcome.account")}>
+        <button role="tab" aria-selected={mode === "signin"} onclick={() => { mode = "signin"; error = null; }}>{t("welcome.login")}</button>
+        <button role="tab" aria-selected={mode === "register"} onclick={() => { mode = "register"; error = null; }}>{t("welcome.create")}</button>
       </div>
-      <h1 id="wh" class="sr-only">{mode === "signin" ? "Log in" : "Create account"}</h1>
+      <h1 id="wh" class="sr-only">{mode === "signin" ? t("welcome.login") : t("welcome.create")}</h1>
 
       {#if mode === "signin" && saved.length}
         <div class="saved">
-          <div class="caps lbl">Continue as</div>
+          <div class="caps lbl">{t("welcome.continueAs")}</div>
           {#each saved.slice(0, 3) as s}
             <button class="sv" onclick={() => quick(s.name)} disabled={busy}>
               <span class="av"><Avatar size={18} /></span>
-              <span class="svt"><b>{s.name}</b><span>Last used {ago(s.lastUsed)}</span></span>
+              <span class="svt"><b>{s.name}</b><span>{t("welcome.lastUsed", { ago: ago(s.lastUsed) })}</span></span>
               <Icon name="chevRight" size={18} />
             </button>
           {/each}
-          <div class="or"><span>or log in with another account</span></div>
+          <div class="or"><span>{t("welcome.orOther")}</span></div>
         </div>
       {/if}
 
       <form onsubmit={submit} novalidate>
         <div class="field">
-          <label for="acc">Account name</label>
+          <label for="acc">{t("welcome.accountName")}</label>
           <input id="acc" class="input" autocomplete="username" bind:value={account} aria-invalid={error?.code === "BB-REG-NAME" || error?.code === "BB-AUTH-EMPTY"} />
         </div>
         {#if mode === "register"}
           <div class="field">
-            <label for="em">Email</label>
+            <label for="em">{t("welcome.email")}</label>
             <input id="em" class="input" type="email" autocomplete="email" bind:value={email} aria-invalid={error?.code === "BB-REG-EMAIL"} />
           </div>
         {/if}
         <div class="field">
-          <label for="pw">Password</label>
+          <label for="pw">{t("welcome.password")}</label>
           <div class="pw">
             <input id="pw" class="input" type={showPw ? "text" : "password"} autocomplete={mode === "signin" ? "current-password" : "new-password"} bind:value={password} aria-invalid={error?.code === "BB-AUTH-401" || error?.code === "BB-REG-PASS"} />
-            <button type="button" class="icon-btn eye" aria-label={showPw ? "Hide password" : "Show password"} aria-pressed={showPw} onclick={() => (showPw = !showPw)}><Icon name="eye" size={17} /></button>
+            <button type="button" class="icon-btn eye" aria-label={showPw ? t("welcome.hidePw") : t("welcome.showPw")} aria-pressed={showPw} onclick={() => (showPw = !showPw)}><Icon name="eye" size={17} /></button>
           </div>
         </div>
         {#if mode === "register"}
           <div class="field">
-            <label for="pw2">Confirm password</label>
+            <label for="pw2">{t("welcome.confirmPw")}</label>
             <input id="pw2" class="input" type="password" autocomplete="new-password" bind:value={confirm} aria-invalid={error?.code === "BB-REG-MATCH"} />
           </div>
         {/if}
         {#if error}<p class="error-text" role="alert"><Icon name="alert" size={15} /> {error.message}</p>{/if}
         {#if mode === "signin"}
-          <label class="chk"><input type="checkbox" bind:checked={remember} /> Keep me logged in</label>
+          <label class="chk"><input type="checkbox" bind:checked={remember} /> {t("welcome.keepLoggedIn")}</label>
         {/if}
-        <button class="btn primary lg submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Log In" : "Create Account"}</button>
+        <button class="btn primary lg submit" disabled={busy}>{busy ? t("common.pleaseWait") : mode === "signin" ? t("play.login") : t("welcome.createBtn")}</button>
       </form>
       <div class="foot">
-        <button class="lnk" onclick={() => engine.openExternal("support")}>Can’t log in?</button>
-        <button class="lnk" onclick={() => { app.session = { account: { id: 0, name: "OFFLINE" }, expiresAt: "", feedToken: { channels: ["stable"], expiresAt: "" }, deviceName: "", offline: true }; }}>Play offline</button>
+        <button class="lnk" onclick={() => engine.openExternal("support")}>{t("welcome.cantLogin")}</button>
+        <button class="lnk" onclick={() => { app.session = { account: { id: 0, name: "OFFLINE" }, expiresAt: "", feedToken: { channels: ["stable"], expiresAt: "" }, deviceName: "", offline: true }; }}>{t("play.offlineAria")}</button>
       </div>
-      <p class="fine">Your password goes only to the Atherion account server and is never stored. Sessions are protected with Windows DPAPI.<span class="ver num">Launcher v{app.boot?.version}</span></p>
+      <p class="fine">{t("welcome.fine")}<span class="ver num">{t("common.launcherVersion", { v: app.boot?.version ?? "" })}</span></p>
     </section>
 
-    <aside class="art" aria-label="Realm status">
+    <aside class="art" aria-label={t("realm.status")}>
       {#if app.realm}
-        <div class="realm-chip"><span class="dot" class:ok={app.realm.online === "online"} class:err={app.realm.online === "offline"}></span>{app.realm.name} · {app.realm.online === "online" ? (app.realm.source === "tcp-probe" ? "online" : `${app.realm.playersOnline} playing now`) : "offline"}</div>
+        <div class="realm-chip"><span class="dot" class:ok={app.realm.online === "online"} class:err={app.realm.online === "offline"}></span>{app.realm.name} · {app.realm.online === "online" ? (app.realm.source === "tcp-probe" ? t("realm.online") : tn("realm.playingNow", app.realm.playersOnline)) : t("realm.offline")}</div>
       {/if}
     </aside>
   </main>

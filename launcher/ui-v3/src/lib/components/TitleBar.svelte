@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { notConnectedText } from "$lib/i18n/engine-text";
+  import { i18n, LANGS, LANG_NAMES, t, tn } from "$lib/i18n";
   // Top bar (Battle.net layout): app mark + menu chevron, back/forward, uppercase nav with the current game as the
   // last tab, then download activity + notifications bell on the right.
   import { app, GAME_PAGES, progressPct, type Page } from "$lib/app.svelte";
@@ -12,12 +14,12 @@
   const e = $derived(app.engine);
   const active = $derived<Page>(GAME_PAGES.includes(app.page) ? "game" : app.page);
   const tabs = $derived<{ id: Page; label: string }[]>([
-    { id: "home", label: "Home" },
-    { id: "news", label: "News" },
-    { id: "armory", label: "Armory" },
-    { id: "talents", label: "Talents" },
-    { id: "shop", label: "Shop" },
-    { id: "database", label: "Database" },
+    { id: "home", label: t("nav.home") },
+    { id: "news", label: t("nav.news") },
+    { id: "armory", label: t("nav.armory") },
+    { id: "talents", label: t("nav.talents") },
+    { id: "shop", label: t("nav.shop") },
+    { id: "database", label: t("nav.database") },
     { id: "game", label: `Atherion${e?.channel === "test" ? ": PTR" : ""}` },
   ]);
   const downloading = $derived(e?.play === "Updating" || e?.play === "Paused");
@@ -25,7 +27,7 @@
   // Shop tab badge: unseen notices (deliveries, gifts, refunds, wishlist sales) + items new since the last visit (P20.16)
   const badge = $derived(shop.signedIn ? engine.shopBadge(shop.badge) : "");
   const badgeSr = $derived(
-    [shop.unseen ? `${shop.unseen} update${shop.unseen > 1 ? "s" : ""}` : "", shop.newCount ? `${shop.newCount} new item${shop.newCount > 1 ? "s" : ""}` : ""].filter(Boolean).join(", "),
+    [shop.unseen ? tn("nav.shopUpdates", shop.unseen) : "", shop.newCount ? tn("nav.shopNewItems", shop.newCount) : ""].filter(Boolean).join(", "),
   );
 
   // NEWS tab badge: unread articles of the signed-in account
@@ -34,46 +36,48 @@
   async function check(close: () => void) {
     close();
     await engine.engineCheck();
-    app.toast("info", "Checking for updates…");
+    app.toast("info", t("menu.checking"));
   }
 </script>
 
 <header class="bar" data-tauri-drag-region>
-  <Popover label="Atherion menu" width={248} align="left" buttonClass="brand">
+  <Popover label={t("menu.label")} width={248} align="left" buttonClass="brand">
     {#snippet trigger()}
       <Logo variant="glyph" size={30} />
       <Icon name="chevDown" size={14} stroke={2.2} />
     {/snippet}
     {#snippet children(close)}
-      <button class="mi" onclick={() => { close(); app.go("settings"); }}><Icon name="gear" size={16} /><span class="grow">Settings</span></button>
-      <button class="mi" onclick={() => { close(); app.go("diagnostics"); }}><Icon name="wrench" size={16} /><span class="grow">Tools &amp; diagnostics</span></button>
-      <button class="mi" onclick={() => check(close)}><Icon name="refresh" size={16} /><span class="grow">Check for updates</span></button>
+      <button class="mi" onclick={() => { close(); app.go("settings"); }}><Icon name="gear" size={16} /><span class="grow">{t("page.settings")}</span></button>
+      <button class="mi" onclick={() => { close(); app.go("diagnostics"); }}><Icon name="wrench" size={16} /><span class="grow">{t("menu.tools")}</span></button>
+      <button class="mi" onclick={() => check(close)}><Icon name="refresh" size={16} /><span class="grow">{t("menu.checkUpdates")}</span></button>
       {#if !engine.connected.launcherUpdate}
-        <div class="mi dim" role="note" title={engine.NOT_CONNECTED_TEXT.launcherUpdate}><Icon name="download" size={16} /><span class="grow">Launcher updates: not connected yet</span></div>
+        <div class="mi dim" role="note" title={notConnectedText("launcherUpdate")}><Icon name="download" size={16} /><span class="grow">{t("menu.launcherUpdatesNc")}</span></div>
       {:else if app.launcherUpdate?.available}
-        <button class="mi" onclick={() => { close(); app.dialog = { kind: "launcher-update" }; }}><Icon name="download" size={16} /><span class="grow">Launcher {app.launcherUpdate.version} is ready</span><span class="new">New</span></button>
+        <button class="mi" onclick={() => { close(); app.dialog = { kind: "launcher-update" }; }}><Icon name="download" size={16} /><span class="grow">{t("launcher.ready", { v: app.launcherUpdate.version ?? "" })}</span><span class="new">{t("common.new")}</span></button>
       {/if}
       <div class="mi-sep"></div>
-      <div class="mi-head">Language</div>
-      <button class="mi" role="menuitemradio" aria-checked="true" onclick={close}><Icon name="globe" size={16} /><span class="grow">English</span><Icon name="check" size={16} /></button>
+      <div class="mi-head">{t("settings.language")}</div>
+      {#each LANGS as l}
+        <button class="mi" role="menuitemradio" aria-checked={i18n.lang === l} lang={l} onclick={() => { close(); if (i18n.lang !== l) void app.setLanguage(l); }}><Icon name="globe" size={16} /><span class="grow">{LANG_NAMES[l]}</span>{#if i18n.lang === l}<Icon name="check" size={16} />{/if}</button>
+      {/each}
       <div class="mi-sep"></div>
-      <button class="mi" onclick={() => { close(); engine.openExternal("support"); }}><Icon name="external" size={16} /><span class="grow">Support</span></button>
-      <button class="mi" onclick={() => { close(); app.go("bugs"); }}><Icon name="bug" size={16} /><span class="grow">Report a bug</span></button>
-      <button class="mi" onclick={async () => { close(); await engine.authLogout(); app.session = null; }}><Icon name="logout" size={16} /><span class="grow">Log out</span></button>
-      <button class="mi" onclick={() => { close(); void app.attempt(() => engine.windowAction("quit")); }}><Icon name="power" size={16} /><span class="grow">Exit</span></button>
-      <div class="ver num">Launcher v{app.boot?.version ?? "0.3.0"}</div>
-      <div class="ver credit">Class icons by Lorc, game-icons.net (CC BY 3.0)</div>
+      <button class="mi" onclick={() => { close(); engine.openExternal("support"); }}><Icon name="external" size={16} /><span class="grow">{t("menu.support")}</span></button>
+      <button class="mi" onclick={() => { close(); app.go("bugs"); }}><Icon name="bug" size={16} /><span class="grow">{t("page.bugs")}</span></button>
+      <button class="mi" onclick={async () => { close(); await engine.authLogout(); app.session = null; }}><Icon name="logout" size={16} /><span class="grow">{t("menu.logout")}</span></button>
+      <button class="mi" onclick={() => { close(); void app.attempt(() => engine.windowAction("quit")); }}><Icon name="power" size={16} /><span class="grow">{t("menu.exit")}</span></button>
+      <div class="ver num">{t("common.launcherVersion", { v: app.boot?.version ?? "0.3.0" })}</div>
+      <div class="ver credit">{t("menu.iconCredit")}</div>
     {/snippet}
   </Popover>
 
   <div class="hist">
-    <button class="sq" aria-label="Back" title="Back (Alt+Left)" disabled={!app.history.length} onclick={() => app.back()}><Icon name="arrowLeft" size={15} /></button>
-    <button class="sq" aria-label="Forward" title="Forward (Alt+Right)" disabled={!app.future.length} onclick={() => app.forward()}><Icon name="arrowRight" size={15} /></button>
+    <button class="sq" aria-label={t("nav.back")} title={t("nav.backTip")} disabled={!app.history.length} onclick={() => app.back()}><Icon name="arrowLeft" size={15} /></button>
+    <button class="sq" aria-label={t("nav.forward")} title={t("nav.forwardTip")} disabled={!app.future.length} onclick={() => app.forward()}><Icon name="arrowRight" size={15} /></button>
   </div>
 
-  <nav class="tabs" aria-label="Main">
-    {#each tabs as t}
-      <button class="tab" class:active={active === t.id} aria-current={active === t.id ? "page" : undefined} onclick={() => app.go(t.id)}>{t.label}{#if t.id === "shop" && badge}<span class="tab-badge" data-testid="shop-badge"><span aria-hidden="true">{badge}</span><span class="sr-only">, {badgeSr}</span></span>{/if}{#if t.id === "news" && newsBadge}<span class="tab-badge" data-testid="news-badge"><span aria-hidden="true">{newsBadge}</span><span class="sr-only">, {app.newsUnread} unread</span></span>{/if}</button>
+  <nav class="tabs" aria-label={t("nav.main")}>
+    {#each tabs as tb}
+      <button class="tab" class:active={active === tb.id} aria-current={active === tb.id ? "page" : undefined} onclick={() => app.go(tb.id)}>{tb.label}{#if tb.id === "shop" && badge}<span class="tab-badge" data-testid="shop-badge"><span aria-hidden="true">{badge}</span><span class="sr-only">, {badgeSr}</span></span>{/if}{#if tb.id === "news" && newsBadge}<span class="tab-badge" data-testid="news-badge"><span aria-hidden="true">{newsBadge}</span><span class="sr-only">, {tn("common.unread", app.newsUnread)}</span></span>{/if}</button>
     {/each}
   </nav>
 
@@ -81,15 +85,15 @@
 
   <BalanceWidget />
   {#if downloading}
-    <button class="dl" onclick={() => app.go("game")} aria-label={`${e?.play === "Paused" ? "Paused" : "Downloading"} ${pct} percent`}>
+    <button class="dl" onclick={() => app.go("game")} aria-label={t(e?.play === "Paused" ? "nav.dlPaused" : "nav.dlDownloading", { pct })}>
       <span class="dl-bar"><span class="dl-fill" style:width={`${pct}%`}></span></span>
-      <span class="num">{e?.play === "Paused" ? "Paused" : `${pct}%`}</span>
+      <span class="num">{e?.play === "Paused" ? t("play.paused") : `${pct}%`}</span>
     </button>
   {/if}
   <button
     class="icon-btn bell"
-    aria-label={`Notifications${app.unread ? `, ${app.unread} unread` : ""}`}
-    title="Notifications"
+    aria-label={app.unread ? `${t("notif.title")}, ${tn("common.unread", app.unread)}` : t("notif.title")}
+    title={t("notif.title")}
     aria-expanded={app.notificationsOpen}
     onclick={() => (app.notificationsOpen = !app.notificationsOpen)}
   >

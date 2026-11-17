@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { className } from "$lib/i18n/engine-text";
+  import * as et from "$lib/i18n/engine-text";
+  import { t, tn } from "$lib/i18n";
   // Talent Builder: plan a Warcraft Reborn build. The trees are read from the player's own client by the shell
   // (talent_data, D-032: nothing bundled or uploaded); the rules and the build code are engine-ts facade/talents.ts
   // (mirror of bb-model talentcalc.rs). Click adds a rank, right-click (or Shift+click, Delete) removes one.
@@ -62,27 +65,27 @@
     void load(id);
   }
 
-  function applyCode(c: TalentCode, t: TalentTree, announce = false) {
-    const fit = engine.fitTalents(c, t);
+  function applyCode(c: TalentCode, tr: TalentTree, announce = false) {
+    const fit = engine.fitTalents(c, tr);
     if (typeof fit === "string") {
-      importError = engine.talentCodeErrorText(fit);
+      importError = et.talentCodeErrorText(fit);
       return;
     }
-    const bad = engine.validateTalents(t, fit, c.level);
+    const bad = engine.validateTalents(tr, fit, c.level);
     if (bad) {
-      importError = `That build breaks a rule: ${engine.talentBlockText(t, Math.max(0, bad.tab), bad.block).toLowerCase()}.`;
+      importError = t("tal.breaksRule", { rule: et.talentBlockText(tr, Math.max(0, bad.tab), bad.block) });
       return;
     }
     ranks = fit;
     level = c.level;
     importError = null;
-    if (announce) app.toast("success", "Build loaded");
+    if (announce) app.toast("success", t("tal.loaded"));
   }
 
   function importCode(text: string, announce = false) {
     const c = engine.decodeTalents(text);
     if (typeof c === "string") {
-      importError = engine.talentCodeErrorText(c);
+      importError = et.talentCodeErrorText(c);
       return;
     }
     importError = null;
@@ -128,19 +131,19 @@
   function gated(b: TalentBlock | null): boolean {
     return !!b && (b.kind === "level" || b.kind === "tab-points" || b.kind === "requires");
   }
-  function nodeState(t: TalentTree, tab: number, idx: number): NodeState {
-    const n = t.tabs[tab].talents[idx];
+  function nodeState(tr: TalentTree, tab: number, idx: number): NodeState {
+    const n = tr.tabs[tab].talents[idx];
     const r = ranks[tab][idx];
     if (r >= n.ranks.length) return "maxed";
     if (r > 0) return "partial";
-    return gated(engine.canAddTalent(t, ranks, level, tab, idx)) ? "locked" : "open";
+    return gated(engine.canAddTalent(tr, ranks, level, tab, idx)) ? "locked" : "open";
   }
   /** Every unmet gate of a talent (the tooltip lists them all). */
-  function unmet(t: TalentTree, tab: number, n: TalentNode): string[] {
+  function unmet(tr: TalentTree, tab: number, n: TalentNode): string[] {
     const out: string[] = [];
-    if (level < n.level) out.push(engine.talentBlockText(t, tab, { kind: "level", level: n.level }));
-    if (n.points > 0 && engine.tabPoints(t, ranks, tab, n.points) < n.points) out.push(engine.talentBlockText(t, tab, { kind: "tab-points", points: n.points }));
-    for (const r of n.requires) if (engine.rankOf(t, ranks, r.id) < r.rank) out.push(engine.talentBlockText(t, tab, { kind: "requires", ...r }));
+    if (level < n.level) out.push(et.talentBlockText(tr, tab, { kind: "level", level: n.level }));
+    if (n.points > 0 && engine.tabPoints(tr, ranks, tab, n.points) < n.points) out.push(et.talentBlockText(tr, tab, { kind: "tab-points", points: n.points }));
+    for (const r of n.requires) if (engine.rankOf(tr, ranks, r.id) < r.rank) out.push(et.talentBlockText(tr, tab, { kind: "requires", ...r }));
     return out;
   }
 
@@ -154,14 +157,14 @@
   const cx = (col: number) => col * (CELL + GAP_X) + CELL / 2;
   const cy = (row: number) => row * (CELL + GAP_Y) + CELL / 2;
   /** Prerequisite arrows of one tab: from the required talent to the one that needs it. */
-  function arrows(t: TalentTree, tab: number) {
-    const list = t.tabs[tab].talents;
+  function arrows(tr: TalentTree, tab: number) {
+    const list = tr.tabs[tab].talents;
     const out: { d: string; head: string; met: boolean }[] = [];
     for (const n of list) {
       for (const req of n.requires) {
         const from = list.find((x) => x.id === req.id);
         if (!from) continue;
-        const met = engine.rankOf(t, ranks, req.id) >= req.rank;
+        const met = engine.rankOf(tr, ranks, req.id) >= req.rank;
         const h = CELL / 2;
         let d: string;
         let head: string;
@@ -189,9 +192,9 @@
   async function copy(text: string, what: string) {
     try {
       await navigator.clipboard.writeText(text);
-      app.toast("success", `${what} copied to the clipboard`);
+      app.toast("success", t("tal.copied", { what }));
     } catch {
-      app.toast("error", "Could not copy to the clipboard");
+      app.toast("error", t("tal.copyFailed"));
     }
   }
 
@@ -209,48 +212,48 @@
 <div class="page">
   <header class="page-head">
     <div>
-      <div class="eyebrow">Community</div>
-      <h1 class="h-display">Talent Builder</h1>
-      <p>Plan a Warcraft Reborn build: one point at level 10, one more per level, 51 at level 60. The trees and tooltips are read from your own game client.</p>
+      <div class="eyebrow">{t("db.eyebrow")}</div>
+      <h1 class="h-display">{t("page.talents")}</h1>
+      <p>{t("tal.intro")}</p>
     </div>
   </header>
 
-  <div class="toolbar" role="group" aria-label="Class">
+  <div class="toolbar" role="group" aria-label={t("stats.col.class")}>
     {#each CLASSES as c}
-      <button class="chip cls-chip cls-{c.token}" aria-pressed={classId === c.id} onclick={() => pickClass(c.id)}><Avatar cls={c.token} size={16} />{c.name}</button>
+      <button class="chip cls-chip cls-{c.token}" aria-pressed={classId === c.id} onclick={() => pickClass(c.id)}><Avatar cls={c.token} size={16} />{className(c.token) || c.name}</button>
     {/each}
   </div>
 
   {#if tree}
     <section class="panel summary" aria-live="polite">
       <div class="stat">
-        <span class="caps dim">Points</span>
-        <span class="big num" data-testid="talent-points"><strong>{budget - spent}</strong> left</span>
-        <span class="dim num">{spent} / {budget} spent · {engine.talentSplit(tree, ranks)}</span>
+        <span class="caps dim">{t("orders.points")}</span>
+        <span class="big num" data-testid="talent-points"><strong>{budget - spent}</strong> {t("tal.left")}</span>
+        <span class="dim num">{t("tal.spent", { spent, budget })} · {engine.talentSplit(tree, ranks)}</span>
       </div>
       <label class="stat lvl">
-        <span class="caps dim">Level</span>
-        <select class="input" bind:value={level} aria-label="Character level">
+        <span class="caps dim">{t("db.levelCol")}</span>
+        <select class="input" bind:value={level} aria-label={t("tal.charLevel")}>
           {#each LEVELS as l}<option value={l}>{l}</option>{/each}
         </select>
       </label>
       <div class="grow">
         {#if invalid}
           <div class="warn" role="alert"><Icon name="alert" size={15} />
-            {needed ? `This build needs level ${needed}.` : "This build does not fit level 60."}
-            {#if needed}<button class="btn sm grey" onclick={() => (level = needed)}>Set level {needed}</button>{/if}
+            {needed ? t("tal.needsLevel", { n: needed }) : t("tal.noFit")}
+            {#if needed}<button class="btn sm grey" onclick={() => (level = needed)}>{t("tal.setLevel", { n: needed })}</button>{/if}
           </div>
         {:else}
-          <div class="hint">Click a talent to learn a rank, right-click to unlearn it. Rows open every 5 points spent in their tree.</div>
+          <div class="hint">{t("tal.hint")}</div>
         {/if}
       </div>
-      <button class="btn" onclick={reset} disabled={!spent}><Icon name="undo" size={15} />Reset</button>
+      <button class="btn" onclick={reset} disabled={!spent}><Icon name="undo" size={15} />{t("tal.reset")}</button>
     </section>
 
     <div class="trees cls-{cls.token}">
       {#each tree.tabs as tab, ti (tab.id)}
         {@const pts = engine.tabPoints(tree, ranks, ti)}
-        <section class="panel tree" aria-label={`${tab.name}, ${pts} points`}>
+        <section class="panel tree" aria-label={`${tab.name}, ${tn("tal.points", pts)}`}>
           <header class="tree-head">
             <span class="ticon">{#if iconUrl(tab.icon)}<img src={iconUrl(tab.icon)} alt="" onerror={() => iconFailed(tab.icon)} />{:else}<Icon name="spark" size={16} />{/if}</span>
             <h2 class="h-section">{tab.name}</h2>
@@ -271,7 +274,7 @@
                 class:ability={n.ability}
                 style:grid-row={n.row + 1}
                 style:grid-column={n.col + 1}
-                aria-label={`${n.name} ${r}/${n.ranks.length}${st === "locked" ? ", locked" : ""}`}
+                aria-label={`${n.name} ${r}/${n.ranks.length}${st === "locked" ? `, ${t("tal.locked")}` : ""}`}
                 onclick={(e) => (e.shiftKey ? remove(ti, i) : add(ti, i))}
                 oncontextmenu={(e) => {
                   e.preventDefault();
@@ -302,16 +305,16 @@
                 style:--y={`${n.row * (CELL + GAP_Y)}px`}
                 style:--yb={`${(rows - n.row - 1) * (CELL + GAP_Y)}px`}
               >
-                <div class="tip-head"><strong>{n.name}</strong>{#if n.ability}<span class="tag">Ability</span>{/if}</div>
-                <div class="dim num">Rank {r}/{n.ranks.length}</div>
+                <div class="tip-head"><strong>{n.name}</strong>{#if n.ability}<span class="tag">{t("tal.ability")}</span>{/if}</div>
+                <div class="dim num">{t("tal.rank", { r, max: n.ranks.length })}</div>
                 {#if r > 0}<p>{n.ranks[r - 1].text}</p>{/if}
                 {#if r < n.ranks.length}
-                  {#if r > 0}<div class="next caps">Next rank</div>{/if}
+                  {#if r > 0}<div class="next caps">{t("tal.nextRank")}</div>{/if}
                   <p class:dim={r > 0}>{n.ranks[r].text}</p>
                 {/if}
                 {#each gates as g}<div class="req">{g}</div>{/each}
-                {#if !gates.length && block?.kind === "no-points"}<div class="req">No talent points left at level {level}</div>{/if}
-                {#if !block}<div class="hint">Click to learn{r > 0 ? " · right-click to unlearn" : ""}</div>{:else if r > 0}<div class="hint">Right-click to unlearn</div>{/if}
+                {#if !gates.length && block?.kind === "no-points"}<div class="req">{t("tal.noPointsAt", { n: level })}</div>{/if}
+                {#if !block}<div class="hint">{t("tal.clickLearn")}{r > 0 ? ` · ${t("tal.rightUnlearn")}` : ""}</div>{:else if r > 0}<div class="hint">{t("tal.rightUnlearnCap")}</div>{/if}
               </div>
             {/if}
           </div>
@@ -321,34 +324,34 @@
 
     <section class="panel share">
       <div class="share-row">
-        <div class="caps dim">Build code</div>
+        <div class="caps dim">{t("tal.buildCode")}</div>
         <code class="code mono" data-testid="talent-code">{code}</code>
-        <button class="btn sm" onclick={() => copy(code, "Build code")}><Icon name="copy" size={14} />Copy code</button>
-        <button class="btn sm" onclick={() => copy(`atherion://talents/${code}`, "Launcher link")}><Icon name="external" size={14} />Copy link</button>
+        <button class="btn sm" onclick={() => copy(code, t("tal.buildCode"))}><Icon name="copy" size={14} />{t("tal.copyCode")}</button>
+        <button class="btn sm" onclick={() => copy(`atherion://talents/${code}`, t("tal.launcherLink"))}><Icon name="external" size={14} />{t("tal.copyLink")}</button>
       </div>
       <form class="share-row" onsubmit={(e) => { e.preventDefault(); importCode(importText, true); }}>
-        <label class="caps dim" for="talent-import">Load a build</label>
-        <input id="talent-import" class="input mono" placeholder="Paste a build code, e.g. 1-3052-55" bind:value={importText} />
-        <button class="btn sm primary" type="submit">Load</button>
+        <label class="caps dim" for="talent-import">{t("tal.loadBuild")}</label>
+        <input id="talent-import" class="input mono" placeholder={t("tal.importPlaceholder")} bind:value={importText} />
+        <button class="btn sm primary" type="submit">{t("tal.load")}</button>
       </form>
       {#if importError}<div class="error-text" role="alert">{importError}</div>{/if}
-      <div class="hint">{tree.source === "reborn" ? "Warcraft Reborn trees" : "Stock talent trees"} from your game client. A code fits the client version it was made with.</div>
+      <div class="hint">{tree.source === "reborn" ? t("tal.sourceReborn") : t("tal.sourceStock")}</div>
     </section>
   {:else if !data || data.state === "loading" || data.state === "idle" || (data.state === "ready" && !data.tree)}
     <div class="trees" aria-busy="true">
       {#each [0, 1, 2] as _}<div class="skel tree-skel"></div>{/each}
     </div>
-    <div class="hint center">Reading the talent trees from your game client… The first time can take half a minute.</div>
+    <div class="hint center">{t("tal.reading")}</div>
   {:else}
     <section class="panel empty">
       <Icon name="book" size={28} />
       {#if data.state === "unavailable"}
-        The Talent Builder runs inside the Atherion Launcher: it reads the talent trees from your game client.
+        {t("tal.unavailable")}
       {:else if data.state === "noclient"}
-        Install the game first: the Talent Builder reads the talent trees from your game client.
+        {t("tal.noClient")}
       {:else}
-        The talent trees could not be read from your game client{data.error ? `: ${data.error}` : "."}
-        <button class="btn" onclick={() => load(classId)}><Icon name="refresh" size={15} />Try again</button>
+        {data.error ? t("tal.errorDetail", { error: data.error }) : t("tal.error")}
+        <button class="btn" onclick={() => load(classId)}><Icon name="refresh" size={15} />{t("common.tryAgain")}</button>
       {/if}
     </section>
   {/if}

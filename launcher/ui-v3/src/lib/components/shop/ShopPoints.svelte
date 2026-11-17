@@ -1,4 +1,6 @@
 <script lang="ts">
+  import * as et from "$lib/i18n/engine-text";
+  import { num, t, tk } from "$lib/i18n";
   // Buy Donation Points (spec §5.2 packs with the live bonus tiers, §9.1 flow): the pack opens the provider's checkout in
   // the system browser (never an embedded page); this view follows the payment until the webhook credits it. While the
   // API runs the mock provider every step says TEST PAYMENT (spec §9.3/§9.5); a public launcher build has no mock route.
@@ -21,7 +23,7 @@
     engine
       .shopPacks()
       .then((p) => (packs = p))
-      .catch((e) => (err = engine.shopErrorText(e)));
+      .catch((e) => (err = et.shopErrorText(e)));
     return () => clearInterval(poll);
   });
   const test = $derived(!!packs?.test || shop.testMode);
@@ -44,44 +46,44 @@
         if (pay && !["created", "pending"].includes(pay.state)) {
           clearInterval(poll);
           void shop.refreshWallet();
-          if (pay.state === "succeeded") app.toast("success", `${pay.dp + pay.bonusDp} Donation Points added${pay.test ? " (test)" : ""}`);
+          if (pay.state === "succeeded") app.toast("success", t(pay.test ? "points.addedTest" : "points.added", { n: pay.dp + pay.bonusDp }));
         }
       }, 2000);
     } catch (e) {
-      err = engine.shopErrorText(e as CommandError);
+      err = et.shopErrorText(e as CommandError);
     } finally {
       opening = null;
     }
   }
-  const STATE: Record<string, string> = { created: "Waiting for the payment page", pending: "Waiting for the payment", succeeded: "Paid: the points are in your wallet", failed: "The payment failed: nothing was charged", cancelled: "The payment was cancelled", refunded: "Refunded", charged_back: "Charged back" };
+  const stateText = (s: string) => tk(`points.state.${s}`, s);
 </script>
 
 <section class="points" aria-labelledby="sp-title">
   <div class="head">
     <div>
-      <div class="eyebrow">Your shop</div>
-      <h1 id="sp-title" class="h-display">Buy Donation Points</h1>
-      <p class="sub">1 Donation Point = 1 US dollar, with bonus points on bigger packs. Points never expire.</p>
+      <div class="eyebrow">{t("shop.yourShop")}</div>
+      <h1 id="sp-title" class="h-display">{t("bal.buyDp")}</h1>
+      <p class="sub">{t("points.sub")}</p>
     </div>
-    {#if shop.wallet}<div class="have"><span class="dim">You have</span><b class="num">{engine.fmtDp(shop.wallet.dp)}</b></div>{/if}
+    {#if shop.wallet}<div class="have"><span class="dim">{t("points.youHave")}</span><b class="num">{et.fmtDp(shop.wallet.dp)}</b></div>{/if}
   </div>
 
   {#if test}
-    <div class="testbar" role="note"><Icon name="alert" size={18} /><span><b>TEST PAYMENT</b> — no real money is charged. The account server runs the mock payment provider; test points can be wiped before the shop goes live.</span></div>
+    <div class="testbar" role="note"><Icon name="alert" size={18} /><span><b>{t("points.testBar")}</b> — {t("points.testBarBody")}</span></div>
   {/if}
   {#if !shop.paymentsAvailable && shop.config}
-    <p class="na" role="status"><Icon name="lock" size={16} />Payments are not available{shop.config.provider === "mock" ? " in this launcher build" : " on this server"}. Points can still be granted by the realm team.</p>
+    <p class="na" role="status"><Icon name="lock" size={16} />{shop.config.provider === "mock" ? t("points.naBuild") : t("points.naServer")} {t("points.naGrant")}</p>
   {/if}
 
   {#if pay}
     <div class="wait" aria-live="polite">
       <span class="wi" class:ok={pay.state === "succeeded"} class:bad={["failed", "cancelled"].includes(pay.state)}><Icon name={pay.state === "succeeded" ? "checkCircle" : ["failed", "cancelled"].includes(pay.state) ? "xCircle" : "external"} size={26} /></span>
       <div class="wt">
-        <b>{STATE[pay.state] ?? pay.state}</b>
-        <span>{pay.dp} DP + {pay.bonusDp} bonus · {engine.fmtMoney(pay.amountMinor, pay.currency)}{pay.test ? " · test payment" : ""}</span>
-        {#if ["created", "pending"].includes(pay.state)}<span class="dim">Finish the {pay.test ? "test " : ""}payment in the browser window that just opened. This page updates by itself.</span><span class="url mono">{checkoutUrl}</span>{/if}
+        <b>{stateText(pay.state)}</b>
+        <span>{t("points.plusBonus", { dp: et.fmtDp(pay.dp), bonus: num(pay.bonusDp) })} · {et.fmtMoney(pay.amountMinor, pay.currency)}{pay.test ? ` · ${t("points.testPayment")}` : ""}</span>
+        {#if ["created", "pending"].includes(pay.state)}<span class="dim">{t(pay.test ? "points.finishTest" : "points.finish")}</span><span class="url mono">{checkoutUrl}</span>{/if}
       </div>
-      {#if !["created", "pending"].includes(pay.state)}<button class="btn sm" onclick={() => (pay = null)}>Done</button>{/if}
+      {#if !["created", "pending"].includes(pay.state)}<button class="btn sm" onclick={() => (pay = null)}>{t("common.done")}</button>{/if}
     </div>
   {/if}
 
@@ -90,22 +92,22 @@
   {#if !packs && !err}
     <div class="grid">{#each Array(7) as _}<div class="skel psk"></div>{/each}</div>
   {:else if packs}
-    <ul class="grid" aria-label="Point packs">
+    <ul class="grid" aria-label={t("points.packs")}>
       {#each packs.packs as p (p.sku)}
         <li class="pack" class:best={best?.sku === p.sku}>
-          {#if best?.sku === p.sku}<span class="flag">Best bonus</span>{/if}
+          {#if best?.sku === p.sku}<span class="flag">{t("points.best")}</span>{/if}
           <span class="coin" aria-hidden="true"><img src={shopDp()} use:artFallback alt="" /></span>
-          <span class="dp num">{p.dp.toLocaleString("en-US")} <small>DP</small></span>
-          <span class="bonus num">{p.bonusDp ? `+ ${p.bonusDp} bonus DP` : "no bonus"}</span>
-          <button class="btn primary" disabled={!can || !!opening} aria-label={`Buy ${p.dp} Donation Points plus ${p.bonusDp} bonus for ${engine.fmtMoney(p.priceMinor, p.currency)}${test ? ", test payment" : ""}`} onclick={() => buy(p)}>
-            {opening === p.sku ? "Opening…" : engine.fmtMoney(p.priceMinor, p.currency)}
+          <span class="dp num">{num(p.dp)} <small>DP</small></span>
+          <span class="bonus num">{p.bonusDp ? t("points.bonus", { n: p.bonusDp }) : t("points.noBonus")}</span>
+          <button class="btn primary" disabled={!can || !!opening} aria-label={`${t("points.buyAria", { dp: p.dp, bonus: p.bonusDp, price: et.fmtMoney(p.priceMinor, p.currency) })}${test ? `, ${t("points.testPayment")}` : ""}`} onclick={() => buy(p)}>
+            {opening === p.sku ? t("points.opening") : et.fmtMoney(p.priceMinor, p.currency)}
           </button>
-          {#if test}<span class="tl">Test payment</span>{/if}
+          {#if test}<span class="tl">{t("points.testPaymentCap")}</span>{/if}
         </li>
       {/each}
     </ul>
   {/if}
-  <p class="fine">Donation Points cannot be exchanged back into money. Point packs are refunded only by the realm team. Every purchase is listed under Orders &amp; history.</p>
+  <p class="fine">{t("points.fine")}</p>
 </section>
 
 <style>

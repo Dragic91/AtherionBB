@@ -220,6 +220,9 @@ impl Settings {
 
 // ----------------------------------------------------------------------------- validators
 
+/// UI languages the launcher ships (ui-v3 src/lib/i18n LANGS; engine-ts `Language`).
+pub const LANGUAGES: &[&str] = &["en", "de", "fr", "es", "ru"];
+
 fn one_of(v: &Value, allowed: &[&str]) -> Option<String> {
     v.as_str()
         .filter(|s| allowed.contains(s))
@@ -410,7 +413,7 @@ pub fn sanitize(raw: &Value, d: &Defaults) -> (Settings, Vec<String>) {
     for (k, v) in obj {
         let ok = match k.as_str() {
             "schemaVersion" => v.as_u64() == Some(SCHEMA_VERSION),
-            "language" => one_of(v, &["en"]).map(|x| s.language = x).is_some(),
+            "language" => one_of(v, LANGUAGES).map(|x| s.language = x).is_some(),
             "languageSelected" => v.as_bool().map(|x| s.language_selected = x).is_some(),
             "startPage" => one_of(v, &["home", "news", "addons"])
                 .map(|x| s.start_page = x)

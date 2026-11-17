@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { className, raceName, statTile } from "$lib/i18n/engine-text";
+  import { dt, t, tn } from "$lib/i18n";
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { CharacterFull, PlaySessions, Stats } from "$lib/engine";
-  import { ago, cap, date, duration, int } from "$lib/format";
+  import { ago, date, duration, int } from "$lib/format";
   import { onMount } from "svelte";
   import Icon from "$lib/components/Icon.svelte";
 
@@ -12,13 +14,10 @@
   onMount(async () => {
     [stats, chars, play] = await Promise.all([engine.statsGet(), engine.charactersGet(), engine.playSessionsGet()]);
   });
-  const hhmm = (t: number) => {
-    const d = new Date(t);
-    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  };
+  const hhmm = (ts: number) => dt(ts, { hour: "2-digit", minute: "2-digit" });
   // session length in whole minutes (seconds are noise here)
-  const length = (sec: number) => (sec < 60 ? "< 1 min" : duration(Math.round(sec / 60) * 60).replace(/ 00 s$/, ""));
-  const profileName = (p: string) => (p === "hd" ? "Ultra-HD" : p === "pristine" ? "Standard" : p);
+  const length = (sec: number) => (sec < 60 ? t("stats.underMin") : sec < 3600 ? t("fmt.min", { m: String(Math.round(sec / 60)) }) : duration(Math.round(sec / 60) * 60));
+  const profileName = (p: string) => (p === "hd" ? t("profile.hd") : p === "pristine" ? t("profile.std") : p);
   type Key = "name" | "level" | "cls" | "playedSec" | "gold" | "honorKills" | "achievements" | "honor" | "lastSeen" | "guild";
   let sortKey = $state<Key>("level");
   let asc = $state(false);
@@ -37,11 +36,11 @@
       asc = k === "name" || k === "cls" || k === "guild";
     }
   }
-  const cols: { k: Key; l: string }[] = [
-    { k: "name", l: "Character" }, { k: "level", l: "Level" }, { k: "cls", l: "Class" }, { k: "playedSec", l: "Played" },
-    { k: "gold", l: "Gold" }, { k: "honorKills", l: "HK" }, { k: "achievements", l: "Achiev." }, { k: "honor", l: "Honor" },
-    { k: "lastSeen", l: "Last seen" }, { k: "guild", l: "Guild" },
-  ];
+  const cols = $derived<{ k: Key; l: string }[]>([
+    { k: "name", l: t("stats.col.character") }, { k: "level", l: t("db.levelCol") }, { k: "cls", l: t("stats.col.class") }, { k: "playedSec", l: t("stats.tile.played") },
+    { k: "gold", l: t("stats.tile.gold") }, { k: "honorKills", l: t("stats.col.hk") }, { k: "achievements", l: t("stats.col.achiev") }, { k: "honor", l: t("stats.col.honor") },
+    { k: "lastSeen", l: t("armory.lastSeen") }, { k: "guild", l: t("stats.col.guild") },
+  ]);
 </script>
 
 {#snippet bars(title: string, data: { label: string; value: number }[])}
@@ -64,8 +63,8 @@
   <header class="page-head">
     <div>
       <div class="eyebrow">Atherion</div>
-      <h1 class="h-display">Stats</h1>
-      <p>Totals across every character on {app.session?.account.name ?? "your account"}.</p>
+      <h1 class="h-display">{t("page.stats")}</h1>
+      <p>{t("stats.intro", { name: app.session?.account.name ?? t("co.yourAccount") })}</p>
     </div>
   </header>
 
@@ -73,11 +72,11 @@
     {#if !stats}
       {#each Array(8) as _}<div class="skel tile-skel"></div>{/each}
     {:else}
-      {#each stats.tiles as t}
+      {#each stats.tiles.map(statTile) as tile}
         <div class="tile panel">
-          <span class="tl">{t.label}</span>
-          <span class="tv num">{t.value}</span>
-          {#if t.hint}<span class="th">{t.hint}</span>{/if}
+          <span class="tl">{tile.label}</span>
+          <span class="tv num">{tile.value}</span>
+          {#if tile.hint}<span class="th">{tile.hint}</span>{/if}
         </div>
       {/each}
     {/if}
@@ -85,44 +84,44 @@
 
   {#if stats}
     <div class="three">
-      {@render bars("By class", stats.byClass)}
-      {@render bars("By race", stats.byRace)}
-      {@render bars("By level", stats.byLevelBand)}
+      {@render bars(t("stats.byClass"), stats.byClass.map((x) => ({ ...x, label: className(x.label) })))}
+      {@render bars(t("stats.byRace"), stats.byRace.map((x) => ({ ...x, label: raceName(x.label) })))}
+      {@render bars(t("stats.byLevel"), stats.byLevelBand)}
     </div>
   {/if}
 
   <section class="panel pad playtime" aria-labelledby="pt-h">
     <div class="pt-head">
       <div>
-        <h2 class="h-section" id="pt-h">Play time on this PC</h2>
-        <p class="dim small">Sessions started from this launcher. The character is the one that logged out during the session.</p>
+        <h2 class="h-section" id="pt-h">{t("stats.playTime")}</h2>
+        <p class="dim small">{t("stats.playTimeHint")}</p>
       </div>
       {#if play}
         <div class="pt-total">
-          <span class="tl">Total</span>
+          <span class="tl">{t("co.total")}</span>
           <span class="tv num" data-testid="playtime-total">{duration(play.totalSec)}</span>
-          <span class="th">{play.count} session{play.count === 1 ? "" : "s"}{#if play.unknown}{` · ${play.unknown} of unknown length`}{/if}</span>
+          <span class="th">{tn("stats.sessions", play.count)}{#if play.unknown}{` · ${t("stats.unknownLength", { n: play.unknown })}`}{/if}</span>
         </div>
       {/if}
     </div>
     {#if !play}
       <div class="skel pt-skel"></div>
     {:else if !play.recent.length}
-      <p class="empty-line dim">No sessions yet. Play from the launcher and your sessions show up here.</p>
+      <p class="empty-line dim">{t("stats.noSessions")}</p>
     {:else}
-      <table class="data" aria-label="Recent sessions">
-        <thead><tr><th>Started</th><th>Character</th><th>Realm</th><th>Profile</th><th class="r">Length</th></tr></thead>
+      <table class="data" aria-label={t("stats.recent")}>
+        <thead><tr><th>{t("stats.started")}</th><th>{t("stats.col.character")}</th><th>{t("stats.realm")}</th><th>{t("stats.profile")}</th><th class="r">{t("stats.length")}</th></tr></thead>
         <tbody>
           {#each play.recent as p (p.start)}
             <tr>
               <td><span class="num">{date(p.start)}</span> <span class="dim num">{hhmm(p.start)}</span></td>
-              <td>{#if p.character}<b>{p.character}</b>{:else}<span class="dim">Unknown</span>{/if}</td>
+              <td>{#if p.character}<b>{p.character}</b>{:else}<span class="dim">{t("stats.unknown")}</span>{/if}</td>
               <td>{p.realm ?? "—"}</td>
               <td class="dim">{profileName(p.profile)}</td>
               <td class="r num">
-                {#if p.running}<span class="live">In progress</span>
-                {:else if p.end === null}<span class="dim" title="The launcher was closed while the game ran, so it did not see the game exit">Length unknown</span>
-                {:else}{length((p.end - p.start) / 1000)}{#if p.crashed}<span class="crashed">crashed</span>{/if}{/if}
+                {#if p.running}<span class="live">{t("stats.inProgress")}</span>
+                {:else if p.end === null}<span class="dim" title={t("stats.lengthUnknownTip")}>{t("stats.lengthUnknown")}</span>
+                {:else}{length((p.end - p.start) / 1000)}{#if p.crashed}<span class="crashed">{t("stats.crashed")}</span>{/if}{/if}
               </td>
             </tr>
           {/each}
@@ -131,7 +130,7 @@
     {/if}
   </section>
 
-  <section class="panel tablewrap" aria-label="Characters">
+  <section class="panel tablewrap" aria-label={t("game.characters")}>
     <table class="data">
       <thead>
         <tr>
@@ -145,11 +144,11 @@
       <tbody>
         {#each sorted as c (c.guid)}
           <tr class="cls-{c.cls}">
-            <td><b class="cn">{c.name}</b>{#if c.online}<span class="on">online</span>{/if}</td>
+            <td><b class="cn">{c.name}</b>{#if c.online}<span class="on">{t("realm.online")}</span>{/if}</td>
             <td class="num">{c.level}</td>
-            <td>{cap(c.cls)}</td>
-            <td class="num">{Math.round(c.playedSec / 3600)} h</td>
-            <td class="num gold">{int(c.gold)} g</td>
+            <td>{className(c.cls)}</td>
+            <td class="num">{t("stats.hours", { n: Math.round(c.playedSec / 3600) })}</td>
+            <td class="num gold">{t("stats.goldValue", { n: int(c.gold) })}</td>
             <td class="num">{int(c.honorKills)}</td>
             <td class="num">{c.achievements}</td>
             <td class="num">{int(c.honor)}</td>

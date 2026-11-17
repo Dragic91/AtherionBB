@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, tn } from "$lib/i18n";
   // Add-ons = signed manifest components (§2.10): per client profile, add-on profiles, update all,
   // dependency resolution, conflict/outdated warnings; user add-ons listed read-only.
   import { app } from "$lib/app.svelte";
@@ -41,7 +42,7 @@
       c.dependsOn.forEach((d) => s.add(d)); // pull dependencies in
     } else {
       if (neededBy(c.id).length) {
-        app.toast("warn", `${c.title} is needed by ${neededBy(c.id).map((x) => x.title).join(", ")}`);
+        app.toast("warn", t("addons.neededBy", { name: c.title, list: neededBy(c.id).map((x) => x.title).join(", ") }));
         want = new Set(want);
         return;
       }
@@ -53,7 +54,7 @@
     applying = true;
     comps = await engine.componentsSet([...want]);
     applying = false;
-    app.toast("success", `${changes.length || "All"} add-on change(s) applied`);
+    app.toast("success", changes.length ? tn("addons.applied", changes.length) : t("addons.appliedAll"));
     await load();
   }
 </script>
@@ -61,39 +62,39 @@
 <div class="page">
   <header class="page-head">
     <div>
-      <div class="eyebrow">{app.settings?.activeProfile === "hd" ? "Ultra-HD" : "Standard"} profile</div>
-      <h1 class="h-display">Add-ons</h1>
-      <p>Signed with every release and installed by the same safe engine as the game. Your own add-ons are never touched.</p>
+      <div class="eyebrow">{t("addons.profile", { profile: app.settings?.activeProfile === "hd" ? t("profile.hd") : t("profile.std") })}</div>
+      <h1 class="h-display">{t("page.addons")}</h1>
+      <p>{t("addons.intro")}</p>
     </div>
     <div class="toolbar">
       {#if updates.length}
-        <button class="btn gold" onclick={async () => { await engine.addonsUpdateAll(); updates = []; app.toast("success", "All add-ons updated"); }}><Icon name="download" size={15} />Update all ({updates.length})</button>
+        <button class="btn gold" onclick={async () => { await engine.addonsUpdateAll(); updates = []; app.toast("success", t("addons.allUpdated")); }}><Icon name="download" size={15} />{t("addons.updateAll", { n: updates.length })}</button>
       {/if}
-      <button class="btn" onclick={() => engine.openFolder("addons")}><Icon name="folder" size={15} />Open AddOns folder</button>
+      <button class="btn" onclick={() => engine.openFolder("addons")}><Icon name="folder" size={15} />{t("addons.openFolder")}</button>
     </div>
   </header>
 
   <section class="panel pad profiles" aria-labelledby="aph">
     <div class="ph">
-      <h2 class="h-section" id="aph">Add-on profiles</h2>
-      <span class="dim small">One click swaps your whole add-on set — e.g. levelling vs. raiding.</span>
+      <h2 class="h-section" id="aph">{t("addons.profiles")}</h2>
+      <span class="dim small">{t("addons.profilesHint")}</span>
     </div>
     <div class="plist">
       {#each profiles as p}
-        <button class="prof" aria-pressed={p.active} onclick={async () => { profiles = await engine.addonProfileApply(p.id); await load(); app.toast("success", `Add-on profile “${p.name}” applied`); }}>
-          <b>{p.name}</b><span>{p.components.length} add-ons</span>
+        <button class="prof" aria-pressed={p.active} onclick={async () => { profiles = await engine.addonProfileApply(p.id); await load(); app.toast("success", t("addons.profileApplied", { name: p.name })); }}>
+          <b>{p.name}</b><span>{tn("addons.count", p.components.length)}</span>
         </button>
       {/each}
       <form class="newp" onsubmit={async (e) => { e.preventDefault(); if (!newProfile.trim()) return; profiles = await engine.addonProfileSave(newProfile.trim(), [...want]); newProfile = ""; }}>
-        <label class="sr-only" for="np">New add-on profile name</label>
-        <input id="np" class="input" placeholder="Save current as…" bind:value={newProfile} />
-        <button class="btn" aria-label="Save add-on profile"><Icon name="plus" size={15} /></button>
+        <label class="sr-only" for="np">{t("addons.newProfile")}</label>
+        <input id="np" class="input" placeholder={t("addons.saveAs")} bind:value={newProfile} />
+        <button class="btn" aria-label={t("addons.saveProfile")}><Icon name="plus" size={15} /></button>
       </form>
     </div>
   </section>
 
-  <div class="toolbar" role="group" aria-label="Category">
-    {#each cats as c}<button class="chip" aria-pressed={cat === c} onclick={() => (cat = c)}>{c}</button>{/each}
+  <div class="toolbar" role="group" aria-label={t("shop.category")}>
+    {#each cats as c}<button class="chip" aria-pressed={cat === c} onclick={() => (cat = c)}>{c === "All" ? t("browse.ownAll") : c}</button>{/each}
   </div>
 
   <div class="grid">
@@ -108,25 +109,25 @@
             <span class="meta">{c.category} · v{c.version} · {bytes(c.sizeBytes)}</span>
           </div>
           {#if c.core}
-            <span class="req" title="Required by this release"><Icon name="lock" size={12} />Required</span>
+            <span class="req" title={t("addons.requiredTip")}><Icon name="lock" size={12} />{t("addons.required")}</span>
           {:else}
-            <Switch hideLabel label={`Enable ${c.title}`} checked={want.has(c.id)} onchange={(v) => toggle(c, v)} />
+            <Switch hideLabel label={t("addons.enable", { name: c.title })} checked={want.has(c.id)} onchange={(v) => toggle(c, v)} />
           {/if}
         </div>
         <p>{c.description}</p>
         <div class="flags">
-          {#if upd(c)}<span class="flag up"><Icon name="download" size={12} />Update {upd(c)?.from} → {upd(c)?.to}</span>{/if}
-          {#if c.dependsOn.length}<span class="flag"><Icon name="puzzle" size={12} />Needs {c.dependsOn.map((d) => comps?.find((x) => x.id === d)?.title ?? d).join(", ")}</span>{/if}
-          {#if conflict(c)}<span class="flag bad"><Icon name="alert" size={12} />A folder named “{c.title}” already exists</span>{/if}
+          {#if upd(c)}<span class="flag up"><Icon name="download" size={12} />{t("play.update")} {upd(c)?.from} → {upd(c)?.to}</span>{/if}
+          {#if c.dependsOn.length}<span class="flag"><Icon name="puzzle" size={12} />{t("addons.needs")} {c.dependsOn.map((d) => comps?.find((x) => x.id === d)?.title ?? d).join(", ")}</span>{/if}
+          {#if conflict(c)}<span class="flag bad"><Icon name="alert" size={12} />{t("addons.conflict", { name: c.title })}</span>{/if}
         </div>
       </article>
     {/each}
   </div>
 
   <section class="panel pad" aria-labelledby="yah">
-    <div class="section-head"><h2 class="h-section" id="yah">Your add-ons</h2><span class="dim small">read-only · kept on every update</span></div>
+    <div class="section-head"><h2 class="h-section" id="yah">{t("addons.yours")}</h2><span class="dim small">{t("addons.yoursHint")}</span></div>
     <table class="data">
-      <thead><tr><th>Folder</th><th>Title</th><th>Version</th><th>Notes</th></tr></thead>
+      <thead><tr><th>{t("addons.folder")}</th><th>{t("addons.title")}</th><th>{t("addons.version")}</th><th>{t("addons.notes")}</th></tr></thead>
       <tbody>
         {#each user as u}
           <tr><td class="mono">{u.folder}</td><td>{u.title}</td><td class="num">{u.version}</td><td class="dim">{u.notes}</td></tr>
@@ -136,12 +137,12 @@
   </section>
 
   {#if changes.length}
-    <div class="applybar panel strong" transition:fly={{ y: 20, duration: 200 }} role="region" aria-label="Pending add-on changes">
+    <div class="applybar panel strong" transition:fly={{ y: 20, duration: 200 }} role="region" aria-label={t("addons.pending")}>
       <Icon name="puzzle" size={18} />
-      <span><b>{changes.length} change{changes.length > 1 ? "s" : ""}</b> · {changes.map((c) => `${want.has(c.id) ? "+" : "−"} ${c.title}`).join(", ")}</span>
+      <span><b>{tn("addons.changes", changes.length)}</b> · {changes.map((c) => `${want.has(c.id) ? "+" : "−"} ${c.title}`).join(", ")}</span>
       <span class="grow"></span>
-      <button class="btn ghost" onclick={() => (want = new Set((comps ?? []).filter((c) => c.enabled).map((c) => c.id)))}>Discard</button>
-      <button class="btn gold" disabled={applying || app.engine?.play === "GameRunning"} onclick={apply}>{applying ? "Applying…" : "Apply changes"}</button>
+      <button class="btn ghost" onclick={() => (want = new Set((comps ?? []).filter((c) => c.enabled).map((c) => c.id)))}>{t("addons.discard")}</button>
+      <button class="btn gold" disabled={applying || app.engine?.play === "GameRunning"} onclick={apply}>{applying ? t("play.applying") : t("addons.apply")}</button>
     </div>
   {/if}
 </div>

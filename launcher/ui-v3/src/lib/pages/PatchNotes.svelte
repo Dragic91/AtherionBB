@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, tk } from "$lib/i18n";
   // Patch notes (tag filters, newest three open) + version history with roll back / pin (§3.9).
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
@@ -17,6 +18,7 @@
     open = new Set(notes.slice(0, 3).map((n) => n.version));
   });
   const tags = ["All", "Feature", "Fix", "Server", "Client", "Balance", "Launcher"];
+  const tagLabel = (tg: string) => tk(`pn.tag.${tg.toLowerCase()}`, tg);
   const shown = $derived((notes ?? []).filter((n) => tag === "All" || n.tags.includes(tag as PatchNote["tags"][number])));
   function toggle(v: string) {
     const s = new Set(open);
@@ -38,15 +40,15 @@
   <header class="page-head">
     <div>
       <div class="eyebrow">Atherion</div>
-      <h1 class="h-display">Patch Notes</h1>
+      <h1 class="h-display">{t("page.patchnotes")}</h1>
     </div>
-    <div class="toolbar" role="group" aria-label="Filter by tag">
-      {#each tags as t}<button class="chip" aria-pressed={tag === t} onclick={() => (tag = t)}>{t}</button>{/each}
+    <div class="toolbar" role="group" aria-label={t("pn.filter")}>
+      {#each tags as tg}<button class="chip" aria-pressed={tag === tg} onclick={() => (tag = tg)}>{tagLabel(tg)}</button>{/each}
     </div>
   </header>
 
   <div class="cols">
-    <section class="notes" aria-label="Releases">
+    <section class="notes" aria-label={t("news.releases")}>
       {#if !notes}
         {#each [0, 1, 2] as _}<div class="skel note-skel"></div>{/each}
       {/if}
@@ -54,8 +56,8 @@
         <article class="note panel" class:open={open.has(n.version)}>
           <button class="nh" aria-expanded={open.has(n.version)} onclick={() => toggle(n.version)}>
             <span class="ver">{n.version}</span>
-            <span class="nt"><b>{n.title}{#if unread?.has(n.version)}<span class="dot unread" title="Unread"></span><span class="sr-only">, unread</span>{/if}</b><span class="dim">{date(n.date)}</span></span>
-            <span class="tags">{#each n.tags as t}<span class="mini-tag">{t}</span>{/each}</span>
+            <span class="nt"><b>{n.title}{#if unread?.has(n.version)}<span class="dot unread" title={t("common.unreadOne")}></span><span class="sr-only">, {t("common.unreadOne")}</span>{/if}</b><span class="dim">{date(n.date)}</span></span>
+            <span class="tags">{#each n.tags as tg}<span class="mini-tag">{tagLabel(tg)}</span>{/each}</span>
             <Icon name={open.has(n.version) ? "chevUp" : "chevDown"} size={16} />
           </button>
           {#if open.has(n.version)}
@@ -68,20 +70,20 @@
     </section>
 
     <aside class="hist panel" aria-labelledby="vh">
-      <div class="section-head"><h2 class="h-section" id="vh">Version history</h2></div>
+      <div class="section-head"><h2 class="h-section" id="vh">{t("dlg.versionHistory")}</h2></div>
       {#if pinned}
-        <div class="pinned"><Icon name="lock" size={14} />Pinned to {pinned}. Auto-update is off.<button class="btn sm" onclick={async () => { await engine.unpinVersion(); if (app.settings) app.settings = { ...app.settings, pinnedVersion: null }; }}>Unpin</button></div>
+        <div class="pinned"><Icon name="lock" size={14} />{t("pn.pinned", { v: pinned })}<button class="btn sm" onclick={async () => { await engine.unpinVersion(); if (app.settings) app.settings = { ...app.settings, pinnedVersion: null }; }}>{t("settings.unpin")}</button></div>
       {/if}
       <ol class="tl">
         {#each releases ?? [] as r}
           <li class:cur={r.installed}>
             <span class="node" aria-hidden="true"></span>
             <div class="rl">
-              <div class="r1"><b>{r.version}</b>{#if r.installed}<span class="cur-tag">installed</span>{/if}<span class="dim num">seq {r.sequence}</span></div>
+              <div class="r1"><b>{r.version}</b>{#if r.installed}<span class="cur-tag">{t("pn.installed")}</span>{/if}<span class="dim num">{t("pn.seq", { n: r.sequence })}</span></div>
               <div class="dim small">{date(r.createdAt)} · {bytes(r.sizeBytes)}</div>
               <p>{r.notes}</p>
               {#if !r.installed && r.version !== app.engine?.targetVersion}
-                <button class="btn sm ghost" onclick={() => (app.dialog = { kind: "rollback", version: r.version })}><Icon name="history" size={14} />Install this version</button>
+                <button class="btn sm ghost" onclick={() => (app.dialog = { kind: "rollback", version: r.version })}><Icon name="history" size={14} />{t("pn.installThis")}</button>
               {/if}
             </div>
           </li>

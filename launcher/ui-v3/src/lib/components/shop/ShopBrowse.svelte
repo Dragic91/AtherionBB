@@ -1,4 +1,6 @@
 <script lang="ts">
+  import * as et from "$lib/i18n/engine-text";
+  import { t, tn } from "$lib/i18n";
   // Browse (category, search results, deals, new) and the wishlist: filters (spec §13.5 #10: owned/unowned, new, on sale,
   // origin, price range) and sorting go to the API (/v1/shop/catalog); "Load more" pages; empty and offline states.
   import { app } from "$lib/app.svelte";
@@ -19,7 +21,7 @@
   let maxText = $state(shop.query.max ? String(shop.query.max) : "");
   const wishView = $derived(shop.view === "wishlist");
   const cat = $derived(categories.find((c) => c.slug === shop.query.cat));
-  const title = $derived(wishView ? "Wishlist" : shop.query.q ? `Results for “${shop.query.q}”` : cat ? cat.name : shop.query.sale ? "Deals" : shop.query.new ? "New in the shop" : "All items");
+  const title = $derived(wishView ? t("shop.wishlist") : shop.query.q ? t("browse.results", { q: shop.query.q }) : cat ? cat.name : shop.query.sale ? t("shop.deals") : shop.query.new ? t("badge.newSr") : t("browse.all"));
   const owned = $derived(shop.query.owned === undefined ? "all" : shop.query.owned ? "owned" : "unowned");
 
   let seq = 0;
@@ -49,7 +51,7 @@
       total = c.total;
       more = c.hasMore;
     } catch (e) {
-      if (my === seq) err = engine.shopErrorText(e as engine.CommandError);
+      if (my === seq) err = et.shopErrorText(e as engine.CommandError);
     }
   }
   $effect(() => {
@@ -65,27 +67,27 @@
     const b = Number(maxText) || undefined;
     set({ min: a, max: b });
   }
-  const SORTS: { v: ShopSort; l: string }[] = [
-    { v: "featured", l: "Featured" },
-    { v: "newest", l: "Newest" },
-    { v: "price_asc", l: "Price: low to high" },
-    { v: "price_desc", l: "Price: high to low" },
-    { v: "name", l: "Name" },
-  ];
+  const SORTS = $derived<{ v: ShopSort; l: string }[]>([
+    { v: "featured", l: t("browse.sort.featured") },
+    { v: "newest", l: t("browse.sort.newest") },
+    { v: "price_asc", l: t("browse.sort.priceAsc") },
+    { v: "price_desc", l: t("browse.sort.priceDesc") },
+    { v: "name", l: t("browse.sort.name") },
+  ]);
   const active = $derived([shop.query.new, shop.query.sale, shop.query.origin, shop.query.min, shop.query.max, shop.query.owned !== undefined ? 1 : undefined].filter(Boolean).length);
 </script>
 
 <section class="browse" aria-labelledby="sb-title">
   <div class="head">
     <div>
-      <div class="eyebrow">{wishView ? "Your shop" : cat ? "Category" : "Shop"}</div>
+      <div class="eyebrow">{wishView ? t("shop.yourShop") : cat ? t("shop.category") : t("nav.shop")}</div>
       <h1 id="sb-title" class="h-display">{title}</h1>
-      <p class="sub" aria-live="polite">{offers ? `${total} item${total === 1 ? "" : "s"}` : "Loading…"}{wishView && offers?.length ? " · you get a notification when one of them goes on sale" : ""}</p>
+      <p class="sub" aria-live="polite">{offers ? tn("browse.items", total) : t("common.loadingDots")}{wishView && offers?.length ? ` · ${t("browse.wishNotify")}` : ""}</p>
     </div>
     {#if !wishView}
       <!-- sort sits with the title (the filter bar no longer wraps it onto a line of its own) -->
       <div class="sortw">
-        <label class="sortl" for="sb-sort">Sort</label>
+        <label class="sortl" for="sb-sort">{t("browse.sort")}</label>
         <select id="sb-sort" class="input sel" value={shop.query.sort ?? "featured"} onchange={(e) => set({ sort: (e.currentTarget as HTMLSelectElement).value as ShopSort })}>
           {#each SORTS as s}<option value={s.v}>{s.l}</option>{/each}
         </select>
@@ -94,43 +96,43 @@
   </div>
 
   {#if !wishView}
-    <div class="filters" role="group" aria-label="Filters">
+    <div class="filters" role="group" aria-label={t("browse.filters")}>
       {#if shop.signedIn}
-        <Segmented size="sm" label="Ownership" value={owned} options={[{ value: "all", label: "All" }, { value: "unowned", label: "Not owned" }, { value: "owned", label: "Owned" }]} onchange={(v) => set({ owned: v === "all" ? undefined : v === "owned" })} />
+        <Segmented size="sm" label={t("browse.ownership")} value={owned} options={[{ value: "all", label: t("browse.ownAll") }, { value: "unowned", label: t("browse.notOwned") }, { value: "owned", label: t("badge.owned") }]} onchange={(v) => set({ owned: v === "all" ? undefined : v === "owned" })} />
       {/if}
-      <button class="chip" aria-pressed={!!shop.query.new} onclick={() => set({ new: !shop.query.new || undefined })}><Icon name="spark" size={14} />New</button>
-      <button class="chip" aria-pressed={!!shop.query.sale} onclick={() => set({ sale: !shop.query.sale || undefined })}><Icon name="percent" size={14} />On sale</button>
-      <label class="sr-only" for="sb-origin">Origin</label>
+      <button class="chip" aria-pressed={!!shop.query.new} onclick={() => set({ new: !shop.query.new || undefined })}><Icon name="spark" size={14} />{t("common.new")}</button>
+      <button class="chip" aria-pressed={!!shop.query.sale} onclick={() => set({ sale: !shop.query.sale || undefined })}><Icon name="percent" size={14} />{t("browse.onSale")}</button>
+      <label class="sr-only" for="sb-origin">{t("browse.origin")}</label>
       <select id="sb-origin" class="input sel" value={shop.query.origin ?? ""} onchange={(e) => set({ origin: ((e.currentTarget as HTMLSelectElement).value || undefined) as ShopQuery["origin"] })}>
-        <option value="">Any origin</option>
-        <option value="ascension-custom">Custom design</option>
-        <option value="blizzard-model">Blizzard model</option>
-        <option value="bronzebeard">Realm original</option>
+        <option value="">{t("browse.originAny")}</option>
+        <option value="ascension-custom">{t("browse.originCustom")}</option>
+        <option value="blizzard-model">{t("browse.originBlizzard")}</option>
+        <option value="bronzebeard">{t("browse.originRealm")}</option>
       </select>
-      <span class="range" role="group" aria-label="Price in Donation Points">
-        <label class="sr-only" for="sb-min">Lowest price (DP)</label>
-        <input id="sb-min" class="input num" inputmode="numeric" placeholder="Min" bind:value={minText} onchange={price} />
+      <span class="range" role="group" aria-label={t("browse.priceRange")}>
+        <label class="sr-only" for="sb-min">{t("browse.minLabel")}</label>
+        <input id="sb-min" class="input num" inputmode="numeric" placeholder={t("browse.min")} bind:value={minText} onchange={price} />
         <span aria-hidden="true">–</span>
-        <label class="sr-only" for="sb-max">Highest price (DP)</label>
-        <input id="sb-max" class="input num" inputmode="numeric" placeholder="Max" bind:value={maxText} onchange={price} />
+        <label class="sr-only" for="sb-max">{t("browse.maxLabel")}</label>
+        <input id="sb-max" class="input num" inputmode="numeric" placeholder={t("browse.max")} bind:value={maxText} onchange={price} />
       </span>
-      {#if active}<button class="btn sm ghost" onclick={() => { minText = ""; maxText = ""; shop.query = engine.cleanQuery({ cat: shop.query.cat, q: shop.query.q, sort: shop.query.sort }); }}>Clear filters</button>{/if}
+      {#if active}<button class="btn sm ghost" onclick={() => { minText = ""; maxText = ""; shop.query = engine.cleanQuery({ cat: shop.query.cat, q: shop.query.q, sort: shop.query.sort }); }}>{t("browse.clear")}</button>{/if}
     </div>
   {/if}
 
   {#if err}
-    <div class="empty" role="alert"><Icon name="alert" size={24} />{err}<button class="btn sm" onclick={() => load()}>Try again</button></div>
+    <div class="empty" role="alert"><Icon name="alert" size={24} />{err}<button class="btn sm" onclick={() => load()}>{t("common.tryAgain")}</button></div>
   {:else if !offers}
     <div class="sk">{#each Array(8) as _}<div class="skel card-sk"></div>{/each}</div>
   {:else if !offers.length}
     <div class="empty">
       <Icon name={wishView ? "heart" : "search"} size={28} />
-      {#if wishView}<b>Your wishlist is empty.</b><span>Use the heart on any item to keep it here and hear when it goes on sale.</span>
-      {:else}<b>Nothing matches.</b><span>Try another word, or clear the filters.</span>{/if}
+      {#if wishView}<b>{t("browse.wishEmpty")}</b><span>{t("browse.wishEmptyHint")}</span>
+      {:else}<b>{t("browse.noMatch")}</b><span>{t("browse.noMatchHint")}</span>{/if}
     </div>
   {:else}
     <ShopGrid {offers} {categories} label={title} onopen={(s) => shop.openOffer(s)} />
-    {#if more}<div class="morew"><button class="btn" onclick={() => { page += 1; void load(true); }}>Load more</button></div>{/if}
+    {#if more}<div class="morew"><button class="btn" onclick={() => { page += 1; void load(true); }}>{t("browse.loadMore")}</button></div>{/if}
   {/if}
 </section>
 

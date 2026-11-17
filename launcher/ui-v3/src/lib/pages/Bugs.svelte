@@ -1,4 +1,6 @@
 <script lang="ts">
+  import * as et from "$lib/i18n/engine-text";
+  import { t } from "$lib/i18n";
   // Report a bug: category, title, description, optional character + zone, optional diagnostics summary (the same
   // redacted 10 lines as "Copy summary"; never logs or files), sent to bb-api POST /v1/bugs. "My reports" lists the
   // account's reports with their status (GET /v1/bugs/mine).
@@ -50,7 +52,7 @@
     e.preventDefault();
     sentId = null;
     const form = { category, title, body, characterGuid: guid ? Number(guid) : null, zone, clientVersion: app.engine?.installedVersion ?? null };
-    errors = engine.bugFormErrors(form);
+    errors = et.bugFormErrors(form);
     if (Object.keys(errors).length) {
       document.getElementById(`bug-${Object.keys(errors)[0]}`)?.focus();
       return;
@@ -64,7 +66,7 @@
       body = "";
       guid = "";
       zone = "";
-      app.toast("success", `Report #${r.id} sent. Thank you!`);
+      app.toast("success", t("bugs.sentToast", { id: r.id }));
       await loadMine();
     } catch (err) {
       const ce = err as CommandError;
@@ -81,74 +83,74 @@
   <header class="page-head">
     <div>
       <div class="eyebrow">Atherion</div>
-      <h1 class="h-display">Report a bug</h1>
-      <p>Tell the team what went wrong. Reports go straight to the realm's bug list; you can follow their status below.</p>
+      <h1 class="h-display">{t("page.bugs")}</h1>
+      <p>{t("bugs.intro")}</p>
     </div>
     <div class="toolbar">
-      <button class="btn" onclick={() => app.go("diagnostics")}><Icon name="wrench" size={15} />Tools &amp; diagnostics</button>
+      <button class="btn" onclick={() => app.go("diagnostics")}><Icon name="wrench" size={15} />{t("menu.tools")}</button>
     </div>
   </header>
 
   {#if !signedIn}
-    <section class="panel pad"><p class="dim">Sign in with your Atherion account to send bug reports and see their status.</p></section>
+    <section class="panel pad"><p class="dim">{t("bugs.signIn")}</p></section>
   {:else}
     <div class="cols">
       <section class="panel pad" aria-labelledby="bug-new">
-        <div class="section-head"><h2 class="h-section" id="bug-new">New report</h2></div>
+        <div class="section-head"><h2 class="h-section" id="bug-new">{t("bugs.new")}</h2></div>
         <form class="form" onsubmit={submit} novalidate data-testid="bug-form">
           <div class="row2">
             <div class="field">
-              <label for="bug-category">Category</label>
+              <label for="bug-category">{t("shop.category")}</label>
               <select id="bug-category" class="input" bind:value={category} aria-invalid={errors.category ? "true" : undefined} aria-describedby={errors.category ? "bug-category-err" : undefined}>
-                <option value="" disabled>Choose a category</option>
-                {#each engine.BUG_CATEGORIES as c}<option value={c}>{engine.BUG_CATEGORY_LABEL[c]}</option>{/each}
+                <option value="" disabled>{t("bugs.chooseCat")}</option>
+                {#each engine.BUG_CATEGORIES as c}<option value={c}>{et.bugCategory(c)}</option>{/each}
               </select>
               {#if errors.category}<span class="error-text" id="bug-category-err">{errors.category}</span>{/if}
             </div>
             <div class="field">
-              <label for="bug-char">Character <span class="opt">(optional)</span></label>
+              <label for="bug-char">{t("stats.col.character")} <span class="opt">{t("common.optional")}</span></label>
               <select id="bug-char" class="input" bind:value={guid}>
-                <option value="">No character</option>
-                {#each chars as c (c.guid)}<option value={String(c.guid)}>{c.name} · level {c.level} · {c.zone}</option>{/each}
+                <option value="">{t("bugs.noChar")}</option>
+                {#each chars as c (c.guid)}<option value={String(c.guid)}>{c.name} · {t("armory.level", { n: c.level })} · {c.zone}</option>{/each}
               </select>
             </div>
           </div>
           <div class="field">
-            <label for="bug-title">Title</label>
-            <input id="bug-title" class="input" bind:value={title} maxlength={engine.BUG_TITLE.max} placeholder="e.g. Hogger does not respawn after the escort" autocomplete="off" aria-invalid={errors.title ? "true" : undefined} aria-describedby={errors.title ? "bug-title-err" : undefined} />
+            <label for="bug-title">{t("addons.title")}</label>
+            <input id="bug-title" class="input" bind:value={title} maxlength={engine.BUG_TITLE.max} placeholder={t("bugs.titlePlaceholder")} autocomplete="off" aria-invalid={errors.title ? "true" : undefined} aria-describedby={errors.title ? "bug-title-err" : undefined} />
             {#if errors.title}<span class="error-text" id="bug-title-err">{errors.title}</span>{/if}
           </div>
           <div class="field">
-            <label for="bug-body">What happened?</label>
-            <textarea id="bug-body" class="input area" bind:value={body} maxlength={engine.BUG_BODY.max} rows="8" placeholder={"Steps:\n1.\n2.\nExpected:\nActual:\nWhen (with time zone):"} aria-invalid={errors.body ? "true" : undefined} aria-describedby={`bug-body-hint${errors.body ? " bug-body-err" : ""}`}></textarea>
-            <span class="hint" id="bug-body-hint">Steps, what you expected and what happened instead. {[...body].length}/{engine.BUG_BODY.max}</span>
+            <label for="bug-body">{t("bugs.what")}</label>
+            <textarea id="bug-body" class="input area" bind:value={body} maxlength={engine.BUG_BODY.max} rows="8" placeholder={t("bugs.bodyPlaceholder")} aria-invalid={errors.body ? "true" : undefined} aria-describedby={`bug-body-hint${errors.body ? " bug-body-err" : ""}`}></textarea>
+            <span class="hint" id="bug-body-hint">{t("bugs.bodyHint")} {[...body].length}/{engine.BUG_BODY.max}</span>
             {#if errors.body}<span class="error-text" id="bug-body-err">{errors.body}</span>{/if}
           </div>
           <div class="field">
-            <label for="bug-zone">Zone <span class="opt">(optional)</span></label>
-            <input id="bug-zone" class="input" bind:value={zone} maxlength={64} placeholder="Left empty, the character's current zone is used" autocomplete="off" aria-invalid={errors.zone ? "true" : undefined} />
+            <label for="bug-zone">{t("db.type.zone")} <span class="opt">{t("common.optional")}</span></label>
+            <input id="bug-zone" class="input" bind:value={zone} maxlength={64} placeholder={t("bugs.zonePlaceholder")} autocomplete="off" aria-invalid={errors.zone ? "true" : undefined} />
             {#if errors.zone}<span class="error-text">{errors.zone}</span>{/if}
           </div>
           <div class="attach">
-            <Switch bind:checked={attach} label="Attach diagnostics summary" hint="The 10-line summary from Tools &amp; diagnostics: Windows version, CPU, RAM, GPU, launcher version, feed and channel. No logs, no files, no passwords or tokens." />
-            <button type="button" class="btn sm ghost" onclick={preview} aria-expanded={showSummary}><Icon name="eye" size={14} />{showSummary ? "Hide" : "Show"} what is sent</button>
+            <Switch bind:checked={attach} label={t("bugs.attach")} hint={t("bugs.attachHint")} />
+            <button type="button" class="btn sm ghost" onclick={preview} aria-expanded={showSummary}><Icon name="eye" size={14} />{showSummary ? t("bugs.hideSent") : t("bugs.showSent")}</button>
           </div>
-          {#if showSummary}<pre class="sum mono" aria-label="Diagnostics summary">{summary ?? "…"}</pre>{/if}
+          {#if showSummary}<pre class="sum mono" aria-label={t("bugs.summaryAria")}>{summary ?? "…"}</pre>{/if}
           <div class="send">
-            <button class="btn gold" type="submit" disabled={sending}><Icon name="send" size={15} />{sending ? "Sending…" : "Send report"}</button>
-            {#if sentId}<span class="ok-text" role="status"><Icon name="check" size={14} />Report #{sentId} sent</span>{/if}
+            <button class="btn gold" type="submit" disabled={sending}><Icon name="send" size={15} />{sending ? t("bugs.sending") : t("bugs.send")}</button>
+            {#if sentId}<span class="ok-text" role="status"><Icon name="check" size={14} />{t("bugs.sent", { id: sentId })}</span>{/if}
           </div>
         </form>
       </section>
 
       <section class="panel pad" aria-labelledby="bug-mine">
-        <div class="section-head"><h2 class="h-section" id="bug-mine">My reports</h2><button class="btn sm ghost" onclick={loadMine}><Icon name="refresh" size={14} />Refresh</button></div>
+        <div class="section-head"><h2 class="h-section" id="bug-mine">{t("bugs.mine")}</h2><button class="btn sm ghost" onclick={loadMine}><Icon name="refresh" size={14} />{t("bugs.refresh")}</button></div>
         {#if reports === null}
           {#each Array(3) as _}<div class="skel h48"></div>{/each}
         {:else if loadError}
           <p class="error-text">{loadError}</p>
         {:else if !reports.length}
-          <p class="dim">No reports yet.</p>
+          <p class="dim">{t("bugs.none")}</p>
         {:else}
           <ul class="mine" data-testid="bug-mine">
             {#each reports as r (r.id)}
@@ -156,9 +158,9 @@
                 <div class="mh">
                   <span class="num rid">#{r.id}</span>
                   <b class="grow">{r.title}</b>
-                  <span class="st {statusClass[r.status]}">{engine.BUG_STATUS_LABEL[r.status]}</span>
+                  <span class="st {statusClass[r.status]}">{et.bugStatus(r.status)}</span>
                 </div>
-                <div class="meta">{engine.BUG_CATEGORY_LABEL[r.category]}{r.character ? ` · ${r.character}` : ""}{r.zone ? ` · ${r.zone}` : ""} · {ago(Date.parse(r.createdAt))}{r.source === "web" ? " · from the website" : ""}{r.diagnosticsAttached ? " · diagnostics attached" : ""}</div>
+                <div class="meta">{et.bugCategory(r.category)}{r.character ? ` · ${r.character}` : ""}{r.zone ? ` · ${r.zone}` : ""} · {ago(Date.parse(r.createdAt))}{r.source === "web" ? ` · ${t("bugs.fromWeb")}` : ""}{r.diagnosticsAttached ? ` · ${t("bugs.diagAttached")}` : ""}</div>
                 {#if r.staffNote}<p class="note"><Icon name="chat" size={13} />{r.staffNote}</p>{/if}
               </li>
             {/each}

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { newsCategory } from "$lib/i18n/engine-text";
+  import { t } from "$lib/i18n";
   import { art, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
@@ -11,7 +13,7 @@
   let cat = $state<NewsCategory | "all">("all");
   const list = $derived((app.news ?? []).filter((n) => cat === "all" || n.category === cat));
   const current = $derived(app.news?.find((n) => n.id === app.newsId) ?? list[0] ?? null);
-  const label = { release: "Release", maintenance: "Maintenance", news: "News" };
+  
   // unread when the page opened (the dots stay for this visit); the article on screen counts as read
   let unread = $state<Set<string> | null>(null);
   $effect(() => {
@@ -25,17 +27,17 @@
   <header class="page-head">
     <div>
       <div class="eyebrow">Atherion</div>
-      <h1 class="h-display">News</h1>
+      <h1 class="h-display">{t("page.news")}</h1>
     </div>
-    <div class="toolbar" role="group" aria-label="Filter news">
-      {#each [["all", "All"], ["release", "Releases"], ["maintenance", "Maintenance"], ["news", "News"]] as const as [v, l]}
+    <div class="toolbar" role="group" aria-label={t("news.filter")}>
+      {#each [["all", t("browse.ownAll")], ["release", t("news.releases")], ["maintenance", t("news.cat.maintenance")], ["news", t("news.cat.news")]] as const as [v, l]}
         <button class="chip" aria-pressed={cat === v} onclick={() => (cat = v)}>{l}</button>
       {/each}
     </div>
   </header>
 
   <div class="split">
-    <nav class="list panel" aria-label="Articles">
+    <nav class="list panel" aria-label={t("news.articles")}>
       {#if !app.news}
         {#each [0, 1, 2, 3, 4] as _}<div class="skel item-skel"></div>{/each}
       {:else}
@@ -43,7 +45,7 @@
           <button class="item" class:on={current?.id === n.id} aria-current={current?.id === n.id} onclick={() => (app.newsId = n.id)}>
             <span class="thumb"><img src={art(n.image, true)} use:artFallback alt="" loading="lazy" /></span>
             <span class="it">
-              <span class="meta"><span class="tag {n.category}">{label[n.category]}</span><time class="num">{shortDate(n.date)}</time>{#if unread?.has(n.id)}<span class="dot unread" title="Unread"></span><span class="sr-only">Unread</span>{/if}</span>
+              <span class="meta"><span class="tag {n.category}">{newsCategory(n.category)}</span><time class="num">{shortDate(n.date)}</time>{#if unread?.has(n.id)}<span class="dot unread" title={t("common.unreadOne")}></span><span class="sr-only">{t("common.unreadOne")}</span>{/if}</span>
               <b>{n.title}</b>
             </span>
           </button>
@@ -56,20 +58,20 @@
         <article class="article panel" in:fade={{ duration: 260 }}>
           <div class="cover"><img src={art(current.image)} use:artFallback alt="" /></div>
           <div class="ab">
-            <div class="meta"><span class="tag {current.category}">{label[current.category]}</span><time>{date(current.date)}</time></div>
+            <div class="meta"><span class="tag {current.category}">{newsCategory(current.category)}</span><time>{date(current.date)}</time></div>
             <h2 class="h-display">{current.title}</h2>
             <p class="lede">{current.summary}</p>
             <hr class="rule" />
             <Markdown source={current.body.replace(/^# .*\n+/, "")} />
             <div class="actions">
-              <button class="btn sm" onclick={() => app.go("patchnotes")}><Icon name="scroll" size={14} />Patch notes</button>
-              {#if current.url}<button class="btn sm ghost"><Icon name="external" size={14} />Open in browser</button>{/if}
+              <button class="btn sm" onclick={() => app.go("patchnotes")}><Icon name="scroll" size={14} />{t("page.patchnotes")}</button>
+              {#if current.url}<button class="btn sm ghost"><Icon name="external" size={14} />{t("news.openBrowser")}</button>{/if}
             </div>
           </div>
         </article>
       {/key}
     {:else if app.news}
-      <div class="empty panel"><Icon name="news" size={28} />No articles in this category yet.</div>
+      <div class="empty panel"><Icon name="news" size={28} />{t("news.empty")}</div>
     {/if}
   </div>
 </div>

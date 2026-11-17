@@ -1,4 +1,6 @@
 <script lang="ts">
+  import * as et from "$lib/i18n/engine-text";
+  import { num, t, tn } from "$lib/i18n";
   // Tools & Diagnostics (§2.9, §2.12 + support QoL): health checks, verify/repair, folders, cache,
   // diagnostics export with preview, copy summary, error codes with plain-language fixes, log tail.
   import { app } from "$lib/app.svelte";
@@ -20,20 +22,21 @@
     [diag, codes] = await Promise.all([engine.diagnosticsGet(), engine.errorCodesGet()]);
   }
   onMount(load);
-  const folders: { k: FolderKind; l: string; i: IconName }[] = [
-    { k: "game", l: "Game folder", i: "folder" },
+  const folders = $derived<{ k: FolderKind; l: string; i: IconName }[]>([
+    { k: "game", l: t("wz.gameFolder"), i: "folder" },
     { k: "addons", l: "AddOns", i: "puzzle" },
-    { k: "config", l: "WTF (settings)", i: "gear" },
-    { k: "logs", l: "Logs", i: "scroll" },
-    { k: "screenshots", l: "Screenshots", i: "image" },
-  ];
-  const shownCodes = $derived(codes.filter((c) => !codeQ || (c.code + c.title + c.fix).toLowerCase().includes(codeQ.toLowerCase())));
+    { k: "config", l: t("diag.wtf"), i: "gear" },
+    { k: "logs", l: t("diag.logs"), i: "scroll" },
+    { k: "screenshots", l: t("page.screenshots"), i: "image" },
+  ]);
+  const helped = $derived(codes.map((c) => ({ code: c.code, ...et.errHelp(c) })));
+  const shownCodes = $derived(helped.filter((c) => !codeQ || (c.code + c.title + c.fix).toLowerCase().includes(codeQ.toLowerCase())));
   async function copy(text: string, what: string) {
     try {
       await navigator.clipboard.writeText(text);
-      app.toast("success", `${what} copied`);
+      app.toast("success", t("diag.copied", { what }));
     } catch {
-      app.toast("warn", "Clipboard not available");
+      app.toast("warn", t("dlg.noClipboard"));
     }
   }
 </script>
@@ -42,29 +45,29 @@
   <header class="page-head">
     <div>
       <div class="eyebrow">Atherion</div>
-      <h1 class="h-display">Tools & Diagnostics</h1>
-      <p>Everything support would ask for, in one place. Nothing leaves this PC unless you send it.</p>
+      <h1 class="h-display">{t("page.diagnostics")}</h1>
+      <p>{t("diag.intro")}</p>
     </div>
     <div class="toolbar">
-      <button class="btn" onclick={load}><Icon name="refresh" size={15} />Run checks again</button>
-      <button class="btn" onclick={() => app.go("bugs")}><Icon name="bug" size={15} />Report a bug</button>
-      <button class="btn" onclick={async () => copy(await engine.diagnosticsSummary(), "Summary")}><Icon name="copy" size={15} />Copy summary</button>
-      <button class="btn gold" onclick={() => (showExport = !showExport)} aria-expanded={showExport}><Icon name="download" size={15} />Export diagnostics</button>
+      <button class="btn" onclick={load}><Icon name="refresh" size={15} />{t("diag.rerun")}</button>
+      <button class="btn" onclick={() => app.go("bugs")}><Icon name="bug" size={15} />{t("page.bugs")}</button>
+      <button class="btn" onclick={async () => copy(await engine.diagnosticsSummary(), t("diag.summary"))}><Icon name="copy" size={15} />{t("diag.copySummary")}</button>
+      <button class="btn gold" onclick={() => (showExport = !showExport)} aria-expanded={showExport}><Icon name="download" size={15} />{t("dlg.exportDiag")}</button>
     </div>
   </header>
 
   {#if showExport && diag}
-    <section class="panel pad export" aria-label="Diagnostics export preview">
-      <h2 class="h-section">The zip will contain</h2>
+    <section class="panel pad export" aria-label={t("diag.exportPreview")}>
+      <h2 class="h-section">{t("diag.zipContains")}</h2>
       <ul class="files">{#each diag.exportContents as f}<li class="mono"><Icon name="check" size={13} />{f}</li>{/each}</ul>
-      <p class="dim small">Tokens, passwords and the Authorization header are removed. Saved to your Desktop.</p>
-      <button class="btn gold" disabled={exporting} onclick={async () => { exporting = true; const p = await app.attempt(() => engine.diagnosticsExport()); exporting = false; showExport = false; if (p) app.toast("success", `Saved to ${p}`); }}>{exporting ? "Packing…" : "Save zip"}</button>
+      <p class="dim small">{t("diag.redacted")}</p>
+      <button class="btn gold" disabled={exporting} onclick={async () => { exporting = true; const p = await app.attempt(() => engine.diagnosticsExport()); exporting = false; showExport = false; if (p) app.toast("success", t("common.savedTo", { path: p })); }}>{exporting ? t("diag.packing") : t("diag.saveZip")}</button>
     </section>
   {/if}
 
   <div class="cols">
     <section class="panel pad" aria-labelledby="hc">
-      <div class="section-head"><h2 class="h-section" id="hc">Health checks</h2></div>
+      <div class="section-head"><h2 class="h-section" id="hc">{t("diag.health")}</h2></div>
       <ul class="checks">
         {#if !diag}
           {#each Array(8) as _}<li class="skel h22"></li>{/each}
@@ -81,7 +84,7 @@
     </section>
 
     <section class="panel pad" aria-labelledby="sys">
-      <div class="section-head"><h2 class="h-section" id="sys">This PC</h2></div>
+      <div class="section-head"><h2 class="h-section" id="sys">{t("diag.thisPc")}</h2></div>
       <dl class="sys">
         {#if diag}
           {#each diag.system as s}<div><dt>{s.label}</dt><dd>{s.value}</dd></div>{/each}
@@ -94,32 +97,32 @@
 
   <div class="cols">
     <section class="panel pad" aria-labelledby="fl">
-      <div class="section-head"><h2 class="h-section" id="fl">Game files</h2></div>
+      <div class="section-head"><h2 class="h-section" id="fl">{t("diag.gameFiles")}</h2></div>
       <div class="acts">
-        <button class="btn" disabled={verifying} onclick={async () => { verifying = true; report = (await app.attempt(() => engine.engineVerify())) ?? report; verifying = false; }}><Icon name="check" size={15} />{verifying ? "Verifying…" : "Verify files"}</button>
-        <button class="btn" onclick={() => (app.dialog = { kind: "repair" })}><Icon name="wrench" size={15} />Repair…</button>
-        <button class="btn" onclick={async () => { const r = await app.attempt(() => engine.clearWdbCache()); if (r) app.toast("success", `WDB cache cleared · ${bytes(r.freedBytes)} freed`); }}><Icon name="trash" size={15} />Clear WDB cache</button>
+        <button class="btn" disabled={verifying} onclick={async () => { verifying = true; report = (await app.attempt(() => engine.engineVerify())) ?? report; verifying = false; }}><Icon name="check" size={15} />{verifying ? t("play.verifying") : t("diag.verify")}</button>
+        <button class="btn" onclick={() => (app.dialog = { kind: "repair" })}><Icon name="wrench" size={15} />{t("play.repairMenu")}</button>
+        <button class="btn" onclick={async () => { const r = await app.attempt(() => engine.clearWdbCache()); if (r) app.toast("success", t("play.wdbCleared", { size: bytes(r.freedBytes) })); }}><Icon name="trash" size={15} />{t("play.clearWdb")}</button>
       </div>
       {#if report}
         <div class="report">
-          <div><span class="big num ok">{report.ok.toLocaleString("en-US")}</span>OK</div>
-          <div><span class="big num warn">{report.modified.length}</span>modified</div>
-          <div><span class="big num err">{report.missing.length}</span>missing</div>
-          <div><span class="big num">{report.toggles.length}</span>your toggles</div>
+          <div><span class="big num ok">{num(report.ok)}</span>OK</div>
+          <div><span class="big num warn">{report.modified.length}</span>{t("diag.modified")}</div>
+          <div><span class="big num err">{report.missing.length}</span>{t("diag.missing")}</div>
+          <div><span class="big num">{report.toggles.length}</span>{t("diag.toggles")}</div>
         </div>
         <ul class="rlist mono">
-          {#each report.modified as f}<li class="warn">modified · {f}</li>{/each}
-          {#each report.missing as f}<li class="err">missing · {f}</li>{/each}
-          {#each report.toggles as f}<li>kept (your toggle) · {f}</li>{/each}
-          {#each report.foreignMpqs as f}<li class={f.overridesDbc ? "err" : "warn"}>not from our release · {f.path}{f.overridesDbc ? " · overrides client data!" : ""}</li>{/each}
+          {#each report.modified as f}<li class="warn">{t("diag.modified")} · {f}</li>{/each}
+          {#each report.missing as f}<li class="err">{t("diag.missing")} · {f}</li>{/each}
+          {#each report.toggles as f}<li>{t("diag.kept")} · {f}</li>{/each}
+          {#each report.foreignMpqs as f}<li class={f.overridesDbc ? "err" : "warn"}>{t("diag.foreign")} · {f.path}{f.overridesDbc ? ` · ${t("diag.overridesDbc")}` : ""}</li>{/each}
         </ul>
       {/if}
       {#if app.clientArt}
         {@const a = app.clientArt}
         <p class="dim art-line" role="status">
-          <Icon name="image" size={14} />Launcher art (from your own client, kept on this PC only):
-          {a.running ? `extracting… ${a.done}/${a.total}` : a.ready ? `${a.files} images` : a.error ? `not extracted: ${a.error}` : "not extracted yet"}
-          <button class="btn sm ghost" disabled={a.running || !a.source} onclick={async () => { try { app.clientArt = await engine.clientArtExtract(); } catch (err) { app.toast("warn", (err as { message: string }).message); } }}>{a.ready ? "Re-extract" : "Extract now"}</button>
+          <Icon name="image" size={14} />{t("diag.art")}
+          {a.running ? t("diag.artExtracting", { done: a.done, total: a.total }) : a.ready ? tn("diag.artImages", a.files) : a.error ? t("diag.artError", { error: a.error }) : t("diag.artNone")}
+          <button class="btn sm ghost" disabled={a.running || !a.source} onclick={async () => { try { app.clientArt = await engine.clientArtExtract(); } catch (err) { app.toast("warn", (err as { message: string }).message); } }}>{a.ready ? t("diag.reExtract") : t("diag.extract")}</button>
         </p>
       {/if}
       <div class="fold">
@@ -128,16 +131,16 @@
     </section>
 
     <section class="panel pad" aria-labelledby="ec">
-      <div class="section-head"><h2 class="h-section" id="ec">Error codes</h2></div>
+      <div class="section-head"><h2 class="h-section" id="ec">{t("diag.codes")}</h2></div>
       <div class="search-box sm">
         <Icon name="search" size={16} />
-        <label class="sr-only" for="ecq">Search error codes</label>
-        <input id="ecq" class="input" placeholder="Code or words, e.g. BB-LOCKED" bind:value={codeQ} />
+        <label class="sr-only" for="ecq">{t("diag.searchCodes")}</label>
+        <input id="ecq" class="input" placeholder={t("diag.codesPlaceholder")} bind:value={codeQ} />
       </div>
       <ul class="codes">
         {#each shownCodes as c}
           <li>
-            <div class="ch"><span class="code mono">{c.code}</span><b>{c.title}</b><button class="icon-btn" aria-label={`Copy ${c.code}`} onclick={() => copy(`${c.code} — ${c.title}: ${c.fix}`, c.code)}><Icon name="copy" size={14} /></button></div>
+            <div class="ch"><span class="code mono">{c.code}</span><b>{c.title}</b><button class="icon-btn" aria-label={t("diag.copyCode", { code: c.code })} onclick={() => copy(`${c.code} — ${c.title}: ${c.fix}`, c.code)}><Icon name="copy" size={14} /></button></div>
             <p>{c.fix}</p>
           </li>
         {/each}
@@ -146,7 +149,7 @@
   </div>
 
   <section class="panel pad" aria-labelledby="lt">
-    <div class="section-head"><h2 class="h-section" id="lt">Recent log</h2><button class="btn sm ghost" onclick={() => engine.openFolder("logs")}><Icon name="folder" size={14} />Open logs</button></div>
+    <div class="section-head"><h2 class="h-section" id="lt">{t("diag.recentLog")}</h2><button class="btn sm ghost" onclick={() => engine.openFolder("logs")}><Icon name="folder" size={14} />{t("dlg.openLogs")}</button></div>
     <pre class="log mono">{#if diag}{#each diag.logTail as l}<span class="ts">{l.ts}</span> <span class="lv {l.level}">{l.level.padEnd(5)}</span> <span class="tg">{l.target}</span> {l.msg}
 {/each}{/if}</pre>
   </section>

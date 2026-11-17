@@ -1,4 +1,7 @@
 <script lang="ts">
+  import * as et from "$lib/i18n/engine-text";
+  import { shortDate } from "$lib/format";
+  import { t, tn } from "$lib/i18n";
   // Shop home: the rotating featured banner (offers flagged `featured`; the captured store's mount renders when one
   // matches, else the store banner art, D-036), current sales with their real end times (spec §13.6: no resetting
   // countdowns), new items, category tiles and the account's shop updates (deliveries, gifts, refunds, sales).
@@ -18,7 +21,7 @@
   let { catalog, categories }: { catalog: ShopCatalog | null; categories: ShopCategory[] } = $props();
   const offers = $derived(catalog?.offers ?? []);
   const featured = $derived(offers.filter((o) => o.flags.includes("featured")).slice(0, 5));
-  const sales = $derived(offers.filter((o) => engine.salePct(o) && (!o.sale || engine.countdown(o.sale.endsAt, app.now) !== "ended")).slice(0, 4));
+  const sales = $derived(offers.filter((o) => engine.salePct(o) && (!o.sale || et.countdown(o.sale.endsAt, app.now) !== "ended")).slice(0, 4));
   const fresh = $derived(offers.filter((o) => o.flags.includes("new")).slice(0, 4));
   let idx = $state(0);
   let hover = $state(false);
@@ -30,51 +33,51 @@
   const tops = $derived(categories.filter((c) => c.parentId == null && !c.parentSlug));
 
   onMount(() => {
-    const t = setInterval(() => {
+    const timer = setInterval(() => {
       if (document.visibilityState !== "visible" || hover || paused || app.reducedMotion || app.freeze || featured.length < 2) return;
       idx = (idx + 1) % featured.length;
     }, 7000);
-    return () => clearInterval(t);
+    return () => clearInterval(timer);
   });
   const go = (d: number) => (idx = (idx + d + featured.length) % featured.length);
   const noticeName = (n: engine.ShopNotice) => n.name ?? (n.sku ? shop.nameOf(n.sku) : "");
 </script>
 
 <div class="home">
-  <h1 class="sr-only">Atherion Shop</h1>
-  <section class="banner" aria-roledescription="carousel" aria-label="Featured offers" onpointerenter={() => (hover = true)} onpointerleave={() => (hover = false)}>
+  <h1 class="sr-only">{t("notice.default.title")}</h1>
+  <section class="banner" aria-roledescription={t("home.carousel")} aria-label={t("sh.featured")} onpointerenter={() => (hover = true)} onpointerleave={() => (hover = false)}>
     <div class="bg" aria-hidden="true">{#key cur?.sku}<img src={shopEventArt(cur?.sale?.label)} use:artFallback={art("ls-blackwing-lair")} alt="" />{/key}</div>
     {#if cur}
       {#key cur.sku}
         <div class="slide" in:fade={{ duration: app.reducedMotion ? 0 : 260 }}>
           <div class="promo" aria-hidden="true"><ProductArt offer={cur} category={catOf(cur)} size="hero" /></div>
           <div class="copy" aria-live="polite">
-            <span class="kick">{cur.sale ? cur.sale.label : catOf(cur)?.name ?? "Featured"}</span>
+            <span class="kick">{cur.sale ? cur.sale.label : catOf(cur)?.name ?? t("browse.sort.featured")}</span>
             <h2 class={qClass(cur.quality)}>{cur.name}</h2>
-            <p>{cur.flags.includes("account_unlock") ? "Unlocks for every character on your account." : cur.kind === "bundle" ? "Several items in one: anything you already own is taken off the price." : "Delivered in game within seconds."}</p>
+            <p>{cur.flags.includes("account_unlock") ? t("sh.unlockAll") : cur.kind === "bundle" ? t("sh.bundle") : t("sh.delivered")}</p>
             <div class="buy">
               <Price dp={cur.priceDp} list={cur.listPriceDp} size="lg" />
-              {#if cur.sale && engine.countdown(cur.sale.endsAt, app.now) !== "ended"}<span class="ends num"><Icon name="timer" size={14} />Ends in {engine.countdown(cur.sale.endsAt, app.now)}</span>{/if}
+              {#if cur.sale && et.countdown(cur.sale.endsAt, app.now) !== "ended"}<span class="ends num"><Icon name="timer" size={14} />{t("sh.endsIn", { t: et.countdown(cur.sale.endsAt, app.now) })}</span>{/if}
             </div>
             <div class="cta">
-              <button class="btn primary lg" onclick={() => shop.openOffer(cur.sku)}>View item</button>
-              {#if cur.owned}<span class="ownedtag"><Icon name="checkCircle" size={16} />Owned</span>{:else}<button class="btn lg ghosted" disabled={!shop.buyState(cur).can} title={shop.buyState(cur).reason} onclick={() => shop.addToCart(cur)}><Icon name="cart" size={17} />Add to cart</button>{/if}
+              <button class="btn primary lg" onclick={() => shop.openOffer(cur.sku)}>{t("sh.viewItem")}</button>
+              {#if cur.owned}<span class="ownedtag"><Icon name="checkCircle" size={16} />{t("badge.owned")}</span>{:else}<button class="btn lg ghosted" disabled={!shop.buyState(cur).can} title={shop.buyState(cur).reason} onclick={() => shop.addToCart(cur)}><Icon name="cart" size={17} />{t("detail.addToCart")}</button>{/if}
             </div>
           </div>
         </div>
       {/key}
       {#if featured.length > 1}
-        <button class="arrow l" aria-label="Previous offer" onclick={() => go(-1)}><Icon name="chevLeft" size={18} /></button>
-        <button class="arrow r" aria-label="Next offer" onclick={() => go(1)}><Icon name="chevRight" size={18} /></button>
-        <div class="dots" role="tablist" aria-label="Featured offers">
+        <button class="arrow l" aria-label={t("sh.prev")} onclick={() => go(-1)}><Icon name="chevLeft" size={18} /></button>
+        <button class="arrow r" aria-label={t("sh.next")} onclick={() => go(1)}><Icon name="chevRight" size={18} /></button>
+        <div class="dots" role="tablist" aria-label={t("sh.featured")}>
           {#each featured as f, i (f.sku)}
             <button role="tab" aria-selected={i === idx} aria-label={f.name} class:on={i === idx} onclick={() => (idx = i)}><img src={f.icon ? shopIcon(f.icon) : shopCat(f.kind === "service" ? "services" : "featured")} use:artFallback alt="" /></button>
           {/each}
         </div>
-        <button class="pause" aria-label={paused ? "Play the featured rotation" : "Pause the featured rotation"} aria-pressed={paused} onclick={() => (paused = !paused)}><Icon name={paused ? "play" : "pause"} size={12} stroke={2.4} /></button>
+        <button class="pause" aria-label={paused ? t("sh.playRotation") : t("sh.pauseRotation")} aria-pressed={paused} onclick={() => (paused = !paused)}><Icon name={paused ? "play" : "pause"} size={12} stroke={2.4} /></button>
       {/if}
     {:else if catalog}
-      <div class="copy"><span class="kick">Atherion Shop</span><h2>Cosmetics and convenience</h2><p>Mounts, pets, toys, appearances and services for every character on your account.</p><div class="cta"><button class="btn primary lg" onclick={() => shop.open("browse", { sort: "featured" })}>Browse all items</button></div></div>
+      <div class="copy"><span class="kick">{t("notice.default.title")}</span><h2>{t("sh.emptyTitle")}</h2><p>{t("sh.emptyBody")}</p><div class="cta"><button class="btn primary lg" onclick={() => shop.open("browse", { sort: "featured" })}>{t("sh.browseAll")}</button></div></div>
     {:else}
       <div class="skel fill"></div>
     {/if}
@@ -82,15 +85,15 @@
 
   {#if shop.signedIn && shop.notices.length}
     <section class="updates" aria-labelledby="sh-upd">
-      <div class="rowh"><h2 id="sh-upd">Updates{#if shop.unseen}<span class="dotn num">{shop.unseen} new</span>{/if}</h2><span class="grow"></span>{#if shop.unseen}<button class="btn sm" onclick={() => shop.markSeen()}>Mark all read</button>{/if}</div>
+      <div class="rowh"><h2 id="sh-upd">{t("sh.updates")}{#if shop.unseen}<span class="dotn num">{t("sh.newCount", { n: shop.unseen })}</span>{/if}</h2><span class="grow"></span>{#if shop.unseen}<button class="btn sm" onclick={() => shop.markSeen()}>{t("notif.markRead")}</button>{/if}</div>
       <ul>
         {#each shop.notices.slice(0, 4) as n (n.id)}
-          {@const t = engine.noticeText(n, noticeName(n) ? [noticeName(n)] : [])}
+          {@const nt = et.noticeText(n, noticeName(n) ? [noticeName(n)] : [])}
           <li class:unseen={!n.seenAt}>
             <Icon name={n.kind === "delivered" ? "package" : n.kind === "gift" ? "gift" : n.kind === "sale" ? "percent" : "coins"} size={17} />
-            <span class="ut"><b>{t.title}</b><span>{t.body}</span></span>
-            <time class="num">{new Date(n.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</time>
-            {#if n.orderId}<button class="btn sm ghost" onclick={() => shop.open("orders")}>Order</button>{:else if n.sku}<button class="btn sm ghost" onclick={() => shop.openOffer(n.sku!)}>View</button>{/if}
+            <span class="ut"><b>{nt.title}</b><span>{nt.body}</span></span>
+            <time class="num">{shortDate(n.createdAt)}</time>
+            {#if n.orderId}<button class="btn sm ghost" onclick={() => shop.open("orders")}>{t("sh.order")}</button>{:else if n.sku}<button class="btn sm ghost" onclick={() => shop.openOffer(n.sku!)}>{t("sh.view")}</button>{/if}
           </li>
         {/each}
       </ul>
@@ -99,34 +102,34 @@
 
   {#if sales.length}
     <section aria-labelledby="sh-sale">
-      <div class="rowh"><h2 id="sh-sale">On sale now</h2><span class="grow"></span><button class="btn sm" onclick={() => shop.open("browse", { sale: true })}>All deals</button></div>
-      <ShopGrid offers={sales} {categories} label="On sale now" onopen={(s) => shop.openOffer(s)} />
+      <div class="rowh"><h2 id="sh-sale">{t("sh.onSale")}</h2><span class="grow"></span><button class="btn sm" onclick={() => shop.open("browse", { sale: true })}>{t("sh.allDeals")}</button></div>
+      <ShopGrid offers={sales} {categories} label={t("sh.onSale")} onopen={(s) => shop.openOffer(s)} />
     </section>
   {/if}
 
   {#if fresh.length}
     <section aria-labelledby="sh-new">
-      <div class="rowh"><h2 id="sh-new">New in the shop</h2><span class="grow"></span><button class="btn sm" onclick={() => shop.open("browse", { new: true, sort: "newest" })}>All new items</button></div>
-      <ShopGrid offers={fresh} {categories} label="New in the shop" onopen={(s) => shop.openOffer(s)} />
+      <div class="rowh"><h2 id="sh-new">{t("badge.newSr")}</h2><span class="grow"></span><button class="btn sm" onclick={() => shop.open("browse", { new: true, sort: "newest" })}>{t("sh.allNew")}</button></div>
+      <ShopGrid offers={fresh} {categories} label={t("badge.newSr")} onopen={(s) => shop.openOffer(s)} />
     </section>
   {/if}
 
   {#if !featured.length && !sales.length && !fresh.length && offers.length}
     <section aria-labelledby="sh-all">
-      <div class="rowh"><h2 id="sh-all">From the shop</h2><span class="grow"></span><button class="btn sm" onclick={() => shop.open("browse", { sort: "featured" })}>All items</button></div>
-      <ShopGrid offers={offers.slice(0, 8)} {categories} label="From the shop" onopen={(s) => shop.openOffer(s)} />
+      <div class="rowh"><h2 id="sh-all">{t("sh.fromShop")}</h2><span class="grow"></span><button class="btn sm" onclick={() => shop.open("browse", { sort: "featured" })}>{t("browse.all")}</button></div>
+      <ShopGrid offers={offers.slice(0, 8)} {categories} label={t("sh.fromShop")} onopen={(s) => shop.openOffer(s)} />
     </section>
   {/if}
 
   {#if tops.length}
     <section aria-labelledby="sh-cat">
-      <div class="rowh"><h2 id="sh-cat">Categories</h2></div>
+      <div class="rowh"><h2 id="sh-cat">{t("sh.categories")}</h2></div>
       <div class="tiles">
         {#each tops as c (c.id)}
           <button class="tile" onclick={() => shop.open("browse", { cat: c.slug })}>
             <span class="tart" aria-hidden="true"><img src={shopSide(c.slug)} use:artFallback alt="" loading="lazy" /></span>
             <span class="tn">{c.name}</span>
-            {#if c.count != null}<span class="tc num">{c.count} item{c.count === 1 ? "" : "s"}</span>{/if}
+            {#if c.count != null}<span class="tc num">{tn("browse.items", c.count)}</span>{/if}
           </button>
         {/each}
       </div>

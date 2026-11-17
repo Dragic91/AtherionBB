@@ -2,7 +2,9 @@
   import "../app.css";
   import { onMount } from "svelte";
   import { fade } from "svelte/transition";
-  import { app, PAGE_TITLES, type Page } from "$lib/app.svelte";
+  import { app, pageTitle, type Page } from "$lib/app.svelte";
+  import { t, isLang } from "$lib/i18n";
+  import { notConnectedText } from "$lib/i18n/engine-text";
   import * as engine from "$lib/engine";
   import TitleBar from "$lib/components/TitleBar.svelte";
   import FavBar from "$lib/components/FavBar.svelte";
@@ -35,7 +37,7 @@
 
   const pages = { home: Home, game: Game, news: News, patchnotes: PatchNotes, armory: Armory, talents: Talents, database: Database, screenshots: Screenshots, stats: Stats, account: Account, addons: Addons, settings: Settings, diagnostics: Diagnostics, bugs: Bugs, shop: Shop };
 
-  // Deep links for review/screenshots: ?page=&scenario=&freeze=1&dialog=&wizard=&social=collapsed&panel=notifications|chat&news=<id>&hero=less
+  // Deep links for review/screenshots: ?lang=&page=&scenario=&freeze=1&dialog=&wizard=&social=collapsed&panel=notifications|chat&news=<id>&hero=less
   const q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
   let main: HTMLElement | undefined = $state();
 
@@ -43,7 +45,9 @@
     const scenario = (q.get("scenario") ?? undefined) as engine.Scenario | undefined;
     if (q.get("maintenance") === "0") engine.mockControl.setMaintenance(false);
     if (q.get("shop")) engine.mockShop.setScenario(q.get("shop")!, q.get("freeze") === "1");
-    await app.init({ scenario, freeze: q.get("freeze") === "1", page: (q.get("page") as Page) ?? undefined });
+    // ?lang=de|fr|es|ru|en: review / screenshots in one language (overrides the stored choice for this session)
+    const lang = q.get("lang");
+    await app.init({ scenario, freeze: q.get("freeze") === "1", page: (q.get("page") as Page) ?? undefined, lang: isLang(lang) ? lang : undefined });
     if (q.get("news")) app.newsId = q.get("news");
     // Talent Builder review/shots: ?page=talents&talents=<build code>
     if (q.get("talents")) app.talentCode = q.get("talents");
@@ -134,15 +138,15 @@
   const notConnected = $derived.by(() => {
     const k = NEEDS[app.page];
     if (!k || engine.connected[k]) return "";
-    if (app.page === "screenshots") return "The screenshot gallery (tags, notes, posting) has no server part yet. “Open folder” works now.";
-    return engine.NOT_CONNECTED_TEXT[k];
+    if (app.page === "screenshots") return t("shell.ncScreenshots");
+    return notConnectedText(k);
   });
 </script>
 
 <svelte:window onkeydown={keys} />
-<svelte:head><title>Atherion · {PAGE_TITLES[app.page]}</title></svelte:head>
+<svelte:head><title>Atherion · {pageTitle(app.page)}</title></svelte:head>
 
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">{t("shell.skip")}</a>
 
 {#if app.ready}
   {#if !app.session}
@@ -153,10 +157,10 @@
         <TitleBar />
         <FavBar />
         <MaintenanceBanner />
-        <main id="main" bind:this={main} tabindex="-1" aria-label={PAGE_TITLES[app.page]}>
+        <main id="main" bind:this={main} tabindex="-1" aria-label={pageTitle(app.page)}>
           {#key app.page}
             <div class="pagewrap" in:fade={{ duration: app.reducedMotion ? 0 : 160 }}>
-              {#if notConnected}<p class="nc" role="note"><b>Not connected yet.</b> {notConnected}</p>{/if}
+              {#if notConnected}<p class="nc" role="note"><b>{t("nc.title")}</b> {notConnected}</p>{/if}
               <Current />
             </div>
           {/key}
@@ -172,7 +176,7 @@
   <Toasts />
   <DevPanel />
 {:else}
-  <div class="boot" role="status" aria-busy="true" aria-label="Loading">
+  <div class="boot" role="status" aria-busy="true" aria-label={t("common.loading")}>
     <div class="skel bootskel"></div>
   </div>
 {/if}

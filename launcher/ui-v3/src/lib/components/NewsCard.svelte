@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { newsCategory } from "$lib/i18n/engine-text";
   // Battle.net-style content card: image on top, then a small caps category and a bold two-line title.
   import { art, artFallback } from "$lib/art";
   import type { NewsItem } from "$lib/engine";
   import { shortDate } from "$lib/format";
   let { item, onopen, size = "md", tinted = false }: { item: NewsItem; onopen: () => void; size?: "md" | "lg"; tinted?: boolean } = $props();
-  const cat = $derived(item.category === "release" ? "Release" : item.category === "maintenance" ? "Maintenance" : "News");
+  const cat = $derived(newsCategory(item.category));
 </script>
 
 <button class="card {size}" class:tinted onclick={onopen}>

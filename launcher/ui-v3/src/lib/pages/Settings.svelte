@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { notConnectedText } from "$lib/i18n/engine-text";
+  import { i18n, isLang, LANGS, LANG_NAMES, t, tn } from "$lib/i18n";
   // Every settings.json key (LAUNCHER.md §2.8) + the QoL keys, grouped, validated before save.
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
@@ -10,16 +12,16 @@
   import Segmented from "$lib/components/Segmented.svelte";
   import Switch from "$lib/components/Switch.svelte";
 
-  const groups: { id: string; label: string; icon: IconName }[] = [
-    { id: "general", label: "General", icon: "gear" },
-    { id: "game", label: "Game & launch", icon: "play" },
-    { id: "updates", label: "Updates & downloads", icon: "download" },
-    { id: "backup", label: "Settings backup", icon: "restore" },
-    { id: "network", label: "Network & feed", icon: "network" },
-    { id: "appearance", label: "Appearance & access", icon: "eye" },
-    { id: "account", label: "Sign-in", icon: "lock" },
-    { id: "advanced", label: "Advanced", icon: "cpu" },
-  ];
+  const groups = $derived<{ id: string; label: string; icon: IconName }[]>([
+    { id: "general", label: t("settings.g.general"), icon: "gear" },
+    { id: "game", label: t("settings.g.game"), icon: "play" },
+    { id: "updates", label: t("settings.g.updates"), icon: "download" },
+    { id: "backup", label: t("settings.g.backup"), icon: "restore" },
+    { id: "network", label: t("settings.g.network"), icon: "network" },
+    { id: "appearance", label: t("settings.g.appearance"), icon: "eye" },
+    { id: "account", label: t("settings.g.account"), icon: "lock" },
+    { id: "advanced", label: t("settings.g.advanced"), icon: "cpu" },
+  ]);
   let group = $state("general");
   let draft = $state<FullSettings>(structuredClone($state.snapshot(app.settings!)) as FullSettings);
   // what the page started from: Save writes only what was edited here, never an old copy of another key
@@ -32,21 +34,21 @@
   const errors = $derived.by(() => {
     const e: Record<string, string> = {};
     // the shell also accepts http:// on this PC, the LAN and Tailscale (owner feed), and "" (no feed yet)
-    if (draft.feedUrl && !/^https?:\/\/[^\s/]+/.test(draft.feedUrl)) e.feedUrl = "Must be an https:// address (http:// only on this PC, your LAN or Tailscale).";
-    if (draft.feedCaPin && !/^[0-9a-f]{64}$/i.test(draft.feedCaPin)) e.feedCaPin = "64 hex characters (SHA-256) or empty.";
-    if (draft.realmEndpointOverride && !/^[A-Za-z0-9.-]{1,253}$/.test(draft.realmEndpointOverride)) e.realmEndpointOverride = "Host name or IP only — letters, digits, dots and dashes.";
-    if (!(draft.checkIntervalMinutes >= 15 && draft.checkIntervalMinutes <= 1440)) e.checkIntervalMinutes = "Between 15 and 1440 minutes.";
-    if (!(draft.maxParallelDownloads >= 1 && draft.maxParallelDownloads <= 8)) e.maxParallelDownloads = "Between 1 and 8.";
-    if (draft.bandwidthLimitKbps !== 0 && draft.bandwidthLimitKbps < 256) e.bandwidthLimitKbps = "0 (unlimited) or at least 256 KB/s.";
-    if (draft.limitWhilePlayingKbps !== 0 && draft.limitWhilePlayingKbps < 256) e.limitWhilePlayingKbps = "0 (no limit) or at least 256 KB/s.";
-    if (draft.lastAccountName.length > 32) e.lastAccountName = "At most 32 characters.";
-    if (!/^\d{2}:\d{2}$/.test(draft.updateSchedule.from) || !/^\d{2}:\d{2}$/.test(draft.updateSchedule.to)) e.updateSchedule = "Use HH:MM.";
-    if (draft.resolution && !/^\d{3,5}x\d{3,5}$/.test(draft.resolution)) e.resolution = "Like 1920x1080, or empty to keep the game's own setting.";
+    if (draft.feedUrl && !/^https?:\/\/[^\s/]+/.test(draft.feedUrl)) e.feedUrl = t("settings.err.feedUrl");
+    if (draft.feedCaPin && !/^[0-9a-f]{64}$/i.test(draft.feedCaPin)) e.feedCaPin = t("settings.err.caPin");
+    if (draft.realmEndpointOverride && !/^[A-Za-z0-9.-]{1,253}$/.test(draft.realmEndpointOverride)) e.realmEndpointOverride = t("settings.err.host");
+    if (!(draft.checkIntervalMinutes >= 15 && draft.checkIntervalMinutes <= 1440)) e.checkIntervalMinutes = t("settings.err.interval");
+    if (!(draft.maxParallelDownloads >= 1 && draft.maxParallelDownloads <= 8)) e.maxParallelDownloads = t("settings.err.parallel");
+    if (draft.bandwidthLimitKbps !== 0 && draft.bandwidthLimitKbps < 256) e.bandwidthLimitKbps = t("settings.err.bandwidth");
+    if (draft.limitWhilePlayingKbps !== 0 && draft.limitWhilePlayingKbps < 256) e.limitWhilePlayingKbps = t("settings.err.bandwidthPlay");
+    if (draft.lastAccountName.length > 32) e.lastAccountName = t("settings.err.accountName");
+    if (!/^\d{2}:\d{2}$/.test(draft.updateSchedule.from) || !/^\d{2}:\d{2}$/.test(draft.updateSchedule.to)) e.updateSchedule = t("settings.err.time");
+    if (draft.resolution && !/^\d{3,5}x\d{3,5}$/.test(draft.resolution)) e.resolution = t("settings.err.resolution");
     for (const [p, v] of Object.entries(draft.profiles)) {
-      if (v && !/^[A-Za-z]:\\/.test(v.path)) e[`profile-${p}`] = "Absolute path on a local drive, e.g. D:\\Games\\Atherion";
-      if (v && v.path.length >= 120) e[`profile-${p}`] = "Shorter than 120 characters.";
+      if (v && !/^[A-Za-z]:\\/.test(v.path)) e[`profile-${p}`] = t("settings.err.pathExample");
+      if (v && v.path.length >= 120) e[`profile-${p}`] = t("settings.err.pathLong");
     }
-    if (!/^[A-Za-z]:\\/.test(draft.libraryRoot)) e.libraryRoot = "Absolute path on a local drive.";
+    if (!/^[A-Za-z]:\\/.test(draft.libraryRoot)) e.libraryRoot = t("settings.err.path");
     return e;
   });
   const errCount = $derived(Object.keys(errors).length);
@@ -72,6 +74,14 @@
       saving = false;
     }
   }
+  /** Language applies at once and is stored right away (not part of Save / Revert). */
+  async function changeLanguage(v: string) {
+    if (!isLang(v)) return;
+    draft.language = v;
+    draft.languageSelected = true;
+    base = { ...base, language: v, languageSelected: true };
+    await app.setLanguage(v);
+  }
   function toggleArg(a: string) {
     draft.extraLaunchArgs = draft.extraLaunchArgs.includes(a) ? draft.extraLaunchArgs.filter((x) => x !== a) : [...draft.extraLaunchArgs, a];
   }
@@ -93,170 +103,170 @@
 <div class="page">
   <header class="page-head">
     <div>
-      <div class="eyebrow">Launcher</div>
-      <h1 class="h-display">Settings</h1>
-      <p>Saved on this PC only (<span class="mono" title={`${app.boot?.configDir}\\settings.json`}>settings.json</span>). Tokens and passwords are never stored there.</p>
+      <div class="eyebrow">{t("settings.eyebrow")}</div>
+      <h1 class="h-display">{t("page.settings")}</h1>
+      <p>{t("settings.intro1")} (<span class="mono" title={`${app.boot?.configDir}\\settings.json`}>settings.json</span>). {t("settings.intro2")}</p>
     </div>
   </header>
 
   <div class="layout">
-    <nav class="snav panel" aria-label="Settings sections">
+    <nav class="snav panel" aria-label={t("settings.sections")}>
       {#each groups as g}
         <button class:on={group === g.id} aria-current={group === g.id} onclick={() => (group = g.id)}>
-          <Icon name={g.icon} size={16} />{g.label}{#if groupErr(g.id)}<span class="edot" aria-label="has errors"></span>{/if}
+          <Icon name={g.icon} size={16} />{g.label}{#if groupErr(g.id)}<span class="edot" aria-label={t("settings.hasErrors")}></span>{/if}
         </button>
       {/each}
     </nav>
 
     <section class="form panel" aria-label={groups.find((g) => g.id === group)?.label}>
       {#if group === "general"}
-        <h2 class="h-section">General</h2>
-        {#snippet c1()}<select id="lang" class="input" bind:value={draft.language}><option value="en">English</option></select>{/snippet}
-        {@render row("Language", "More languages with 1.3", c1, undefined, "lang")}
-        {#snippet c2()}<Segmented label="Start page" value={draft.startPage} options={[{ value: "home", label: "Home" }, { value: "news", label: "News" }, { value: "addons", label: "Add-ons" }]} onchange={(v) => (draft.startPage = v)} />{/snippet}
-        {@render row("Start page", "What opens when the launcher starts", c2)}
-        {#snippet c3()}<select id="lb" class="input" bind:value={draft.launchBehavior}><option value="minimize">Minimize</option><option value="tray">Send to tray</option><option value="keep-open">Keep open</option><option value="close">Close the launcher</option></select>{/snippet}
-        {@render row("When the game starts", "We recommend Minimize so crashes can be reported", c3, undefined, "lb")}
-        {#snippet c3b()}<select id="cb" class="input" bind:value={draft.closeBehavior}><option value="ask">Ask me</option><option value="tray">Send to tray</option><option value="minimize">Minimize</option><option value="close">Quit</option></select>{/snippet}
-        {@render row("Window close button", undefined, c3b, undefined, "cb")}
+        <h2 class="h-section">{t("settings.g.general")}</h2>
+        {#snippet c1()}<select id="lang" class="input" value={i18n.lang} onchange={(e) => void changeLanguage((e.currentTarget as HTMLSelectElement).value)}>{#each LANGS as l}<option value={l} lang={l}>{LANG_NAMES[l]}</option>{/each}</select>{/snippet}
+        {@render row(t("settings.language"), t("settings.languageHint"), c1, undefined, "lang")}
+        {#snippet c2()}<Segmented label={t("settings.startPage")} value={draft.startPage} options={[{ value: "home", label: t("page.home") }, { value: "news", label: t("page.news") }, { value: "addons", label: t("page.addons") }]} onchange={(v) => (draft.startPage = v)} />{/snippet}
+        {@render row(t("settings.startPage"), t("settings.startPageHint"), c2)}
+        {#snippet c3()}<select id="lb" class="input" bind:value={draft.launchBehavior}><option value="minimize">{t("behavior.minimize")}</option><option value="tray">{t("behavior.tray")}</option><option value="keep-open">{t("behavior.keepOpen")}</option><option value="close">{t("settings.closeLauncher")}</option></select>{/snippet}
+        {@render row(t("settings.whenGameStarts"), t("settings.whenGameStartsHint"), c3, undefined, "lb")}
+        {#snippet c3b()}<select id="cb" class="input" bind:value={draft.closeBehavior}><option value="ask">{t("settings.askMe")}</option><option value="tray">{t("behavior.tray")}</option><option value="minimize">{t("behavior.minimize")}</option><option value="close">{t("behavior.quit")}</option></select>{/snippet}
+        {@render row(t("settings.closeButton"), undefined, c3b, undefined, "cb")}
         <div class="sw-list">
-          <Switch bind:checked={draft.autoLaunchAfterUpdate} label="Play after updating" hint="Pressing Play on an outdated client updates first, then starts the game" />
-          <Switch bind:checked={draft.returnToLauncherOnExit} label="Return to the launcher when the game closes" />
-          <Switch bind:checked={draft.startWithWindows} label="Start with Windows" hint="Runs quietly in the tray so updates download ahead of time" />
-          <Switch bind:checked={draft.startMinimized} disabled={!draft.startWithWindows} label="Start minimized to tray" />
-          <Switch bind:checked={draft.notifyOnRelease} label="Notify me about new releases and maintenance" />
-          <Switch bind:checked={draft.sound} label="Interface sounds" />
+          <Switch bind:checked={draft.autoLaunchAfterUpdate} label={t("settings.playAfterUpdate")} hint={t("settings.playAfterUpdateHint")} />
+          <Switch bind:checked={draft.returnToLauncherOnExit} label={t("settings.returnOnExit")} />
+          <Switch bind:checked={draft.startWithWindows} label={t("settings.startWithWindows")} hint={t("settings.startWithWindowsHint")} />
+          <Switch bind:checked={draft.startMinimized} disabled={!draft.startWithWindows} label={t("settings.startMinimized")} />
+          <Switch bind:checked={draft.notifyOnRelease} label={t("settings.notify")} />
+          <Switch bind:checked={draft.sound} label={t("settings.sounds")} />
         </div>
       {:else if group === "game"}
-        <h2 class="h-section">Game & launch</h2>
-        {#snippet g1()}<Segmented label="Active profile" value={draft.activeProfile} options={[{ value: "pristine", label: "Standard" }, { value: "hd", label: "Ultra-HD" }]} onchange={(v) => (draft.activeProfile = v)} />{/snippet}
-        {@render row("Active profile", "Remembered between launches", g1)}
+        <h2 class="h-section">{t("settings.g.game")}</h2>
+        {#snippet g1()}<Segmented label={t("settings.activeProfile")} value={draft.activeProfile} options={[{ value: "pristine", label: t("profile.std") }, { value: "hd", label: t("profile.hd") }]} onchange={(v) => (draft.activeProfile = v)} />{/snippet}
+        {@render row(t("settings.activeProfile"), t("settings.activeProfileHint"), g1)}
         {#each ["pristine", "hd"] as const as p}
           {#if draft.profiles[p]}
-            {#snippet gp()}<div class="pathrow"><input id={`pp-${p}`} class="input mono" bind:value={draft.profiles[p]!.path} aria-invalid={!!errors[`profile-${p}`]} /><button class="btn" onclick={() => (app.wizardOpen = true)}><Icon name="folder" size={15} />Move…</button></div>{/snippet}
-            {@render row(`${p === "hd" ? "Ultra-HD" : "Standard"} folder`, undefined, gp, errors[`profile-${p}`], `pp-${p}`)}
+            {#snippet gp()}<div class="pathrow"><input id={`pp-${p}`} class="input mono" bind:value={draft.profiles[p]!.path} aria-invalid={!!errors[`profile-${p}`]} /><button class="btn" onclick={() => (app.wizardOpen = true)}><Icon name="folder" size={15} />{t("settings.move")}</button></div>{/snippet}
+            {@render row(t("settings.profileFolder", { profile: p === "hd" ? t("profile.hd") : t("profile.std") }), undefined, gp, errors[`profile-${p}`], `pp-${p}`)}
           {/if}
         {/each}
-        {#snippet g2()}<Segmented label="Window mode" value={draft.windowMode} options={[{ value: "default", label: "As set in game" }, { value: "fullscreen", label: "Fullscreen" }, { value: "windowed", label: "Windowed" }, { value: "borderless", label: "Borderless" }]} onchange={(v) => (draft.windowMode = v)} />{/snippet}
-        {@render row("Window mode", undefined, g2)}
+        {#snippet g2()}<Segmented label={t("settings.windowMode")} value={draft.windowMode} options={[{ value: "default", label: t("settings.wm.default") }, { value: "fullscreen", label: t("settings.wm.fullscreen") }, { value: "windowed", label: t("settings.wm.windowed") }, { value: "borderless", label: t("settings.wm.borderless") }]} onchange={(v) => (draft.windowMode = v)} />{/snippet}
+        {@render row(t("settings.windowMode"), undefined, g2)}
         {#snippet g3()}<input id="res" class="input short" bind:value={draft.resolution} aria-invalid={!!errors.resolution} list="reslist" /><datalist id="reslist"><option value="1920x1080"></option><option value="2560x1440"></option><option value="3440x1440"></option><option value="3840x2160"></option></datalist>{/snippet}
-        {@render row("Resolution", "Written to Config.wtf on Play; empty keeps the game's own setting", g3, errors.resolution, "res")}
+        {@render row(t("settings.resolution"), t("settings.resolutionHint"), g3, errors.resolution, "res")}
         {#snippet g4()}<div class="args">{#each EXTRA_ARGS_ALLOWED as a}<button class="chip mono" aria-pressed={draft.extraLaunchArgs.includes(a)} onclick={() => toggleArg(a)}>{a}</button>{/each}</div>{/snippet}
-        {@render row("Extra launch options", "Only safe, known options are allowed", g4)}
+        {@render row(t("settings.extraArgs"), t("settings.extraArgsHint"), g4)}
         <div class="sw-list">
-          <Switch bind:checked={draft.ascensionHdPatches} label="HD patches" hint="Off starts the client with -hd 0" />
-          <Switch bind:checked={draft.clearCacheOnLaunch} label="Clear WDB cache on every launch" hint="The cache is also cleared once automatically when a release changes server data" />
-          <Switch bind:checked={draft.graphicsCompatibility} label="Graphics compatibility mode" hint="Disables DXVK (d3d9.dll). Try this if the game will not start, or crashes at login with the Discord or AMD overlay on" />
-          <Switch bind:checked={draft.disableGraphicsEnhancements} label="Disable graphics enhancements" hint="Disables dxgi.dll (ReShade and similar)" />
-          <Switch bind:checked={draft.fixConfigRealmlist} label="Fix realmlist in Config.wtf" hint="Removes a stale SET realmList line that would point elsewhere" />
-          <Switch bind:checked={draft.prefillAccountName} label="Fill in my account name in the game" hint="Writes SET accountName — never the password" />
-          <Switch bind:checked={draft.autoLogin} label="Log in automatically" hint="Play signs the game in with a one-time ticket from your launcher sign-in — no password is stored or shown" />
-          <Switch bind:checked={draft.autoEnterWorld} disabled={!draft.autoLogin} label="Enter the last character" hint="After an automatic login, go straight into the world with the character you played last" />
+          <Switch bind:checked={draft.ascensionHdPatches} label={t("play.hdPatches")} hint={t("settings.hdHint")} />
+          <Switch bind:checked={draft.clearCacheOnLaunch} label={t("settings.clearCache")} hint={t("settings.clearCacheHint")} />
+          <Switch bind:checked={draft.graphicsCompatibility} label={t("settings.gfxCompat")} hint={t("settings.gfxCompatHint")} />
+          <Switch bind:checked={draft.disableGraphicsEnhancements} label={t("settings.noGfx")} hint={t("settings.noGfxHint")} />
+          <Switch bind:checked={draft.fixConfigRealmlist} label={t("settings.fixRealmlist")} hint={t("settings.fixRealmlistHint")} />
+          <Switch bind:checked={draft.prefillAccountName} label={t("settings.prefill")} hint={t("settings.prefillHint")} />
+          <Switch bind:checked={draft.autoLogin} label={t("settings.autoLogin")} hint={t("settings.autoLoginHint")} />
+          <Switch bind:checked={draft.autoEnterWorld} disabled={!draft.autoLogin} label={t("settings.autoEnter")} hint={t("settings.autoEnterHint")} />
         </div>
       {:else if group === "updates"}
-        <h2 class="h-section">Updates & downloads</h2>
-        {#snippet u1()}<Segmented label="Channel" value={draft.channel} options={[{ value: "stable", label: "Live" }, { value: "test", label: "PTR (test)" }]} onchange={(v) => (draft.channel = v)} />{/snippet}
-        {@render row("Release channel", "PTR gets new releases first; the launcher follows the same channel", u1)}
-        {#snippet u2()}<div class="pinrow">{#if draft.pinnedVersion}<span class="chip active"><Icon name="lock" size={13} />{draft.pinnedVersion}</span><button class="btn sm" onclick={() => (draft.pinnedVersion = null)}>Unpin</button>{:else}<span class="dim">Not pinned — always latest</span><button class="btn sm ghost" onclick={() => app.go("patchnotes")}>Version history</button>{/if}</div>{/snippet}
-        {@render row("Pinned version", "Roll back to and stay on one release", u2)}
+        <h2 class="h-section">{t("settings.g.updates")}</h2>
+        {#snippet u1()}<Segmented label={t("settings.channel")} value={draft.channel} options={[{ value: "stable", label: "Live" }, { value: "test", label: t("settings.ptr") }]} onchange={(v) => (draft.channel = v)} />{/snippet}
+        {@render row(t("settings.releaseChannel"), t("settings.releaseChannelHint"), u1)}
+        {#snippet u2()}<div class="pinrow">{#if draft.pinnedVersion}<span class="chip active"><Icon name="lock" size={13} />{draft.pinnedVersion}</span><button class="btn sm" onclick={() => (draft.pinnedVersion = null)}>{t("settings.unpin")}</button>{:else}<span class="dim">{t("settings.notPinned")}</span><button class="btn sm ghost" onclick={() => app.go("patchnotes")}>{t("dlg.versionHistory")}</button>{/if}</div>{/snippet}
+        {@render row(t("settings.pinned"), t("settings.pinnedHint"), u2)}
         <div class="sw-list">
-          <Switch bind:checked={draft.autoCheckUpdates} label="Check for updates automatically" />
-          <Switch bind:checked={draft.backgroundDownloads} label="Download updates in the background" hint="Ready to play the moment you open the launcher" />
+          <Switch bind:checked={draft.autoCheckUpdates} label={t("settings.autoCheck")} />
+          <Switch bind:checked={draft.backgroundDownloads} label={t("settings.bgDownload")} hint={t("settings.bgDownloadHint")} />
         </div>
-        {#snippet u3()}<input id="ci" class="input short num" type="number" min="15" max="1440" bind:value={draft.checkIntervalMinutes} aria-invalid={!!errors.checkIntervalMinutes} /><span class="unit">minutes</span>{/snippet}
-        {@render row("Check every", undefined, u3, errors.checkIntervalMinutes, "ci")}
+        {#snippet u3()}<input id="ci" class="input short num" type="number" min="15" max="1440" bind:value={draft.checkIntervalMinutes} aria-invalid={!!errors.checkIntervalMinutes} /><span class="unit">{t("settings.minutes")}</span>{/snippet}
+        {@render row(t("settings.checkEvery"), undefined, u3, errors.checkIntervalMinutes, "ci")}
         {#snippet u4()}<input id="par" type="range" min="1" max="8" bind:value={draft.maxParallelDownloads} class="range" /><span class="unit num">{draft.maxParallelDownloads}</span>{/snippet}
-        {@render row("Parallel downloads", "More is faster on fast networks", u4, errors.maxParallelDownloads, "par")}
-        {#snippet u5()}<input id="bw" class="input short num" type="number" min="0" step="256" bind:value={draft.bandwidthLimitKbps} aria-invalid={!!errors.bandwidthLimitKbps} /><span class="unit">KB/s · 0 = unlimited</span>{/snippet}
-        {@render row("Bandwidth limit", undefined, u5, errors.bandwidthLimitKbps, "bw")}
-        {#snippet u6()}<input id="bwp" class="input short num" type="number" min="0" step="256" bind:value={draft.limitWhilePlayingKbps} aria-invalid={!!errors.limitWhilePlayingKbps} /><span class="unit">KB/s while playing</span>{/snippet}
-        {@render row("Limit while playing", "Keeps your game smooth during background downloads", u6, errors.limitWhilePlayingKbps, "bwp")}
-        {#snippet u7()}<div class="sched"><Switch bind:checked={draft.updateSchedule.enabled} label="Only download between" /><input aria-label="From" class="input time" type="time" bind:value={draft.updateSchedule.from} disabled={!draft.updateSchedule.enabled} /><span class="unit">and</span><input aria-label="To" class="input time" type="time" bind:value={draft.updateSchedule.to} disabled={!draft.updateSchedule.enabled} /></div>{/snippet}
-        {@render row("Update schedule", "e.g. overnight", u7, errors.updateSchedule)}
+        {@render row(t("settings.parallel"), t("settings.parallelHint"), u4, errors.maxParallelDownloads, "par")}
+        {#snippet u5()}<input id="bw" class="input short num" type="number" min="0" step="256" bind:value={draft.bandwidthLimitKbps} aria-invalid={!!errors.bandwidthLimitKbps} /><span class="unit">{t("settings.kbUnlimited")}</span>{/snippet}
+        {@render row(t("settings.bandwidth"), undefined, u5, errors.bandwidthLimitKbps, "bw")}
+        {#snippet u6()}<input id="bwp" class="input short num" type="number" min="0" step="256" bind:value={draft.limitWhilePlayingKbps} aria-invalid={!!errors.limitWhilePlayingKbps} /><span class="unit">{t("settings.kbPlaying")}</span>{/snippet}
+        {@render row(t("settings.limitPlaying"), t("settings.limitPlayingHint"), u6, errors.limitWhilePlayingKbps, "bwp")}
+        {#snippet u7()}<div class="sched"><Switch bind:checked={draft.updateSchedule.enabled} label={t("settings.onlyBetween")} /><input aria-label={t("settings.from")} class="input time" type="time" bind:value={draft.updateSchedule.from} disabled={!draft.updateSchedule.enabled} /><span class="unit">{t("settings.and")}</span><input aria-label={t("settings.to")} class="input time" type="time" bind:value={draft.updateSchedule.to} disabled={!draft.updateSchedule.enabled} /></div>{/snippet}
+        {@render row(t("settings.schedule"), t("settings.scheduleHint"), u7, errors.updateSchedule)}
         <div class="sw-list">
-          <Switch bind:checked={draft.allowHardLinks} label="Share files between profiles (hard links)" hint="Standard and Ultra-HD share every unchanged file: a tool that edits a file in one profile changes it in the other too (Repair restores it). Your original client folder is never linked, always copied." />
-          <Switch bind:checked={draft.autoUpdateLauncher} label="Update the launcher automatically" hint={engine.connected.launcherUpdate ? undefined : `Not connected yet. ${engine.NOT_CONNECTED_TEXT.launcherUpdate}`} disabled={!engine.connected.launcherUpdate} />
-          <Switch bind:checked={draft.autoUpdateAddons} label="Update add-ons automatically" hint="Not connected yet: add-on updates arrive with the add-on feed." disabled />
+          <Switch bind:checked={draft.allowHardLinks} label={t("settings.hardLinks")} hint={t("settings.hardLinksHint")} />
+          <Switch bind:checked={draft.autoUpdateLauncher} label={t("settings.autoUpdateLauncher")} hint={engine.connected.launcherUpdate ? undefined : `${t("nc.title")} ${notConnectedText("launcherUpdate")}`} disabled={!engine.connected.launcherUpdate} />
+          <Switch bind:checked={draft.autoUpdateAddons} label={t("settings.autoUpdateAddons")} hint={t("settings.autoUpdateAddonsHint")} disabled />
         </div>
       {:else if group === "backup"}
-        <h2 class="h-section">Settings backup</h2>
-        <p class="lead">Your keybinds, macros, UI layouts and SavedVariables (the <span class="mono">WTF</span> folder), backed up to a local archive.</p>
-        <form class="bk-new" onsubmit={async (e) => { e.preventDefault(); const b = await app.attempt(() => engine.wtfBackupCreate("")); if (b) { backups = b; app.toast("success", "Backup created"); } }}>
-          <span class="dim">Archives are named after the profile and the time.</span>
-          <button class="btn gold"><Icon name="plus" size={15} />Back up now</button>
+        <h2 class="h-section">{t("settings.g.backup")}</h2>
+        <p class="lead">{t("settings.backupLead")}</p>
+        <form class="bk-new" onsubmit={async (e) => { e.preventDefault(); const b = await app.attempt(() => engine.wtfBackupCreate("")); if (b) { backups = b; app.toast("success", t("settings.backupCreated")); } }}>
+          <span class="dim">{t("settings.backupNames")}</span>
+          <button class="btn gold"><Icon name="plus" size={15} />{t("settings.backupNow")}</button>
         </form>
         <ul class="bk">
           {#each backups as b (b.id)}
             <li>
               <Icon name="restore" size={18} />
-              <span class="bt"><b>{b.label}</b><span class="dim">{ago(b.createdAt, app.now)}{b.files ? ` · ${b.files} files` : ""} · {bytes(b.sizeBytes)} · {b.profile === "hd" ? "Ultra-HD" : "Standard"}</span></span>
-              <button class="btn sm" onclick={async () => { try { await engine.wtfRestore(b.id); app.toast("success", `Restored “${b.label}”`); } catch (err) { app.toast("warn", (err as { message: string }).message); } }}>Restore</button>
+              <span class="bt"><b>{b.label}</b><span class="dim">{ago(b.createdAt, app.now)}{b.files ? ` · ${tn("common.files", b.files)}` : ""} · {bytes(b.sizeBytes)} · {b.profile === "hd" ? t("profile.hd") : t("profile.std")}</span></span>
+              <button class="btn sm" onclick={async () => { try { await engine.wtfRestore(b.id); app.toast("success", t("settings.restored", { name: b.label })); } catch (err) { app.toast("warn", (err as { message: string }).message); } }}>{t("settings.restore")}</button>
             </li>
           {/each}
         </ul>
         <div class="sw-list">
-          <Switch bind:checked={draft.syncWtfBetweenPcs} label="Sync settings between my PCs" hint={engine.connected.wtfSync ? "Through your private feed only — never a public cloud" : `Not connected yet. ${engine.NOT_CONNECTED_TEXT.wtfSync}`} disabled={!engine.connected.wtfSync} />
+          <Switch bind:checked={draft.syncWtfBetweenPcs} label={t("settings.sync")} hint={engine.connected.wtfSync ? t("settings.syncHint") : `${t("nc.title")} ${notConnectedText("wtfSync")}`} disabled={!engine.connected.wtfSync} />
         </div>
       {:else if group === "network"}
-        <h2 class="h-section">Network & feed</h2>
+        <h2 class="h-section">{t("settings.g.network")}</h2>
         {#snippet n1()}<input id="fu" class="input mono" bind:value={draft.feedUrl} aria-invalid={!!errors.feedUrl} />{/snippet}
-        {@render row("Feed address", "From your installer", n1, errors.feedUrl, "fu")}
-        {#snippet n2()}<input id="ca" class="input mono" placeholder="(none — public certificate)" bind:value={draft.feedCaPin} aria-invalid={!!errors.feedCaPin} />{/snippet}
-        {@render row("Pinned CA (SHA-256)", "Only for a LAN feed with its own certificate", n2, errors.feedCaPin, "ca")}
-        {#snippet n3()}<input id="ro" class="input mono" placeholder="(automatic: LAN, then Tailscale)" bind:value={draft.realmEndpointOverride} aria-invalid={!!errors.realmEndpointOverride} />{/snippet}
-        {@render row("Realm address override", "Leave empty to pick the first endpoint that answers", n3, errors.realmEndpointOverride, "ro")}
-        <div class="sw-list"><Switch bind:checked={draft.feedAutoDetect} label="Find the feed automatically on LAN and Tailscale" hint="Not connected yet: enter the feed address from your installer above." disabled /></div>
+        {@render row(t("settings.feedUrl"), t("settings.feedUrlHint"), n1, errors.feedUrl, "fu")}
+        {#snippet n2()}<input id="ca" class="input mono" placeholder={t("settings.caPlaceholder")} bind:value={draft.feedCaPin} aria-invalid={!!errors.feedCaPin} />{/snippet}
+        {@render row(t("settings.ca"), t("settings.caHint"), n2, errors.feedCaPin, "ca")}
+        {#snippet n3()}<input id="ro" class="input mono" placeholder={t("settings.realmPlaceholder")} bind:value={draft.realmEndpointOverride} aria-invalid={!!errors.realmEndpointOverride} />{/snippet}
+        {@render row(t("settings.realmOverride"), t("settings.realmOverrideHint"), n3, errors.realmEndpointOverride, "ro")}
+        <div class="sw-list"><Switch bind:checked={draft.feedAutoDetect} label={t("settings.autoDetect")} hint={t("settings.autoDetectHint")} disabled /></div>
       {:else if group === "appearance"}
-        <h2 class="h-section">Appearance & accessibility</h2>
-        {#snippet a1()}<Segmented label="Theme" value={draft.theme} options={[{ value: "dark", label: "Forge (dark)" }, { value: "light", label: "Snowlight" }, { value: "system", label: "System" }]} onchange={(v) => (draft.theme = v)} />{/snippet}
-        {@render row("Theme", undefined, a1)}
-        {#snippet a2()}<Segmented label="Reduced motion" value={draft.reducedMotion} options={[{ value: "system", label: "Follow Windows" }, { value: "on", label: "Reduce" }, { value: "off", label: "Full" }]} onchange={(v) => (draft.reducedMotion = v)} />{/snippet}
-        {@render row("Motion", "Reduce turns embers, fog and parallax off", a2)}
+        <h2 class="h-section">{t("settings.appearanceTitle")}</h2>
+        {#snippet a1()}<Segmented label={t("settings.theme")} value={draft.theme} options={[{ value: "dark", label: t("settings.themeDark") }, { value: "light", label: t("settings.themeLight") }, { value: "system", label: t("settings.themeSystem") }]} onchange={(v) => (draft.theme = v)} />{/snippet}
+        {@render row(t("settings.theme"), undefined, a1)}
+        {#snippet a2()}<Segmented label={t("settings.reducedMotion")} value={draft.reducedMotion} options={[{ value: "system", label: t("settings.followWindows") }, { value: "on", label: t("settings.reduce") }, { value: "off", label: t("settings.full") }]} onchange={(v) => (draft.reducedMotion = v)} />{/snippet}
+        {@render row(t("settings.motion"), t("settings.motionHint"), a2)}
         {#snippet a3()}<input id="us" type="range" min="0.8" max="1.5" step="0.05" bind:value={draft.uiScale} class="range" /><span class="unit num">{Math.round(draft.uiScale * 100)}%</span>{/snippet}
-        {@render row("Interface scale", "On top of Windows display scaling", a3, undefined, "us")}
+        {@render row(t("settings.uiScale"), t("settings.uiScaleHint"), a3, undefined, "us")}
         {#snippet a4()}<input id="fs" type="range" min="0.9" max="1.3" step="0.05" bind:value={draft.fontScale} class="range" /><span class="unit num">{Math.round(draft.fontScale * 100)}%</span>{/snippet}
-        {@render row("Text size", undefined, a4, undefined, "fs")}
+        {@render row(t("settings.textSize"), undefined, a4, undefined, "fs")}
         <div class="kbd panel">
-          <b>Keyboard</b>
-          <span><kbd>Tab</kbd> move · <kbd>Enter</kbd> activate · <kbd>Esc</kbd> close · <kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>9</kbd> pages · <kbd>←</kbd><kbd>→</kbd> switch options</span>
+          <b>{t("settings.keyboard")}</b>
+          <span><kbd>Tab</kbd> {t("settings.kbMove")} · <kbd>Enter</kbd> {t("settings.kbActivate")} · <kbd>Esc</kbd> {t("settings.kbClose")} · <kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>9</kbd> {t("settings.kbPages")} · <kbd>←</kbd><kbd>→</kbd> {t("settings.kbSwitch")}</span>
         </div>
       {:else if group === "account"}
-        <h2 class="h-section">Sign-in</h2>
-        <div class="sw-list"><Switch bind:checked={draft.rememberLogin} label="Keep me signed in" hint="Pre-ticks “Keep me logged in” on the sign-in screen. The session is stored with Windows DPAPI; the password itself is never saved" /></div>
+        <h2 class="h-section">{t("settings.g.account")}</h2>
+        <div class="sw-list"><Switch bind:checked={draft.rememberLogin} label={t("settings.keepSignedIn")} hint={t("settings.keepSignedInHint")} /></div>
         {#snippet s1()}<input id="lan" class="input" maxlength="40" bind:value={draft.lastAccountName} aria-invalid={!!errors.lastAccountName} />{/snippet}
-        {@render row("Prefilled account name", undefined, s1, errors.lastAccountName, "lan")}
+        {@render row(t("settings.prefilledName"), undefined, s1, errors.lastAccountName, "lan")}
       {:else}
-        <h2 class="h-section">Advanced</h2>
+        <h2 class="h-section">{t("settings.g.advanced")}</h2>
         {#snippet v1()}<select id="ll" class="input" bind:value={draft.logLevel}><option value="info">Info</option><option value="debug">Debug</option><option value="trace">Trace</option></select>{/snippet}
-        {@render row("Log level", "Debug only when asked by support; applies after a restart", v1, undefined, "ll")}
+        {@render row(t("settings.logLevel"), t("settings.logLevelHint"), v1, undefined, "ll")}
         {#snippet v2()}<input id="lr" class="input mono" bind:value={draft.libraryRoot} aria-invalid={!!errors.libraryRoot} />{/snippet}
-        {@render row("Library folder", "Parent folder for new profiles", v2, errors.libraryRoot, "lr")}
-        {#snippet v3()}<span class="dim">{draft.dismissedNotices.length} hidden</span><button class="btn sm" disabled={!draft.dismissedNotices.length} onclick={() => (draft.dismissedNotices = [])}>Show again</button>{/snippet}
-        {@render row("Dismissed notices", undefined, v3)}
-        {#snippet v4()}<span class="mono dim">{draft.window.w}×{draft.window.h}{draft.window.maximized ? " · maximized" : ""} · schema v{draft.schemaVersion}</span>{/snippet}
-        {@render row("Window", "Restored on start", v4)}
+        {@render row(t("settings.library"), t("settings.libraryHint"), v2, errors.libraryRoot, "lr")}
+        {#snippet v3()}<span class="dim">{t("settings.hidden", { n: draft.dismissedNotices.length })}</span><button class="btn sm" disabled={!draft.dismissedNotices.length} onclick={() => (draft.dismissedNotices = [])}>{t("settings.showAgain")}</button>{/snippet}
+        {@render row(t("settings.dismissed"), undefined, v3)}
+        {#snippet v4()}<span class="mono dim">{draft.window.w}×{draft.window.h}{draft.window.maximized ? ` · ${t("settings.maximized")}` : ""} · {t("settings.schema", { v: draft.schemaVersion })}</span>{/snippet}
+        {@render row(t("settings.window"), t("settings.windowHint"), v4)}
         <div class="tray">
-          <div class="tray-l"><b>Tray menu</b><span class="dim">Right-click the Atherion icon next to the clock</span></div>
-          <ul class="tray-menu" aria-label="Tray menu preview">
+          <div class="tray-l"><b>{t("settings.tray")}</b><span class="dim">{t("settings.trayHint")}</span></div>
+          <ul class="tray-menu" aria-label={t("settings.trayPreview")}>
             {#each engine.trayMenu as item, i}
               <li class:sep={i === 3 || i === 5}>{item}</li>
             {/each}
           </ul>
         </div>
         <div class="danger-zone">
-          <div><b>Uninstall a profile</b><span class="dim">Removes the launcher’s files; asks before touching your settings, screenshots or add-ons.</span></div>
-          <button class="btn danger" onclick={() => (app.dialog = { kind: "uninstall" })}><Icon name="trash" size={15} />Uninstall…</button>
+          <div><b>{t("settings.uninstall")}</b><span class="dim">{t("settings.uninstallHint")}</span></div>
+          <button class="btn danger" onclick={() => (app.dialog = { kind: "uninstall" })}><Icon name="trash" size={15} />{t("settings.uninstallBtn")}</button>
         </div>
       {/if}
     </section>
   </div>
 
   {#if dirty}
-    <div class="savebar panel strong" transition:fly={{ y: 20, duration: 200 }} role="region" aria-label="Unsaved changes">
-      {#if errCount}<Icon name="alert" size={17} /><span class="err">{errCount} field{errCount > 1 ? "s need" : " needs"} attention</span>{:else}<Icon name="info" size={17} /><span>You have unsaved changes</span>{/if}
+    <div class="savebar panel strong" transition:fly={{ y: 20, duration: 200 }} role="region" aria-label={t("settings.unsaved")}>
+      {#if errCount}<Icon name="alert" size={17} /><span class="err">{tn("settings.fieldsNeedAttention", errCount)}</span>{:else}<Icon name="info" size={17} /><span>{t("settings.unsavedLong")}</span>{/if}
       <span class="grow"></span>
-      <button class="btn ghost" onclick={() => (draft = structuredClone($state.snapshot(app.settings!)) as FullSettings)}>Revert</button>
-      <button class="btn gold" disabled={!!errCount || saving} onclick={save}>{saving ? "Saving…" : "Save changes"}</button>
+      <button class="btn ghost" onclick={() => (draft = structuredClone($state.snapshot(app.settings!)) as FullSettings)}>{t("settings.revert")}</button>
+      <button class="btn gold" disabled={!!errCount || saving} onclick={save}>{saving ? t("settings.saving") : t("settings.save")}</button>
     </div>
   {/if}
 </div>
