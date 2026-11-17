@@ -8,6 +8,7 @@ members = [
     "crates/bb-publish",
     "crates/bb-client",
     "crates/bb-api-client",
+    "crates/bb-model",
     "src-tauri",
     "tests/e2e",
 ]
@@ -28,6 +29,7 @@ bb-testkit = { path = "crates/bb-testkit" }
 bb-publish = { path = "crates/bb-publish" }
 bb-client = { path = "crates/bb-client" }
 bb-api-client = { path = "crates/bb-api-client" }
+bb-model = { path = "crates/bb-model" }
 
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = "=1.0.154"
