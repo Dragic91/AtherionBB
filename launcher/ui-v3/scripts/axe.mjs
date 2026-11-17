@@ -15,6 +15,10 @@ const PAGES = {
   "game-downloading": "page=game&scenario=downloading",
   settings: "page=settings&scenario=ready&maintenance=0",
   welcome: "scenario=signed-out",
+  // two-step sign-in (mock account TOTP, code 123456)
+  "welcome-2fa": "scenario=signed-out | fill:#acc=TOTP | fill:#pw=mockpass | .submit | wait:#otp",
+  "welcome-2fa-wrong": "scenario=signed-out | fill:#acc=TOTP | fill:#pw=mockpass | .submit | wait:#otp | fill:#otp=000000 | .submit | wait:.error-text",
+  "welcome-2fa-recovery": "scenario=signed-out | fill:#acc=TOTP | fill:#pw=mockpass | .submit | wait:#otp | .switch | wait:#rc",
   account: "page=account&scenario=ready&maintenance=0",
   addons: "page=addons&scenario=ready&maintenance=0",
   diagnostics: "page=diagnostics&scenario=ready&maintenance=0",
@@ -57,12 +61,21 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
   for (const [name, qs] of Object.entries(PAGES)) {
-    const [q, act] = qs.split(" | ");
+    // steps after the query: "fill:<selector>=<value>", "wait:<selector>", else a selector to click
+    const [q, ...acts] = qs.split(" | ");
     await page.goto(`${BASE}/?${q}&freeze=1`, { waitUntil: "networkidle" });
     await page.waitForTimeout(1200);
-    if (act) {
-      await page.click(act);
-      await page.waitForTimeout(800);
+    for (const act of acts) {
+      if (act.startsWith("fill:")) {
+        const i = act.indexOf("=");
+        await page.fill(act.slice(5, i), act.slice(i + 1));
+      } else if (act.startsWith("wait:")) {
+        await page.waitForSelector(act.slice(5), { timeout: 5000 });
+        await page.waitForTimeout(300);
+      } else {
+        await page.click(act);
+        await page.waitForTimeout(800);
+      }
     }
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
     const v = r.violations.map((x) => ({ id: x.id, impact: x.impact, help: x.help, nodes: x.nodes.length, sample: x.nodes[0]?.target?.join(" ") }));

@@ -2,6 +2,7 @@
 //! Both check the password server-side against bb_auth.account salt + verifier with the core's SRP6 (constant-time),
 //! share the per-IP / per-account rate limit (5/min) and the per-account exponential lockout (after 10 failures).
 
+use super::two_factor::{self, LoginCode};
 use super::{account_by_name, active_ban, ip_key, no_content, password_ok, verify_captcha, with_cookie, AccountRow};
 use crate::auth::{audit, channels_for, clear_cookie, create_session, issue_feed_token, revoke_session, session_cookie, AnyAuth, BearerAuth, Via, WebAuth, FEED_PREFIX};
 use crate::db::RowExt;
@@ -28,13 +29,19 @@ pub struct LoginBody {
     device_id: Option<String>,
     device_name: Option<String>,
     captcha: Option<String>,
+    otp: Option<String>,
+    recovery_code: Option<String>,
 }
 
-/// Rate limits, lockout, optional captcha, SRP6 check. Returns the account on success.
-async fn check_credentials(st: &AppState, ip: IpAddr, account: Option<&str>, password: &str, web: bool, captcha: Option<&str>) -> ApiResult<AccountRow> {
+/// Rate limits, lockout, optional captcha, SRP6 check, then the second factor when the account has 2FA (a wrong code
+/// counts as a failed login). Returns the account on success.
+async fn check_credentials(st: &AppState, ip: IpAddr, b: &LoginBody, web: bool) -> ApiResult<AccountRow> {
+    let password = b.password.as_deref().map(String::as_str).unwrap_or("");
+    let (account, captcha) = (b.account.as_deref(), b.captcha.as_deref());
     let name = account.and_then(validate::login_name).unwrap_or_default();
     let ipk = ip_key(ip);
     let acck = st.keys.rl_key("acct", &name);
+    let via = if web { "web" } else { "launcher" };
     if let Some(left) = st.acct_failures.locked_for(&acck) {
         return Err(ApiError::rate_limited(left));
     }
@@ -56,17 +63,27 @@ async fn check_credentials(st: &AppState, ip: IpAddr, account: Option<&str>, pas
     if !password_ok(acc.as_ref(), password) {
         st.acct_failures.record(&acck);
         st.ip_failures.record(&ipk);
-        audit(st, acc.as_ref().map(|a| a.id), "login_failed", ip, Some(if web { "web" } else { "launcher" })).await;
+        audit(st, acc.as_ref().map(|a| a.id), "login_failed", ip, Some(via)).await;
         return Err(ApiError::invalid_credentials(None));
     }
+    let acc = acc.expect("password_ok implies account");
+    match two_factor::login_check(st, acc.id, ip, b.otp.as_deref(), b.recovery_code.as_deref(), via).await? {
+        LoginCode::Pass => {}
+        LoginCode::Missing => return Err(two_factor::otp_required(None)),
+        LoginCode::Wrong(field) => {
+            st.acct_failures.record(&acck);
+            st.ip_failures.record(&ipk);
+            audit(st, Some(acc.id), "login_otp_failed", ip, Some(via)).await;
+            return Err(two_factor::otp_required(Some(field)));
+        }
+    }
     st.acct_failures.reset(&acck);
-    Ok(acc.expect("password_ok implies account"))
+    Ok(acc)
 }
 
 /// POST /v1/auth/login — launcher.
 pub async fn launcher_login(State(st): State<AppState>, ClientIp(ip): ClientIp, JsonBody(b): JsonBody<LoginBody>) -> ApiResult<Response> {
-    let pw = b.password.as_deref().map(String::as_str).unwrap_or("");
-    let acc = check_credentials(&st, ip, b.account.as_deref(), pw, false, None).await?;
+    let acc = check_credentials(&st, ip, &b, false).await?;
     if let Some((permanent, until)) = active_ban(&st, acc.id).await? {
         let msg = if permanent {
             "Account suspended".to_string()
@@ -232,8 +249,7 @@ pub async fn channels(State(st): State<AppState>, AnyAuth(s): AnyAuth) -> ApiRes
 /// POST /v1/auth/web/login — cookie session; captcha from the 3rd failure (per IP or account).
 pub async fn web_login(State(st): State<AppState>, ClientIp(ip): ClientIp, headers: HeaderMap, JsonBody(b): JsonBody<LoginBody>) -> ApiResult<Response> {
     crate::auth::origin_allowed_or_absent(&st, &headers)?;
-    let pw = b.password.as_deref().map(String::as_str).unwrap_or("");
-    let acc = check_credentials(&st, ip, b.account.as_deref(), pw, true, b.captcha.as_deref()).await?;
+    let acc = check_credentials(&st, ip, &b, true).await?;
     let ua = headers.get(header::USER_AGENT).and_then(|v| v.to_str().ok()).map(browser_name).unwrap_or("Browser");
     let s = create_session(&st, acc.id, "web", None, ua, ip).await?;
     let prof = super::profile(&st, acc.id).await?;

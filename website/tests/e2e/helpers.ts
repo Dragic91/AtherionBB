@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { expect, type Page, type APIRequestContext } from '@playwright/test';
 
 // Which API this run talks to (resolved in playwright.config.ts → process.env; see dev/api-target.mjs).
@@ -86,6 +87,25 @@ export async function login(page: Page, base: string, account: string, password 
   expect(res.status(), `login ${account}`).toBe(200);
   // the form navigates on success: wait for it, so the test's next page.goto does not race location.assign
   await page.waitForURL((u) => !u.pathname.startsWith('/account/login'));
+}
+
+/** RFC 6238 TOTP (HMAC-SHA1, 6 digits, 30 s) for a base32 secret at a time step. */
+export function totp(secret: string, step: number, key?: Buffer): string {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const bits = [...secret.replace(/[\s=]/g, '').toUpperCase()].map((c) => alphabet.indexOf(c).toString(2).padStart(5, '0')).join('');
+  const k = key ?? Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)));
+  const msg = Buffer.alloc(8);
+  msg.writeBigUInt64BE(BigInt(step));
+  const h = createHmac('sha1', k).update(msg).digest();
+  return String((h.readUInt32BE(h[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
+/** A code the API accepts now (current or next step) that this test has not used yet; the API rejects a reused step. */
+export function freshCode(secret: string, used: Set<number>): string {
+  const cur = Math.floor(Date.now() / 30_000);
+  const step = [cur, cur + 1, cur - 1].find((s) => !used.has(s));
+  if (step === undefined) throw new Error('no unused TOTP step left');
+  used.add(step);
+  return totp(secret, step);
 }
 
 export async function solveCaptcha(page: Page) {

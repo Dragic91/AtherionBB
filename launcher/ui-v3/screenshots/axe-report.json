@@ -19,6 +19,18 @@
     "passes": 43,
     "violations": []
   },
+  "welcome-2fa": {
+    "passes": 42,
+    "violations": []
+  },
+  "welcome-2fa-wrong": {
+    "passes": 42,
+    "violations": []
+  },
+  "welcome-2fa-recovery": {
+    "passes": 42,
+    "violations": []
+  },
   "account": {
     "passes": 44,
     "violations": []

@@ -75,6 +75,7 @@ import type {
   RealmStatus,
   Release,
   SavedAccount,
+  SecondFactor,
   Screenshot,
   Session,
   SourceMode,
@@ -1054,15 +1055,20 @@ export async function authSession(): Promise<Session | null> {
     return null; // login_required (session cleared), or outside Tauri
   }
 }
-export async function authLogin(account: string, password: string, remember: boolean): Promise<Session> {
+/**
+ * Sign in. A 2FA account answers `otp_required`: without `field` = send a `second` factor; with `field`
+ * ("otp" / "recoveryCode") = the sent code was wrong or already used.
+ */
+export async function authLogin(account: string, password: string, remember: boolean, second?: SecondFactor): Promise<Session> {
   await ensureStarted();
   try {
-    const s = await raw.account.login(account, password, remember);
+    const s = await raw.account.login(account, password, remember, second?.otp, second?.recoveryCode);
     if (s.warning) pushNotice({ level: "warn", title: "Sign-in kept for this run only", body: s.warning });
     return mapSession(s);
   } catch (e) {
     const x = err(e);
     if (x.code === "invalid_credentials") throw { ...x, message: "Wrong account name or password." } as CommandError;
+    if (x.code === "otp_required") throw { ...x, message: x.field ? "Invalid two-factor code." : "Enter your two-factor code." } as CommandError;
     throw x;
   }
 }

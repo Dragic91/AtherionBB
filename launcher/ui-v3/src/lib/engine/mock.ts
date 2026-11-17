@@ -45,6 +45,7 @@ import type {
   RealmStatus,
   Release,
   SavedAccount,
+  SecondFactor,
   Screenshot,
   Session,
   SourceMode,
@@ -657,10 +658,30 @@ export async function profileUninstall(_p: ProfileId, _opts: { keepWtf: boolean;
 export async function authSession(): Promise<Session | null> {
   return clone(session);
 }
-export async function authLogin(account: string, password: string, remember: boolean): Promise<Session> {
+/** Two-factor mock: account "TOTP" (any password of 4+ characters) asks for a code; it accepts the authenticator
+ *  code 123456 and the recovery code ABCDE-FGH23 (once per page load). 5 wrong codes in a row → rate_limited. */
+const MOCK_2FA = { account: "TOTP", otp: "123456", recovery: "ABCDE-FGH23" };
+let mockRecoveryUsed = false;
+let mockOtpFails = 0;
+export async function authLogin(account: string, password: string, remember: boolean, second?: SecondFactor): Promise<Session> {
   await wait(900);
   if (!account || !password) throw fail("BB-AUTH-EMPTY", "Enter your account name and password.");
   if (password.length < 4) throw fail("BB-AUTH-401", "Account name or password is incorrect.");
+  if (account.trim().toUpperCase() === MOCK_2FA.account) {
+    if (!second) throw { code: "otp_required", message: "Enter your two-factor code.", status: 401 } as CommandError;
+    const ok = second.otp !== undefined
+      ? second.otp.replace(/\s/g, "") === MOCK_2FA.otp
+      : !mockRecoveryUsed && second.recoveryCode.replace(/\s/g, "").toUpperCase() === MOCK_2FA.recovery;
+    if (!ok) {
+      if (++mockOtpFails >= 5) {
+        mockOtpFails = 0;
+        throw { code: "rate_limited", message: "Too many attempts. Try again in 60 s.", status: 429, retryAfter: 60 } as CommandError;
+      }
+      throw { code: "otp_required", message: "Invalid two-factor code.", status: 401, field: second.otp !== undefined ? "otp" : "recoveryCode" } as CommandError;
+    }
+    mockOtpFails = 0;
+    if (second.recoveryCode !== undefined) mockRecoveryUsed = true;
+  }
   session = {
     account: { id: 1, name: account.toUpperCase() },
     expiresAt: "2026-12-11T20:00:00Z",

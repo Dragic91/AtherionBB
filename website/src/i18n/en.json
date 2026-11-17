@@ -185,5 +185,9 @@
   "error.forbidden": "This action is not allowed.",
   "error.not_found": "Not found.",
   "error.unavailable": "The service is unavailable right now. Please try again later.",
-  "error.network": "Could not reach the server. Check your connection and try again."
+  "error.network": "Could not reach the server. Check your connection and try again.",
+  "error.otp_required": "Enter your two-factor code to continue.",
+  "error.2fa_enabled": "Two-factor authentication is already on.",
+  "error.2fa_not_pending": "Start the setup again.",
+  "error.2fa_not_enabled": "Two-factor authentication is already off."
 }

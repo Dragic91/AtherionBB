@@ -691,6 +691,7 @@ pub async fn export(State(st): State<AppState>, AnyAuth(s): AnyAuth) -> ApiResul
                     "createdAt": iso(acc.joindate), "lastLogin": acc.last_login.map(iso), "rulesAcceptedVersion": p.rules_accepted_version},
         "privacy": privacy_json(&st, acc.id).await?,
         "deleteAfter": p.delete_after.map(iso),
+        "twoFactor": super::two_factor::status_json(&st, acc.id).await?,
         "sessions": session_rows(&st, acc.id, Some(&s.id)).await?,
         "characters": chars,
         "securityEvents": audit_rows.iter().map(|r| json!({"at": iso(r.i("at")), "event": r.s("event"), "ipPrefix": r.s("ip_prefix")})).collect::<Vec<_>>(),

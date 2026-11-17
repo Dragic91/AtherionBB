@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use bb_api_client::store::{self, SessionStore, StoredSession};
-use bb_api_client::{ApiClient, ApiError, ContentKind, Password};
+use bb_api_client::{ApiClient, ApiError, ContentKind, Password, SecondFactor};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
@@ -240,15 +240,52 @@ fn save_last_account(app: &AppHandle, name: &str) {
 
 // ------------------------------------------------------------------ auth commands
 
+/// The optional second factor of a login: at most one of the 6-digit `otp` and a `recovery_code` (empty = not
+/// sent). A malformed code is refused here (`invalid_input` + `field`) without a request.
+fn second_factor(
+    otp: Option<String>,
+    recovery_code: Option<String>,
+) -> Result<Option<SecondFactor>, ApiError> {
+    let otp = otp.filter(|s| !s.trim().is_empty());
+    let recovery_code = recovery_code.filter(|s| !s.trim().is_empty());
+    match (otp, recovery_code) {
+        (None, None) => Ok(None),
+        (Some(o), None) => SecondFactor::otp(o).map(Some).ok_or_else(|| {
+            err(
+                "invalid_input",
+                "Enter the 6-digit code from your authenticator app.",
+            )
+            .with_field("otp")
+        }),
+        (None, Some(r)) => SecondFactor::recovery_code(r).map(Some).ok_or_else(|| {
+            err("invalid_input", "Enter a recovery code (like ABCDE-FGH23).")
+                .with_field("recoveryCode")
+        }),
+        (Some(o), Some(r)) => {
+            drop((SecondFactor::otp(o), SecondFactor::recovery_code(r)));
+            Err(err(
+                "invalid_input",
+                "Send either an authenticator code or a recovery code.",
+            )
+            .with_field("otp"))
+        }
+    }
+}
+
 /// `POST /v1/auth/login`. `remember` = keep the session (DPAPI) and add the account to the quick-switch list.
+/// `otp` / `recovery_code` = the second factor for an account with two-factor authentication; such an account
+/// answers 401 `otp_required` without one (no `field`) or with a wrong one (`field` = `otp` / `recoveryCode`).
 #[tauri::command]
 pub async fn auth_login(
     app: AppHandle,
     account: String,
     password: String,
     remember: bool,
+    otp: Option<String>,
+    recovery_code: Option<String>,
 ) -> Result<Value, ApiError> {
     let password = Password::new(password);
+    let second = second_factor(otp, recovery_code)?;
     let name = account.trim().to_string();
     if name.is_empty() || name.chars().count() > 32 || name.chars().any(char::is_control) {
         return Err(err("invalid_input", "Enter your account name.").with_field("account"));
@@ -258,7 +295,9 @@ pub async fn auth_login(
     let device_id = store::device_id(&a.dir);
     let device = device_name();
     let _g = a.op.lock().await;
-    let r = c.login(&name, password, &device_id, &device).await?;
+    let r = c
+        .login_2fa(&name, password, second, &device_id, &device)
+        .await?;
     let s = StoredSession {
         schema: store::SCHEMA,
         session_token: r.session.token,
@@ -828,5 +867,34 @@ mod tests {
                 .as_deref(),
             Some("q")
         );
+    }
+
+    #[test]
+    fn second_factor_input() {
+        use bb_api_client::SecondFactor;
+        let f = |o: Option<&str>, r: Option<&str>| {
+            super::second_factor(o.map(Into::into), r.map(Into::into))
+        };
+        assert!(matches!(f(None, None), Ok(None)));
+        assert!(matches!(f(Some(" "), Some("")), Ok(None)));
+        assert!(matches!(
+            f(Some("123 456"), None),
+            Ok(Some(SecondFactor::Otp(_)))
+        ));
+        assert!(matches!(
+            f(None, Some("abcde-fgh23")),
+            Ok(Some(SecondFactor::RecoveryCode(_)))
+        ));
+        for (o, r, field) in [
+            (Some("12345"), None, "otp"),
+            (None, Some("x"), "recoveryCode"),
+            (Some("123456"), Some("ABCDE-FGH23"), "otp"),
+        ] {
+            let e = f(o, r).unwrap_err();
+            assert_eq!(
+                (e.code.as_str(), e.field.as_deref()),
+                ("invalid_input", Some(field))
+            );
+        }
     }
 }
