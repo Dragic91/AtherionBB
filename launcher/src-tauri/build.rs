@@ -116,6 +116,7 @@ fn main() {
             "news_seen_get",
             "news_seen_mark",
             "play_sessions_get",
+            "deep_link_take",
         ]),
     ))
     .expect("tauri build");

@@ -130,6 +130,8 @@ class App {
   heroCollapsed = $state(false);
   /** The window is maximized (the maximize button shows the restore glyph). */
   maximized = $state(false);
+  /** Character name an `atherion://armory/<name>` link asked for; the Armory page searches + selects it, then clears it. */
+  armoryQuery = $state<string | null>(null);
 
   get socialCollapsed(): boolean {
     if (this.socialPref !== null) return this.socialPref;
@@ -188,6 +190,11 @@ class App {
     // Alt+F4 / taskbar close while closeBehavior = "ask": the shell kept the window open and asks us
     engine.on("close-requested", () => (this.dialog = { kind: "close-prompt" }));
     engine.on("window-maximized", (m) => (this.maximized = m));
+    // a link reaching the running window: navigate, then clear the shell's pending copy (it is for cold starts)
+    engine.on("deep-link", (l) => {
+      void engine.deepLinkTake();
+      if (this.ready) this.openDeepLink(l);
+    });
     void engine.windowIsMaximized().then((m) => (this.maximized = m));
     engine.on("game-state", (g) => {
       if (!g.running && g.exitCode && g.exitCode !== 0) this.dialog = { kind: "crash", exitCode: g.exitCode };
@@ -216,6 +223,9 @@ class App {
     this.engine = await engine.engineState();
     setSoundEnabled(this.settings.sound);
     this.page = opts.page ?? this.settings.startPage;
+    // started from an `atherion://` link (or one arrived while loading): it wins over the start page
+    const link = await engine.deepLinkTake();
+    if (link) this.openDeepLink(link);
     if (opts.scenario) {
       engine.mockControl.setScenario(opts.scenario, opts.freeze);
       if (opts.scenario === "signed-out") this.session = null;
@@ -243,6 +253,26 @@ class App {
     this.newsId = newsId;
     this.notificationsOpen = false;
     sfx("click", 0.18);
+  }
+
+  /** Navigate for a validated `atherion://` link (the shell already checked it; see engine-ts facade/deeplink.ts). */
+  openDeepLink(l: engine.DeepLink) {
+    switch (l.kind) {
+      case "armory":
+        this.armoryQuery = l.name;
+        this.go("armory");
+        break;
+      case "shop":
+        this.go("shop");
+        void import("./shop.svelte").then(({ shop }) => shop.openOffer(l.sku));
+        break;
+      case "news":
+        this.go("news", l.id);
+        break;
+      case "play":
+        this.go("game");
+        break;
+    }
   }
 
   back() {

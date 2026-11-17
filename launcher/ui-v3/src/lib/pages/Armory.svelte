@@ -17,15 +17,28 @@
   let results = $state<ArmoryResult[] | null>(null);
   let sel = $state<ArmoryResult | null>(null);
   let t: ReturnType<typeof setTimeout> | undefined;
-  async function search() {
+  /** `want` = a character name to select (deep link); otherwise the first hit. */
+  async function search(want?: string) {
     results = null;
-    results = await engine.armorySearch(q);
-    sel = results[0] ?? null;
+    const r = await engine.armorySearch(q);
+    results = r;
+    sel = (want && r.find((x) => x.name.toLowerCase() === want.toLowerCase())) || r[0] || null;
   }
-  onMount(search);
+  // `atherion://armory/<name>` (app.armoryQuery): search that name, select it; the sheet shows the 3D view
+  $effect(() => {
+    const want = app.armoryQuery;
+    if (!want) return;
+    app.armoryQuery = null;
+    clearTimeout(t);
+    q = want;
+    void search(want);
+  });
+  onMount(() => {
+    if (!q) void search();
+  });
   function onInput() {
     clearTimeout(t);
-    t = setTimeout(search, 250);
+    t = setTimeout(() => void search(), 250);
   }
 </script>
 

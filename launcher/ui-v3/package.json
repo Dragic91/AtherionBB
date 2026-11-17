@@ -16,7 +16,8 @@
     "axe": "node scripts/axe.mjs",
     "shoptest": "node scripts/shop-test.mjs",
     "perf": "node scripts/perf.mjs",
-    "videotest": "node scripts/video-check.mjs"
+    "videotest": "node scripts/video-check.mjs",
+    "deeplinktest": "node scripts/deeplink-test.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {

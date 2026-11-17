@@ -243,6 +243,8 @@ export const qol = {
   newsSeenMark: (ids: string[]) => call<void>("news_seen_mark", { ids }),
   /** play time recorded on this PC */
   playSessions: () => call<PlaySessions>("play_sessions_get"),
+  /** the `atherion://` link that started / reached the launcher and was not handled yet (src-tauri/src/deeplink.rs) */
+  deepLinkTake: () => call<import("./facade/deeplink").DeepLink | null>("deep_link_take"),
 };
 
 // ---------------------------------------------------------------- shop (P20.16, src-tauri/src/shop.rs → bb-api /v1/shop/*)

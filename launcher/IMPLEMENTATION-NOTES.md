@@ -618,3 +618,26 @@ toast / preview details). bb-api's shop is built in parallel (P20.11/P20.12): ev
   surface + faded crest, `app.css`) instead of a blank box (frames ≥ 64×48 px only). Mock `?fresh=1` (`FRESH=1` for
   `scripts/shots.mjs`) = a new real account (no friends/Discord/notices/saved accounts, 0 players); the demo people exist only
   in the mock build (`docs/evidence/brand-atherion/launcher-no-demo-data.txt`: 0 hits in the real `build/`).
+
+## atherion:// deep links (2026-11-17)
+1. **Plugin.** `tauri-plugin-deep-link =2.6.2` (newest 2.x before 2026-10-28; 2.6.3 is from 2026-10-28, 3.0 is alpha) and
+   `tauri-plugin-single-instance` gets its `deep-link` feature (same pinned 2.5.4). New lockfile crates (rust-ini,
+   windows-registry 0.6.1, const-random, …) are all older releases; `cargo deny` bans/sources ok (its licenses/advisories
+   failures are the pre-existing wow-mpq → bzip2 / rsa ones).
+2. **Scheme** `atherion` in `tauri.conf.json` `plugins.deep-link.desktop.schemes`. The Tauri NSIS template (CLI 2.12.4) then writes
+   `HKCU\Software\Classes\atherion` (`URL Protocol`, `shell\open\command` = `"<INSTDIR>\AtherionLauncher.exe" "%1"`) and its
+   uninstaller deletes the key when it still points at that exe. No runtime `register()` (a dev or portable build would steal
+   the installed registration); portable/dev builds therefore do not receive links. `tools/publish/check-installer.ps1` checks
+   the key after install and its removal after uninstall (saving/restoring a real installation's key).
+3. **Flow** (`src-tauri/src/deeplink.rs`): cold start = the plugin reads argv (single URL argument) → `get_current()` in setup;
+   second launch = single-instance forwards argv → `on_open_url`. Both call `deeplink::handle`: strict `parse` (armory name =
+   2-12 ASCII letters, normalised `Thorgrim`; sku / news id = `[a-z0-9-]{1,64}`; `play` without argument; one trailing `/`
+   allowed; query/fragment/user/port/extra segments rejected; > 128 chars rejected), rejected links are logged (bounded) and
+   dropped. An accepted link is stored as pending, the window is shown/focused and the typed event `deep-link`
+   (`{kind:"armory",name} | {kind:"shop",sku} | {kind:"news",id} | {kind:"play"}`) is emitted. New command `deep_link_take`
+   returns + clears the pending link (UI calls it in `app.init`, and after each event so a reload does not replay it).
+4. **UI** (`ui-v3/src/lib/app.svelte.ts` `openDeepLink`): armory → `app.armoryQuery` (Armory searches the name and selects the
+   exact hit; the sheet shows the 3D viewer), shop → `shop.openOffer(sku)`, news → `go("news", id)`, play → game page. The TS
+   mirror of the parser is `engine-ts/src/facade/deeplink.ts` (tests `engine-ts/test/deeplink.test.ts`); the mock takes
+   `?deeplink=atherion://…` as the pending link. `npm run deeplinktest` (mock build) checks cold start, running-window events
+   and an invalid link; shots `deeplink-armory`, `deeplink-shop`, `deeplink-invalid`.

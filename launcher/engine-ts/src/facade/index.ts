@@ -83,6 +83,7 @@ import { NOT_CONNECTED } from "./types";
 import { changedKeys, hh, noticeWanted, toFull, wtfBackupProfile } from "./settings-map";
 export { changedKeys, toFull } from "./settings-map";
 export { isUnread, newsSeenId, newlySeen, patchSeenId, unreadNewsCount } from "./qol-logic";
+export { parseDeepLink, type DeepLink } from "./deeplink";
 
 export * from "./types";
 
@@ -196,6 +197,7 @@ async function start(): Promise<void> {
     pushState();
   });
   await listen("close-requested", () => emit("close-requested", null));
+  await listen<import("./deeplink").DeepLink>("deep-link", (e) => emit("deep-link", e.payload));
   {
     const w = getCurrentWindow();
     let max: boolean | null = null;
@@ -925,6 +927,14 @@ export async function newsSeenGet(): Promise<NewsSeen> {
 export async function newsSeenMark(ids: string[]): Promise<void> {
   if (!ids.length) return;
   await raw.qol.newsSeenMark(ids).catch(() => {});
+}
+/** The pending `atherion://` link (cold start or not handled yet), once; null outside the launcher. */
+export async function deepLinkTake(): Promise<import("./deeplink").DeepLink | null> {
+  try {
+    return await raw.qol.deepLinkTake();
+  } catch {
+    return null;
+  }
 }
 export async function playSessionsGet(): Promise<PlaySessions> {
   try {
