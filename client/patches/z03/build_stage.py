@@ -337,6 +337,17 @@ for _dp, _, _fs in os.walk(COA):
             reword(_rel, _ed, 'AddOn list title/notes')
             _ntoc += 1
 print('atherion wording: AddOn TOC titles/notes changed in', _ntoc, 'files')
+# 0.4.6 (owner 2026-11-17, Trials > Rewards): the store choice button above the list read its label once in OnLoad,
+# before the server's store type list (SMSG 0x6BD at login) arrives, so it stayed blank. Refresh both labels on show.
+reword('Interface\\AddOns\\Ascension_ChallengesUI\\Tabs\\ChallengesStoreTab.lua', [(
+    '''function ChallengesStoreTabMixin:OnShow()
+    CustomVendorMixin.OnShow(self)''',
+    '''function ChallengesStoreTabMixin:OnShow()
+    local trialMasterStoreName = C_CustomStore.GetCustomStoreTypeInfo(Enum.CustomStores.TrialMasters)
+    if trialMasterStoreName then self.StoreButtonLayout.TrialMasterButton:SetText(trialMasterStoreName) end
+    local buildMasterStoreName = C_CustomStore.GetCustomStoreTypeInfo(Enum.CustomStores.BuildMasters)
+    if buildMasterStoreName then self.StoreButtonLayout.BuildMasterButton:SetText(buildMasterStoreName) end
+    CustomVendorMixin.OnShow(self)''', 1)], 'Rewards store button label refreshed on show')
 
 # 10. Atherion wording of the texts the client draws from DBC tables itself (0.4.3: loading-screen tips, start-up
 #     messages, achievement titles/descriptions/rewards, criteria, the realm chat channel). Text fields only (atherion_dbc.py); the same five
