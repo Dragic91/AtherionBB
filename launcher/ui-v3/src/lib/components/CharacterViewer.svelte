@@ -1,0 +1,348 @@
+<script lang="ts">
+  // Armory 3D view (docs/systems/ARMORY-3D.md). The shell builds the dressed character as a GLB from the player's
+  // own client (src-tauri/src/model.rs, `http://bbmodel.localhost/look.glb?...`); nothing client-derived is bundled
+  // or uploaded (D-032). three.js is imported on first use, so pages without a model never run it.
+  import type * as THREE from "three";
+  import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+  import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+  import { onMount, untrack } from "svelte";
+  import * as engine from "$lib/engine";
+  import type { ModelStatus } from "$lib/engine";
+  import { app } from "$lib/app.svelte";
+  import Icon from "$lib/components/Icon.svelte";
+
+  let { query, name }: { query: string | null; name: string } = $props();
+
+  let host: HTMLDivElement;
+  let canvas: HTMLCanvasElement;
+  let st = $state<ModelStatus | null>(null);
+  /** what the canvas shows: nothing yet, a GLB on its way, the model, or a failed build */
+  let view = $state<"none" | "fetching" | "model" | "failed">("none");
+  let failText = $state("");
+  let destroyed = false;
+  let pollTimer: ReturnType<typeof setTimeout> | undefined;
+
+  // three.js objects (not reactive)
+  let T: typeof THREE | undefined;
+  let renderer: THREE.WebGLRenderer | undefined;
+  let scene: THREE.Scene | undefined;
+  let camera: THREE.PerspectiveCamera | undefined;
+  let controls: OrbitControls | undefined;
+  let loader: GLTFLoader | undefined;
+  let model: THREE.Object3D | undefined;
+  let home: { pos: THREE.Vector3; target: THREE.Vector3 } | undefined;
+  let ro: ResizeObserver | undefined;
+  let inflight = "";
+  let shown = "";
+  let failed = "";
+  let abort: AbortController | undefined;
+
+  async function poll(start = false) {
+    clearTimeout(pollTimer);
+    const s = await engine.modelStatus(start);
+    if (destroyed) return;
+    st = s;
+    if (s.state === "loading") pollTimer = setTimeout(() => poll(), 1500);
+  }
+
+  onMount(() => {
+    (async () => {
+      const s = await engine.modelStatus(false);
+      if (destroyed) return;
+      st = s;
+      if (s.state === "idle") void poll(true);
+      else if (s.state === "loading") void poll();
+    })();
+    return dispose;
+  });
+
+  // a new character, or the service became ready: fetch its look
+  $effect(() => {
+    const q = query;
+    const s = st;
+    untrack(() => {
+      if (!q) {
+        clearModel();
+        return;
+      }
+      if (s?.baseUrl && (s.state === "ready" || s.state === "loading")) void show(q, s.baseUrl);
+    });
+  });
+
+  async function init3d() {
+    if (renderer) return;
+    const [three, { GLTFLoader }, { OrbitControls }] = await Promise.all([
+      import("three"),
+      import("three/examples/jsm/loaders/GLTFLoader.js"),
+      import("three/examples/jsm/controls/OrbitControls.js"),
+    ]);
+    if (destroyed) return;
+    T = three;
+    renderer = new three.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = three.SRGBColorSpace;
+    renderer.toneMapping = three.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    scene = new three.Scene();
+    camera = new three.PerspectiveCamera(30, 1, 0.01, 100);
+    // soft three-point light: warm key, cool fill, rim from behind, plus a dim sky/ground ambient
+    scene.add(new three.HemisphereLight(0xdfe6ff, 0x2a1d14, 0.9));
+    const key = new three.DirectionalLight(0xfff1e0, 2.0);
+    key.position.set(2.5, 3, 4);
+    const fill = new three.DirectionalLight(0xbfd2ff, 0.7);
+    fill.position.set(-3, 1.5, 2);
+    const rim = new three.DirectionalLight(0xffc98f, 1.3);
+    rim.position.set(0, 3, -4);
+    scene.add(key, fill, rim);
+    controls = new OrbitControls(camera, canvas);
+    controls.enablePan = false;
+    controls.minPolarAngle = 0.35;
+    controls.maxPolarAngle = 1.95;
+    controls.rotateSpeed = 0.7;
+    controls.zoomSpeed = 0.8;
+    controls.addEventListener("change", render);
+    loader = new GLTFLoader();
+    ro = new ResizeObserver(resize);
+    ro.observe(host);
+    resize();
+  }
+
+  function resize() {
+    if (!renderer || !camera) return;
+    const w = Math.max(1, host.clientWidth);
+    const h = Math.max(1, host.clientHeight);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    render();
+  }
+
+  function render() {
+    if (renderer && scene && camera) renderer.render(scene, camera);
+  }
+
+  async function show(q: string, base: string) {
+    if (q === inflight || (q === shown && view === "model") || q === failed) return;
+    abort?.abort();
+    const ac = new AbortController();
+    abort = ac;
+    inflight = q;
+    view = "fetching";
+    try {
+      const res = await fetch(base + q, { signal: ac.signal });
+      if (res.status === 503) {
+        // the client is still opening: the next status poll asks again
+        inflight = "";
+        if (abort === ac) view = "none";
+        return;
+      }
+      if (!res.ok) throw new Error((await res.text()) || `HTTP ${res.status}`);
+      const buf = await res.arrayBuffer();
+      await init3d();
+      if (destroyed || abort !== ac || !loader || !scene) return;
+      const gltf = await loader.parseAsync(buf, "");
+      if (destroyed || abort !== ac) {
+        disposeObject(gltf.scene);
+        return;
+      }
+      clearModel();
+      model = gltf.scene;
+      scene.add(model);
+      frame();
+      shown = q;
+      view = "model";
+    } catch (e) {
+      if (ac.signal.aborted) return;
+      failed = q;
+      failText = e instanceof Error ? e.message : String(e);
+      view = "failed";
+    } finally {
+      if (inflight === q) inflight = "";
+    }
+  }
+
+  /** Fit the camera to the model (front view, a little above the waist) and limit the zoom around it. */
+  function frame() {
+    if (!T || !model || !camera || !controls) return;
+    const box = new T.Box3().setFromObject(model);
+    const size = box.getSize(new T.Vector3());
+    const center = box.getCenter(new T.Vector3());
+    const fit = (size.y / 2 / Math.tan(((camera.fov / 2) * Math.PI) / 180)) * 1.18 + size.z / 2;
+    const target = new T.Vector3(center.x, center.y + size.y * 0.03, center.z);
+    const pos = new T.Vector3(center.x + fit * 0.18, center.y + size.y * 0.08, center.z + fit);
+    camera.near = fit / 100;
+    camera.far = fit * 20;
+    camera.updateProjectionMatrix();
+    controls.minDistance = fit * 0.3;
+    controls.maxDistance = fit * 1.7;
+    home = { pos, target };
+    resetView();
+  }
+
+  function resetView() {
+    if (!home || !camera || !controls) return;
+    camera.position.copy(home.pos);
+    controls.target.copy(home.target);
+    controls.update();
+    render();
+  }
+
+  function disposeObject(o: THREE.Object3D) {
+    o.traverse((n) => {
+      const mesh = n as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.geometry?.dispose();
+      for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+        for (const v of Object.values(m)) if (v && typeof v === "object" && "isTexture" in v) (v as THREE.Texture).dispose();
+        m.dispose();
+      }
+    });
+  }
+
+  function clearModel() {
+    if (model) {
+      scene?.remove(model);
+      disposeObject(model);
+      model = undefined;
+      shown = "";
+      render();
+    }
+    if (view === "model") view = "none";
+  }
+
+  function dispose() {
+    destroyed = true;
+    clearTimeout(pollTimer);
+    abort?.abort();
+    ro?.disconnect();
+    if (model) disposeObject(model);
+    controls?.dispose();
+    renderer?.dispose();
+    renderer?.forceContextLoss();
+    renderer = undefined;
+  }
+
+  /** The current view as a PNG over the backdrop colours (local only: clipboard or a file the player saves). */
+  async function snapshot(): Promise<Blob | null> {
+    if (!renderer) return null;
+    render();
+    const out = document.createElement("canvas");
+    out.width = canvas.width;
+    out.height = canvas.height;
+    const g = out.getContext("2d");
+    if (!g) return null;
+    const css = getComputedStyle(host);
+    const grad = g.createRadialGradient(out.width / 2, out.height * 0.4, 0, out.width / 2, out.height * 0.4, Math.max(out.width, out.height) * 0.75);
+    grad.addColorStop(0, css.getPropertyValue("--surface-2").trim() || "#2b2e36");
+    grad.addColorStop(1, css.getPropertyValue("--bg").trim() || "#15171e");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, out.width, out.height);
+    g.drawImage(canvas, 0, 0);
+    return new Promise((r) => out.toBlob(r, "image/png"));
+  }
+
+  function save(blob: Blob) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "character"}-3d.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  async function copyShot() {
+    const blob = await snapshot();
+    if (!blob) return;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      app.toast("success", "Screenshot copied to the clipboard");
+    } catch {
+      save(blob);
+    }
+  }
+
+  async function saveShot() {
+    const blob = await snapshot();
+    if (blob) save(blob);
+  }
+
+  const busy = $derived(view === "fetching" || (view === "none" && !!query && (st?.state === "loading" || st?.state === "idle" || st?.state === "ready")));
+</script>
+
+<div class="viewer" bind:this={host}>
+  <canvas bind:this={canvas} class:hidden={view !== "model"} aria-label="3D view of {name}"></canvas>
+
+  {#if view !== "model"}
+    <div class="ph">
+      <div class="msg" aria-live="polite">
+        {#if !st}
+          <span class="spin" aria-hidden="true"></span>
+        {:else if st.state === "unavailable"}
+          <Icon name="helm" size={22} />
+          <b>3D view</b>
+          <span>Available in the Atherion Launcher, built from your own game files.</span>
+        {:else if st.state === "noclient"}
+          <Icon name="folder" size={22} />
+          <b>Open your game folder once to enable 3D</b>
+          <span>The launcher builds the model from your own game files. Nothing is downloaded.</span>
+        {:else if !query}
+          <Icon name="helm" size={22} />
+          <b>No 3D data for this character yet</b>
+        {:else if st.state === "error"}
+          <Icon name="alert" size={22} />
+          <b>3D view unavailable</b>
+          <span class="small">{st.error}</span>
+          <button class="btn sm grey" onclick={() => poll(true)}>Try again</button>
+        {:else if view === "failed"}
+          <Icon name="alert" size={22} />
+          <b>This character could not be built in 3D</b>
+          <span class="small">{failText}</span>
+        {:else if busy}
+          <span class="spin" aria-hidden="true"></span>
+          {#if st.state === "ready" || view === "fetching"}
+            <b>Dressing {name}…</b>
+          {:else}
+            <b>Preparing 3D models…</b>
+            <span>Reading your game files. The first time takes about half a minute.</span>
+          {/if}
+        {/if}
+      </div>
+    </div>
+  {/if}
+
+  {#if view === "model"}
+    <div class="tools">
+      <button class="icon-btn" onclick={resetView} title="Reset view" aria-label="Reset view"><Icon name="undo" size={16} /></button>
+      <button class="icon-btn" onclick={copyShot} title="Copy screenshot" aria-label="Copy screenshot"><Icon name="copy" size={16} /></button>
+      <button class="icon-btn" onclick={saveShot} title="Save screenshot" aria-label="Save screenshot"><Icon name="download" size={16} /></button>
+    </div>
+    <div class="hint" aria-hidden="true">Drag to turn · scroll to zoom</div>
+  {/if}
+</div>
+
+<style>
+  .viewer {
+    position: relative;
+    height: 100%;
+    min-height: 320px;
+    border-radius: var(--r-s);
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 60% 18% at 50% 92%, rgba(0, 0, 0, 0.45), transparent 70%),
+      radial-gradient(ellipse 85% 70% at 50% 40%, var(--surface-2), var(--bg) 78%);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+  canvas.hidden { position: absolute; visibility: hidden; }
+  .ph { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; }
+  .msg { position: relative; display: grid; justify-items: center; gap: 6px; max-width: 260px; text-align: center; color: var(--text-3); font-size: 0.86rem; line-height: 1.4; }
+  .msg :global(svg) { color: var(--text-3); }
+  .msg b { color: var(--text-2); font-weight: 600; font-size: 0.92rem; }
+  .msg .small { font-size: 0.76rem; color: var(--text-4); overflow-wrap: anywhere; }
+  .msg .btn { margin-top: 6px; }
+  .spin { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+  .tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; padding: 2px; border-radius: var(--r-s); background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 0.72rem; color: var(--text-4); pointer-events: none; }
+</style>

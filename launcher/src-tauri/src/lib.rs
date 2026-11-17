@@ -6,6 +6,7 @@ pub mod art;
 pub mod commands;
 pub mod engine;
 pub mod logging;
+pub mod model;
 pub mod paths;
 pub mod qol;
 pub mod selfupdate;
@@ -210,9 +211,14 @@ pub fn run() {
         .manage(art_state)
         .manage(shop_state)
         .manage(qol_state)
+        .manage(model::ModelState::new(&paths.local_dir))
         // client-origin art lives outside the bundle (D-032), served from %LOCALAPPDATA% only
         .register_uri_scheme_protocol(art::SCHEME, |ctx, req| {
             art::protocol(ctx.app_handle(), &req)
+        })
+        // armory 3D: dressed characters built from the player's own client (D-032), cached in %LOCALAPPDATA% only
+        .register_asynchronous_uri_scheme_protocol(model::SCHEME, |ctx, req, responder| {
+            model::protocol(ctx.app_handle(), req, responder)
         })
         .invoke_handler(tauri::generate_handler![
             commands::bootstrap,
@@ -283,6 +289,7 @@ pub fn run() {
             account::realm_status_api,
             art::client_art_status,
             art::client_art_extract,
+            model::model_status,
             shop::shop_config,
             shop::shop_catalog,
             shop::shop_offer,
@@ -490,7 +497,17 @@ mod tests {
         assert_eq!(dir("media-src "), ["'self'", "http://bbart.localhost"]);
         assert_eq!(
             dir("img-src "),
-            ["'self'", "data:", "http://bbart.localhost"]
+            ["'self'", "data:", "blob:", "http://bbart.localhost"]
+        );
+        // armory 3D: the GLB comes from the bbmodel scheme, its embedded textures are unpacked through blob: URLs
+        assert_eq!(
+            dir("connect-src "),
+            [
+                "ipc:",
+                "http://ipc.localhost",
+                "http://bbmodel.localhost",
+                "blob:"
+            ]
         );
         assert_eq!(dir("default-src "), ["'self'"]);
         assert!(
@@ -501,6 +518,11 @@ mod tests {
         assert!(
             svelte.contains(r#""media-src": ["self", "http://bbart.localhost"]"#),
             "ui-v3 svelte.config.js media-src differs from the shell CSP"
+        );
+        assert!(
+            svelte.contains(r#""img-src": ["self", "data:", "blob:", "http://bbart.localhost"]"#)
+                && svelte.contains(r#""connect-src": ["self", "ipc:", "http://ipc.localhost", "http://bbmodel.localhost", "blob:"]"#),
+            "ui-v3 svelte.config.js img-src / connect-src differ from the shell CSP"
         );
     }
 

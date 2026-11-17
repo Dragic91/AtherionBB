@@ -47,3 +47,18 @@ The research's main risk (Ascension archives unreadable by a pure-Rust MPQ reade
 
 Risks: dressing edge cases (robes, helm hair/ears, tauren/troll feet), HD-pack models not v264, Ascension custom
 ItemDisplayInfo/CharSections rows (read from the client chain, never a server copy), WebView2 texture streaming.
+
+## Launcher integration (2026-11-17, branch feat/armory-3d-ui)
+- Shell `src-tauri/src/model.rs`: `ModelState` opens `ClientFiles` + `Tables` once on a background thread from the
+  profile `art::source_profile` picks (`model_status { start: true }`; states noclient/idle/loading/ready/error).
+  Asynchronous URI scheme `bbmodel`: `http://bbmodel.localhost/look.glb?race=&female=&skin=&face=&hair=&haircolor=&facial=&items=head:17805,chest:27266`
+  (slot keys head, shoulders, shirt, chest, waist, legs, feet, wrists, hands, back, mainhand, offhand, tabard).
+  503 while the client is not open, 400 for a bad look. GLBs: memory LRU (20) + `%LOCALAPPDATA%\Bronzebeard\Launcher\model-cache\`
+  (FNV-1a of launcher version + client folder + canonical look; newest 200 kept). CORS only for the app origins.
+- CSP (tauri.conf.json + ui-v3 svelte.config.js, test `csp_allows_art_images_and_media_from_bbart_only`):
+  connect-src adds `http://bbmodel.localhost blob:`, img-src adds `blob:` (GLTFLoader unpacks embedded textures via blob URLs).
+- ui-v3: `three@0.170.0` (same pin as the website), `lib/model.ts` (armory character -> look query),
+  `components/CharacterViewer.svelte` (GLTFLoader, OrbitControls without pan and with zoom/polar limits, three-point light,
+  reset view, screenshot to clipboard or a saved PNG; renderer disposed on destroy). Armory page: viewer left of the
+  equipment list, stacked under 820 px; mock/browser builds show a neutral placeholder (`modelStatus` = unavailable).
+- Not yet verified in the real app (needs the owner's client): GLB load, framing, texture colour space, load time.

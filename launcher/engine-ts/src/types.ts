@@ -547,6 +547,16 @@ export interface LogLine {
 
 /** Client-art cache (D-032, src-tauri/src/art.rs): real WoW/Ascension art extracted at runtime from the
  *  player's own Standard profile into %LOCALAPPDATA%\Bronzebeard\Launcher\client-art, never bundled. */
+/** `model_status` (src-tauri/src/model.rs): the armory 3D model service. */
+export interface ModelServiceStatus {
+  /** noclient = no installed profile to read models from; idle = not opened yet; loading = opening the client (~30 s). */
+  state: "noclient" | "idle" | "loading" | "ready" | "error";
+  error: string | null;
+  source: string | null;
+  elapsedMs: number;
+  /** `http://bbmodel.localhost/` */
+  baseUrl: string;
+}
 export interface ClientArtStatus {
   ready: boolean;
   running: boolean;

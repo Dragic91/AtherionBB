@@ -182,6 +182,11 @@ export const diagnostics = {
 
 // ---------------------------------------------------------------- realm (TCP probe; the API status is account.realmStatus)
 /** Client art (D-032): status of the local cache and a re-extract (runs in the background, event `client-art`). */
+export const model = {
+  /** `start: true` opens the client in the background when it is not open yet. */
+  status: (start = false) => call<import("./types").ModelServiceStatus>("model_status", { start }),
+};
+
 export const clientArt = {
   status: () => call<import("./types").ClientArtStatus>("client_art_status"),
   extract: () => call<import("./types").ClientArtStatus>("client_art_extract"),

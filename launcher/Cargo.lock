@@ -571,6 +571,7 @@ dependencies = [
  "bb-api-client",
  "bb-client",
  "bb-manifest",
+ "bb-model",
  "bb-sign",
  "bb-update",
  "fs4",
