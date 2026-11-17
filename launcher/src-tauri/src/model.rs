@@ -24,7 +24,7 @@ pub const MEM_CAP: usize = 20;
 /// GLB files kept in the disk cache (oldest dropped first).
 pub const DISK_CAP: usize = 200;
 /// Disk cache entries are tied to this launcher build (a new dressing recipe never serves an old GLB).
-const RECIPE: &str = env!("CARGO_PKG_VERSION");
+const RECIPE: &str = concat!(env!("CARGO_PKG_VERSION"), "-animated");
 
 /// Query key per slot, in the canonical order (also the order the cache key lists them).
 const SLOTS: [(&str, Slot); 13] = [
@@ -440,7 +440,7 @@ fn respond(app: &AppHandle, req: &Request<Vec<u8>>) -> Response<Vec<u8>> {
         );
     };
     let t = Instant::now();
-    match dress::glb(&mut c.files, &c.tables, &look) {
+    match dress::glb_animated(&mut c.files, &c.tables, &look) {
         Ok(bytes) => {
             tracing::info!(look = %look_key(&look), bytes = bytes.len() as u64, ms = t.elapsed().as_millis() as u64, "3D model built");
             let b = st.cache.put(&key, bytes);
