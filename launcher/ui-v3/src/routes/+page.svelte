@@ -96,6 +96,15 @@
       void (first ? shop.start() : shop.refresh());
     }
   });
+  // unread markers: the seen list of the signed-in account (again after an account switch)
+  let seenAcct: string | null = null;
+  $effect(() => {
+    const n = app.ready && app.session ? app.session.account.name : null;
+    if (n !== null && n !== seenAcct) {
+      seenAcct = n;
+      void app.loadSeen();
+    }
+  });
   // leaving the Shop after seeing its updates marks them read (Battle.net-style); visiting clears the new-items count
   let wasShop = false;
   $effect(() => {

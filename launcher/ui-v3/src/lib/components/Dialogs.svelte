@@ -117,6 +117,19 @@
       <button class="btn gold" disabled={busy || app.engine?.play === "GameRunning" || app.engine?.play === "Updating"} onclick={async () => { busy = true; await engine.launcherInstall(); busy = false; app.launcherUpdate = { available: false, version: null, downloaded: false }; close(); app.toast("success", "Launcher updated"); }}>{busy ? "Installing…" : "Install & relaunch"}</button>
     {/snippet}
   </Modal>
+{:else if d?.kind === "whats-new"}
+  {@const w = app.whatsNew}
+  <Modal title={`What's new in ${w?.version ?? "this version"}`} eyebrow={w?.previous ? `Launcher updated from ${w.previous}` : "Launcher updated"} onclose={() => app.dismissWhatsNew()} width={560}>
+    {#if w?.notes}
+      <div class="notes" data-testid="whats-new-notes"><Markdown source={w.notes} /></div>
+    {:else}
+      <p>The launcher is now on version <b>{w?.version}</b>. No release notes were published with this update.</p>
+    {/if}
+    {#snippet actions()}
+      <button class="btn ghost" onclick={async () => { await app.dismissWhatsNew(); app.go("patchnotes"); }}><Icon name="scroll" size={15} />All patch notes</button>
+      <button class="btn gold" data-autofocus onclick={() => app.dismissWhatsNew()}>Got it</button>
+    {/snippet}
+  </Modal>
 {:else if d?.kind === "rollback"}
   <Modal title={`Roll back to ${d.version}?`} eyebrow="Version history" tone="warn" onclose={close} width={500}>
     <p>The launcher pins this PC to release <b>{d.version}</b> and stops auto-updating until you unpin it. Only the files that differ are changed; your settings stay.</p>

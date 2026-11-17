@@ -1,16 +1,24 @@
 <script lang="ts">
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
-  import type { CharacterFull, Stats } from "$lib/engine";
-  import { ago, cap, int } from "$lib/format";
+  import type { CharacterFull, PlaySessions, Stats } from "$lib/engine";
+  import { ago, cap, date, duration, int } from "$lib/format";
   import { onMount } from "svelte";
   import Icon from "$lib/components/Icon.svelte";
 
   let stats = $state<Stats | null>(null);
   let chars = $state<CharacterFull[] | null>(null);
+  let play = $state<PlaySessions | null>(null);
   onMount(async () => {
-    [stats, chars] = await Promise.all([engine.statsGet(), engine.charactersGet()]);
+    [stats, chars, play] = await Promise.all([engine.statsGet(), engine.charactersGet(), engine.playSessionsGet()]);
   });
+  const hhmm = (t: number) => {
+    const d = new Date(t);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  };
+  // session length in whole minutes (seconds are noise here)
+  const length = (sec: number) => (sec < 60 ? "< 1 min" : duration(Math.round(sec / 60) * 60).replace(/ 00 s$/, ""));
+  const profileName = (p: string) => (p === "hd" ? "Ultra-HD" : p === "pristine" ? "Standard" : p);
   type Key = "name" | "level" | "cls" | "playedSec" | "gold" | "honorKills" | "achievements" | "honor" | "lastSeen" | "guild";
   let sortKey = $state<Key>("level");
   let asc = $state(false);
@@ -83,6 +91,46 @@
     </div>
   {/if}
 
+  <section class="panel pad playtime" aria-labelledby="pt-h">
+    <div class="pt-head">
+      <div>
+        <h2 class="h-section" id="pt-h">Play time on this PC</h2>
+        <p class="dim small">Sessions started from this launcher. The character is the one that logged out during the session.</p>
+      </div>
+      {#if play}
+        <div class="pt-total">
+          <span class="tl">Total</span>
+          <span class="tv num" data-testid="playtime-total">{duration(play.totalSec)}</span>
+          <span class="th">{play.count} session{play.count === 1 ? "" : "s"}{#if play.unknown}{` · ${play.unknown} of unknown length`}{/if}</span>
+        </div>
+      {/if}
+    </div>
+    {#if !play}
+      <div class="skel pt-skel"></div>
+    {:else if !play.recent.length}
+      <p class="empty-line dim">No sessions yet. Play from the launcher and your sessions show up here.</p>
+    {:else}
+      <table class="data" aria-label="Recent sessions">
+        <thead><tr><th>Started</th><th>Character</th><th>Realm</th><th>Profile</th><th class="r">Length</th></tr></thead>
+        <tbody>
+          {#each play.recent as p (p.start)}
+            <tr>
+              <td><span class="num">{date(p.start)}</span> <span class="dim num">{hhmm(p.start)}</span></td>
+              <td>{#if p.character}<b>{p.character}</b>{:else}<span class="dim">Unknown</span>{/if}</td>
+              <td>{p.realm ?? "—"}</td>
+              <td class="dim">{profileName(p.profile)}</td>
+              <td class="r num">
+                {#if p.running}<span class="live">In progress</span>
+                {:else if p.end === null}<span class="dim" title="The launcher was closed while the game ran, so it did not see the game exit">Length unknown</span>
+                {:else}{length((p.end - p.start) / 1000)}{#if p.crashed}<span class="crashed">crashed</span>{/if}{/if}
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    {/if}
+  </section>
+
   <section class="panel tablewrap" aria-label="Characters">
     <table class="data">
       <thead>
@@ -134,5 +182,15 @@
   .on { margin-left: 8px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--ok); }
   .gold { color: #ffd100; } /* WoW money gold (game colour, not the palette) */
   .dim { color: var(--text-3); }
+  .small { font-size: 0.84rem; }
+  .playtime { display: grid; gap: 12px; }
+  .pt-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .pt-head p { margin: 4px 0 0; }
+  .pt-total { display: grid; justify-items: end; gap: 2px; text-align: right; }
+  .pt-skel { height: 120px; }
+  .empty-line { margin: 0; font-size: 0.9rem; }
+  .r { text-align: right; }
+  .live { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--ok); }
+  .crashed { margin-left: 8px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--warn); }
   @container page (max-width: 820px) { .three { grid-template-columns: 1fr 1fr; } }
 </style>

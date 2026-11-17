@@ -60,6 +60,11 @@ export const SHOTS = {
   "dialog-rollback": "page=patchnotes&scenario=ready&dialog=rollback&maintenance=0",
   "dialog-crash": "page=game&scenario=ready&dialog=crash&maintenance=0",
   "dialog-uninstall": "page=settings&scenario=ready&dialog=uninstall&maintenance=0",
+  // launcher QoL: what's new after a self-update, unread markers (NEWS badge + dots), play time on the Stats page
+  "dialog-whats-new": "page=home&scenario=ready&dialog=whats-new&maintenance=0",
+  "qol-news-unread": "page=home&scenario=ready&maintenance=0 | .tab:nth-child(2)",
+  "qol-patchnotes-unread": "page=patchnotes&scenario=ready&maintenance=0",
+  "qol-stats-playtime": "page=stats&scenario=ready&maintenance=0 | scroll:main=520",
   "panel-notifications": "page=home&scenario=update&panel=notifications&maintenance=0",
   "panel-chat": "page=home&scenario=ready&panel=chat&maintenance=0",
   // P20.16 shop (mock /v1/shop/*); "qs | selector" clicks the selector before the shot

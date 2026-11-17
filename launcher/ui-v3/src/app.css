@@ -269,6 +269,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.005em; }
 .dot.ok { background: var(--ok); }
 .dot.warn { background: var(--warn); }
 .dot.err { background: var(--err); }
+.dot.unread { background: var(--primary); } /* unread news / patch notes */
 
 /* ---------- form controls ---------- */
 .field { display: grid; gap: 6px; }

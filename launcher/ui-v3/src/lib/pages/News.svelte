@@ -1,6 +1,7 @@
 <script lang="ts">
   import { art, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
+  import * as engine from "$lib/engine";
   import type { NewsCategory } from "$lib/engine";
   import { date, shortDate } from "$lib/format";
   import { fade } from "svelte/transition";
@@ -11,6 +12,13 @@
   const list = $derived((app.news ?? []).filter((n) => cat === "all" || n.category === cat));
   const current = $derived(app.news?.find((n) => n.id === app.newsId) ?? list[0] ?? null);
   const label = { release: "Release", maintenance: "Maintenance", news: "News" };
+  // unread when the page opened (the dots stay for this visit); the article on screen counts as read
+  let unread = $state<Set<string> | null>(null);
+  $effect(() => {
+    if (!app.seenLoaded || !app.news) return;
+    unread ??= new Set(app.news.filter((n) => app.isNew(engine.newsSeenId(n.id), n.date)).map((n) => n.id));
+    if (current) app.markSeen([engine.newsSeenId(current.id)]);
+  });
 </script>
 
 <div class="page news">
@@ -35,7 +43,7 @@
           <button class="item" class:on={current?.id === n.id} aria-current={current?.id === n.id} onclick={() => (app.newsId = n.id)}>
             <span class="thumb"><img src={art(n.image, true)} use:artFallback alt="" loading="lazy" /></span>
             <span class="it">
-              <span class="meta"><span class="tag {n.category}">{label[n.category]}</span><time class="num">{shortDate(n.date)}</time></span>
+              <span class="meta"><span class="tag {n.category}">{label[n.category]}</span><time class="num">{shortDate(n.date)}</time>{#if unread?.has(n.id)}<span class="dot unread" title="Unread"></span><span class="sr-only">Unread</span>{/if}</span>
               <b>{n.title}</b>
             </span>
           </button>
