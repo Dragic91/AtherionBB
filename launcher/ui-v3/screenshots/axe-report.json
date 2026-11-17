@@ -24,7 +24,7 @@
     "violations": []
   },
   "addons": {
-    "passes": 47,
+    "passes": 43,
     "violations": []
   },
   "diagnostics": {
@@ -109,15 +109,7 @@
   },
   "shop-order-placed": {
     "passes": 51,
-    "violations": [
-      {
-        "id": "label-content-name-mismatch",
-        "impact": "serious",
-        "help": "Elements must have their visible text as part of their accessible name",
-        "nodes": 1,
-        "sample": ".bal"
-      }
-    ]
+    "violations": []
   },
   "shop-wishlist": {
     "passes": 46,

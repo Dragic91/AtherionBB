@@ -732,7 +732,7 @@ export const de: Dict = {
   "race.draenei": "Draenei",
   // ── Shop: Guthaben, Karten, Preise, Suche ──
   "bal.label": "Guthaben {dp}",
-  "bal.labelPending": "{dp} ({n} unterwegs)",
+  "bal.labelPending": "{dp} {n} unterwegs",
   "bal.yours": "Dein Guthaben",
   "bal.onTheWay": "Unterwegs",
   "bal.orders": { one: "{n} Bestellung", other: "{n} Bestellungen" },

@@ -733,7 +733,7 @@ export const ru: Dict = {
   "race.draenei": "Дреней",
   // ── shop: balance, cards, prices, search ──
   "bal.label": "Баланс: {dp}",
-  "bal.labelPending": "{dp} (в пути: {n})",
+  "bal.labelPending": "{dp} {n} в пути",
   "bal.yours": "Ваш баланс",
   "bal.onTheWay": "В пути",
   "bal.orders": { one: "{n} заказ", few: "{n} заказа", many: "{n} заказов", other: "{n} заказа" },
