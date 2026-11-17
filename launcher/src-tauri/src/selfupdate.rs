@@ -227,6 +227,8 @@ pub async fn launcher_update_install(app: AppHandle) -> Result<(), CmdError> {
     let Some((u, Some(bytes))) = slot.as_ref() else {
         return Err(CmdError::new("no_update", "nothing downloaded"));
     };
+    // the new version shows these once at its first start (what's new, qol.rs)
+    crate::qol::remember_update_notes(&app, &u.version, u.body.as_deref().unwrap_or(""));
     tracing::info!(from = %u.current_version, to = %u.version, "installing launcher update; the app quits and the installer relaunches it");
     // exits the process after starting the installer
     u.install(bytes).map_err(cmd_err)

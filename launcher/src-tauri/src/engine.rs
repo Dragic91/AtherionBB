@@ -39,6 +39,8 @@ pub struct GameInfo {
     pub profile: String,
     pub pid: u32,
     pub started_ms: u128,
+    /// wall clock (unix ms) of the start: the play-session key (`qol`)
+    pub started_unix_ms: i64,
 }
 
 /// Shell-side engine state (managed by Tauri).
@@ -1161,11 +1163,13 @@ pub async fn play(
             }
         });
     }
+    let session_start = crate::qol::session_started(&app, &profile);
     let sh = app.state::<Shell>();
     *sh.game.lock().expect("game") = Some(GameInfo {
         profile: profile.clone(),
         pid,
         started_ms: sh.ms(),
+        started_unix_ms: session_start,
     });
     if s.bandwidth_limit_while_playing_kbps > 0 {
         sh.bandwidth
@@ -1193,6 +1197,7 @@ pub async fn play(
         *sh.game.lock().expect("game") = None;
         sh.bandwidth.store(normal_bw, Ordering::Relaxed);
         *sh.last_exit.lock().expect("exit") = Some(exit.clone());
+        crate::qol::session_ended(&app2, session_start, exit.crashed);
         let _ = app2.emit("game-state", json!({"state": "exited", "exit": exit}));
         if exit.crashed {
             let _ = app2.emit("notice", json!({"kind": "crash", "exit": exit}));

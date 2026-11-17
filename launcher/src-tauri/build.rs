@@ -110,6 +110,11 @@ fn main() {
             "shop_payments",
             "shop_payment",
             "shop_art_ensure",
+            "whats_new_get",
+            "whats_new_dismiss",
+            "news_seen_get",
+            "news_seen_mark",
+            "play_sessions_get",
         ]),
     ))
     .expect("tauri build");
