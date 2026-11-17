@@ -3,6 +3,8 @@
 # still shows the Ascension logo"). The patch-A frame is kept (resized x4 to 128x256), only the disc is replaced
 # (brand/atherion/client/build_client_art.micro_button_image). Build: client/patches/z03/build_mpq.sh 0.4.5 (mpqcli
 # 0.12.0, D-017a): 388 members (0.4.4: 385), read-back 0 mismatches, 0 extra, DBFilesClient 0 (unchanged DBC set).
+# Checked on the real client 2026-11-17: the 8th micro button shows the crest (Disabled state at level 2); Trials > Rewards
+# lists the 9 Trial Master's Plate pieces (core 160b74fc5). Promoted to stable (seq 6).
 # Origin "client": the archive holds Ascension-derived members -> private feed only, --public refuses (D-011).
 schema = 1
 version = "0.4.5"
