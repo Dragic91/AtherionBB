@@ -822,6 +822,10 @@ export async function feedConnect(feedUrl: string, _token?: string): Promise<imp
 export async function wizardSuggestions(): Promise<import("./types").WizardSuggestions> {
   return { libraryRoot: "D:\Games\Atherion", suggested: { pristine: "D:\Games\Atherion\Standard", hd: "D:\Games\Atherion\Ultra-HD" }, clients: ["E:\Bronzebeard\game\client"] };
 }
+/** Mock: no client data outside the launcher, so the armory's 3D view shows its neutral placeholder. */
+export async function modelStatus(_start = false): Promise<import("./types").ModelStatus> {
+  return { state: "unavailable", error: null, baseUrl: null };
+}
 /** Mock: the dev server serves static/client-art itself (no runtime cache). */
 export async function clientArtStatus(): Promise<import("./types").ClientArtInfo> {
   return { ready: false, running: false, files: 0, done: 0, total: 0, error: null, source: null, baseUrl: null };

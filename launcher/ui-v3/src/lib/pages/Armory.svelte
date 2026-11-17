@@ -8,6 +8,8 @@
   import { onMount } from "svelte";
   import { fade } from "svelte/transition";
   import Icon from "$lib/components/Icon.svelte";
+  import CharacterViewer from "$lib/components/CharacterViewer.svelte";
+  import { lookQuery } from "$lib/model";
 
   let q = $state("");
   let results = $state<ArmoryResult[] | null>(null);
@@ -74,6 +76,9 @@
             <div><dt>Zone</dt><dd>{sel.zone}</dd></div>
             <div><dt>Last seen</dt><dd>{ago(sel.lastSeen, app.now)}</dd></div>
           </dl>
+          <div class="body">
+            <div class="view3d"><CharacterViewer query={lookQuery(sel)} name={sel.name} /></div>
+            <div class="gear">
           <h3 class="caps eqh">Equipment</h3>
           <ul class="eq">
             {#each sel.equipment as e}
@@ -84,6 +89,8 @@
               </li>
             {/each}
           </ul>
+            </div>
+          </div>
         </article>
       {/key}
     {/if}
@@ -119,8 +126,17 @@
   .facts div { padding: 10px 12px; border-radius: var(--r-s); background: var(--bg-raised); }
   dt { font-family: var(--f-head); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
   dd { margin: 2px 0 0; font-weight: 600; color: var(--text); }
-  .eqh { padding: 0 24px; margin: 0 0 8px; }
-  .eq { list-style: none; margin: 0; padding: 0 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+  /* 3D view left of the gear list (the 2D sheet stays the fallback: crest, facts, equipment) */
+  .body { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: 16px; padding: 0 24px; align-items: stretch; }
+  .view3d { min-width: 0; height: 400px; }
+  .gear { min-width: 0; }
+  /* beside the 3D view: the slot name sits above the item so item names keep the full row */
+  .gear .eq li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "slot il" "item il"; gap: 0 10px; padding: 5px 10px; }
+  .gear .slot { grid-area: slot; width: auto; font-size: 0.7rem; line-height: 1.2; }
+  .gear .item { grid-area: item; }
+  .gear .eq .il { grid-area: il; align-self: center; }
+  .eqh { margin: 0 0 8px; }
+  .eq { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 14px; }
   .eq li { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--r-xs); background: var(--bg-raised); }
   .slot { width: 72px; flex: none; font-size: 0.78rem; color: var(--text-3); }
   .item { flex: 1; min-width: 0; border: 0; background: none; padding: 0; text-align: left; font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -130,7 +146,6 @@
   .ico img { display: block; width: 100%; height: 100%; }
   .item:hover { text-decoration: underline; text-underline-offset: 3px; }
   .eq .il { font-size: 0.86rem; }
-  /* two equipment columns only when item names fit (they were cut at 1280 and 1040 wide windows) */
-  @container page (max-width: 1100px) { .eq { grid-template-columns: minmax(0, 1fr); } }
-  @container page (max-width: 820px) { .split { grid-template-columns: 250px minmax(0, 1fr); } .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* narrow windows: the 3D view stacks above the equipment list */
+  @container page (max-width: 820px) { .split { grid-template-columns: 250px minmax(0, 1fr); } .body { grid-template-columns: minmax(0, 1fr); } .view3d { height: 340px; } .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

@@ -82,6 +82,7 @@
     "allow-realm-status-api",
     "allow-client-art-status",
     "allow-client-art-extract",
+    "allow-model-status",
     "allow-launcher-update-check",
     "allow-launcher-update-status",
     "allow-launcher-update-install",

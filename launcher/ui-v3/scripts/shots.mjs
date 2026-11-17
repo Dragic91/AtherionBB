@@ -43,6 +43,8 @@ export const SHOTS = {
   "news-article": "page=news&news=n-restoration&scenario=ready&maintenance=0",
   "patchnotes": "page=patchnotes&scenario=ready&maintenance=0",
   "armory": "page=armory&scenario=ready&maintenance=0",
+  // armory 3D view: the mock has no client data, so the viewer shows its neutral placeholder
+  "armory-3d": "page=armory&scenario=ready&maintenance=0 | scroll:main=300",
   "database": "page=database&scenario=ready&maintenance=0",
   "screenshots": "page=screenshots&scenario=ready&maintenance=0",
   "stats": "page=stats&scenario=ready&maintenance=0",

@@ -320,6 +320,14 @@ export interface EngineEvents {
 }
 
 /** Local client-art cache (D-032): extracted at runtime from the player's own client, never bundled. */
+/** Armory 3D model service (launcher only). `unavailable` = not inside the launcher (browser dev, mock). */
+export interface ModelStatus {
+  state: "unavailable" | "noclient" | "idle" | "loading" | "ready" | "error";
+  error: string | null;
+  /** base URL of `look.glb`, or null outside the app */
+  baseUrl: string | null;
+}
+
 export interface ClientArtInfo {
   ready: boolean;
   running: boolean;
@@ -440,6 +448,8 @@ export interface ArmoryResult {
   equipment: EquipmentSlot[];
   /** Absent from search hits beyond the first 8 and from older bb-api builds. */
   appearance?: CharacterAppearance;
+  /** From the armory page (absent like `appearance`). */
+  gender?: "male" | "female";
 }
 
 export type DbType = "item" | "quest" | "npc" | "spell" | "zone";

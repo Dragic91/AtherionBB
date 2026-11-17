@@ -33,6 +33,7 @@ import type {
   CommandError,
   Component,
   ClientArtInfo,
+  ModelStatus,
   Connected,
   DbResult,
   DbType,
@@ -1203,7 +1204,7 @@ export async function armorySearch(q: string): Promise<ArmoryResult[]> {
         const eq = c.equipment.map((e) => ({ slot: e.slot, item: e.name, quality: quality(e.quality), itemLevel: e.itemLevel, itemId: e.itemId, displayId: e.displayId, enchantId: e.enchantId }));
         const ilvl = eq.length ? Math.round(eq.reduce((a, e) => a + e.itemLevel, 0) / eq.length) : 0;
         const age = LAST_SEEN_AGE[c.lastSeen];
-        return { ...base, guild: c.guild ?? base.guild, itemLevel: ilvl, achievementPoints: c.achievementPoints, lastSeen: age === null ? 0 : Date.now() - age, equipment: eq, appearance: c.appearance };
+        return { ...base, guild: c.guild ?? base.guild, itemLevel: ilvl, achievementPoints: c.achievementPoints, lastSeen: age === null ? 0 : Date.now() - age, equipment: eq, appearance: c.appearance, gender: c.gender?.toLowerCase() === "female" ? "female" : "male" };
       } catch {
         return base;
       }
@@ -1276,6 +1277,18 @@ export async function chatSend(_friendId: string, _text: string): Promise<ChatMe
   throw notConnected("social");
 }
 export async function presenceSet(_p: Friend["presence"]): Promise<void> {}
+
+// ------------------------------------------------------------------ armory 3D models (D-032, real: src-tauri/src/model.rs)
+/** The 3D model service; `start` opens the player's client in the background (once, ~30 s). */
+export async function modelStatus(start = false): Promise<ModelStatus> {
+  if (!raw.inTauri) return { state: "unavailable", error: null, baseUrl: null };
+  try {
+    const s = await raw.model.status(start);
+    return { state: s.state, error: s.error, baseUrl: s.baseUrl };
+  } catch (e) {
+    return { state: "error", error: err(e).message, baseUrl: null };
+  }
+}
 
 // ------------------------------------------------------------------ client art (D-032, real)
 /** Status of the local client-art cache; outside the app (browser dev) the UI serves static/client-art itself. */
