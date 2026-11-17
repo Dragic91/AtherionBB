@@ -565,7 +565,7 @@ dependencies = [
 
 [[package]]
 name = "bronzebeard-launcher"
-version = "0.5.8"
+version = "0.5.9"
 dependencies = [
  "base64 0.23.1",
  "bb-api-client",

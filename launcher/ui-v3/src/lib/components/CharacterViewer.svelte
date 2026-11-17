@@ -404,7 +404,7 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
   .tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; padding: 2px; border-radius: var(--r-s); background: color-mix(in srgb, var(--bg) 70%, transparent); }
-  .anim { position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 4px; padding: 2px; border-radius: var(--r-s); background: color-mix(in srgb, var(--bg) 70%, transparent); }
-  .anim select { max-width: 150px; height: 28px; padding: 0 8px; font-size: 0.78rem; }
+  .anim { position: absolute; left: 8px; right: 8px; bottom: 28px; display: flex; align-items: center; gap: 4px; padding: 2px; border-radius: var(--r-s); background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .anim select { flex: 1; min-width: 0; height: 28px; padding: 0 8px; font-size: 0.78rem; }
   .hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 0.72rem; color: var(--text-4); pointer-events: none; }
 </style>
