@@ -36,6 +36,7 @@ export const en = {
   "page.bugs": "Report a bug",
   // ── shell (routes/+page.svelte) ──
   "shell.skip": "Skip to content",
+  "shell.statusBar": "Launcher status",
   "shell.ncScreenshots": "The screenshot gallery (tags, notes, posting) has no server part yet. “Open folder” works now.",
   // ── "not connected yet" (engine-ts NOT_CONNECTED_TEXT, translated by feature) ──
   "nc.title": "Not connected yet.",

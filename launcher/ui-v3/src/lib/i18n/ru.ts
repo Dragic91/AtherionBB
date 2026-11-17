@@ -36,6 +36,7 @@ export const ru: Dict = {
   "page.bugs": "Сообщить об ошибке",
   // ── shell (routes/+page.svelte) ──
   "shell.skip": "Перейти к содержимому",
+  "shell.statusBar": "Состояние лаунчера",
   "shell.ncScreenshots": "У галереи снимков (метки, заметки, публикации) пока нет серверной части. «Открыть папку» уже работает.",
   // ── "not connected yet" (engine-ts NOT_CONNECTED_TEXT, translated by feature) ──
   "nc.title": "Пока не подключено.",
