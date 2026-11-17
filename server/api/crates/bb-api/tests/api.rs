@@ -691,8 +691,15 @@ async fn armory_hides_gms_hidden_and_bots_and_is_injection_safe() {
     assert_eq!(c.body["lastSeen"], "today");
     assert_eq!(
         c.body["equipment"][0],
-        json!({"slot": "Head", "itemId": 900001, "name": "Helm of the Deep Forge", "quality": 4, "itemLevel": 66})
+        json!({"slot": "Head", "itemId": 900001, "name": "Helm of the Deep Forge", "quality": 4, "itemLevel": 66,
+               "displayId": 41250, "enchantId": 3819})
     );
+    assert_eq!(c.body["equipment"][1]["slot"], "Main hand");
+    assert_eq!(
+        (c.body["equipment"][1]["displayId"].clone(), c.body["equipment"][1]["enchantId"].clone()),
+        (json!(41262), json!(0))
+    );
+    assert_eq!(c.body["appearance"], json!({"skin": 3, "face": 5, "hairStyle": 7, "hairColor": 2, "facialStyle": 4}));
     assert_eq!(c.body["professions"][0]["name"], "Mining");
     assert_eq!(c.body["honorKills"], 412);
     let g = t.get("/v1/armory/search?q=Ironhold&type=guild").await;
@@ -719,6 +726,37 @@ async fn armory_hides_gms_hidden_and_bots_and_is_injection_safe() {
     .unwrap();
     assert_eq!(t.get("/v1/armory/characters/Thorbot").await.status, StatusCode::NOT_FOUND);
     assert_eq!(t.get("/v1/armory/search?q=thor").await.body.as_array().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn armory_display_ids_follow_coa_transmog() {
+    let Some(t) = setup().await else { return };
+    let run = |q: &'static str| {
+        let st = t.st.clone();
+        async move { sqlx::query(&st.db.sql(q)).execute(&st.db.pool).await.unwrap() }
+    };
+    run("DELETE FROM {chars}.character_appearance WHERE guid = 101").await;
+    run("DELETE FROM {chars}.account_appearance_collection WHERE account_id = 2").await;
+    run(
+        "INSERT INTO {world}.item_template (entry, name, Quality, ItemLevel, displayid) VALUES (900005, 'Faceguard of Ages', 3, 40, 50123) \
+         ON DUPLICATE KEY UPDATE displayid = 50123",
+    )
+    .await;
+    // head (category 1) → appearance 7001 collected from 900005; main hand (category 13) → appearance 7002 NOT in
+    // the account's collection (no source item → keeps its own display); neck/ring categories never exist.
+    run("INSERT INTO {chars}.account_appearance_collection (account_id, appearance_id, source_item) VALUES (2, 7001, 900005)").await;
+    run("INSERT INTO {chars}.character_appearance (guid, category_id, appearance_id) VALUES (101, 1, 7001), (101, 13, 7002)").await;
+    let c = t.get("/v1/armory/characters/Thorgrim").await;
+    assert_eq!(c.body["equipment"][0]["itemId"], 900001, "the real item stays the item");
+    assert_eq!(c.body["equipment"][0]["displayId"], 50123, "head shows the transmog's display");
+    assert_eq!(c.body["equipment"][1]["displayId"], 41262, "uncollected appearance → own display");
+    // another character's transmog never leaks onto Thorgrim
+    run("DELETE FROM {chars}.character_appearance WHERE guid = 101").await;
+    run("INSERT INTO {chars}.character_appearance (guid, category_id, appearance_id) VALUES (102, 1, 7001)").await;
+    let c = t.get("/v1/armory/characters/Thorgrim").await;
+    assert_eq!(c.body["equipment"][0]["displayId"], 41250);
+    run("DELETE FROM {chars}.character_appearance WHERE guid IN (101, 102)").await;
+    run("DELETE FROM {chars}.account_appearance_collection WHERE account_id = 2").await;
 }
 
 #[tokio::test]

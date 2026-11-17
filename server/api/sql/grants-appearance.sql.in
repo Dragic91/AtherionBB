@@ -1,0 +1,13 @@
+-- bb-api read grants for the CoA transmog tables (mod-ascension, data/sql/db-characters/
+-- 2026_08_26_00_ascension_collections.sql). Rendered and applied by `server/scripts/85-api.sh grant` AFTER
+-- grants.sql.in, and only when both tables exist: column-level grants on a missing table would fail the grant step.
+-- Same placeholders as grants.sql.in. Read only: transmog is written by the worldserver, never by bb-api.
+--
+-- What bb-api does with each grant:
+--   character_appearance          the armory character page resolves each equipped slot's active transmog
+--   account_appearance_collection appearance id → source item (whose item_template.displayid is shown)
+
+GRANT SELECT (guid, category_id, appearance_id) ON `@DB_CHARS@`.`character_appearance` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+GRANT SELECT (account_id, appearance_id, source_item) ON `@DB_CHARS@`.`account_appearance_collection` TO '@API_USER@'@'127.0.0.1', '@API_USER@'@'localhost';
+
+FLUSH PRIVILEGES;

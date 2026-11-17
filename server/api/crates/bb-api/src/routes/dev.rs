@@ -240,6 +240,15 @@ pub async fn seed_fixtures(st: &AppState) -> ApiResult<()> {
         .bind(t - age * day)
         .execute(p)
         .await?;
+        if guid == 101 {
+            // Thorgrim's look, for the armory's 3D-viewer data (skin, face, hairStyle, hairColor, facialStyle)
+            sqlx::query(
+                &st.db
+                    .sql("UPDATE {chars}.characters SET skin = 3, face = 5, hairStyle = 7, hairColor = 2, facialStyle = 4 WHERE guid = 101"),
+            )
+            .execute(p)
+            .await?;
+        }
         sqlx::query(
             &st.db
                 .sql("INSERT INTO {chars}.guild_member (guildid, guid, `rank`, pnote, offnote) VALUES (?, ?, ?, '', '')"),
@@ -254,20 +263,40 @@ pub async fn seed_fixtures(st: &AppState) -> ApiResult<()> {
         .execute(p)
         .await?;
     // Thorgrim's equipment and professions (item names live in the test schema's item_template)
-    for (item_guid, entry, slot, name, q, ilvl) in [(1001u32, 900001u32, 0u8, "Helm of the Deep Forge", 4u8, 66u16), (1002, 900003, 15, "Anvilbreaker", 5, 75)] {
-        sqlx::query(&st.db.sql("INSERT IGNORE INTO {world}.item_template (entry, name, Quality, ItemLevel) VALUES (?, ?, ?, ?)"))
-            .bind(entry)
-            .bind(name)
-            .bind(q)
-            .bind(ilvl)
-            .execute(p)
-            .await?;
+    // (item guid, entry, slot, name, quality, item level, display id, enchantments). Display ids are fixture values;
+    // the helm carries a permanent enchant (first enchantments field = 3819), the weapon none.
+    let gear: [(u32, u32, u8, &str, u8, u16, u32, &str); 2] = [
+        (
+            1001,
+            900001,
+            0,
+            "Helm of the Deep Forge",
+            4,
+            66,
+            41250,
+            "3819 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ",
+        ),
+        (1002, 900003, 15, "Anvilbreaker", 5, 75, 41262, ""),
+    ];
+    for (item_guid, entry, slot, name, q, ilvl, display, ench) in gear {
+        sqlx::query(&st.db.sql(
+            "INSERT INTO {world}.item_template (entry, name, Quality, ItemLevel, displayid) VALUES (?, ?, ?, ?, ?) \
+             ON DUPLICATE KEY UPDATE name = VALUES(name), Quality = VALUES(Quality), ItemLevel = VALUES(ItemLevel), displayid = VALUES(displayid)",
+        ))
+        .bind(entry)
+        .bind(name)
+        .bind(q)
+        .bind(ilvl)
+        .bind(display)
+        .execute(p)
+        .await?;
         sqlx::query(
             &st.db
-                .sql("INSERT INTO {chars}.item_instance (guid, itemEntry, owner_guid, enchantments) VALUES (?, ?, 101, '')"),
+                .sql("INSERT INTO {chars}.item_instance (guid, itemEntry, owner_guid, enchantments) VALUES (?, ?, 101, ?)"),
         )
         .bind(item_guid)
         .bind(entry)
+        .bind(ench)
         .execute(p)
         .await?;
         sqlx::query(&st.db.sql("INSERT INTO {chars}.character_inventory (guid, bag, slot, item) VALUES (101, 0, ?, ?)"))

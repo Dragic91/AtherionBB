@@ -86,6 +86,15 @@ cmd_grant() {
   else
     warn "shop tables not created yet (core P20 migrations) — shop grants skipped; re-run '85-api.sh grant' after the core deploy"
   fi
+  # CoA transmog tables (mod-ascension) for the armory's displayId; without them the armory shows the item displays
+  local appearance_tables
+  appearance_tables="$(sudo mysql -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$DB_CHARS' AND table_name IN ('character_appearance', 'account_appearance_collection')")"
+  if [[ "$appearance_tables" == "2" ]]; then
+    render "$API_DIR/sql/grants-appearance.sql.in" DB_CHARS="$DB_CHARS" API_USER="${BB_API_DB_USER:-bb_api}" | sudo mysql
+    log "transmog grants applied (sql/grants-appearance.sql.in)"
+  else
+    warn "transmog tables missing in $DB_CHARS — armory displayId falls back to the equipped item's display"
+  fi
 }
 
 cmd_build() {
