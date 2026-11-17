@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { notConnectedText } from "$lib/i18n/engine-text";
   import { i18n, LANGS, LANG_NAMES, t, tn } from "$lib/i18n";
   // Top bar (Battle.net layout): app mark + menu chevron, back/forward, uppercase nav with the current game as the
@@ -44,21 +45,30 @@
   let fit = $state(0);
   function fitTabs(nav: HTMLElement) {
     const clipped = () => [...nav.querySelectorAll<HTMLElement>(".tab")].some((b) => b.scrollWidth > b.clientWidth + 1);
-    const measure = () => {
+    let run = 0;
+    const measure = async () => {
+      const me = ++run;
       fit = 0;
-      requestAnimationFrame(() => {
-        if (clipped()) {
-          fit = 1;
-          requestAnimationFrame(() => { if (clipped()) fit = 2; });
-        }
-      });
+      await tick();
+      if (me !== run || !clipped()) return;
+      fit = 1;
+      await tick();
+      if (me !== run || !clipped()) return;
+      fit = 2;
     };
     const ro = new ResizeObserver(measure);
     ro.observe(nav.parentElement ?? nav);
     const mo = new MutationObserver(measure);
     mo.observe(nav, { childList: true, subtree: true, characterData: true });
+    // the web font changes the label widths without any DOM change: measure again once it has loaded
+    document.fonts?.ready.then(() => measure());
+    document.fonts?.addEventListener("loadingdone", measure);
     measure();
-    return { destroy() { ro.disconnect(); mo.disconnect(); } };
+    // safety net for layout changes nothing above reports (late styles, scrollbars): step down while a label is clipped
+    const timer = setInterval(() => {
+      if (fit < 2 && clipped()) fit += 1;
+    }, 1200);
+    return { destroy() { ro.disconnect(); mo.disconnect(); clearInterval(timer); document.fonts?.removeEventListener("loadingdone", measure); } };
   }
 </script>
 

@@ -551,6 +551,8 @@ export interface DbResult {
   level?: number;
   /** Client icon key, see EquipmentSlot.icon. */
   icon?: string;
+  /** Items: item_template.displayid, for the client icon (bbmodel /icon/<displayId>.png). */
+  displayId?: number;
 }
 
 export interface Screenshot {

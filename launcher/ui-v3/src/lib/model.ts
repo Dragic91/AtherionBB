@@ -24,8 +24,11 @@ export function itemIconUrl(displayId: number | undefined | null): string | null
 export function clientIcon(img: HTMLImageElement, fallback: string) {
   let tries = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const onLoad = () => (img.style.visibility = "");
   const onError = () => {
     if (!img.src.startsWith("http://bbmodel.localhost/")) return;
+    // no broken-image frame while the shell is still opening the client
+    img.style.visibility = "hidden";
     if (tries++ >= 20) {
       img.src = fallback;
       return;
@@ -34,7 +37,8 @@ export function clientIcon(img: HTMLImageElement, fallback: string) {
     timer = setTimeout(() => (img.src = `${base}?r=${tries}`), 3000);
   };
   img.addEventListener("error", onError);
-  return { destroy: () => { img.removeEventListener("error", onError); clearTimeout(timer); } };
+  img.addEventListener("load", onLoad);
+  return { destroy: () => { img.removeEventListener("error", onError); img.removeEventListener("load", onLoad); clearTimeout(timer); } };
 }
 
 /** item_template.InventoryType -> `items=` slot key (the dressing room); null for what the 3D view does not draw. */

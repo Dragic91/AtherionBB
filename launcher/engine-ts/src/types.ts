@@ -468,6 +468,8 @@ export type DbKind = "item" | "quest" | "npc" | "spell" | "zone";
 export interface DbHit {
   id: number;
   name: string;
+  /** items: item_template.displayid (client icon in the launcher). */
+  displayId?: number;
   quality?: number;
   itemLevel?: number;
   requiredLevel?: number;

@@ -1290,6 +1290,7 @@ export async function dbSearch(q: string, type: DbType | "all"): Promise<DbResul
       subtitle: dbSubtitle(kinds[i], h),
       quality: kinds[i] === "item" ? quality(h.quality) : undefined,
       level: kinds[i] === "quest" ? h.level : kinds[i] === "npc" ? h.maxLevel : kinds[i] === "item" ? h.requiredLevel : undefined,
+      displayId: kinds[i] === "item" ? h.displayId : undefined,
     })),
   );
 }

@@ -46,7 +46,7 @@ pub async fn search(State(st): State<AppState>, ClientIp(ip): ClientIp, Query(q)
         "item" | "quest" | "npc" => {
             let sql = match kind {
                 "item" => {
-                    "SELECT entry AS id, name, Quality, ItemLevel, RequiredLevel, class, subclass, InventoryType FROM {world}.item_template \
+                    "SELECT entry AS id, name, Quality, ItemLevel, RequiredLevel, class, subclass, InventoryType, displayid FROM {world}.item_template \
                            WHERE name LIKE ? ESCAPE '\\\\' OR entry = ? ORDER BY (entry = ?) DESC, ItemLevel DESC, entry LIMIT ? OFFSET ?"
                 }
                 "quest" => {
@@ -71,7 +71,7 @@ pub async fn search(State(st): State<AppState>, ClientIp(ip): ClientIp, Query(q)
                 .iter()
                 .take(size as usize)
                 .map(|r| match kind {
-                    "item" => json!({"id": r.i("id"), "name": r.s("name"), "quality": r.i("Quality"), "itemLevel": r.i("ItemLevel"), "requiredLevel": r.i("RequiredLevel"), "class": r.i("class"), "subclass": r.i("subclass"), "inventoryType": r.i("InventoryType")}),
+                    "item" => json!({"id": r.i("id"), "name": r.s("name"), "quality": r.i("Quality"), "itemLevel": r.i("ItemLevel"), "requiredLevel": r.i("RequiredLevel"), "class": r.i("class"), "subclass": r.i("subclass"), "inventoryType": r.i("InventoryType"), "displayId": r.i("displayid")}),
                     "quest" => json!({"id": r.i("id"), "name": r.s("name"), "level": r.i("QuestLevel"), "minLevel": r.i("MinLevel")}),
                     _ => json!({"id": r.i("id"), "name": r.s("name"), "subname": r.os("subname").filter(|s| !s.is_empty()), "minLevel": r.i("minlevel"), "maxLevel": r.i("maxlevel"), "rank": r.i("rank")}),
                 })

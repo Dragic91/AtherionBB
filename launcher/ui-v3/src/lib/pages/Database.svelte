@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { clientIcon, itemIconUrl } from "$lib/model";
   import DressingRoom from "$lib/components/DressingRoom.svelte";
   // the 3D preview needs the shell (the mock build has no client)
   const inShell = import.meta.env.MODE !== "mock";
@@ -20,7 +21,11 @@
     results = null;
     results = await engine.dbSearch(q, type);
   }
-  onMount(search);
+  onMount(() => {
+    search();
+    // item icons come from the shell's model service (the player's client): open it if nothing has yet
+    if (inShell) void engine.modelStatus(true).catch(() => {});
+  });
   const types = $derived<{ v: DbType | "all"; l: string; i: IconName }[]>([
     { v: "all", l: t("browse.ownAll"), i: "book" },
     { v: "item", l: t("db.items"), i: "shield" },
@@ -68,7 +73,7 @@
           {#each results as r (r.type + r.id)}
             <tr>
               <td><span class="ty"><Icon name={icon[r.type]} size={14} />{typeLabel(r.type)}</span></td>
-              <td><span class="nm-c"><span class="ico"><img src={iconUrl(r.icon)} use:artFallback alt="" loading="lazy" /></span><span class="nm {r.quality ? `q-${r.quality}` : ''}" use:itemTip={r.type === "item" ? r.id : 0}>{r.name}</span></span></td>
+              <td><span class="nm-c"><span class="ico">{#if !r.icon && inShell && itemIconUrl(r.displayId)}<img src={itemIconUrl(r.displayId)} use:clientIcon={iconUrl(undefined)} alt="" loading="lazy" />{:else}<img src={iconUrl(r.icon)} use:artFallback alt="" loading="lazy" />{/if}</span><span class="nm {r.quality ? `q-${r.quality}` : ''}" use:itemTip={r.type === "item" ? r.id : 0}>{r.name}</span></span></td>
               <td class="dim">{r.subtitle}</td>
               <td class="num">{r.level ?? "—"}</td>
               <td class="num mono dim">{r.id}{#if inShell && r.type === "item"}<button class="icon-btn tryon" title={t("dressing.preview")} aria-label={t("dressing.preview")} onclick={() => (tryOn = r.id)}><Icon name="helm" size={15} /></button>{/if}</td>
