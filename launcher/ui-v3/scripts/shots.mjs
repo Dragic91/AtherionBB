@@ -65,6 +65,13 @@ export const SHOTS = {
   "stats": "page=stats&scenario=ready&maintenance=0",
   "account": "page=account&scenario=ready&maintenance=0",
   "addons": "page=addons&scenario=ready&maintenance=0",
+  // the player's own add-ons (Interface\AddOns + AddOns.txt, ?addons=mine opens the tab): catalog by family, search, share code, import preview, delete
+  "addons-mine": "page=addons&addons=mine&scenario=ready&maintenance=0",
+  "addons-search": "page=addons&addons=mine&scenario=ready&maintenance=0 | type:#addon-search=dbm",
+  "addons-export": "page=addons&addons=mine&scenario=ready&maintenance=0 | [data-testid=addon-export]",
+  "addons-import": "page=addons&addons=mine&scenario=ready&maintenance=0 | enter:#addon-import-code=ATHA1.eyJ2IjoxLCJuIjoiUmFpZCBuaWdodCIsImEiOlsiQXRsYXNMb290IiwiQmFnbm9uIiwiREJNLUNvcmUiLCJEQk0tR1VJIiwiREJNLU1DIiwiRGV0YWlscyIsIk9tbmlDQyIsIlF1ZXN0aWUiXSwiYyI6eyJhZGRvbi5hdGxhc2xvb3QiOlsiQXRsYXNMb290Il0sImFkZG9uLnF1ZXN0aWUiOlsiUXVlc3RpZSJdfX0",
+  "addons-delete": "page=addons&addons=mine&scenario=ready&maintenance=0 | [data-testid='addon-del-DBM-Core']",
+  "addons-playing": "page=addons&addons=mine&scenario=playing&maintenance=0",
   "settings": "page=settings&scenario=ready&maintenance=0",
   "diagnostics": "page=diagnostics&scenario=ready&maintenance=0",
   // Report a bug (bb-api POST /v1/bugs, GET /v1/bugs/mine): form + My reports, empty-form errors, summary preview, logo menu entry
