@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, tn } from "$lib/i18n";
   import Avatar from "$lib/components/Avatar.svelte";
   // Right social column (Battle.net layout): own avatar + name + presence, pop-out, add friend / manage +
   // search, collapsible groups, friend rows, Discord community card (D-028a: counts + invite only, no widget),
@@ -6,7 +7,6 @@
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { Friend } from "$lib/engine";
-  import { int } from "$lib/format";
   import Icon from "./Icon.svelte";
   import Logo from "./Logo.svelte";
   import Popover from "./Popover.svelte";
@@ -27,14 +27,14 @@
   const favs = $derived(filtered.filter((f) => f.favorite));
   const rest = $derived(filtered.filter((f) => !f.favorite).sort((a, b) => Number(a.presence === "offline") - Number(b.presence === "offline")));
   const onl = (l: Friend[]) => l.filter((f) => f.presence !== "offline").length;
-  const presenceLabel: Record<Friend["presence"], string> = { online: "Online", away: "Away", dnd: "Busy", playing: "Playing", offline: "Appear offline" };
+  const presenceLabel = $derived<Record<Friend["presence"], string>>({ online: t("presence.online"), away: t("presence.away"), dnd: t("presence.dnd"), playing: t("presence.playing"), offline: t("presence.offline") });
   const playing = $derived(app.engine?.play === "GameRunning");
-  const me = $derived(app.session?.account.name ?? "Guest");
+  const me = $derived(app.session?.account.name ?? t("social.guest"));
 
   async function switchTo(name: string, close: () => void) {
     close();
     app.session = await engine.accountSwitch(name);
-    app.toast("success", `Logged in as ${name}`);
+    app.toast("success", t("social.loggedInAs", { name }));
   }
 </script>
 
@@ -53,57 +53,57 @@
       <button class="friend" class:off={f.presence === "offline"} onclick={() => (app.chatOpen = true)}>
         {@render avatar(f.cls, f.presence)}
         <span class="ft"><span class="fn">{f.name}<span class="sr-only">, {presenceLabel[f.presence]}.</span></span><span class="fs">{f.status}</span></span>
-        {#if f.presence === "playing"}<span class="game" title="Playing Atherion"><Logo variant="mark" size={22} /></span>{/if}
+        {#if f.presence === "playing"}<span class="game" title={t("social.playingAtherion")}><Logo variant="mark" size={22} /></span>{/if}
       </button>
     {/each}
   {/if}
 {/snippet}
 
-<aside class="social" class:collapsed={app.socialCollapsed} aria-label="Friends and community">
+<aside class="social" class:collapsed={app.socialCollapsed} aria-label={t("social.panel")}>
   {#if app.socialCollapsed}
     <div class="strip">
-      <button class="self" aria-label={`${me}, open friends panel`} onclick={() => (app.socialCollapsed = false)}>{@render avatar(undefined, playing ? "playing" : presence)}</button>
+      <button class="self" aria-label={t("social.openPanel", { name: me })} onclick={() => (app.socialCollapsed = false)}>{@render avatar(undefined, playing ? "playing" : presence)}</button>
       <span class="sep"></span>
       {#each (friends ?? []).filter((f) => f.presence !== "offline") as f}
         <button class="self" title={`${f.name} — ${f.status}`} aria-label={`${f.name}, ${presenceLabel[f.presence]}`} onclick={() => (app.socialCollapsed = false)}>{@render avatar(f.cls, f.presence)}</button>
       {/each}
       <span class="grow"></span>
-      <button class="icon-btn" aria-label="Chats and Groups" title="Chats and Groups" onclick={() => (app.chatOpen = true)}><Icon name="chats" size={18} /></button>
-      <button class="icon-btn" aria-label="Expand friends panel" title="Expand" onclick={() => (app.socialCollapsed = false)}><Icon name="panelOpen" size={18} /></button>
+      <button class="icon-btn" aria-label={t("social.chats")} title={t("social.chats")} onclick={() => (app.chatOpen = true)}><Icon name="chats" size={18} /></button>
+      <button class="icon-btn" aria-label={t("social.expand")} title={t("social.expandShort")} onclick={() => (app.socialCollapsed = false)}><Icon name="panelOpen" size={18} /></button>
     </div>
   {:else}
     <div class="inner">
       <div class="me">
         {@render avatar(undefined, playing ? "playing" : presence, true)}
         <div class="who">
-          <Popover label="Account" textTrigger width={240} align="left" buttonClass="name-btn" bind:open={acctOpen}>
+          <Popover label={t("welcome.account")} textTrigger width={240} align="left" buttonClass="name-btn" bind:open={acctOpen}>
             {#snippet trigger()}<span class="name">{me}</span><Icon name="chevDown" size={14} stroke={2} />{/snippet}
             {#snippet children(close)}
-              <div class="mi-head">Presence</div>
+              <div class="mi-head">{t("social.presence")}</div>
               {#each ["online", "away", "dnd", "offline"] as const as p}
                 <button class="mi" role="menuitemradio" aria-checked={presence === p} onclick={() => { presence = p; engine.presenceSet(p); close(); }}><i class="pres {p} inline"></i><span class="grow">{presenceLabel[p]}</span>{#if presence === p}<Icon name="check" size={15} />{/if}</button>
               {/each}
               <div class="mi-sep"></div>
-              <div class="mi-head">Accounts</div>
+              <div class="mi-head">{t("social.accounts")}</div>
               {#each accounts as a}
                 <button class="mi" role="menuitemradio" aria-checked={a.name === me} onclick={() => switchTo(a.name, close)}><Icon name="user" size={15} /><span class="grow">{a.name}</span>{#if a.name === me}<Icon name="check" size={15} />{/if}</button>
               {/each}
-              <button class="mi" onclick={() => { close(); app.session = null; }}><Icon name="plus" size={15} /><span class="grow">Add another account</span></button>
+              <button class="mi" onclick={() => { close(); app.session = null; }}><Icon name="plus" size={15} /><span class="grow">{t("social.addAccount")}</span></button>
               <div class="mi-sep"></div>
-              <button class="mi" onclick={() => { close(); app.go("account"); }}><Icon name="users" size={15} /><span class="grow">Account &amp; characters</span></button>
-              <button class="mi" onclick={async () => { close(); await engine.authLogout(); app.session = null; }}><Icon name="logout" size={15} /><span class="grow">Log out</span></button>
+              <button class="mi" onclick={() => { close(); app.go("account"); }}><Icon name="users" size={15} /><span class="grow">{t("social.accountChars")}</span></button>
+              <button class="mi" onclick={async () => { close(); await engine.authLogout(); app.session = null; }}><Icon name="logout" size={15} /><span class="grow">{t("menu.logout")}</span></button>
             {/snippet}
           </Popover>
-          <span class="status">{playing ? "Playing Atherion" : presenceLabel[presence]}</span>
+          <span class="status">{playing ? t("social.playingAtherion") : presenceLabel[presence]}</span>
         </div>
-        <button class="icon-btn pop-out" aria-label="Open friends in a separate window" title="Pop out" onclick={() => app.toast("info", "The friends window opens with the social service (P16.5)")}><Icon name="popout" size={18} /></button>
+        <button class="icon-btn pop-out" aria-label={t("social.popout")} title={t("social.popoutShort")} onclick={() => app.toast("info", t("social.popoutLater"))}><Icon name="popout" size={18} /></button>
       </div>
 
       <div class="tools">
-        <button class="icon-btn solid big" aria-label="Add a friend" title="Add a friend" onclick={() => app.toast("info", "Not connected yet: add friends in game; friend requests from the launcher have no server part yet")}><Icon name="userPlus" size={19} /></button>
-        <button class="icon-btn solid big" aria-label="Manage friends" title="Manage friends" onclick={() => app.go("account")}><Icon name="userCog" size={19} /></button>
+        <button class="icon-btn solid big" aria-label={t("social.addFriend")} title={t("social.addFriend")} onclick={() => app.toast("info", t("social.addFriendNc"))}><Icon name="userPlus" size={19} /></button>
+        <button class="icon-btn solid big" aria-label={t("social.manage")} title={t("social.manage")} onclick={() => app.go("account")}><Icon name="userCog" size={19} /></button>
         <div class="search">
-          <label class="sr-only" for="fsearch">Search friends</label>
+          <label class="sr-only" for="fsearch">{t("social.search")}</label>
           <input id="fsearch" class="input" bind:value={q} />
           <Icon name="search" size={17} />
         </div>
@@ -115,29 +115,29 @@
         {:else if friends.length === 0}
           <div class="empty-friends">
             <Icon name="users" size={28} />
-            <b>No friends yet</b>
-            <span>Friends you add in game show up here with their online status.</span>
+            <b>{t("social.noFriends")}</b>
+            <span>{t("social.noFriendsHint")}</span>
           </div>
         {:else}
-          {@render group("fav", "Favorites", "star", favs)}
-          {@render group("friends", "Friends", "users", rest)}
+          {@render group("fav", t("fav.label"), "star", favs)}
+          {@render group("friends", t("social.friends"), "users", rest)}
         {/if}
       </div>
 
       {#if app.discord?.inviteUrl}
-        <section class="discord" aria-label="Discord community">
+        <section class="discord" aria-label={t("social.discord")}>
           <span class="d-ico"><Icon name="discord" size={20} /></span>
           <span class="d-txt">
             <span class="d-name">{app.discord.name}</span>
-            {#if app.discord.members}<span class="d-meta num"><i class="pres online inline"></i>{int(app.discord.online)} online · {int(app.discord.members)} members</span>{:else}<span class="d-meta">Community server</span>{/if}
+            {#if app.discord.members}<span class="d-meta num"><i class="pres online inline"></i>{tn("social.online", app.discord.online)} · {tn("social.members", app.discord.members)}</span>{:else}<span class="d-meta">{t("social.community")}</span>{/if}
           </span>
-          <button class="btn sm" onclick={() => engine.openExternal("discord")} aria-label="Join the Discord (opens in your browser)">Join</button>
+          <button class="btn sm" onclick={() => engine.openExternal("discord")} aria-label={t("social.joinAria")}>{t("social.join")}</button>
         </section>
       {/if}
 
       <div class="foot">
-        <button class="chats" onclick={() => (app.chatOpen = true)}>Chats and Groups</button>
-        <button class="icon-btn" aria-label="Collapse friends panel" title="Collapse" onclick={() => (app.socialCollapsed = true)}><Icon name="panelClose" size={19} /></button>
+        <button class="chats" onclick={() => (app.chatOpen = true)}>{t("social.chats")}</button>
+        <button class="icon-btn" aria-label={t("social.collapse")} title={t("social.collapseShort")} onclick={() => (app.socialCollapsed = true)}><Icon name="panelClose" size={19} /></button>
       </div>
     </div>
   {/if}

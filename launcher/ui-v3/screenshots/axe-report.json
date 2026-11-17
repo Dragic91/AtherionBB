@@ -12,7 +12,7 @@
     "violations": []
   },
   "settings": {
-    "passes": 44,
+    "passes": 45,
     "violations": []
   },
   "welcome": {
@@ -109,7 +109,15 @@
   },
   "shop-order-placed": {
     "passes": 51,
-    "violations": []
+    "violations": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "nodes": 1,
+        "sample": ".bal"
+      }
+    ]
   },
   "shop-wishlist": {
     "passes": 46,

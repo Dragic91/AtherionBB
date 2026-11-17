@@ -1,7 +1,8 @@
 <script lang="ts">
   // The page's single item tooltip (see $lib/itemtip.svelte.ts): WoW-style lines from the world database.
   import * as engine from "$lib/engine";
-  import { ARMOR_TYPE, BONDING, PRIMARY, QUALITY, SLOT, SPELL_TRIGGER, WEAPON_TYPE, equipLine, money, tip } from "$lib/itemtip.svelte";
+  import { QUALITY, armorType, bonding, equipLine, isPrimary, money, primaryLine, slotName, spellTrigger, tip, weaponType } from "$lib/itemtip.svelte";
+  import { num, t } from "$lib/i18n";
 
   type Item = Awaited<ReturnType<typeof engine.dbItem>>;
   let item = $state<Item>(null);
@@ -33,8 +34,8 @@
 
   const type = $derived.by(() => {
     if (!item) return "";
-    if (item.class === 4) return ARMOR_TYPE[item.subclass] ?? "";
-    if (item.class === 2) return WEAPON_TYPE[item.subclass] ?? "";
+    if (item.class === 4) return armorType(item.subclass);
+    if (item.class === 2) return weaponType(item.subclass);
     return "";
   });
   const dps = $derived(item && item.damage.delayMs > 0 && item.damage.max > 0 ? ((item.damage.min + item.damage.max) / 2 / (item.damage.delayMs / 1000)) : 0);
@@ -43,28 +44,28 @@
 {#if tip.open && tip.id}
   <div class="tt" bind:this={box} style:left="{pos.left}px" style:top="{pos.top}px" role="tooltip">
     {#if !item}
-      <div class="dim">Loading…</div>
+      <div class="dim">{t("common.loadingDots")}</div>
     {:else}
       <div class="name q-{QUALITY[item.quality] ?? 'common'}">{item.name}</div>
-      {#if item.itemLevel}<div class="ilvl">Item Level {item.itemLevel}</div>{/if}
-      {#if BONDING[item.bonding]}<div>{BONDING[item.bonding]}</div>{/if}
-      {#if SLOT[item.inventoryType] || type}
-        <div class="row"><span>{SLOT[item.inventoryType] ?? ""}</span><span>{type}</span></div>
+      {#if item.itemLevel}<div class="ilvl">{t("item.level", { n: item.itemLevel })}</div>{/if}
+      {#if bonding(item.bonding)}<div>{bonding(item.bonding)}</div>{/if}
+      {#if slotName(item.inventoryType) || type}
+        <div class="row"><span>{slotName(item.inventoryType)}</span><span>{type}</span></div>
       {/if}
       {#if item.damage.max > 0}
-        <div class="row"><span>{Math.round(item.damage.min)} - {Math.round(item.damage.max)} Damage</span><span>Speed {(item.damage.delayMs / 1000).toFixed(2)}</span></div>
-        {#if dps}<div>({dps.toFixed(1)} damage per second)</div>{/if}
+        <div class="row"><span>{t("item.damage", { min: Math.round(item.damage.min), max: Math.round(item.damage.max) })}</span><span>{t("item.speed", { n: num(item.damage.delayMs / 1000, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}</span></div>
+        {#if dps}<div>{t("item.dps", { n: num(dps, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</div>{/if}
       {/if}
-      {#if item.armor}<div>{item.armor} Armor</div>{/if}
-      {#each item.stats.filter((s) => PRIMARY[s.type]) as s}<div>+{s.value} {PRIMARY[s.type]}</div>{/each}
-      {#if item.maxDurability}<div>Durability {item.maxDurability} / {item.maxDurability}</div>{/if}
-      {#if item.requiredLevel > 1}<div>Requires Level {item.requiredLevel}</div>{/if}
-      {#each item.stats.filter((s) => !PRIMARY[s.type]) as s}<div class="green">{equipLine(s.type, s.value)}</div>{/each}
-      {#each item.spells as sp}<div class="green">{SPELL_TRIGGER[sp.trigger] ?? "Equip:"} {sp.name}</div>{/each}
+      {#if item.armor}<div>{t("item.armorValue", { n: item.armor })}</div>{/if}
+      {#each item.stats.filter((s) => isPrimary(s.type)) as s}<div>{primaryLine(s.type, s.value)}</div>{/each}
+      {#if item.maxDurability}<div>{t("item.durability", { n: item.maxDurability })}</div>{/if}
+      {#if item.requiredLevel > 1}<div>{t("item.reqLevel", { n: item.requiredLevel })}</div>{/if}
+      {#each item.stats.filter((s) => !isPrimary(s.type)) as s}<div class="green">{equipLine(s.type, s.value)}</div>{/each}
+      {#each item.spells as sp}<div class="green">{spellTrigger(sp.trigger)} {sp.name}</div>{/each}
       {#if item.description}<div class="desc">"{item.description}"</div>{/if}
       {#if item.sellPrice}
         {@const m = money(item.sellPrice)}
-        <div class="sell">Sell Price: {#if m.g}<span class="g">{m.g}</span>{/if}{#if m.s || m.g}<span class="s">{m.s}</span>{/if}<span class="c">{m.c}</span></div>
+        <div class="sell">{t("item.sellPrice")} {#if m.g}<span class="g">{m.g}</span>{/if}{#if m.s || m.g}<span class="s">{m.s}</span>{/if}<span class="c">{m.c}</span></div>
       {/if}
     {/if}
   </div>

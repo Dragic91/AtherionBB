@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "$lib/i18n";
   // Client Screenshots/ folder: newest first, local tags + notes, rename, post to the community feed.
   import { art, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
@@ -30,17 +31,17 @@
   <header class="page-head">
     <div>
       <div class="eyebrow">Atherion</div>
-      <h1 class="h-display">Screenshots</h1>
-      <p>From your game’s Screenshots folder. Tags and notes stay on this PC.</p>
+      <h1 class="h-display">{t("page.screenshots")}</h1>
+      <p>{t("shots.intro")}</p>
     </div>
     <div class="toolbar">
-      <button class="btn" onclick={() => engine.openFolder("screenshots")}><Icon name="folder" size={15} />Open folder</button>
+      <button class="btn" onclick={() => engine.openFolder("screenshots")}><Icon name="folder" size={15} />{t("shots.openFolder")}</button>
     </div>
   </header>
 
-  <div class="toolbar" role="group" aria-label="Filter by tag">
-    <button class="chip" aria-pressed={tag === "all"} onclick={() => (tag = "all")}>All · {shots?.length ?? 0}</button>
-    {#each allTags as t}<button class="chip" aria-pressed={tag === t} onclick={() => (tag = t)}><Icon name="tag" size={12} />{t}</button>{/each}
+  <div class="toolbar" role="group" aria-label={t("pn.filter")}>
+    <button class="chip" aria-pressed={tag === "all"} onclick={() => (tag = "all")}>{t("browse.ownAll")} · {shots?.length ?? 0}</button>
+    {#each allTags as tg}<button class="chip" aria-pressed={tag === tg} onclick={() => (tag = tg)}><Icon name="tag" size={12} />{tg}</button>{/each}
   </div>
 
   <div class="split">
@@ -52,7 +53,7 @@
         <button class="tile" class:on={sel?.id === s.id} onclick={() => (sel = s)}>
           <span class="sr-only">{s.file}{s.note ? `: ${s.note}` : ""}, </span>
           <span class="img"><img src={art(s.image, true)} use:artFallback alt="" loading="lazy" /></span>
-          {#if s.posted}<span class="posted"><Icon name="send" size={11} />Posted</span>{/if}
+          {#if s.posted}<span class="posted"><Icon name="send" size={11} />{t("shots.posted")}</span>{/if}
           <span class="cap">{ago(s.takenAt, app.now)}</span>
         </button>
       {/each}
@@ -63,29 +64,29 @@
         <div class="big"><img src={art(sel.image)} use:artFallback alt={sel.note || sel.file} /></div>
         <div class="db">
           <div class="field">
-            <label for="fname">File name</label>
+            <label for="fname">{t("shots.fileName")}</label>
             <input id="fname" class="input mono" value={sel.file} onchange={(e) => update({ file: (e.currentTarget as HTMLInputElement).value })} />
           </div>
-          <div class="dim small">{bytes(sel.sizeBytes)} · taken {ago(sel.takenAt, app.now)}</div>
+          <div class="dim small">{bytes(sel.sizeBytes)} · {t("shots.taken", { ago: ago(sel.takenAt, app.now) })}</div>
           <div class="field">
-            <span class="label">Tags</span>
+            <span class="label">{t("shots.tags")}</span>
             <div class="tags">
-              {#each sel.tags as t}<span class="chip sm">{t}<button class="x" aria-label={`Remove tag ${t}`} onclick={() => update({ tags: sel!.tags.filter((x) => x !== t) })}><Icon name="close" size={11} /></button></span>{/each}
+              {#each sel.tags as tg}<span class="chip sm">{tg}<button class="x" aria-label={t("shots.removeTag", { tag: tg })} onclick={() => update({ tags: sel!.tags.filter((x) => x !== tg) })}><Icon name="close" size={11} /></button></span>{/each}
               <form onsubmit={(e) => { e.preventDefault(); if (newTag.trim()) { update({ tags: [...sel!.tags, newTag.trim().toLowerCase()] }); newTag = ""; } }}>
-                <label class="sr-only" for="ntag">Add tag</label>
-                <input id="ntag" class="input tagin" placeholder="+ tag" bind:value={newTag} />
+                <label class="sr-only" for="ntag">{t("shots.addTag")}</label>
+                <input id="ntag" class="input tagin" placeholder={t("shots.tagPlaceholder")} bind:value={newTag} />
               </form>
             </div>
           </div>
           <div class="field">
-            <label for="note">Private note</label>
+            <label for="note">{t("shots.note")}</label>
             <textarea id="note" class="input ta" rows="2" value={sel.note} onchange={(e) => update({ note: (e.currentTarget as HTMLTextAreaElement).value })}></textarea>
           </div>
           <div class="field">
-            <label for="desc">Post to the community feed</label>
-            <input id="desc" class="input" placeholder="Say something about this moment…" bind:value={desc} />
+            <label for="desc">{t("shots.post")}</label>
+            <input id="desc" class="input" placeholder={t("shots.postPlaceholder")} bind:value={desc} />
           </div>
-          <button class="btn gold" disabled={sel.posted} onclick={async () => { shots = await engine.screenshotPost(sel!.id, desc); sel = shots.find((s) => s.id === sel?.id) ?? null; desc = ""; app.toast("success", "Posted to your friends’ feed"); }}><Icon name="send" size={15} />{sel.posted ? "Posted" : "Post"}</button>
+          <button class="btn gold" disabled={sel.posted} onclick={async () => { shots = await engine.screenshotPost(sel!.id, desc); sel = shots.find((s) => s.id === sel?.id) ?? null; desc = ""; app.toast("success", t("shots.postedToast")); }}><Icon name="send" size={15} />{sel.posted ? t("shots.posted") : t("shots.postBtn")}</button>
         </div>
       </aside>
     {/if}

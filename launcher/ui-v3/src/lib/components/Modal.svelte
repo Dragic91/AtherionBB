@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "$lib/i18n";
   // Modal shell: focus trap, Esc to close, returns focus to the opener, scale-in.
   import type { Snippet } from "svelte";
   import { onMount } from "svelte";
@@ -48,7 +49,7 @@
         {#if eyebrow}<div class="eyebrow">{eyebrow}</div>{/if}
         <h2 id={tid}>{title}</h2>
       </div>
-      {#if onclose}<button class="icon-btn" aria-label="Close dialog" onclick={onclose}><Icon name="close" /></button>{/if}
+      {#if onclose}<button class="icon-btn" aria-label={t("common.closeDialog")} onclick={onclose}><Icon name="close" /></button>{/if}
     </div>
     <div class="body">{@render children()}</div>
     {#if actions}<footer>{@render actions()}</footer>{/if}

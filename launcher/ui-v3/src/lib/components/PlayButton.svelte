@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, tn } from "$lib/i18n";
   // The primary action (LAUNCHER.md §2.6), Battle.net style: a solid blue button with an attached gear segment
   // (game options), and the version / progress line underneath.
   import { app, progressPct } from "$lib/app.svelte";
@@ -13,45 +14,51 @@
 
   type View = { label: string; disabled: boolean; tone: "blue" | "grey"; aria: string };
   const view = $derived.by<View>(() => {
-    if (!e) return { label: "…", disabled: true, tone: "grey", aria: "Loading" };
+    if (!e) return { label: "…", disabled: true, tone: "grey", aria: t("common.loading") };
     switch (e.play) {
-      case "NoProfile": return { label: "Install", disabled: false, tone: "blue", aria: "Install Atherion" };
-      case "Checking": return { label: "Checking…", disabled: true, tone: "grey", aria: "Checking files" };
-      case "UpdateAvailable": return { label: "Update", disabled: false, tone: "blue", aria: `Update to ${e.targetVersion}, ${bytes(e.updateBytes)}` };
+      case "NoProfile": return { label: t("play.install"), disabled: false, tone: "blue", aria: t("play.installAria") };
+      case "Checking": return { label: t("play.checking"), disabled: true, tone: "grey", aria: t("play.checkingFiles") };
+      case "UpdateAvailable": return { label: t("play.update"), disabled: false, tone: "blue", aria: t("play.updateAria", { v: e.targetVersion ?? "", size: bytes(e.updateBytes) }) };
       case "Updating": {
         const ph = p?.phase;
         const busy = ph === "applying" || ph === "committing" || ph === "verifying" || ph === "staging";
-        return { label: busy ? (ph === "verifying" ? "Verifying…" : "Applying…") : "Pause", disabled: busy, tone: "grey", aria: busy ? "Applying update" : `Pause update at ${pct} percent` };
+        return { label: busy ? (ph === "verifying" ? t("play.verifying") : t("play.applying")) : t("play.pause"), disabled: busy, tone: "grey", aria: busy ? t("play.applyingUpdate") : t("play.pauseAria", { pct }) };
       }
-      case "Paused": return { label: "Resume", disabled: false, tone: "blue", aria: "Resume update" };
-      case "Ready": return { label: "Play", disabled: false, tone: "blue", aria: "Play Atherion" };
-      case "Launching": return { label: "Launching…", disabled: true, tone: "blue", aria: "Launching" };
-      case "GameRunning": return { label: "Playing", disabled: true, tone: "grey", aria: "Game running" };
+      case "Paused": return { label: t("play.resume"), disabled: false, tone: "blue", aria: t("play.resumeAria") };
+      case "Ready": return { label: t("play.play"), disabled: false, tone: "blue", aria: t("play.playAria") };
+      case "Launching": return { label: t("play.launching"), disabled: true, tone: "blue", aria: t("play.launching") };
+      case "GameRunning": return { label: t("play.playing"), disabled: true, tone: "grey", aria: t("play.running") };
       case "Blocked":
-        if (e.blocked === "login") return { label: "Log In", disabled: false, tone: "blue", aria: "Log in" };
-        if (e.blocked === "launcher-update") return { label: "Update Launcher", disabled: false, tone: "blue", aria: "Update the launcher" };
-        return { label: "Play Offline", disabled: false, tone: "grey", aria: "Play offline" };
-      case "Error": return { label: "Retry", disabled: false, tone: "blue", aria: "Retry" };
+        if (e.blocked === "login") return { label: t("play.login"), disabled: false, tone: "blue", aria: t("play.loginAria") };
+        if (e.blocked === "launcher-update") return { label: t("play.updateLauncher"), disabled: false, tone: "blue", aria: t("play.updateLauncherAria") };
+        return { label: t("play.offline"), disabled: false, tone: "grey", aria: t("play.offlineAria") };
+      case "Error": return { label: t("common.retry"), disabled: false, tone: "blue", aria: t("common.retry") };
     }
   });
 
   const phaseText = $derived(
-    e?.play === "Paused" ? "Paused" :
-    e?.play === "Checking" ? "Checking files" :
-    p?.phase === "repairing" ? "Repairing files" :
-    p?.phase === "downloading" ? `Downloading ${e?.targetVersion ?? ""}` :
-    p?.phase === "verifying" ? "Verifying downloads" :
-    p?.phase === "applying" || p?.phase === "staging" ? "Applying update" :
-    p?.phase === "committing" ? "Finishing" : ""
+    e?.play === "Paused" ? t("play.paused") :
+    e?.play === "Checking" ? t("play.checkingFiles") :
+    p?.phase === "repairing" ? t("play.repairing") :
+    p?.phase === "downloading" ? t("play.downloading", { v: e?.targetVersion ?? "" }) :
+    p?.phase === "verifying" ? t("play.verifyingDownloads") :
+    p?.phase === "applying" || p?.phase === "staging" ? t("play.applyingUpdate") :
+    p?.phase === "committing" ? t("play.finishing") : ""
   );
   const showProgress = $derived((e?.play === "Updating" || e?.play === "Paused" || e?.play === "Checking") && !!p);
 
+  /** "1.2 / 3.4 GB": drop the unit of the first value when both share it. */
+  function sameUnit(a: string, b: string): string {
+    const ua = a.split(" ")[1];
+    return ua && ua === b.split(" ")[1] ? a.split(" ")[0] : a;
+  }
+
   async function verify(close: () => void) {
     close();
-    app.toast("info", "Verifying files…");
+    app.toast("info", t("play.verifyingFiles"));
     const r = await app.attempt(() => engine.engineVerify());
     if (!r) return;
-    app.toast(r.missing.length || r.modified.length ? "warn" : "success", `${r.ok.toLocaleString("en-US")} OK · ${r.modified.length} modified · ${r.missing.length} missing`);
+    app.toast(r.missing.length || r.modified.length ? "warn" : "success", t("play.verifyResult", { ok: r.ok, modified: r.modified.length, missing: r.missing.length }));
   }
 </script>
 
@@ -59,18 +66,18 @@
   <div class="btns {view.tone}">
     <button class="main" disabled={view.disabled} aria-label={view.aria} onclick={() => app.primary()}>{view.label}</button>
     <span class="div" aria-hidden="true"></span>
-    <Popover label="Game options" width={260} buttonClass="opts">
+    <Popover label={t("play.options")} width={260} buttonClass="opts">
       {#snippet trigger()}<Icon name="gear" size={22} stroke={2} />{/snippet}
       {#snippet children(close)}
-        <button class="mi" onclick={() => verify(close)}><Icon name="shield" size={16} /><span class="grow">Scan and repair: verify files</span></button>
-        <button class="mi" onclick={() => { close(); app.dialog = { kind: "repair" }; }}><Icon name="wrench" size={16} /><span class="grow">Repair…</span></button>
-        <button class="mi" onclick={() => { close(); app.go("settings"); }}><Icon name="gear" size={16} /><span class="grow">Game settings &amp; launch options</span></button>
-        <button class="mi" onclick={async () => { close(); const r = await app.attempt(() => engine.clearWdbCache()); if (r) app.toast("success", `WDB cache cleared · ${bytes(r.freedBytes)} freed`); }}><Icon name="trash" size={16} /><span class="grow">Clear WDB cache</span></button>
+        <button class="mi" onclick={() => verify(close)}><Icon name="shield" size={16} /><span class="grow">{t("play.scan")}</span></button>
+        <button class="mi" onclick={() => { close(); app.dialog = { kind: "repair" }; }}><Icon name="wrench" size={16} /><span class="grow">{t("play.repairMenu")}</span></button>
+        <button class="mi" onclick={() => { close(); app.go("settings"); }}><Icon name="gear" size={16} /><span class="grow">{t("play.gameSettings")}</span></button>
+        <button class="mi" onclick={async () => { close(); const r = await app.attempt(() => engine.clearWdbCache()); if (r) app.toast("success", t("play.wdbCleared", { size: bytes(r.freedBytes) })); }}><Icon name="trash" size={16} /><span class="grow">{t("play.clearWdb")}</span></button>
         <div class="mi-sep"></div>
-        <button class="mi" onclick={() => { close(); void app.attempt(() => engine.openFolder("game")); }}><Icon name="folder" size={16} /><span class="grow">Show in Explorer</span></button>
-        <button class="mi" onclick={() => { close(); app.wizardOpen = true; }}><Icon name="swap" size={16} /><span class="grow">Change game location…</span></button>
-        <button class="mi" onclick={() => { close(); app.go("patchnotes"); }}><Icon name="history" size={16} /><span class="grow">Version history &amp; roll back</span></button>
-        <button class="mi" onclick={() => { close(); app.patchSettings({ ascensionHdPatches: !app.settings?.ascensionHdPatches }); }} role="menuitemcheckbox" aria-checked={app.settings?.ascensionHdPatches ?? true}><Icon name="image" size={16} /><span class="grow">HD patches</span>{#if app.settings?.ascensionHdPatches}<Icon name="check" size={16} />{/if}</button>
+        <button class="mi" onclick={() => { close(); void app.attempt(() => engine.openFolder("game")); }}><Icon name="folder" size={16} /><span class="grow">{t("play.showExplorer")}</span></button>
+        <button class="mi" onclick={() => { close(); app.wizardOpen = true; }}><Icon name="swap" size={16} /><span class="grow">{t("play.changeLocation")}</span></button>
+        <button class="mi" onclick={() => { close(); app.go("patchnotes"); }}><Icon name="history" size={16} /><span class="grow">{t("play.versionHistory")}</span></button>
+        <button class="mi" onclick={() => { close(); app.patchSettings({ ascensionHdPatches: !app.settings?.ascensionHdPatches }); }} role="menuitemcheckbox" aria-checked={app.settings?.ascensionHdPatches ?? true}><Icon name="image" size={16} /><span class="grow">{t("play.hdPatches")}</span>{#if app.settings?.ascensionHdPatches}<Icon name="check" size={16} />{/if}</button>
       {/snippet}
     </Popover>
   </div>
@@ -78,30 +85,30 @@
   {#if showProgress && p}
     <div class="prog" aria-live="polite">
       <div class="p1"><span>{phaseText}</span><span class="num">{pct}%</span></div>
-      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label="Update progress">
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label={t("play.progress")}>
         <span class="fill" class:paused={e?.play === "Paused"} style:width={`${pct}%`}></span>
       </div>
       <div class="p2 num">
         {#if p.phase === "checking"}
-          {p.filesDone.toLocaleString("en-US")} / {p.filesTotal.toLocaleString("en-US")} files
+          {t("play.filesOf", { done: p.filesDone, total: p.filesTotal })}
         {:else}
-          {bytes(p.bytesDone).replace(" MB", "")} / {bytes(p.bytesTotal)}{#if e?.play === "Updating" && p.rateBps > 0}{" · "}{rate(p.rateBps)} · {duration(p.etaSec)} left{/if}
+          {sameUnit(bytes(p.bytesDone), bytes(p.bytesTotal))} / {bytes(p.bytesTotal)}{#if e?.play === "Updating" && p.rateBps > 0}{" · "}{rate(p.rateBps)} · {t("play.left", { t: duration(p.etaSec) })}{/if}
         {/if}
       </div>
       <div class="file mono" title={p.current[0]}>{p.current[0] ?? ""}</div>
     </div>
   {:else if e?.play === "UpdateAvailable"}
-    <div class="meta">Update {e.targetVersion} · {e.updateFiles} files · {bytes(e.updateBytes)}</div>
+    <div class="meta">{t("play.update")} {e.targetVersion} · {tn("common.files", e.updateFiles)} · {bytes(e.updateBytes)}</div>
   {:else if e?.play === "GameRunning"}
-    <div class="meta num">In game for {clock((app.now - (e.gameStartedAt ?? app.now)) / 1000)}</div>
+    <div class="meta num">{t("play.inGameFor", { t: clock((app.now - (e.gameStartedAt ?? app.now)) / 1000) })}</div>
   {:else if e?.play === "Error"}
-    <div class="meta err">{e.error?.code ?? "Error"}: {e.error?.message ?? "the last operation failed"} · <button class="lnk" onclick={() => e?.error && (app.dialog = { kind: "error", error: e.error })}>Details</button></div>
+    <div class="meta err">{e.error?.code ?? t("common.error")}: {e.error?.message ?? t("play.lastFailed")} · <button class="lnk" onclick={() => e?.error && (app.dialog = { kind: "error", error: e.error })}>{t("common.details")}</button></div>
   {:else if e?.play === "NoProfile"}
-    <div class="meta">Install the game to get started: the launcher downloads it and keeps it up to date.</div>
+    <div class="meta">{t("play.installHint")}</div>
   {:else if e?.play === "Blocked"}
-    <div class="meta warn">{e.blocked === "login" ? "Log in to download updates." : e.blocked === "launcher-update" ? "This release needs a newer launcher." : "Update server unreachable — offline mode."}</div>
+    <div class="meta warn">{e.blocked === "login" ? t("play.blockedLogin") : e.blocked === "launcher-update" ? t("play.blockedLauncher") : t("play.blockedOffline")}</div>
   {:else}
-    <div class="meta num" title={e?.lastVerifiedAt ? `Files verified ${ago(e.lastVerifiedAt, app.now)}` : undefined}>Version {e?.installedVersion ?? "—"}{#if e?.lastVerifiedAt}{" · "}verified {ago(e.lastVerifiedAt, app.now)}{/if}</div>
+    <div class="meta num" title={e?.lastVerifiedAt ? t("play.filesVerified", { ago: ago(e.lastVerifiedAt, app.now) }) : undefined}>{t("play.version", { v: e?.installedVersion ?? "—" })}{#if e?.lastVerifiedAt}{" · "}{t("play.verifiedAgo", { ago: ago(e.lastVerifiedAt, app.now) })}{/if}</div>
   {/if}
 </div>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "$lib/i18n";
   // Small minimise / maximise / close glyphs in the top-right corner (as in the Battle.net app).
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
@@ -10,9 +11,9 @@
 </script>
 
 <div class="win" data-tauri-drag-region>
-  <button class="wc" aria-label="Minimize" onclick={() => engine.windowAction("minimize")}><Icon name="minimize" size={13} /></button>
-  <button class="wc" aria-label={app.maximized ? "Restore down" : "Maximize"} title={app.maximized ? "Restore down" : "Maximize"} onclick={() => engine.windowAction("toggleMaximize")}><Icon name={app.maximized ? "copy" : "maximize"} size={11} /></button>
-  <button class="wc close" aria-label="Close" onclick={onClose}><Icon name="close" size={14} /></button>
+  <button class="wc" aria-label={t("win.minimize")} onclick={() => engine.windowAction("minimize")}><Icon name="minimize" size={13} /></button>
+  <button class="wc" aria-label={app.maximized ? t("win.restore") : t("win.maximize")} title={app.maximized ? t("win.restore") : t("win.maximize")} onclick={() => engine.windowAction("toggleMaximize")}><Icon name={app.maximized ? "copy" : "maximize"} size={11} /></button>
+  <button class="wc close" aria-label={t("win.close")} onclick={onClose}><Icon name="close" size={14} /></button>
 </div>
 
 <style>

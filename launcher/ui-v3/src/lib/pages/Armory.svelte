@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { className, raceName, slotLabel } from "$lib/i18n/engine-text";
+  import { t } from "$lib/i18n";
   import ItemTooltip from "$lib/components/ItemTooltip.svelte";
   import { itemTip } from "$lib/itemtip.svelte";
   import Avatar from "$lib/components/Avatar.svelte";
@@ -6,7 +8,7 @@
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { ArmoryResult } from "$lib/engine";
-  import { ago, cap, int } from "$lib/format";
+  import { ago, int } from "$lib/format";
   import { onMount } from "svelte";
   import { fade } from "svelte/transition";
   import Icon from "$lib/components/Icon.svelte";
@@ -18,7 +20,7 @@
   let q = $state("");
   let results = $state<ArmoryResult[] | null>(null);
   let sel = $state<ArmoryResult | null>(null);
-  let t: ReturnType<typeof setTimeout> | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   /** `want` = a character name to select (deep link); otherwise the first hit. */
   async function search(want?: string) {
     results = null;
@@ -31,7 +33,7 @@
     const want = app.armoryQuery;
     if (!want) return;
     app.armoryQuery = null;
-    clearTimeout(t);
+    clearTimeout(timer);
     q = want;
     void search(want);
   });
@@ -39,24 +41,24 @@
     if (!q) void search();
   });
   function onInput() {
-    clearTimeout(t);
-    t = setTimeout(() => void search(), 250);
+    clearTimeout(timer);
+    timer = setTimeout(() => void search(), 250);
   }
 </script>
 
 <div class="page">
   <header class="page-head">
     <div>
-      <div class="eyebrow">Community</div>
-      <h1 class="h-display">Armory</h1>
-      <p>Search characters by name, guild, race, class or zone. Equipment links straight into the World Database.</p>
+      <div class="eyebrow">{t("db.eyebrow")}</div>
+      <h1 class="h-display">{t("page.armory")}</h1>
+      <p>{t("armory.intro")}</p>
     </div>
   </header>
 
   <div class="search-box">
     <Icon name="search" />
-    <label class="sr-only" for="aq">Search characters</label>
-    <input id="aq" class="input" placeholder="Search characters by name, guild or class" bind:value={q} oninput={onInput} />
+    <label class="sr-only" for="aq">{t("armory.search")}</label>
+    <input id="aq" class="input" placeholder={t("armory.placeholder")} bind:value={q} oninput={onInput} />
   </div>
 
   <div class="split">
@@ -64,13 +66,13 @@
       {#if !results}
         {#each [0, 1, 2, 3] as _}<div class="skel r-skel"></div>{/each}
       {:else if !results.length}
-        <div class="empty"><Icon name="helm" size={28} />No character matches “{q}”.</div>
+        <div class="empty"><Icon name="helm" size={28} />{t("armory.nothing", { q })}</div>
       {:else}
         {#each results as r}
           <button class="row cls-{r.cls}" class:on={sel?.name === r.name} onclick={() => (sel = r)}>
             <span class="crest"><Avatar cls={r.cls} size={22} /><img src={crestIcon(r.cls)} use:artFallback alt="" /></span>
-            <span class="rt"><b>{r.name}</b><span>{r.level} {r.race} {cap(r.cls)}{r.guild ? ` · <${r.guild}>` : ""}</span></span>
-            <span class="il num">{r.itemLevel}<small>ilvl</small></span>
+            <span class="rt"><b>{r.name}</b><span>{r.level} {raceName(r.race)} {className(r.cls)}{r.guild ? ` · <${r.guild}>` : ""}</span></span>
+            <span class="il num">{r.itemLevel}<small>{t("armory.ilvl")}</small></span>
           </button>
         {/each}
       {/if}
@@ -84,23 +86,23 @@
             <span class="emblem" aria-hidden="true"><img src={crest(sel.cls)} use:artFallback alt="" /></span>
             <div>
               <h2>{sel.name}</h2>
-              <div class="sub">Level {sel.level} {sel.race} <span class="cc">{cap(sel.cls)}</span>{#if sel.guild}{" · "}&lt;{sel.guild}&gt;{/if}</div>
+              <div class="sub">{t("armory.level", { n: sel.level })} {raceName(sel.race)} <span class="cc">{className(sel.cls)}</span>{#if sel.guild}{" · "}&lt;{sel.guild}&gt;{/if}</div>
             </div>
           </div>
           <dl class="facts">
-            <div><dt>Item level</dt><dd class="num">{sel.itemLevel}</dd></div>
-            <div><dt>Achievements</dt><dd class="num">{int(sel.achievementPoints)}</dd></div>
-            <div><dt>Zone</dt><dd>{sel.zone}</dd></div>
-            <div><dt>Last seen</dt><dd>{ago(sel.lastSeen, app.now)}</dd></div>
+            <div><dt>{t("armory.itemLevel")}</dt><dd class="num">{sel.itemLevel}</dd></div>
+            <div><dt>{t("stats.tile.achievements")}</dt><dd class="num">{int(sel.achievementPoints)}</dd></div>
+            <div><dt>{t("db.type.zone")}</dt><dd>{sel.zone}</dd></div>
+            <div><dt>{t("armory.lastSeen")}</dt><dd>{ago(sel.lastSeen, app.now)}</dd></div>
           </dl>
           <div class="body">
             <div class="view3d"><CharacterViewer query={lookQuery(sel)} name={sel.name} /></div>
             <div class="gear">
-          <h3 class="caps eqh">Equipment</h3>
+          <h3 class="caps eqh">{t("armory.equipment")}</h3>
           <ul class="eq">
             {#each sel.equipment as e}
               <li>
-                <span class="slot">{e.slot}</span>
+                <span class="slot">{slotLabel(e.slot)}</span>
                 <button class="item q-{e.quality}" use:itemTip={e.itemId} onclick={() => app.go("database")}><span class="ico">{#if !e.icon && inShell && itemIconUrl(e.displayId)}<img src={itemIconUrl(e.displayId)} use:clientIcon={iconUrl(undefined)} alt="" loading="lazy" />{:else}<img src={iconUrl(e.icon)} use:artFallback alt="" loading="lazy" />{/if}</span>{e.item}</button>
                 <span class="il num">{e.itemLevel}</span>
               </li>
@@ -142,7 +144,7 @@
   .sub { color: var(--text-2); font-size: 0.94rem; }
   .cc { color: var(--cls); font-weight: 600; }
   .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 24px; }
-  .facts div { padding: 10px 12px; border-radius: var(--r-s); background: var(--bg-raised); }
+  .facts div { min-width: 0; padding: 10px 12px; border-radius: var(--r-s); background: var(--bg-raised); overflow-wrap: anywhere; hyphens: auto; }
   dt { font-family: var(--f-head); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
   dd { margin: 2px 0 0; font-weight: 600; color: var(--text); }
   /* 3D view left of the gear list (the 2D sheet stays the fallback: crest, facts, equipment) */

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "$lib/i18n";
   // Shop search with suggestions (spec §13.5 #11, /v1/shop/search/suggest): an ARIA 1.2 combobox. Type 2+ characters
   // for up to 8 suggestions (items and categories); ↑/↓ choose, Enter opens the suggestion or searches the text,
   // Esc closes the list (a second Esc clears the text).
@@ -11,18 +12,18 @@
   let list = $state<ShopSuggestion[]>([]);
   let open = $state(false);
   let sel = $state(-1);
-  let t: ReturnType<typeof setTimeout> | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const lid = "shop-suggest";
 
   function input() {
-    clearTimeout(t);
+    clearTimeout(timer);
     sel = -1;
     if (text.trim().length < 2) {
       list = [];
       open = false;
       return;
     }
-    t = setTimeout(async () => {
+    timer = setTimeout(async () => {
       list = await engine.shopSuggest(text);
       open = list.length > 0;
     }, 160);
@@ -58,12 +59,12 @@
 
 <div class="sb">
   <Icon name="search" size={16} />
-  <label class="sr-only" for="shop-q">Search the shop</label>
+  <label class="sr-only" for="shop-q">{t("search.label")}</label>
   <input
     id="shop-q"
     class="input"
     type="search"
-    placeholder="Search mounts, pets, services…"
+    placeholder={t("search.placeholder")}
     autocomplete="off"
     role="combobox"
     aria-autocomplete="list"
@@ -76,12 +77,12 @@
     onblur={() => setTimeout(() => (open = false), 120)}
   />
   {#if open}
-    <ul id={lid} class="list" role="listbox" aria-label="Suggestions">
+    <ul id={lid} class="list" role="listbox" aria-label={t("search.suggestions")}>
       {#each list as s, i}
         <li id={`${lid}-${i}`} role="option" aria-selected={i === sel} class:on={i === sel} onpointerdown={(e) => { e.preventDefault(); choose(s); }}>
           <Icon name={s.kind === "category" ? "grid" : "tag"} size={14} />
           <span class="n">{s.name}</span>
-          <span class="k">{s.kind === "category" ? "Category" : s.categoryName ?? ""}</span>
+          <span class="k">{s.kind === "category" ? t("shop.category") : s.categoryName ?? ""}</span>
         </li>
       {/each}
     </ul>

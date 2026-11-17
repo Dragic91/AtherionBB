@@ -82,20 +82,29 @@ Stubbed server features show honest "not connected yet" states (`engine.connecte
 
 **Mock controls:**
 - `Ctrl+Shift+D`, or the "Mock" pill bottom-left.
-- Deep links: `/?page=home|game|news|patchnotes|armory|database|screenshots|stats|account|addons|settings|diagnostics`, `&scenario=<state>`, `&dialog=<kind>`, `&wizard=<step>`, `&panel=notifications|chat`, `&social=collapsed`, `&hero=less`, `&slide=<n>`, `&maintenance=0`, `&freeze=1`, shop: `&shopview=`, `&cat=`, `&sku=`, `&shop=live|offline|lowfunds|locked|empty|disabled|public` (`live` = exactly the live store snapshot).
+- Deep links: `/?page=home|game|news|patchnotes|armory|database|screenshots|stats|account|addons|settings|diagnostics`, `&scenario=<state>`, `&dialog=<kind>`, `&wizard=<step>`, `&panel=notifications|chat`, `&social=collapsed`, `&hero=less`, `&slide=<n>`, `&maintenance=0`, `&freeze=1`, `&lang=en|de|fr|es|ru`, shop: `&shopview=`, `&cat=`, `&sku=`, `&shop=live|offline|lowfunds|locked|empty|disabled|public` (`live` = exactly the live store snapshot).
 - Page shortcuts: `Ctrl+1…9`.
+
+## Languages
+
+English, Deutsch, Français, Español, Русский. `en.ts` is the source; a key missing in another language falls back to
+English, and `npm run i18n` fails on any missing/extra key, placeholder mismatch or missing plural form (`--strict` also
+on unused keys). The choice is the shell setting `language` (Settings → General, the title-bar menu or the first-run
+wizard; applies at once). Until the player picks one (`languageSelected`), the OS/browser language is used when supported.
+Server content (news, shop items, item / talent names, health-check lines from the shell) stays as sent.
 
 ## Structure
 
 ```
 src/app.css, src/fonts.css   design tokens (orange on Battle.net charcoal), type roles (Montserrat/Roboto/Open Sans), buttons, inputs
 src/lib/app.svelte.ts        app state: engine subscriptions, navigation + history, dialogs, toasts
+src/lib/i18n/                t()/tn()/num()/dt(), en.ts (source dictionary) + de/fr/es/ru, engine-text.ts (engine-ts copy by code)
 src/lib/components/          TitleBar, FavBar, SocialPanel, WindowControls, PlayButton, Logo, Icon (Lucide),
                              NewsCard, Modal, Popover, Dialogs, Drawers, Wizard, Welcome, Segmented, Switch, …
 src/lib/pages/               Home, Game, News, PatchNotes, Armory, Database, Screenshots, Stats, Account,
                              Addons, Settings, Diagnostics
 static/                      fonts (OFL), sfx (CC0); client-art/ (gitignored, client-origin, D-032; dev/mock only, stripped from `npm run build`)
-scripts/                     shots.mjs, axe.mjs, perf.mjs, strip-client-art.mjs, app-drive.mjs, pack-art.mjs, video-check.mjs
+scripts/                     shots.mjs (SHOTS_LANG=de,ru), i18n-check.mjs (npm run i18n), axe.mjs, perf.mjs, strip-client-art.mjs, app-drive.mjs, pack-art.mjs, video-check.mjs
 ```
 
 ## Security / CSP

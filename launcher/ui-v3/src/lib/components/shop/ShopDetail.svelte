@@ -1,4 +1,6 @@
 <script lang="ts">
+  import * as et from "$lib/i18n/engine-text";
+  import { dt, t } from "$lib/i18n";
   // Offer detail: preview (the item's collection artwork or icon from the player's client, the captured store render
   // when there is one), price with the sale's real end time, what you get and how it is delivered, bundle contents
   // with owned lines struck through (spec §6.5), and the actions: Buy now (one confirmation), Add to cart, Gift,
@@ -12,7 +14,7 @@
   import Icon from "../Icon.svelte";
   import Price from "./Price.svelte";
   import ProductArt from "./ProductArt.svelte";
-  import { KIND_LABEL, qClass } from "./quality";
+  import { kindLabel, qClass } from "./quality";
 
   let { sku, categories }: { sku: string; categories: ShopCategory[] } = $props();
   let o = $state<ShopOfferDetail | null>(null);
@@ -28,102 +30,102 @@
         shop.remember([d]);
         void engine.shopArtEnsure([d.icon, ...(d.lines ?? []).map((l) => l.icon)].filter((x): x is string => !!x), d.art ? [d.art] : []);
       })
-      .catch((e) => (err = engine.shopErrorText(e)));
+      .catch((e) => (err = et.shopErrorText(e)));
   });
   const cat = $derived(o ? engine.categoryOf(categories, o) : undefined);
-  const badges = $derived(o ? engine.offerBadges(o, { now: app.now }) : []);
+  const badges = $derived(o ? et.offerBadges(o, { now: app.now }) : []);
   const bs = $derived(o ? shop.buyState(o) : null);
   const gs = $derived(o ? shop.buyState(o, true) : null);
-  const left = $derived(o?.sale ? engine.countdown(o.sale.endsAt, app.now) : "");
+  const left = $derived(o?.sale ? et.countdown(o.sale.endsAt, app.now) : "");
   const delivery = $derived.by(() => {
     if (!o) return "";
-    if (o.kind === "service") return "Applied to the character you pick, the next time it logs in (log out first if it is online).";
-    if (o.kind === "bundle") return "Every item is delivered at once; anything you already own is skipped and taken off the price.";
-    if (o.flags.includes("account_unlock")) return "Unlocks in your Vanity Collection for every character on your account, within seconds.";
-    return "Put in the bags of the character you pick when it is online, otherwise sent by in-game mail.";
+    if (o.kind === "service") return t("detail.deliveryService");
+    if (o.kind === "bundle") return t("detail.deliveryBundle");
+    if (o.flags.includes("account_unlock")) return t("detail.deliveryUnlock");
+    return t("detail.deliveryItem");
   });
-  const ORIGIN: Record<string, string> = { "ascension-custom": "Custom design", "blizzard-model": "Blizzard model", bronzebeard: "Realm original" };
+  const ORIGIN = $derived<Record<string, string>>({ "ascension-custom": t("browse.originCustom"), "blizzard-model": t("browse.originBlizzard"), bronzebeard: t("browse.originRealm") });
   const quick = () => o && (shop.checkout = { lines: [o], gift: false, fromCart: false });
   const gift = () => o && (shop.checkout = { lines: [o], gift: true, fromCart: false });
   async function previewInGame() {
     if (!o) return;
     try {
       await engine.shopPreviewInGame(o.sku);
-      app.toast("success", `${o.name}: the preview shows on your character the next time you log in.`);
+      app.toast("success", t("detail.previewQueued", { name: o.name }));
     } catch (e) {
-      app.toast("error", engine.shopErrorText(e as engine.CommandError));
+      app.toast("error", et.shopErrorText(e as engine.CommandError));
     }
   }
 </script>
 
 <div class="detail">
-  <nav class="crumbs" aria-label="Breadcrumb">
-    <button onclick={() => shop.open("home", {})}>Shop</button><Icon name="chevRight" size={13} />
+  <nav class="crumbs" aria-label={t("detail.breadcrumb")}>
+    <button onclick={() => shop.open("home", {})}>{t("nav.shop")}</button><Icon name="chevRight" size={13} />
     {#if cat}<button onclick={() => shop.open("browse", { cat: cat!.slug })}>{cat.name}</button><Icon name="chevRight" size={13} />{/if}
     <span aria-current="page">{o?.name ?? "…"}</span>
   </nav>
 
   {#if err}
-    <div class="empty" role="alert"><Icon name="alert" size={24} />{err}<button class="btn sm" onclick={() => shop.open("home")}>Back to the shop</button></div>
+    <div class="empty" role="alert"><Icon name="alert" size={24} />{err}<button class="btn sm" onclick={() => shop.open("home")}>{t("detail.backToShop")}</button></div>
   {:else if !o}
     <div class="cols"><div class="skel pv-sk"></div><div class="skel info-sk"></div></div>
   {:else}
     <div class="cols">
-      <div class="preview" role="img" aria-label={`Preview of ${o.name}`}>
+      <div class="preview" role="img" aria-label={t("detail.previewOf", { name: o.name })}>
         <ProductArt offer={o} category={cat} size="hero" />
         {#if shopArt(o.art)}<img class="pv-art" src={shopArt(o.art)} use:artFallback alt="" />{/if}
-        <span class="pv-note">Art from your own game client and the Atherion art feed</span>
+        <span class="pv-note">{t("detail.artNote")}</span>
       </div>
 
       <div class="info">
-        <div class="kind">{cat?.name ?? KIND_LABEL[o.kind]} · {KIND_LABEL[o.kind]}</div>
+        <div class="kind">{cat?.name ?? kindLabel(o.kind)} · {kindLabel(o.kind)}</div>
         <h1 class={qClass(o.quality)}>{o.name}</h1>
         {#if badges.length}<div class="badges">{#each badges as b (b.id)}<span class="b b-{b.id}" title={b.sr}>{b.label}</span>{/each}</div>{/if}
 
         <div class="pricebox">
           <Price dp={o.priceDp} list={o.listPriceDp} vp={o.priceVp} size="lg" />
           {#if o.sale && left !== "ended"}
-            <span class="sale"><b>{o.sale.label}</b><span class="num"><Icon name="timer" size={13} />ends in {left} · {new Date(o.sale.endsAt).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></span>
+            <span class="sale"><b>{o.sale.label}</b><span class="num"><Icon name="timer" size={13} />{t("detail.endsIn", { t: left })} · {dt(o.sale.endsAt, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></span>
           {/if}
-          {#if o.availableTo}<span class="lim"><Icon name="clock" size={13} />Available until {new Date(o.availableTo).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</span>{/if}
+          {#if o.availableTo}<span class="lim"><Icon name="clock" size={13} />{t("detail.availableUntil", { date: dt(o.availableTo, { day: "numeric", month: "long" }) })}</span>{/if}
         </div>
 
         <div class="actions">
           {#if o.owned}
-            <span class="owned"><Icon name="checkCircle" size={18} />You own this</span>
+            <span class="owned"><Icon name="checkCircle" size={18} />{t("badge.ownedSr")}</span>
           {:else}
-            <button class="btn primary lg" disabled={!bs?.can} onclick={quick}>Buy now</button>
-            <button class="btn lg" disabled={!bs?.can || shop.inCart(o.sku)} onclick={() => o && shop.addToCart(o)}><Icon name="cart" size={17} />{shop.inCart(o.sku) ? "In your cart" : "Add to cart"}</button>
+            <button class="btn primary lg" disabled={!bs?.can} onclick={quick}>{t("detail.buyNow")}</button>
+            <button class="btn lg" disabled={!bs?.can || shop.inCart(o.sku)} onclick={() => o && shop.addToCart(o)}><Icon name="cart" size={17} />{shop.inCart(o.sku) ? t("detail.inCart") : t("detail.addToCart")}</button>
           {/if}
-          {#if o.flags.includes("gift_ok")}<button class="btn lg" disabled={!gs?.can} onclick={gift}><Icon name="gift" size={17} />Send as a gift</button>{/if}
-          {#if o.preview?.kind === "model" && shop.signedIn}<button class="btn lg" onclick={previewInGame}><Icon name="eye" size={17} />Preview in game</button>{/if}
-          <button class="icon-btn solid heart" class:on={shop.wish.has(o.sku)} aria-pressed={shop.wish.has(o.sku)} aria-label={shop.wish.has(o.sku) ? "Remove from wishlist" : "Add to wishlist"} title="Wishlist" onclick={() => o && shop.toggleWish(o)}><Icon name="heart" size={18} class="hi" /></button>
+          {#if o.flags.includes("gift_ok")}<button class="btn lg" disabled={!gs?.can} onclick={gift}><Icon name="gift" size={17} />{t("co.titleGift")}</button>{/if}
+          {#if o.preview?.kind === "model" && shop.signedIn}<button class="btn lg" onclick={previewInGame}><Icon name="eye" size={17} />{t("detail.previewInGame")}</button>{/if}
+          <button class="icon-btn solid heart" class:on={shop.wish.has(o.sku)} aria-pressed={shop.wish.has(o.sku)} aria-label={shop.wish.has(o.sku) ? t("detail.wishRemove") : t("wish.add")} title={t("shop.wishlist")} onclick={() => o && shop.toggleWish(o)}><Icon name="heart" size={18} class="hi" /></button>
         </div>
         {#if !o.owned && bs && !bs.can}<p class="why" role="note"><Icon name="info" size={15} />{bs.reason}</p>{/if}
 
         <dl class="facts">
-          <div><dt>Delivery</dt><dd>{delivery}</dd></div>
-          {#if o.flags.includes("account_unlock")}<div><dt>Scope</dt><dd>All characters on your account (account-wide unlock)</dd></div>{/if}
-          <div><dt>Origin</dt><dd>{ORIGIN[o.origin] ?? o.origin}</dd></div>
-          {#if o.maxPerAccount}<div><dt>Limit</dt><dd>{o.maxPerAccount} per account</dd></div>{/if}
-          {#if o.flags.includes("refund_ok")}<div><dt>Refunds</dt><dd>Can be requested within 14 days while unused</dd></div>{/if}
+          <div><dt>{t("detail.delivery")}</dt><dd>{delivery}</dd></div>
+          {#if o.flags.includes("account_unlock")}<div><dt>{t("detail.scope")}</dt><dd>{t("detail.scopeAll")}</dd></div>{/if}
+          <div><dt>{t("browse.origin")}</dt><dd>{ORIGIN[o.origin] ?? o.origin}</dd></div>
+          {#if o.maxPerAccount}<div><dt>{t("detail.limit")}</dt><dd>{t("detail.perAccount", { n: o.maxPerAccount })}</dd></div>{/if}
+          {#if o.flags.includes("refund_ok")}<div><dt>{t("detail.refunds")}</dt><dd>{t("detail.refundsHint")}</dd></div>{/if}
         </dl>
 
         {#if o.tooltip?.length}
-          <div class="tooltip" aria-label="Item tooltip">
+          <div class="tooltip" aria-label={t("detail.tooltip")}>
             <b class={qClass(o.quality)}>{o.name}</b>
             {#each o.tooltip as line}<span>{line}</span>{/each}
           </div>
         {/if}
 
         {#if o.lines?.length}
-          <h2 class="caps lh">This bundle includes</h2>
+          <h2 class="caps lh">{t("detail.bundleIncludes")}</h2>
           <ul class="lines">
             {#each o.lines as l (l.sku)}
               <li class:own={l.owned}>
                 <span class="li-icon {qClass(l.quality)}"><img src={shopIcon(l.icon)} use:artFallback alt="" /></span>
                 <span class="ln {qClass(l.quality)}">{#if l.owned}<s>{l.name}</s>{:else}{l.name}{/if}</span>
-                {#if l.owned}<span class="lo">Owned · not charged</span>{:else if l.priceDp != null}<span class="lp num">{l.priceDp} DP alone</span>{/if}
+                {#if l.owned}<span class="lo">{t("detail.ownedNotCharged")}</span>{:else if l.priceDp != null}<span class="lp num">{t("detail.alone", { dp: et.fmtDp(l.priceDp) })}</span>{/if}
               </li>
             {/each}
           </ul>

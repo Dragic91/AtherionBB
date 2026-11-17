@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, tk } from "$lib/i18n";
   // Launcher home (Battle.net "Home" layout): a cinematic carousel (silent hero loops cut from the client's own intro
   // cinematics, poster first) with the realm title, headline, body and the primary CTA; story cards overlapping its
   // lower edge (the active one shows the auto-advance progress); then rows of news, the development feed and realm status.
@@ -22,11 +23,11 @@
   let newsPage = $state(0);
   onMount(() => {
     void engine.devFeedGet().then((f) => (feed = f));
-    const t = setInterval(() => {
+    const timer = setInterval(() => {
       if (document.visibilityState !== "visible") return;
       if (!paused && !hover && !app.reducedMotion && !app.freeze && app.slides.length > 1) app.slideIndex = (app.slideIndex + 1) % app.slides.length;
     }, ADVANCE_MS);
-    return () => clearInterval(t);
+    return () => clearInterval(timer);
   });
   const slide = $derived(app.slides[app.slideIndex % Math.max(1, app.slides.length)]);
   const loopFor = (i: number) => HERO_LOOPS[i % HERO_LOOPS.length];
@@ -36,11 +37,11 @@
   const multi = $derived(app.slides.length > 1);
   const PER = 4;
   const newsPages = $derived(Math.max(1, Math.ceil((app.news?.length ?? 0) / PER)));
-  const playLabel = $derived(app.engine?.play === "Ready" ? "Play Now" : app.engine?.play === "UpdateAvailable" ? "Update Now" : app.engine?.play === "NoProfile" ? "Install Now" : "Open Game");
+  const playLabel = $derived(app.engine?.play === "Ready" ? t("home.playNow") : app.engine?.play === "UpdateAvailable" ? t("home.updateNow") : app.engine?.play === "NoProfile" ? t("home.installNow") : t("home.openGame"));
 </script>
 
 <div class="home">
-  <section class="hero" class:multi aria-roledescription="carousel" aria-label="Featured" onpointerenter={() => (hover = true)} onpointerleave={() => (hover = false)}>
+  <section class="hero" class:multi aria-roledescription={t("home.carousel")} aria-label={t("home.featured")} onpointerenter={() => (hover = true)} onpointerleave={() => (hover = false)}>
     <div class="stage">
       {#if slide}
         {#key slide.id}
@@ -57,16 +58,16 @@
           </div>
         </div>
         {#if multi}
-          <button class="arrow l" aria-label="Previous story" onclick={() => go(-1)}><Icon name="chevLeft" size={18} /></button>
-          <button class="arrow r" aria-label="Next story" onclick={() => go(1)}><Icon name="chevRight" size={18} /></button>
-          <button class="pause" aria-label={paused ? "Play slideshow" : "Pause slideshow"} aria-pressed={paused} onclick={() => (paused = !paused)}><Icon name={paused ? "play" : "pause"} size={13} stroke={2.4} /></button>
+          <button class="arrow l" aria-label={t("home.prevStory")} onclick={() => go(-1)}><Icon name="chevLeft" size={18} /></button>
+          <button class="arrow r" aria-label={t("home.nextStory")} onclick={() => go(1)}><Icon name="chevRight" size={18} /></button>
+          <button class="pause" aria-label={paused ? t("home.playSlides") : t("home.pauseSlides")} aria-pressed={paused} onclick={() => (paused = !paused)}><Icon name={paused ? "play" : "pause"} size={13} stroke={2.4} /></button>
         {/if}
       {:else}
         <div class="skel stage-skel"></div>
       {/if}
     </div>
     {#if multi}
-      <div class="stories" role="tablist" aria-label="Stories">
+      <div class="stories" role="tablist" aria-label={t("home.stories")}>
         {#each app.slides as s, i (s.id)}
           <button class="story" role="tab" aria-selected={i === app.slideIndex} class:on={i === app.slideIndex} onclick={() => (app.slideIndex = i)}>
             <span class="s-img"><img src={heroPoster(loopFor(i).id)} use:artFallback={art(loopFor(i).still, true)} alt="" loading="lazy" /></span>
@@ -83,15 +84,15 @@
 
   <section class="row" aria-labelledby="latest">
     <div class="row-head">
-      <h2 id="latest">Latest news</h2>
+      <h2 id="latest">{t("home.latest")}</h2>
       <span class="grow"></span>
-      <button class="btn sm" onclick={() => app.go("news")}>All news</button>
-      <button class="pg" aria-label="Previous news" disabled={newsPage === 0} onclick={() => newsPage--}><Icon name="arrowLeft" size={18} /></button>
-      <button class="pg" aria-label="Next news" disabled={newsPage >= newsPages - 1} onclick={() => newsPage++}><Icon name="arrowRight" size={18} /></button>
+      <button class="btn sm" onclick={() => app.go("news")}>{t("home.allNews")}</button>
+      <button class="pg" aria-label={t("home.prevNews")} disabled={newsPage === 0} onclick={() => newsPage--}><Icon name="arrowLeft" size={18} /></button>
+      <button class="pg" aria-label={t("home.nextNews")} disabled={newsPage >= newsPages - 1} onclick={() => newsPage++}><Icon name="arrowRight" size={18} /></button>
     </div>
     <div class="cards">
       {#if app.news && !app.news.length}
-        <div class="empty-row"><Icon name="news" size={20} /><span><b>No news yet.</b> Stories from the Atherion website appear here as soon as the news feed publishes them.</span></div>
+        <div class="empty-row"><Icon name="news" size={20} /><span><b>{t("home.noNews")}</b> {t("home.noNewsHint")}</span></div>
       {:else if app.news}
         {#each app.news.slice(newsPage * PER, newsPage * PER + PER) as n (n.id)}
           <NewsCard item={n} onopen={() => app.go("news", n.id)} />
@@ -104,10 +105,10 @@
 
   <div class="lower">
     <section class="box" aria-labelledby="devfeed">
-      <div class="box-head"><h2 id="devfeed">Development feed</h2><button class="btn sm" onclick={() => app.go("patchnotes")}>Patch notes</button></div>
+      <div class="box-head"><h2 id="devfeed">{t("home.devFeed")}</h2><button class="btn sm" onclick={() => app.go("patchnotes")}>{t("page.patchnotes")}</button></div>
       <ul>
         {#if feed && !feed.length}
-          <li class="empty-li">No development updates published yet.</li>
+          <li class="empty-li">{t("home.noDev")}</li>
         {:else if feed}
           {#each feed as f}
             <li>
@@ -125,21 +126,21 @@
     </section>
 
     <section class="box" aria-labelledby="realmh">
-      <div class="box-head"><h2 id="realmh">Realm status</h2></div>
+      <div class="box-head"><h2 id="realmh">{t("realm.status")}</h2></div>
       {#if r}
         <div class="realm-name">
           <span class="dot" class:ok={r.online === "online"} class:warn={r.online === "login-only"} class:err={r.online === "offline"}></span>
-          <span><b>{r.name}</b><span class="rs">{r.online === "online" ? "Online" : r.online === "login-only" ? "Login server only" : "Offline"}{r.source === "tcp-probe" ? " · ports 3724 / 8085" : ` · ${r.population} population`}</span></span>
+          <span><b>{r.name}</b><span class="rs">{r.online === "online" ? t("realm.onlineCap") : r.online === "login-only" ? t("realm.loginOnly") : t("realm.offlineCap")}{r.source === "tcp-probe" ? ` · ${t("realm.ports")}` : ` · ${t("realm.population", { p: tk(`pop.${String(r.population).toLowerCase()}`, String(r.population)) })}`}</span></span>
         </div>
         <dl>
-          <div><dt>Players</dt><dd class="num">{r.source === "tcp-probe" ? "—" : r.playersOnline}</dd></div>
-          <div><dt>Uptime</dt><dd class="num">{r.online === "offline" || r.source === "tcp-probe" ? "—" : duration(r.uptimeSec)}</dd></div>
-          <div><dt>Latency</dt><dd class="num">{r.latencyMs != null ? `${r.latencyMs} ms` : "—"}</dd></div>
-          <div><dt>Endpoint</dt><dd>{r.endpoint.id.toUpperCase()}</dd></div>
+          <div><dt>{t("realm.players")}</dt><dd class="num">{r.source === "tcp-probe" ? "—" : r.playersOnline}</dd></div>
+          <div><dt>{t("realm.uptime")}</dt><dd class="num">{r.online === "offline" || r.source === "tcp-probe" ? "—" : duration(r.uptimeSec)}</dd></div>
+          <div><dt>{t("realm.latency")}</dt><dd class="num">{r.latencyMs != null ? `${r.latencyMs} ms` : "—"}</dd></div>
+          <div><dt>{t("realm.endpoint")}</dt><dd>{r.endpoint.id.toUpperCase()}</dd></div>
         </dl>
-        <div class="note" class:bad={!r.dbcMatch}><Icon name={r.dbcMatch ? "shield" : "alert"} size={15} />{r.source === "tcp-probe" ? "Players and uptime need the realm API (not reachable: only the ports were checked)" : r.dbcMatch ? "Client and server data match" : "Client and server data differ — update"}</div>
+        <div class="note" class:bad={!r.dbcMatch}><Icon name={r.dbcMatch ? "shield" : "alert"} size={15} />{r.source === "tcp-probe" ? t("realm.probeNote") : r.dbcMatch ? t("realm.dbcMatch") : t("realm.dbcDiffer")}</div>
         {#if app.maintenance}
-          <div class="note warn"><Icon name="clock" size={15} />Maintenance in {inFuture(app.maintenance.startsAt, app.now)}</div>
+          <div class="note warn"><Icon name="clock" size={15} />{t("realm.maintIn", { t: inFuture(app.maintenance.startsAt, app.now) })}</div>
         {/if}
       {:else}
         <div class="skel h120"></div>

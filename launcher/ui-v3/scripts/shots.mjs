@@ -3,6 +3,7 @@
 //        node scripts/shots.mjs home-ready settings (only names containing these words)
 //        NOART=1 node scripts/shots.mjs home-ready   (no client art: public build / cache not ready -> *-noart-*.png)
 //        FRESH=1 ...   (a new real account: no friends, no Discord, no notices -> *-fresh-*.png; mock ?fresh=1)
+//        SHOTS_LANG=de,ru node scripts/shots.mjs home-ready settings   (UI language via the mock's ?lang= -> *-de-*.png, *-ru-*.png)
 // Serves build/ with `vite preview` on 127.0.0.1:4322 and writes PNGs to screenshots/.
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
@@ -147,6 +148,8 @@ async function waitFor(url, ms = 20000) {
 }
 
 const filter = process.argv.slice(2);
+// SHOTS_LANG=de,ru: one pass per UI language (empty = the stored / default language, file names without a suffix)
+const LANGS = process.env.SHOTS_LANG && /^[a-z]{2}(,[a-z]{2})*$/.test(process.env.SHOTS_LANG) ? process.env.SHOTS_LANG.split(",") : [""];
 let server;
 if (!process.env.BASE) {
   server = spawn(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "preview"], { cwd: root, stdio: "ignore" });
@@ -161,10 +164,11 @@ try {
     if (process.env.NOART) await page.route("**/client-art/**", (r) => r.abort());
     page.on("pageerror", (e) => console.error(`[pageerror] ${e.message}`));
     page.on("console", (m) => m.type() === "error" && console.error(`[console] ${m.text()}`));
+    for (const lang of LANGS)
     for (const [name, qs] of Object.entries(SHOTS)) {
       if (filter.length && !filter.some((f) => name.includes(f))) continue;
       const [q, act] = qs.split(" | ");
-      await page.goto(`${BASE}/?${q}&freeze=1${process.env.FRESH ? "&fresh=1" : ""}`, { waitUntil: "networkidle" });
+      await page.goto(`${BASE}/?${q}&freeze=1${process.env.FRESH ? "&fresh=1" : ""}${lang ? `&lang=${lang}` : ""}`, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(1300);
       if (act?.startsWith("type:")) {
@@ -189,7 +193,7 @@ try {
         await page.click(act);
         await page.waitForTimeout(900);
       }
-      const file = path.join(out, `${name}${process.env.NOART ? "-noart" : ""}${process.env.FRESH ? "-fresh" : ""}-${w}x${h}.png`);
+      const file = path.join(out, `${name}${process.env.NOART ? "-noart" : ""}${process.env.FRESH ? "-fresh" : ""}${lang ? `-${lang}` : ""}-${w}x${h}.png`);
       await page.screenshot({ path: file });
       console.log(file);
     }

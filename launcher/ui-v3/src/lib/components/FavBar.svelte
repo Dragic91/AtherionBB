@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "$lib/i18n";
   // Favourites strip (Battle.net layout): one round icon per installed game/channel. Ours: Live and PTR.
   import { app, GAME_PAGES } from "$lib/app.svelte";
   import Icon from "./Icon.svelte";
@@ -15,19 +16,19 @@
   async function open(ch: "stable" | "test") {
     if (ch !== (app.settings?.channel ?? "stable")) {
       if (locked) {
-        app.toast("warn", "Finish or pause the current operation before switching version");
+        app.toast("warn", t("fav.busy"));
         return;
       }
       await app.switchChannel(ch, "favourites-icon");
       // the icon opens the game AND changes the release channel: say so, never switch silently (P16.6)
-      app.toast("info", `Switched to Atherion ${ch === "test" ? "PTR" : "Live"}`);
+      app.toast("info", t("fav.switched", { name: `Atherion ${ch === "test" ? "PTR" : "Live"}` }));
     }
     app.go("game");
   }
 </script>
 
-<div class="fav" role="navigation" aria-label="Favourites">
-  <span class="lbl">Favorites</span>
+<div class="fav" role="navigation" aria-label={t("fav.label")}>
+  <span class="lbl">{t("fav.label")}</span>
   {#each games as g}
     {@const on = onGame && (app.settings?.channel ?? "stable") === g.channel}
     <button class="gm" class:on aria-current={on ? "page" : undefined} aria-label={g.label} title={g.label} onclick={() => open(g.channel)}>
@@ -35,7 +36,7 @@
       {#if g.sub}<span class="sub">{g.sub}</span>{/if}
     </button>
   {/each}
-  <button class="add" aria-label="Add a game installation" title="Add a game installation" onclick={() => (app.wizardOpen = true)}><Icon name="plus" size={18} stroke={2} /></button>
+  <button class="add" aria-label={t("fav.add")} title={t("fav.add")} onclick={() => (app.wizardOpen = true)}><Icon name="plus" size={18} stroke={2} /></button>
 </div>
 
 <style>

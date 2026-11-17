@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { i18n, LANGS, LANG_NAMES, num, t } from "$lib/i18n";
   // First-run wizard (LAUNCHER.md §2.2): language → feed → client source → folder → profiles → plan.
   import { art, artFallback } from "$lib/art";
   import { app } from "$lib/app.svelte";
@@ -11,9 +12,9 @@
   import Logo from "./Logo.svelte";
 
   const q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
-  const STEPS = ["Language", "Update feed", "Game source", "Folder", "Profiles", "Review"] as const;
+  const STEPS = $derived([t("wz.step.language"), t("wz.step.feed"), t("wz.step.source"), t("wz.step.folder"), t("wz.step.profiles"), t("wz.step.review")]);
   let step = $state(Math.min(5, Math.max(0, Number(q.get("wizard") ?? 1) - 1 || 0)));
-  let lang = $state("en");
+  
   let feedUrl = $state(app.settings?.feedUrl ?? "");
   let token = $state("");
   let feedState = $state<"idle" | "checking" | "ok" | "fail">("idle");
@@ -47,13 +48,13 @@
   async function testFeed() {
     feedState = "checking";
     try {
-      const t = await engine.feedConnect(feedUrl.trim(), token);
+      const r = await engine.feedConnect(feedUrl.trim(), token);
       token = "";
-      feedState = t.ok ? "ok" : "fail";
-      const where = t.channel === "test" ? "PTR" : "Live";
-      feedMsg = t.ok
-        ? `Signature valid · release ${t.version} on ${where}${t.offline ? " (cached copy, feed unreachable)" : ""}${t.tokenStored ? " · device token stored (DPAPI)" : ""}`
-        : `${t.error?.message ?? "The feed did not answer."}${t.error?.code ? ` (${t.error.code})` : ""}`;
+      feedState = r.ok ? "ok" : "fail";
+      const where = r.channel === "test" ? "PTR" : "Live";
+      feedMsg = r.ok
+        ? `${t("wz.feedOk", { v: r.version ?? "", channel: where })}${r.offline ? ` ${t("wz.feedCached")}` : ""}${r.tokenStored ? ` · ${t("wz.tokenStored")}` : ""}`
+        : `${r.error?.message ?? t("wz.feedNoAnswer")}${r.error?.code ? ` (${r.error.code})` : ""}`;
     } catch (e) {
       feedState = "fail";
       feedMsg = (e as { message?: string }).message ?? String(e);
@@ -93,7 +94,7 @@
       return;
     }
     app.wizardOpen = false;
-    app.toast("success", "Profile created — starting the install");
+    app.toast("success", t("wz.created"));
     await engine.engineUpdate();
   }
   function toggleProfile(p: ProfileId) {
@@ -116,49 +117,49 @@
         </li>
       {/each}
     </ol>
-    <p class="note dim">A game folder you already have is only read. Nothing is written to it unless you choose “Manage in place”.</p>
+    <p class="note dim">{t("wz.sideNote")}</p>
   </aside>
 
   <section class="main">
-    <button class="icon-btn x" aria-label="Close setup" onclick={() => (app.wizardOpen = false)}><Icon name="close" /></button>
+    <button class="icon-btn x" aria-label={t("wz.close")} onclick={() => (app.wizardOpen = false)}><Icon name="close" /></button>
     {#key step}
       <div class="content" in:fly={{ x: 24, duration: 300 }}>
-        <div class="eyebrow">Step {step + 1} of {STEPS.length}</div>
+        <div class="eyebrow">{t("wz.stepOf", { n: step + 1, total: STEPS.length })}</div>
         {#if step === 0}
-          <h2 id="wzh">Choose your language</h2>
-          <p class="muted">Text in the launcher. More languages arrive with later releases.</p>
-          <div class="opts">
-            {#each [["en", "English", "Default"], ["de", "Deutsch", "Coming with 1.3"], ["fr", "Français", "Coming with 1.3"]] as [v, l, h]}
-              <button class="opt" role="radio" aria-checked={lang === v} disabled={v !== "en"} onclick={() => (lang = v)}><b>{l}</b><span>{h}</span></button>
+          <h2 id="wzh">{t("wz.langTitle")}</h2>
+          <p class="muted">{t("wz.langIntro")}</p>
+          <div class="opts langs" role="radiogroup" aria-labelledby="wzh">
+            {#each LANGS as l}
+              <button class="opt" role="radio" aria-checked={i18n.lang === l} lang={l} onclick={() => void app.setLanguage(l)}><b>{LANG_NAMES[l]}</b>{#if l === "en"}<span>{t("wz.langDefault")}</span>{/if}</button>
             {/each}
           </div>
         {:else if step === 1}
-          <h2 id="wzh">Connect to the update feed</h2>
-          <p class="muted">Pre-filled from your installer. Paste the device token you were given; it is stored with Windows DPAPI, never in settings.</p>
+          <h2 id="wzh">{t("wz.feedTitle")}</h2>
+          <p class="muted">{t("wz.feedIntro")}</p>
           <div class="grid2">
-            <div class="field"><label for="furl">Feed address</label><input id="furl" class="input" bind:value={feedUrl} /></div>
-            <div class="field"><label for="ftok">Device token <span class="dim">(or sign in later)</span></label><input id="ftok" class="input" type="password" placeholder="bbfeed_…" bind:value={token} /></div>
+            <div class="field"><label for="furl">{t("settings.feedUrl")}</label><input id="furl" class="input" bind:value={feedUrl} /></div>
+            <div class="field"><label for="ftok">{t("wz.token")} <span class="dim">{t("wz.tokenLater")}</span></label><input id="ftok" class="input" type="password" placeholder="bbfeed_…" bind:value={token} /></div>
           </div>
           <div class="detect">
-            <button class="btn sm" onclick={testFeed}>{feedState === "checking" ? "Checking…" : "Test connection"}</button>
+            <button class="btn sm" onclick={testFeed}>{feedState === "checking" ? t("play.checking") : t("wz.testConn")}</button>
           </div>
           {#if feedState === "ok"}<p class="ok-line"><Icon name="shield" size={15} />{feedMsg}</p>{/if}
           {#if feedState === "fail"}<p class="error-text" role="alert">{feedMsg}</p>{/if}
         {:else if step === 2}
-          <h2 id="wzh">Where does the game come from?</h2>
+          <h2 id="wzh">{t("wz.sourceTitle")}</h2>
           <div class="opts three">
             <button class="opt" role="radio" aria-checked={mode === "adopt"} onclick={() => (mode = "adopt")}>
-              <Icon name="copy" size={22} /><b>Copy a game folder you have</b><span>{detected?.length ? "Recommended. " : ""}Copies an Atherion game folder into a new profile (never linked to it), so only the differences are downloaded. That folder is never modified.</span>
+              <Icon name="copy" size={22} /><b>{t("wz.adopt")}</b><span>{detected?.length ? `${t("wz.recommended")} ` : ""}{t("wz.adoptHint")}</span>
             </button>
             <button class="opt" role="radio" aria-checked={mode === "in-place"} onclick={() => (mode = "in-place")}>
-              <Icon name="folder" size={22} /><b>Manage in place</b><span>The chosen folder becomes the profile. Your WTF, add-ons and screenshots are kept.</span>
+              <Icon name="folder" size={22} /><b>{t("wz.inPlace")}</b><span>{t("wz.inPlaceHint")}</span>
             </button>
             <button class="opt" role="radio" aria-checked={mode === "full"} onclick={() => (mode = "full")}>
-              <Icon name="download" size={22} /><b>Download the game</b><span>{detected && !detected.length ? "Recommended. " : ""}The launcher installs the complete game into an empty folder and keeps it updated (about 43 GB).</span>
+              <Icon name="download" size={22} /><b>{t("wz.full")}</b><span>{detected && !detected.length ? `${t("wz.recommended")} ` : ""}{t("wz.fullHint")}</span>
             </button>
           </div>
           {#if mode !== "full"}
-            <div class="pk-l">Game folders found on this PC</div>
+            <div class="pk-l">{t("wz.found")}</div>
             {#if detected}
               {#each detected as d}
                 <button class="found" aria-pressed={path === d.path} onclick={() => (path = d.path)}>
@@ -166,21 +167,21 @@
                   {#if path === d.path}<Icon name="check" size={16} />{/if}
                 </button>
               {:else}
-                <p class="dim">None found. Pick the folder on the next step, or choose “Download the game”.</p>
+                <p class="dim">{t("wz.noneFound")}</p>
               {/each}
             {:else}
               <div class="skel h52"></div>
             {/if}
           {/if}
         {:else if step === 3}
-          <h2 id="wzh">{mode === "in-place" ? "Confirm the game folder" : "Choose the install folder"}</h2>
+          <h2 id="wzh">{mode === "in-place" ? t("wz.confirmFolder") : t("wz.chooseFolder")}</h2>
           <div class="pathrow">
             {#if mode === "in-place"}
-              <input class="input mono" aria-label="Game folder" bind:value={path} onchange={check} />
+              <input class="input mono" aria-label={t("wz.gameFolder")} bind:value={path} onchange={check} />
             {:else}
-              <input class="input mono" aria-label="Install folder" bind:value={target} onchange={check} />
+              <input class="input mono" aria-label={t("wz.installFolder")} bind:value={target} onchange={check} />
             {/if}
-            <button class="btn" onclick={check}><Icon name="folder" size={15} />Browse…</button>
+            <button class="btn" onclick={check}><Icon name="folder" size={15} />{t("common.browse")}</button>
           </div>
           <ul class="checks" aria-live="polite">
             {#if probing || !probe}
@@ -191,43 +192,43 @@
               {/each}
             {/if}
           </ul>
-          {#if probe?.ok}<p class="ok-line"><Icon name="disk" size={15} />{bytes(probe.freeBytes)} free · {probe.hardLinks ? "hard links supported: a second profile shares unchanged files with the first" : "no hard links: every profile is a full copy"}</p>{/if}
+          {#if probe?.ok}<p class="ok-line"><Icon name="disk" size={15} />{t("wz.free", { size: bytes(probe.freeBytes) })} · {probe.hardLinks ? t("wz.hardLinks") : t("wz.noHardLinks")}</p>{/if}
         {:else if step === 4}
-          <h2 id="wzh">Pick your profiles</h2>
-          <p class="muted">Each profile is its own folder with its own settings. The second shares every unchanged file with the first (hard links): editing such a file in one profile changes it in both; Repair restores it.</p>
+          <h2 id="wzh">{t("wz.profilesTitle")}</h2>
+          <p class="muted">{t("wz.profilesIntro")}</p>
           <div class="opts">
             <button class="opt prof" role="checkbox" aria-checked={profiles.includes("pristine")} onclick={() => toggleProfile("pristine")}>
-              <span class="pimg graded"><img src={art("ls-eastern-kingdoms", true)} use:artFallback alt="" /></span><b>Standard</b><span>The release as made for the realm. Fast on any PC.</span>
+              <span class="pimg graded"><img src={art("ls-eastern-kingdoms", true)} use:artFallback alt="" /></span><b>{t("profile.std")}</b><span>{t("wz.stdHint")}</span>
             </button>
             <button class="opt prof" role="checkbox" aria-checked={profiles.includes("hd")} onclick={() => toggleProfile("hd")}>
-              <span class="pimg graded"><img src={art("ls-molten-core", true)} use:artFallback alt="" /></span><b>Ultra-HD</b><span>Upscaled textures, HD models, DXVK, optional ReShade. +9.8 GB.</span>
+              <span class="pimg graded"><img src={art("ls-molten-core", true)} use:artFallback alt="" /></span><b>{t("profile.hd")}</b><span>{t("wz.hdHint")}</span>
             </button>
           </div>
         {:else}
-          <h2 id="wzh">Ready to install</h2>
+          <h2 id="wzh">{t("wz.readyTitle")}</h2>
           {#if plan}
             <div class="plan">
-              <div><span class="big num">{plan.filesFromSource.toLocaleString("en-US")}</span><span>files you already have</span></div>
-              <div><span class="big num">{plan.filesToDownload.toLocaleString("en-US")}</span><span>files to download</span></div>
-              <div><span class="big num">{bytes(plan.downloadBytes)}</span><span>download</span></div>
-              <div><span class="big num">~{duration(plan.etaSec)}</span><span>estimated time</span></div>
+              <div><span class="big num">{num(plan.filesFromSource)}</span><span>{t("wz.filesHave")}</span></div>
+              <div><span class="big num">{num(plan.filesToDownload)}</span><span>{t("wz.filesDownload")}</span></div>
+              <div><span class="big num">{bytes(plan.downloadBytes)}</span><span>{t("wz.download")}</span></div>
+              <div><span class="big num">~{duration(plan.etaSec)}</span><span>{t("wz.eta")}</span></div>
             </div>
-            <p class="ok-line"><Icon name="disk" size={15} />{plan.version ? `Release ${plan.version} · ` : ""}{plan.spaceNeeded ? `needs ${bytes(plan.spaceNeeded)} · ` : ""}{bytes(plan.freeBytes)} free on the target drive{plan.copiesFromSource ? " · files are copied from your game folder, never linked to it" : ""}</p>
+            <p class="ok-line"><Icon name="disk" size={15} />{plan.version ? `${t("wz.release", { v: plan.version })} · ` : ""}{plan.spaceNeeded ? `${t("wz.needs", { size: bytes(plan.spaceNeeded) })} · ` : ""}{t("wz.freeTarget", { size: bytes(plan.freeBytes) })}{plan.copiesFromSource ? ` · ${t("wz.copied")}` : ""}</p>
           {:else if planError}
             <p class="error-text" role="alert">{planError}</p>
           {:else}
             <div class="skel h110"></div>
-            <p class="dim">Checking your game folder to see what can be reused — this can take a minute.</p>
+            <p class="dim">{t("wz.planning")}</p>
           {/if}
         {/if}
       </div>
     {/key}
     <footer>
-      <button class="btn ghost" disabled={step === 0} onclick={() => (step = Math.max(0, step - 1))}><Icon name="chevLeft" size={15} />Back</button>
+      <button class="btn ghost" disabled={step === 0} onclick={() => (step = Math.max(0, step - 1))}><Icon name="chevLeft" size={15} />{t("nav.back")}</button>
       {#if step < STEPS.length - 1}
-        <button class="btn gold" disabled={!canNext} onclick={next}>Continue<Icon name="chevRight" size={15} /></button>
+        <button class="btn gold" disabled={!canNext} onclick={next}>{t("common.continue")}<Icon name="chevRight" size={15} /></button>
       {:else}
-        <button class="btn gold lg" disabled={!plan} onclick={install}><Icon name="download" size={16} />Install</button>
+        <button class="btn gold lg" disabled={!plan} onclick={install}><Icon name="download" size={16} />{t("play.install")}</button>
       {/if}
     </footer>
   </section>

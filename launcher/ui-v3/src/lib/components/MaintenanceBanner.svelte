@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "$lib/i18n";
   import { app } from "$lib/app.svelte";
   import { clock } from "$lib/format";
   import Icon from "./Icon.svelte";
@@ -11,9 +12,9 @@
   <div class="mb" role="status">
     <Icon name="clock" size={17} />
     <strong>{m.title}</strong>
-    <span class="msg">{m.message} Downtime about {m.durationMin} min.</span>
-    <span class="cd num">Restart in <b>{clock(left)}</b></span>
-    <button class="icon-btn" aria-label="Dismiss maintenance notice" onclick={() => (dismissed = true)}><Icon name="close" size={15} /></button>
+    <span class="msg">{m.message} {t("maint.downtime", { n: m.durationMin })}</span>
+    <span class="cd num">{t("maint.restartIn")} <b>{clock(left)}</b></span>
+    <button class="icon-btn" aria-label={t("maint.dismiss")} onclick={() => (dismissed = true)}><Icon name="close" size={15} /></button>
   </div>
 {/if}
 

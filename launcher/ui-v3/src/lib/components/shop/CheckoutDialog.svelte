@@ -1,4 +1,6 @@
 <script lang="ts">
+  import * as et from "$lib/i18n/engine-text";
+  import { t } from "$lib/i18n";
   // Checkout (spec §8.1, §13.5 #6-8): one confirmation. Review the lines, pick the character that receives them (no
   // realm step: one realm) or send them as a gift (recipient by character name + a 140-character message), see the total
   // and the balance after, confirm. The API prices everything again; one idempotency key per attempt makes a retry safe.
@@ -38,16 +40,16 @@
   const needsChar = $derived(mode === "me");
   const giftOk = $derived(engine.giftNameOk(to));
   const blocked = $derived.by(() => {
-    if (!lines.length) return "Your cart is empty.";
-    if (shop.offline) return engine.buyState(lines[0], { wallet: shop.wallet, signedIn: true, offline: true }).reason;
-    if (shop.wallet?.locked) return engine.lockedText("wallet_locked");
-    if (mode === "me" && lines.some((l) => l.owned)) return "Something in your order is already yours: remove it, or send the order as a gift.";
-    if (mode === "me" && lines.some((l) => !l.purchasable)) return "Something in your order can't be bought right now.";
-    if (mode === "gift" && !giftable) return "Not everything in your order can be sent as a gift.";
-    if (after < 0) return `You need ${engine.fmtDp(-after)} more.`;
-    if (needsChar && !guid) return "Pick the character that receives the order.";
-    if (mode === "gift" && !giftOk) return "Type the recipient's character name.";
-    if (mode === "gift" && chars.some((c) => c.name.toLowerCase() === to.trim().toLowerCase())) return engine.SHOP_UI_TEXT.own_account;
+    if (!lines.length) return t("co.empty");
+    if (shop.offline) return et.buyState(lines[0], { wallet: shop.wallet, signedIn: true, offline: true }).reason;
+    if (shop.wallet?.locked) return et.lockedText("wallet_locked");
+    if (mode === "me" && lines.some((l) => l.owned)) return t("co.owned");
+    if (mode === "me" && lines.some((l) => !l.purchasable)) return t("co.notBuyable");
+    if (mode === "gift" && !giftable) return t("co.notGiftable");
+    if (after < 0) return t("buy.needMore", { dp: et.fmtDp(-after) });
+    if (needsChar && !guid) return t("co.pickChar");
+    if (mode === "gift" && !giftOk) return t("co.typeRecipient");
+    if (mode === "gift" && chars.some((c) => c.name.toLowerCase() === to.trim().toLowerCase())) return t("shopUi.ownAccount");
     return "";
   });
   // a changed order is a new attempt (new idempotency key); the same order retried keeps its key
@@ -126,87 +128,87 @@
       order = await engine.shopOrderCancel(order.id);
       clearInterval(poll);
       void shop.refreshWallet();
-      app.toast("info", "Order cancelled. The Donation Points are back in your wallet.");
+      app.toast("info", t("co.cancelledToast"));
     } catch (e) {
       error = e as CommandError;
     }
   }
-  const st = $derived(order ? engine.ORDER_STATE[order.state] : null);
-  const title = $derived(order ? (order.state === "cancelled" ? "Order cancelled" : mode === "gift" ? "Gift sent" : "Order placed") : mode === "gift" ? "Send as a gift" : "Checkout");
+  const st = $derived(order ? et.orderState(order.state) : null);
+  const title = $derived(order ? (order.state === "cancelled" ? t("co.titleCancelled") : mode === "gift" ? t("co.titleGiftSent") : t("co.titlePlaced")) : mode === "gift" ? t("co.titleGift") : t("co.title"));
 </script>
 
-<Modal {title} eyebrow={shop.testMode ? "Test mode · no real money" : "Atherion Shop"} onclose={close} width={560}>
+<Modal {title} eyebrow={shop.testMode ? t("shop.testEyebrow") : t("notice.default.title")} onclose={close} width={560}>
   {#if !order}
-    <ul class="lines" aria-label="Items">
+    <ul class="lines" aria-label={t("co.items")}>
       {#each lines as l (l.sku)}
         <li>
           <ProductArt offer={l} size="thumb" />
           <span class="nm {qClass(l.quality)}">{l.name}</span>
           <Price dp={l.priceDp} list={l.listPriceDp} size="sm" />
-          {#if lines.length > 1 || co.fromCart}<button class="icon-btn" aria-label={`Remove ${l.name}`} onclick={() => remove(l.sku)}><Icon name="close" size={16} /></button>{/if}
+          {#if lines.length > 1 || co.fromCart}<button class="icon-btn" aria-label={t("co.remove", { name: l.name })} onclick={() => remove(l.sku)}><Icon name="close" size={16} /></button>{/if}
         </li>
       {:else}
-        <li class="emptyl"><Icon name="cart" size={18} />Your cart is empty. Add items with “Add to cart”.</li>
+        <li class="emptyl"><Icon name="cart" size={18} />{t("co.emptyHint")}</li>
       {/each}
     </ul>
 
     {#if lines.length}
       <div class="who">
-        <Segmented label="Who is it for" value={mode} options={[{ value: "me", label: "For me" }, { value: "gift", label: "As a gift", title: giftable ? "" : "Not everything here can be gifted" }]} onchange={(v) => (mode = v)} />
+        <Segmented label={t("co.whoFor")} value={mode} options={[{ value: "me", label: t("co.forMe") }, { value: "gift", label: t("co.asGift"), title: giftable ? "" : t("co.notAllGiftable") }]} onchange={(v) => (mode = v)} />
       </div>
       {#if mode === "me"}
         <div class="field">
-          <label for="co-char">Deliver to</label>
+          <label for="co-char">{t("co.deliverTo")}</label>
           <select id="co-char" class="input" bind:value={guid} aria-describedby="co-char-h">
-            {#each chars as c (c.guid)}<option value={c.guid}>{c.name} · level {c.level} {c.race} {c.cls[0].toUpperCase() + c.cls.slice(1)}{c.online ? " (online)" : ""}</option>{/each}
+            {#each chars as c (c.guid)}<option value={c.guid}>{c.name} · {t("char.levelRaceClass", { level: c.level, race: et.raceName(c.race), cls: et.className(c.cls) })}{c.online ? ` (${t("realm.online")})` : ""}</option>{/each}
           </select>
-          <span class="hint" id="co-char-h">{lines.some((l) => l.flags.includes("account_unlock")) ? "Collection items unlock for all your characters; items and services go to this one." : "Items go to this character's bags, or by mail when it is offline. Services apply at its next login."}</span>
+          <span class="hint" id="co-char-h">{lines.some((l) => l.flags.includes("account_unlock")) ? t("co.unlockHint") : t("co.itemsHint")}</span>
         </div>
       {:else}
         <div class="field">
-          <label for="co-to">Recipient (character name on Atherion)</label>
+          <label for="co-to">{t("co.recipient")}</label>
           <input id="co-to" class="input" autocomplete="off" maxlength="24" bind:value={to} aria-invalid={to.length > 0 && !giftOk} aria-describedby="co-to-h" />
-          <span class="hint" id="co-to-h">Delivered by in-game mail with your message. The recipient never sees your account name.</span>
+          <span class="hint" id="co-to-h">{t("co.recipientHint")}</span>
         </div>
         <div class="field">
-          <label for="co-msg">Message <span class="dim">(optional)</span></label>
+          <label for="co-msg">{t("chat.message")} <span class="dim">{t("common.optional")}</span></label>
           <textarea id="co-msg" class="input ta" maxlength={engine.GIFT_MESSAGE_MAX} rows="2" bind:value={msg} aria-describedby="co-msg-h"></textarea>
           <span class="hint num" id="co-msg-h" aria-live="polite">{msg.length} / {engine.GIFT_MESSAGE_MAX}</span>
         </div>
       {/if}
 
       <dl class="sum">
-        <div><dt>Total</dt><dd><Price dp={total} size="sm" /></dd></div>
-        <div><dt>Your balance</dt><dd class="num">{engine.fmtDp(balance)}</dd></div>
-        <div class="after" class:neg={after < 0}><dt>After this order</dt><dd class="num">{engine.fmtDp(after)}</dd></div>
+        <div><dt>{t("co.total")}</dt><dd><Price dp={total} size="sm" /></dd></div>
+        <div><dt>{t("bal.yours")}</dt><dd class="num">{et.fmtDp(balance)}</dd></div>
+        <div class="after" class:neg={after < 0}><dt>{t("co.after")}</dt><dd class="num">{et.fmtDp(after)}</dd></div>
       </dl>
     {/if}
-    {#if error}<p class="err" role="alert"><Icon name="xCircle" size={16} />{engine.shopErrorText(error)}</p>{:else if blocked && lines.length}<p class="why" role="note"><Icon name="info" size={15} />{blocked}</p>{/if}
+    {#if error}<p class="err" role="alert"><Icon name="xCircle" size={16} />{et.shopErrorText(error)}</p>{:else if blocked && lines.length}<p class="why" role="note"><Icon name="info" size={15} />{blocked}</p>{/if}
   {:else}
     <div class="done" aria-live="polite">
       <span class="ok-ic" class:cx={order.state === "cancelled"}><Icon name={order.state === "cancelled" ? "undo" : "checkCircle"} size={28} /></span>
       <div>
-        <b>{order.state === "cancelled" ? "Nothing was charged." : mode === "gift" ? `On its way to ${order.gift?.toCharacter}.` : `On its way to ${order.target?.name ?? "your account"}.`}</b>
+        <b>{order.state === "cancelled" ? t("co.nothingCharged") : t("co.onItsWay", { name: (mode === "gift" ? order.gift?.toCharacter : order.target?.name) ?? t("co.yourAccount") })}</b>
         <span class="state"><span class="dot" class:ok={st?.tone === "ok"} class:warn={st?.tone === "warn"} class:err={st?.tone === "err"}></span>{st?.label}</span>
-        <span class="dim num">Order {order.id} · {engine.fmtDp(order.totalDp)}</span>
+        <span class="dim num">{t("co.orderNo", { id: order.id })} · {et.fmtDp(order.totalDp)}</span>
       </div>
     </div>
     <ul class="lines small">
-      {#each order.lines as l (l.lineNo)}<li><span class="nm">{l.name}</span><span class="ls">{engine.LINE_STATE[l.state]}{l.detail ? ` · ${l.detail}` : ""}</span></li>{/each}
+      {#each order.lines as l (l.lineNo)}<li><span class="nm">{l.name}</span><span class="ls">{et.lineState(l.state)}{l.detail ? ` · ${l.detail}` : ""}</span></li>{/each}
     </ul>
-    {#if error}<p class="err" role="alert"><Icon name="xCircle" size={16} />{engine.shopErrorText(error)}</p>{/if}
+    {#if error}<p class="err" role="alert"><Icon name="xCircle" size={16} />{et.shopErrorText(error)}</p>{/if}
   {/if}
 
   {#snippet actions()}
     {#if !order}
-      <button class="btn ghost" onclick={close}>Cancel</button>
+      <button class="btn ghost" onclick={close}>{t("common.cancel")}</button>
       <button class="btn primary" bind:this={confirmBtn} disabled={!!blocked || busy} onclick={confirm} data-autofocus>
-        {#if busy}Placing order…{:else}{mode === "gift" ? "Send gift" : "Buy"} for {engine.fmtDp(total)}{/if}
+        {#if busy}{t("co.placing")}{:else}{t(mode === "gift" ? "co.sendGiftFor" : "co.buyFor", { dp: et.fmtDp(total) })}{/if}
       </button>
     {:else}
-      {#if undoLeft > 0 && order.state === "paid"}<button class="btn" onclick={undo}><Icon name="undo" size={16} />Undo ({undoLeft} s)</button>{/if}
-      <button class="btn" onclick={() => { close(); shop.open("orders"); }}>View order</button>
-      <button class="btn primary" bind:this={keepBtn} onclick={close} data-autofocus>Keep shopping</button>
+      {#if undoLeft > 0 && order.state === "paid"}<button class="btn" onclick={undo}><Icon name="undo" size={16} />{t("co.undo", { n: undoLeft })}</button>{/if}
+      <button class="btn" onclick={() => { close(); shop.open("orders"); }}>{t("co.viewOrder")}</button>
+      <button class="btn primary" bind:this={keepBtn} onclick={close} data-autofocus>{t("co.keepShopping")}</button>
     {/if}
   {/snippet}
 </Modal>

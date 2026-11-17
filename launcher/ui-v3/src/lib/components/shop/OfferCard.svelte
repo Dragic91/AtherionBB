@@ -1,27 +1,28 @@
 <script lang="ts">
+  import * as et from "$lib/i18n/engine-text";
+  import { t } from "$lib/i18n";
   // Product card (spec §13.1, Battle.net shop look): large product art (ProductArt: the offer render, the store's category
   // render on the category tint, or client key art), the item icon as a quality-ringed chip, name in the item-quality colour, category, price with
   // the sale strikethrough + countdown, badges (NEW, SALE −x %, OWNED, LOCKED, LIMITED, GIFT, TEST) and the wishlist
   // heart. The card's main button opens the detail; the heart is its own button (no nested controls). The grid passes
   // `tabindex` for its roving focus (arrow keys / controller).
   import { app } from "$lib/app.svelte";
-  import * as engine from "$lib/engine";
   import type { ShopCategory, ShopOffer } from "$lib/engine";
   import { shop } from "$lib/shop.svelte";
   import Icon from "../Icon.svelte";
   import Price from "./Price.svelte";
   import ProductArt from "./ProductArt.svelte";
-  import { KIND_LABEL, qClass } from "./quality";
+  import { kindLabel, qClass } from "./quality";
 
   let { offer, category, tabindex = 0, onopen }: { offer: ShopOffer; category?: ShopCategory; tabindex?: number; onopen: () => void } = $props();
-  const all = $derived(engine.offerBadges(offer, { test: false, now: app.now }));
+  const all = $derived(et.offerBadges(offer, { test: false, now: app.now }));
   // "gift" shows as a glyph in the meta line, so the art keeps at most two labels
   const badges = $derived(all.filter((b) => b.id !== "giftable").slice(0, 2));
   const giftable = $derived(all.some((b) => b.id === "giftable"));
-  const left = $derived(offer.sale ? engine.countdown(offer.sale.endsAt, app.now) : "");
+  const left = $derived(offer.sale ? et.countdown(offer.sale.endsAt, app.now) : "");
   const wished = $derived(shop.wish.has(offer.sku));
   const label = $derived(
-    [offer.name, category?.name, offer.priceDp != null ? `${offer.priceDp} Donation Points` : "", ...all.map((b) => b.sr), left && left !== "ended" ? `sale ends in ${left}` : ""].filter(Boolean).join(", "),
+    [offer.name, category?.name, offer.priceDp != null ? t("price.dpSr", { n: offer.priceDp }) : "", ...all.map((b) => b.sr), left && left !== "ended" ? t("card.saleEnds", { t: left }) : ""].filter(Boolean).join(", "),
   );
 </script>
 
@@ -35,12 +36,12 @@
       </span>
     {/if}
   </div>
-  <button class="heart" class:on={wished} aria-pressed={wished} aria-label={wished ? `Remove ${offer.name} from your wishlist` : `Add ${offer.name} to your wishlist`} title={wished ? "On your wishlist" : "Add to wishlist"} onclick={() => shop.toggleWish(offer)}>
+  <button class="heart" class:on={wished} aria-pressed={wished} aria-label={wished ? t("wish.removeNamed", { name: offer.name }) : t("wish.addNamed", { name: offer.name })} title={wished ? t("wish.on") : t("wish.add")} onclick={() => shop.toggleWish(offer)}>
     <Icon name="heart" size={16} stroke={2} class="hi" />
   </button>
   <div class="body" aria-hidden="true">
     <span class="name {qClass(offer.quality)}">{offer.name}</span>
-    <span class="meta">{category?.name ?? KIND_LABEL[offer.kind]}{offer.flags.includes("account_unlock") ? " · all characters" : ""}{#if giftable}<span class="gi" title="Can be sent as a gift"><Icon name="gift" size={12} /></span>{/if}</span>
+    <span class="meta">{category?.name ?? kindLabel(offer.kind)}{offer.flags.includes("account_unlock") ? ` · ${t("card.allChars")}` : ""}{#if giftable}<span class="gi" title={t("badge.giftSr")}><Icon name="gift" size={12} /></span>{/if}</span>
     <span class="foot">
       <Price dp={offer.priceDp} list={offer.listPriceDp} vp={offer.priceVp} size="sm" />
       {#if left && left !== "ended"}<span class="left num" title={offer.sale?.label}><Icon name="timer" size={12} />{left}</span>{/if}

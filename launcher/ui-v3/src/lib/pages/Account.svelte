@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { className, raceName } from "$lib/i18n/engine-text";
+  import { t, tk, tn } from "$lib/i18n";
   import Avatar from "$lib/components/Avatar.svelte";
   // Account: characters (search, filters, sort, card/list, services, soft delete/restore),
   // profile & security, saved accounts quick-switch.
@@ -6,7 +8,7 @@
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { CharacterFull, CharService, ClassId, CommandError, DeletedCharacter, SavedAccount } from "$lib/engine";
-  import { ago, cap, date } from "$lib/format";
+  import { ago, date } from "$lib/format";
   import { onMount } from "svelte";
   import Icon from "$lib/components/Icon.svelte";
   import Popover from "$lib/components/Popover.svelte";
@@ -38,13 +40,13 @@
       )
       .sort((a, b) => (sort === "level" ? b.level - a.level : sort === "name" ? a.name.localeCompare(b.name) : sort === "cls" ? a.cls.localeCompare(b.cls) : sort === "zone" ? a.zone.localeCompare(b.zone) : a.lastSeen - b.lastSeen)),
   );
-  const svcLabel: Record<CharService, string> = { rename: "Rename", faction: "Faction change", race: "Race change", customize: "Re-customize" };
+  const svcLabel = $derived<Record<CharService, string>>({ rename: t("acct.svc.rename"), faction: t("acct.svc.faction"), race: t("acct.svc.race"), customize: t("acct.svc.customize") });
 
   async function service(c: CharacterFull, s: CharService, close: () => void) {
     close();
     try {
       chars = await engine.characterService(c.guid, s);
-      app.toast("success", `${svcLabel[s]} queued for ${c.name} — finish it at the character screen`);
+      app.toast("success", t("acct.svcQueued", { svc: svcLabel[s], name: c.name }));
     } catch (e) {
       app.toast("warn", (e as CommandError).message);
     }
@@ -54,7 +56,7 @@
       await engine.characterDelete(c.guid);
       confirmDelete = null;
       await load();
-      app.toast("info", `${c.name} moved to deleted characters`);
+      app.toast("info", t("acct.deletedToast", { name: c.name }));
     } catch (e) {
       app.toast("warn", (e as CommandError).message);
     }
@@ -65,7 +67,7 @@
     try {
       const r = await engine.characterUnstuck(c.guid);
       chars = await engine.charactersGet();
-      app.toast("success", `${c.name} was moved to the hearthstone bind point${r.zone ? ` in ${r.zone}` : ""}`);
+      app.toast("success", r.zone ? t("acct.unstuckZone", { name: c.name, zone: r.zone }) : t("acct.unstuck", { name: c.name }));
     } catch (e) {
       app.toast("warn", (e as CommandError).message);
     }
@@ -74,7 +76,7 @@
     try {
       await engine.characterRestore(d.guid);
       await load();
-      app.toast("success", `${d.name} restored`);
+      app.toast("success", t("acct.restored", { name: d.name }));
     } catch (e) {
       app.toast("warn", (e as CommandError).message);
     }
@@ -87,11 +89,11 @@
   let pwErr = $state("");
   async function changePw(e: SubmitEvent) {
     e.preventDefault();
-    pwErr = newPw !== newPw2 ? "The new passwords do not match." : "";
+    pwErr = newPw !== newPw2 ? t("acct.pwMismatch") : "";
     if (pwErr) return;
     try {
       await engine.accountChangePassword(oldPw, newPw);
-      app.toast("success", "Password changed — other sessions were signed out");
+      app.toast("success", t("acct.pwChanged"));
       oldPw = newPw = newPw2 = "";
     } catch (err) {
       pwErr = (err as CommandError).message;
@@ -104,37 +106,37 @@
     <div class="who">
       <span class="avatar xl"><Avatar size={32} /></span>
       <div>
-        <div class="eyebrow">Game account</div>
+        <div class="eyebrow">{t("acct.eyebrow")}</div>
         <h1 class="h-display">{app.session?.account.name}</h1>
-        <p>{chars?.length ?? "…"} characters · signed in on {app.session?.deviceName || "this PC"} · session until {app.session?.expiresAt ? date(app.session.expiresAt) : "—"}</p>
+        <p>{chars ? tn("acct.chars", chars.length) : "…"} · {t("acct.signedInOn", { device: app.session?.deviceName || t("acct.thisPc") })} · {t("acct.sessionUntil", { date: app.session?.expiresAt ? date(app.session.expiresAt) : "—" })}</p>
       </div>
     </div>
-    <Segmented label="Account section" value={tab} options={[{ value: "characters", label: "Characters" }, { value: "security", label: "Profile & security" }, { value: "accounts", label: "Saved accounts" }]} onchange={(v) => (tab = v)} />
+    <Segmented label={t("acct.section")} value={tab} options={[{ value: "characters", label: t("game.characters") }, { value: "security", label: t("acct.security") }, { value: "accounts", label: t("acct.saved") }]} onchange={(v) => (tab = v)} />
   </header>
 
   {#if tab === "characters"}
     <div class="toolbar">
       <div class="search-box">
         <Icon name="search" />
-        <label class="sr-only" for="cq">Search characters</label>
-        <input id="cq" class="input" placeholder="Name, race, class, zone or guild" bind:value={q} />
+        <label class="sr-only" for="cq">{t("armory.search")}</label>
+        <input id="cq" class="input" placeholder={t("acct.searchPlaceholder")} bind:value={q} />
       </div>
-      <label class="sr-only" for="cls">Class</label>
+      <label class="sr-only" for="cls">{t("stats.col.class")}</label>
       <select id="cls" class="input sel" bind:value={cls}>
-        <option value="all">All classes</option>
-        {#each ["warrior", "paladin", "hunter", "rogue", "priest", "shaman", "mage", "warlock", "druid"] as c}<option value={c}>{cap(c)}</option>{/each}
+        <option value="all">{t("acct.allClasses")}</option>
+        {#each ["warrior", "paladin", "hunter", "rogue", "priest", "shaman", "mage", "warlock", "druid"] as c}<option value={c}>{className(c)}</option>{/each}
       </select>
-      <label class="sr-only" for="sort">Sort</label>
+      <label class="sr-only" for="sort">{t("browse.sort")}</label>
       <select id="sort" class="input sel" bind:value={sort}>
-        <option value="level">Sort: level</option><option value="name">Sort: name</option><option value="cls">Sort: class</option><option value="zone">Sort: zone</option><option value="oldest">Sort: oldest seen</option>
+        <option value="level">{t("acct.sort.level")}</option><option value="name">{t("acct.sort.name")}</option><option value="cls">{t("acct.sort.class")}</option><option value="zone">{t("acct.sort.zone")}</option><option value="oldest">{t("acct.sort.oldest")}</option>
       </select>
-      <div class="viewtog" role="group" aria-label="View">
-        <button class="icon-btn" aria-label="Card view" aria-pressed={view === "cards"} onclick={() => (view = "cards")}><Icon name="grid" /></button>
-        <button class="icon-btn" aria-label="List view" aria-pressed={view === "list"} onclick={() => (view = "list")}><Icon name="list" /></button>
+      <div class="viewtog" role="group" aria-label={t("acct.view")}>
+        <button class="icon-btn" aria-label={t("acct.cardView")} aria-pressed={view === "cards"} onclick={() => (view = "cards")}><Icon name="grid" /></button>
+        <button class="icon-btn" aria-label={t("acct.listView")} aria-pressed={view === "list"} onclick={() => (view = "list")}><Icon name="list" /></button>
       </div>
     </div>
-    <div class="toolbar" role="group" aria-label="Status filter">
-      {#each [["all", "All"], ["online", "Online"], ["max", "Level 60"], ["leveling", "Levelling"], ["service", "Pending service"], ["guild", "In a guild"], ["idle", "Idle 30+ days"]] as const as [v, l]}
+    <div class="toolbar" role="group" aria-label={t("acct.statusFilter")}>
+      {#each [["all", t("browse.ownAll")], ["online", t("realm.onlineCap")], ["max", t("stats.tile.level", { n: 60 })], ["leveling", t("acct.f.leveling")], ["service", t("acct.f.service")], ["guild", t("acct.f.guild")], ["idle", t("acct.f.idle")]] as const as [v, l]}
         <button class="chip" aria-pressed={filter === v} onclick={() => (filter = v)}>{l}</button>
       {/each}
     </div>
@@ -142,7 +144,7 @@
     {#if !chars}
       <div class="cards">{#each Array(6) as _}<div class="skel card-skel"></div>{/each}</div>
     {:else if !shown.length}
-      <div class="empty panel"><Icon name="users" size={28} />No characters match these filters.</div>
+      <div class="empty panel"><Icon name="users" size={28} />{t("acct.noMatch")}</div>
     {:else}
       <div class={view === "cards" ? "cards" : "rows"}>
         {#each shown as c (c.guid)}
@@ -150,29 +152,29 @@
             {#if view === "cards"}<div class="banner" aria-hidden="true"><img src={specArt(c.cls)} use:artFallback alt="" loading="lazy" decoding="async" /></div>{/if}
             <div class="crest" aria-hidden="true"><span class="ini cls-{c.cls}"><Avatar cls={c.cls} size={view === "cards" ? 40 : 22} /></span><img src={view === "cards" ? crest(c.cls) : crestIcon(c.cls)} use:artFallback alt="" /></div>
             <div class="ci">
-              <h2 class="cn-h">{c.name}{#if c.online}<span class="on"><i class="pres online"></i>Online</span>{/if}</h2>
-              <div class="cl">Level {c.level} {c.race} <span class="cc">{cap(c.cls)}</span></div>
+              <h2 class="cn-h">{c.name}{#if c.online}<span class="on"><i class="pres online"></i>{t("realm.onlineCap")}</span>{/if}</h2>
+              <div class="cl">{t("armory.level", { n: c.level })} {raceName(c.race)} <span class="cc">{className(c.cls)}</span></div>
               <div class="cz"><Icon name="mountain" size={12} />{c.zone}{#if c.guild}{" · "}&lt;{c.guild}&gt;{/if}</div>
-              {#if view === "cards"}<div class="cs dim">{c.faction} · {c.lastSeen ? `last seen ${ago(c.lastSeen, app.now)}` : "not played yet"}</div>{/if}
-              {#if c.pendingService}<div class="svc"><Icon name="clock" size={12} />{svcLabel[c.pendingService]} pending — log in to finish</div>{/if}
+              {#if view === "cards"}<div class="cs dim">{tk(`faction.${c.faction.toLowerCase()}`, c.faction)} · {c.lastSeen ? t("acct.lastSeen", { ago: ago(c.lastSeen, app.now) }) : t("acct.notPlayed")}</div>{/if}
+              {#if c.pendingService}<div class="svc"><Icon name="clock" size={12} />{t("acct.svcPending", { svc: svcLabel[c.pendingService] })}</div>{/if}
             </div>
             <div class="ca">
               {#if confirmDelete === c.guid}
-                <span class="dim small">Delete {c.name}? Restorable for 30 days.</span>
-                <button class="btn sm ghost" onclick={() => (confirmDelete = null)}>Cancel</button>
-                <button class="btn sm danger" onclick={() => del(c)}>Delete</button>
+                <span class="dim small">{t("acct.confirmDelete", { name: c.name })}</span>
+                <button class="btn sm ghost" onclick={() => (confirmDelete = null)}>{t("common.cancel")}</button>
+                <button class="btn sm danger" onclick={() => del(c)}>{t("acct.delete")}</button>
               {:else}
-                <Popover label={`Services for ${c.name}`} textTrigger width={220} buttonClass="btn sm">
-                  {#snippet trigger()}Services<Icon name="chevDown" size={13} />{/snippet}
+                <Popover label={t("acct.servicesFor", { name: c.name })} textTrigger width={220} buttonClass="btn sm">
+                  {#snippet trigger()}{t("acct.services")}<Icon name="chevDown" size={13} />{/snippet}
                   {#snippet children(close)}
-                    <div class="mi-head">Apply to {c.name}</div>
+                    <div class="mi-head">{t("acct.applyTo", { name: c.name })}</div>
                     {#each Object.entries(svcLabel) as [k, l]}
                       <button class="mi" onclick={() => service(c, k as CharService, close)}><span class="grow">{l}</span></button>
                     {/each}
-                    <button class="mi" onclick={() => unstuck(c, close)}><span class="grow">Unstuck (teleport to hearth)</span></button>
+                    <button class="mi" onclick={() => unstuck(c, close)}><span class="grow">{t("acct.unstuckMenu")}</span></button>
                   {/snippet}
                 </Popover>
-                <button class="icon-btn" aria-label={`Delete ${c.name}`} title="Delete (restorable)" onclick={() => (confirmDelete = c.guid)}><Icon name="trash" size={16} /></button>
+                <button class="icon-btn" aria-label={t("acct.deleteNamed", { name: c.name })} title={t("acct.deleteTip")} onclick={() => (confirmDelete = c.guid)}><Icon name="trash" size={16} /></button>
               {/if}
             </div>
           </article>
@@ -182,13 +184,13 @@
 
     {#if deleted.length}
       <section class="panel pad del" aria-labelledby="delh">
-        <div class="section-head"><h2 class="h-section" id="delh">Deleted characters</h2></div>
+        <div class="section-head"><h2 class="h-section" id="delh">{t("acct.deleted")}</h2></div>
         {#each deleted as d (d.guid)}
           <div class="drow cls-{d.cls}">
-            <b class="cn">{d.name}</b><span class="dim">Level {d.level} {d.race} {cap(d.cls)}</span>
+            <b class="cn">{d.name}</b><span class="dim">{t("armory.level", { n: d.level })} {raceName(d.race)} {className(d.cls)}</span>
             <span class="grow"></span>
-            {#if d.purgeAt}<span class="dim small">removed for good in {Math.ceil((d.purgeAt - app.now) / 86_400_000)} days</span>{/if}
-            <button class="btn sm" onclick={() => restore(d)}><Icon name="restore" size={14} />Restore</button>
+            {#if d.purgeAt}<span class="dim small">{tn("acct.purgeIn", Math.ceil((d.purgeAt - app.now) / 86_400_000))}</span>{/if}
+            <button class="btn sm" onclick={() => restore(d)}><Icon name="restore" size={14} />{t("settings.restore")}</button>
           </div>
         {/each}
       </section>
@@ -196,44 +198,44 @@
   {:else if tab === "security"}
     <div class="two">
       <section class="panel pad">
-        <h2 class="h-section">Session</h2>
+        <h2 class="h-section">{t("acct.session")}</h2>
         <dl class="kv">
-          <div><dt>Account</dt><dd>{app.session?.account.name}</dd></div>
-          <div><dt>This device</dt><dd>{app.session?.deviceName}</dd></div>
-          <div><dt>Session expires</dt><dd>{app.session?.expiresAt ? date(app.session.expiresAt) : "—"}</dd></div>
-          <div><dt>Feed access</dt><dd>{app.session?.feedToken.channels.map((c) => (c === "stable" ? "Live" : "PTR")).join(" + ")}</dd></div>
-          <div><dt>Stored with</dt><dd>Windows DPAPI (this user only)</dd></div>
+          <div><dt>{t("welcome.account")}</dt><dd>{app.session?.account.name}</dd></div>
+          <div><dt>{t("acct.thisDevice")}</dt><dd>{app.session?.deviceName}</dd></div>
+          <div><dt>{t("acct.sessionExpires")}</dt><dd>{app.session?.expiresAt ? date(app.session.expiresAt) : "—"}</dd></div>
+          <div><dt>{t("acct.feedAccess")}</dt><dd>{app.session?.feedToken.channels.map((c) => (c === "stable" ? "Live" : "PTR")).join(" + ")}</dd></div>
+          <div><dt>{t("acct.storedWith")}</dt><dd>{t("acct.dpapi")}</dd></div>
         </dl>
-        <button class="btn danger" onclick={async () => { await engine.authLogout(); app.session = null; }}><Icon name="logout" size={15} />Sign out of this PC</button>
+        <button class="btn danger" onclick={async () => { await engine.authLogout(); app.session = null; }}><Icon name="logout" size={15} />{t("acct.signOutPc")}</button>
       </section>
       <section class="panel pad">
-        <h2 class="h-section">Change password</h2>
+        <h2 class="h-section">{t("acct.changePw")}</h2>
         <form class="pw" onsubmit={changePw}>
-          <div class="field"><label for="op">Current password</label><input id="op" class="input" type="password" autocomplete="current-password" bind:value={oldPw} /></div>
-          <div class="field"><label for="np">New password</label><input id="np" class="input" type="password" autocomplete="new-password" bind:value={newPw} aria-invalid={!!pwErr} aria-describedby="nph" /><span class="hint" id="nph">At least 8 characters. Signs out your other devices.</span></div>
-          <div class="field"><label for="np2">Repeat new password</label><input id="np2" class="input" type="password" autocomplete="new-password" bind:value={newPw2} aria-invalid={!!pwErr} /></div>
+          <div class="field"><label for="op">{t("acct.currentPw")}</label><input id="op" class="input" type="password" autocomplete="current-password" bind:value={oldPw} /></div>
+          <div class="field"><label for="np">{t("acct.newPw")}</label><input id="np" class="input" type="password" autocomplete="new-password" bind:value={newPw} aria-invalid={!!pwErr} aria-describedby="nph" /><span class="hint" id="nph">{t("acct.newPwHint")}</span></div>
+          <div class="field"><label for="np2">{t("acct.repeatPw")}</label><input id="np2" class="input" type="password" autocomplete="new-password" bind:value={newPw2} aria-invalid={!!pwErr} /></div>
           {#if pwErr}<p class="error-text" role="alert">{pwErr}</p>{/if}
-          <button class="btn gold">Change password</button>
+          <button class="btn gold">{t("acct.changePw")}</button>
         </form>
       </section>
     </div>
   {:else}
     <section class="panel pad">
-      <h2 class="h-section">Saved accounts</h2>
-      <p class="dim small">Switch in one click — each keeps its own session. Passwords are never saved.</p>
+      <h2 class="h-section">{t("acct.saved")}</h2>
+      <p class="dim small">{t("acct.savedHint")}</p>
       <div class="accts">
         {#each saved as a}
           <div class="acct-row">
             <span class="avatar"><Avatar size={18} /></span>
-            <span class="at"><b>{a.name}</b><span class="dim">Last used {ago(a.lastUsed, app.now)}</span></span>
-            {#if a.name === app.session?.account.name}<span class="cur">Active</span>{:else}
-              <button class="btn sm" onclick={async () => { app.session = await engine.accountSwitch(a.name); app.toast("success", `Switched to ${a.name}`); }}><Icon name="swap" size={14} />Switch</button>
+            <span class="at"><b>{a.name}</b><span class="dim">{t("welcome.lastUsed", { ago: ago(a.lastUsed, app.now) })}</span></span>
+            {#if a.name === app.session?.account.name}<span class="cur">{t("acct.active")}</span>{:else}
+              <button class="btn sm" onclick={async () => { app.session = await engine.accountSwitch(a.name); app.toast("success", t("acct.switched", { name: a.name })); }}><Icon name="swap" size={14} />{t("acct.switch")}</button>
             {/if}
-            <button class="icon-btn" aria-label={`Forget ${a.name}`} onclick={async () => (saved = await engine.accountForget(a.name))}><Icon name="trash" size={15} /></button>
+            <button class="icon-btn" aria-label={t("acct.forget", { name: a.name })} onclick={async () => (saved = await engine.accountForget(a.name))}><Icon name="trash" size={15} /></button>
           </div>
         {/each}
       </div>
-      <button class="btn" onclick={() => (app.session = null)}><Icon name="plus" size={15} />Add account</button>
+      <button class="btn" onclick={() => (app.session = null)}><Icon name="plus" size={15} />{t("acct.add")}</button>
     </section>
   {/if}
 </div>

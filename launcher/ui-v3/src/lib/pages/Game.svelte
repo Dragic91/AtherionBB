@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { className } from "$lib/i18n/engine-text";
+  import { t, tn } from "$lib/i18n";
   // Game page (Battle.net game-tab layout): a game-tinted rounded panel with the key art, the logo top-left and
   // "View less"; on the right "Game version & account" with the version picker, the blue Play button + gear and the
   // version line; a title row with outlined shortcut buttons; then a lighter "Featured" panel with large cards.
@@ -8,7 +10,7 @@
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
   import type { CharacterFull, DevFeedEntry } from "$lib/engine";
-  import { ago, cap, duration, shortDate } from "$lib/format";
+  import { ago, duration, shortDate } from "$lib/format";
   import { onMount } from "svelte";
   import Icon, { type IconName } from "$lib/components/Icon.svelte";
   import Logo from "$lib/components/Logo.svelte";
@@ -29,14 +31,14 @@
   const locked = $derived(e?.play === "Updating" || e?.play === "GameRunning" || e?.play === "Launching");
   const channel = $derived(app.settings?.channel ?? "stable");
   const profile = $derived(app.settings?.activeProfile ?? "pristine");
-  const realmText = $derived(!r ? "Checking realm…" : r.online === "online" ? (r.source === "tcp-probe" ? "Realm online" : `Realm online · ${r.playersOnline} playing`) : r.online === "login-only" ? "Login server only" : r.online === "offline" ? "Realm offline" : "Realm status unknown");
+  const realmText = $derived(!r ? t("game.checkingRealm") : r.online === "online" ? (r.source === "tcp-probe" ? t("game.realmOnline") : `${t("game.realmOnline")} · ${tn("game.playing", r.playersOnline)}`) : r.online === "login-only" ? t("realm.loginOnly") : r.online === "offline" ? t("game.realmOffline") : t("game.realmUnknown"));
 
-  const shortcuts: { id: Page; label: string; icon: IconName }[] = [
-    { id: "patchnotes", label: "Patch Notes", icon: "scroll" },
-    { id: "addons", label: "Add-ons", icon: "puzzle" },
-    { id: "account", label: "Characters", icon: "users" },
-    { id: "screenshots", label: "Screenshots", icon: "image" },
-  ];
+  const shortcuts = $derived<{ id: Page; label: string; icon: IconName }[]>([
+    { id: "patchnotes", label: t("page.patchnotes"), icon: "scroll" },
+    { id: "addons", label: t("page.addons"), icon: "puzzle" },
+    { id: "account", label: t("game.characters"), icon: "users" },
+    { id: "screenshots", label: t("page.screenshots"), icon: "image" },
+  ]);
 </script>
 
 <div class="game">
@@ -50,44 +52,44 @@
         <Logo variant="lockup" size={app.heroCollapsed ? 26 : 40} />
         {#if !app.heroCollapsed}
           <div class="chips">
-            <span class="chip-s"><span class="dot" class:ok={r?.online === "online"} class:warn={r?.online === "login-only"} class:err={r?.online === "offline"}></span>{realmText}{#if r?.online === "online" && r.source !== "tcp-probe"}{" · up "}{duration(r.uptimeSec)}{/if}</span>
-            {#if r && !r.dbcMatch}<span class="chip-s warn"><Icon name="alert" size={14} />Client and server data differ — update</span>{/if}
+            <span class="chip-s"><span class="dot" class:ok={r?.online === "online"} class:warn={r?.online === "login-only"} class:err={r?.online === "offline"}></span>{realmText}{#if r?.online === "online" && r.source !== "tcp-probe"}{" · "}{t("game.up", { t: duration(r.uptimeSec) })}{/if}</span>
+            {#if r && !r.dbcMatch}<span class="chip-s warn"><Icon name="alert" size={14} />{t("realm.dbcDiffer")}</span>{/if}
             {#if last}
-              <button class="chip-s link cls-{last.cls}" onclick={() => app.go("account")}><i class="cdot"></i>Last played: <b>{last.name}</b> · {last.level} {cap(last.cls)} · {last.online ? "online" : ago(last.lastSeen, app.now)}</button>
+              <button class="chip-s link cls-{last.cls}" onclick={() => app.go("account")}><i class="cdot"></i>{t("game.lastPlayed")} <b>{last.name}</b> · {last.level} {className(last.cls)} · {last.online ? t("realm.online") : ago(last.lastSeen, app.now)}</button>
             {/if}
           </div>
         {/if}
         <button class="less-btn" aria-expanded={!app.heroCollapsed} onclick={() => (app.heroCollapsed = !app.heroCollapsed)}>
-          <span class="tri" class:down={app.heroCollapsed} aria-hidden="true"></span>{app.heroCollapsed ? "View More" : "View Less"}
+          <span class="tri" class:down={app.heroCollapsed} aria-hidden="true"></span>{app.heroCollapsed ? t("game.viewMore") : t("game.viewLess")}
         </button>
       </div>
 
       <div class="right">
-        <div class="caps gv">Game version &amp; account</div>
-        <Popover label="Game version and profile" textTrigger width={300} buttonClass={`ver-card${locked ? " locked" : ""}`}>
+        <div class="caps gv">{t("game.versionAccount")}</div>
+        <Popover label={t("game.versionProfile")} textTrigger width={300} buttonClass={`ver-card${locked ? " locked" : ""}`}>
           {#snippet trigger()}
             <Logo variant="mark" size={34} />
             <span class="vc-t">
               <span class="vc-n">Atherion {channel === "test" ? "PTR" : "Live"}</span>
-              <span class="vc-s">{#if e?.installedChannel && e.installedChannel !== channel}{e.installedChannel === "test" ? "PTR" : "Live"} build installed{:else}{profile === "hd" ? "Ultra-HD" : "Standard"} · {app.session?.account.name ?? "—"}{/if}</span>
+              <span class="vc-s">{#if e?.installedChannel && e.installedChannel !== channel}{t("game.buildInstalled", { channel: e.installedChannel === "test" ? "PTR" : "Live" })}{:else}{profile === "hd" ? t("profile.hd") : t("profile.std")} · {app.session?.account.name ?? "—"}{/if}</span>
             </span>
             <Icon name="chevRight" size={22} stroke={2} />
           {/snippet}
           {#snippet children(close)}
-            <div class="mi-head">Game version</div>
-            {#each [["stable", "Atherion Live", "Live realm · stable channel"], ["test", "Atherion PTR", "Public test realm · test channel"]] as [v, n, s]}
+            <div class="mi-head">{t("game.version")}</div>
+            {#each [["stable", "Atherion Live", t("game.liveSub")], ["test", "Atherion PTR", t("game.ptrSub")]] as [v, n, s]}
               <button class="mi" role="menuitemradio" aria-checked={channel === v} disabled={locked} onclick={() => { close(); app.switchChannel(v as "stable" | "test", "version-menu"); }}>
                 <Logo variant="mark" size={22} /><span class="grow"><b>{n}</b><br /><span class="dim">{s}</span></span>{#if channel === v}<Icon name="check" size={16} />{/if}
               </button>
             {/each}
             <div class="mi-sep"></div>
-            <div class="mi-head">Client profile</div>
-            {#each [["pristine", "Standard", "Original textures and models"], ["hd", "Ultra-HD", "HD textures, models, DXVK"]] as [v, n, s]}
+            <div class="mi-head">{t("game.clientProfile")}</div>
+            {#each [["pristine", t("profile.std"), t("game.stdSub")], ["hd", t("profile.hd"), t("game.hdSub")]] as [v, n, s]}
               <button class="mi" role="menuitemradio" aria-checked={profile === v} disabled={locked} onclick={() => { close(); app.switchProfile(v as "pristine" | "hd"); }}>
                 <Icon name={v === "hd" ? "spark" : "mountain"} size={16} /><span class="grow"><b>{n}</b><br /><span class="dim">{s}</span></span>{#if profile === v}<Icon name="check" size={16} />{/if}
               </button>
             {/each}
-            {#if locked}<div class="mi-head">Locked while the game runs or updates</div>{/if}
+            {#if locked}<div class="mi-head">{t("game.locked")}</div>{/if}
           {/snippet}
         </Popover>
         <PlayButton />
@@ -100,23 +102,23 @@
         {#each shortcuts as s}
           <button class="btn sm tinted" onclick={() => app.go(s.id)}><Icon name={s.icon} size={15} />{s.label}</button>
         {/each}
-        <Popover label="More" width={240} buttonClass="btn sm tinted dots">
+        <Popover label={t("common.more")} width={240} buttonClass="btn sm tinted dots">
           {#snippet trigger()}<Icon name="dots" size={16} stroke={2.4} />{/snippet}
           {#snippet children(close)}
-            <button class="mi" onclick={() => { close(); app.go("stats"); }}><Icon name="chart" size={16} /><span class="grow">Stats</span></button>
-            <button class="mi" onclick={() => { close(); app.go("diagnostics"); }}><Icon name="wrench" size={16} /><span class="grow">Tools &amp; diagnostics</span></button>
-            <button class="mi" onclick={() => { close(); app.go("armory"); }}><Icon name="helm" size={16} /><span class="grow">Armory</span></button>
-            <button class="mi" onclick={() => { close(); app.go("database"); }}><Icon name="book" size={16} /><span class="grow">World database</span></button>
+            <button class="mi" onclick={() => { close(); app.go("stats"); }}><Icon name="chart" size={16} /><span class="grow">{t("page.stats")}</span></button>
+            <button class="mi" onclick={() => { close(); app.go("diagnostics"); }}><Icon name="wrench" size={16} /><span class="grow">{t("menu.tools")}</span></button>
+            <button class="mi" onclick={() => { close(); app.go("armory"); }}><Icon name="helm" size={16} /><span class="grow">{t("page.armory")}</span></button>
+            <button class="mi" onclick={() => { close(); app.go("database"); }}><Icon name="book" size={16} /><span class="grow">{t("game.worldDb")}</span></button>
             <div class="mi-sep"></div>
-            <button class="mi" onclick={() => { close(); engine.openExternal("website"); }}><Icon name="external" size={16} /><span class="grow">Website</span></button>
-            <button class="mi" onclick={() => { close(); engine.openFolder("screenshots"); }}><Icon name="folder" size={16} /><span class="grow">Open screenshots folder</span></button>
+            <button class="mi" onclick={() => { close(); engine.openExternal("website"); }}><Icon name="external" size={16} /><span class="grow">{t("game.website")}</span></button>
+            <button class="mi" onclick={() => { close(); engine.openFolder("screenshots"); }}><Icon name="folder" size={16} /><span class="grow">{t("game.openShots")}</span></button>
           {/snippet}
         </Popover>
       </div>
     </div>
 
     <section class="featured" aria-labelledby="feat">
-      <div class="f-head"><h2 id="feat" class="caps">Featured</h2><button class="btn sm" onclick={() => app.go("news")}>More</button></div>
+      <div class="f-head"><h2 id="feat" class="caps">{t("home.featured")}</h2><button class="btn sm" onclick={() => app.go("news")}>{t("common.more")}</button></div>
       <div class="f-cards">
         {#if app.news}
           {#each app.news.slice(0, 3) as n (n.id)}
@@ -129,7 +131,7 @@
     </section>
 
     <section class="featured" aria-labelledby="upd">
-      <div class="f-head"><h2 id="upd" class="caps">Development feed</h2><button class="btn sm" onclick={() => app.go("patchnotes")}>Patch notes</button></div>
+      <div class="f-head"><h2 id="upd" class="caps">{t("home.devFeed")}</h2><button class="btn sm" onclick={() => app.go("patchnotes")}>{t("page.patchnotes")}</button></div>
       <ul class="feed">
         {#if feed}
           {#each feed as f}

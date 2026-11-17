@@ -18,6 +18,7 @@ import type {
 } from "./engine";
 import { setSoundEnabled, sfx } from "./sound";
 import { distinctArt, retryArt } from "./art";
+import { detectLang, isLang, setLang, t, type Lang, type TextKey } from "./i18n";
 
 export type Page =
   | "home"
@@ -36,23 +37,27 @@ export type Page =
   | "diagnostics"
   | "bugs";
 
-export const PAGE_TITLES: Record<Page, string> = {
-  home: "Home",
-  game: "Atherion",
-  news: "News",
-  patchnotes: "Patch Notes",
-  armory: "Armory",
-  talents: "Talent Builder",
-  database: "Database",
-  shop: "Shop",
-  screenshots: "Screenshots",
-  stats: "Stats",
-  account: "Account",
-  addons: "Add-ons",
-  settings: "Settings",
-  diagnostics: "Tools & Diagnostics",
-  bugs: "Report a bug",
+const PAGE_TITLE_KEYS: Record<Page, TextKey> = {
+  home: "page.home",
+  game: "page.game",
+  news: "page.news",
+  patchnotes: "page.patchnotes",
+  armory: "page.armory",
+  talents: "page.talents",
+  database: "page.database",
+  shop: "page.shop",
+  screenshots: "page.screenshots",
+  stats: "page.stats",
+  account: "page.account",
+  addons: "page.addons",
+  settings: "page.settings",
+  diagnostics: "page.diagnostics",
+  bugs: "page.bugs",
 };
+/** Page title in the chosen language (window title, main landmark, menus). */
+export function pageTitle(p: Page): string {
+  return t(PAGE_TITLE_KEYS[p]);
+}
 
 /** Backdrop art per page (keys map to client-art names, see art.ts; client-origin, D-032). */
 export const PAGE_ART: Record<Page, string> = {
@@ -169,7 +174,7 @@ class App {
     return PAGE_ART[this.page];
   }
 
-  async init(opts: { scenario?: engine.Scenario; freeze?: boolean; page?: Page } = {}) {
+  async init(opts: { scenario?: engine.Scenario; freeze?: boolean; page?: Page; lang?: Lang } = {}) {
     if (typeof window !== "undefined") {
       const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
       this.systemReducedMotion = mq.matches;
@@ -192,7 +197,9 @@ class App {
     void engine.clientArtStatus().then((s) => (this.clientArt = s.baseUrl ? s : null));
     // any stored-settings change (other dialogs, tray, shell) keeps this copy current (P16.6 channel bug)
     engine.on("settings-changed", (s) => {
-      if (this.settings) this.settings = s;
+      if (!this.settings) return;
+      this.settings = s;
+      if (!this.langOverride) this.applyLanguage();
     });
     engine.on("launcher-update", (u) => (this.launcherUpdate = u));
     // Alt+F4 / taskbar close while closeBehavior = "ask": the shell kept the window open and asks us
@@ -221,6 +228,9 @@ class App {
     ]);
     this.boot = boot;
     this.settings = boot.settings as FullSettings;
+    this.langOverride = !!opts.lang;
+    if (opts.lang) setLang(opts.lang);
+    else this.applyLanguage();
     this.session = session;
     this.realm = realm;
     this.notices = notices;
@@ -309,11 +319,25 @@ class App {
     setTimeout(() => (this.toasts = this.toasts.filter((t) => t.id !== id)), 4200);
   }
 
+  /** ?lang= (mock review) fixes the language for this session. */
+  private langOverride = false;
+  /** The stored choice once the user picked one; before that the OS/browser language when supported, else English. */
+  applyLanguage() {
+    const s = this.settings;
+    setLang(s?.languageSelected && isLang(s.language) ? s.language : detectLang());
+  }
+  /** Settings → Language: applies at once and is stored right away (no Save needed). */
+  async setLanguage(l: Lang) {
+    this.langOverride = false;
+    setLang(l);
+    await this.patchSettings({ language: l, languageSelected: true });
+  }
+
   /** `base` = the settings the editor started from: only keys changed since then are written (P16.6). */
   async saveSettings(next: FullSettings, base?: FullSettings) {
     this.settings = await engine.settingsSave(next, base);
     setSoundEnabled(this.settings.sound);
-    this.toast("success", "Settings saved");
+    this.toast("success", t("settings.saved"));
   }
 
   async patchSettings(patch: Partial<FullSettings>) {

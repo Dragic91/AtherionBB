@@ -1,4 +1,7 @@
 <script lang="ts">
+  import * as et from "$lib/i18n/engine-text";
+  import { dateTime } from "$lib/format";
+  import { t, tn } from "$lib/i18n";
   // Shop page (P20.16, spec §13.4 + §13.5): left category rail (VanityStore category icons from the client), a header
   // with search + suggestions, the cart and the TEST label, and one of the views: Home (rotating featured banner, sale
   // countdowns, new, categories, updates), Browse (filters, sort, grid), Detail, Wishlist, Orders & history, Points.
@@ -34,7 +37,7 @@
       shop.remember(base.offers);
       void engine.shopArtEnsure(base.offers.map((o) => o.icon).filter((x): x is string => !!x), base.offers.map((o) => o.art).filter((x): x is string => !!x));
     } catch (e) {
-      loadErr = engine.shopErrorText(e as engine.CommandError);
+      loadErr = et.shopErrorText(e as engine.CommandError);
     }
   }
   onMount(() => {
@@ -46,11 +49,11 @@
     return () => window.removeEventListener("bb-gamepad-start", start);
   });
 
-  const NAV: { id: typeof shop.view; label: string; icon: "heart" | "receipt" | "coins" }[] = [
-    { id: "wishlist", label: "Wishlist", icon: "heart" },
-    { id: "orders", label: "Orders & history", icon: "receipt" },
-    { id: "points", label: "Buy points", icon: "coins" },
-  ];
+  const NAV = $derived<{ id: typeof shop.view; label: string; icon: "heart" | "receipt" | "coins" }[]>([
+    { id: "wishlist", label: t("shop.wishlist"), icon: "heart" },
+    { id: "orders", label: t("orders.title"), icon: "receipt" },
+    { id: "points", label: t("shop.buyPoints"), icon: "coins" },
+  ]);
   const isCat = (slug: string) => shop.view === "browse" && shop.query.cat === slug && !shop.query.q;
   const plain = $derived(shop.view === "browse" && !shop.query.cat && !shop.query.q);
   const isNew = $derived(plain && !!shop.query.new && !shop.query.sale);
@@ -78,39 +81,39 @@
 
 <div class="shop">
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (arrow keys move between the rail's buttons) -->
-  <nav class="rail" aria-label="Shop sections" onkeydown={keyNav}>
+  <nav class="rail" aria-label={t("shop.sections")} onkeydown={keyNav}>
     <button class="ri" class:on={shop.view === "home"} aria-current={shop.view === "home" ? "page" : undefined} onclick={() => shop.open("home", {})}>
-      <span class="ci"><img src={shopCat("featured")} use:artFallback alt="" /></span><span class="rl">Featured</span>
+      <span class="ci"><img src={shopCat("featured")} use:artFallback alt="" /></span><span class="rl">{t("browse.sort.featured")}</span>
     </button>
     <button class="ri" class:on={isAll} aria-current={isAll ? "page" : undefined} onclick={() => shop.open("browse", { sort: "featured" })}>
-      <span class="ci"><img src={shopCat("wow")} use:artFallback alt="" /></span><span class="rl">All items</span>
+      <span class="ci"><img src={shopCat("wow")} use:artFallback alt="" /></span><span class="rl">{t("browse.all")}</span>
     </button>
     <button class="ri" class:on={isNew} aria-current={isNew ? "page" : undefined} onclick={() => shop.open("browse", { new: true, sort: "newest" })}>
-      <span class="ci"><img src={shopCat("hot")} use:artFallback alt="" /></span><span class="rl">New</span>
+      <span class="ci"><img src={shopCat("hot")} use:artFallback alt="" /></span><span class="rl">{t("common.new")}</span>
     </button>
     <button class="ri" class:on={isDeals} aria-current={isDeals ? "page" : undefined} onclick={() => shop.open("browse", { sale: true })}>
-      <span class="ci"><img src={shopCat("sale")} use:artFallback alt="" /></span><span class="rl">Deals</span>
+      <span class="ci"><img src={shopCat("sale")} use:artFallback alt="" /></span><span class="rl">{t("shop.deals")}</span>
     </button>
-    <div class="rh" role="presentation">Categories</div>
+    <div class="rh" role="presentation">{t("sh.categories")}</div>
     {#if !base && !loadErr}
       {#each [0, 1, 2, 3, 4, 5] as _}<div class="skel rs"></div>{/each}
     {/if}
     {#each tree as n (n.c.id)}
       <button class="ri" class:on={isCat(n.c.slug)} class:open={n.kids.some((k) => isCat(k.slug))} aria-current={isCat(n.c.slug) ? "page" : undefined} onclick={() => shop.open("browse", { cat: n.c.slug })}>
-        <span class="ci"><img src={shopCat(n.c.icon)} use:artFallback alt="" /></span><span class="rl">{n.c.name}</span>{#if n.c.count != null}<span class="cnt num" aria-label={`${n.c.count} items`}>{n.c.count}</span>{/if}
+        <span class="ci"><img src={shopCat(n.c.icon)} use:artFallback alt="" /></span><span class="rl">{n.c.name}</span>{#if n.c.count != null}<span class="cnt num" aria-label={tn("browse.items", n.c.count)}>{n.c.count}</span>{/if}
       </button>
       {#if n.kids.length}
         <div class="kids" role="presentation">
           {#each n.kids as k (k.id)}
             <button class="ri sub" class:on={isCat(k.slug)} aria-current={isCat(k.slug) ? "page" : undefined} onclick={() => shop.open("browse", { cat: k.slug })}>
-              <span class="rl">{k.name}</span>{#if k.count != null}<span class="cnt num" aria-label={`${k.count} items`}>{k.count}</span>{/if}
+              <span class="rl">{k.name}</span>{#if k.count != null}<span class="cnt num" aria-label={tn("browse.items", k.count)}>{k.count}</span>{/if}
             </button>
           {/each}
         </div>
       {/if}
     {/each}
     {#if shop.signedIn}
-      <div class="rh" role="presentation">Your shop</div>
+      <div class="rh" role="presentation">{t("shop.yourShop")}</div>
       {#each NAV as n}
         <button class="ri" class:on={shop.view === n.id} aria-current={shop.view === n.id ? "page" : undefined} onclick={() => shop.open(n.id)}>
           <span class="ci gl"><Icon name={n.icon} size={17} /></span><span class="rl">{n.label}</span>{#if n.id === "wishlist" && shop.wish.size}<span class="cnt num">{shop.wish.size}</span>{/if}
@@ -123,23 +126,23 @@
     <header class="top">
       <SearchBox />
       <span class="grow"></span>
-      {#if shop.testMode}<span class="testpill" title="The account server runs the mock payment provider: no real money is ever charged."><Icon name="alert" size={13} />Test mode</span>{/if}
+      {#if shop.testMode}<span class="testpill" title={t("shop.testTip")}><Icon name="alert" size={13} />{t("shop.testMode")}</span>{/if}
       <button class="btn cartbtn" disabled={!shop.signedIn} onclick={() => (shop.checkout = { lines: [...shop.cart], gift: false, fromCart: true })}>
-        <Icon name="cart" size={17} /><span>Cart</span>{#if shop.cart.length}<span class="cc num">{shop.cart.length}</span><span class="sr-only"> item{shop.cart.length === 1 ? "" : "s"}</span>{/if}
+        <Icon name="cart" size={17} /><span>{t("shop.cart")}</span>{#if shop.cart.length}<span class="cc num">{shop.cart.length}</span><span class="sr-only"> {tn("shop.cartItems", shop.cart.length)}</span>{/if}
       </button>
     </header>
 
     {#if shop.offline}
-      <p class="banner warn" role="status"><Icon name="cloud" size={16} /><span><b>Offline.</b> The account server can't be reached: you are looking at the shop as it was{base?.cachedAt ? ` at ${new Date(base.cachedAt).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}` : ""}. Buying is off until it is back.</span><button class="btn sm" onclick={load}>Retry</button></p>
+      <p class="banner warn" role="status"><Icon name="cloud" size={16} /><span><b>{t("shop.offline")}</b> {base?.cachedAt ? t("shop.offlineAt", { at: dateTime(base.cachedAt) }) : t("shop.offlineBody")}</span><button class="btn sm" onclick={load}>{t("common.retry")}</button></p>
     {/if}
     {#if !shop.signedIn}
-      <p class="banner" role="status"><Icon name="user" size={16} /><span>You are browsing without an account. Sign in to see what you own, keep a wishlist and buy.</span></p>
+      <p class="banner" role="status"><Icon name="user" size={16} /><span>{t("shop.noAccount")}</span></p>
     {/if}
     {#if shop.available === false}
-      <h1 class="sr-only">Shop</h1>
-      <div class="empty big" role="status"><Icon name="store" size={30} /><b>The shop isn't open on this server yet.</b><span>{engine.shopErrorText(shop.configError)}</span></div>
+      <h1 class="sr-only">{t("nav.shop")}</h1>
+      <div class="empty big" role="status"><Icon name="store" size={30} /><b>{t("shop.notOpen")}</b><span>{et.shopErrorText(shop.configError)}</span></div>
     {:else if loadErr && !base}
-      <div class="empty big" role="alert"><Icon name="alert" size={28} /><b>The shop could not be loaded.</b><span>{loadErr}</span><button class="btn" onclick={load}>Try again</button></div>
+      <div class="empty big" role="alert"><Icon name="alert" size={28} /><b>{t("shop.loadFailed")}</b><span>{loadErr}</span><button class="btn" onclick={load}>{t("common.tryAgain")}</button></div>
     {:else if shop.view === "home"}
       <ShopHome catalog={base} categories={browsable} />
     {:else if shop.view === "browse" || shop.view === "wishlist"}

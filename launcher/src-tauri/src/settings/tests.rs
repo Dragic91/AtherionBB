@@ -24,8 +24,8 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
         ),
         (
             "language",
-            vec![json!("en")],
-            vec![json!("de"), json!(""), json!(1)],
+            vec![json!("en"), json!("de"), json!("fr"), json!("es"), json!("ru")],
+            vec![json!("it"), json!("DE"), json!("de-DE"), json!(""), json!(1)],
         ),
         (
             "languageSelected",

@@ -1,9 +1,10 @@
 <script lang="ts">
+  import * as et from "$lib/i18n/engine-text";
+  import { num, t, tn } from "$lib/i18n";
   // Top-bar balance (spec §5.4: the same widget on every surface): the DP coin + balance; the panel adds Loyalty Points,
   // deliveries still on their way, this month's spending, "Buy points" and the purchase history. TEST while the API runs
   // the mock provider (spec §9.5).
   import { app } from "$lib/app.svelte";
-  import * as engine from "$lib/engine";
   import { shop } from "$lib/shop.svelte";
   import Icon from "../Icon.svelte";
   import Popover from "../Popover.svelte";
@@ -18,26 +19,26 @@
 </script>
 
 {#if shop.signedIn && shop.available && w}
-  <Popover label={`${w.dp} DP${w.pending ? ` ${w.pending} on the way` : " balance"}`} width={268} buttonClass="bal">
+  <Popover label={w.pending ? t("bal.labelPending", { dp: et.fmtDp(w.dp), n: w.pending }) : t("bal.label", { dp: et.fmtDp(w.dp) })} width={268} buttonClass="bal">
     {#snippet trigger()}
       <Price dp={w.dp} size="sm" />
       {#if w.pending}<span class="pend" aria-hidden="true">{w.pending}</span>{/if}
     {/snippet}
     {#snippet children(close)}
       <div class="panel-in">
-        <div class="mi-head">Your balance{#if shop.testMode}<span class="test">Test</span>{/if}</div>
+        <div class="mi-head">{t("bal.yours")}{#if shop.testMode}<span class="test">{t("badge.test")}</span>{/if}</div>
         <div class="big"><Price dp={w.dp} size="lg" /></div>
         <dl>
-          <div><dt>Donation Points</dt><dd class="num">{engine.fmtDp(w.dp)}</dd></div>
-          {#if w.vp > 0}<div><dt>Loyalty Points</dt><dd class="num">{w.vp} LP</dd></div>{/if}
-          <div><dt>On the way</dt><dd class="num">{w.pending ? `${w.pending} order${w.pending > 1 ? "s" : ""}` : "nothing pending"}</dd></div>
-          {#if w.spentThisMonth != null}<div><dt>Spent this month</dt><dd class="num">{engine.fmtDp(w.spentThisMonth)}</dd></div>{/if}
-          {#if w.locked}<div class="lock"><dt>Wallet</dt><dd>Locked: contact the realm team</dd></div>{/if}
+          <div><dt>Donation Points</dt><dd class="num">{et.fmtDp(w.dp)}</dd></div>
+          {#if w.vp > 0}<div><dt>Loyalty Points</dt><dd class="num">{num(w.vp)} LP</dd></div>{/if}
+          <div><dt>{t("bal.onTheWay")}</dt><dd class="num">{w.pending ? tn("bal.orders", w.pending) : t("bal.nothingPending")}</dd></div>
+          {#if w.spentThisMonth != null}<div><dt>{t("bal.spentMonth")}</dt><dd class="num">{et.fmtDp(w.spentThisMonth)}</dd></div>{/if}
+          {#if w.locked}<div class="lock"><dt>{t("bal.wallet")}</dt><dd>{t("bal.locked")}</dd></div>{/if}
         </dl>
       </div>
       <div class="mi-sep"></div>
-      <button class="mi" onclick={() => go("points", close)}><Icon name="plus" size={16} /><span class="grow">Buy Donation Points</span></button>
-      <button class="mi" onclick={() => go("orders", close)}><Icon name="receipt" size={16} /><span class="grow">Purchase history</span></button>
+      <button class="mi" onclick={() => go("points", close)}><Icon name="plus" size={16} /><span class="grow">{t("bal.buyDp")}</span></button>
+      <button class="mi" onclick={() => go("orders", close)}><Icon name="receipt" size={16} /><span class="grow">{t("bal.history")}</span></button>
     {/snippet}
   </Popover>
 {/if}

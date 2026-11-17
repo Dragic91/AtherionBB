@@ -4,7 +4,8 @@
 
 export type ProfileId = "pristine" | "hd";
 export type Channel = "stable" | "test";
-export type Language = "en";
+/** UI languages (ui-v3 src/lib/i18n; the shell validates the same list, src-tauri settings.rs LANGUAGES). */
+export type Language = "en" | "de" | "fr" | "es" | "ru";
 
 /** Play-button state machine, LAUNCHER.md §2.6 (plus Launching between Ready and GameRunning). */
 export type PlayState =

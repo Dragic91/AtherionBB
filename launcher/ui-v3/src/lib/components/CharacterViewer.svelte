@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "$lib/i18n";
   // Armory 3D view (docs/systems/ARMORY-3D.md). The shell builds the dressed character as a GLB from the player's
   // own client (src-tauri/src/model.rs, `http://bbmodel.localhost/look.glb?...`); nothing client-derived is bundled
   // or uploaded (D-032). three.js is imported on first use, so pages without a model never run it.
@@ -46,20 +47,20 @@
   let clip = $state("");
   let playing = $state(false);
   // backdrops: the client's own loading screens from the local art cache (bbart, D-032), or the plain gradient
-  const BACKDROPS: [string, string][] = [
-    ["", "Plain"],
-    ["ls-eastern-kingdoms", "Eastern Kingdoms"],
+  const BACKDROPS = $derived<[string, string][]>([
+    ["", t("viewer.plain")],
+    ["ls-eastern-kingdoms", t("zone.easternKingdoms")],
     ["ls-snowgrave", "Snowgrave"],
-    ["ls-molten-core", "Molten Core"],
-    ["ls-blackwing-lair", "Blackwing Lair"],
-    ["ls-blackrock-spire", "Blackrock Spire"],
-    ["ls-blackrock-depths", "Blackrock Depths"],
-    ["ls-zulgurub", "Zul'Gurub"],
-    ["ls-ahnqiraj", "Ahn'Qiraj"],
-    ["ls-gnomeregan", "Gnomeregan"],
-    ["ls-uldaman", "Uldaman"],
-    ["ls-deeprun-tram", "Deeprun Tram"],
-  ];
+    ["ls-molten-core", t("zone.moltenCore")],
+    ["ls-blackwing-lair", t("zone.blackwingLair")],
+    ["ls-blackrock-spire", t("zone.blackrockSpire")],
+    ["ls-blackrock-depths", t("zone.blackrockDepths")],
+    ["ls-zulgurub", t("zone.zulGurub")],
+    ["ls-ahnqiraj", t("zone.ahnQiraj")],
+    ["ls-gnomeregan", t("zone.gnomeregan")],
+    ["ls-uldaman", t("zone.uldaman")],
+    ["ls-deeprun-tram", t("zone.deeprunTram")],
+  ]);
   let backdrop = $state(readBackdrop());
   let backdropFailed = $state(false);
   function readBackdrop(): string {
@@ -351,7 +352,7 @@
     if (!blob) return;
     try {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      app.toast("success", "Screenshot copied to the clipboard");
+      app.toast("success", t("viewer.copied"));
     } catch {
       save(blob);
     }
@@ -367,7 +368,7 @@
 
 <div class="viewer" bind:this={host}>
   {#if backdropUrl && view === "model"}<img class="backdrop" src={backdropUrl} crossorigin="anonymous" alt="" onerror={() => (backdropFailed = true)} />{/if}
-  <canvas bind:this={canvas} class:hidden={view !== "model"} aria-label="3D view of {name}"></canvas>
+  <canvas bind:this={canvas} class:hidden={view !== "model"} aria-label={t("viewer.aria", { name })}></canvas>
 
   {#if view !== "model"}
     <div class="ph">
@@ -376,31 +377,31 @@
           <span class="spin" aria-hidden="true"></span>
         {:else if st.state === "unavailable"}
           <Icon name="helm" size={22} />
-          <b>3D view</b>
-          <span>Available in the Atherion Launcher, built from your own game files.</span>
+          <b>{t("viewer.title")}</b>
+          <span>{t("viewer.unavailableWeb")}</span>
         {:else if st.state === "noclient"}
           <Icon name="folder" size={22} />
-          <b>Open your game folder once to enable 3D</b>
-          <span>The launcher builds the model from your own game files. Nothing is downloaded.</span>
+          <b>{t("viewer.noClient")}</b>
+          <span>{t("viewer.noClientHint")}</span>
         {:else if !query}
           <Icon name="helm" size={22} />
-          <b>No 3D data for this character yet</b>
+          <b>{t("viewer.noData")}</b>
         {:else if st.state === "error"}
           <Icon name="alert" size={22} />
-          <b>3D view unavailable</b>
+          <b>{t("viewer.unavailable")}</b>
           <span class="small">{st.error}</span>
-          <button class="btn sm grey" onclick={() => poll(true)}>Try again</button>
+          <button class="btn sm grey" onclick={() => poll(true)}>{t("common.tryAgain")}</button>
         {:else if view === "failed"}
           <Icon name="alert" size={22} />
-          <b>This character could not be built in 3D</b>
+          <b>{t("viewer.failed")}</b>
           <span class="small">{failText}</span>
         {:else if busy}
           <span class="spin" aria-hidden="true"></span>
           {#if st.state === "ready" || view === "fetching"}
-            <b>Dressing {name}…</b>
+            <b>{t("viewer.dressing", { name })}</b>
           {:else}
-            <b>Preparing 3D models…</b>
-            <span>Reading your game files. The first time takes about half a minute.</span>
+            <b>{t("viewer.preparing")}</b>
+            <span>{t("viewer.preparingHint")}</span>
           {/if}
         {/if}
       </div>
@@ -409,22 +410,22 @@
 
   {#if view === "model"}
     <div class="tools">
-      <select class="input sm bd" aria-label="Backdrop" value={backdrop} onchange={(e) => setBackdrop((e.currentTarget as HTMLSelectElement).value)}>
+      <select class="input sm bd" aria-label={t("viewer.backdrop")} value={backdrop} onchange={(e) => setBackdrop((e.currentTarget as HTMLSelectElement).value)}>
         {#each BACKDROPS as [k, l]}<option value={k}>{l}</option>{/each}
       </select>
-      <button class="icon-btn" onclick={resetView} title="Reset view" aria-label="Reset view"><Icon name="undo" size={16} /></button>
-      <button class="icon-btn" onclick={copyShot} title="Copy screenshot" aria-label="Copy screenshot"><Icon name="copy" size={16} /></button>
-      <button class="icon-btn" onclick={saveShot} title="Save screenshot" aria-label="Save screenshot"><Icon name="download" size={16} /></button>
+      <button class="icon-btn" onclick={resetView} title={t("viewer.reset")} aria-label={t("viewer.reset")}><Icon name="undo" size={16} /></button>
+      <button class="icon-btn" onclick={copyShot} title={t("viewer.copy")} aria-label={t("viewer.copy")}><Icon name="copy" size={16} /></button>
+      <button class="icon-btn" onclick={saveShot} title={t("viewer.save")} aria-label={t("viewer.save")}><Icon name="download" size={16} /></button>
     </div>
     {#if clips.length}
       <div class="anim">
-        <button class="icon-btn" onclick={() => setPlaying(!playing)} title={playing ? "Pause" : "Play"} aria-label={playing ? "Pause animation" : "Play animation"}><Icon name={playing ? "pause" : "play"} size={16} /></button>
-        <select class="input sm" aria-label="Animation" value={clip} onchange={(e) => selectClip((e.currentTarget as HTMLSelectElement).value)}>
+        <button class="icon-btn" onclick={() => setPlaying(!playing)} title={playing ? t("play.pause") : t("play.play")} aria-label={playing ? t("viewer.pauseAnim") : t("viewer.playAnim")}><Icon name={playing ? "pause" : "play"} size={16} /></button>
+        <select class="input sm" aria-label={t("viewer.animation")} value={clip} onchange={(e) => selectClip((e.currentTarget as HTMLSelectElement).value)}>
           {#each clips as c}<option value={c}>{c}</option>{/each}
         </select>
       </div>
     {/if}
-    <div class="hint" aria-hidden="true">Drag to turn · scroll to zoom</div>
+    <div class="hint" aria-hidden="true">{t("viewer.hint")}</div>
   {/if}
 </div>
 

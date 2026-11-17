@@ -36,7 +36,7 @@ export interface WindowGeom {
 /** `settings.json` (§2.8 + QoL keys). Secrets are never part of it. */
 export interface Settings {
   schemaVersion: number;
-  language: "en";
+  language: "en" | "de" | "fr" | "es" | "ru";
   languageSelected: boolean;
   startPage: "home" | "news" | "addons";
   launchBehavior: "close" | "minimize" | "tray" | "keep-open";

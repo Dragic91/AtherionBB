@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, tk } from "$lib/i18n";
   import ItemTooltip from "$lib/components/ItemTooltip.svelte";
   import { itemTip } from "$lib/itemtip.svelte";
   import { icon as iconUrl, artFallback } from "$lib/art";
@@ -10,58 +11,59 @@
   let q = $state("");
   let type = $state<DbType | "all">("all");
   let results = $state<DbResult[] | null>(null);
-  let t: ReturnType<typeof setTimeout> | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   async function search() {
     results = null;
     results = await engine.dbSearch(q, type);
   }
   onMount(search);
-  const types: { v: DbType | "all"; l: string; i: IconName }[] = [
-    { v: "all", l: "All", i: "book" },
-    { v: "item", l: "Items", i: "shield" },
-    { v: "quest", l: "Quests", i: "scroll" },
-    { v: "npc", l: "NPCs", i: "user" },
-    { v: "spell", l: "Spells", i: "spark" },
-    { v: "zone", l: "Zones", i: "mountain" },
-  ];
+  const types = $derived<{ v: DbType | "all"; l: string; i: IconName }[]>([
+    { v: "all", l: t("browse.ownAll"), i: "book" },
+    { v: "item", l: t("db.items"), i: "shield" },
+    { v: "quest", l: t("db.quests"), i: "scroll" },
+    { v: "npc", l: t("db.npcs"), i: "user" },
+    { v: "spell", l: t("db.spells"), i: "spark" },
+    { v: "zone", l: t("db.zones"), i: "mountain" },
+  ]);
+  const typeLabel = (ty: string) => tk(`db.type.${ty}`, ty);
   const icon: Record<DbType, IconName> = { item: "shield", quest: "scroll", npc: "user", spell: "spark", zone: "mountain" };
 </script>
 
 <div class="page">
   <header class="page-head">
     <div>
-      <div class="eyebrow">Community</div>
-      <h1 class="h-display">World Database</h1>
-      <p>Items, quests, NPCs, spells and zones — read live from the realm, so Reborn spells show their real values.</p>
+      <div class="eyebrow">{t("db.eyebrow")}</div>
+      <h1 class="h-display">{t("db.title")}</h1>
+      <p>{t("db.intro")}</p>
     </div>
   </header>
 
   <div class="toolbar">
     <div class="search-box">
       <Icon name="search" />
-      <label class="sr-only" for="dq">Search the database</label>
-      <input id="dq" class="input" placeholder="Name or ID — e.g. Hammer, 18713, Fear Ward" bind:value={q} oninput={() => { clearTimeout(t); t = setTimeout(search, 250); }} />
+      <label class="sr-only" for="dq">{t("db.search")}</label>
+      <input id="dq" class="input" placeholder={t("db.placeholder")} bind:value={q} oninput={() => { clearTimeout(timer); timer = setTimeout(search, 250); }} />
     </div>
   </div>
-  <div class="toolbar" role="group" aria-label="Type">
+  <div class="toolbar" role="group" aria-label={t("db.typeCol")}>
     {#each types as ty}
       <button class="chip" aria-pressed={type === ty.v} onclick={() => { type = ty.v; search(); }}><Icon name={ty.i} size={14} />{ty.l}</button>
     {/each}
   </div>
 
   <section class="panel res" aria-live="polite">
-    {#if !q && type === "all"}<div class="hint-row"><Icon name="star" size={14} />No search yet — showing the legendary items of Atherion.</div>{/if}
+    {#if !q && type === "all"}<div class="hint-row"><Icon name="star" size={14} />{t("db.noSearch")}</div>{/if}
     {#if !results}
       {#each [0, 1, 2, 3, 4] as _}<div class="skel row-skel"></div>{/each}
     {:else if !results.length}
-      <div class="empty"><Icon name="book" size={28} />Nothing found for “{q}”.</div>
+      <div class="empty"><Icon name="book" size={28} />{t("db.nothing", { q })}</div>
     {:else}
       <table class="data">
-        <thead><tr><th>Type</th><th>Name</th><th>Details</th><th>Level</th><th>ID</th></tr></thead>
+        <thead><tr><th>{t("db.typeCol")}</th><th>{t("db.nameCol")}</th><th>{t("db.detailsCol")}</th><th>{t("db.levelCol")}</th><th>ID</th></tr></thead>
         <tbody>
           {#each results as r (r.type + r.id)}
             <tr>
-              <td><span class="ty"><Icon name={icon[r.type]} size={14} />{r.type}</span></td>
+              <td><span class="ty"><Icon name={icon[r.type]} size={14} />{typeLabel(r.type)}</span></td>
               <td><span class="nm-c"><span class="ico"><img src={iconUrl(r.icon)} use:artFallback alt="" loading="lazy" /></span><span class="nm {r.quality ? `q-${r.quality}` : ''}" use:itemTip={r.type === "item" ? r.id : 0}>{r.name}</span></span></td>
               <td class="dim">{r.subtitle}</td>
               <td class="num">{r.level ?? "—"}</td>
