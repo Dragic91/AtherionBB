@@ -50,7 +50,7 @@ let failed = 0;
 let chrome: chromeLauncher.LaunchedChrome | undefined;
 try {
   // fixed port: Chrome for Testing does not always report a dynamic DevTools port to chrome-launcher on Windows
-  chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), port: 9333, chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu'] });
+  chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu'] });
   for (const [name, url] of PAGES) {
     // one retry when Lighthouse reports a trace-recording runtime error (e.g. NO_NAVSTART on a cold browser)
     let r = await lighthouse(url, { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: [...CATS] });
