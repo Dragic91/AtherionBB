@@ -61,7 +61,7 @@ ItemDisplayInfo/CharSections rows (read from the client chain, never a server co
   `components/CharacterViewer.svelte` (GLTFLoader, OrbitControls without pan and with zoom/polar limits, three-point light,
   reset view, screenshot to clipboard or a saved PNG; renderer disposed on destroy). Armory page: viewer left of the
   equipment list, stacked under 820 px; mock/browser builds show a neutral placeholder (`modelStatus` = unavailable).
-- Not yet verified in the real app (needs the owner's client): GLB load, framing, texture colour space, load time.
+- Verified in the installed launcher with the owner's client (launcher 0.6.0+): GLB load, framing, textures, animations.
 
 ## Enchant glows (2026-11-17, branch feat/enchant-glow)
 - Query: an `items=` entry may carry a third part, the enchant: `mainhand:23543:1900` (SpellItemEnchantment id). Only
@@ -88,8 +88,8 @@ ItemDisplayInfo/CharSections rows (read from the client chain, never a server co
   systems, ribbons and the 5 effect attachment points are not reproduced (INFERRED look, not a port).
 - Checks: `cargo test -p bb-model` (DBC field reads, emitter parsing, colour maths, chain), `cargo test --lib model::`
   in src-tauri (query parsing), real client `BB_CLIENT=... cargo test -p bb-model --test real_client resolves_enchant_glows -- --ignored`.
-  Visual check so far: headless Chromium (SwiftShader) render of a real animated GLB with Crusader and a forced
-  Fiery colour; not yet seen in the running launcher.
+  Visual checks: headless Chromium (SwiftShader) render of a real animated GLB; then the installed launcher 0.6.5
+  (dressing room: Krol Blade + Fiery Weapon -> orange glow with rising sparks, Crusader -> white sheen + sparks).
 
 ## Viewer controls (2026-11-17, launcher 0.6.9)
 - Lighting moods (Studio, Torchlight, Moonlight, Dramatic): hemisphere + key/fill/rim colours and intensities, reflection
