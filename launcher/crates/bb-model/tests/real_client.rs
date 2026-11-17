@@ -133,3 +133,23 @@ fn inspects_a_weapon() {
     ids.dedup();
     println!("gnome female group-0 submeshes {ids:?}");
 }
+
+#[test]
+#[ignore = "needs the player's client (BB_CLIENT) and BB_GLB_DIR"]
+fn dresses_capes_and_tabards() {
+    use bb_model::dress::{self, Look, Slot};
+    let client = std::env::var("BB_CLIENT").expect("BB_CLIENT");
+    let dir = std::env::var("BB_GLB_DIR").expect("BB_GLB_DIR");
+    let mut files = ClientFiles::open(client.as_ref()).unwrap();
+    let t = dress::Tables::load(&mut files).unwrap();
+    for (name, race, female, items) in [
+        ("cape-hm", 1, false, vec![(Slot::Chest, 26921), (Slot::Legs, 26923), (Slot::Back, 20389), (Slot::Tabard, 52438)]),
+        ("cape-of", 2, true, vec![(Slot::Chest, 26921), (Slot::Legs, 26923), (Slot::Back, 23074), (Slot::Tabard, 28598)]),
+    ] {
+        let look = Look { race, female, skin: 1, face: 1, hair_style: 2, hair_color: 1, facial_style: 1, items };
+        let glb = dress::glb(&mut files, &t, &look).unwrap();
+        std::fs::write(format!("{dir}/{name}.glb"), glb).unwrap();
+        let g = dress::geosets(&t, &look);
+        println!("{name}: cape group {:?}, tabard group {:?}", g.get(&15), g.get(&12));
+    }
+}
