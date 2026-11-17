@@ -375,6 +375,94 @@ reword('Interface\\FrameXML\\Ascension_CharacterFrame\\SidePanels\\StatsPanel.lu
     '', 1), ('\t"THE_MANASTORM",\n', '', 1)], 'stats panel without the Manastorm section')
 reword('Interface\\AddOns\\Ascension_VanityCollection\\VanityStore.lua', [(
     '\t{ name = MANASTORM, checked = false },\n', '', 1)], 'vanity store without the Manastorm filter')
+# 0.4.10 (owner 2026-11-17: "check all buttons everything", docs/systems/CLIENT-UI-AUDIT.md): entry points that lead
+# to systems that are off or absent on Atherion. XML blocks are commented out (<!-- -->), Lua blocks wrapped in
+# --[==[ ]==] or deleted; nothing that other code indexes is renumbered except the Trials tab row (see A2).
+# A1 Character select > Esc menu: Manage Account / Community Site opened ascension.gg (AUTH_NO_TIME_URL, COMMUNITY_URL)
+reword('Interface\\SharedXML\\EscapeMenu.lua', [(
+    '    self:AddButton(MANAGE_ACCOUNT, EscapeMenuSection.Options, function()\n'
+    '        LaunchURL(AUTH_NO_TIME_URL)\n'
+    '    end)\n'
+    '\n'
+    '    self:AddButton(COMMUNITY_SITE, EscapeMenuSection.Options, function()\n'
+    '        LaunchURL(COMMUNITY_URL)\n'
+    '    end)\n',
+    '', 1)], 'character-select menu without the ascension.gg Manage Account / Community Site buttons')
+# A2 Trials: Custom Trials + Trial Builder tabs are greyed out (CONFIG_CHALLENGE_CREATOR_ENABLED = 0, D04 N/A-BB).
+#    Tabs table and tab buttons go together: Gamemodes becomes tab 4 (PanelTemplates finds ChallengesFrameTab1..4).
+#    The only OpenTab(4)/(5) callers live in the Custom Trials / Trial Builder frames, which can no longer be shown.
+reword('Interface\\AddOns\\Ascension_ChallengesUI\\ChallengesUI.lua', [(
+    '\t{ key = "CustomTrialsTab", check = TrialCreatorEnabled },\n'
+    '\t{ key = "TrialEditorTab", check = TrialCreatorEnabled },\n',
+    '', 1)], 'Trials window without the Trial Architect tabs')
+reword('Interface\\AddOns\\Ascension_ChallengesUI\\ChallengesUI.xml', [
+    ('            <Button name="$parentTab4" parentKey="Tab4" text="CUSTOM_TRIALS"',
+     '            <!-- Atherion: no Trial Architect (CONFIG_CHALLENGE_CREATOR_ENABLED = 0)\n'
+     '            <Button name="$parentTab4" parentKey="Tab4" text="CUSTOM_TRIALS"', 1),
+    ('            <Button name="$parentTab6" parentKey="Tab6" text="GAMEMODES" inherits="CharacterFrameTabButtonTemplate" id="6">\n'
+     '                <Anchors>\n'
+     '                    <Anchor point="LEFT" relativeTo="$parentTab5" relativePoint="RIGHT" x="-16"/>\n',
+     '            -->\n'
+     '            <Button name="$parentTab4" parentKey="Tab4" text="GAMEMODES" inherits="CharacterFrameTabButtonTemplate" id="4">\n'
+     '                <Anchors>\n'
+     '                    <Anchor point="LEFT" relativeTo="$parentTab3" relativePoint="RIGHT" x="-16"/>\n', 1),
+], 'Trials window without the Trial Architect tab buttons; Gamemodes is tab 4')
+# A3 Vanity store: Seasonal Points counter (item 97397, not used on Atherion; spending it is refused by the server) and
+#    the Seasonal / Azzar Faire filters (VanityCollection.dbc: 257 "Seasonal Reward" rows, 581 Azzar Faire rows; no
+#    source for either on Atherion). Filters are matched by flag, not by position.
+reword('Interface\\AddOns\\Ascension_VanityCollection\\VanityStore.lua', [
+    ('\t{ name = SEASONAL, flag = Enum.VanityCategory.Seasonal },\n', '', 1),
+    ('\t{ name = AZZAR_FAIRE, flag = Enum.VanityCategory.AzzarFaire },\n', '', 1),
+    ('\tOpenStoreCollectionToCategory(Enum.VanityCategory.Seasonal)\nend)\n',
+     '\tOpenStoreCollectionToCategory(Enum.VanityCategory.Seasonal)\nend)\n'
+     '-- Atherion: no Seasonal Points\n'
+     'Store.SPCounter_BackgroundTexture:Hide()\nStore.SPCounter_Icon:Hide()\nStore.SPCounter_Text:Hide()\n'
+     'Store.SPCounterHintButton:Hide()\n', 1),
+], 'vanity store without Seasonal Points and the Seasonal / Azzar Faire filters')
+# A4 Character Advancement: Share Build copied an ascension.gg/v2/builder link (CharacterAdvancementUtil.GetBuildWebURL)
+reword('Interface\\AddOns\\Ascension_CharacterAdvancement\\CharacterAdvancement.xml', [
+    ('                            <Button name="$parentShareBuildButton"',
+     '                            <!-- Atherion: Share Build copied an ascension.gg build planner link\n'
+     '                            <Button name="$parentShareBuildButton"', 1),
+    ('                            </Button>\n\n                            <Button name="$parentImportBuildButton"',
+     '                            </Button>\n                            -->\n\n                            <Button name="$parentImportBuildButton"', 1),
+], 'Character Advancement without the ascension.gg Share Build button')
+# A5 Slash commands: /db /database /web /wiki opened db.ascension.gg / ascension.gg; /wcroll is Wildcard (COA-ONLY)
+reword('Interface\\FrameXML\\ChatFrame.lua', [
+    ('SlashCmdList["ASCENSIONDATABASE"] = function(msg)\n',
+     '--[==[ Atherion: /db, /database and /web opened db.ascension.gg and ascension.gg\n'
+     'SlashCmdList["ASCENSIONDATABASE"] = function(msg)\n', 1),
+    ('SlashCmdList["ASCENSIONWEB"] = function(msg)\n\tOpenAscensionURL("")\nend\n',
+     'SlashCmdList["ASCENSIONWEB"] = function(msg)\n\tOpenAscensionURL("")\nend\n]==]\n', 1),
+    ('SlashCmdList["ASCENSIONWIKI"] = function(msg)\n'
+     '\tif string.isNilOrEmpty(msg) then\n'
+     '\t\tOpenAscensionWikiURL("wiki")\n'
+     '\t\treturn\n'
+     '\tend\n'
+     '\tOpenAscensionWikiURL("wiki/Special:Search?query="..msg:gsub("%s", "+").."&scope=internal&navigationSearch=true")\n'
+     'end\n\n', '', 1),
+    ('SlashCmdList["WCROLL"] = function()\n'
+     '\tWildCardUtil.ShowRollDiceFromSlashCommand()\n'
+     'end\n'
+     'SLASH_WCROLL1 = "/wcroll"\n\n', '', 1),
+], 'no /db, /database, /web, /wiki (Ascension websites) and no /wcroll (Wildcard)')
+# A6 Key Bindings: "CoA Multicast Bindings" (6 rows) drive CoAMultiCastActionBarFrame, the CoA Necromancer summon bar
+reword('Interface\\FrameXML\\Bindings.xml', [
+    ('    <!-- CoA function key bindings -->\n',
+     '    <!-- CoA function key bindings -->\n    <!-- Atherion: no CoA classes, so no CoA multicast bar\n', 1),
+    ('        CoAMultiCastActionBarFrame:ActionButtonDown(6)\n        end\n    </Binding>\n',
+     '        CoAMultiCastActionBarFrame:ActionButtonDown(6)\n        end\n    </Binding>\n    -->\n', 1),
+], 'Key Bindings without the CoA Multicast section')
+# B1 (applied 2026-11-17 while CoABugReport.Enable = 0; players report through the launcher Bugs page): Help > Bug Report and /bug, /bugreport, /reportbug lead
+#    to a form whose submit the server answers "disabled" (CoABugReport.cpp Submit without ReportService)
+reword('Interface\\AddOns\\Ascension_HelpUI\\HelpMenu\\HelpMenuMixin.lua', [(
+    '\ttab = tabSystem:AddTab(BUG_REPORT, panelParent.BugReportPanel)\n\ttab:SetIcon("helpicon-bug")\n', '', 1)],
+    'Help menu without Bug Report (server bug-report queue is off)')
+reword('Interface\\FrameXML\\ChatFrame.lua', [(
+    'SlashCmdList["BUGREPORT"] = function()\n'
+    '\tAscensionHelpUI_LoadUI()\n'
+    '\tBugReportFrame:SetShown(not BugReportFrame:IsShown())\n'
+    'end\n\n', '', 1)], 'no /bug, /bugreport, /reportbug (server bug-report queue is off)')
 
 # 10. Atherion wording of the texts the client draws from DBC tables itself (0.4.3: loading-screen tips, start-up
 #     messages, achievement titles/descriptions/rewards, criteria, the realm chat channel). Text fields only (atherion_dbc.py); the same five

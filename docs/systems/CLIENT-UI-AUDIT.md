@@ -1,0 +1,201 @@
+# Client UI audit: dead entry points on Atherion (2026-11-17)
+
+Owner request (2026-11-17): check "all buttons everything" and remove UI that leads to systems that are off or absent
+on Atherion. Follows the 0.4.9 Manastorm removal in `client/patches/z03/build_stage.py`. Read-only research: no client
+file is in git, no MPQ was built, `build_stage.py` was not edited.
+
+**Sources.** UI: the CoA patch-B members (`E:\Bronzebeard\work\z03\coa\patch-B`, byte-identical to the extracted
+`msall\Interface` set) and, for files already staged, the current `work\z03\stage` (0.4.9). Server: core
+`src/server/coa/AscensionCoAConfig.cpp` (SMSG_COA_CONFIG = rates + every `RegisterAscensionClientConfig` source),
+`coa.conf.dist`, `mod-coa-challenges.conf.dist`, `coa_bugreport.conf.dist`, `server/conf/*.overrides.conf`,
+`docs/feature-inventory.md`, `docs/systems/A00-core-classification.md`, `docs/systems/P20-shop-spec.md`. Client data
+read from the server DataDir: `VanityCollection.dbc`, `GlobalStrings.dbc`, `Achievement_Category.dbc`.
+
+## 1. Effective gates on Atherion
+
+| Gate | Value on Atherion | Why |
+|---|---|---|
+| Player class | 1-9 only: `IsDefaultClass()` true, `IsCustomClass()` / `C_Player:IsHero()` false | `CoA.ClassModel = "wcr"`; A02/A08 VERIFIED |
+| `C_GameMode` mask | 0 at login; Ironman / Survivalist / Nightmare only while a trial turns them on | `CoA.GameModeMask = 0`, `CoAChallenges.GameModes.Realm` empty, `PlayerToggle = 0` |
+| `C_Realm.IsLive()` / `IsSeasonal()` / `IsPTR()` / `IsDevelopment()` | true / false / false / false | `CoA.RealmType = "live"` |
+| `CONFIG_CHALLENGE_ENABLED` | true | `CoAChallenges.ChallengeEnabled = 1` |
+| `CONFIG_CHALLENGE_CREATOR_ENABLED` | **false** | `CoAChallenges.ChallengeCreatorEnabled = 0` (D04 N/A-BB) |
+| `CONFIG_<MODE>_HIDDEN` | Draft, Resolute, WildCard, Felforged, BuildDraft, Crusader hidden | `CoAChallenges.GameModes.Hidden` default |
+| `CONFIG_MANASTORM_*` | false | `Manastorm.Enable = 0` |
+| `CONFIG_ALLOW_TICKETS` | true (stock ticket system) | `CoAPlayerTicket.cpp:605` |
+| `CONFIG_WEB_SHOP_ENABLED` | true | `Shop.Enable = 1` (P20) |
+| `CONFIG_GROUP_FINDER_ENABLED`, `CONFIG_ABILITY_BROWSER_ENABLED`, `CONFIG_BUILD_DRAFT_ENABLED`, `CONFIG_LEGACY_CHARACTER_ADVANCEMENT_ENABLED`, `CONFIG_CHARACTER_CREATION_ARCHETYPES_ENABLED`, `CONFIG_RANDOM_ENCHANT_DISPLAY_LEGENDARY_ENCHANT_ON_CHARACTER_SHEET_ENABLED` | not sent (false/nil) | no server source registers them |
+| Bug-report queue | **off**: a submit is answered `Disabled` | `CoABugReport.Enable = 0`, no override (`CoABugReport.cpp:103-108`) |
+| Seasonal Points (item 97397) | not used; spending is refused | P20-shop-spec 5.1 |
+| ascension.gg / db.ascension.gg / Ascension wiki | dead (sites repurposed) | CLAUDE.md 1 |
+
+## 2. Dead entry points and action
+
+| # | Entry point (where the player clicks) | Gate | State on Atherion | Action |
+|---|---|---|---|---|
+| A1 | Character select > Esc > **Manage Account**, **Community Site** | none | open `http://www.ascension.gg/login` and `http://www.ascension.gg` (GlobalStrings `AUTH_NO_TIME_URL`, `COMMUNITY_URL`) | remove both buttons (`EscapeMenu.lua`, already staged) |
+| A2 | Trials (micro button / `/challenges`) > tabs **Custom Trials** and **Trial Builder** | `CONFIG_CHALLENGE_CREATOR_ENABLED` | greyed-out tabs (Trial Architect, D04 N/A-BB) | remove both rows from `Tabs` and both tab buttons; Gamemodes becomes tab 4 |
+| A3a | Collections > Vanity: **Seasonal Points counter** (orb icon + "0"; click opens the Seasonal category) | none | always 0, currency not used | hide the four SP widgets (the Lua keeps writing to them, so hidden, not deleted) |
+| A3b | Collections > Vanity > Filter > **Seasonal** | category flag 0x20000000 | 257 rows, all "Seasonal Reward / Seasonal Achievement Reward" (194 priced only in SP): unobtainable | remove filter row |
+| A3c | Collections > Vanity > Filter > **Azzar Faire** | category flag 0x80000000 | 581 rows from the Azzar Faire Lucky Box / Faire vendors; the vendors are missing (`refs/parity/P19-creatures.tsv`) and the items have no source on Atherion (P19 rows "not obtainable ... another Ascension realm's item") | remove filter row |
+| A4 | Collections > Character Advancement footer > **Share Build** | none | copies an `ascension.gg/v2/builder/...` link (`CharacterAdvancementUtil.GetBuildWebURL`; tooltip "link to the Ascension.gg Web Builder") | comment the button out (no Lua references it; Import Build stays) |
+| A5 | Slash `/db`, `/database`, `/web`, `/wiki` | none | open db.ascension.gg, ascension.gg, the Ascension wiki | remove the handlers (`/shop`, `/store` stay: Bronzebeard_Shop re-binds them to our shop) |
+| A5 | Slash `/wcroll` | Wildcard | silent no-op (WildCardUtil returns early); COA-ONLY system | remove handler + `SLASH_WCROLL1` |
+| A6 | Esc > Key Bindings > **"CoA Multicast Bindings"** (6 rows) | none | drive `CoAMultiCastActionBarFrame`, the CoA Necromancer summon bar (`Ascension_CoAResources/ClassResources.lua:178-187`) | comment out the 6 bindings |
+| B1 | Help (?) > **Bug Report** tab, and `/bug`, `/bugreport`, `/reportbug` | none (server: `CoABugReport.Enable`) | the report form submits into a disabled queue (error "Disabled") | **owner choice**: remove (calls below) unless the owner wants to set up `CoABugReport` + its GitHub relay. Talk to a GM (tickets) and Lost Item stay |
+| — | Group Finder > The Manastorm; stats panel Manastorm section; vanity Manastorm filter | `CONFIG_MANASTORM_ENABLED` | off | already removed in 0.4.9 |
+
+### In-game look needed
+
+| # | What | Exactly what to open | Decide |
+|---|---|---|---|
+| C1 | Help (?) > **Submit Feedback** | Send a one-line feedback ("test") from Help > Submit Feedback, then on the server: `grep "Consumed Ascension extension packet" ~/bronzebeard/server/run/logs/Server.log \| tail -3` (`CoA.LogConsumedPackets = 1`). The client calls `SubmitGameFeedback()` (C side, opcode unknown); no server code handles feedback | if it appears only as "Consumed ... (unknown)", feedback is discarded: remove the tab with `('\ttab = tabSystem:AddTab(SUBMIT_FEEDBACK)\n\ttab:SetIcon("helpicon-suggestion")\n\tself.feedbackTabID = tab:GetTabID()\n', '', 1)` in `HelpMenuMixin.lua` (`OnTabSelected` then compares against a nil id, which is safe) |
+| C2 | Trials > **Challenges** tab | Open it on a level-1 and on a level-60 character | empty on both = dead (remove like A2); otherwise fine |
+| C3 | Achievements > top-level categories **Azzar Faire** (2001), **Atherion Seasonal** (16135), **Felforged** (80000), **Brawler's Guild** (15141) | Open Achievements (Y) and check whether these categories are listed | they belong to absent systems, but the list comes from `GetCategoryList()` in **Blizzard_AchievementUI**, a `Secure: 1` addon shipped with `.SIG`/`.pub`; editing it may stop the addon loading. Not proposed as a reword; if wanted, first test a filter in `AchievementFrameCategories_GetCategoryList` in game |
+
+## 3. Edits (ready to paste after the 0.4.9 block)
+
+Dry-run on 2026-11-17 against `work\z03\stage` (0.4.9) and `coa\patch-B` with a copy of `reword()`: every `old`
+matched its count; every touched Lua file passes `luac -p` before and after; every XML file is well-formed (xmllint)
+before and after. The B1 calls are last so they can be left out. Staged files (old strings taken from the stage):
+`EscapeMenu.lua`, `VanityStore.lua`, `ChatFrame.lua`; all others come from patch-B.
+
+```python
+# 0.4.10 (owner 2026-11-17: "check all buttons everything", docs/systems/CLIENT-UI-AUDIT.md): entry points that lead
+# to systems that are off or absent on Atherion. XML blocks are commented out (<!-- -->), Lua blocks wrapped in
+# --[==[ ]==] or deleted; nothing that other code indexes is renumbered except the Trials tab row (see A2).
+# A1 Character select > Esc menu: Manage Account / Community Site opened ascension.gg (AUTH_NO_TIME_URL, COMMUNITY_URL)
+reword('Interface\\SharedXML\\EscapeMenu.lua', [(
+    '    self:AddButton(MANAGE_ACCOUNT, EscapeMenuSection.Options, function()\n'
+    '        LaunchURL(AUTH_NO_TIME_URL)\n'
+    '    end)\n'
+    '\n'
+    '    self:AddButton(COMMUNITY_SITE, EscapeMenuSection.Options, function()\n'
+    '        LaunchURL(COMMUNITY_URL)\n'
+    '    end)\n',
+    '', 1)], 'character-select menu without the ascension.gg Manage Account / Community Site buttons')
+# A2 Trials: Custom Trials + Trial Builder tabs are greyed out (CONFIG_CHALLENGE_CREATOR_ENABLED = 0, D04 N/A-BB).
+#    Tabs table and tab buttons go together: Gamemodes becomes tab 4 (PanelTemplates finds ChallengesFrameTab1..4).
+#    The only OpenTab(4)/(5) callers live in the Custom Trials / Trial Builder frames, which can no longer be shown.
+reword('Interface\\AddOns\\Ascension_ChallengesUI\\ChallengesUI.lua', [(
+    '\t{ key = "CustomTrialsTab", check = TrialCreatorEnabled },\n'
+    '\t{ key = "TrialEditorTab", check = TrialCreatorEnabled },\n',
+    '', 1)], 'Trials window without the Trial Architect tabs')
+reword('Interface\\AddOns\\Ascension_ChallengesUI\\ChallengesUI.xml', [
+    ('            <Button name="$parentTab4" parentKey="Tab4" text="CUSTOM_TRIALS"',
+     '            <!-- Atherion: no Trial Architect (CONFIG_CHALLENGE_CREATOR_ENABLED = 0)\n'
+     '            <Button name="$parentTab4" parentKey="Tab4" text="CUSTOM_TRIALS"', 1),
+    ('            <Button name="$parentTab6" parentKey="Tab6" text="GAMEMODES" inherits="CharacterFrameTabButtonTemplate" id="6">\n'
+     '                <Anchors>\n'
+     '                    <Anchor point="LEFT" relativeTo="$parentTab5" relativePoint="RIGHT" x="-16"/>\n',
+     '            -->\n'
+     '            <Button name="$parentTab4" parentKey="Tab4" text="GAMEMODES" inherits="CharacterFrameTabButtonTemplate" id="4">\n'
+     '                <Anchors>\n'
+     '                    <Anchor point="LEFT" relativeTo="$parentTab3" relativePoint="RIGHT" x="-16"/>\n', 1),
+], 'Trials window without the Trial Architect tab buttons; Gamemodes is tab 4')
+# A3 Vanity store: Seasonal Points counter (item 97397, not used on Atherion; spending it is refused by the server) and
+#    the Seasonal / Azzar Faire filters (VanityCollection.dbc: 257 "Seasonal Reward" rows, 581 Azzar Faire rows; no
+#    source for either on Atherion). Filters are matched by flag, not by position.
+reword('Interface\\AddOns\\Ascension_VanityCollection\\VanityStore.lua', [
+    ('\t{ name = SEASONAL, flag = Enum.VanityCategory.Seasonal },\n', '', 1),
+    ('\t{ name = AZZAR_FAIRE, flag = Enum.VanityCategory.AzzarFaire },\n', '', 1),
+    ('\tOpenStoreCollectionToCategory(Enum.VanityCategory.Seasonal)\nend)\n',
+     '\tOpenStoreCollectionToCategory(Enum.VanityCategory.Seasonal)\nend)\n'
+     '-- Atherion: no Seasonal Points\n'
+     'Store.SPCounter_BackgroundTexture:Hide()\nStore.SPCounter_Icon:Hide()\nStore.SPCounter_Text:Hide()\n'
+     'Store.SPCounterHintButton:Hide()\n', 1),
+], 'vanity store without Seasonal Points and the Seasonal / Azzar Faire filters')
+# A4 Character Advancement: Share Build copied an ascension.gg/v2/builder link (CharacterAdvancementUtil.GetBuildWebURL)
+reword('Interface\\AddOns\\Ascension_CharacterAdvancement\\CharacterAdvancement.xml', [
+    ('                            <Button name="$parentShareBuildButton"',
+     '                            <!-- Atherion: Share Build copied an ascension.gg build planner link\n'
+     '                            <Button name="$parentShareBuildButton"', 1),
+    ('                            </Button>\n\n                            <Button name="$parentImportBuildButton"',
+     '                            </Button>\n                            -->\n\n                            <Button name="$parentImportBuildButton"', 1),
+], 'Character Advancement without the ascension.gg Share Build button')
+# A5 Slash commands: /db /database /web /wiki opened db.ascension.gg / ascension.gg; /wcroll is Wildcard (COA-ONLY)
+reword('Interface\\FrameXML\\ChatFrame.lua', [
+    ('SlashCmdList["ASCENSIONDATABASE"] = function(msg)\n',
+     '--[==[ Atherion: /db, /database and /web opened db.ascension.gg and ascension.gg\n'
+     'SlashCmdList["ASCENSIONDATABASE"] = function(msg)\n', 1),
+    ('SlashCmdList["ASCENSIONWEB"] = function(msg)\n\tOpenAscensionURL("")\nend\n',
+     'SlashCmdList["ASCENSIONWEB"] = function(msg)\n\tOpenAscensionURL("")\nend\n]==]\n', 1),
+    ('SlashCmdList["ASCENSIONWIKI"] = function(msg)\n'
+     '\tif string.isNilOrEmpty(msg) then\n'
+     '\t\tOpenAscensionWikiURL("wiki")\n'
+     '\t\treturn\n'
+     '\tend\n'
+     '\tOpenAscensionWikiURL("wiki/Special:Search?query="..msg:gsub("%s", "+").."&scope=internal&navigationSearch=true")\n'
+     'end\n\n', '', 1),
+    ('SlashCmdList["WCROLL"] = function()\n'
+     '\tWildCardUtil.ShowRollDiceFromSlashCommand()\n'
+     'end\n'
+     'SLASH_WCROLL1 = "/wcroll"\n\n', '', 1),
+], 'no /db, /database, /web, /wiki (Ascension websites) and no /wcroll (Wildcard)')
+# A6 Key Bindings: "CoA Multicast Bindings" (6 rows) drive CoAMultiCastActionBarFrame, the CoA Necromancer summon bar
+reword('Interface\\FrameXML\\Bindings.xml', [
+    ('    <!-- CoA function key bindings -->\n',
+     '    <!-- CoA function key bindings -->\n    <!-- Atherion: no CoA classes, so no CoA multicast bar\n', 1),
+    ('        CoAMultiCastActionBarFrame:ActionButtonDown(6)\n        end\n    </Binding>\n',
+     '        CoAMultiCastActionBarFrame:ActionButtonDown(6)\n        end\n    </Binding>\n    -->\n', 1),
+], 'Key Bindings without the CoA Multicast section')
+# B1 (owner choice, apply only while CoABugReport.Enable = 0): Help > Bug Report and /bug, /bugreport, /reportbug lead
+#    to a form whose submit the server answers "disabled" (CoABugReport.cpp Submit without ReportService)
+reword('Interface\\AddOns\\Ascension_HelpUI\\HelpMenu\\HelpMenuMixin.lua', [(
+    '\ttab = tabSystem:AddTab(BUG_REPORT, panelParent.BugReportPanel)\n\ttab:SetIcon("helpicon-bug")\n', '', 1)],
+    'Help menu without Bug Report (server bug-report queue is off)')
+reword('Interface\\FrameXML\\ChatFrame.lua', [(
+    'SlashCmdList["BUGREPORT"] = function()\n'
+    '\tAscensionHelpUI_LoadUI()\n'
+    '\tBugReportFrame:SetShown(not BugReportFrame:IsShown())\n'
+    'end\n\n', '', 1)], 'no /bug, /bugreport, /reportbug (server bug-report queue is off)')
+```
+
+Safety notes:
+- **A2**: `ChallengesFrameMixin` indexes `Tabs[i]` and `self["Tab"..i]` together, so the table loses two rows and the
+  XML keeps exactly `Tab1..Tab4` (Gamemodes renamed from Tab6). The Custom Trials / Trial Builder frames stay (hidden)
+  and their `OpenTab(4)` / `OpenTab(3)` calls are unreachable. No other file refers to `ChallengesFrameTab*`;
+  `BuildCreatorTemplates.xml:408` opens tab 2 (Rewards), unchanged.
+- **A3**: filters are matched by `flag` / by `name` (`VanityStore.lua:1236-1254`), never by position; the dev-only
+  `PURCHASABLE` insert at index 3 is unaffected. `UpdateBalance` still writes to the hidden SP text; nothing re-shows it.
+- **A4/A6**: the commented XML blocks contain no `--`, so the comments are well-formed (checked with xmllint).
+- **A5**: chat resolves slash commands from `SlashCmdList` keys at use time; a missing key gives "unknown command".
+  Bindings saved for a removed command (A6) are ignored by the client.
+- **B1**: `HelpMenuPanelTemplate` is `hidden="true"`, so the untabbed Bug Report panel never shows; the tab-layout gap
+  is index-based (2 and 4), so Submit Feedback takes Bug Report's place under the second divider.
+
+## 4. Checked and fine (no action)
+
+| Entry point | Gate | State on Atherion |
+|---|---|---|
+| Micro menu: Character, Spellbook, Collections (Talent), Achievements, Quest Log, Social, Group Finder, Path to Ascension, Trials, Game Menu, Help | level / none | live systems (G03 Path to Ascension, `PathToAscension.RealmProfile = 5`; D01 Trials) |
+| Micro menu: Draft / Wildcard dice button | `DraftUtil.HasAnyPicks()` or a Wildcard roll | never shown |
+| Micro menu: PvP button | `hidden="true"` | never shown (Group Finder holds PvP) |
+| Collections tabs: Character Advancement, Vanity, Mystic Enchants, Wardrobe | class / game mode | shown, live (B01, G01) |
+| Collections tabs: Hero Architect, Skill Cards; CoA talent frame | `IsHero()`, WildCard/Draft, `IsCustomClass()` | never shown |
+| Character frame tabs (Character, Pets, Reputation, Skills, Currency); side tabs (Stats, Titles, Equipment Manager, Mystic Enchants) | `IsCustomClass()` for the ME side tab | shown, live |
+| Stats panel: PvE Power / PvP Power (max level), Prestige level | level | live (PvE Power items in the WCR cache, P19-I2i; A11) |
+| Spellbook tabs (Spells, Pet, Trade Skills, side tabs) | server spell tabs | live |
+| Group Finder tabs: Dungeons, PvP, Ruleset, Weekly Keystone | level | live (E03, E06, E04, E01) |
+| PvP: Quick Match, Rated, skirmish 1v1/2v2/3v3 | level / max level | live (E06) |
+| Trials tabs: Trials, Rewards, Gamemodes | `CONFIG_CHALLENGE_ENABLED` | live; Gamemodes lists Ironman, Survivalist, Nightmare (trial-driven, rows locked) |
+| Trials > Rewards: Build Master store button | `IsHero()` | hidden |
+| Help: Talk to a GM, Stuck, Lost Item, Poll | `CONFIG_ALLOW_TICKETS`, F04, poll count | live; Poll only with questions |
+| Game menu (in game): GM Help, Interface, Key Bindings, Quick Keybind, Macros, AddOns | none | live (Discord removed in 0.4.2) |
+| Interface Options: Draft panel | Draft/BuildDraft active | never added |
+| Unit menus: Artwork (dragon border), Reset Resource Positions, Loot Specialization, PvP risk entries, RAF | saved positions / loot spec / RAF link | client-side or gated |
+| Minimap: world map, LFG eye, layer picker, battlefield | CVar, `GetZoneInstanceList() > 1` | stock or self-hiding |
+| Slash `/shop`, `/store` | — | Bronzebeard_Shop re-binds to our shop (`Bronzebeard_Shop.lua:329-330`) |
+| Slash `/challenges`, `/enchantspec`, `/version`; `/bdraft` | — / `IsDevelopment()` | live / not registered |
+| Character select: Enter World, Delete, Change Realm, Inactive toggle, Billing warning, Upgrade Account | stock | stock (billing/upgrade hidden) |
+| Character create: class picker, class guide, Switch Classes, archetypes | `wcr`, `IsDevelopment()`, realm name "Area 52 - Free-Pick" | 9 classes (A02 VERIFIED); others hidden |
+| Realm list card select (purchase link to ascension.gg/shop) | `purchaseRequired` | card is unlocked (A01 VERIFIED) |
+| Inspect frame tabs (Character, PvP, Build; side Stats / ME) | `CONFIG_CHARACTER_ADVANCEMENT_BUILD_INSPECT_ENABLED` (true) | live; inspect Manastorm stats removed in 0.4.9 |
+| Season Collection, Wildcard, Draft, Skill Cards, Hero Architect, PTR Feedback, Rotation Studio addons | no caller / game mode / `IsPTR()` / no `.toc` | unreachable |
+| `ToggleLFDParentFrame` low-level branch `C_Manastorm.CanEnter(1)` (staged `UIParent.lua:718`) | C side | at worst opens the PvE frame with Dungeons greyed (level < 15); left as is |
+| Text hyperlinks `ascensionweb:` / `db.ascension.gg` (`HyperlinkUtil.lua:294`, `UIPanelTemplates.lua:529`) | only when a text holds such a link | not an entry point; texts are handled by `atherion_strings.py` |
+
+Not touched on purpose: the AddOn list still names the always-loaded but inert `Ascension_WildCard` /
+`Ascension_RandomModeShared` (removal needs `.toc`/load changes plus the server's secure-addon list,
+`AscensionCompat.cpp:8531`); the Share Build copies in `Ascension_CharacterAdvancementSeason9` and `Ascension_CoATalents`
+(loaded only for Hero / CoA classes).
