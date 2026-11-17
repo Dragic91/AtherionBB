@@ -10,6 +10,7 @@
   import type { ModelStatus } from "$lib/engine";
   import { app } from "$lib/app.svelte";
   import Icon from "$lib/components/Icon.svelte";
+  import { art } from "$lib/art";
 
   let { query, name }: { query: string | null; name: string } = $props();
 
@@ -44,6 +45,40 @@
   let clips = $state<string[]>([]);
   let clip = $state("");
   let playing = $state(false);
+  // backdrops: the client's own loading screens from the local art cache (bbart, D-032), or the plain gradient
+  const BACKDROPS: [string, string][] = [
+    ["", "Plain"],
+    ["ls-eastern-kingdoms", "Eastern Kingdoms"],
+    ["ls-snowgrave", "Snowgrave"],
+    ["ls-molten-core", "Molten Core"],
+    ["ls-blackwing-lair", "Blackwing Lair"],
+    ["ls-blackrock-spire", "Blackrock Spire"],
+    ["ls-blackrock-depths", "Blackrock Depths"],
+    ["ls-zulgurub", "Zul'Gurub"],
+    ["ls-ahnqiraj", "Ahn'Qiraj"],
+    ["ls-gnomeregan", "Gnomeregan"],
+    ["ls-uldaman", "Uldaman"],
+    ["ls-deeprun-tram", "Deeprun Tram"],
+  ];
+  let backdrop = $state(readBackdrop());
+  let backdropFailed = $state(false);
+  function readBackdrop(): string {
+    try {
+      return localStorage.getItem("bb:viewer-backdrop") ?? "";
+    } catch {
+      return "";
+    }
+  }
+  function setBackdrop(key: string) {
+    backdrop = key;
+    backdropFailed = false;
+    try {
+      localStorage.setItem("bb:viewer-backdrop", key);
+    } catch {
+      /* storage blocked */
+    }
+  }
+  const backdropUrl = $derived(backdrop && !backdropFailed ? art(backdrop) : "");
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   async function poll(start = false) {
@@ -289,6 +324,16 @@
     grad.addColorStop(1, css.getPropertyValue("--bg").trim() || "#15171e");
     g.fillStyle = grad;
     g.fillRect(0, 0, out.width, out.height);
+    const bg = host.querySelector<HTMLImageElement>("img.backdrop");
+    if (bg && bg.complete && bg.naturalWidth > 0) {
+      // object-fit: cover, like on screen
+      const k = Math.max(out.width / bg.naturalWidth, out.height / bg.naturalHeight);
+      const w = bg.naturalWidth * k;
+      const h = bg.naturalHeight * k;
+      g.drawImage(bg, (out.width - w) / 2, (out.height - h) / 2, w, h);
+      g.fillStyle = "rgba(0, 0, 0, 0.35)";
+      g.fillRect(0, 0, out.width, out.height);
+    }
     g.drawImage(canvas, 0, 0);
     return new Promise((r) => out.toBlob(r, "image/png"));
   }
@@ -321,6 +366,7 @@
 </script>
 
 <div class="viewer" bind:this={host}>
+  {#if backdropUrl && view === "model"}<img class="backdrop" src={backdropUrl} crossorigin="anonymous" alt="" onerror={() => (backdropFailed = true)} />{/if}
   <canvas bind:this={canvas} class:hidden={view !== "model"} aria-label="3D view of {name}"></canvas>
 
   {#if view !== "model"}
@@ -363,6 +409,9 @@
 
   {#if view === "model"}
     <div class="tools">
+      <select class="input sm bd" aria-label="Backdrop" value={backdrop} onchange={(e) => setBackdrop((e.currentTarget as HTMLSelectElement).value)}>
+        {#each BACKDROPS as [k, l]}<option value={k}>{l}</option>{/each}
+      </select>
       <button class="icon-btn" onclick={resetView} title="Reset view" aria-label="Reset view"><Icon name="undo" size={16} /></button>
       <button class="icon-btn" onclick={copyShot} title="Copy screenshot" aria-label="Copy screenshot"><Icon name="copy" size={16} /></button>
       <button class="icon-btn" onclick={saveShot} title="Save screenshot" aria-label="Save screenshot"><Icon name="download" size={16} /></button>
@@ -391,7 +440,9 @@
       radial-gradient(ellipse 85% 70% at 50% 40%, var(--surface-2), var(--bg) 78%);
     box-shadow: inset 0 0 0 1px var(--line);
   }
-  canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.65) saturate(0.9); pointer-events: none; }
+  .tools .bd { width: 118px; height: 28px; padding: 0 6px; font-size: 0.74rem; }
+  canvas { position: relative; display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
   canvas:active { cursor: grabbing; }
   canvas.hidden { position: absolute; visibility: hidden; }
   .ph { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; }
