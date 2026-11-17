@@ -38,6 +38,28 @@
     await engine.engineCheck();
     app.toast("info", t("menu.checking"));
   }
+
+  // Tabs keep whole words: when a label is clipped (long translations, narrow windows) the bar steps down to a
+  // tighter size (fit-1, fit-2); the ellipsis is only the last resort.
+  let fit = $state(0);
+  function fitTabs(nav: HTMLElement) {
+    const clipped = () => [...nav.querySelectorAll<HTMLElement>(".tab")].some((b) => b.scrollWidth > b.clientWidth + 1);
+    const measure = () => {
+      fit = 0;
+      requestAnimationFrame(() => {
+        if (clipped()) {
+          fit = 1;
+          requestAnimationFrame(() => { if (clipped()) fit = 2; });
+        }
+      });
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(nav.parentElement ?? nav);
+    const mo = new MutationObserver(measure);
+    mo.observe(nav, { childList: true, subtree: true, characterData: true });
+    measure();
+    return { destroy() { ro.disconnect(); mo.disconnect(); } };
+  }
 </script>
 
 <header class="bar" data-tauri-drag-region>
@@ -75,7 +97,7 @@
     <button class="sq" aria-label={t("nav.forward")} title={t("nav.forwardTip")} disabled={!app.future.length} onclick={() => app.forward()}><Icon name="arrowRight" size={15} /></button>
   </div>
 
-  <nav class="tabs" aria-label={t("nav.main")}>
+  <nav class="tabs fit-{fit}" aria-label={t("nav.main")} use:fitTabs>
     {#each tabs as tb}
       <button class="tab" class:active={active === tb.id} aria-current={active === tb.id ? "page" : undefined} onclick={() => app.go(tb.id)}>{tb.label}{#if tb.id === "shop" && badge}<span class="tab-badge" data-testid="shop-badge"><span aria-hidden="true">{badge}</span><span class="sr-only">, {badgeSr}</span></span>{/if}{#if tb.id === "news" && newsBadge}<span class="tab-badge" data-testid="news-badge"><span aria-hidden="true">{newsBadge}</span><span class="sr-only">, {tn("common.unread", app.newsUnread)}</span></span>{/if}</button>
     {/each}
@@ -164,6 +186,12 @@
   .dl-bar { width: 72px; height: 4px; border-radius: 2px; background: var(--control); overflow: hidden; }
   .dl-fill { display: block; height: 100%; background: var(--accent); }
   .bell { width: 36px; height: 36px; color: var(--text-2); }
+  .tabs.fit-1 { gap: 0; }
+  .tabs.fit-1 .tab { padding: 0 7px; font-size: 0.92rem; letter-spacing: 0.01em; }
+  .tabs.fit-1 .tab.active::after { left: 7px; right: 7px; }
+  .tabs.fit-2 { gap: 0; margin-left: 4px; }
+  .tabs.fit-2 .tab { padding: 0 5px; font-size: 0.82rem; letter-spacing: 0; }
+  .tabs.fit-2 .tab.active::after { left: 5px; right: 5px; }
   @media (max-width: 1180px) {
     .tabs { margin-left: 4px; gap: 0; }
     .tab { padding: 0 9px; font-size: 0.98rem; }

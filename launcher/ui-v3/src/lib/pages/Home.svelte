@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { slideCta, slideKicker } from "$lib/i18n/engine-text";
   import { t, tk } from "$lib/i18n";
   // Launcher home (Battle.net "Home" layout): a cinematic carousel (silent hero loops cut from the client's own intro
   // cinematics, poster first) with the realm title, headline, body and the primary CTA; story cards overlapping its
@@ -54,7 +55,7 @@
           <p>{slide.body}</p>
           <div class="cta">
             <button class="btn primary lg" onclick={() => app.go("game")}>{playLabel}</button>
-            {#if slide.cta && slide.newsId}<button class="btn lg ghosted" onclick={() => app.go("news", slide.newsId)}>{slide.cta}</button>{/if}
+            {#if slide.cta && slide.newsId}<button class="btn lg ghosted" onclick={() => app.go("news", slide.newsId)}>{slideCta(slide.cta)}</button>{/if}
           </div>
         </div>
         {#if multi}
@@ -73,7 +74,7 @@
             <span class="s-img"><img src={heroPoster(loopFor(i).id)} use:artFallback={art(loopFor(i).still, true)} alt="" loading="lazy" /></span>
             <span class="s-bar" aria-hidden="true">{#if i === app.slideIndex}<span class="s-fill" class:run={running}></span>{/if}</span>
             <span class="s-txt">
-              <span class="s-k"><Logo variant="mark" size={14} />{s.kicker}</span>
+              <span class="s-k"><Logo variant="mark" size={14} />{slideKicker(s.kicker)}</span>
               <span class="s-t">{s.title}</span>
             </span>
           </button>

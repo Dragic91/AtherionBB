@@ -59,6 +59,12 @@ export function newsCategory(c: string): string {
   return c === "release" ? t("news.cat.release") : c === "maintenance" ? t("news.cat.maintenance") : t("news.cat.news");
 }
 
+/** Home carousel copy the facade builds in English (newsSlides: kicker per category, "Read more"). */
+export function slideKicker(k: string): string {
+  return k === "New release" ? t("home.kicker.release") : k === "Maintenance" ? t("home.kicker.maintenance") : k === "News" ? t("news.cat.news") : k;
+}
+export const slideCta = (c: string) => (c === "Read more" ? t("home.readMore") : c);
+
 // ── engine error codes (Dialogs, Diagnostics) ──
 export function errHelp(h: ErrorCodeHelp): { title: string; fix: string } {
   return { title: tk(`err.${h.code}.title`, h.title), fix: tk(`err.${h.code}.fix`, h.fix) };
