@@ -84,6 +84,13 @@ fn cmd_err(e: impl std::fmt::Display) -> CmdError {
 pub async fn check(app: &AppHandle) -> Result<Value, CmdError> {
     let s = settings_of(app);
     let current = app.package_info().version.to_string();
+    // The feed publishes the Windows NSIS installer only (bb-publish); a Linux build is updated by installing the
+    // next AppImage / .deb by hand until the pipeline signs Linux artifacts (docs/systems/LINUX.md).
+    if !cfg!(windows) {
+        return Ok(
+            json!({"available": false, "version": null, "current": current, "downloaded": false, "reason": "unsupported_platform"}),
+        );
+    }
     let Some(ep) = endpoint(&s) else {
         return Ok(
             json!({"available": false, "version": null, "current": current, "downloaded": false, "reason": "no_feed"}),

@@ -51,9 +51,9 @@ impl fmt::Debug for StoredSession {
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum StoreError {
-    #[error("the saved session cannot be opened by this Windows user (DPAPI: {0})")]
+    #[error("the saved session cannot be opened by this user account ({0})")]
     Unprotect(String),
-    #[error("the saved session could not be protected with DPAPI ({0})")]
+    #[error("the saved session could not be protected ({0})")]
     Protect(String),
     #[error("the saved session is corrupt")]
     Corrupt,
@@ -69,7 +69,7 @@ pub fn read_file(path: &Path) -> Result<Option<StoredSession>, StoreError> {
         Err(e) => return Err(StoreError::Io(e.to_string())),
     };
     let plain = Zeroizing::new(
-        bb_sign::dpapi::unprotect(&blob, SESSION_ENTROPY)
+        bb_sign::userseal::open(&blob, SESSION_ENTROPY)
             .map_err(|e| StoreError::Unprotect(e.to_string()))?,
     );
     let s: StoredSession = serde_json::from_slice(&plain).map_err(|_| StoreError::Corrupt)?;
@@ -82,7 +82,7 @@ pub fn read_file(path: &Path) -> Result<Option<StoredSession>, StoreError> {
 /// Write one DPAPI session file atomically.
 pub fn write_file(path: &Path, s: &StoredSession) -> Result<(), StoreError> {
     let plain = Zeroizing::new(serde_json::to_vec(s).map_err(|_| StoreError::Corrupt)?);
-    let blob = bb_sign::dpapi::protect(&plain, SESSION_ENTROPY)
+    let blob = bb_sign::userseal::seal(&plain, SESSION_ENTROPY)
         .map_err(|e| StoreError::Protect(e.to_string()))?;
     bb_update::fsx::atomic_write(path, &blob).map_err(|e| StoreError::Io(e.to_string()))
 }
@@ -135,7 +135,7 @@ impl SessionStore {
             Err(StoreError::Protect(e)) => {
                 self.memory = Some(s.clone());
                 self.warning = Some(format!(
-                    "Windows could not protect the saved sign-in (DPAPI: {e}); you stay signed in until the launcher closes."
+                    "The saved sign-in could not be protected ({e}); you stay signed in until the launcher closes."
                 ));
                 Ok(false)
             }

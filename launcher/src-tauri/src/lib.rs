@@ -138,6 +138,8 @@ pub fn quit(app: &tauri::AppHandle) {
 
 pub fn run() {
     let paths = paths::Paths::detect();
+    // non-Windows: the key that protects session.bin / feed-token.bin lives in the config folder
+    bb_sign::userseal::set_key_dir(&paths.config_dir);
     let exe_dir = std::env::current_exe()
         .ok()
         .and_then(|p| p.parent().map(|d| d.to_path_buf()));
@@ -272,6 +274,7 @@ pub fn run() {
             engine::autostart_set,
             engine::autostart_get,
             engine::system_info,
+            engine::wine_status,
             engine::realm_status,
             engine::diagnostics_preview,
             engine::diagnostics_summary,
@@ -383,6 +386,12 @@ pub fn run() {
                 let h = app.handle().clone();
                 app.deep_link()
                     .on_open_url(move |e| deeplink::handle(&h, &e.urls()));
+                // Linux: no installer registered the scheme for an AppImage; the plugin writes the
+                // x-scheme-handler .desktop entry itself (the .deb's own entry carries it too). UNVERIFIED on a desktop.
+                #[cfg(target_os = "linux")]
+                if let Err(e) = app.deep_link().register_all() {
+                    tracing::warn!("atherion:// link registration failed: {e}");
+                }
                 // cold start from a link: kept as pending until the UI takes it (deep_link_take)
                 if let Ok(Some(urls)) = app.deep_link().get_current() {
                     deeplink::handle(app.handle(), &urls);

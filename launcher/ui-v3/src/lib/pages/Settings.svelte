@@ -4,7 +4,7 @@
   // Every settings.json key (LAUNCHER.md §2.8) + the QoL keys, grouped, validated before save.
   import { app } from "$lib/app.svelte";
   import * as engine from "$lib/engine";
-  import { EXTRA_ARGS_ALLOWED, type FullSettings, type WtfBackup } from "$lib/engine";
+  import { EXTRA_ARGS_ALLOWED, type FullSettings, type WineStatus, type WtfBackup } from "$lib/engine";
   import { ago, bytes } from "$lib/format";
   import { onMount } from "svelte";
   import { fly } from "svelte/transition";
@@ -29,6 +29,31 @@
   let backups = $state<WtfBackup[]>([]);
   let saving = $state(false);
   onMount(() => void engine.wtfBackupsGet().then((b) => (backups = b)));
+  // Linux: the game runs through Wine / Proton (docs/systems/LINUX.md); Windows paths and labels elsewhere
+  const linux = $derived(app.boot?.platform === "linux");
+  const absPath = (p: string) => (linux ? /^\/[^/]/.test(p) : /^[A-Za-z]:\\/.test(p));
+  let wine = $state<WineStatus | null>(null);
+  const refreshWine = () =>
+    void engine
+      .wineStatus()
+      .then((w) => (wine = w))
+      .catch(() => (wine = null));
+  onMount(() => {
+    if (linux) refreshWine();
+  });
+  const runnerLabel = (k: string) => ({ umu: "umu-run (Proton)", wine: "Wine", proton: "Steam Proton", custom: t("settings.linux.custom") })[k] ?? k;
+  /** = bb-client wine::valid_command: printable, ≤ 512 characters, quotes closed. */
+  const commandOk = (c: string) => {
+    if (c.length > 512 || /[\u0000-\u001f\u007f]/.test(c) || !c.trim()) return false;
+    let q = "";
+    for (const ch of c) {
+      if (q) {
+        if (ch === q) q = "";
+      } else if (ch === '"' || ch === "'") q = ch;
+    }
+    return !q;
+  };
+  const prefixOk = (p: string) => !p || (/^\/[^/]/.test(p) && !/(^|\/)\.\.?(\/|$)/.test(p) && p.length <= 1024);
 
   const dirty = $derived(JSON.stringify(draft) !== JSON.stringify(app.settings));
   const errors = $derived.by(() => {
@@ -45,10 +70,12 @@
     if (!/^\d{2}:\d{2}$/.test(draft.updateSchedule.from) || !/^\d{2}:\d{2}$/.test(draft.updateSchedule.to)) e.updateSchedule = t("settings.err.time");
     if (draft.resolution && !/^\d{3,5}x\d{3,5}$/.test(draft.resolution)) e.resolution = t("settings.err.resolution");
     for (const [p, v] of Object.entries(draft.profiles)) {
-      if (v && !/^[A-Za-z]:\\/.test(v.path)) e[`profile-${p}`] = t("settings.err.pathExample");
+      if (v && !absPath(v.path)) e[`profile-${p}`] = t(linux ? "settings.err.pathExampleLinux" : "settings.err.pathExample");
       if (v && v.path.length >= 120) e[`profile-${p}`] = t("settings.err.pathLong");
     }
-    if (!/^[A-Za-z]:\\/.test(draft.libraryRoot)) e.libraryRoot = t("settings.err.path");
+    if (!absPath(draft.libraryRoot)) e.libraryRoot = t("settings.err.path");
+    if (linux && draft.wineRunner === "custom" && !commandOk(draft.wineCommand)) e.wineCommand = t("settings.err.command");
+    if (linux && !prefixOk(draft.winePrefix)) e.winePrefix = t("settings.err.prefix");
     return e;
   });
   const errCount = $derived(Object.keys(errors).length);
@@ -56,7 +83,7 @@
     ({
       network: ["feedUrl", "feedCaPin", "realmEndpointOverride"],
       updates: ["checkIntervalMinutes", "maxParallelDownloads", "bandwidthLimitKbps", "limitWhilePlayingKbps", "updateSchedule"],
-      game: ["resolution", "profile-pristine", "profile-hd"],
+      game: ["resolution", "profile-pristine", "profile-hd", "wineCommand", "winePrefix"],
       account: ["lastAccountName"],
       advanced: ["libraryRoot"],
     })[g]?.some((k) => errors[k]) ?? false;
@@ -68,6 +95,7 @@
     try {
       await app.saveSettings(next, base);
       base = structuredClone(next);
+      if (linux) refreshWine();
     } catch (err) {
       app.dialog = { kind: "error", error: err as import("$lib/engine").CommandError };
     } finally {
@@ -132,7 +160,7 @@
         <div class="sw-list">
           <Switch bind:checked={draft.autoLaunchAfterUpdate} label={t("settings.playAfterUpdate")} hint={t("settings.playAfterUpdateHint")} />
           <Switch bind:checked={draft.returnToLauncherOnExit} label={t("settings.returnOnExit")} />
-          <Switch bind:checked={draft.startWithWindows} label={t("settings.startWithWindows")} hint={t("settings.startWithWindowsHint")} />
+          <Switch bind:checked={draft.startWithWindows} label={t(linux ? "settings.startWithLogin" : "settings.startWithWindows")} hint={t("settings.startWithWindowsHint")} />
           <Switch bind:checked={draft.startMinimized} disabled={!draft.startWithWindows} label={t("settings.startMinimized")} />
           <Switch bind:checked={draft.notifyOnRelease} label={t("settings.notify")} />
           <Switch bind:checked={draft.sound} label={t("settings.sounds")} />
@@ -163,6 +191,34 @@
           <Switch bind:checked={draft.autoLogin} label={t("settings.autoLogin")} hint={t("settings.autoLoginHint")} />
           <Switch bind:checked={draft.autoEnterWorld} disabled={!draft.autoLogin} label={t("settings.autoEnter")} hint={t("settings.autoEnterHint")} />
         </div>
+        {#if linux}
+          <h3 class="h-sub">{t("settings.linux.title")}</h3>
+          <p class="lead">{t("settings.linux.lead")}</p>
+          {#snippet w1()}<select id="wrun" class="input" bind:value={draft.wineRunner}><option value="auto">{t("settings.linux.auto")}</option><option value="umu">{runnerLabel("umu")}</option><option value="wine">{runnerLabel("wine")}</option><option value="proton">{runnerLabel("proton")}</option><option value="custom">{runnerLabel("custom")}</option></select>{/snippet}
+          {@render row(t("settings.linux.runner"), t("settings.linux.runnerHint"), w1, undefined, "wrun")}
+          {#if draft.wineRunner === "custom"}
+            {#snippet w2()}<input id="wcmd" class="input mono" bind:value={draft.wineCommand} placeholder="gamemoderun wine" aria-invalid={!!errors.wineCommand} />{/snippet}
+            {@render row(t("settings.linux.command"), t("settings.linux.commandHint"), w2, errors.wineCommand, "wcmd")}
+          {/if}
+          {#snippet w3()}<input id="wpfx" class="input mono" bind:value={draft.winePrefix} placeholder={wine?.defaultPrefix ?? ""} aria-invalid={!!errors.winePrefix} />{/snippet}
+          {@render row(t("settings.linux.prefix"), t("settings.linux.prefixHint", { path: wine?.defaultPrefix ?? "…" }), w3, errors.winePrefix, "wpfx")}
+          <div class="sw-list">
+            <Switch bind:checked={draft.wineDxvkHudOff} label={t("settings.linux.dxvkHud")} hint={t("settings.linux.dxvkHudHint")} />
+          </div>
+          <div class="wine-status" role="status">
+            {#if wine?.chosen}
+              <span class="chip active"><Icon name="play" size={13} />{t("settings.linux.found", { runner: runnerLabel(wine.chosen.kind) })}</span>
+              <span class="mono dim">{wine.chosen.program}</span>
+            {:else if wine}
+              <span class="error-text">{t("settings.linux.none")}{wine.error ? `: ${wine.error.message}` : ""}</span>
+            {/if}
+            <button class="btn sm ghost" onclick={refreshWine}>{t("settings.linux.detect")}</button>
+          </div>
+          {#if wine && wine.detected.length}
+            <p class="hint-line dim">{t("settings.linux.detected")}: {wine.detected.map((r) => `${runnerLabel(r.kind)} (${r.program})`).join(", ")}</p>
+          {/if}
+          {#if dirty}<p class="hint-line dim">{t("settings.linux.savedNote")}</p>{/if}
+        {/if}
       {:else if group === "updates"}
         <h2 class="h-section">{t("settings.g.updates")}</h2>
         {#snippet u1()}<Segmented label={t("settings.channel")} value={draft.channel} options={[{ value: "stable", label: "Live" }, { value: "test", label: t("settings.ptr") }]} onchange={(v) => (draft.channel = v)} />{/snippet}
@@ -298,6 +354,10 @@
   .input.time { width: 110px; }
   .unit { font-size: 0.86rem; color: var(--text-3); }
   .range { flex: 1; accent-color: var(--primary); max-width: 260px; }
+  .h-sub { margin: 22px 0 6px; font-size: 1rem; font-weight: 600; }
+  .wine-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }
+  .wine-status .mono { overflow-wrap: anywhere; font-size: 0.86rem; }
+  .hint-line { margin: 4px 0 0; font-size: 0.86rem; overflow-wrap: anywhere; }
   .pathrow { display: flex; gap: 8px; flex: 1; min-width: 0; }
   .pathrow .input { flex: 1; min-width: 0; }
   .pathrow .btn { --h: 36px; }

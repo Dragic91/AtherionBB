@@ -21,6 +21,7 @@ import * as raw from "../index";
 import type * as R from "../types";
 import type {
   AddonCatalog,
+  WineStatus,
   AddonDeleteResult,
   AddonEnableResult,
   AddonProfile,
@@ -356,7 +357,14 @@ export async function bootstrap(): Promise<Bootstrap> {
     logDir: b.logDir,
     feedConfigured: b.feedConfigured,
     firstRun: Object.keys(s.profiles).length === 0,
+    platform: b.platform ?? "windows",
   };
+}
+
+/** Linux: the Wine runners found on this PC and the one Play would use with the stored settings. */
+export async function wineStatus(): Promise<WineStatus> {
+  await ensureStarted();
+  return raw.app.wineStatus();
 }
 
 export async function settingsGet(): Promise<FullSettings> {
@@ -890,6 +898,8 @@ export const ERROR_CODES: ErrorCodeHelp[] = [
   { code: "folder_rejected", title: "Folder not allowed", fix: "Pick a folder on a local disk outside Windows, Program Files, your user folders and OneDrive." },
   { code: "offline", title: "Download needed while offline", fix: "Reconnect to the feed; the update resumes where it stopped." },
   { code: "no_game", title: "The game executable is missing", fix: "Run Repair to restore the game files." },
+  { code: "no_runner", title: "No Wine runner found", fix: "Install umu-launcher (umu-run), Wine or a Steam Proton build, or set a custom command in Settings → Game → Linux." },
+  { code: "bad_runner_command", title: "The custom runner command does not work", fix: "Check Settings → Game → Linux: the first word must be an installed program (a full path or a name in PATH)." },
   { code: NOT_CONNECTED, title: "Not connected yet", fix: "This feature needs a server part that is not live yet. Everything else keeps working." },
 ];
 export async function errorHelp(code: string): Promise<ErrorCodeHelp | null> {

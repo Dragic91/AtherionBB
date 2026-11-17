@@ -5,9 +5,14 @@ use serde_json::{Value, json};
 
 use super::*;
 
+#[cfg(windows)]
+const LIB: &str = "C:\\Games\\Bronzebeard";
+#[cfg(not(windows))]
+const LIB: &str = "/home/bob/Games/Bronzebeard";
+
 fn d() -> Defaults {
     Defaults {
-        library_root: "C:\\Games\\Bronzebeard".into(),
+        library_root: LIB.into(),
         feed_url: "https://bb.example.ts.net/".into(),
         feed_ca_pin: None,
     }
@@ -134,6 +139,7 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
             vec![json!("pristine"), json!("hd")],
             vec![json!("ultra"), json!(0)],
         ),
+        #[cfg(windows)]
         (
             "profiles",
             vec![
@@ -154,6 +160,7 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
                 json!([]),
             ],
         ),
+        #[cfg(windows)]
         (
             "libraryRoot",
             vec![json!("D:\\Games\\Bronzebeard")],
@@ -161,6 +168,37 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
                 json!("Games"),
                 json!("D:\\Games\\"),
                 json!("D:\\Ga*mes"),
+                json!(null),
+            ],
+        ),
+        #[cfg(not(windows))]
+        (
+            "profiles",
+            vec![
+                json!({}),
+                json!({"pristine": {"path": "/home/bob/Games/Atherion/Standard", "components": ["addon.questie"]}}),
+                json!({"pristine": {"path": "/home/bob/BB/p"}, "hd": {"path": "/home/bob/BB/hd", "components": []}}),
+            ],
+            vec![
+                json!({"ultra": {"path": "/home/bob/x"}}),
+                json!({"pristine": {"path": "relative/path"}}),
+                json!({"pristine": {"path": "/home/bob/../root"}}),
+                json!({"pristine": {"path": "/"}}),
+                json!({"pristine": {"path": r"E:\Games\x"}}),
+                json!({"pristine": {"path": format!("/{long}")}}),
+                json!({"pristine": {"path": "/home/bob/x", "components": ["Bad Id"]}}),
+                json!({"pristine": {"path": "/home/bob/x", "extra": 1}}),
+                json!([]),
+            ],
+        ),
+        #[cfg(not(windows))]
+        (
+            "libraryRoot",
+            vec![json!("/home/bob/Games/Atherion")],
+            vec![
+                json!("Games"),
+                json!("/home/bob/Games/"),
+                json!("/home/bob/Ga*mes"),
                 json!(null),
             ],
         ),
@@ -337,6 +375,44 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
         ),
         ("backgroundDownloads", vec![json!(false)], vec![json!("no")]),
         ("autoPredownload", vec![json!(false)], vec![json!(1)]),
+        (
+            "wineRunner",
+            vec![
+                json!("auto"),
+                json!("umu"),
+                json!("wine"),
+                json!("proton"),
+                json!("custom"),
+            ],
+            vec![json!("lutris"), json!(""), json!(1)],
+        ),
+        (
+            "wineCommand",
+            vec![
+                json!(""),
+                json!("wine"),
+                json!("gamemoderun \"/opt/wine ge/bin/wine\""),
+            ],
+            vec![
+                json!("wine\nrm -rf"),
+                json!("wine \"open"),
+                json!("   "),
+                json!("x".repeat(513)),
+                json!(null),
+            ],
+        ),
+        (
+            "winePrefix",
+            vec![json!(""), json!("/home/bob/.wine-atherion")],
+            vec![
+                json!("relative"),
+                json!("/"),
+                json!("/home/../etc"),
+                json!("/a\tb"),
+                json!(1),
+            ],
+        ),
+        ("wineDxvkHudOff", vec![json!(false)], vec![json!("no")]),
     ]
 }
 
@@ -427,7 +503,7 @@ fn defaults_are_the_spec_values() {
             maximized: false
         }
     );
-    assert_eq!(s.library_root, "C:\\Games\\Bronzebeard");
+    assert_eq!(s.library_root, LIB);
     assert_eq!(s.feed_url, "https://bb.example.ts.net/");
     // defaults sanitise to themselves
     let (again, issues) = sanitize(&to_value(&s), &d());

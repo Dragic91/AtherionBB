@@ -53,6 +53,7 @@ import type {
   UserAddon,
   VerifyReport,
   WhatsNew,
+  WineStatus,
   WtfBackup,
 } from "./types";
 export { isUnread, newsSeenId, newlySeen, patchSeenId, unreadNewsCount } from "$engine/facade/qol-logic";
@@ -410,6 +411,36 @@ export async function bootstrap(): Promise<Bootstrap> {
     logDir: "%LOCALAPPDATA%\\Bronzebeard\\Launcher\\logs",
     feedConfigured: true,
     firstRun: false,
+    // design review of the Linux (Wine) settings: open the mock with ?platform=linux
+    platform: mockPlatform(),
+  };
+}
+
+function mockPlatform(): string {
+  try {
+    return new URLSearchParams(globalThis.location?.search ?? "").get("platform") === "linux" ? "linux" : "windows";
+  } catch {
+    return "windows";
+  }
+}
+
+/** Linux: invented detection result (umu-run + wine found). */
+export async function wineStatus(): Promise<WineStatus> {
+  await wait(120);
+  const linux = mockPlatform() === "linux";
+  const detected: WineStatus["detected"] = linux
+    ? [
+        { kind: "umu", program: "/home/you/.local/bin/umu-run", preArgs: [] },
+        { kind: "wine", program: "/usr/bin/wine", preArgs: [] },
+      ]
+    : [];
+  const pick = settings.wineRunner === "auto" ? detected[0] : detected.find((r) => r.kind === settings.wineRunner);
+  return {
+    supported: linux,
+    detected,
+    chosen: linux ? (pick ?? null) : null,
+    error: linux && !pick ? { code: "no_runner", message: `the selected runner '${settings.wineRunner}' is not installed` } : null,
+    defaultPrefix: "/home/you/.local/share/Bronzebeard/Launcher/wine-prefix",
   };
 }
 

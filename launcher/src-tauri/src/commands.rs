@@ -54,6 +54,8 @@ pub fn bootstrap(app: AppHandle, state: State<'_, AppState>) -> Value {
         "corruptBackup": state.load_report.corrupt_backup.as_ref().map(|p| p.display().to_string()),
         "configDir": state.paths.config_dir.display().to_string(),
         "logDir": state.paths.logs_dir().display().to_string(),
+        // "windows" / "linux" / "macos": the UI shows the Wine settings only on Linux
+        "platform": std::env::consts::OS,
         "links": crate::paths::community_links(std::env::current_exe().ok().as_deref().and_then(std::path::Path::parent)),
     })
 }

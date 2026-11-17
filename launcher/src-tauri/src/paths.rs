@@ -76,8 +76,13 @@ impl Paths {
         let home = env_dir("USERPROFILE")
             .or_else(|| env_dir("HOME"))
             .unwrap_or_else(|| PathBuf::from("."));
-        let roaming = env_dir("APPDATA").unwrap_or_else(|| home.join(".config"));
-        let local = env_dir("LOCALAPPDATA").unwrap_or_else(|| home.join(".local").join("share"));
+        // Linux: the XDG folders (~/.config and ~/.local/share by default)
+        let roaming = env_dir("APPDATA")
+            .or_else(|| env_dir("XDG_CONFIG_HOME"))
+            .unwrap_or_else(|| home.join(".config"));
+        let local = env_dir("LOCALAPPDATA")
+            .or_else(|| env_dir("XDG_DATA_HOME"))
+            .unwrap_or_else(|| home.join(".local").join("share"));
         Paths {
             config_dir: roaming.join("Bronzebeard").join("Launcher"),
             local_dir: local.join("Bronzebeard").join("Launcher"),
@@ -96,6 +101,10 @@ impl Paths {
     pub fn webview_dir(&self) -> PathBuf {
         self.local_dir.join("WebView2")
     }
+    /// Linux: the launcher-managed Wine prefix (Settings → Game → Linux, `winePrefix` = "").
+    pub fn wine_prefix_dir(&self) -> PathBuf {
+        self.local_dir.join("wine-prefix")
+    }
 }
 
 /// Installer-provided `feed.json` next to the executable: feed URL + pinned CA, no secret.
@@ -106,13 +115,24 @@ struct FeedJson {
     feed_ca_pin: Option<String>,
 }
 
-pub fn defaults(exe_dir: Option<&Path>) -> Defaults {
+/// Default library folder: `<SystemDrive>\Games\Atherion` on Windows, `~/Games/Atherion` elsewhere.
+#[cfg(windows)]
+fn default_library_root() -> String {
     let drive = std::env::var("SystemDrive")
         .ok()
         .filter(|d| d.len() == 2)
         .unwrap_or_else(|| "C:".into());
+    format!("{drive}\\Games\\Atherion")
+}
+#[cfg(not(windows))]
+fn default_library_root() -> String {
+    let home = env_dir("HOME").unwrap_or_else(|| PathBuf::from("/tmp"));
+    home.join("Games").join("Atherion").display().to_string()
+}
+
+pub fn defaults(exe_dir: Option<&Path>) -> Defaults {
     let mut d = Defaults {
-        library_root: format!("{drive}\\Games\\Atherion"),
+        library_root: default_library_root(),
         feed_url: String::new(),
         feed_ca_pin: None,
     };
@@ -147,15 +167,15 @@ mod tests {
         let p = Paths::under(&h);
         assert!(p.config_dir.starts_with(&h) && p.local_dir.starts_with(&h));
         assert_ne!(p.config_dir, p.local_dir);
-        std::fs::write(
-            t.path().join("portable.json"),
-            br#"{"dataDir":"D:\\scratch\\bb"}"#,
-        )
-        .unwrap();
-        assert_eq!(
-            portable_marker(Some(t.path())).unwrap(),
-            PathBuf::from(r"D:\scratch\bb")
+        #[cfg(windows)]
+        let (json, abs) = (
+            br#"{"dataDir":"D:\\scratch\\bb"}"#.as_slice(),
+            r"D:\scratch\bb",
         );
+        #[cfg(not(windows))]
+        let (json, abs) = (br#"{"dataDir":"/scratch/bb"}"#.as_slice(), "/scratch/bb");
+        std::fs::write(t.path().join("portable.json"), json).unwrap();
+        assert_eq!(portable_marker(Some(t.path())).unwrap(), PathBuf::from(abs));
     }
 
     #[test]
@@ -174,7 +194,10 @@ mod tests {
         )
         .unwrap();
         assert_eq!(defaults(Some(t.path())).feed_url, "");
+        #[cfg(windows)]
         assert!(defaults(None).library_root.ends_with("\\Games\\Atherion"));
+        #[cfg(not(windows))]
+        assert!(defaults(None).library_root.ends_with("/Games/Atherion"));
     }
 }
 

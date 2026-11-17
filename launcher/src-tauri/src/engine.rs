@@ -134,7 +134,7 @@ fn token_file(app: &AppHandle) -> PathBuf {
 
 pub fn token_load(app: &AppHandle) -> Option<String> {
     let b = std::fs::read(token_file(app)).ok()?;
-    let plain = bb_sign::dpapi::unprotect(&b, TOKEN_ENTROPY).ok()?;
+    let plain = bb_sign::userseal::open(&b, TOKEN_ENTROPY).ok()?;
     String::from_utf8(plain).ok()
 }
 
@@ -153,11 +153,11 @@ pub fn feed_token_set(app: AppHandle, token: String) -> Result<(), CmdError> {
             "a device token is 32-256 characters of A-Z a-z 0-9 - _ . ~",
         ));
     }
-    let blob = bb_sign::dpapi::protect(t.as_bytes(), TOKEN_ENTROPY)
+    let blob = bb_sign::userseal::seal(t.as_bytes(), TOKEN_ENTROPY)
         .map_err(|e| CmdError::new("dpapi", e.to_string()))?;
     bb_update::fsx::atomic_write(&token_file(&app), &blob)
         .map_err(|e| CmdError::new("io", e.to_string()))?;
-    tracing::info!("device token stored (DPAPI)");
+    tracing::info!("device token stored (DPAPI on Windows, userseal elsewhere)");
     Ok(())
 }
 
@@ -325,8 +325,8 @@ pub fn wizard_detect_clients(app: AppHandle) -> Value {
         "clients": bb_client::folder::detect_clients(),
         "libraryRoot": s.library_root,
         "suggested": {
-            "pristine": format!("{}\\Standard", s.library_root),
-            "hd": format!("{}\\Ultra-HD", s.library_root),
+            "pristine": Path::new(&s.library_root).join("Standard"),
+            "hd": Path::new(&s.library_root).join("Ultra-HD"),
         },
     })
 }
@@ -1207,6 +1207,7 @@ pub async fn play(
         extra_args: s.extra_launch_args.clone(),
         window_mode: s.launch_window_mode.clone(),
         resolution: s.launch_resolution.clone(),
+        wine: wine_settings(&app, &s),
     };
     let spec2 = spec.clone();
     let res = tokio::task::spawn_blocking(move || service::play(&spec2, &o))
@@ -1230,11 +1231,7 @@ pub async fn play(
                 &root,
                 spawned,
                 bb_client::autologin::SCRUB_DEADLINE,
-                || {
-                    bb_client::process::running_in(&root)
-                        .iter()
-                        .any(|g| g.pid == pid)
-                },
+                || bb_client::process::game_alive(&root, pid),
             );
             match r {
                 Ok(removed) => {
@@ -1427,6 +1424,52 @@ pub fn autostart_get() -> Option<String> {
     bb_client::system::autostart_get()
 }
 
+/// Linux / non-Windows: the Wine runner settings Play uses (`winePrefix` "" = the managed prefix). Windows: None.
+pub(crate) fn wine_settings(
+    app: &AppHandle,
+    s: &crate::settings::Settings,
+) -> Option<bb_client::wine::WineSettings> {
+    if cfg!(windows) {
+        return None;
+    }
+    let prefix = if s.wine_prefix.is_empty() {
+        app.state::<AppState>().paths.wine_prefix_dir()
+    } else {
+        PathBuf::from(&s.wine_prefix)
+    };
+    Some(bb_client::wine::WineSettings {
+        runner: s.wine_runner.clone(),
+        command: s.wine_command.clone(),
+        prefix,
+        dxvk_hud_off: s.wine_dxvk_hud_off,
+    })
+}
+
+/// Settings → Game → Linux: what is installed and what Play would use with the stored settings.
+/// `{supported, detected: [{kind, program, preArgs}], chosen | null, error: {code, message} | null, defaultPrefix}`.
+#[tauri::command]
+pub fn wine_status(app: AppHandle) -> Value {
+    let s = settings_of(&app);
+    let default_prefix = app.state::<AppState>().paths.wine_prefix_dir();
+    let Some(ws) = wine_settings(&app, &s) else {
+        return json!({"supported": false, "detected": [], "chosen": null, "error": null,
+            "defaultPrefix": default_prefix});
+    };
+    let env = bb_client::wine::DetectEnv::from_env();
+    let (chosen, error) = match bb_client::wine::resolve(&ws, &env) {
+        Ok(r) => (json!(r), Value::Null),
+        Err(e) => (Value::Null, json!({"code": e.code, "message": e.message})),
+    };
+    json!({
+        "supported": true,
+        "detected": bb_client::wine::detect(&env),
+        "chosen": chosen,
+        "error": error,
+        "defaultPrefix": default_prefix,
+        "prefix": ws.prefix,
+    })
+}
+
 #[tauri::command]
 pub fn system_info() -> Value {
     serde_json::to_value(bb_client::system::info()).expect("json")
@@ -1509,6 +1552,7 @@ pub(crate) fn summary_json(text: &str) -> Value {
 #[tauri::command]
 pub fn diagnostics_export(app: AppHandle) -> Result<String, CmdError> {
     let desktop = std::env::var_os("USERPROFILE")
+        .or_else(|| std::env::var_os("HOME"))
         .map(|u| PathBuf::from(u).join("Desktop"))
         .filter(|d| d.is_dir())
         .unwrap_or_else(|| app.state::<AppState>().paths.local_dir.clone());

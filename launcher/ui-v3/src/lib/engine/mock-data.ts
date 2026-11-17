@@ -88,6 +88,10 @@ export const defaultSettings: FullSettings = {
   returnToLauncherOnExit: true,
   fontScale: 1,
   feedAutoDetect: true,
+  wineRunner: "auto",
+  wineCommand: "",
+  winePrefix: "",
+  wineDxvkHudOff: true,
 };
 
 export const news: NewsItem[] = [

@@ -47,6 +47,14 @@ Publisher: `tools\publish\publish.ps1 <command> …` (builds `bb-publish` in rel
 `0.1.0-baseline.toml` = the pristine client, `0.0.1-live.toml` = synthetic own-only test). Linux/P17:
 `server/scripts/90-publish.sh`. Feed host: `server/feed/` (Caddy, `start-feed.ps1`, README).
 
+## Build on Linux (deb / AppImage)
+The launcher also runs natively on Linux and starts the Windows client through Wine / Proton (umu-run, wine, Steam
+Proton or a custom command). Deps, build commands, runner detection order and what is still unverified:
+`docs/systems/LINUX.md`. Short form (Ubuntu 24.04 / WSL, UI built first):
+```bash
+cd launcher/src-tauri && cargo tauri build --ci --config '{"build":{"beforeBuildCommand":""}}'   # tauri.linux.conf.json: deb + appimage
+```
+
 ## Owner PC quick reference
 ```powershell
 server\feed\start-feed.ps1 -Background                                   # feed on http://127.0.0.1:8380/ + LAN

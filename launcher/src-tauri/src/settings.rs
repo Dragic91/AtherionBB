@@ -152,6 +152,15 @@ pub struct Settings {
     /// "Pre-download upcoming patches automatically" (§3.13): the scheduler downloads a scheduled release
     /// ahead of its go-live (with `backgroundDownloads` and the update window), never applying it early.
     pub auto_predownload: bool,
+    // Linux (Wine / Proton) game launch; ignored on Windows (docs/systems/LINUX.md)
+    /// `auto` (umu-run, then wine, then Steam Proton), `umu`, `wine`, `proton`, `custom`.
+    pub wine_runner: String,
+    /// `custom` only: the command put in front of Ascension.exe (split into words, never run by a shell).
+    pub wine_command: String,
+    /// `""` = the launcher-managed prefix (`<data dir>/wine-prefix`), else an absolute path.
+    pub wine_prefix: String,
+    /// Set `DXVK_HUD=0` for the game.
+    pub wine_dxvk_hud_off: bool,
 }
 
 /// Defaults that depend on the machine / installer (`feed.json`).
@@ -218,6 +227,10 @@ impl Settings {
             font_scale: 1.0,
             background_downloads: true,
             auto_predownload: true,
+            wine_runner: "auto".into(),
+            wine_command: String::new(),
+            wine_prefix: String::new(),
+            wine_dxvk_hud_off: true,
         }
     }
 }
@@ -243,8 +256,27 @@ fn is_host(s: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
 }
 
+/// Linux / Unix: absolute, normalised `/a/b` path, ≤ 120 chars (the folder rule of bb-client, which also
+/// keeps out the characters Wine's `Z:` mapping cannot name).
+#[cfg(not(windows))]
+pub fn is_profile_path(s: &str) -> bool {
+    bb_client::folder::normal_path_problem(s).is_none()
+}
+
+/// `winePrefix`: `""` (the launcher-managed prefix) or an absolute Unix path without `.`/`..` segments or
+/// control characters, ≤ 1024 chars.
+pub fn is_wine_prefix(s: &str) -> bool {
+    s.is_empty()
+        || (s.len() <= 1024
+            && s.starts_with('/')
+            && s.trim_end_matches('/').len() > 1
+            && !s.chars().any(char::is_control)
+            && s.split('/').all(|seg| seg != "." && seg != ".."))
+}
+
 /// Absolute, normalised Windows path: `X:\a\b`, ≤ 120 chars, no `.`/`..`, no empty segments,
 /// no forbidden characters, not a bare drive root, no UNC.
+#[cfg(windows)]
 pub fn is_profile_path(s: &str) -> bool {
     let b = s.as_bytes();
     if s.len() < 4 || s.len() > 120 || !b[0].is_ascii_alphabetic() || b[1] != b':' || b[2] != b'\\'
@@ -564,6 +596,20 @@ pub fn sanitize(raw: &Value, d: &Defaults) -> (Settings, Vec<String>) {
                 .is_some(),
             "backgroundDownloads" => v.as_bool().map(|x| s.background_downloads = x).is_some(),
             "autoPredownload" => v.as_bool().map(|x| s.auto_predownload = x).is_some(),
+            "wineRunner" => one_of(v, &bb_client::wine::RUNNER_CHOICES)
+                .map(|x| s.wine_runner = x)
+                .is_some(),
+            "wineCommand" => v
+                .as_str()
+                .filter(|x| bb_client::wine::valid_command(x))
+                .map(|x| s.wine_command = x.into())
+                .is_some(),
+            "winePrefix" => v
+                .as_str()
+                .filter(|x| is_wine_prefix(x))
+                .map(|x| s.wine_prefix = x.into())
+                .is_some(),
+            "wineDxvkHudOff" => v.as_bool().map(|x| s.wine_dxvk_hud_off = x).is_some(),
             _ => {
                 issues.push(format!("{k} (unknown, dropped)"));
                 continue;

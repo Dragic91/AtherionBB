@@ -678,6 +678,9 @@ pub struct LaunchOptions {
     pub window_mode: String,
     /// `""` or `WxH`.
     pub resolution: String,
+    /// Linux / non-Windows: start `Ascension.exe` through this Wine runner choice ([`crate::wine`]).
+    /// `None` = start it directly (Windows).
+    pub wine: Option<crate::wine::WineSettings>,
 }
 
 pub const LAUNCH_ARGS: [&str; 3] = ["-console", "-windowed", "-d3d9"];
@@ -748,6 +751,24 @@ pub fn play(p: &ProfileSpec, o: &LaunchOptions) -> PlayResult {
             Ok("game not running, journal clean".to_string())
         }
     });
+    let runner = match &o.wine {
+        None => None,
+        Some(ws) => match crate::wine::resolve(ws, &crate::wine::DetectEnv::from_env()) {
+            Ok(r) => {
+                steps.push(PlayStep {
+                    step: "runner",
+                    detail: format!(
+                        "{} {} (prefix {})",
+                        r.kind.as_str(),
+                        r.program.display(),
+                        ws.prefix.display()
+                    ),
+                });
+                Some((r, ws))
+            }
+            Err(e) => return Err((steps, "runner", e)),
+        },
+    };
     step!(
         "graphics",
         crate::toggles::apply(root, p.graphics.d3d9_off, p.graphics.dxgi_off).map(|r| {
@@ -829,7 +850,11 @@ pub fn play(p: &ProfileSpec, o: &LaunchOptions) -> PlayResult {
         });
     }
     let args = launch_args(o.ascension_hd_patches, &o.extra_args);
-    let handle = match crate::process::spawn(root, &args) {
+    let how = match &runner {
+        Some((r, ws)) => crate::process::Launcher::Wine(r, ws),
+        None => crate::process::Launcher::Direct,
+    };
+    let handle = match crate::process::spawn_with(root, &args, how) {
         Ok(h) => h,
         Err(e) => {
             if o.launch_ticket.is_some() {
@@ -1064,6 +1089,7 @@ mod tests {
             extra_args: vec![],
             window_mode: "default".into(),
             resolution: String::new(),
+            wine: None,
         };
         let (h, steps) = play(&spec, &o).unwrap();
         let cfg = std::fs::read_to_string(root.join("WTF").join("Config.wtf")).unwrap();

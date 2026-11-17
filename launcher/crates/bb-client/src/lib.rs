@@ -21,6 +21,7 @@ pub mod realmlist;
 pub mod service;
 pub mod system;
 pub mod toggles;
+pub mod wine;
 pub mod wtf;
 pub mod zip;
 

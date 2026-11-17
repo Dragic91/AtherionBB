@@ -95,6 +95,31 @@ export interface Settings {
   backgroundDownloads: boolean;
   /** "Pre-download upcoming patches automatically" (LAUNCHER.md §3.13; default on). */
   autoPredownload: boolean;
+  /** Linux (Wine / Proton) launch; ignored on Windows. auto = umu-run, then wine, then Steam Proton. */
+  wineRunner: WineRunnerChoice;
+  /** custom only: the command put in front of Ascension.exe (split into words, no shell). */
+  wineCommand: string;
+  /** "" = the launcher-managed prefix (WineStatus.defaultPrefix). */
+  winePrefix: string;
+  /** DXVK_HUD=0 for the game. */
+  wineDxvkHudOff: boolean;
+}
+
+export type WineRunnerChoice = "auto" | "umu" | "wine" | "proton" | "custom";
+export interface WineRunner {
+  kind: "umu" | "wine" | "proton" | "custom";
+  program: string;
+  preArgs: string[];
+  steamRoot?: string;
+}
+/** wine_status: what is installed and what Play would use with the stored settings (Linux only). */
+export interface WineStatus {
+  supported: boolean;
+  detected: WineRunner[];
+  chosen: WineRunner | null;
+  error: { code: string; message: string } | null;
+  defaultPrefix: string;
+  prefix?: string;
 }
 
 export interface Bootstrap {
@@ -108,6 +133,8 @@ export interface Bootstrap {
   logDir: string;
   /** D-028a: Discord invite from the installer's feed.json; hide the card when null. */
   links: { discordInvite: string | null };
+  /** std::env::consts::OS: "windows", "linux", "macos". */
+  platform?: string;
 }
 
 export interface Component {
