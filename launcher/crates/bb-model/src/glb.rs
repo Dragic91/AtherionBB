@@ -67,8 +67,11 @@ impl Writer {
         self.accessors.len() - 1
     }
 
-    fn material(&mut self, image: Option<&Rgba>) -> usize {
-        let mut m = json!({"pbrMetallicRoughness": {"metallicFactor": 0.0, "roughnessFactor": 0.9},
+    /// `metal`: the sub-mesh has an extra reflection pass in the client (armour plates, blades); glTF has no
+    /// sphere-map layer, so it becomes a metallic surface that the viewer's environment light makes shine.
+    fn material(&mut self, image: Option<&Rgba>, metal: bool) -> usize {
+        let (metallic, rough) = if metal { (0.55, 0.38) } else { (0.0, 0.9) };
+        let mut m = json!({"pbrMetallicRoughness": {"metallicFactor": metallic, "roughnessFactor": rough},
                            "alphaMode": "MASK", "alphaCutoff": 0.5, "doubleSided": true});
         if let Some(img) = image {
             let view = self.view(&png_bytes(img), None);
@@ -137,7 +140,8 @@ impl Writer {
             (aj, aw)
         });
 
-        let mut material_of: std::collections::HashMap<Option<usize>, usize> = Default::default();
+        let mut material_of: std::collections::HashMap<(Option<usize>, bool), usize> = Default::default();
+        let reflective: std::collections::HashSet<u16> = part.skin.batches.iter().filter(|b| b.layer > 0).map(|b| b.submesh).collect();
         let mut drawn = std::collections::HashSet::new();
         let mut primitives = vec![];
         for batch in &part.skin.batches {
@@ -167,14 +171,15 @@ impl Writer {
                 .texture_lookup
                 .get(batch.texture_combo as usize)
                 .map(|&t| t as usize);
-            let mat = match material_of.get(&tex) {
+            let metal = reflective.contains(&batch.submesh);
+            let mat = match material_of.get(&(tex, metal)) {
                 Some(&m) => m,
                 None => {
                     let img = tex
                         .and_then(|t| part.textures.get(t))
                         .and_then(Option::as_ref);
-                    let m = self.material(img);
-                    material_of.insert(tex, m);
+                    let m = self.material(img, metal);
+                    material_of.insert((tex, metal), m);
                     m
                 }
             };

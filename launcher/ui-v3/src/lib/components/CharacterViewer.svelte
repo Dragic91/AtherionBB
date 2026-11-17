@@ -116,10 +116,11 @@
 
   async function init3d() {
     if (renderer) return;
-    const [three, { GLTFLoader }, { OrbitControls }] = await Promise.all([
+    const [three, { GLTFLoader }, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
       import("three"),
       import("three/examples/jsm/loaders/GLTFLoader.js"),
       import("three/examples/jsm/controls/OrbitControls.js"),
+      import("three/examples/jsm/environments/RoomEnvironment.js"),
     ]);
     if (destroyed) return;
     T = three;
@@ -129,6 +130,11 @@
     renderer.toneMapping = three.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     scene = new three.Scene();
+    // soft studio reflections: metal parts (the client's reflection-map passes) shine instead of looking flat
+    const pmrem = new three.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.55;
+    pmrem.dispose();
     camera = new three.PerspectiveCamera(30, 1, 0.01, 100);
     // soft three-point light: warm key, cool fill, rim from behind, plus a dim sky/ground ambient
     scene.add(new three.HemisphereLight(0xdfe6ff, 0x2a1d14, 0.9));
