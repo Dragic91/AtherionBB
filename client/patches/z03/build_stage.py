@@ -362,6 +362,19 @@ reword('Interface\\AddOns\\Ascension_ChallengesUI\\Tabs\\ChallengesStoreTab.lua'
     '''    self.StoreButtonLayout.TrialMasterButton:SetText(trialMasterStoreName)''',
     '''    self.StoreButtonLayout.TrialMasterButton:SetText(trialMasterStoreName or "Trial Master's Rewards")''', 1)],
     'Rewards store button label falls back to the store name')
+# 0.4.9 (owner 2026-11-17: "remove manastorm buttons"): Manastorm is off on Atherion (Ascension.Manastorm.Enable = 0),
+# but the client still drew a greyed-out "The Manastorm" Group Finder tab, a Manastorm section in the character stats
+# panel and a Manastorm filter in the vanity store. Saved stat-panel orders drop unknown sections (StatsPanel.lua).
+reword('Interface\\FrameXML\\Ascension_LFG\\Ascension_PVE.lua', [(
+    '\t\t{ name = "ManastormQueueFrame", loadOnDemand = Manastorm_LoadUI, label = "THE_MANASTORM", icon = '
+    '"Interface\\\\LFGFrame\\\\lfgicon-arcanevaults", canUse = function() return C_LFG:CanUseManastorm() end },\n',
+    '', 1)], 'Group Finder without the Manastorm tab')
+reword('Interface\\FrameXML\\Ascension_CharacterFrame\\SidePanels\\StatsPanel.lua', [(
+    '\t{\n\t\tcategory = "THE_MANASTORM",\n\t\tcollapsed = false,\n\t\tstats = {\n\t\t\t"HIGHEST_SOLO_MANASTORM",\n'
+    '\t\t\t"HIGHEST_DUO_MANASTORM",\n\t\t\t"HIGHEST_TRIO_MANASTORM",\n\t\t\t"HIGHEST_GROUP_MANASTORM",\n\t\t}\n\t}\n',
+    '', 1), ('\t"THE_MANASTORM",\n', '', 1)], 'stats panel without the Manastorm section')
+reword('Interface\\AddOns\\Ascension_VanityCollection\\VanityStore.lua', [(
+    '\t{ name = MANASTORM, checked = false },\n', '', 1)], 'vanity store without the Manastorm filter')
 
 # 10. Atherion wording of the texts the client draws from DBC tables itself (0.4.3: loading-screen tips, start-up
 #     messages, achievement titles/descriptions/rewards, criteria, the realm chat channel). Text fields only (atherion_dbc.py); the same five

@@ -105,3 +105,8 @@ game: `verify_all.py` and the gameplay stage for the new scenario are pending.
 8. **TBC drops on the world bosses (34002/34003).** Living Rubies (level 70 gems), Elder Brown Bear Flank, Shadowrend
    Longblade and other level-85 items still drop. They are not placeholders; they are a progression question for the
    owner.
+
+## Correction (2026-11-17)
+Item 8 ("TBC drops on the world bosses") was wrong: rows 24016-24034 in references 34002/34003 are nested loot
+references (Item = Reference), not the Living Ruby / Shadowrend Longblade items with the same ids. The world-boss loot
+holds no item above level 60 (checked with Reference = 0 rows only). Nothing to remove.

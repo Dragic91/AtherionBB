@@ -1,0 +1,27 @@
+# Client patch 0.4.9: 0.4.8 + no Manastorm UI (Group Finder tab, stats panel section, vanity store filter); Manastorm is off on Atherion.
+schema = 1
+version = "0.4.9"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Removes the unused Manastorm buttons: the Group Finder tab, the character stats section and the vanity store filter."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "e863e57"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.9"   # Data/patch-ZYBB.MPQ (sha256 ecffaf8c…c2ca81ed53)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"
