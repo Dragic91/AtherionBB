@@ -136,3 +136,6 @@ PLACEHOLDER-AUDIT.md lists is now closed.
    Dar'toon at the Dark Portal, and the Brewfest goblins, the 40 listed quests show no "!".
 5. **Gameplay stage:** `python -B tools/verify_all.py --stages gameplay --scenario bb-quest-completion-fixes
    --scenario bb-quest-unreachable-disabled` once the release gate is done.
+
+## Correction (2026-11-18)
+11159 Spirits of Stonemaul Hold already worked: stock Ogre Remains 186332 links trap 186334, which casts 42421 on use. The added SmartAI summoned a second spirit, so it was dropped; the scenario now checks exactly one spirit and 1/10 credit.
