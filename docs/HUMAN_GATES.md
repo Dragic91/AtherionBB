@@ -75,6 +75,8 @@ own achievement). Screenshots in docs/evidence/private/H5-*.png. Still open for 
 ### H5.4 — Done by the agent in game (2026-11-19, client 0.4.13, Kira + a throwaway Dwarf Paladin, erased)
 A05 Character Advancement window and talent budget, A07 Paladin level-1 kit (Crusader Strike) and automatic Judgements at
 4/12/28 with the 3/11/27 boundaries, F05 both owner checks (Prestige title copied to and worn by an alt, friend listed on an alt),
-G02 visibility choice present at creation, G04 Portable Post Tube + Inbox and both Scroll of Retreat outcomes. Screenshots in
+G01 Vanity collection and Wardrobe, G02 visibility choice present at creation and in the Wardrobe, G04 Portable Post Tube + Inbox
+and both Scroll of Retreat outcomes. The three vanity items the test gave the throwaway were removed again from the account's
+collection (backup 20261118-232455 state restored); no achievement, title or friend change remained. Screenshots in
 docs/evidence/private/H6-*.png. Found and fixed: every Classic-account rider read "You have unlearned Wildcard Flying Mount" at each
 login (core bb/wildcard-mount-login-notice). Still open for a human: G02 two-client screenshot, G03 Onyxia page, Z02 Ultra-HD.
