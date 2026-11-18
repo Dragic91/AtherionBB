@@ -241,6 +241,17 @@ case "${1:-}" in
   run)  run_loop ;;
   once) BB_WD_QUIET=0; tick ;;
   boot)
+    # bb-api (launcher sign-in, login tickets, armory, shop) and the launcher feed do not depend on the realm build,
+    # so they come back even when an interrupted gate left the realm on HOLD.
+    if [[ -f "$SERVER_DIR/api/api.env" ]]; then
+      if "$SCRIPTS_DIR/85-api.sh" start >> "$LOGS_DIR/autostart.log" 2>&1; then wdlog "autostart: bb-api up"
+      else bb_alert warn "autostart: bb-api did not start — see $LOGS_DIR/autostart.log"; fi
+    fi
+    if command -v powershell.exe >/dev/null 2>&1 && [[ -f "$SERVER_DIR/feed/start-feed.ps1" ]]; then
+      if powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$SERVER_DIR/feed/start-feed.ps1")" \
+           -Background >> "$LOGS_DIR/autostart.log" 2>&1; then wdlog "autostart: launcher feed up"
+      else bb_alert warn "autostart: launcher feed did not start — see $LOGS_DIR/autostart.log"; fi
+    fi
     if maint_active && [[ "$(maint_get mode)" == hold ]]; then
       bb_alert crit "autostart: maintenance HOLD is set ($(maint_describe)) — NOT starting the realm (gate interrupted?). Check the install, then: 62-watchdog.sh maintenance off && 60-start.sh"
     else

@@ -113,6 +113,9 @@ powershell -ExecutionPolicy Bypass -File E:\Bronzebeard\repo\server\windows\unin
   time limit.
 - It runs `wsl.exe -d Ubuntu-24.04 -u bronzebeard --cd …/server --exec /bin/bash -lc "exec ./scripts/62-watchdog.sh boot"`.
   `boot` runs 60-start.sh (output in `run/logs/autostart.log`; a crit alert if it fails) and then stays in the watchdog loop.
+  Before that it starts bb-api (`85-api.sh start`, if `server/api/api.env` exists) and the launcher feed (`server/feed/start-feed.ps1 -Background`
+  through Windows interop). Both come back even when an interrupted gate left the realm on HOLD; both starts are no-ops when already running
+  (added 2026-11-18 after a power cut left the launcher with no sign-in ticket and no feed: auto-login and updates failed silently).
   That process keeps the WSL VM alive. When the systemd unit already holds the watchdog lock, it waits behind it as a standby.
 - It runs at logon, not at power-on: Windows has to be logged on, which also keeps cron backups and health checks running.
 

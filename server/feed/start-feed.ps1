@@ -116,6 +116,13 @@ if ($LASTEXITCODE -ne 0) { $v | ForEach-Object { "$_" } | Select-Object -Last 10
 Write-Host "[feed] serving $FeedRoot on $($bind | ForEach-Object { "http://$($_):$Port/" }) ($($tokens.Count) static device token(s); feed tokens checked by bb-api at $Api)"
 
 if ($Background) {
+  if (Test-Path $pidFile) {
+    $running = Get-Process -Id ([int](Get-Content $pidFile)) -ErrorAction SilentlyContinue
+    if ($running -and $running.Path -eq (Resolve-Path $Caddy).Path) {
+      Write-Host "[feed] already running in background, pid $($running.Id)"
+      return
+    }
+  }
   $p = Start-Process -FilePath $Caddy -ArgumentList @("run", "--config", "`"$conf`"", "--adapter", "caddyfile") `
     -WindowStyle Hidden -PassThru -RedirectStandardError (Join-Path $LogDir "caddy.err.log") -RedirectStandardOutput (Join-Path $LogDir "caddy.out.log")
   Set-Content -Path $pidFile -Value $p.Id -Encoding ASCII
