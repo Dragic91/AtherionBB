@@ -71,3 +71,10 @@ A03 tooltips, A04 chargen combos, A06 trainer window, A10 expansion 0 / cap 60, 
 B03 altar markers (both continents), B06 creation choice, F04 Ameer window + deleted-item recovery, G07 new character (no mail, riding,
 own achievement). Screenshots in docs/evidence/private/H5-*.png. Still open for a human: G02 (needs two clients), G03 Onyxia page
 (needs a level-60 character), Z02 Ultra-HD profile, H5.2 step 6 Onyxia.
+
+### H5.4 — Done by the agent in game (2026-11-19, client 0.4.13, Kira + a throwaway Dwarf Paladin, erased)
+A05 Character Advancement window and talent budget, A07 Paladin level-1 kit (Crusader Strike) and automatic Judgements at
+4/12/28 with the 3/11/27 boundaries, F05 both owner checks (Prestige title copied to and worn by an alt, friend listed on an alt),
+G02 visibility choice present at creation, G04 Portable Post Tube + Inbox and both Scroll of Retreat outcomes. Screenshots in
+docs/evidence/private/H6-*.png. Found and fixed: every Classic-account rider read "You have unlearned Wildcard Flying Mount" at each
+login (core bb/wildcard-mount-login-notice). Still open for a human: G02 two-client screenshot, G03 Onyxia page, Z02 Ultra-HD.
