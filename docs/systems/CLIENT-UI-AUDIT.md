@@ -199,3 +199,10 @@ Not touched on purpose: the AddOn list still names the always-loaded but inert `
 `Ascension_RandomModeShared` (removal needs `.toc`/load changes plus the server's secure-addon list,
 `AscensionCompat.cpp:8531`); the Share Build copies in `Ascension_CharacterAdvancementSeason9` and `Ascension_CoATalents`
 (loaded only for Hero / CoA classes).
+
+## In-game results (2026-11-18, client 0.4.10, Kira level 22)
+- Group Finder: only Dungeon Finder (Manastorm tab gone). Mythic+ tab greyed at level 22: correct (needs level 60, Ascension_LFG.lua).
+- Stats panel: no Manastorm section.
+- Trials: tabs Trials / Rewards / Challenges / Gamemodes (Trial Architect tabs gone). C2: Challenges lists entries (Partner Up!, Solitary Struggle, ...): keep.
+- C3 Achievements: top-level Azzar Faire, Nightmare Mode, Brawler's Guild, Atherion Seasonal, Horizontal Tier Token / PvP Progression are listed. They come from Achievement_Category.dbc (shared client+server set); removing them is an owner decision (it hides their achievements too).
+- C1 Submit Feedback: not checked in game.
