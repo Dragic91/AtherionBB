@@ -6,7 +6,8 @@ chat channel, spell names and tooltips, item texts (ItemAddon), quest-log catego
 tutorials, the realm-list categories and other client tables are read by the client's C++ code (and partly by the
 server), so the Lua route of atherion_strings.py cannot reach them. This module rewrites text fields of those tables:
 every original string stays in the string block, the reworded strings are appended and only the changed fields are
-repointed. Row count, field count, record size, IDs and every non-text field stay byte-identical.
+repointed. Row count, field count, record size, IDs and every non-text field stay byte-identical, with one
+exception: HIDDEN_TUTORIALS (0.4.12) clears the Live realm column of Path to Atherion pages that are untrue on Atherion.
 
 What is renamed (same rule as the server rows, docs/systems/ATHERION-ingame-names.md): only "Ascension" where it names
 the server (BRAND phrases below: the Book/Mark/Rune/Path to Ascension families, "on Ascension", "Ascension Buff/Aura/
@@ -111,6 +112,26 @@ OVERRIDES = [
      "|cffffd100Tip:|r If you are having trouble creating a ticket in-game, contact the Atherion staff through the "
      "Atherion website."),
 ]
+# Path to Atherion pages that are untrue or unreachable on Atherion (0.4.12, docs/systems/CLIENT-UI-AUDIT.md D4). The
+# only non-text change of this module: Tutorial.dbc field 88 (realm column "Live") 1 -> 0. The client lists a tutorial
+# only when the column of its own realm type (CoA.RealmType "live") is set; mod-path-to-ascension (RealmProfile 5)
+# offers a row with Live = 0 only when another column lists it AND its class mask is exactly the nine original classes
+# (0x5FF), which none of these rows has, so client and server drop the same rows (same DBC set, CLAUDE.md 3.3). The
+# list itself comes from C_Tutorial (Extensions.dll), so the addon's Lua cannot filter it.
+TUTORIAL_LIVE_FIELD = 88
+HIDDEN_TUTORIALS = {
+    104: 'Reach Level 70! (Outlands, level 70): level cap 60, Outland closed',
+    207: 'Gear Up for Naxxramas: Naxxramas is not released (its raid pages 127/134/141/148 are already hidden)',
+    **{i: 'Manastorm: off on Atherion (Manastorm.Enable = 0); custom-class mask' for i in range(219, 233)},
+    **{i: 'Wildcard: requires game mode 0x40 (Wildcard), not available on Atherion'
+       for i in (94, 95, 96, 97, 98, 99, 100, 238, 239, 240, 241, 242, 243)},
+    **{i: 'Hero class only (class mask 0x200): no Hero class on Atherion' for i in (6, 50, 59, 66, 75)},
+    63: 'Worldforged Mystic Enchants: custom classes only (class mask 0xfffffa00)',
+    244: 'Deliver LP Items: custom classes only (class mask 0xfffffa00)',
+    7: 'End Game Builds: Hero Architect builds (Hero-only window), unlock level 99',
+}
+
+
 _PATH = re.compile(r"[\\/]|\.(?:m2|mdx|blp|wav|mp3|ogg|wmo|tga)\b|^[\w\-]+$", re.I)
 
 
@@ -201,9 +222,17 @@ def rewrite(path, name):
         assert 0 <= off < ssize and (off == 0 or block[off - 1] == 0), (name, off)
         return bytes(block[off:block.index(0, off)]).decode('utf-8', 'surrogateescape')
 
+    hidden = set()
     for r in range(rows):
         base = HEADER.size + r * rsize
         rid = struct.unpack_from('<I', b, base)[0]
+        if name == 'Tutorial' and rid in HIDDEN_TUTORIALS:
+            live = struct.unpack_from('<I', b, base + TUTORIAL_LIVE_FIELD * 4)[0]
+            classes = struct.unpack_from('<Q', b, base + 16 * 4)[0]
+            assert live == 1 and classes != 0x5FF, (rid, live, hex(classes))
+            struct.pack_into('<I', out, base + TUTORIAL_LIVE_FIELD * 4, 0)
+            changed.append((rid, TUTORIAL_LIVE_FIELD, 'Live 1', 'Live 0 (hidden: %s)' % HIDDEN_TUTORIALS[rid]))
+            hidden.add(rid)
         for f in slots:
             off = struct.unpack_from('<I', b, base + f * 4)[0]
             old = text(off)     # offset 0 is text too: ChatChannels.dbc's block starts with "Ascension", not ""
@@ -223,6 +252,7 @@ def rewrite(path, name):
                 block += enc + b'\0'
             struct.pack_into('<I', out, base + f * 4, added[enc])
             changed.append((rid, f, old, new))
+    assert name != 'Tutorial' or hidden == set(HIDDEN_TUTORIALS), set(HIDDEN_TUTORIALS) - hidden
     struct.pack_into('<I', out, 16, len(block))
     return bytes(out + block), changed, kept
 

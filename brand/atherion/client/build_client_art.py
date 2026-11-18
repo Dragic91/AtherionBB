@@ -99,6 +99,25 @@ def micro_button_image(original, state):
     return Image.alpha_composite(base, clipped)
 
 
+def experience_icon_image(highlight=False):
+    """0.4.12: the "Atherion Veteran" card of the character-creation "Choose your starting experience" screen showed
+    Project Ascension's "A" emblem (atlas ExperienceIconAscension / ...Highlight: a 440x440 region of the client's
+    TutorialAtlas / TutorialAtlas_Icons, transparent around the emblem). Own replacement: 512x512 transparent canvas
+    (mapped to the same icon rectangle by the atlas entry build_stage.py sets) with the owner's crest, 420 px, centred.
+    highlight: the hover/selected state, brighter like the client's own highlighted icon."""
+    from PIL import ImageEnhance
+    crest = Image.open(CREST_MASTER).convert('RGBA')
+    crest = crest.crop(crest.getchannel('A').getbbox())
+    d = 420
+    crest = crest.convert('RGBa').resize((round(d * crest.width / max(crest.size)), round(d * crest.height / max(crest.size))),
+                                         Image.LANCZOS).convert('RGBA')
+    if highlight:
+        crest = Image.merge('RGBA', (*ImageEnhance.Brightness(crest.convert('RGB')).enhance(1.3).split(), crest.getchannel('A')))
+    canvas = Image.new('RGBA', (512, 512), (0, 0, 0, 0))
+    canvas.paste(crest, ((512 - crest.width) // 2, (512 - crest.height) // 2))
+    return canvas
+
+
 def blp_bytes(png_path=PNG, image=None):
     im = (image if image is not None else Image.open(png_path)).convert('RGBA')
     W, H = im.size

@@ -225,3 +225,40 @@ Scripts (scratch, not in git): DBC reader and SQL in the session scratchpad; DBC
 - Trials: tabs Trials / Rewards / Challenges / Gamemodes (Trial Architect tabs gone). C2: Challenges lists entries (Partner Up!, Solitary Struggle, ...): keep.
 - C3 Achievements: top-level Azzar Faire, Nightmare Mode, Brawler's Guild, Atherion Seasonal, Horizontal Tier Token / PvP Progression are listed. They come from Achievement_Category.dbc (shared client+server set); removing them is an owner decision (it hides their achievements too).
 - C1 Submit Feedback: not checked in game.
+
+## 6. Client 0.4.12 (2026-11-18, found in game)
+
+| # | Entry point | Evidence | Action |
+|---|---|---|---|
+| D1 | Path to Atherion > **Mentor System** tab (Find a Mentor list, Become a Mentor toggle, mentor specializations) | the core has no mentor system: no handler or name for the C_Tutorial mentor requests (`git grep -iw mentor` in `src`/`modules` finds only an item name), so `QueryActiveMentors` never answers and `ToggleMentorStatus` never confirms | **removed**: `PathToAscension.lua` no longer adds the tab (Keyword Appendix keeps `categoryID -2`); the hidden `MentorPanel` stays loaded with no opener. `PathObjectiveItemMixin.lua`: no mentor-requirement icon / "required to become a Mentor" tooltip |
+| D1b | Other mentor entry points | checked patch-B Lua/XML: no slash command, no unit-menu entry, no LFG entry, no green-flag toggle outside the Path addon (`TutorialUtil.CanChangeMentorStatus` is only called by the removed panel); no Tutorial/TutorialKeywords/TutorialObjectives text mentions mentors; `C_Quest.titles[580177]` ("Speak with a Mentor Recruiter") is a title lookup, no tutorial row or quest giver uses it | nothing else to remove |
+| D2 | Path to Atherion page 1 "The Path to Ascension is your guide to Ascension's custom systems" | `atherion_dbc.is_text` skipped pages with inline textures/HTML (fixed 7e5e5f0) | 0.4.12 ships Tutorial (85 fields incl. D4) and TutorialKeywords (99); the same tables were written to the server DataDir with `atherion_dbc.py apply` (the 30-extract-data.sh step): Tutorial.dbc sha256 d10714a4… -> 5a5a1d53…, TutorialKeywords/TutorialObjectives unchanged (already current); `client_dbc.py check`: 113 core tables, 0 problems. mod-path-to-ascension reads the catalog at startup and re-sends rows it patches (SMSG_TUTORIAL_PATCH carries name + pages), so the PTR-bridged pages 273-277 use the new server text after the next worldserver restart |
+| D3 | Help > Talk to a GM, first paragraph "The Mentor System" (green flag) | no mentor system; every character joins `Newcomers` (ChatChannels.dbc, in game "Joined Channel: [2. Newcomers]") | `atherion_strings.OVERRIDES`: `HELPFRAME_GMTALK_ISSUE1_HEADER` "The Newcomers Channel", `HELPFRAME_GMTALK_ISSUE1` ask in the Newcomers channel (/2) |
+| D4 | Path to Atherion pages that are untrue/unreachable (table 7) | the list comes from C_Tutorial in Extensions.dll; the client lists a row when the column of its realm type (Live) is set and its expansion is 3 or the client's (0 at cap 60); the server patches only realm/expansion visibility | `atherion_dbc.HIDDEN_TUTORIALS`: Tutorial.dbc field 88 (Live) 1 -> 0 for 37 rows, in the client patch and the server DataDir. RealmProfile 5 re-offers a Live-0 row only with class mask exactly 0x5FF (none of these), so client and server drop the same rows |
+| D5 | Character creation > "Choose your starting experience": "New to Ascension", "Ascension Veteran" + Project Ascension "A" emblem | GlobalStrings has the keys and `Atherion_Strings.lua` rewords them, but the cards are filled in `OnLoad` while `TutorialExperience.xml` loads before `Atherion_Strings.lua` (last in GlueXML.toc). The emblem is its own atlas region (`ExperienceIconAscension` / `...Highlight`, 440x440 of TutorialAtlas / TutorialAtlas_Icons, transparent), not part of the card art (`ExperienceArtAscension` = lava path painting, kept) | `TutorialExperience.lua` sets "New to Atherion" / "Atherion Veteran" itself and points both atlas names at own textures `Interface\Glues\TutorialExperience\AtherionExperienceIcon[Highlight].blp` (owner crest, `build_client_art.experience_icon_image`) |
+| D6 | Character creation > "Customize Your Appearance — You can change these choices at any time!" | appearance changes are paid character services (owner 2026-11-17); XML text read at load | `CharacterCreate.lua` + OVERRIDES: `CHAR_CREATE_CHANGE_ANY_TIME` "Later changes are made at the Barber Shop or through character services.", `CHAR_CREATE_HELP_NEXT_BUTTON` without the "change at any time" line |
+| D7 | "Choose your leveling experience! You can change this at any time by speaking with a Guard or Destiny Weaver!" | 16 Destiny Weavers (`npc_destiny_weaver`, 449340-449357) spawned in the starting areas and capitals (maps 0, 1, 530), gossip toggles level scaling (`DestinyWeaver.LevelScaling = 1`). No guard gossip offers it (no `gossip_menu_option` with Destiny/scaling, no other caller of `DestinyWeaver::SetLevelScaling`) | kept as is (coordinator decision); the "Guard" half is not true on Atherion |
+
+### 7. Path to Atherion entries checked (D4)
+
+Visibility computed from the pristine Tutorial.dbc like the client and server do: Live column set, expansion 3 or 0,
+not Naxxramas 127/134/141/148 / Mythic+ 17 (server hides them). 149 rows visible before 0.4.12 (112 after); field 18 is the unlock
+level (8 = the tab, 60 = max level, 61/91/99 = never at cap 60). Hidden in 0.4.12 (37):
+
+| Rows | Page | Reason |
+|---|---|---|
+| 104 | Reach Level 70! ("Continue your journey in Outlands ... level 70") | cap 60, Outland closed; unlock level 61 |
+| 207 | Gear Up for Naxxramas | Naxxramas not released (its raid pages are already hidden by the server) |
+| 219-232 | Manastorm (14 pages) | Manastorm off (`Manastorm.Enable = 0`, tabs removed in 0.4.9); class mask 0xfffffa00 excludes the nine classes |
+| 94-100, 238-243 | Wildcard (13 pages) | require game mode 0x40 (Wildcard), hidden on Atherion (COA-ONLY) |
+| 6, 50, 59, 66, 75 | Transmogrify Your Appearance, Choose Your Path, Fully Mystic Enchanted x2, Building Your Class Fantasy | class mask 0x200 = Hero only |
+| 63, 244 | Worldforged Mystic Enchants, Deliver LP Items | class mask 0xfffffa00 (custom classes only) |
+| 7 | End Game Builds | Hero Architect builds (Hero-only window), unlock level 99 |
+
+Kept (checked, true on Atherion): level pages 74/80/84/101 (Reach Level 10/15/20/60), riding 27/90-93/110-119 (ground
+mounts; "Flying to Booty Bay" in the raid pages means flight paths), Getting Started basics (56-58, 76, 78, 79/81, 82/83,
+89, 105, 120, 193, 233), Mystic Enchant pages 3/4/11/12/26/39/52/60-62/67/273-277, Specialization II 28, raid pages 121-147 without Naxxramas,
+Gear Up 200-206, PvE/PvP 8-10, 13-16, 18, 19, 22-24, 32, 36, 64/65, 234/237/249, 2, 5, 29-31, 33, 38, 40, 51, 245-247.
+Notes: 29 Bazaar Token lists hidden 6 and 62 Mystic Enchanting Specialization lists hidden 59/66 as previous pages
+(Hero-only before 0.4.12 as well, so no change for the nine classes); 38 Complete an Invasion has unlock level 91 (never
+available at cap 60, kept: true text, greyed). Not hidden: 64/65 Mark of Triumph (no vendor callback, README "Not restored").

@@ -490,9 +490,56 @@ open(os.path.join(STAGE, rows[_ti][0].replace('\\', '/')), 'wb').write(_toc)
 r = rows[_ti]
 rows[_ti] = (r[0], hashlib.sha256(_toc).hexdigest(), len(_toc), r[3] + '; plus Atherion_AchievementCategories.lua', r[4])
 
+# 0.4.12 (2026-11-18, docs/systems/CLIENT-UI-AUDIT.md D1-D6).
+# D1 Path to Atherion > "Mentor System" tab (Find a Mentor / Become a Mentor): the core has no mentor system (no
+#    handler for the C_Tutorial mentor requests: QueryActiveMentors, ToggleMentorStatus, ...), so the lists stay empty
+#    and the toggle never answers. The tab is not added (the hidden MentorPanel stays loaded, nothing else shows it);
+#    the Keyword Appendix tab keeps working (categoryID -2). The objective list no longer marks "Getting Started" pages
+#    with the mentor icon / "Completing this is required to become a Mentor." tooltip.
+reword('Interface\\AddOns\\Ascension_PathToAscension\\PathToAscension.lua', [(
+    '    local tab = self:AddTab(MENTOR_SYSTEM)\n'
+    '    tab.categoryID = -1\n'
+    '    tab:SetTextPadding(20)\n'
+    '    self:SetTabEnabled(tab:GetTabID(), true)\n'
+    '\n'
+    '\n'
+    '    tab = self:AddTab(PTA_KEYWORD_APPENDIX)\n',
+    '    -- Atherion: no Mentor System tab (the server has no mentor system)\n'
+    '    local tab = self:AddTab(PTA_KEYWORD_APPENDIX)\n', 1)], 'Path to Atherion without the Mentor System tab')
+reword('Interface\\AddOns\\Ascension_PathToAscension\\PathObjectiveItemMixin.lua', [(
+    '    self.isMentorTutorial = C_Tutorial.IsTutorialRequiredForMentorStatus(self.tutorialID)\n',
+    '    self.isMentorTutorial = false -- Atherion: no Mentor System\n', 1)], 'no mentor requirement icon/tooltip')
+# D5 Character creation > "Choose your starting experience": the cards are filled in OnLoad (TutorialExperience.xml is
+#    loaded before Atherion_Strings.lua, which is last in GlueXML.toc), so the GlobalStrings rewording came too late and
+#    the cards read "New to Ascension" / "Ascension Veteran". The two titles are set in this file itself; the third card's
+#    Project Ascension "A" emblem (atlas regions ExperienceIconAscension / ...Highlight of TutorialAtlas /
+#    TutorialAtlas_Icons, transparent around the emblem) points at our own crest textures (staged below).
+reword('Interface\\GlueXML\\TutorialExperience.lua', [
+    ('STARTING_EXPERIENCE_VETERAN = STARTING_EXPERIENCE_VETERAN or "New to Ascension"\n',
+     'STARTING_EXPERIENCE_VETERAN = "New to Atherion" -- Atherion\n', 1),
+    ('STARTING_EXPERIENCE_NO_TUT = STARTING_EXPERIENCE_NO_TUT or "Ascension Veteran"\n',
+     'STARTING_EXPERIENCE_NO_TUT = "Atherion Veteran" -- Atherion\n'
+     '-- Atherion: the veteran card shows the Atherion crest instead of the Project Ascension emblem\n'
+     'AtlasInfo["ExperienceIconAscension"] = { "Interface\\\\Glues\\\\TutorialExperience\\\\AtherionExperienceIcon", 440, 440, 0, 1, 0, 1, false, false }\n'
+     'AtlasInfo["ExperienceIconAscensionHighlight"] = { "Interface\\\\Glues\\\\TutorialExperience\\\\AtherionExperienceIconHighlight", 440, 440, 0, 1, 0, 1, false, false }\n', 1),
+], 'starting-experience cards: Atherion titles and crest')
+for _st, _hl in (('', False), ('Highlight', True)):
+    put(f'Interface\\Glues\\TutorialExperience\\AtherionExperienceIcon{_st}.blp', _art.blp_bytes(image=_art.experience_icon_image(_hl)),
+        'own: owner crest, brand/atherion/client/build_client_art.experience_icon_image', 'bronzebeard')
+# D6 Character creation > Customize Your Appearance: "You can change these choices at any time!" (XML text, read at
+#    load) implied free changes; appearance changes are paid character services on Atherion (owner 2026-11-17).
+reword('Interface\\GlueXML\\CharacterCreate.lua', [
+    ('CHAR_CREATE_HELP_NEXT_BUTTON = CHAR_CREATE_HELP_NEXT_BUTTON or "You can go to the next step\\n\\nYou can change these choices at any time"\n',
+     'CHAR_CREATE_HELP_NEXT_BUTTON = "You can go to the next step" -- Atherion\n', 1),
+    ('CHAR_CREATE_CHANGE_ANY_TIME = CHAR_CREATE_CHANGE_ANY_TIME or "You can change these choices at any time!"\n',
+     'CHAR_CREATE_CHANGE_ANY_TIME = "Later changes are made at the Barber Shop or through character services." -- Atherion\n', 1),
+], 'customize step without "change at any time" (character services are paid)')
+
 # 10. Atherion wording of the texts the client draws from DBC tables itself (0.4.3: loading-screen tips, start-up
 #     messages, achievement titles/descriptions/rewards, criteria, the realm chat channel). Text fields only (atherion_dbc.py); the same five
 #     tables are written to the server DataDir by server/scripts/30-extract-data.sh (CLAUDE.md 3.3: same DBC set).
+#     0.4.12 (D4): Tutorial.dbc also drops the Live realm column of the Path to Atherion pages in
+#     atherion_dbc.HIDDEN_TUTORIALS (level 70 / Outland, Naxxramas, Manastorm, Wildcard, Hero-only, custom-class-only).
 _spec6 = importlib.util.spec_from_file_location('atherion_dbc', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'atherion_dbc.py'))
 _ad = importlib.util.module_from_spec(_spec6)
 _spec6.loader.exec_module(_ad)

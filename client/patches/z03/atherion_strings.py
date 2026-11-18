@@ -84,6 +84,13 @@ OVERRIDES = {
     'AUTH_LOCKED_ENFORCED': 'Your account was locked due to suspicious activity. Please contact the Atherion staff through the Atherion website.',
     'LOGIN_LOCKED_ENFORCED': 'Your account was locked due to suspicious activity. Please contact the Atherion staff through the Atherion website.',
     'GM_TICKET_UNAVAILABLE_ON_REALM': 'Tickets are currently disabled on this realm. Please contact the Atherion staff through the Atherion website.',
+    # 0.4.12: Atherion has no Mentor System (no server handler for C_Tutorial mentors); every character joins the
+    # Newcomers channel at login (ChatChannels.dbc, seen in game as "[2. Newcomers]")
+    'HELPFRAME_GMTALK_ISSUE1_HEADER': 'The Newcomers Channel',
+    'HELPFRAME_GMTALK_ISSUE1': 'Every character joins the Newcomers chat channel when logging in. New to Atherion? Ask your questions in the Newcomers channel (type /2 before your message), where other players and staff members are happy to help!',
+    # 0.4.12: appearance changes after creation are paid character services (owner 2026-11-17), not free
+    'CHAR_CREATE_CHANGE_ANY_TIME': 'Later changes are made at the Barber Shop or through character services.',
+    'CHAR_CREATE_HELP_NEXT_BUTTON': 'You can go to the next step',
     'HELPFRAME_GMTALK_ISSUE3_HEADER': 'Atherion Website',
     'HELPFRAME_GMTALK_ISSUE3': 'Check the Atherion website for news and answers to common questions. Many players and staff members are happy to help!',
     'HELPFRAME_GMTALK_ISSUE2_HEADER': 'Browse the Atherion Website',
