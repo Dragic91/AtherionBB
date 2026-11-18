@@ -170,3 +170,26 @@ Evidence: `docs/evidence/E06-M05-closure.txt`.
 | E06-e | Temple of Kotmogu score frame | **keep current**: no frame (client WorldStateUI has no row for map 998; the server sends world states 6303/6304/17388) | client data; Ascension's frame was probably addon-driven (UNVERIFIED) | |
 | E06-f | 63 Ascension areas (all Twin Peaks / Kotmogu areas, Bronzebeard subzones such as Ram Ranch, The Warborn Grounds, Tarren Mill Tavern) whose explore bit is past the 128 explored-zone fields of 3.3.5 | **no exploration flag or exploration XP for them** (cannot be stored client-side); the per-update error line is now a debug line (core 4a3fba69e) | AreaTable.dbc; whether live granted exploration XP there is UNVERIFIED | |
 | M05-b | Karazhan Crypts (map 1807) | **N/A-BB, map stays closed** = P19-M1c (owner-confirmed 2026-11-14); re-checked 2026-11-15: still no creature, quest, spawn or pin in any source, only the level-70 Mythic set | cap-60 realm; rebuilding would invent every creature. Alternative: Stage-2 rebuild when Outland opens | |
+
+## Content-audit closure (2026-11-18, owner asleep: "don't ask me any question")
+
+Every row was an open owner question in the 2026-11-17/18 audits (docs/systems/*-AUDIT.md). Each is decided here; the owner can override any row.
+
+| ID | Question | Decision | Why | Owner |
+|---|---|---|---|---|
+| CA-1 | 53 class books teach the stock rank beside the trainer's Reborn rank (ITEM-INTEGRITY-AUDIT) | **re-point to the Reborn id** where the Reborn twin exists (batch 5, bb/content-audit-5) | the trainer already teaches the Reborn rank; the stock copy is a duplicate with stock values | |
+| CA-2 | Class-letter breadcrumbs 3086/3090/3110/3114 exist only for stock race/class pairs (NEW-CHARACTER-AUDIT) | **widen AllowableRaces to the new pairs, INFERRED** (batch 5) | the letter's trainer stands in the same start zone; no live race mask survives | |
+| CA-3 | Temporal Contracts 6-9 (TBC timeline items) in Supply Officer list 9990406 (PLACEHOLDER-AUDIT 7) | **removed from the list** (batch 5) | no purpose on a level-60 Classic+ realm | |
+| CA-4 | No world Woodworking trainer (PROFESSION-AUDIT) | **keep**: Beginner's Book to 15, Book of Artisans companion beyond | no live source names a Woodworking trainer; placing one would invent an NPC | |
+| CA-5 | Starting-zone trainers for new race/class pairs | **keep the capital route** (decided 2026-11-17, NPC-SERVICES-AUDIT) | 34 cached trainers have no recorded position | |
+| CA-6 | Level 61-80 drops on level-63 Karazhan-crypt mobs, Grim Batol dragonkin, Onyxian Warder (ITEM-INTEGRITY-AUDIT) | **keep** | CoA loot design ("World Loot Level 68-70"); a progression choice, not a data error | |
+| CA-7 | 133 Jewelcrafting designs on Classic vendors | **removed** (rev_20261204_03, batch 2) | Jewelcrafting cannot be trained on Atherion | |
+| CA-8 | 77 TBC/WotLK recipes above the 300 cap on vendors | **keep** | harmless; VENDOR-AUDIT kept above-cap stock | |
+| CA-9 | Holiday bosses Coren Direbrew 80 / Apothecary Hummel 82, boat crews 75 (CREATURE-INTEGRITY-AUDIT) | **keep stock levels** (reachability checked in batch 5) | stock WotLK holiday content; levels are not invented | |
+| CA-10 | Holiday quest items whose quests need 75-77 (Dire Brew, Faded Lovely Greeting Card, Damaged Necklace) | **keep** | stock WotLK holiday quests; the items still sell | |
+| CA-11 | Help > Bug Report and /bug (CLIENT-UI-AUDIT B1) | **removed in client 0.4.11** | CoABugReport.Enable = 0: the form submits into a disabled queue; Talk to a GM stays | |
+| CA-12 | Achievement categories for content Atherion lacks (CLIENT-UI-AUDIT C3) | **hidden client-side in Lua (0.4.11)**, Achievement_Category.dbc unchanged | the DBC is shared client+server; hiding in the UI needs no server change; categories with earnable achievements stay | |
+| CA-13 | EotS/SotA/IoC battlemasters | **removed** (rev_20261202_05, 2026-11-17) | those battlegrounds are refused | |
+| CA-14 | Portal to Undercity 193955 in the Stormwind throne hall (WORLD-OBJECTS-AUDIT) | **keep** | it works; the CoA Stormwind rebuild placed it on purpose | |
+| CA-15 | 17 incarnation vanity items with no source (VANITY-INCARNATION-AUDIT D7) | **keep, unobtainable** | no price or source survives; inventing one breaks the 1:1 rule | |
+| CA-16 | Achievement/DBC-level Undead Paladin quest chain (A04-q), AV rework, PvP Progression 3 | **keep current** (A04-q interim, E06-a, E06-b) | no data survives | |
