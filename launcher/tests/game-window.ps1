@@ -5,6 +5,7 @@
 .EXAMPLE
   game-window.ps1 -Process Ascension -Shot out.png
   game-window.ps1 -Process Ascension -ClickX 0.5 -ClickY 0.6          # fractions of the client area
+  game-window.ps1 -Process Ascension -ClickX 0.5 -ClickY 0.6 -Right   # right-click (talk to an NPC, open a chest)
   game-window.ps1 -Process Ascension -TypeEnv BBL_ACCOUNT              # types the value of an env var (never printed)
   game-window.ps1 -Process Ascension -Keys "{ENTER}"
   game-window.ps1 -Process Ascension -Close                           # WM_CLOSE (CloseMainWindow)
@@ -16,6 +17,7 @@ param(
   [double] $ClickY = -1,
   [string] $TypeEnv = "",
   [string] $Keys = "",
+  [switch] $Right,
   [switch] $Close,
   [switch] $Info
 )
@@ -61,7 +63,8 @@ if ($ClickX -ge 0 -or $TypeEnv -or $Keys) { [W]::ShowWindow($h, 9) | Out-Null; [
 if ($ClickX -ge 0) {
   [W]::SetCursorPos([int]($o.X + $cw * $ClickX), [int]($o.Y + $ch * $ClickY)) | Out-Null
   Start-Sleep -Milliseconds 120
-  [W]::mouse_event(0x2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(0x4, 0, 0, 0, [UIntPtr]::Zero)
+  $down, $up = if ($Right) { 0x8, 0x10 } else { 0x2, 0x4 }
+  [W]::mouse_event($down, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event($up, 0, 0, 0, [UIntPtr]::Zero)
   Start-Sleep -Milliseconds 250
   "clicked $ClickX,$ClickY"
 }
