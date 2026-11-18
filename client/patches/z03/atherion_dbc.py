@@ -114,9 +114,18 @@ OVERRIDES = [
 _PATH = re.compile(r"[\\/]|\.(?:m2|mdx|blp|wav|mp3|ogg|wmo|tga)\b|^[\w\-]+$", re.I)
 
 
+_MARKUP = re.compile(r"\{T:[^}]*\}|\|T[^|]*\|t|<[^>]*>")
+
+
 def is_text(s):
-    """player-visible text, not a file path, texture/model name or internal key (single words count only if exact)"""
-    return s == 'Ascension' or not _PATH.search(s.strip()) or ' ' in s.strip() and not re.search(r'[\\]', s)
+    """player-visible text, not a file path, texture/model name or internal key (single words count only if exact);
+    inline textures ({T:...}, |T...|t) and HTML tags of tutorial pages are not paths"""
+    bare = _MARKUP.sub(' ', s).strip()
+    if s == 'Ascension':
+        return True
+    if bare != s.strip() and ' ' in bare:
+        return True
+    return not _PATH.search(s.strip()) or ' ' in s.strip() and not re.search(r'[\\]', s)
 
 
 def reword(text, mode):
