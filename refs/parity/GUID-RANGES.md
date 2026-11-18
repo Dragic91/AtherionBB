@@ -22,3 +22,4 @@ Each batch uses ONLY its own range, for both `creature` and `gameobject`, idempo
 | 12321001–12321999 | P19 PvP (bb/p19-pvp) | used (creature 12321001–004, Teri Glozilk in Ironforge/Darnassus/Undercity/Thunder Bluff) |
 | 12330001–12339999 | P19.N5r restored creatures (bb/p19-n5r) | used: creature 12330001–12330162 (db.exil.es / quest-marker positions) |
 New batches: take the next free block and add a row here in the same commit as the SQL.
+| 9640600 | Willow Wonderwood, Horde Woodcutting trainer, Tor'kren Farm (bb/profession-paths, rev_20261209_01) | used (single creature) |
