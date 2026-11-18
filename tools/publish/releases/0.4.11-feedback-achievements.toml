@@ -1,0 +1,27 @@
+# Client patch 0.4.11: 0.4.10 + Help > Submit Feedback removed, dead achievement categories hidden (docs/systems/CLIENT-UI-AUDIT.md C1, C3).
+schema = 1
+version = "0.4.11"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Removes the Submit Feedback button from the Help window (feedback was not received by the server) and hides the Azzar Faire, Brawler's Guild and Felforged achievement categories, which have no achievements you can earn on Atherion."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "e863e57"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.11"   # Data/patch-ZYBB.MPQ (sha256 51346bc7…3c91089192e)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"

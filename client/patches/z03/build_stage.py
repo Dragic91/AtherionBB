@@ -463,6 +463,32 @@ reword('Interface\\FrameXML\\ChatFrame.lua', [(
     '\tAscensionHelpUI_LoadUI()\n'
     '\tBugReportFrame:SetShown(not BugReportFrame:IsShown())\n'
     'end\n\n', '', 1)], 'no /bug, /bugreport, /reportbug (server bug-report queue is off)')
+# 0.4.11 (2026-11-18, docs/systems/CLIENT-UI-AUDIT.md C1, C3).
+# C1 Help > Submit Feedback: SubmitGameFeedback() (Extensions.dll) sends CMSG 0x735 (rating, text); the core has no
+#    handler or name for 0x735 and never sends SUBMIT_GAME_FEEDBACK_RESULT, so the feedback is dropped. Remove the tab
+#    (OnTabSelected then compares against a nil id). Poll takes index 4 under the second divider; the divider is
+#    shown only with the Poll tab, so it no longer hangs under Lost Item when there is no poll.
+reword('Interface\\AddOns\\Ascension_HelpUI\\HelpMenu\\HelpMenuMixin.lua', [
+    ('\ttab = tabSystem:AddTab(SUBMIT_FEEDBACK)\n\ttab:SetIcon("helpicon-suggestion")\n\tself.feedbackTabID = tab:GetTabID()\n',
+     '', 1),
+    ('        tabSystem:ShowTabID(self.pollTabID)\n',
+     '        tabSystem:ShowTabID(self.pollTabID)\n        self.LeftInset.Divider2:Show() -- Atherion\n', 1),
+    ('        tabSystem:HideTabID(self.pollTabID)\n',
+     '        tabSystem:HideTabID(self.pollTabID)\n        self.LeftInset.Divider2:Hide() -- Atherion\n', 1),
+], 'Help menu without Submit Feedback (no server handler for CMSG 0x735)')
+# C3 Achievements: our own client/framexml/Atherion_AchievementCategories.lua hides the Azzar Faire (2001), Brawler's
+#    Guild (15141) and Felforged (80000) trees from the category list (hooksecurefunc; the secure, signed
+#    Blizzard_AchievementUI and the shared Achievement_Category.dbc stay unchanged). Last in FrameXML.toc.
+put('Interface\\FrameXML\\Atherion_AchievementCategories.lua',
+    read(os.path.join(REPO, 'client', 'framexml', 'Atherion_AchievementCategories.lua')),
+    'own: client/framexml/Atherion_AchievementCategories.lua (git)', 'bronzebeard')
+_ti, _toc = _staged('Interface\\FrameXML\\FrameXML.toc')
+assert _toc is not None and b'Atherion_AchievementCategories.lua' not in _toc
+_nl = b'\r\n' if b'\r\n' in _toc else b'\n'
+_toc = _toc.rstrip(b'\r\n') + _nl + b'Atherion_AchievementCategories.lua' + _nl
+open(os.path.join(STAGE, rows[_ti][0].replace('\\', '/')), 'wb').write(_toc)
+r = rows[_ti]
+rows[_ti] = (r[0], hashlib.sha256(_toc).hexdigest(), len(_toc), r[3] + '; plus Atherion_AchievementCategories.lua', r[4])
 
 # 10. Atherion wording of the texts the client draws from DBC tables itself (0.4.3: loading-screen tips, start-up
 #     messages, achievement titles/descriptions/rewards, criteria, the realm chat channel). Text fields only (atherion_dbc.py); the same five
