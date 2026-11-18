@@ -110,3 +110,9 @@ Scratch evidence (not in git): export TSVs and scripts in the session scratchpad
 ## Overnight decision (2026-11-18)
 - 312 Jewelcrafting designs removed from 63 vendors (rev_20261204_03): Jewelcrafting cannot be trained on Atherion.
 - Left for the owner: level 61-80 CoA loot on level-63 mobs (progression design), 53 class books teaching the stock rank next to the Reborn rank.
+
+## Batch 5 (2026-11-18, bb/content-audit-5, OWNER-DECISIONS CA-1)
+- 47 class books re-pointed to the Reborn rank (rev_20261213_01: `spellid_2 + 1100000`, trigger 6, Learning 55884/483; RequiredSpell stays stock, `HasSpellOrTwin` accepts the twin). Scenario `bb-items-class-books-teach-reborn-ranks`.
+- Millhouse's 6 cross-class tomes (1500126, 1500128, 1500134-1500136, 1500141) keep the stock spell: their Reborn ids are other spells (Levitate 1101706 is level 34 with a reagent, the tome's 1706 is level 18).
+- Paladin Charger quest 7647 no longer also casts RewardSpell 23215 (teaches stock 23214); the reward item teaches 1123214 (rev_20261213_04, scenario `bb-quests-charger-7647-reborn-only`).
+- Side note kept: Charger item 1175635 has AllowableClass -1 (stock CoA data; only quest 7647 gives it).

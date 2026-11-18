@@ -102,3 +102,6 @@ Create a new character for each of these and log in:
 - **Gameplay stage:** `python -B tools/verify_all.py --stages source,build,gameplay --scenario bb-newchar-action-bars-part-1
   --scenario bb-newchar-action-bars-part-2 --scenario bb-newchar-starting-kit` (plus `bb-A07-*` and `bb-A04-*`, which share
   the login hook).
+
+## Batch 5 (2026-11-18, OWNER-DECISIONS CA-2)
+Class letters widened, INFERRED (rev_20261213_02, scenario `bb-quests-class-letter-new-race-pairs`): 3086 Glyphic Tablet +Orc (races 128 -> 130, ender Mai'ah 5884), 3090 Tainted Parchment +Troll (2 -> 130, Nartok 3156), 3114 Glyphic Memorandum +Dwarf (64 -> 68, Marryk 944), 3110 Hallowed Rune +Gnome (4 -> 68, Branstock 837). Class masks unchanged; every pair is in playercreateinfo.

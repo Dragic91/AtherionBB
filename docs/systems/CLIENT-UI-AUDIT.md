@@ -42,16 +42,16 @@ read from the server DataDir: `VanityCollection.dbc`, `GlobalStrings.dbc`, `Achi
 | A5 | Slash `/db`, `/database`, `/web`, `/wiki` | none | open db.ascension.gg, ascension.gg, the Ascension wiki | remove the handlers (`/shop`, `/store` stay: Bronzebeard_Shop re-binds them to our shop) |
 | A5 | Slash `/wcroll` | Wildcard | silent no-op (WildCardUtil returns early); COA-ONLY system | remove handler + `SLASH_WCROLL1` |
 | A6 | Esc > Key Bindings > **"CoA Multicast Bindings"** (6 rows) | none | drive `CoAMultiCastActionBarFrame`, the CoA Necromancer summon bar (`Ascension_CoAResources/ClassResources.lua:178-187`) | comment out the 6 bindings |
-| B1 | Help (?) > **Bug Report** tab, and `/bug`, `/bugreport`, `/reportbug` | none (server: `CoABugReport.Enable`) | the report form submits into a disabled queue (error "Disabled") | **owner choice**: remove (calls below) unless the owner wants to set up `CoABugReport` + its GitHub relay. Talk to a GM (tickets) and Lost Item stay |
+| B1 | Help (?) > **Bug Report** tab, and `/bug`, `/bugreport`, `/reportbug` | none (server: `CoABugReport.Enable`) | the report form submits into a disabled queue (error "Disabled"); `CoABugReport.Enable = 0` in the installed `etc/modules/coa_bugreport.conf`, no override in `server/conf` (checked 2026-11-18) | **removed in 0.4.10** (decided 2026-11-17, `build_stage.py` B1 block; players report through the launcher Bugs page). Checked 2026-11-18 in the stage: the `BUG_REPORT` tab and `SlashCmdList["BUGREPORT"]` are gone; the untabbed Bug Report panel and `BugReportFrame` stay hidden (no other caller in patch-B). The unused static `ReportBugButton` in `HelpMenu.xml` inherits a template that does not exist (`HelpMenuButtonTemplate`), so it draws nothing. Talk to a GM and Lost Item stay. In game: not yet checked |
 | — | Group Finder > The Manastorm; stats panel Manastorm section; vanity Manastorm filter | `CONFIG_MANASTORM_ENABLED` | off | already removed in 0.4.9 |
 
 ### In-game look needed
 
 | # | What | Exactly what to open | Decide |
 |---|---|---|---|
-| C1 | Help (?) > **Submit Feedback** | Send a one-line feedback ("test") from Help > Submit Feedback, then on the server: `grep "Consumed Ascension extension packet" ~/bronzebeard/server/run/logs/Server.log \| tail -3` (`CoA.LogConsumedPackets = 1`). The client calls `SubmitGameFeedback()` (C side, opcode unknown); no server code handles feedback | if it appears only as "Consumed ... (unknown)", feedback is discarded: remove the tab with `('\ttab = tabSystem:AddTab(SUBMIT_FEEDBACK)\n\ttab:SetIcon("helpicon-suggestion")\n\tself.feedbackTabID = tab:GetTabID()\n', '', 1)` in `HelpMenuMixin.lua` (`OnTabSelected` then compares against a nil id, which is safe) |
+| C1 | Help (?) > **Submit Feedback** | `FeedbackFrameMixin:SubmitFeedback` calls `SubmitGameFeedback(rating, text)`, a C function in `Extensions.dll` (Lua table entry at VA 0x105ea3ac -> 0x1025bb00). Disassembly (objdump, read-only): it builds a packet with **opcode 0x735** (`push 0x735` at 0x1025bcaf), writes the rating (uint32), a has-text flag and the text, and sends it. The core has no handler, opcode name or constant for 0x735 (no `0x0735`/`0x735` anywhere in `src/` or `modules/`), so the packet ends in the generic "Consumed Ascension extension packet" path and `SUBMIT_GAME_FEEDBACK_RESULT` is never sent: the feedback is dropped and the window never confirms | **removed in 0.4.11** (2026-11-18): the tab is gone from `HelpMenuMixin.lua` (`OnTabSelected` compares against a nil id, safe); `FeedbackFrame` stays loaded but has no other opener. Poll moves to tab index 4 under the second divider, and that divider now shows only together with the Poll tab |
 | C2 | Trials > **Challenges** tab | Open it on a level-1 and on a level-60 character | empty on both = dead (remove like A2); otherwise fine |
-| C3 | Achievements > top-level categories **Azzar Faire** (2001), **Atherion Seasonal** (16135), **Felforged** (80000), **Brawler's Guild** (15141) | Open Achievements (Y) and check whether these categories are listed | they belong to absent systems, but the list comes from `GetCategoryList()` in **Blizzard_AchievementUI**, a `Secure: 1` addon shipped with `.SIG`/`.pub`; editing it may stop the addon loading. Not proposed as a reword; if wanted, first test a filter in `AchievementFrameCategories_GetCategoryList` in game |
+| C3 | Achievements > top-level categories Azzar Faire (2001), Nightmare Mode (12000), Brawler's Guild (15141), Atherion Seasonal (16135), Horizontal Tier Token Progression (20000), Horizontal PvP Progression (20001), Felforged (80000) | listed in game on 0.4.10 (results below; Felforged was not reported) | checked 2026-11-18 per category against the server DataDir DBCs (Achievement, Achievement_Category, Achievement_Criteria) and `bb_world` / `bb_characters` (table 5) | **0.4.11 hides 2001, 15141 and 80000 with their subcategories** in our own `client/framexml/Atherion_AchievementCategories.lua` (`hooksecurefunc` on `AchievementFrameCategories_GetCategoryList`, installed on `ADDON_LOADED` of Blizzard_AchievementUI). `Achievement_Category.dbc` and the signed addon are unchanged. **Kept**: 12000, 16135, 20000, 20001 (they hold achievements a player can earn on Atherion) |
 
 ## 3. Edits (ready to paste after the 0.4.9 block)
 
@@ -199,6 +199,25 @@ Not touched on purpose: the AddOn list still names the always-loaded but inert `
 `Ascension_RandomModeShared` (removal needs `.toc`/load changes plus the server's secure-addon list,
 `AscensionCompat.cpp:8531`); the Share Build copies in `Ascension_CharacterAdvancementSeason9` and `Ascension_CoATalents`
 (loaded only for Hero / CoA classes).
+
+## 5. Achievement categories (C3, checked 2026-11-18)
+
+Per top-level category (subcategories included): achievements, criteria by type, whether a criterion can progress on
+Atherion, and character rows. Criteria types 0/28/54/110 progress only with an `achievement_criteria_data` row
+(P7-boot-errors §1); 27 needs the quest, 36/41 an item with a source (vendor, loot, quest reward), 68 a spawned object,
+43 a reachable area.
+
+| Category | Achs | Evidence | Decision |
+|---|---|---|---|
+| 2001 Azzar Faire (2002-2008) | 241 | 26 quest criteria: 0 quests exist; 19 item criteria: items exist, 0 with a source; 15 use-object: 0 spawned; 115 kill: 0 creatures spawned, 0 data rows; explore 2000-2009 = Azzar Faire island zones; emote/spell criteria: 0 data rows; 0 earned, 0 progress | **hide** |
+| 15141 Brawler's Guild (15142-15151) | 71 | 60 meta (type 8), 4 own-item: items exist, 0 with a source; 1 kill: not spawned, no data; 0 earned, 0 progress | **hide** |
+| 80000 Felforged (79999, 80001-80025) | 721 | 625 quest criteria: 0 quests exist; 66 own-item: 0 with a source; 5 reach-level rows need `achievement_coa_game_mode_felforged`, but Felforged is in `CoAChallenges.GameModes.Hidden` and no `coa_challenge_definition` row has its mode (only 0, 2 = trial 50 Ironman, 256 = trial 61 Nightmare); 0 earned | **hide** |
+| 12000 Nightmare Mode (12001-12006) | 1025 | 18000 "Nightmare Mode: Level 60" has data `achievement_coa_game_mode_nightmare`, and trial 61 turns Nightmare on (D01): earnable. The 1031 boss kills have no data rows yet (P7 "Remaining"), the level-70 ones are above the cap | keep |
+| 16135 Atherion Seasonal (15105, 16133) | 1027 | renamed "Ascension Seasonal"; stock criteria (quests, rares, auctions, Mystic Enchant reforges, reach level), 343 kill criteria with data; Kira and Testiko already earned 16904-16910 (Current Season), 106 progress rows | keep |
+| 20000 Horizontal Tier Token / 20001 Horizontal PvP Progression | 204 / 42 | all own-item criteria (type 36, no data needed), minimum 1 criterion; 2,063 of 4,147 and 672 of 1,344 items have a source on Atherion (tier/PvP pieces), so owning one completes the achievement. The vendor unlock they stand for is not built (E02-f, owner) | keep |
+
+Scripts (scratch, not in git): DBC reader and SQL in the session scratchpad; DBC origin `~/bb-runtime/run/data/dbc`
+(`Achievement_Category.dbc` sha256 b0294a3c…, 245 rows, from patch-M.MPQ).
 
 ## In-game results (2026-11-18, client 0.4.10, Kira level 22)
 - Group Finder: only Dungeon Finder (Manastorm tab gone). Mythic+ tab greyed at level 22: correct (needs level 60, Ascension_LFG.lua).

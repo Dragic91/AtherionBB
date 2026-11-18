@@ -110,3 +110,7 @@ game: `verify_all.py` and the gameplay stage for the new scenario are pending.
 Item 8 ("TBC drops on the world bosses") was wrong: rows 24016-24034 in references 34002/34003 are nested loot
 references (Item = Reference), not the Living Ruby / Shadowrend Longblade items with the same ids. The world-boss loot
 holds no item above level 60 (checked with Reference = 0 rows only). Nothing to remove.
+
+## Batch 5 (2026-11-18)
+- Item 7: Temporal Contracts 6-9 removed from Supply Officer list 9990406 (rev_20261213_03, 44 -> 40 rows; scenario `bb-vendor-supply-officer-no-tbc-contracts`).
+- Item 6: quest 1886 The Deathstalkers has no starter, ender, item start, event or SmartAI row and 1885 leads to 14420: nobody can pick it up, left as is.
