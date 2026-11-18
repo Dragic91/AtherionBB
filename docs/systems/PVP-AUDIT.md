@@ -97,3 +97,10 @@ every `OnBattlegroundEndReward` hook (CoA, prestige, call board, Path to Ascensi
 - Level-60 and 41-50-loss battleground reward quests added (cache / INFERRED); Battleground Spoils pay money (INFERRED).
 - Thunder Bluff and Alliance Battlemasters made functional (Random Battleground), mark exchange closed.
 - Marks of Honor stay unawarded (owner question 3); AB minimum level unchanged (owner question 1).
+
+## Overnight decisions (2026-11-18, owner asleep, cautious choice)
+
+- Arathi Basin stays at level 20 (server value; live minimum not proven).
+- Undercity: no battlemaster spawn source; the PvP window queues for every battleground, left as is.
+- Marks of Honor stay unawarded (stock 3.3.5; turning them on is an economy change).
+- Battleground Spoils pay money (INFERRED amounts, see rev_20261212_02).

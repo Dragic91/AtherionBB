@@ -82,3 +82,14 @@ the Bronzebeard (warcraft-reborn) item, creature and quest caches in `hertigserv
 | Buy and ride a Scadeald yak and goat | Hargin Furrhide (-6503, 192) and Gormo Bouldertoe (-6169, -822), Dun Morogh/Scadeald | the yak/goat model shows under the rider (not an invisible mount); coat matches the icon |
 | Druid trainer at 60 with Journeyman Riding | any druid trainer | no Flight Form row |
 | Troll warlock at 60 | Kurgul, Orgrimmar Cleft of Shadow | offers "Mor'zul Bloodbringer" |
+
+## Overnight decisions (2026-11-18, owner asleep, cautious choice)
+
+1. Journeyman Riding moved to level 30 (`rev_20261211_04`, scenario `bb-mounts-journeyman-riding-level-30`): the live
+   tome 3001005 and quest 580170 both say 30, and Atherion epic mounts need only the skill.
+2. Dreadsteed ritual: completable as data stands, no change. Xorothian Glyphs 18670 (sold by Gorzeeki Wildeyes 14437)
+   casts 23152 at spell focus 179675 (spawn 99896, Dire Maul); its event 8428 respawns the portal 179681 and summons
+   Xorothian Dreadsteed 14502, whose death casts 23159 (Dreadsteed Spirit 14504, ender of 7631). The bell, wheel and
+   candle are scenery here, as in stock AzerothCore (no imp waves). In-game run still to do.
+3. Horde paladin class mount: no source for a Horde Charger chain; left as is.
+4. Tameable non-beasts: CoA families exist for them; kept (CoA design).

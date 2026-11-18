@@ -69,3 +69,10 @@ References: Bronzebeard WDB item and creature caches (`hertigservices/ascension-
    reward copies with no vendor: should Lokhtos and the other QMs sell them (no live vendor list survives)?
 5. **BG quartermaster gear has no reputation gate** (WSG/AB/AV items carry no rank and no condition, matching the live item
    cache). Keep (E06-b "keep current"), or gate by Friendly-Exalted as in Classic?
+
+## Overnight decisions (2026-11-18, owner asleep, cautious choice)
+
+- Majordomo Executus: fixed in C++ (`boss_majordomo::CompleteEncounter` casts 2108501; scenario
+  `bb-reputation-majordomo-executus-hydraxian`, core commit a2d4173ba).
+- Stromgarde, The Ruby Attrition, Allegiance, unsold CoA reward copies: no source data, left dormant (nothing invented).
+- Battleground quartermaster gear stays without a reputation gate (matches live).
