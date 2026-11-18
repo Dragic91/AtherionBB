@@ -72,6 +72,8 @@ POSTFIX = [
 # own full text where the rules alone would read badly (the old text is only checked to still be what we expect)
 OVERRIDES = {
     'ACCOUNT_NAME': 'Account Name',
+    'LEVEL_SCALING_TEXT': 'Choose your leveling experience!|n|cffffffffYou can change this at any time by speaking with a '
+                          'Destiny Weaver!|r',
     'CHAR_LOGIN_IN_PROGRESS': 'Entering Atherion',
     'CLIENT_CONVERTED_TITLE': 'Welcome to Atherion.',
     'CREDITS_WOW_CLASSIC': 'Credits',

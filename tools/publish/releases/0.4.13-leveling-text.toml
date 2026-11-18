@@ -1,0 +1,27 @@
+# Client patch 0.4.13: 0.4.12 + the leveling-experience screen names only the Destiny Weaver (no guard offers level scaling on Atherion).
+schema = 1
+version = "0.4.13"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Character creation: the leveling-experience screen now says to speak with a Destiny Weaver to change level scaling (guards do not offer it on Atherion)."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "e863e57"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.13"   # Data/patch-ZYBB.MPQ (sha256 2bbddecf…213aec3b)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"
