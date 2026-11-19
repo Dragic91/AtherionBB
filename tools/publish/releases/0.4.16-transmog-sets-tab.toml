@@ -1,0 +1,27 @@
+# Client patch 0.4.16: 0.4.15 + wardrobe Sets-tab rows (3,753 category-55 set appearances) in patch-ZYBY DBCs.
+schema = 1
+version = "0.4.16"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Transmog wardrobe: the 3,753 new sets now appear in the Sets tab."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "c8edb67"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.16"   # Data/patch-ZYBB.MPQ + patch-ZYBT..ZYBY.MPQ
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"
