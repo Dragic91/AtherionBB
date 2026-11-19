@@ -6,7 +6,8 @@
   - required files present (Ascension.exe, Extensions.dll, base MPQs)
   - realmlist.wtf points at -RealmAddress
   - pristine files unchanged vs manifests\pristine-manifest.csv (skips the allowed edits)
-  - every added Patch-ZZ*.MPQ contains no DBFilesClient\ entries (needs -Mpqcli)
+  - every added Patch-ZZ*.MPQ contains no DBFilesClient\ entries; every DBC in our patch-ZYBB.MPQ is byte-identical
+    to the server DataDir copy (-ServerDbcDir), CLAUDE.md 3.3 (needs -Mpqcli)
   - the authserver port answers
 #>
 [CmdletBinding()]
@@ -15,6 +16,7 @@ param(
   [string] $RealmAddress = "127.0.0.1",
   [int]    $AuthPort = 3724,
   [string] $Mpqcli = "",
+  [string] $ServerDbcDir = "\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc",
   [switch] $SkipHashes
 )
 $ErrorActionPreference = "Stop"
@@ -62,15 +64,36 @@ else {
   else { Fail "$changed changed / $missing missing files and no HD install record - the client is not pristine" }
 }
 
-Write-Host "== add-on archives (no DBC overrides allowed)"
-# Ultra-HD archives (Patch-ZZ*) and our own client patch (patch-ZYBB, Z03): neither may override a DBC (CLAUDE.md 3.3)
+Write-Host "== add-on archives (client and server DBCs match)"
+# Ultra-HD archives (Patch-ZZ*) may not carry any DBC. Our own client patch (patch-ZYBB, Z03) ships the tables of
+# atherion_dbc.py and charbaseinfo.py, which 30-extract-data.sh writes to the server DataDir too: each one must be
+# byte-identical to the DataDir copy (CLAUDE.md 3.3: same DBC set).
 $zz = @(Get-ChildItem (Join-Path $ClientDir "Data") -Filter "*.MPQ" -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "Patch-ZZ*.MPQ" -or $_.Name -like "patch-ZYBB.MPQ" })
 if (-not $zz) { Pass "no Patch-ZZ*.MPQ / patch-ZYBB.MPQ (pristine profile)" }
 elseif (-not $Mpqcli) { Warn "$($zz.Count) add-on archive(s) present; pass -Mpqcli <path\mpqcli.exe> to check them for DBFilesClient entries" }
 else {
   foreach ($m in $zz) {
-    $dbc = & $Mpqcli list $m.FullName 2>$null | Where-Object { $_ -match '^DBFilesClient\\' }
-    if ($dbc) { Fail "$($m.Name) overrides $(@($dbc).Count) DBC files (e.g. $(@($dbc)[0])) - remove it" } else { Pass "$($m.Name): no DBFilesClient entries" }
+    $dbc = @(& $Mpqcli list $m.FullName 2>$null | Where-Object { $_ -match '^DBFilesClient\\' })
+    if (-not $dbc) { Pass "$($m.Name): no DBFilesClient entries"; continue }
+    if ($m.Name -notlike "patch-ZYBB.MPQ") { Fail "$($m.Name) overrides $($dbc.Count) DBC files (e.g. $($dbc[0])) - remove it"; continue }
+    if (-not (Test-Path $ServerDbcDir)) { Warn "$($m.Name) ships $($dbc.Count) DBC files; server DataDir $ServerDbcDir not reachable to compare"; continue }
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) ("bb-verify-dbc-" + [guid]::NewGuid())
+    New-Item -ItemType Directory $tmp | Out-Null
+    try {
+      $differ = @()
+      foreach ($member in $dbc) {
+        $name = Split-Path $member -Leaf
+        $ErrorActionPreference = "Continue"
+        & $Mpqcli extract -f $member -o $tmp $m.FullName 2>&1 | Out-Null
+        $ErrorActionPreference = "Stop"
+        $got = Get-ChildItem $tmp -Recurse -File | Where-Object { $_.Name -eq $name } | Select-Object -First 1
+        $srv = Join-Path $ServerDbcDir $name
+        if (-not $got -or -not (Test-Path $srv) -or (Get-FileHash $got.FullName).Hash -ne (Get-FileHash $srv).Hash) { $differ += $name }
+        if ($got) { Remove-Item $got.FullName }
+      }
+      if ($differ) { Fail "$($m.Name): $($differ.Count) of $($dbc.Count) DBC files differ from the server DataDir (e.g. $($differ[0]))" }
+      else { Pass "$($m.Name): $($dbc.Count) DBC files, each identical to the server DataDir copy" }
+    } finally { Remove-Item -Recurse -Force $tmp }
   }
 }
 

@@ -48,6 +48,10 @@ else
   if [[ -f "$RUN_DIR/client-dbc/Achievement.dbc" ]]; then
     python3 -I "$REPO_ROOT/client/patches/z03/atherion_dbc.py" apply "$RUN_DIR/client-dbc" "$DATA_DIR/dbc"
   fi
+  # CharBaseInfo without the CoA classes 12-32: client patch-ZYBB >= 0.4.14 ships the same table (charbaseinfo.py).
+  if [[ -f "$RUN_DIR/client-dbc/CharBaseInfo.dbc" ]]; then
+    python3 -I "$REPO_ROOT/client/patches/z03/charbaseinfo.py" apply "$RUN_DIR/client-dbc" "$DATA_DIR/dbc"
+  fi
 
   if (( force )) || ! have maps; then
     log "map_extractor (maps, Cameras, stock dbc)"

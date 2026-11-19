@@ -1,0 +1,27 @@
+# Client patch 0.4.14: 0.4.13 + CharBaseInfo.dbc without the CoA classes 12-32 (the creation screen crashed on a random Troll, client/patches/z03/charbaseinfo.py).
+schema = 1
+version = "0.4.14"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Fixes a client crash (ERROR #132) when opening character creation."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "fd71501"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.14"   # Data/patch-ZYBB.MPQ (sha256 320ab48d…7465a04)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"

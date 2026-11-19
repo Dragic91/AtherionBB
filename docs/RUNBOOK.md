@@ -345,7 +345,7 @@ cd E:\Bronzebeard\repo\tools\publish
 .\publish.ps1 build releases\<ver>.toml --feed E:\Bronzebeard\feed --dry-run         # report only
 .\publish.ps1 build releases\<ver>.toml --feed E:\Bronzebeard\feed --key E:\Bronzebeard\secrets\signing\bb-feed-2026a.key.json --mpqcli E:\Bronzebeard\tools\mpqcli\v0.12.0\mpqcli.exe
 .\publish.ps1 verify --feed E:\Bronzebeard\feed --keys ..\..\launcher\keys\feed-keys.pub.json --deep
-.\publish.ps1 promote --from test --to stable --version <ver>                         # after testing on PTR/test
+.\publish.ps1 promote --feed E:\Bronzebeard\feed --from test --to stable --version <ver> --key E:\Bronzebeard\secrets\signing\bb-feed-2026a.key.json   # after testing on PTR/test
 .\publish.ps1 rollback --channel stable --to <older ver>
 ```
 Release definitions: `tools/publish/releases/*.toml` (copy `TEMPLATE.toml`; publish to `test`, then promote). The

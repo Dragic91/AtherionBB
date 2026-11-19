@@ -548,6 +548,16 @@ for _name, (_data, _ch, _kept) in _ad.tables(os.environ.get('BB_DBC_ORIGINAL', _
         f'own: text fields reworded by client/patches/z03/atherion_dbc.py ({len(_ch)} fields)', 'client')
     print('atherion_dbc:', _name, len(_ch), 'fields reworded')
 
+# 11. CharBaseInfo.dbc without the CoA classes 12-32 (0.4.14): the random race/class pick on the creation screen has
+#     30 slots and crashed on Troll's 31 classes (charbaseinfo.py). Same table in the server DataDir (30-extract-data.sh).
+_spec7 = importlib.util.spec_from_file_location('charbaseinfo', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'charbaseinfo.py'))
+_cb = importlib.util.module_from_spec(_spec7)
+_spec7.loader.exec_module(_cb)
+_cbdata, _cbbefore, _cbafter = _cb.table(os.environ.get('BB_DBC_ORIGINAL', _cb.SRC_DEFAULT))
+put('DBFilesClient\\CharBaseInfo.dbc', _cbdata,
+    f'own: classes 12-32 and duplicates dropped by client/patches/z03/charbaseinfo.py ({len(_cbbefore)} -> {len(_cbafter)} rows)', 'client')
+print('charbaseinfo:', len(_cbbefore), '->', len(_cbafter), 'rows')
+
 with open(f'{Z}/stage-manifest.tsv', 'w', encoding='utf-8', newline='\n') as f:
     for r in rows:
         f.write('\t'.join(map(str, r)) + '\n')
