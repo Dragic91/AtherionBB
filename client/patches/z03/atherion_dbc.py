@@ -45,7 +45,7 @@ TABLES = {
     'ChatChannels': ((3, 20), 'word', 0),
     'Spell': (None, 'brand', 80864),          # 3.3.5a 12340 stock spells end at 80864
     'ItemAddon': (None, 'brand', 0),
-    'ItemSet': (None, 'brand', 0),
+    # ItemSet: owned by the transmog port (0.4.15, work/transmog tools): its ItemSet.dbc already carries the 'Vestments of Atherion' reword
     'Creature': (None, 'brand', 0),
     'QuestSort': (None, 'brand', 0),
     'CurrencyCategory': (None, 'word', 0),

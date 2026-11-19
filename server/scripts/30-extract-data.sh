@@ -52,6 +52,14 @@ else
   if [[ -f "$RUN_DIR/client-dbc/CharBaseInfo.dbc" ]]; then
     python3 -I "$REPO_ROOT/client/patches/z03/charbaseinfo.py" apply "$RUN_DIR/client-dbc" "$DATA_DIR/dbc"
   fi
+  # Transmog wardrobe (Eclipse-pipeline port, client patch-ZYBT..ZYBY >= 0.4.15): the five tables the client ships
+  # (Appearances, ItemAppearances, ItemSet, Item, ItemDisplayInfo) go to the DataDir byte-identical. They live outside git
+  # (never commit DBCs): TRANSMOG_DBC_DIR = <work>/transmog/out-full/stage/DBFilesClient.
+  TM_DIR="${TRANSMOG_DBC_DIR:-/mnt/e/Bronzebeard/work/transmog/out-full/stage/DBFilesClient}"
+  if [[ -f "$TM_DIR/Appearances.dbc" ]]; then
+    for t in Appearances ItemAppearances ItemSet Item ItemDisplayInfo; do install -m 644 "$TM_DIR/$t.dbc" "$DATA_DIR/dbc/$t.dbc"; done
+    log "transmog DBCs installed from $TM_DIR"
+  fi
 
   if (( force )) || ! have maps; then
     log "map_extractor (maps, Cameras, stock dbc)"
