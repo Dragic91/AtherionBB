@@ -1,0 +1,27 @@
+# Client patch 0.4.18: 0.4.17 + no checker boxes (model-less helms, shoulders, weapons get invisible stand-ins) + helmet-geoset ids mapped to native rows.
+schema = 1
+version = "0.4.18"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Transmog fixes: legs and boots no longer vanish, helms sit on the head for every race, no more checker boxes, empty sets removed."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "c8edb67"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.18"   # Data/patch-ZYBB.MPQ + patch-ZYBT..ZYBY.MPQ
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"
