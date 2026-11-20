@@ -1,0 +1,28 @@
+# Client patch 0.4.20: 0.4.19 + 713 looks built from retail where the native display had a missing model/texture, broken native looks hidden, Sets tab rebuilt as full sets only (every retail-valid variant).
+schema = 1
+version = "0.4.20"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Sets tab: every piece of every set has working files; every retail-valid variant is its own complete set; 713 missing shoulder/helm/armour looks built from retail; broken native looks hidden."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "c8edb67"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.20"   # Data/patch-ZYBB.MPQ + patch-ZYBT..ZYBY.MPQ
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"
+
