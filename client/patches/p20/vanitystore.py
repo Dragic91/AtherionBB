@@ -5,7 +5,9 @@ Input = the client's own member (Data\\patch-B.MPQ, 2026-06-24, pre-shutdown Asc
 never committed). Output = the same file plus exactly these hunks (docs/systems/P20-shop-spec.md 10.2):
   1. balance fallback: GetAscensionDonationPoints() falls back to BBShop:GetDP() while the native counter reads 0
      (the native counter works since the server sends SMSG 0x0905, refs/re-notes/P20-dp-balance.md);
-  2. price fallback: GetDPPrice falls back to the BB_SHOP_CATALOG price while the streamed row reads 0;
+  2. price fallback: GetDPPrice falls back to the BB_SHOP_CATALOG price while the streamed row reads 0, also when the
+     vanity row carries dpCost = 0 (0 is true in Lua, so that 0 used to win and Purchase stayed greyed; seen in game
+     2026-11-21);
   3. WEB_SHOP_PURCHASE_SUCCESS / _ERROR are also hooked (C_Hook addon events from the server), DP changes refresh the
      counter, and an error shows its message instead of raw JSON;
   4. our URL: the DP counter opens the website's /shop/points (no Ascension URL left in the shop path);
@@ -40,6 +42,8 @@ end
 '''
 
 HUNKS = [
+    ('\tif item.dpCost then\n\t\treturn item.dpCost\n\tend\n',
+     '\tif item.dpCost and item.dpCost > 0 then\n\t\treturn item.dpCost\n\tend\n'),
     ('\treturn C_VanityCollection.GetDPPrice(item.itemid or item.itemID)\n',
      '\treturn BBDPPrice(item.itemid or item.itemID)\n'),
     ('\tlocal dpCost = C_VanityCollection.GetDPPrice(Store.ItemInternal)\n',
