@@ -1,0 +1,28 @@
+# Client patch 0.4.23: 0.4.22 + the mage PvP helm with a screen-filling green glow is excluded.
+schema = 1
+version = "0.4.23"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Sets tab: the mage PvP helm that drew a screen-filling green glow is kept out of the wardrobe and sets."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "c8edb67"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.23"   # Data/patch-ZYBB.MPQ + patch-ZYBT..ZYBY.MPQ
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"
+
