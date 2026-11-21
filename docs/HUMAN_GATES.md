@@ -59,6 +59,7 @@ Update the Standard profile in the launcher from the **test** channel to client 
 4. **G02 transmog toggle:** two clients; client B unticks the wardrobe toggle; screenshot A's chest as B sees it and as A sees it → `H5-G02-a.png`, `H5-G02-b.png`.
 5. **G07:** new character, wait 30 s: no mail in the mailbox, no riding in the spellbook, no riding achievement → `H5-G07.png`.
 6. **Onyxia (E02/M02, optional):** a level-60 character at the lair entrance enters; Onyxia shows level 63 → `H5-E02-onyxia.png`.
+   - DONE by the agent 2026-11-21 (throwaway Qaonyxia, level 60 via console, erased): entered Onyxia's Lair (GM teleport), `.npc info` on Onyxia 10184 (boss_onyxia_coa): Level 63 → `docs/evidence/private/H6-E02-onyxia-*.png`. G03: the level-60 character's Path to Atherion PvE search for 'Onyxia' lists 7 tutorial entries (locked by progression, not hidden) → `H6-G03-onyxia-search-level60.png`.
 7. **Inventory batch inv-ab (server side AUTO-VERIFIED 2026-11-14; UI only):**
    A03 tooltips of Frostbolt 1100116, Life Tap 1101454, Crusader Strike 1135395, Quick Shot 1121004, Bladestorm 1146924 → `H5-A03-tooltips-*.png`;
    A04 chargen with Troll Druid / Gnome Priest / Dwarf Shaman / Tauren Paladin selectable → `H5-A04-chargen.png`;
