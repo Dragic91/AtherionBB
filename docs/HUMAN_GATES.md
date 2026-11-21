@@ -54,6 +54,7 @@ Update the Standard profile in the launcher from the **test** channel to client 
 1. **Z03 login logo:** `Z03-13-login-0.2.1.png` (login screen before typing: silver "BRONZEBEARD" lettering centred above the account box,
    no frame/dwarf art/social icons), `Z03-14-login-0.2.1-hd.png` (same in Ultra-HD, once installed), `Z03-15-charselect-0.2.1.png`
    (Project Ascension logo kept). Then `Logs\MissingFiles.txt` must have no `BronzebeardLoginLogo` / `RealmTitles` line.
+   - DONE by the agent 2026-11-21 (superseded branding: Atherion rebrand D-entry 2026-11-15): character select on the current client shows the Atherion WoW logo and realm title "Atherion - Warcraft Reborn" → `docs/evidence/private/Z03-15-charselect-current.png`; login screen with the Atherion lettering → `ATHERION-01-login-0.4.0.png` (glue files unchanged since). Ultra-HD profile `Logs\MissingFiles.txt` (2026-11-21 19:06): no logo or realm-title line, and all 72 lines also appear in the untouched base client's log.
 2. **B03 altar markers:** world map with the purple figurine at the 4 altars (Azshara, Karazhan Crypts, Dalaran crater, Silithus) → `H5-B03-altars-map.png`.
 3. **B06 creation choice:** create a character, screenshot the level-scaling choice → `H5-B06-creation.png`.
 4. **G02 transmog toggle:** two clients; client B unticks the wardrobe toggle; screenshot A's chest as B sees it and as A sees it → `H5-G02-a.png`, `H5-G02-b.png`.
