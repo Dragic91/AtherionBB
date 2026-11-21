@@ -1,0 +1,28 @@
+# Client patch 0.4.21: 0.4.20 + retail-internal set names (VFX unlock, recolor tests) removed from the Sets tab.
+schema = 1
+version = "0.4.21"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Sets tab: retail-internal test sets removed."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "c8edb67"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.21"   # Data/patch-ZYBB.MPQ + patch-ZYBT..ZYBY.MPQ
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"
+
