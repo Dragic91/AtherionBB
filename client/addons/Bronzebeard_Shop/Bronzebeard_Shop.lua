@@ -129,7 +129,7 @@ function S:OfferName(offer)
 			return name
 		end
 	end
-	return self.SERVICE_NAMES[offer.sku] or offer.sku
+	return offer.name or self.SERVICE_NAMES[offer.sku] or offer.sku
 end
 
 function S:Buy(sku)
@@ -204,7 +204,7 @@ function S:BB_SHOP_CATALOG(message)
 	end
 	for _, o in ipairs(data.offers or {}) do
 		local offer = { sku = o[1], kind = o[2], item = o[3], cat = o[4], dp = o[5], vp = o[6], flags = o[7] or 0,
-			saleDp = o[8], saleEnds = o[9] }
+			saleDp = o[8], saleEnds = o[9], name = o[10] }
 		table.insert(catalog.offers, offer)
 		catalog.bySku[offer.sku] = offer
 		if offer.item and offer.item > 0 and offer.kind == "vanity" then
@@ -309,9 +309,15 @@ function S:ShowToast(notice)
 end
 
 -- wiring -----------------------------------------------------------------------------------------------------------
+S.HOOK_EVENTS = {
+	"BB_SHOP_CONFIG", "BB_SHOP_BALANCE", "BB_SHOP_CATALOG", "BB_SHOP_ORDER", "BB_SHOP_WISHLIST", "BB_SHOP_HISTORY",
+	"BB_SHOP_NOTICE", "WEB_SHOP_PURCHASE_SUCCESS", "WEB_SHOP_PURCHASE_ERROR",
+}
+-- C_Hook:Register takes one event name per call; a comma-separated list registers none of them.
 if C_Hook and C_Hook.Register then
-	C_Hook:Register(S, "BB_SHOP_CONFIG,BB_SHOP_BALANCE,BB_SHOP_CATALOG,BB_SHOP_ORDER,BB_SHOP_WISHLIST,BB_SHOP_HISTORY,"
-		.. "BB_SHOP_NOTICE,WEB_SHOP_PURCHASE_SUCCESS,WEB_SHOP_PURCHASE_ERROR")
+	for _, event in ipairs(S.HOOK_EVENTS) do
+		C_Hook:Register(S, event)
+	end
 end
 
 local loader = CreateFrame("Frame")
