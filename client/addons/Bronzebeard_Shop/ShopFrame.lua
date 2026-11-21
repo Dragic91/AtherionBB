@@ -404,7 +404,7 @@ function F:RefreshDetail()
 	self.model:SetUnit("player")
 	self.model:Undress()
 	self.model:Dress()
-	if offer.item and offer.item > 0 then self.model:TryOn("item:" .. offer.item) end
+	if offer.item and offer.item > 0 and IsEquippableItem(offer.item) then self.model:TryOn("item:" .. offer.item) end
 	local enabled = S.config.enabled and (owned or Price(offer) <= S:GetDP()) and not S.balance.locked
 	self.buy.text:SetText(owned and "Deliver" or "Buy")
 	if enabled then self.buy:Enable() else self.buy:Disable() end
