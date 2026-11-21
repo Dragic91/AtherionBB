@@ -413,12 +413,21 @@ function F:RefreshDetail()
 	self.buy.offer, self.gift.offer, self.wishButton.offer = offer, offer, offer
 end
 
+local function OrderNames(skus)
+	local names = {}
+	for sku in (skus or ""):gmatch("[^,]+") do
+		local offer = S.catalog.bySku[sku]
+		names[#names + 1] = offer and S:OfferName(offer) or sku
+	end
+	return table.concat(names, ", ")
+end
+
 function F:RefreshHistory()
 	for i, line in ipairs(self.hist.lines) do
 		local o = S.history[i]
 		if o then
 			line:SetText(string.format("%s  |cffffd100%s|r  %s  %d DP  %s", date("%Y-%m-%d", o[6] or 0), o[3] or "", o[2] or "",
-				o[4] or 0, o[7] or ""))
+				o[4] or 0, OrderNames(o[7])))
 		else
 			line:SetText(i == 1 and "No orders yet." or "")
 		end
