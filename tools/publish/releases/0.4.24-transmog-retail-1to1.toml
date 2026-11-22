@@ -1,15 +1,15 @@
-# Client patch 0.4.24: 0.4.23 + ported looks that only work for one gender or lack helm files for some race are not offered.
+# Client patch 0.4.24: retail 1:1 transmog (3,903 sets, 7,557 retail looks, realm 3D pieces for belts/boots/gloves/chests/shoulders), split archives ZYBZ (pieces) + ZYCA (rest + tables).
 schema = 1
 version = "0.4.24"
 channel = "test"
 minimumLauncherVersion = "0.1.0"
 clearCache = true
-notes = "Sets and wardrobe only offer looks that work for every gender and race; the mage PvP helm with a screen-filling glow is excluded."
+notes = "Transmog rebuilt 1:1 with retail: every retail set and look as its own entry, 3D belts, boots, gloves and chest pieces, full sets only; looks that break for a race or gender are not offered."
 dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
 
 [requires]
 dbcSet = "auto"
-serverCore = "c8edb67"
+serverCore = "fcaa503"
 
 [[layer]]
 source = "E:/Bronzebeard/game/client"
@@ -18,7 +18,7 @@ exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/r
            ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
 
 [[layer]]
-source = "E:/Bronzebeard/build/client-overlay/0.4.24"   # Data/patch-ZYBB.MPQ + patch-ZYBT..ZYBY.MPQ
+source = "E:/Bronzebeard/build/client-overlay/0.4.24"   # Data/patch-ZYBB.MPQ + patch-ZYBT..ZYBY + ZYBZ (3D pieces) + ZYCA (files + DBCs, must be last)
 origin = "client"
 
 [modes]
