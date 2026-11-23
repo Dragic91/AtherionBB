@@ -37,6 +37,16 @@ JOBS="${JOBS:-10}" "$SCRIPTS_DIR/20-build.sh" 2>&1 | tail -1
 JOBS="${JOBS:-10}" "$SCRIPTS_DIR/25-build-verify.sh" 2>&1 | tail -2
 
 cd "$SRC_DIR"
+# A gameplay run killed by a reboot or crash leaves its world-cache lease, and every later run then fails at once
+# ("World cache is leased", 2026-11-23: 1099 not run). While no test runner or test worldserver is alive, every lease
+# is stale: remove it with its cache directory (the next run rebuilds the cache).
+if ! pgrep -f "apps/coa-gameplay-test/batch.py|build-verify/src/server/apps/worldserver" > /dev/null; then
+  for lease in "$SRC_DIR"/.cache/coa-gameplay-tests/world-cache/slots/*/*/lease.json; do
+    [[ -f "$lease" ]] || continue
+    warn "removing stale gameplay world-cache lease $lease (no test runner or test worldserver is running)"
+    rm -rf "$(dirname "$lease")"
+  done
+fi
 python3 -B apps/coa-gameplay-test/bronzebeard_scope.py --summary 2>&1 | tail -15
 mapfile -t scen < <(python3 -B apps/coa-gameplay-test/bronzebeard_scope.py)
 log "core $(git log --oneline -1); Bronzebeard scope: ${#scen[@]} scenarios; log $L"
