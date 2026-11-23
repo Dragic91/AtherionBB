@@ -247,17 +247,22 @@ case "${1:-}" in
       if "$SCRIPTS_DIR/85-api.sh" start >> "$LOGS_DIR/autostart.log" 2>&1; then wdlog "autostart: bb-api up"
       else bb_alert warn "autostart: bb-api did not start — see $LOGS_DIR/autostart.log"; fi
     fi
-    if command -v powershell.exe >/dev/null 2>&1 && [[ -f "$SERVER_DIR/feed/start-feed.ps1" ]]; then
-      if powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$SERVER_DIR/feed/start-feed.ps1")" \
-           -Background >> "$LOGS_DIR/autostart.log" 2>&1; then wdlog "autostart: launcher feed up"
-      else bb_alert warn "autostart: launcher feed did not start — see $LOGS_DIR/autostart.log"; fi
-    fi
     if maint_active && [[ "$(maint_get mode)" == hold ]]; then
       bb_alert crit "autostart: maintenance HOLD is set ($(maint_describe)) — NOT starting the realm (gate interrupted?). Check the install, then: 62-watchdog.sh maintenance off && 60-start.sh"
     else
       wdlog "autostart: running 60-start.sh"
       if "$SCRIPTS_DIR/60-start.sh" >> "$LOGS_DIR/autostart.log" 2>&1; then wdlog "autostart: realm up"
       else bb_alert crit "autostart: 60-start.sh FAILED — see $LOGS_DIR/autostart.log"; fi
+    fi
+    # The feed starts after the realm and can never hold it up: Start-Process hands caddy the inherited stdin (the WSL
+    # interop pipe), so powershell.exe did not return to WSL while caddy ran (2026-11-23: boot stuck 5 h, realm never started).
+    if command -v powershell.exe >/dev/null 2>&1 && [[ -f "$SERVER_DIR/feed/start-feed.ps1" ]]; then
+      timeout 30 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$SERVER_DIR/feed/start-feed.ps1")" \
+        -Background < /dev/null >> "$LOGS_DIR/autostart.log" 2>&1
+      feed_rc=$?
+      feed_http="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:${BB_FEED_PORT:-8380}/" 2>/dev/null || true)"
+      if [[ "$feed_http" =~ ^[1-5][0-9][0-9]$ ]]; then wdlog "autostart: launcher feed up (http $feed_http, start rc $feed_rc)"
+      else bb_alert warn "autostart: launcher feed does not answer on port ${BB_FEED_PORT:-8380} (start rc $feed_rc) — see $LOGS_DIR/autostart.log"; fi
     fi
     run_loop ;;
   status)
