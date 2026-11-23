@@ -1,5 +1,14 @@
 # P10 gameplay scenario scope: the Bronzebeard-applicable set (P10.X1)
 
+## Current state (2026-11-23)
+
+Every scenario is classified (no open-triage or unclassified group left): `bronzebeard_scope.py --summary` on core
+`bronzebeard/main` `686df38c4` gives **1,099 included**, excluded class-gate 3,468, level-cap 94, na-bb 113,
+config-prerequisite 22, coa-xp-rates 13, creature-scaling-expectation 6, superseded-by-bb-variant 6,
+not-bronzebeard-realm 4. Full gameplay run on the set: release gate51 (core `b1649d094`, 2026-11-23) **PASSED**,
+1,098/1,099 first pass, the one failure (bazaar-tokens-open-world-max-level, a test that could pick a patrolling mob out
+of reach) passed alone and is fixed test-side in `686df38c4`. Each release gate (`server/scripts/95-gate.sh`) runs this set.
+
 ## Result (batch 8, 2026-11-12)
 
 Core branch `bb/fix8-triage` (bronzebeard/main `750669df9` + `bb/fix7-content`, then bronzebeard/main `f4d16f911` merged). Evidence
