@@ -69,6 +69,10 @@ Update the Standard profile in the launcher from the **test** channel to client 
    A11 the Prestige window from Chromie's gossip → `H5-A11-prestige.png`; B01 the Mystic Enchanting window with an Artifact slot → `H5-B01.png`;
    B02 the Enchant Collection window after a relog → `H5-B02.png`. (B03 markers and B06 creation choice: items 2 and 3.)
 
+### H5.5 — Visual checks left by the UI-parity table (docs/systems/UI-parity.md, 2026-11-23)
+Server side proven for all three; only the window itself has not been captured: the Dungeon Finder queue window (LFG),
+the High-Risk toggle, and quest POI markers on the world map → `H6-P12-lfg.png`, `H6-P12-high-risk.png`, `H6-P12-quest-pois.png`.
+
 ### H5.3 — Done by the agent in game (2026-11-18, client 0.4.13, Kira + a throwaway warrior, erased)
 A03 tooltips, A04 chargen combos, A06 trainer window, A10 expansion 0 / cap 60, A11 Prestige window, B01/B02 Mystic Enchants window,
 B03 altar markers (both continents), B06 creation choice, F04 Ameer window + deleted-item recovery, G07 new character (no mail, riding,

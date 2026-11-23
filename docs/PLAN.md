@@ -78,8 +78,8 @@ Exit for P10: no row is left `UNTESTED`.
 - [x] P11.3 Ascension-only maps from P5.3: enter each one and check its spawns. Exit: rows M05 verified. — done 2026-11-12 (docs/evidence/P11-maps.txt, P11.2-pathing.txt)
 
 ### P12 UI parity sweep (§4.4)
-- [ ] P12.1 For each panel in §4.4, list the opcodes/configs/data it needs (from core code + re-notes), and check that the server sends them (packet logs with `CoA.LogConsumedPackets`). Exit: `docs/systems/UI-parity.md` table, every panel ✓ or a task.
-- [ ] P12.2 Fix the gaps through P10's loop. Exit: all panels ✓ (server-side), plus visual confirmation queued in H5.
+- [x] P12.1 For each panel in §4.4, list the opcodes/configs/data it needs (from core code + re-notes), and check that the server sends them (packet logs with `CoA.LogConsumedPackets`). Exit: `docs/systems/UI-parity.md` table, every panel ✓ or a task. **Done 2026-11-23:** docs/systems/UI-parity.md, every §4.4 panel ✓ server-side.
+- [x] P12.2 Fix the gaps through P10's loop. Exit: all panels ✓ (server-side), plus visual confirmation queued in H5. **Done 2026-11-23:** no server gap left; three visual checks queued in HUMAN_GATES H5.5.
 
 ### P13 Ultra-HD client profile
 - [ ] P13.1 `robocopy` pristine → `D:\Bronzebeard\client-hd /MIR`. Exit: copy exists.
