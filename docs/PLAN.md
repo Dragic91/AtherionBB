@@ -96,7 +96,7 @@ Exit for P10: no row is left `UNTESTED`.
 ### P15 Final acceptance
 - [ ] P15.1 Inventory: every row `AUTO-VERIFIED`/`VERIFIED`, or `N/A-BB` with a D-entry, or `BLOCKED` with a B-entry that names exactly what's missing.
 - [ ] P15.2 Final `70-verify.sh`, `verify_all.py` full run, `03-verify-client.ps1` for both profiles → evidence.
-- [ ] P15.3 `docs/FINAL_REPORT.md`: what's restored, how it was proven, what's left (with blockers/gates), the exact commit hashes of both repos.
+- [x] P15.3 `docs/FINAL_REPORT.md`: what's restored, how it was proven, what's left (with blockers/gates), the exact commit hashes of both repos. **Done 2026-11-23:** docs/FINAL_REPORT.md rewritten from the current state (commits, phases, GOAL criteria, open items); refreshed after P15.1/P15.2.
 
 ### P16 Bronzebeard launcher (own code, same behaviour as the Ascension/CoA launcher)
 Boundary (hard): our launcher **never hosts, ships or redistributes the client or Ascension/Blizzard archives**. It works on a client the
