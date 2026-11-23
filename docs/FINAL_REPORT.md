@@ -10,8 +10,8 @@ evidence file or a log is listed as done; everything else is listed as open.
 | Repository | Ref | Commit | Note |
 |---|---|---|---|
 | this repo (`E:\Bronzebeard\repo`, `main`) | HEAD when this file was written | see `git log -1 -- docs/FINAL_REPORT.md` | |
-| core `azerothcore-wotlk-coa` | `bronzebeard/main` | `686df38c4` | adds one test-only fix (bazaar-tokens scenario) on top of the live build |
-| core, running realm | deployed by gate51, 2026-11-23 | `b1649d094` | release gate PASSED 1098/1099 first pass (the one failure passed alone); live `70-verify.sh` PASSED; startup ERROR 18,952 |
+| core `azerothcore-wotlk-coa` | `bronzebeard/main` | `686df38c4` | = live |
+| core, running realm | deployed by gate52, 2026-11-24 | `686df38c4` | release gate PASSED 1099/1099 on the first pass, 0 failures; live `70-verify.sh` PASSED; startup ERROR 18,952 |
 | core, upstream base | `core/SOURCE_PIN` | `4c45493055dc1413915c6e264fcb00a6b322ba27` | CoA commit `bronzebeard/main` is built on |
 | client | stable channel, sequence 19 | 0.4.25 | shop addon + Vanity Store fixes, retail 1:1 transmog sets; DataDir DBCs byte-identical to the client tables |
 | remotes | — | none | both repositories exist only on the owner PC (H9) |
@@ -28,7 +28,7 @@ evidence file or a log is listed as done; everything else is listed as open.
 | P12 UI parity sweep | 2 / 0 | done: every §4.4 panel fed by the server; three visual checks queued (HUMAN_GATES H5.5) | `docs/systems/UI-parity.md` |
 | P13 Ultra-HD profile | 0 / 4 | blocked on H4 (pack download) | |
 | P14 Hardening and ops | 3 / 1 | open: P14.2 remote play (optional, owner) | `P14.1-restore-drill.txt`, `P14.4-reproduce.txt`, `OPS-watchdog-health-report.txt` |
-| P15 Final acceptance | 0 / 3 | P15.3 this file; P15.1/15.2 after the last transmog gate | |
+| P15 Final acceptance | 2 / 1 | P15.2 full run = gate52 PASSED 1099/1099; P15.3 this file; P15.1 open only for Z02 | gate52 log |
 | P16 Launcher | 6 / 0 | done | `P16.3-live.txt`, `P16.4-tests.txt`, `P16.6-e2e1.txt`, `P16.6-selfupdate.txt` |
 | P17 Production | 0 / 6 | waits for the owner (P17.6 decision, server, providers) | P17.3 prepared: `docs/SECURITY-HARDENING.md`, `P17.3-security-prep.txt` |
 | P18 Website | 6 / 1 | open: P18.5 deploy with P17 | `P18-W-audit-close-20261114.txt` |
