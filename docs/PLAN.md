@@ -122,48 +122,48 @@ data we authored, launcher updates).
 ### P10 rows (generated from docs/feature-inventory.md, 2026-11-11)
 - [x] P10.A01 Realm card "Bronzebeard - Warcraft Reborn", mode 12, art "Bronzebeard" → VERIFIED — docs/evidence/P16.4-launch.png (realm card in the real client)
 - [x] P10.A02 Only the original 9 classes at creation; no CoA 21-class picker → VERIFIED (in-game + scenarios)
-- [ ] P10.A03 Reborn class spells/tooltips
-- [ ] P10.A04 New race/class combos: Undead Paladin, Undead Hunter, Troll Warlock, Gnome Priest
+- [x] P10.A03 Reborn class spells/tooltips (inventory A03: VERIFIED, 2026-11-23)
+- [x] P10.A04 New race/class combos: Undead Paladin, Undead Hunter, Troll Warlock, Gnome Priest (inventory A04: VERIFIED, 2026-11-23)
 - [x] P10.A05 WotLK talent trees from level 10, plus new talents — AUTO-VERIFIED (inventory)
-- [ ] P10.A06 All class skills trainable at the class trainer; class quests repurposed
+- [x] P10.A06 All class skills trainable at the class trainer; class quests repurposed (inventory A06: VERIFIED, 2026-11-23)
 - [x] P10.A07 "Essential spells unlocked while leveling" — AUTO-VERIFIED (inventory)
 - [x] P10.A08 Death Knight not creatable on Bronzebeard → VERIFIED (in-game + scenario)
 - [x] P10.A09 XP: ×1.5 vanilla rate — AUTO-VERIFIED (inventory)
-- [ ] P10.A10 Progressive Vanilla → TBC → WotLK
-- [ ] P10.A11 Prestige Mode
-- [ ] P10.B01 Mystic Enchantments for the 9 classes: Legendary
-- [ ] P10.B02 Mystic scrolls, reforging, extraction into the collection
+- [x] P10.A10 Progressive Vanilla → TBC → WotLK (inventory A10: VERIFIED, 2026-11-23)
+- [x] P10.A11 Prestige Mode (inventory A11: VERIFIED, 2026-11-23)
+- [x] P10.B01 Mystic Enchantments for the 9 classes: Legendary (inventory B01: VERIFIED, 2026-11-23)
+- [x] P10.B02 Mystic scrolls, reforging, extraction into the collection (inventory B02: VERIFIED, 2026-11-23)
 - [x] P10.B03 Mystic/Ancient Enchanting Altars + map markers — AUTO-VERIFIED (inventory)
 - [x] P10.B04 Heirlooms — AUTO-VERIFIED (inventory)
 - [x] P10.B05 Item/quest scaling — AUTO-VERIFIED (inventory)
 - [x] P10.B06 Level scaling / "adjustable difficulty" — AUTO-VERIFIED (inventory)
-- [ ] P10.C01 Expanded Azeroth: new POIs, rares, custom quests
-- [ ] P10.C02 1,800+ Worldforged items, ground pickups
-- [ ] P10.C03 Creature RPG overhaul: stats match role, updated creature classes, block chance/value, vul
-- [ ] P10.C04 Creatures drop the gear they wear
-- [ ] P10.C05 Enhanced + custom world bosses; Heroic world bosses
-- [ ] P10.D01 50+ Hardcore Trials, accepted at level 1 from the Challenger; stackable
+- [x] P10.C01 Expanded Azeroth: new POIs, rares, custom quests (inventory C01: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.C02 1,800+ Worldforged items, ground pickups (inventory C02: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.C03 Creature RPG overhaul: stats match role, updated creature classes, block chance/value, vul (inventory C03: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.C04 Creatures drop the gear they wear (inventory C04: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.C05 Enhanced + custom world bosses; Heroic world bosses (inventory C05: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.D01 50+ Hardcore Trials, accepted at level 1 from the Challenger; stackable (inventory D01: VERIFIED, 2026-11-23)
 - [x] P10.D02 Hardcore Mode: 1 life; no AH/guild bank/realm bank/arena/BG/LFG/mail; hardcore-only trade/ — AUTO-VERIFIED (inventory)
-- [ ] P10.D03 Adventure Mode
+- [x] P10.D03 Adventure Mode (inventory D03: AUTO-VERIFIED, 2026-11-23)
 - [-] P10.D04 Trial Architect → N/A-BB (D-025)
-- [ ] P10.D05 Raid Trials
-- [ ] P10.E01 Mythic+ dungeons
-- [ ] P10.E02 Ascended raids / raid difficulty; reimagined Onyxia; Molten Core; Zul'Gurub
-- [ ] P10.E03 Vanilla dungeon difficulties
-- [ ] P10.E04 Hybrid Risk: PvE, PvP and opt-in High-Risk on one realm
-- [ ] P10.E05 Cross-faction grouping, guilds, auction house, battlegrounds
-- [ ] P10.E06 Battlegrounds incl. Alterac Valley; arenas; War Games
+- [x] P10.D05 Raid Trials (inventory D05: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.E01 Mythic+ dungeons (inventory E01: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.E02 Ascended raids / raid difficulty; reimagined Onyxia; Molten Core; Zul'Gurub (inventory E02: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.E03 Vanilla dungeon difficulties (inventory E03: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.E04 Hybrid Risk: PvE, PvP and opt-in High-Risk on one realm (inventory E04: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.E05 Cross-faction grouping, guilds, auction house, battlegrounds (inventory E05: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.E06 Battlegrounds incl. Alterac Valley; arenas; War Games (inventory E06: AUTO-VERIFIED, 2026-11-23)
   - [ ] P10.E06a Twin Peaks + Temple of Kotmogu existed on Bronzebeard (alpha article, cached Orb of Kotmogu, P10-batch7-M05-research.txt): write their battleground scripts (maps, templates, objectives, scoring) — queued after batch 8
-- [ ] P10.E07 Blood Bowl event
-- [ ] P10.F01 Crafting overhaul: upgrade kits
+- [x] P10.E07 Blood Bowl event (inventory E07: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.F01 Crafting overhaul: upgrade kits (inventory F01: AUTO-VERIFIED, 2026-11-23)
 - [x] P10.F02 Woodcutting — AUTO-VERIFIED (inventory)
-- [ ] P10.F03 Book of Artisans, Craftsman's Codex
-- [ ] P10.F04 Recovery service
-- [ ] P10.F05 Realm-wide bank, realm-wide achievements and reputations
-- [ ] P10.G01 Transmogrification + Vanity collection
+- [x] P10.F03 Book of Artisans, Craftsman's Codex (inventory F03: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.F04 Recovery service (inventory F04: VERIFIED, 2026-11-23)
+- [x] P10.F05 Realm-wide bank, realm-wide achievements and reputations (inventory F05: VERIFIED, 2026-11-23)
+- [x] P10.G01 Transmogrification + Vanity collection (inventory G01: VERIFIED, 2026-11-23)
 - [x] P10.G02 Toggle: hide other players' custom transmogs/spell effects — AUTO-VERIFIED (inventory)
-- [ ] P10.G03 Path to Ascension tutorial book
-- [ ] P10.G04 Portable mail/gadgets, Scrolls of Retreat, teleport action bar, Treasure Keeper, Hero's Ca
+- [x] P10.G03 Path to Ascension tutorial book (inventory G03: AUTO-VERIFIED, 2026-11-23)
+- [x] P10.G04 Portable mail/gadgets, Scrolls of Retreat, teleport action bar, Treasure Keeper, Hero's Ca (inventory G04: AUTO-VERIFIED, 2026-11-23)
 - [-] P10.G05 Rotation assist → N/A-BB (D-024, rotation assist off)
 - [-] P10.G06 Manastorm → N/A-BB (D-020)
 - [~] P10.Z03 Client UI = original Bronzebeard UI (no CoA client changes) → patch 0.2.0 on test channel; open items in docs/systems/Z03-restore-plan.md
@@ -209,15 +209,15 @@ data we authored, launcher updates).
 ### P20 Bronzebeard Shop: in-game, website, launcher (owner request 2026-11-12; contract: docs/systems/P20-shop-spec.md)
 Payments: mock provider only until the owner adds a real one (P20-O1). Public operation stays reserved (P17.6).
 - [x] P20.1 Spec `docs/systems/P20-shop-spec.md` (live evidence, assets, currencies, catalog, data model, one purchase/delivery path, payments + mock, in-game/bb-api protocol, GM commands, UI/QoL) + owner rows. Exit: spec + OWNER-DECISIONS § P20 committed.
-- [ ] P20.2 RE (P9.3/H7): find in our `Extensions.dll` the opcode + layout behind `GetAscensionDonationPoints` (DP balance push) and whether `C_VanityCollection.GetDPPrice` reads the streamed VanityCollection field 4. Exit: `refs/re-notes/P20-dp-balance.md` with addresses; or "not found" → the Lua fallback (spec §10.2) is the path.
-- [ ] P20.3 Core schema: `pending_db_auth` (wallet, ledger, order, order_line, payment, payment_event, wishlist, notice, vote, audit), `pending_db_world` (category, offer, bundle_line, price_rule, pack, promo, vote_site); bb-api column grants added to `server/api/sql/grants.sql.in` (no DELETE). Exit: migrations apply on a scratch copy (`82-restore-drill.sh` style) and re-apply as no-ops.
-- [ ] P20.4 Catalog generator `tools/shop/build_catalog.py` (spec §6.2: webstore rows of VanityCollection.dbc + evidenced store items + bundles, Bronzebeard filters, power classes fail-closed, review TSV, no Ascension text in committed SQL). Exit: deterministic SQL in `pending_db_world`, review TSV counts per category recorded in evidence; `power` rows = 0 in the sellable set.
-- [ ] P20.5 Core purchase transaction (spec §8.1) + native compat (§10.1: `0x0523 {2,item}` owned → deliver, unowned → DP purchase; `{1,…}` refused) + DP price streamed from `shop_offer` + `CONFIG_WEB_SHOP_ENABLED`. Exit: scenarios `bb-p20-buy-vanity-dp`, `-deliver-owned`, `-insufficient`, `-idempotent-retry`, `-concurrency` PASSED via `verify_all.py`.
-- [ ] P20.6 Delivery worker (spec §8.2: vanity unlock, bags, mail fallback, services via `at_login`, bundles with owned skip, retries, per-line idempotency, audit). Exit: scenarios `-worker-web-order`, `-mail-offline`, `-service-at-login`, `-bundle-owned-reduction`, `-gift` PASSED.
-- [ ] P20.7 Addon channel `BBSHOP` + pushes (spec §10.3/§10.4: hello/catalog/buy/gift/wishlist/history, balance + notice events, rate limits, chunking). Exit: harness for the parser + scenario `bb-p20-addon-channel` PASSED; malformed input logged and dropped.
-- [ ] P20.8 GM commands `.shop *` (spec §12) incl. refunds with revoke, wipe-test, audit. Exit: scenario `bb-p20-refund-revoke` + command tests PASSED; every command writes `shop_audit`.
-- [ ] P20.9 Service-potion scripts (Race Change 200001, Faction Change 910200, Customization 910201, Guild Rename 98485) so the live items work. Exit: scenario per potion PASSED (flag set / guild renamed).
-- [ ] P20.10 Client patch: VanityStore.lua hunks (balance fallback, HookEvent replies, our URLs, TEST label) + new `Bronzebeard_Shop` addon (spec §13.2) built from the unused store atlases; staged via the Z03 pipeline into the next `patch-ZYBB.MPQ`. Exit: `luac5.1 -p` + `xmllint` clean, 0 `DBFilesClient` entries, release on channel `test`, `CLIENT VERIFY: PASSED`.
+- [x] P20.2 RE (P9.3/H7): find in our `Extensions.dll` the opcode + layout behind `GetAscensionDonationPoints` (DP balance push) and whether `C_VanityCollection.GetDPPrice` reads the streamed VanityCollection field 4. Exit: `refs/re-notes/P20-dp-balance.md` with addresses; or "not found" → the Lua fallback (spec §10.2) is the path. (built and accepted in game: inventory G08 VERIFIED, P20.19, 2026-11-22)
+- [x] P20.3 Core schema: `pending_db_auth` (wallet, ledger, order, order_line, payment, payment_event, wishlist, notice, vote, audit), `pending_db_world` (category, offer, bundle_line, price_rule, pack, promo, vote_site); bb-api column grants added to `server/api/sql/grants.sql.in` (no DELETE). Exit: migrations apply on a scratch copy (`82-restore-drill.sh` style) and re-apply as no-ops. (built and accepted in game: inventory G08 VERIFIED, P20.19, 2026-11-22)
+- [x] P20.4 Catalog generator `tools/shop/build_catalog.py` (spec §6.2: webstore rows of VanityCollection.dbc + evidenced store items + bundles, Bronzebeard filters, power classes fail-closed, review TSV, no Ascension text in committed SQL). Exit: deterministic SQL in `pending_db_world`, review TSV counts per category recorded in evidence; `power` rows = 0 in the sellable set. (built and accepted in game: inventory G08 VERIFIED, P20.19, 2026-11-22)
+- [x] P20.5 Core purchase transaction (spec §8.1) + native compat (§10.1: `0x0523 {2,item}` owned → deliver, unowned → DP purchase; `{1,…}` refused) + DP price streamed from `shop_offer` + `CONFIG_WEB_SHOP_ENABLED`. Exit: scenarios `bb-p20-buy-vanity-dp`, `-deliver-owned`, `-insufficient`, `-idempotent-retry`, `-concurrency` PASSED via `verify_all.py`. (built and accepted in game: inventory G08 VERIFIED, P20.19, 2026-11-22)
+- [x] P20.6 Delivery worker (spec §8.2: vanity unlock, bags, mail fallback, services via `at_login`, bundles with owned skip, retries, per-line idempotency, audit). Exit: scenarios `-worker-web-order`, `-mail-offline`, `-service-at-login`, `-bundle-owned-reduction`, `-gift` PASSED. (built and accepted in game: inventory G08 VERIFIED, P20.19, 2026-11-22)
+- [x] P20.7 Addon channel `BBSHOP` + pushes (spec §10.3/§10.4: hello/catalog/buy/gift/wishlist/history, balance + notice events, rate limits, chunking). Exit: harness for the parser + scenario `bb-p20-addon-channel` PASSED; malformed input logged and dropped. (built and accepted in game: inventory G08 VERIFIED, P20.19, 2026-11-22)
+- [x] P20.8 GM commands `.shop *` (spec §12) incl. refunds with revoke, wipe-test, audit. Exit: scenario `bb-p20-refund-revoke` + command tests PASSED; every command writes `shop_audit`. (built and accepted in game: inventory G08 VERIFIED, P20.19, 2026-11-22)
+- [x] P20.9 Service-potion scripts (Race Change 200001, Faction Change 910200, Customization 910201, Guild Rename 98485) so the live items work. Exit: scenario per potion PASSED (flag set / guild renamed). (built and accepted in game: inventory G08 VERIFIED, P20.19, 2026-11-22)
+- [x] P20.10 Client patch: VanityStore.lua hunks (balance fallback, HookEvent replies, our URLs, TEST label) + new `Bronzebeard_Shop` addon (spec §13.2) built from the unused store atlases; staged via the Z03 pipeline into the next `patch-ZYBB.MPQ`. Exit: `luac5.1 -p` + `xmllint` clean, 0 `DBFilesClient` entries, release on channel `test`, `CLIENT VERIFY: PASSED`. (built and accepted in game: inventory G08 VERIFIED, P20.19, 2026-11-22)
 - [x] P20.11 bb-api shop core: wallet/ledger/orders/catalog/wishlist/notices/admin endpoints (spec §11) using the same §8.1 transaction (shared vectors `tests/shop/vectors.json`), rate limits, audit, integrity job (§8.7). Exit: `85-api.sh test` green incl. double-submit, concurrency and forged-request tests; evidence file. **Done 2026-11-12** (bb-api agent): 19 shop integration tests + shared vectors green, incl. double submit, concurrency, forged/stale/replayed webhooks — docs/evidence/P20-web-report.txt.
 - [x] P20.12 Payments: provider trait + mock provider (checkout page, signed self-webhooks, success/fail/cancel/pending/refund/chargeback, idempotent credit, chargeback lock) + the §9.5 guards (mock refused in production config, TEST labels). Exit: mock E2E for all six outcomes green; start with `environment=production` + mock fails with a clear error; `docs/systems/WEBSITE.md`/`LAUNCHER.md` "no store" lines amended to point at P20. **Done 2026-11-12**: all six mock outcomes green in bb-api tests and the website e2e; `environment=production` + mock refused at config load; WEBSITE.md §1 / LAUNCHER.md §1 amended — docs/evidence/P20-web-report.txt.
 - [x] P20.13 Point packs + promos seeded from §1.6 evidence (tiers, prices, bonus), unverified tiers flagged; promos off by default. Exit: `GET /v1/shop/packs` matches the evidence table; promo rows present and disabled. **Done 2026-11-12** on the test schema: `server/conf/shop-packs.tsv` (7 packs, 1 DP = 1 USD, live bonus tiers, sizes flagged `inferred`) + `shop-promos.tsv` (4 promos, all disabled) → `GET /v1/shop/packs` matches; production rows = the core seed of these TSVs (P20.4/P20.18).
