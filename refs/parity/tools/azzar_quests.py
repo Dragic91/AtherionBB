@@ -189,5 +189,35 @@ ga = dict(next(r for r in ga_rows if r["entry"] == str(PACKAGE_PORTAL)), entry=s
 out.append("DELETE FROM `gameobject_template_addon` WHERE `entry` = %d;" % LIVE_PORTAL)
 out.append("INSERT INTO `gameobject_template_addon` (%s) VALUES\n(%s);" % (", ".join("`%s`" % c for c in ga_cols), ", ".join(ga[c] for c in ga_cols)))
 out.append("UPDATE `gameobject` SET `id` = %d WHERE `id` = %d;" % (LIVE_PORTAL, PACKAGE_PORTAL))
+
+out.append("-- Return portals on the island (coa-db export: 2300730 Portal to Stormwind, display 4396; 2300731 Portal to Orgrimmar,")
+out.append("-- display 4395; type 22). They cast the stock Portal Effect: Stormwind 17334 / Orgrimmar 17609 (the models' own")
+out.append("-- spells; the export holds no spellcaster data). Position: beside the Faire portal's arrival point (364767), same")
+out.append("-- floor (INFERRED: no source places them; checked against the vmaps by azzar-faire-return-portals.json).")
+RETURN = [(2300730, 4396, "Portal to Stormwind", 17334, 13812000, -1549.51, -11468.8, 3.79),
+          (2300731, 4395, "Portal to Orgrimmar", 17609, 13812001, -1557.51, -11460.8, 3.79)]
+out.append("DELETE FROM `gameobject_template` WHERE `entry` IN (2300730, 2300731);")
+rows_t = []
+for entry, display, name, spell, *_ in RETURN:
+    r = dict(g)
+    r.update({"entry": str(entry), "displayId": str(display), "name": q(name), "Data0": str(spell), "AIName": "''", "size": "1"})
+    rows_t.append("(" + ", ".join(r[c] for c in gcols) + ")")
+out.append("INSERT INTO `gameobject_template` (%s) VALUES\n%s;" % (", ".join("`%s`" % c for c in gcols), ",\n".join(rows_t)))
+out.append("DELETE FROM `gameobject_template_addon` WHERE `entry` IN (2300730, 2300731);")
+out.append("INSERT INTO `gameobject_template_addon` (%s) VALUES\n%s;" % (", ".join("`%s`" % c for c in ga_cols),
+           ",\n".join("(" + ", ".join(dict(ga, entry=str(e))[c] for c in ga_cols) + ")" for e, *_ in RETURN)))
+gocols, gorows = sql_rows(sql, "gameobject")
+base_spawn = next(r for r in gorows if r["id"] == str(PACKAGE_PORTAL))
+import math
+spawns = []
+for entry, _, name, _, guid, x, y, o in RETURN:
+    r = dict(base_spawn)
+    r.update({"guid": str(guid), "id": str(entry), "map": "909", "position_x": repr(x), "position_y": repr(y), "position_z": "102.167",
+              "orientation": repr(o), "rotation0": "0", "rotation1": "0", "rotation2": "%.6f" % math.sin(o / 2), "rotation3": "%.6f" % math.cos(o / 2)})
+    if "Comment" in r:
+        r["Comment"] = q(name + " (INFERRED position)")
+    spawns.append("(" + ", ".join(r[c] for c in gocols) + ")")
+out.append("DELETE FROM `gameobject` WHERE `guid` IN (13812000, 13812001);")
+out.append("INSERT INTO `gameobject` (%s) VALUES\n%s;" % (", ".join("`%s`" % c for c in gocols), ",\n".join(spawns)))
 open(out_sql, "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
 print("quests", len(rows), "new", sorted(NEW))
