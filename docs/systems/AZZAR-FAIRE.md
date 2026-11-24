@@ -57,9 +57,10 @@ Generators (Bronzebeard repo): `refs/parity/tools/azzar_gen.py`, `azzar_quests.p
   package's portal ring led into empty maps and is removed (rev_20261124_02). Vendors Gazlow / Tinkz / Ratchik and their
   85 vanity items belong to that patch too.
 - **Live portals**: 239830-239859 (nine "Azzar Faire Portal" entries); only 239835 is placed (the tents).
-- **Cosmetics** (spells without a source): rockets, Great Magic Ticket mounts, Anti-gravity Office, Firecracker,
-  Buzzsaw Ripper, wings, back items, shield, candy cane, pin; Portal: Azzar Faire (group portal, reagent 818045);
-  Return to the Azzar Faire 365424.
+- **Cosmetics: covered.** The 30 'unused' cosmetic spells are the riding variants of mounts and toys whose base spell an
+  item teaches (spell 55884 + spellid_2, e.g. Great Magic Azzar Faire Ticket 558653 → 364257, variants 364258-364261),
+  and every such item has a vendor or loot source. Open: Mechanical Wings of the Azzar Faire 364681, Portal: Azzar
+  Faire 364768 (group portal, reagent 818045), Return to the Azzar Faire 365424 (no teaching item found).
 - **Package-only content** (not on live): 35 creature and 19 gameobject templates (credits, helpers, Fire Eater
   9997600-9997602 where live had Fire Eater 372067 and Fire Juggler 372070).
 - **From the research (`refs/azzar-faire-research.md`)**: the Faire opened about 2026-07-28 on the Season 10 realms and its
