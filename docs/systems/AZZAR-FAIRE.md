@@ -128,3 +128,17 @@ progress; regression `azzar-faire-sin-of-gluttony`), eight entity/helper templat
 package templates with unit_class 0. Left as logged: the Broken Dreams portal templates (spawns deleted) and package
 GO 9997190-198 without a spell (type 22 data0 = 0, as in the package).
 
+## Content written where no source exists (2026-11-24, INFERRED)
+
+Searched: the CoA caches (quest cache has no offer text), the package, exiles-db export, Ascension_preservation,
+Questie-X-AscensionDB, coatavern.com (quest table empty), db.ascension.gg zone pages, YouTube footage.
+
+- **Completion texts**: 38 quests (23 + 15 dailies) and progress texts for 25 item quests, in each NPC's voice
+  (`refs/parity/tools/azzar_texts.py` -> `rev_20261124_13`).
+- **Mini-game entry**: one Azzar Faire Coin per player per game (the coin's live text: 'to access the mini-games';
+  gossip 1200245: 'you will have to pay again'); Nix Winncket sells coins for 50 tickets (client cost 54002); every game
+  pays 300-500 tickets. Bots and GMs free; `ENTRY_FEE = 0` in `azzar-faire-items.lua` switches it off
+  (`rev_20261124_14`, regression `azzar-faire-entry-coin`).
+- **Stand-in models**: 28 NPCs whose live displays (650xxx) are not in the client wear the package's race model with
+  a full outfit preset (`creature_display_preset`, all 28 covered); real models need a client release.
+

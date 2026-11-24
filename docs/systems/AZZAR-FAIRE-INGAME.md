@@ -26,10 +26,13 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
 - [ ] Mysterious Wonka Egg hatches into the Cracked Wonka Egg (590,400 s; test with `.additem` + time skip not available:
       check the item's remaining duration) and the cracked egg gives one of the six Wonkas.
 - [ ] Ticket boxes pay their full amount.
+- [ ] Nix Winncket sells the Azzar Faire Coin for 50 tickets; each mini-game takes one coin per player and refuses
+      a starter without one (message names the Raffle Stand).
 
 ## Quests
 
-- [ ] Every Faire quest giver offers its quests with the live texts (no '???'), levels 10+, rewards tickets + runes.
+- [ ] Every Faire quest giver offers its quests with the live texts (no '???'), levels 10+, rewards tickets + runes;
+      every turn-in shows a completion text (38 written, INFERRED) and item quests a progress text.
 - [ ] Mini-game dailies (Breaking the Bullet Romper, Shadow Eye, Burnt Rubber and Gasoline, Lead Stuffed Ducks,
       Vertical Ascent, Wonka Wonka!) are daily and complete after one match.
 - [ ] Our Star Attraction (Gizmo) and Facing the A.B.Y.S.S. (Mizzle) complete after an A.B.Y.S.S. battle.
@@ -64,6 +67,5 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
 ## Known limits (not failures)
 
 - Achievement category and vanity filter stay hidden in client 0.4.25 until the next client release (CA-12).
-- Mini-game entry is free (live coin price unknown).
-- 38 quests show no completion text: no source holds it (the client quest cache has none).
+- 38 completion texts, the coin price and the coin vendor are ours (no source); see AZZAR-FAIRE.md.
 - The six package Ladders are not spawned (none in any source).
