@@ -37,9 +37,10 @@ Generators (Bronzebeard repo): `refs/parity/tools/azzar_gen.py`, `azzar_quests.p
 
 ## Open inventory (not in the package, found in the live data)
 
-- **Quests**: 1650233 / 1650271 Bet on Speed (snail race at Betty).
-- **Snail race mini-game**: Betty, Snail Gambler 371966/371967, snails Banana/Carrot/Garlic 99668/99674/99675, spells
-  Visual: Carrot/Garlic/Banana, Carrying a banana. Shares credit 372028 with the Lucky Box criteria (live data).
+- **Snail race: cancelled on live, nothing to build.** Betty's live gossip (npc text 1200151, CoA cache): "I had designed a
+  magnificent attraction: a snail race where visitors could place bets. But, due to issues with time and budget cuts, it was
+  canceled." She sells her snails instead (package vendor, 4 items). The Bet on Speed quests 1650233 / 1650271 are in the
+  cache (4 sightings) but were never offered; they stay out, like the [PH] / UNUSE quests 1650235 / 1650272 / 1650277.
 - **Encounters**: Awakened Demented Guardian 372117 (Brazier/Portal/Rock/Trigger helpers 99611-99615; Fury of the Past
   Darkness, Stone Crushing, Rift of the Void) and Awakened Mourning Guardian 372118 (Bell/Frost Zone/Portal/Trigger
   99616-99620; Fury of the Frozen Wind, Icy Storm, Cry of Cold); Infested Ruins (Elahara, Yth'qwa; Void Zone/Claw/Frenzy,
