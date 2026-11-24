@@ -65,5 +65,37 @@ crit = [(60107, 371928), (60108, 372058), (60109, 372059), (60110, 372060)]
 out.append("DELETE FROM `achievement_criteria_data` WHERE `criteria_id` IN (%s);" % ", ".join(str(c) for c, _ in crit))
 out.append("INSERT INTO `achievement_criteria_data` (`criteria_id`, `type`, `value1`, `value2`, `ScriptName`) VALUES\n%s;"
            % ",\n".join("(%d, 1, %d, 0, '')" % x for x in crit))
+import struct
+
+
+def dbc_rows(name):
+    d = open(os.path.join(DBC_DIR, name + ".dbc"), "rb").read()
+    n, f, rs, ss = struct.unpack("<4I", d[4:20])
+    return [struct.unpack_from("<%dI" % f, d, 20 + i * rs) for i in range(n)]
+
+
+DBC_DIR = sys.argv[3] if len(sys.argv) > 3 else "/home/bronzebeard/bb-runtime/run/data/dbc"
+parent = {r[0]: r[1] for r in dbc_rows("Achievement_Category")}
+
+
+def in_faire(c):
+    while c and c != 0xFFFFFFFF:
+        if c == 2001:
+            return True
+        c = parent.get(c)
+    return False
+
+
+faire_ach = {r[0] for r in dbc_rows("Achievement") if in_faire(r[38])}
+NEEDS_DATA = {0, 28, 29, 69, 110}
+have = {c for c, _ in crit}
+plain = sorted(r[0] for r in dbc_rows("Achievement_Criteria") if r[1] in faire_ach and r[2] in NEEDS_DATA and r[0] not in have)
+out.append("-- This core counts a KILL_CREATURE / CAST_SPELL(2) / BE_SPELL_TARGET(2) criterion only when achievement_criteria_data")
+out.append("-- has a row for it (AchievementMgr: 'if (!data || !data->Meets(...)) continue'); the Faire criteria have none, so no")
+out.append("-- credit counted. Each gets the no-condition row (type 0).")
+out.append("DELETE FROM `achievement_criteria_data` WHERE `criteria_id` IN (%s) AND `type` = 0;" % ", ".join(map(str, plain)))
+out.append("INSERT INTO `achievement_criteria_data` (`criteria_id`, `type`, `value1`, `value2`, `ScriptName`) VALUES\n%s;"
+           % ",\n".join("(%d, 0, 0, 0, '')" % c for c in plain))
 open(out_sql, "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
+print("criteria with a no-condition row", len(plain))
 print("dancers", len(DANCERS), "criteria data", len(crit))
