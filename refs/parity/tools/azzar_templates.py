@@ -5,7 +5,8 @@ templates are set to the live values (CoA client caches, hertigservices/ascensio
 
 movementId is left alone: the caches hold 999 for every creature (stock ones too), a capture default.
 Creature models are left alone: the live displays (650xxx) are not in our client, the package's race models and
-creature_display_preset outfits render instead. A gameobject Data field the cache holds as 0 keeps the package value.
+creature_display_preset outfits render instead. A gameobject Data field the cache holds as 0 keeps the package value, except a chest's quest lock (type 3 Data8):
+live trash and beer mugs could be looted without the quest.
 """
 import csv
 import gzip
@@ -91,7 +92,7 @@ for e, p in sorted(pkg_entries(sql, "gameobject_template").items(), key=lambda x
         continue
     sets = []
     for f in GT:
-        if f.startswith("Data") and float(c.get(f) or 0) == 0:
+        if f.startswith("Data") and float(c.get(f) or 0) == 0 and not (f == "Data8" and c.get("type") == "3"):
             continue
         if not same(c.get(f), p.get(f)):
             sets.append("`%s` = %s" % (f, sqlv(f, c.get(f), f in GT_TEXT)))
