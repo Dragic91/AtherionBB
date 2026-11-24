@@ -63,7 +63,7 @@ def same(a, b):
     try:
         return abs(float(a or 0) - float(b or 0)) < 1e-6
     except ValueError:
-        return a.replace("’", "'") == b.replace("’", "'")
+        return a == b
 
 
 def sqlv(field, v, text):
@@ -85,6 +85,38 @@ for e, p in sorted(pkg_entries(sql, "creature_template").items(), key=lambda x: 
     if sets:
         out.append("UPDATE `creature_template` SET %s WHERE `entry` = %s;" % (", ".join(sets), e))
         n_c += 1
+import os
+import struct
+
+dbc_dir = sys.argv[4] if len(sys.argv) > 4 else "/home/bronzebeard/bb-runtime/run/data/dbc"
+d = open(os.path.join(dbc_dir, "CreatureDisplayInfo.dbc"), "rb").read()
+n, f, rs, ss = struct.unpack("<4I", d[4:20])
+client_displays = {struct.unpack_from("<I", d, 20 + i * rs)[0] for i in range(n)}
+model_cols = ["CreatureID", "Idx", "CreatureDisplayID", "DisplayScale", "Probability", "VerifiedBuild"]
+model_rows, model_ids = [], []
+pkg_models = {}
+mm = re.search(r"^INSERT INTO `creature_template_model` \((.*?)\) VALUES\n(.*?);$", sql, re.M | re.S)
+mcols = [x.strip(" `\n") for x in mm.group(1).split(",")]
+for line in mm.group(2).split("\n"):
+    v = [x.strip() for x in line.strip("(),;").split(",")]
+    if len(v) == len(mcols):
+        r = dict(zip(mcols, v))
+        pkg_models.setdefault(r["CreatureID"], {})[int(r["CreatureDisplayID"])] = r["DisplayScale"]
+for e, p in sorted(pkg_entries(sql, "creature_template").items(), key=lambda x: int(x[0])):
+    c = cc.get(e)
+    if not c:
+        continue
+    live = [int(c["modelid%d" % k]) for k in range(1, 5) if c.get("modelid%d" % k) not in (None, "", "0")]
+    if live and all(m in client_displays for m in live) and sorted(live) != sorted(pkg_models.get(e, {})):
+        model_ids.append(e)
+        for idx, m in enumerate(live):
+            model_rows.append("(%s, %d, %d, %s, %s, 12340)" % (e, idx, m, pkg_models.get(e, {}).get(m, "1"), "1" if len(live) == 1 else repr(round(1.0 / len(live), 4))))
+if model_ids:
+    out.append("-- Live displays our client can render replace the package's stand-ins (the others keep the package's race models")
+    out.append("-- with creature_display_preset outfits: their live displays are not in the client, they would stand invisible).")
+    out.append("DELETE FROM `creature_template_model` WHERE `CreatureID` IN (%s);" % ", ".join(model_ids))
+    out.append("INSERT INTO `creature_template_model` (%s) VALUES\n%s;" % (", ".join("`%s`" % c for c in model_cols), ",\n".join(model_rows)))
+print("live renderable models for", len(model_ids), "templates")
 gc = cache("gameobject")
 for e, p in sorted(pkg_entries(sql, "gameobject_template").items(), key=lambda x: int(x[0])):
     c = gc.get(e)
