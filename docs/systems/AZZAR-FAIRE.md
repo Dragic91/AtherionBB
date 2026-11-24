@@ -110,3 +110,21 @@ Generators (Bronzebeard repo): `refs/parity/tools/azzar_gen.py`, `azzar_quests.p
   cleared (after gate54).
 - Island-wide placement check of the package's own 694 spawns (the runner's ground probe throws on spawns without
   ground; needs a tolerant probe).
+
+## Spawn placement (2026-11-24)
+
+Server-measured ground gap (terrain + vmaps, `spawn_ground_gap`) of all 646 map-909 spawns of the package and our
+layers: `refs/parity/AZZAR-ground-gaps-all.tsv`. 568 within 1 yd, 50 within 1-3 yd (slopes, model offsets), 18 over
+3 yd, all explained: Great Temple triggers (fliers), Krakkle and Deep Sea Turtles (swimmers), Dung Flies and a toad
+(hover), Green Azzar Parrot Chicks 8-14 yd up in the trees (package position, kept), one Worn Tablet on a ledge.
+No ground: the ten Broken Dreams portals (deleted by the quests layer) and one Fertile Soil that sits on terrain at
+z 10.0 (terrain probe). Nothing to move.
+
+## First live start (2026-11-24, gate55 + transmog DBCs)
+
+Errors 22,667 -> 18,829 (item-set errors gone with the transmog DBCs). Faire errors fixed in
+`rev_20261124_12_bb_azzar_faire_fixes.sql`: The Sin of Gluttony credit 372199 had no template (achievement could not
+progress; regression `azzar-faire-sin-of-gluttony`), eight entity/helper templates with unrenderable displays, ten
+package templates with unit_class 0. Left as logged: the Broken Dreams portal templates (spawns deleted) and package
+GO 9997190-198 without a spell (type 22 data0 = 0, as in the package).
+
