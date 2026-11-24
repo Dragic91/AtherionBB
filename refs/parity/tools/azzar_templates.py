@@ -111,6 +111,45 @@ for e, p in sorted(pkg_entries(sql, "creature_template").items(), key=lambda x: 
         model_ids.append(e)
         for idx, m in enumerate(live):
             model_rows.append("(%s, %d, %d, %s, %s, 12340)" % (e, idx, m, pkg_models.get(e, {}).get(m, "1"), "1" if len(live) == 1 else repr(round(1.0 / len(live), 4))))
+guard_dir = sys.argv[5] if len(sys.argv) > 5 else None
+relax = {}
+if guard_dir:
+    import glob
+    import json
+    CF = {"name": "name", "subname": "subname", "icon_name": "IconName", "type": "type", "family": "family", "rank": "rank",
+          "kill_credit1": "KillCredit1", "kill_credit2": "KillCredit2", "health_modifier": "HealthModifier",
+          "mana_modifier": "ManaModifier"}
+    GF = {"type": "type", "display_id": "displayId", "name": "name", "icon_name": "IconName", "cast_bar_caption": "castBarCaption",
+          "size": "size"}
+    pc, pg = pkg_entries(sql, "creature_template"), pkg_entries(sql, "gameobject_template")
+    guard_rows = []
+    for f in sorted(glob.glob(os.path.join(guard_dir, "bb-P19-*query-matches-cache-*.json"))):
+        for st in json.load(open(f, encoding="utf-8"))["steps"]:
+            e, ex = str(st.get("entry", "")), st.get("expect") or {}
+            if st.get("action") != "assert" or not ex:
+                continue
+            if st["metric"] == "creature_query_mismatches" and e in pc:
+                sets = ["`%s` = %s" % (col, sqlv(col, str(ex[k]), col in CT_TEXT)) for k, col in CF.items() if k in ex]
+                guard_rows.append("UPDATE `creature_template` SET %s WHERE `entry` = %s;" % (", ".join(sets), e))
+                models = ex.get("models")
+                if models and all(int(m) in client_displays for m in models):
+                    if e in model_ids:
+                        model_rows[:] = [r for r in model_rows if not r.startswith("(%s, " % e)]
+                    else:
+                        model_ids.append(e)
+                    for idx, m in enumerate(models):
+                        model_rows.append("(%s, %d, %d, %s, %s, 12340)" % (e, idx, int(m), pkg_models.get(e, {}).get(int(m), "1"),
+                                                                       "1" if len(models) == 1 else repr(round(1.0 / len(models), 4))))
+                elif models:
+                    relax.setdefault(os.path.basename(f), []).append(int(e))
+            elif st["metric"] == "gameobject_query_mismatches" and e in pg:
+                sets = ["`%s` = %s" % (col, sqlv(col, str(ex[k]), col in GT_TEXT)) for k, col in GF.items() if k in ex]
+                sets += ["`Data%s` = %s" % (k, int(v)) for k, v in sorted((ex.get("data") or {}).items(), key=lambda kv: int(kv[0]))]
+                guard_rows.append("UPDATE `gameobject_template` SET %s WHERE `entry` = %s;" % (", ".join(sets), e))
+    out.append("-- Templates P19 restored from the Bronzebeard (warcraft-reborn) caches before the package overwrote them: the values")
+    out.append("-- their drift guards (bb-P19-*-query-matches-cache-*) verify win; it is what Bronzebeard players saw.")
+    out.extend(guard_rows)
+    print("P19 guard overrides", len(guard_rows), "| models not renderable (guard relaxed):", json.dumps(relax))
 if model_ids:
     out.append("-- Live displays our client can render replace the package's stand-ins (the others keep the package's race models")
     out.append("-- with creature_display_preset outfits: their live displays are not in the client, they would stand invisible).")
