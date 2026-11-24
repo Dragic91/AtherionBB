@@ -36,14 +36,22 @@ mbase = next(r for r in mrows if r.startswith("(371904, 0, "))
 out.append("DELETE FROM `creature_template_model` WHERE `CreatureID` IN (%s);" % ", ".join(str(e) for e, _ in DANCERS))
 out.append("INSERT INTO `creature_template_model` (%s) VALUES\n%s;" % (", ".join("`%s`" % c for c in mcols),
            ",\n".join(mbase.rstrip(",;").replace("(371904, ", "(%d, " % e, 1) for e, _ in DANCERS)))
+GAPS = {}
+gap_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "AZZAR-ground-gaps.tsv")
+if os.path.exists(gap_file):
+    for line in open(gap_file, encoding="utf-8").read().split("\n")[1:]:
+        if line.strip():
+            g, _, gap = line.split("	")
+            GAPS[int(g)] = float(gap)
 spawns, addons = [], []
 for i, (e, n) in enumerate(DANCERS):
     a = math.radians(30 + 120 * i)
     x, y = CENTER[0] + 5 * math.cos(a), CENTER[1] + 5 * math.sin(a)
     o = (a + math.pi) % (2 * math.pi)
     guid = 13801050 + i
+    z = CENTER[2] - GAPS.get(guid, 0.0)
     spawns.append("(%d, %d, 909, 0, 0, 1, 1, 0, %.2f, %.2f, %.3f, %.4f, 300, 0, 0, 1, 0, 0, 0, 0, 0, '', NULL, 0, '%s (INFERRED position)')"
-                  % (guid, e, x, y, CENTER[2], o, n))
+                  % (guid, e, x, y, z, o, n))
     addons.append("(%d, 0, 0, 0, 1, 10, 0, '')" % guid)
 ccols, _ = table("creature")
 acols, _ = table("creature_addon")
