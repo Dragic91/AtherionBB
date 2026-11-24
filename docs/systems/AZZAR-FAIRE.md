@@ -106,6 +106,7 @@ Generators (Bronzebeard repo): `refs/parity/tools/azzar_gen.py`, `azzar_quests.p
   lifted in the next client release, which waits for bb-publish (Smart App Control, owner).
 - Mini-game entry coins (live charged Azzar Faire Coins; price and coin source unknown): free entry until the owner
   decides.
-- The six package Ladders 2300182-2300187 have SmartGameobjectAI without rows (no top position in any source).
+- The six package Ladders 2300182-2300187 are not spawned anywhere (live: type 1 buttons); their empty SmartAI flag is
+  cleared (after gate54).
 - Island-wide placement check of the package's own 694 spawns (the runner's ground probe throws on spawns without
   ground; needs a tolerant probe).

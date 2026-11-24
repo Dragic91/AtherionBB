@@ -65,4 +65,4 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
 
 - Achievement category and vanity filter stay hidden in client 0.4.25 until the next client release (CA-12).
 - Mini-game entry is free (live coin price unknown).
-- The six package Ladders do nothing (no top position in any source).
+- The six package Ladders are not spawned (none in any source).
