@@ -59,6 +59,13 @@ Generators (Bronzebeard repo): `refs/parity/tools/azzar_gen.py`, `azzar_quests.p
   Return to the Azzar Faire 365424.
 - **Package-only content** (not on live): 35 creature and 19 gameobject templates (credits, helpers, Fire Eater
   9997600-9997602 where live had Fire Eater 372067 and Fire Juggler 372070).
+- **From the research (`refs/azzar-faire-research.md`)**: the Faire opened about 2026-07-28 on the Season 10 realms and its
+  portals were closed 2026-09-02; mini-games cost Azzar Faire Coins (558531) to enter and again after leaving; Duck Hunt,
+  Bullet Romper and Shadow Eye have Normal and Hardcore (Duck Hunt Hardcore II/III: score above 4,000/4,500; Shadow Eye
+  Hardcore I-III: 400/600/800 crystals; Bullet Romper Hardcore: 1/25/50 wins); Duck Hunt has a frog kick (Footfrog
+  Player 90132; Kick spells 255888 / 256168 / 256175); the A.B.Y.S.S. bar is Arcane Push, Arcane Cannonball, Mantle of
+  Rejection, Escapist's Jump and Kick (the script has the jump and the sprint); return portals 2300730 Portal to
+  Stormwind and 2300731 Portal to Orgrimmar on the island. No source holds positions, ticket prices or Lucky Box rates.
 - Positions: the package's spawn positions come from live video (`.gps` by its authors); indoor positions are checked
   through the gameplay runner's `spawn_ground_gap` (vmaps), terrain through `azzar_mapscan.py`.
 
