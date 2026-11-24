@@ -81,6 +81,34 @@ for v, items in sorted(missing_stock.items()):
         slot += 1
 out.append("INSERT INTO `npc_vendor` (`entry`, `slot`, `item`, `maxcount`, `incrtime`, `ExtendedCost`, `VerifiedBuild`) VALUES\n"
            + ",\n".join(vrows) + ";")
+TOKENS = {
+    559639: (558610, "Mega"), 559640: (558653, "Mega"), 559641: (558609, "Otto Wonka"), 559642: (558607, "Otto Wonka"),
+    559643: (559546, "Otto Wonka"), 559644: (558643, "Brumm"), 559645: (558606, "Brumm"), 559646: (558548, "Brumm"),
+    559647: (558638, "Rikky"), 559648: (558639, "Rikky"), 559649: (559428, "Rikky"), 559650: (559432, "Mizzle"),
+    559651: (558640, "Mizzle"), 559652: (559446, "Snagg"), 559653: (559599, "Snagg"), 559654: (559405, "Takk"),
+    559655: (559429, "Takk"), 559664: (558652, "Mega"), 559845: (559844, "Mega"), 559847: (559846, "Nix Winncket"),
+    559849: (559848, "Mizzle"),
+}
+NPC = {"Mega": 371962, "Otto Wonka": 99730, "Brumm": 371923, "Rikky": 371921, "Mizzle": 371920, "Snagg": 371922, "Takk": 371936,
+       "Nix Winncket": 371925}
+ec_rows, _ = dbc("ItemExtendedCost")
+token_cost = {r[4]: r[0] for r in ec_rows if 54016 <= r[0] <= 54036 and r[9] == 1 and not any(r[5:9])}
+out.append("-- Reward tokens (CoA item cache): an achievement mails 'Token: <reward>', the NPC its description names ('Turn in this")
+out.append("-- reward token to <NPC> at the Azzar Faire') sells the reward for it (ItemExtendedCost 54016-54036 = 1 token). The")
+out.append("-- package mailed the rewards themselves and let 10 tokens go nowhere; Mega sold two rewards for 1 Azzar Faire Coin.")
+out.append("-- Token: Ancient Spiritwalker names no NPC: Mega, the Reward Manager (INFERRED).")
+pairs = [(NPC[v], item, token_cost[tok]) for tok, (item, v) in sorted(TOKENS.items())]
+out.append("DELETE FROM `npc_vendor` WHERE (`entry`, `item`) IN (%s) AND `ExtendedCost` IN (54000, %s);"
+           % (", ".join("(%d, %d)" % (v, i) for v, i, _ in pairs), ", ".join(str(c) for _, _, c in pairs)))
+trows = []
+for v, item, cost in pairs:
+    slot = used_slots[v] + len(missing_stock.get(v, []))
+    used_slots[v] += 1
+    trows.append("(%d, %d, %d, 0, 0, %d, 0)" % (v, slot, item, cost))
+out.append("INSERT INTO `npc_vendor` (`entry`, `slot`, `item`, `maxcount`, `incrtime`, `ExtendedCost`, `VerifiedBuild`) VALUES\n"
+           + ",\n".join(trows) + ";")
+for tok, (item, _) in sorted(TOKENS.items()):
+    out.append("UPDATE `achievement_reward` SET `ItemID` = %d WHERE `ItemID` = %d;" % (tok, item))
 out.append("-- Mizzle sells what his VanityCollection rows name ('Available from Mizzle'); the package gives him gossip only.")
 out.append("UPDATE `creature_template` SET `npcflag` = `npcflag` | 128 WHERE `entry` = 371920;")
 out.append("-- Wixie (menu 9997136) and the Noggenfogger Dealer (menu 9997753) are vendors whose gossip menu has no vendor option,")
