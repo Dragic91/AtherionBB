@@ -81,6 +81,8 @@ for v, items in sorted(missing_stock.items()):
         slot += 1
 out.append("INSERT INTO `npc_vendor` (`entry`, `slot`, `item`, `maxcount`, `incrtime`, `ExtendedCost`, `VerifiedBuild`) VALUES\n"
            + ",\n".join(vrows) + ";")
+out.append("-- Mizzle sells what his VanityCollection rows name ('Available from Mizzle'); the package gives him gossip only.")
+out.append("UPDATE `creature_template` SET `npcflag` = `npcflag` | 128 WHERE `entry` = 371920;")
 open(out_sql, "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
 print("lucky box", len(lucky), "egg", len(egg), "ticket boxes", len(TICKET_BOXES),
       "vendor rows", {v: len(x) for v, x in missing_stock.items()})
