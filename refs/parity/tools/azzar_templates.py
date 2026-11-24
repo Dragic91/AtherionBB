@@ -3,6 +3,7 @@ templates are set to the live values (CoA client caches, hertigservices/ascensio
 
   python3 azzar_templates.py <cache dir> <package sql> <out sql>
 
+movementId is left alone: the caches hold 999 for every creature (stock ones too), a capture default.
 Creature models are left alone: the live displays (650xxx) are not in our client, the package's race models and
 creature_display_preset outfits render instead. A gameobject Data field the cache holds as 0 keeps the package value.
 """
@@ -14,7 +15,7 @@ import sys
 csv.field_size_limit(10 ** 9)
 cache_dir, pkg_sql, out_sql = sys.argv[1:4]
 CT = ["name", "subname", "IconName", "type_flags", "type", "family", "rank", "KillCredit1", "KillCredit2", "HealthModifier",
-      "ManaModifier", "RacialLeader", "movementId"]
+      "ManaModifier", "RacialLeader"]
 CT_TEXT = {"name", "subname", "IconName"}
 GT = ["type", "displayId", "name", "IconName", "castBarCaption", "size"] + ["Data%d" % i for i in range(24)]
 GT_TEXT = {"name", "IconName", "castBarCaption"}
