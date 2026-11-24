@@ -11,7 +11,7 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
 - [ ] The Azzar Faire Portal (239835) in the tent takes the character to Dawnrise Island and credits 'Azzar Faire Portal
       Used'; Synix takes the ticket (100 tickets + 800 Runes of Atherion).
 - [ ] Return portals beside the arrival point: Portal to Stormwind / Portal to Orgrimmar work.
-- [ ] No Broken Dreams portal ring at the Faire.
+- [ ] No Broken Dreams portal ring at the Faire (neither copy, around -1862 -12061).
 
 ## NPCs, gossip, vendors
 
@@ -65,4 +65,5 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
 
 - Achievement category and vanity filter stay hidden in client 0.4.25 until the next client release (CA-12).
 - Mini-game entry is free (live coin price unknown).
+- 38 quests show no completion text: no source holds it (the client quest cache has none).
 - The six package Ladders are not spawned (none in any source).
