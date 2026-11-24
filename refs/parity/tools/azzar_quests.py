@@ -217,6 +217,10 @@ for entry, _, name, _, guid, x, y, o in RETURN:
     if "Comment" in r:
         r["Comment"] = q(name + " (INFERRED position)")
     spawns.append("(" + ", ".join(r[c] for c in gocols) + ")")
+out.append("-- Broken Dreams: the package rings the Faire with nine portals (2310452-2310462) to maps 903/904/907/930/933/940/941/959/")
+out.append("-- 967. They belong to the post-shutdown 'Broken Dreams' archive patch (2026-09-06, research), not to the live Faire, and")
+out.append("-- their maps hold no spawns in any source: the spawns go.")
+out.append("DELETE FROM `gameobject` WHERE `id` BETWEEN 2310452 AND 2310462 AND `map` = 909;")
 out.append("DELETE FROM `gameobject` WHERE `guid` IN (13812000, 13812001);")
 out.append("INSERT INTO `gameobject` (%s) VALUES\n%s;" % (", ".join("`%s`" % c for c in gocols), ",\n".join(spawns)))
 open(out_sql, "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
