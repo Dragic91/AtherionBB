@@ -72,6 +72,7 @@ Update the Standard profile in the launcher from the **test** channel to client 
 ### H5.5 — Visual checks left by the UI-parity table (docs/systems/UI-parity.md, 2026-11-23)
 Server side proven for all three; only the window itself has not been captured: the Dungeon Finder queue window (LFG),
 the High-Risk toggle, and quest POI markers on the world map → `H6-P12-lfg.png`, `H6-P12-high-risk.png`, `H6-P12-quest-pois.png`.
+- DONE by the agent 2026-11-24 (throwaway QAH55A / Qauiview, level 20 via console, account deleted, client config restored): all three captured.
 
 ### H5.3 — Done by the agent in game (2026-11-18, client 0.4.13, Kira + a throwaway warrior, erased)
 A03 tooltips, A04 chargen combos, A06 trainer window, A10 expansion 0 / cap 60, A11 Prestige window, B01/B02 Mystic Enchants window,

@@ -16,11 +16,11 @@ live core `b1649d094`, client 0.4.25.
 | Collections / Vanity / Transmog (Wardrobe, Sets tab, Vanity Store) | appearance collection and `SMSG_CAN_SEE_APPEARANCES_INFO`, vanity collection rows, `BB_SHOP_*` addon events, streamed VanityCollection rows | G01, G02, G08 VERIFIED | `H6-G01-vanity-collection.png`, `H6-G01-G02-wardrobe.png`, `H6-G02-*.png`, `P20-19-*.png` | ✓ |
 | Challenges / Trials journal | Challenger gossip (`SMSG_GOSSIP_MESSAGE`), trial state (CoA Challenges) | D01 VERIFIED | `H6-D01-challenger-trials-level1.png`, `H6-D01-trial-activated.png`, `H6-D01-trial-exclusive.png` | ✓ |
 | Prestige | Chromie gossip, prestige state | A11 VERIFIED | `H5-A11-prestige.png` | ✓ |
-| LFG / Mythic+ | LFG dungeon list and rewards, Mythic+ keystone state, dungeon tuning (0x09BD, `CoA.DungeonTuning.*`) | E01, E03, E05 AUTO-VERIFIED (scenarios incl. `lfg-final-boss-reward`, `lfg-shared-final-boss-*`) | Dungeon Finder tab seen in the Path to Atherion PvE pages (`H5-G03-pve-tab.png`); queue window not captured | ✓ server; visual queued (H5) |
-| High-Risk toggle | `CoA.RulesetLoginDefault`, ruleset state at login | E04 AUTO-VERIFIED | not captured | ✓ server; visual queued (H5) |
+| LFG / Mythic+ | LFG dungeon list and rewards, Mythic+ keystone state, dungeon tuning (0x09BD, `CoA.DungeonTuning.*`) | E01, E03, E05 AUTO-VERIFIED (scenarios incl. `lfg-final-boss-reward`, `lfg-shared-final-boss-*`) | `H6-P12-lfg.png`: Dungeons & Raids window, Random Classic Dungeon with its rewards (Rune of Atherion ×250, 10 silver), tabs Player vs. Player, PvP Ruleset, Mythic+ Dungeons (2026-11-24) | ✓ |
+| High-Risk toggle | `CoA.RulesetLoginDefault`, ruleset state at login | E04 AUTO-VERIFIED | `H6-P12-high-risk.png`: PvP Ruleset tab of the LFG window with PvE Mode (current), War Mode and High-Risk Mode and their rules (2026-11-24) | ✓ |
 | Path to Ascension book (Path to Atherion) | `SMSG_TUTORIAL_PATCH` (0x06A5) tutorial rows | G03 AUTO-VERIFIED | `H5-G03-pve-tab.png`, `H6-G03-onyxia-search-level60.png` | ✓ |
 | Recovery service (Ameer) | item recovery list 0x05DA / 0x05DC / 0x05DF | F04 VERIFIED | `H5-F04-ameer-window.png`, `H5-F04-deleted-items.png` | ✓ |
-| Map POIs | quest/creature query responses, altar markers (`DB_MapPOI`), call-board contracts | B03 VERIFIED, C01 AUTO-VERIFIED | `H5-B03-altars-map-ek.png`, `H5-B03-altars-map-kalimdor.png` | ✓ |
+| Map POIs | quest/creature query responses, altar markers (`DB_MapPOI`), call-board contracts | B03 VERIFIED, C01 AUTO-VERIFIED | `H5-B03-altars-map-ek.png`, `H5-B03-altars-map-kalimdor.png`, `H6-P12-quest-pois.png` (quest objective area and marker on the world map, 2026-11-24) | ✓ |
 
-Result: every §4.4 panel is fed by the server (✓). Three panels have no screenshot of their own window yet (LFG queue,
-High-Risk toggle, quest POI markers beyond the altars); they are listed in HUMAN_GATES as a visual check, not as a gap.
+Result: every §4.4 panel is fed by the server and seen in game (✓). The last three windows (LFG, High-Risk ruleset, quest POIs)
+were captured 2026-11-24 on a throwaway level-20 character (account deleted afterwards).

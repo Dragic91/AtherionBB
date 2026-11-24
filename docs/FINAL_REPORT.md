@@ -25,7 +25,7 @@ evidence file or a log is listed as done; everything else is listed as open.
 | P10 rows | 42 / 0 | done | `docs/feature-inventory.md`: 23 VERIFIED, 29 AUTO-VERIFIED, 3 N/A-BB, 1 UNTESTED (Z02); the 5 unticked "P10 loop" boxes are the per-row procedure, not deliverables |
 | P10.X Verification hygiene | 4 / 0 | done: X1 every scenario classified, 1,099 in scope, gate51 PASSED on the set | `docs/systems/P10-scenario-scope.md` |
 | P11 Maps | 3 / 0 | done | `docs/evidence/P11-maps.txt`, `P11.2-pathing.txt` |
-| P12 UI parity sweep | 2 / 0 | done: every §4.4 panel fed by the server; three visual checks queued (HUMAN_GATES H5.5) | `docs/systems/UI-parity.md` |
+| P12 UI parity sweep | 2 / 0 | done: every §4.4 panel fed by the server and seen in game (H5.5 done 2026-11-24) | `docs/systems/UI-parity.md` |
 | P13 Ultra-HD profile | 0 / 4 | blocked on H4 (pack download) | |
 | P14 Hardening and ops | 3 / 1 | open: P14.2 remote play (optional, owner) | `P14.1-restore-drill.txt`, `P14.4-reproduce.txt`, `OPS-watchdog-health-report.txt` |
 | P15 Final acceptance | 2 / 1 | P15.2 full run = gate52 PASSED 1099/1099; P15.3 this file; P15.1 open only for Z02 | gate52 log |
@@ -59,7 +59,7 @@ evidence file or a log is listed as done; everything else is listed as open.
   install with the owner's OK, then client publish. The core side carries the test-only bazaar-tokens fix (`686df38c4`).
 - P15.1/P15.2 final runs (full `verify_all`, `03-verify-client.ps1` for both profiles) after that gate.
 - P19 content-parity remainders: N2–N5 creatures and I1–I2 items (open counts in §2; most open rows have no reliable source).
-- P9.3 optional RE; HUMAN_GATES H5.5 three visual checks (LFG window, High-Risk toggle, quest POIs) when the owner is not playing.
+- P9.3 optional RE.
 - Known flake under observation: zul-gurub Jin'do ward check (diagnostic in the scenario; 53 isolated passes, no gate failure since).
 
 **Owner:**
