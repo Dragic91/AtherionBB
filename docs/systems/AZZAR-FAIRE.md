@@ -31,6 +31,14 @@ coa-db (db.exil.es) is behind a bot wall and is not used. The exiles-db export a
 | Quests: live data for the 60 package quests (13 rewritten texts, 20 broken characters, levels, zones, dailies, rewards, objectives), new live quests 1650200 / 1650226 / 1650265, live portal 239835 | `rev_20261124_02`, mod-ale KillGOCredit | done (1650200 Alliance / 1650201 Horde split INFERRED) |
 | Templates: live cached fields of 242 creature and 31 gameobject templates | `rev_20261124_03` | done |
 | Scenarios | `azzar-faire-lucky-box`, `-ticket-box`, `-portal-stormwind`, `-vendor-stock` | written, not run yet |
+| Reward tokens: achievements mail 'Token: <reward>', the NPC named on the token sells the reward (21 tokens; Spiritwalker to Mega INFERRED) | `rev_20261124_01` | done |
+| Return portals 2300730 / 2300731 on the island (position INFERRED); Broken Dreams portal ring removed (post-shutdown patch) | `rev_20261124_02` | done |
+| Hidden objects: 7 tablets, 6 vessels, troll chest, Yth'qwa fossil (positions INFERRED, anchored to package spawns) | `rev_20261124_06` | done |
+| Hardcore: Shadow Eye, Bullet Romper (Wrathful Fel Reaver), Duck Hunt (+ frog kick); tuning INFERRED | Lua | done |
+| Mini-game achievements without criteria: 27 Vertical Ascent course, 5 Bullet Romper, 2 Duck Hunt | Lua | done |
+| Small events: troll dancers Keerih / Ladamba / Draash, emote achievement targets, Cursed Vrykul Ruins corruption, Gluttony, Cleanin' da Faire (trash and mugs unlocked as on live), Hidden Stories, Ruined Cathedral, Protect That Skin | `rev_20261124_08/09`, `azzar-faire-island.lua` | done |
+| Vendor options: Wixie and the Noggenfogger Dealer (menus had no vendor option) | `rev_20261124_01` | done |
+| In progress: Demented / Mourning guardians; A.B.Y.S.S. five more entities; Infested Ruins memory scene | agents | running |
 
 Generators (Bronzebeard repo): `refs/parity/tools/azzar_gen.py`, `azzar_quests.py`, `azzar_templates.py`,
 `azzar_mapscan.py` (map-909 terrain: area, ground and liquid per point).
