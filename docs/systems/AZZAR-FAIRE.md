@@ -52,8 +52,10 @@ Generators (Bronzebeard repo): `refs/parity/tools/azzar_gen.py`, `azzar_quests.p
 - **Difficulties**: Duck Hunt / Shadow Eye / Bullet Romper Hardcore I-III achievements exist; the scripts have no modes.
 - **Hidden objects**: 7 Ancient Tablets, 6 Secret Vessels ("Vasse" on live), Ancient Troll Chest, Yth'qwa fossil: no
   spawns, no position source.
-- **Broken Dreams**: the nine portals lead to maps with terrain only (0 creatures, 0 gameobjects); vendors Gazlow /
-  Tinkz / Ratchik (85 vanity items) have no templates.
+- **Broken Dreams: not live Faire content, removed.** The nine portals came with the post-shutdown "Broken Dreams"
+  archive patch (2026-09-06, which unlocked unreleased content); their maps hold no spawns in any source, so the
+  package's portal ring led into empty maps and is removed (rev_20261124_02). Vendors Gazlow / Tinkz / Ratchik and their
+  85 vanity items belong to that patch too.
 - **Live portals**: 239830-239859 (nine "Azzar Faire Portal" entries); only 239835 is placed (the tents).
 - **Cosmetics** (spells without a source): rockets, Great Magic Ticket mounts, Anti-gravity Office, Firecracker,
   Buzzsaw Ripper, wings, back items, shield, candy cane, pin; Portal: Azzar Faire (group portal, reagent 818045);
