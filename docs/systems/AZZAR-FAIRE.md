@@ -1,50 +1,72 @@
 # Azzar Faire / Dawnrise Island (Ascension event island)
 
-Ascension's Azzar Faire: a goblin fair on Dawnrise Island (map 909 `Azzarfaire`, zone 10078) with portals from the
-Stormwind and Orgrimmar Faire tents, Faire NPCs, vendors (Faire tickets / Lucky Box), quests, achievements (category
-2001, 241 achievements in 8 subcategories) and the mini-games Bullet Romper, Duck Hunt, Rainbow Race, Shadow Eye,
-Vertical Ascent, Wonka Wonka (map 960 `MiniGames`) and A.B.Y.S.S. (map 968 `AzzarEvent`). The client (0.4.25) already
-carries every map, area, display, gameobject display, vehicle, extended cost and achievement the content uses; the
-server had none of the content (inventory: `docs/evidence/P10-C01-missing-*.tsv`; 0.4.11 hides the empty
-achievement category and vanity filter, CLIENT-UI-AUDIT A3c/C3, OWNER-DECISIONS CA-12).
+Owner request 2026-11-24: restore Ascension's Azzar Faire 1:1 on our realm, every NPC, vendor, quest, event, portal and
+mini-game, verified in game. On live it ran on the CoA / Free-pick / Season 10 realms; the CoA caches also tag the
+capital promoters (165607/165610/165611) and the intro quest 1650201 with `warcraft-reborn`, so Bronzebeard players met
+the Faire's promoters too.
 
-## Source
+Island: Dawnrise Island, map 909 `Azzarfaire` (zones 10078 Dawnrise Island, 10081 Glorious Azzar Faire, 17 subzones).
+Mini-games: map 960 `MiniGames` (Bullet Romper, Shadow Eye, Duck Hunt, Rainbow Race, Vertical Ascent with ten courses,
+Wonka Wonka!) and map 968 `AzzarEvent` (A.B.Y.S.S.). Broken Dreams: a ring of nine portals on the island to maps 903,
+904, 907, 930, 933, 940, 941, 959, 967. Achievements: category 2001, 241 achievements in 8 subcategories.
 
-CoA PR #13033 `feat(CoA/Dawnrise): add Dawnrise Island and Faire` (branch `feat/dawnrise-azzar-faire`, 88802a4e3f,
-opened 2026-11-20, open, never started by its author): The Venture Co (Rowan, Duskmere) package, built from live
-videos and scans of Ascension. Contents: mod-ale (Lua engine, azerothcore/mod-ale `84b85cc`), one net world
-migration (282 creature templates, 78 gameobject templates, 60 quests, 619 creature + 124 gameobject spawns, 432
-vendor rows, 422 SmartAI rows, DBC overrides for spell 255766 / vehicle 2785 / seat 8779, map difficulties 9909/9959),
-eight Lua scripts (`data/lua_scripts/azzar-faire/`). Out of git in the package: vmaps/mmaps for maps 909/960 and
-client patches `patch-ZZZT.MPQ` (barrel vehicle, lifts, sounds) and `patch-ZZZW.MPQ` (portraits of preset models).
-CoA PR #13471 (open) zeroes the Vanity Store prices of the 581 AzzarFaire VanityCollection rows.
+## Sources
 
-## Findings (2026-11-24)
+| Source | What it gives | Use |
+|---|---|---|
+| CoA PR #13033 (`feat/dawnrise-azzar-faire`, 88802a4e3f, open, untested by its author) | The Venture Co package: mod-ale, 282 creature / 78 gameobject templates, 60 quests, 619 + 124 spawns (positions from live video), 432 vendor rows, 422 SmartAI rows, 8 Lua mini-games | base layer, cherry-picked onto `bb/dawnrise-azzar-faire` |
+| CoA client caches (`hertigservices/ascension-data` release `data-cache-9955877296a6883dad8d`, MIT, captured on the live realms up to 2026-09-04; local copy `E:\Bronzebeard\refs-data\hertigservices__ascension-data-20261121`, hash-checked) | what the live server sent: creature/gameobject/quest/item/npc-text/page-text records | 1:1 truth for every cached field |
+| Client tables (server DataDir = client) | VanityCollection (item sources, 581 Faire rows), Achievement/Criteria, ItemExtendedCost (ticket prices), Spell (Faire spell kits), OverrideSpellData, AreaTable, maps | sources, prices, ids |
+| Web research (`refs/azzar-faire-research.md`) | rules, NPC roles, schedules, videos | behaviour the data does not hold |
 
-- The PR base (88150d219e) is not in `bronzebeard/main` (184 upstream commits behind it): the three PR commits are
-  cherry-picked onto `bb/dawnrise-azzar-faire` with their author.
-- Maps: our extraction (P5.3) already has maps/vmaps/mmaps for 907, 909, 960 and 968 (`P5.3-map-coverage.tsv`
-  complete), so the package's `02-maps` is not needed.
-- Client references: all 152 creature displays, 55 gameobject displays, 5 vehicles (2785 included), 20 extended
-  costs, maps, areas and 39 achievements exist in the client tables; spells 9997790/9997791 are server-side
-  (`spell_dbc`). The ZZZT/ZZZW MPQs are therefore not needed for the content to load; what they add in game is
-  checked in the in-game pass.
-- Overlap with `bb_world`: 52 creature and 14 gameobject templates exist (CoA capture rows, non-functional: npcflag 0,
-  no gossip/AI). Their captured displays (650xxx) are not in our client's CreatureDisplayInfo, so the package's race
-  models + `creature_display_preset` outfits are what renders. The upsert keeps the package's values.
-- Achievement coverage (`dr_ach.py`): 320 criteria; every quest criterion (26) has its quest; 69 kill criteria name a
-  credit creature that exists nowhere and 58 criteria are referenced by no script or SQL (mini-game score milestones:
-  Duck Hunt Adept/Expert/Veteran, Rainbow Race Champion tiers, Shadow Eye tiers, A.B.Y.S.S. all, Faire Lucky Box /
-  hidden stories).
-- Lua: A.B.Y.S.S. is v0.1 (one of six entities, its two quests 1650226/1650265 and credit 379164 not in the data).
+coa-db (db.exil.es) is behind a bot wall and is not used. The exiles-db export and Questie hold nothing for maps 909/960/968.
 
-## Plan
+## Layers on `bb/dawnrise-azzar-faire` (core)
 
-1. Build `bb/dawnrise-azzar-faire` with mod-ale (Lua 5.2 tarball cached and hash-checked, no download at build time),
-   install the Lua scripts with the build, `ALE.ScriptPath` absolute, gameplay runner config the same.
-2. Startup: migration applies, ERROR count against the baseline, Lua scripts load without errors.
-3. Gameplay scenarios (≤ 8 creatures each): portal Stormwind/Orgrimmar → Dawnrise, Faire NPC gossip, a vendor
-   purchase with tickets, the quest chain start, each mini-game's start NPC.
-4. Release gate, deploy, in-game pass on a throwaway character for every NPC, vendor, quest and mini-game.
-5. Gaps: achievement credits for the mini-game milestones, A.B.Y.S.S. remainder, items without a source; client
-   0.4.x un-hides the Azzar Faire achievement category and vanity filter once its achievements are earnable.
+| Layer | File | State |
+|---|---|---|
+| Package (PR #13033, 3 commits, authorship kept) | `rev_20261120_01_dawnrise_azzar_faire.sql`, `modules/mod-ale`, `data/lua_scripts/azzar-faire` | merged on the branch |
+| Achievement credits in the mini-games (Duck Hunt, Bullet Romper, Rainbow Race, Shadow Eye, Vertical Ascent, A.B.Y.S.S.) | Lua | done; match counters on every match, daily-variant credits live |
+| Items: Lucky Box (455 rewards), Wonka Egg hatch, ticket boxes, missing vendor stock (Mizzle 32, Boomie Sparks 11, Wixie 4), Mizzle vendor | `rev_20261124_01`, `azzar-faire-items.lua` | done (drop rates and 47 prices INFERRED) |
+| Quests: live data for the 60 package quests (13 rewritten texts, 20 broken characters, levels, zones, dailies, rewards, objectives), new live quests 1650200 / 1650226 / 1650265, live portal 239835 | `rev_20261124_02`, mod-ale KillGOCredit | done (1650200 Alliance / 1650201 Horde split INFERRED) |
+| Templates: live cached fields of 242 creature and 31 gameobject templates | `rev_20261124_03` | done |
+| Scenarios | `azzar-faire-lucky-box`, `-ticket-box`, `-portal-stormwind`, `-vendor-stock` | written, not run yet |
+
+Generators (Bronzebeard repo): `refs/parity/tools/azzar_gen.py`, `azzar_quests.py`, `azzar_templates.py`,
+`azzar_mapscan.py` (map-909 terrain: area, ground and liquid per point).
+
+## Open inventory (not in the package, found in the live data)
+
+- **Quests**: 1650233 / 1650271 Bet on Speed (snail race at Betty).
+- **Snail race mini-game**: Betty, Snail Gambler 371966/371967, snails Banana/Carrot/Garlic 99668/99674/99675, spells
+  Visual: Carrot/Garlic/Banana, Carrying a banana. Shares credit 372028 with the Lucky Box criteria (live data).
+- **Encounters**: Awakened Demented Guardian 372117 (Brazier/Portal/Rock/Trigger helpers 99611-99615; Fury of the Past
+  Darkness, Stone Crushing, Rift of the Void) and Awakened Mourning Guardian 372118 (Bell/Frost Zone/Portal/Trigger
+  99616-99620; Fury of the Frozen Wind, Icy Storm, Cry of Cold); Infested Ruins (Elahara, Yth'qwa; Void Zone/Claw/Frenzy,
+  holy pillars); Memory Guardians of Eyirhold (Eyir, Death, Elahara); Cursed Vrykul Ruins (Corruption of the Sleeper
+  255850); the Azzarita boss (Alva / Tipoth, spells 255574-255583); spider cocoons with Drunken Revelers 372199.
+- **A.B.Y.S.S.**: five more bosses (Flickering Naaru 99765, Animatronic Gizmo 99766, Sentient Tempest 99767, Bwonsamdi
+  99768, Arcane Conjurer 99789) and their helpers; achievements A.B.Y.S.S.: Ultimate Champion, Master V and others are not
+  in our client's Achievement.dbc.
+- **Difficulties**: Duck Hunt / Shadow Eye / Bullet Romper Hardcore I-III achievements exist; the scripts have no modes.
+- **Hidden objects**: 7 Ancient Tablets, 6 Secret Vessels ("Vasse" on live), Ancient Troll Chest, Yth'qwa fossil: no
+  spawns, no position source.
+- **Broken Dreams**: the nine portals lead to maps with terrain only (0 creatures, 0 gameobjects); vendors Gazlow /
+  Tinkz / Ratchik (85 vanity items) have no templates.
+- **Live portals**: 239830-239859 (nine "Azzar Faire Portal" entries); only 239835 is placed (the tents).
+- **Cosmetics** (spells without a source): rockets, Great Magic Ticket mounts, Anti-gravity Office, Firecracker,
+  Buzzsaw Ripper, wings, back items, shield, candy cane, pin; Portal: Azzar Faire (group portal, reagent 818045);
+  Return to the Azzar Faire 365424.
+- **Package-only content** (not on live): 35 creature and 19 gameobject templates (credits, helpers, Fire Eater
+  9997600-9997602 where live had Fire Eater 372067 and Fire Juggler 372070).
+- Positions: the package's spawn positions come from live video (`.gps` by its authors); indoor positions are checked
+  through the gameplay runner's `spawn_ground_gap` (vmaps), terrain through `azzar_mapscan.py`.
+
+## Verification plan
+
+1. Build `bb/dawnrise-azzar-faire` (mod-ale, Lua 5.2 from the hash-checked cache), Lua scripts installed with the build,
+   `ALE.ScriptPath` for live and the gameplay runner.
+2. `verify_all.py --stages source,build,gameplay` with the azzar-faire scenarios; startup ERROR count against the
+   baseline; Lua load log.
+3. Release gate, deploy, in-game pass on a throwaway character for every NPC, vendor, quest and mini-game against the
+   live data and the research.
