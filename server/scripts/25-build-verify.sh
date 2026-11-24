@@ -6,13 +6,15 @@
 # module configs from its compiled-in CONF_DIR/modules, and the gameplay runner stages its own module configs there,
 # so this build must not share CONF_DIR with the live server (install/etc). It is never installed.
 source "$(dirname "$0")/common.sh"
-need cmake; need clang++
+source "$SCRIPTS_DIR/lib/lua.sh"
+need cmake; need clang++; need rsync
 
 [[ -d "$SRC_DIR" ]] || die "no source at $SRC_DIR — run 10-fetch-source.sh"
 [[ -f "$VERIFY_ETC_DIR/worldserver.conf" ]] || die "no $VERIFY_ETC_DIR/worldserver.conf — run 40-configure.sh"
 [[ "${1:-}" == "--clean" ]] && { log "removing $VERIFY_BUILD_DIR"; rm -rf "$VERIFY_BUILD_DIR"; }
 mkdir -p "$VERIFY_BUILD_DIR"
 
+lua=($(lua_fetchcontent_arg))
 gen=(); command -v ninja >/dev/null && [[ ! -f "$VERIFY_BUILD_DIR/CMakeCache.txt" ]] && gen=(-G Ninja)
 cmake -S "$SRC_DIR" -B "$VERIFY_BUILD_DIR" "${gen[@]}" \
   -DCMAKE_INSTALL_PREFIX="$INSTALL_DIR" \
@@ -22,7 +24,7 @@ cmake -S "$SRC_DIR" -B "$VERIFY_BUILD_DIR" "${gen[@]}" \
   -DSCRIPTS=static -DMODULES=static \
   -DAPPS_BUILD=all -DTOOLS_BUILD=all \
   -DBUILD_TESTING=ON \
-  -DWITH_WARNINGS=0
+  -DWITH_WARNINGS=0 \n  "${lua[@]}"
 
 drop_stale_pch "$VERIFY_BUILD_DIR"
 cmake --build "$VERIFY_BUILD_DIR" --parallel "$JOBS"

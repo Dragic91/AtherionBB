@@ -83,6 +83,13 @@ out.append("INSERT INTO `npc_vendor` (`entry`, `slot`, `item`, `maxcount`, `incr
            + ",\n".join(vrows) + ";")
 out.append("-- Mizzle sells what his VanityCollection rows name ('Available from Mizzle'); the package gives him gossip only.")
 out.append("UPDATE `creature_template` SET `npcflag` = `npcflag` | 128 WHERE `entry` = 371920;")
+out.append("-- Wixie (menu 9997136) and the Noggenfogger Dealer (menu 9997753) are vendors whose gossip menu has no vendor option,")
+out.append("-- so their lists could not be opened; they get the option Boomie Sparks' menu uses.")
+out.append("DELETE FROM `gossip_menu_option` WHERE (`MenuID`, `OptionID`) IN ((9997136, 0), (9997753, 0));")
+out.append("INSERT INTO `gossip_menu_option` (`MenuID`, `OptionID`, `OptionIcon`, `OptionText`, `OptionBroadcastTextID`, `OptionType`, "
+           "`OptionNpcFlag`, `ActionMenuID`, `ActionPoiID`, `BoxCoded`, `BoxMoney`, `BoxText`, `BoxBroadcastTextID`, `VerifiedBuild`) VALUES\n"
+           "(9997136, 0, 1, 'I\\'d like to browse your goods.', 0, 3, 128, 0, 0, 0, 0, NULL, 0, NULL),\n"
+           "(9997753, 0, 1, 'I\\'d like to browse your goods.', 0, 3, 128, 0, 0, 0, 0, NULL, 0, NULL);")
 open(out_sql, "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
 print("lucky box", len(lucky), "egg", len(egg), "ticket boxes", len(TICKET_BOXES),
       "vendor rows", {v: len(x) for v, x in missing_stock.items()})
