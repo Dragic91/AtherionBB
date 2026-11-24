@@ -22,6 +22,6 @@ Each batch uses ONLY its own range, for both `creature` and `gameobject`, idempo
 | 12321001–12321999 | P19 PvP (bb/p19-pvp) | used (creature 12321001–004, Teri Glozilk in Ironforge/Darnassus/Undercity/Thunder Bluff) |
 | 12330001–12339999 | P19.N5r restored creatures (bb/p19-n5r) | used: creature 12330001–12330162 (db.exil.es / quest-marker positions) |
 | 13800000–13800618 / 13811000–13811123 | Azzar Faire package, CoA PR #13033 (creature / gameobject) | used |
-| 13801000–13809999 (creature), 13812000–13819999 (gameobject) | Azzar Faire Bronzebeard additions (bb/dawnrise-azzar-faire) | used: gameobject 13812000–13812001 (return portals) |
+| 13801000–13809999 (creature), 13812000–13819999 (gameobject) | Azzar Faire Bronzebeard additions (bb/dawnrise-azzar-faire) | used: creature 13801000–13801002 (guardians), 13801050–13801052 (troll dancers); gameobject 13812000–13812001 (return portals), 13812010–13812024 (hidden objects), 13812100–13812101 (brazier, bell); creature 13801100–13801149 reserved (memory scene) |
 New batches: take the next free block and add a row here in the same commit as the SQL.
 | 9640600 | Willow Wonderwood, Horde Woodcutting trainer, Tor'kren Farm (bb/profession-paths, rev_20261209_01) | used (single creature) |
