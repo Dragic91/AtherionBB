@@ -10,8 +10,8 @@ evidence file or a log is listed as done; everything else is listed as open.
 | Repository | Ref | Commit | Note |
 |---|---|---|---|
 | this repo (`E:\Bronzebeard\repo`, `main`) | HEAD when this file was written | see `git log -1 -- docs/FINAL_REPORT.md` | |
-| core `azerothcore-wotlk-coa` | `bronzebeard/main` | `686df38c4` | = live |
-| core, running realm | deployed by gate52, 2026-11-24 | `686df38c4` | release gate PASSED 1099/1099 on the first pass, 0 failures; live `70-verify.sh` PASSED; startup ERROR 18,952 |
+| core `azerothcore-wotlk-coa` | `bronzebeard/main` | `0de9cb072` | = live |
+| core, running realm | deployed by gate53, 2026-11-24 09:50 | `0de9cb072` | release gate PASSED 1099/1099 on the first pass, 0 failures; live `70-verify.sh` PASSED; startup ERROR 22,790 = 18,195 (below the 18,952 baseline) + 4,595 item-set errors until the transmog DBCs are installed |
 | core, upstream base | `core/SOURCE_PIN` | `4c45493055dc1413915c6e264fcb00a6b322ba27` | CoA commit `bronzebeard/main` is built on |
 | client | stable channel, sequence 19 | 0.4.25 | shop addon + Vanity Store fixes, retail 1:1 transmog sets; DataDir DBCs byte-identical to the client tables |
 | remotes | — | none | both repositories exist only on the owner PC (H9) |
