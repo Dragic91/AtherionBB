@@ -110,7 +110,10 @@ out.append("INSERT INTO `npc_vendor` (`entry`, `slot`, `item`, `maxcount`, `incr
 for tok, (item, _) in sorted(TOKENS.items()):
     out.append("UPDATE `achievement_reward` SET `ItemID` = %d WHERE `ItemID` = %d;" % (tok, item))
 out.append("-- Mizzle sells what his VanityCollection rows name ('Available from Mizzle'); the package gives him gossip only.")
-out.append("UPDATE `creature_template` SET `npcflag` = `npcflag` | 128 WHERE `entry` = 371920;")
+out.append("UPDATE `creature_template` SET `npcflag` = `npcflag` | 128 | 2 WHERE `entry` = 371920;")
+out.append("-- Mizzle also gives and takes Facing the A.B.Y.S.S. (1650265, quests layer): quest giver flag. The package's credit")
+out.append("-- templates 9997102 / 9997103 have unit_class 0, which the core rejects at load.")
+out.append("UPDATE `creature_template` SET `unit_class` = 1 WHERE `entry` IN (9997102, 9997103);")
 out.append("-- Wixie (menu 9997136) and the Noggenfogger Dealer (menu 9997753) are vendors whose gossip menu has no vendor option,")
 out.append("-- so their lists could not be opened; they get the option Boomie Sparks' menu uses.")
 out.append("DELETE FROM `gossip_menu_option` WHERE (`MenuID`, `OptionID`) IN ((9997136, 0), (9997753, 0));")
