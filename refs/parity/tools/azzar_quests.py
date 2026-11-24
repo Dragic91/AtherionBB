@@ -190,6 +190,26 @@ out.append("INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES %s;" % ",
 out.append("DELETE FROM `creature_questender` WHERE `quest` IN (1650200, 1650226, 1650265);")
 out.append("INSERT INTO `creature_questender` (`id`, `quest`) VALUES %s;" % ", ".join("(%d, %d)" % x for x in end))
 
+CREDITS = {372000: "Scanned", 372001: "Wonka Wonka! Daily Credit", 372022: "A.B.Y.S.S. Daily Credit",
+           372025: "Rainbow Race Daily Credit", 372027: "Vertical Ascent Daily Credit", 379164: "A.B.Y.S.S. Credit"}
+ccols, crows = sql_rows(sql, "creature_template")
+cbase = next(r for r in crows if r["entry"] == "379171")
+credit_rows = []
+for e, name in sorted(CREDITS.items()):
+    r = dict(cbase, entry=str(e), name=q(name))
+    credit_rows.append("(" + ", ".join(r[c] for c in ccols) + ")")
+out.append("-- Live quest credits without a creature in any source (the CoA caches hold none; the core clears an objective")
+out.append("-- whose creature does not exist): invisible credit templates like the package's own (Rainbow Race Credit 379171);")
+out.append("-- names INFERRED from the objectives.")
+out.append(upsert("creature_template", ccols, credit_rows, ("entry",)))
+mcols, mrows = sql_rows(sql, "creature_template_model")
+mbase = next(r for r in mrows if r["CreatureID"] == "379171")
+out.append("DELETE FROM `creature_template_model` WHERE `CreatureID` IN (%s);" % ", ".join(map(str, sorted(CREDITS))))
+out.append("INSERT INTO `creature_template_model` (%s) VALUES\n%s;" % (", ".join("`%s`" % c for c in mcols),
+           ",\n".join("(" + ", ".join(dict(mbase, CreatureID=str(e))[c] for c in mcols) + ")" for e in sorted(CREDITS))))
+daily = sorted(e for e, r in rows.items() if int(r["Flags"]) & 4096)
+out.append("-- Daily quests (live flag 4096) are repeatable in this core's addon flags.")
+out.append("UPDATE `quest_template_addon` SET `SpecialFlags` = `SpecialFlags` | 1 WHERE `ID` IN (%s);" % ", ".join(map(str, daily)))
 out.append("-- 'Goblin Security Screening' 1650202: Synix's scanner gives the live credit 372000 (the package's own 9997103).")
 out.append("UPDATE `smart_scripts` SET `action_param1` = 372000 WHERE `entryorguid` = 371902 AND `source_type` = 0 AND `id` = 2 "
            "AND `action_type` = 33;")
