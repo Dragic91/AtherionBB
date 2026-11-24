@@ -81,11 +81,31 @@ Generators (Bronzebeard repo): `refs/parity/tools/azzar_gen.py`, `azzar_quests.p
 - Positions: the package's spawn positions come from live video (`.gps` by its authors); indoor positions are checked
   through the gameplay runner's `spawn_ground_gap` (vmaps), terrain through `azzar_mapscan.py`.
 
-## Verification plan
+## Verification
 
-1. Build `bb/dawnrise-azzar-faire` (mod-ale, Lua 5.2 from the hash-checked cache), Lua scripts installed with the build,
-   `ALE.ScriptPath` for live and the gameplay runner.
-2. `verify_all.py --stages source,build,gameplay` with the azzar-faire scenarios; startup ERROR count against the
-   baseline; Lua load log.
-3. Release gate, deploy, in-game pass on a throwaway character for every NPC, vendor, quest and mini-game against the
-   live data and the research.
+- Branch build with mod-ale (Lua 5.2 from the hash-checked cache, offline): OK. All 11 SQL files pass
+  `codestyle-sql.py`; all 11 Lua scripts parse (luac 5.2) and load against a stub of the engine (67 handlers).
+- Focused verify on the branch's own worktree build (`~/bb-runtime/wt/dawnrise`, `--settings dawnrise-verify.json`):
+  source PASSED; gameplay 9/9 Azzar Faire scenarios PASSED (2026-11-24 10:21, report
+  `.cache/verify-all/20261124-092054`) after five rounds that found and fixed:
+  - this core counts KILL_CREATURE / CAST_SPELL(2) / BE_SPELL_TARGET(2) criteria only with an
+    `achievement_criteria_data` row: 122 no-condition rows for the Faire criteria (no credit counted before);
+  - the core clears quest objectives whose credit creature does not exist: invisible credit templates for the live
+    credits 372000/372001/372022/372025/372027/379164;
+  - the ticket currency's loot hook has no container guid: the top-up pairs the loot with the box's removal;
+  - Corruption of the Sleeper cannot be self-cast: stacks as auras, Embraced by the Sleeper at 20;
+  - INFERRED spawns 0.5-2.7 yd off the floor: server-measured heights (`refs/parity/AZZAR-ground-gaps.tsv`);
+  - Mizzle's quest-giver flag, package credit templates' unit class.
+- Release gate gate54 on `088edfb5a` (bronzebeard/main with the Faire): running.
+
+## Still open
+
+- In-game pass on a throwaway character (every NPC, vendor, quest, mini-game, the guardians, the memory scene, the
+  emote achievements, the Demented Guardian's Sceptre drop) after the deploy.
+- Client: the 0.4.11 hide of the Azzar Faire achievement category and vanity filter (OWNER-DECISIONS CA-12) must be
+  lifted in the next client release, which waits for bb-publish (Smart App Control, owner).
+- Mini-game entry coins (live charged Azzar Faire Coins; price and coin source unknown): free entry until the owner
+  decides.
+- The six package Ladders 2300182-2300187 have SmartGameobjectAI without rows (no top position in any source).
+- Island-wide placement check of the package's own 694 spawns (the runner's ground probe throws on spawns without
+  ground; needs a tolerant probe).
