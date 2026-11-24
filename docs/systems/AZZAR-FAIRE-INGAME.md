@@ -69,3 +69,21 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
 - Achievement category and vanity filter stay hidden in client 0.4.25 until the next client release (CA-12).
 - 38 completion texts, the coin price and the coin vendor are ours (no source); see AZZAR-FAIRE.md.
 - The six package Ladders are not spawned (none in any source).
+
+## Run 1 (2026-11-24, gate56 build, throwaway AZZTEST / Azzarfaire, real client)
+
+PASS: Stormwind Promoter + quest 1650200 text and Promotional Ticket; Faire portal 239835 credit + arrival on Dawnrise
+Island (return portals beside it); Welcome to the Glorious Azzar Faire!; Synix turn-in (100 tickets, 800 runes) and
+Goblin Security Screening (map scan, 'Scan's clean!'); Faire world map; Broken Dreams ring gone; Brumm menu, daily
+Burnt Rubber and Gasoline; Rainbow Race lobby, grid Brumm on his rocket, ready check, countdown, kart, coin counter,
+boxes, item bar, acceleration pads.
+NOT PASSED:
+- Rainbow Race finish: the kart auto-moves, the player steers (A/D); the driver could not steer, so after 9 falls the
+  script's safety stop ended the race (works as designed; a human finish is still to be seen).
+- **Client crash at Nix Winncket's vendor**: opening the list crashed the client in the tooltip hook
+  (GameTooltip.lua:606 -> C_MysticEnchant.GetEnchantInfoByItem, C++ exception) while the merchant frame read the
+  rating line of each item (559842 Azzar Faire Lucky Box, 559846 Crestchroma Chameleon). Cause not isolated; after it
+  every client start crashed ~45 s in (ACCESS_VIOLATION in ntdll from the d3d9 thread), so other vendors are untested.
+  Crash reports: client Errors-archive-20261124.
+Screenshots: owner Desktop 'Azzar Faire in-game test 2026-11-24' (35, numbered).
+
