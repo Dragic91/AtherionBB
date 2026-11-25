@@ -172,3 +172,5 @@ and asserts no fall; the raid-timer check is its own scenario, abyss-solo-stays.
 Cleanup: AZZTEST and Azzarabyss deleted, 7 account-scoped rows removed (checked empty across every account column),
 ultra-hd WTF config restored and the account folder removed; gate60's deploy restarts the realm (Realm First! entries).
 Screenshots 57-76 in the Desktop folder.
+Gate60 (8ab5eb254): 1118/1118 on the first pass, no isolated reruns, GATE: PASSED, deployed 18:11, 70-verify PASSED
+(only the usual worldserver ERROR-count warning: 18810 lines against 18822 in the previous run), auth and world ports up.
