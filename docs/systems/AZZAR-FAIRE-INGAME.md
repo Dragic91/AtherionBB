@@ -174,3 +174,13 @@ ultra-hd WTF config restored and the account folder removed; gate60's deploy res
 Screenshots 57-76 in the Desktop folder.
 Gate60 (8ab5eb254): 1118/1118 on the first pass, no isolated reruns, GATE: PASSED, deployed 18:11, 70-verify PASSED
 (only the usual worldserver ERROR-count warning: 18810 lines against 18822 in the previous run), auth and world ports up.
+
+## Upstream check (2026-11-25, after gate60)
+
+CoA main fetched: 290 commits since our merge base 4c4549305 (2026-11-11). The only Faire change is #13471
+(9fcf41952, rev_20261124_10_vanity_azzar_faire_unsold.sql): 581 Faire items get price-0 rows in
+`coa_client_vanity_collection`, and only on a realm that fills that table. bb_world's table holds 1 row, so the server
+uses VanityCollection.dbc, and there all 581 items carry 0 in the Bazaar Token field (field 6, 35 for 818046 as a
+control) and in the other two price fields. The items are already unbuyable in the Vanity Store here; nothing to port.
+No other upstream commit touches Faire paths (lua_scripts/azzar-faire, dawnrise, faire SQL).
+
