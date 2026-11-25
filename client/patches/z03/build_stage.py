@@ -408,17 +408,17 @@ reword('Interface\\AddOns\\Ascension_ChallengesUI\\ChallengesUI.xml', [
      '                    <Anchor point="LEFT" relativeTo="$parentTab3" relativePoint="RIGHT" x="-16"/>\n', 1),
 ], 'Trials window without the Trial Architect tab buttons; Gamemodes is tab 4')
 # A3 Vanity store: Seasonal Points counter (item 97397, not used on Atherion; spending it is refused by the server) and
-#    the Seasonal / Azzar Faire filters (VanityCollection.dbc: 257 "Seasonal Reward" rows, 581 Azzar Faire rows; no
-#    source for either on Atherion). Filters are matched by flag, not by position.
+#    the Seasonal filter (VanityCollection.dbc: 257 "Seasonal Reward" rows, no source on Atherion). The Azzar Faire
+#    filter stays (581 rows, the Faire is restored; the items are earned there, the store price is 0, CA-12).
+#    Filters are matched by flag, not by position.
 reword('Interface\\AddOns\\Ascension_VanityCollection\\VanityStore.lua', [
     ('\t{ name = SEASONAL, flag = Enum.VanityCategory.Seasonal },\n', '', 1),
-    ('\t{ name = AZZAR_FAIRE, flag = Enum.VanityCategory.AzzarFaire },\n', '', 1),
     ('\tOpenStoreCollectionToCategory(Enum.VanityCategory.Seasonal)\nend)\n',
      '\tOpenStoreCollectionToCategory(Enum.VanityCategory.Seasonal)\nend)\n'
      '-- Atherion: no Seasonal Points\n'
      'Store.SPCounter_BackgroundTexture:Hide()\nStore.SPCounter_Icon:Hide()\nStore.SPCounter_Text:Hide()\n'
      'Store.SPCounterHintButton:Hide()\n', 1),
-], 'vanity store without Seasonal Points and the Seasonal / Azzar Faire filters')
+], 'vanity store without Seasonal Points and the Seasonal filter')
 # A4 Character Advancement: Share Build copied an ascension.gg/v2/builder link (CharacterAdvancementUtil.GetBuildWebURL)
 reword('Interface\\AddOns\\Ascension_CharacterAdvancement\\CharacterAdvancement.xml', [
     ('                            <Button name="$parentShareBuildButton"',

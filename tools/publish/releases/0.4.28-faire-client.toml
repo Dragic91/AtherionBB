@@ -1,0 +1,27 @@
+# Client patch 0.4.28: 0.4.27 (transmog full sets) + ZYBB rebuilt: kart-exit energy bar guard (f8a359c), Azzar Faire achievement category and Vanity Store filter shown again (CA-12).
+schema = 1
+version = "0.4.28"
+channel = "test"
+minimumLauncherVersion = "0.1.0"
+clearCache = true
+notes = "Azzar Faire: achievements and the Vanity filter are back, no error when leaving the race kart. Sets tab: only complete sets, more helms, no boxed boots."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "e37b92f"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.28"   # Data/patch-ZYBB.MPQ (rebuilt) + patch-ZYBT..ZYBY + ZYBZ + ZYCA from 0.4.27 (hard links)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"dxvk.conf" = "user-editable"

@@ -66,7 +66,7 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
 
 ## Known limits (not failures)
 
-- Achievement category and vanity filter stay hidden in client 0.4.25 until the next client release (CA-12).
+- Achievement category and Vanity Store filter: shown again from client 0.4.28 (stable seq 20, 2026-11-26; CA-12).
 - 38 completion texts, the coin price and the coin vendor are ours (no source); see AZZAR-FAIRE.md.
 - The six package Ladders are not spawned (none in any source).
 

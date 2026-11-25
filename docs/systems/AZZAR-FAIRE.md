@@ -107,8 +107,8 @@ keeps what was found and where it came from.
 ## Still open
 
 - In-game passes: runs 1-5 in AZZAR-FAIRE-INGAME.md. Still open there: a human-steered Rainbow Race finish.
-- Client: the 0.4.11 hide of the Azzar Faire achievement category and vanity filter (OWNER-DECISIONS CA-12) must be
-  lifted in the next client release, which waits for bb-publish (Smart App Control, owner).
+- Client 0.4.28 (stable seq 20, test seq 31, 2026-11-26): the Azzar Faire achievement category and Vanity Store filter
+  are shown again (CA-12) and the kart-exit energy bar guard ships (f8a359c).
 - Mini-game entry coins: 1 Azzar Faire Coin per game, sold by Nix Winncket at the Raffle Stand (price and vendor
   INFERRED; live charged coins, no source holds the price).
 - The six package Ladders 2300182-2300187 are not spawned anywhere (live: type 1 buttons); their empty SmartAI flag is
