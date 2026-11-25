@@ -87,3 +87,29 @@ NOT PASSED:
   Crash reports: client Errors-archive-20261124.
 Screenshots: owner Desktop 'Azzar Faire in-game test 2026-11-24' (35, numbered).
 
+
+Run 1 follow-up (2026-11-25): both client crashes were Discord's overlay, not Faire data. Discord started 20:46, hooked
+the running client 20:47 (discord_hook.log) and the vendor crash came 3 minutes later inside that hooked process; every
+later start hung or crashed when the hook loaded the Ultra-HD DXVK d3d11.dll ~35 s in. Fixed in the launcher (d3d11.dll
+kept as .DISABLED; LAUNCHER.md launch step 3).
+
+## Run 2 (2026-11-25, gate57 build e35be133b, same throwaway, real client with Discord running)
+
+PASS: client stable (login, character select, world) with Discord's hook in; Nix Winncket's vendor opens, every item's
+tooltip shows (Azzar Faire Coin 'The official coin of the Azzar Faire to access the mini-games!', Lucky Box); coin
+bought for 50 tickets ('Are you sure you wish to exchange 50 Azzar Faire Ticket', 'You receive item: Azzar Faire
+Coin'); Brumm takes the coin ('[Azzar Faire] You paid 1 Azzar Faire Coin to play Rainbow Race') and sends the player to
+the grid; ready check, Brumm's 'Gentlemen, start your engines!', countdown, kart, coins on the track, standings, 'Back
+on the track!' respawn after a fall; Mojojuju 'A Tipsy Destiny': new progress text ('Da spirits be thirsty, Azzarfaire.
+Where be dat beer?'), new completion text, rewards (57 silver, 100 tickets, 800 Runes of Atherion), next quest offered.
+FOUND AND FIXED (core b63087d11, gated next):
+- Azzar Faire Coin icon was a red question mark: its display 141229 is not in the client's ItemDisplayInfo.dbc. It now
+  uses the Faire's Gizmo coin icon (140934). Audit of all 576 items the Faire hands out (vendors, quests, creature and
+  chest loot): no other missing display.
+- '#leave' on the Rainbow Race track was also answered by the Duck Hunt script (all games share map 960): the racer
+  landed at Takk. The Duck Hunt hatch now answers only within 120 yd of its arena; regression azzar-faire-race-leave.
+OBSERVED (client UI, no gameplay effect): leaving the race raised one Lua error in the client's FrameXML
+(UnitFrame.lua:718 UnitFrameEnergyBar_Update: UnitClassMask returns nil while the player frame still points at the
+vehicle). It is caught by the client's error collector; a respawn mid-race (also a kart drop) does not raise it.
+NOT DONE: a human-steered Rainbow Race finish (screenshot latency is too high to steer; owner to try).
+Screenshots 36-49 in the same Desktop folder.
