@@ -193,8 +193,8 @@ Arcane Encounter), '#leave' mid-match brought the player back to Mizzle with the
 FOUND AND FIXED: the solo leave ended the match within the 1.5 s the leaver stays a member, and finish() still sent
 the leaver 'Nobody survived the A.B.Y.S.S.' and 'The match is over. Back to the Faire in a few seconds.' and gave the
 battle credit (The First Descent). tell() and finish() now skip a leaving member (core 3e7c8fa45); abyss-leave asserts
-both lines stay away. Focused verify 20261125-172418 PASSED (4/4); merged e37b92f67, gate61 running.
+both lines stay away. Focused verify 20261125-172418 PASSED (4/4); merged e37b92f67. Gate61 died at 18:42 when WSL idled out (install restored from install.gate-prev, 70-verify PASSED); gate61b 1118/1118 PASSED and deployed 2026-11-25 22:54 (ERROR lines 18810, previous 18823).
 Cleanup: account 113 deleted, 4 account-scoped rows removed, leftover check empty, ultra-hd WTF restored. The console
-level-up earned 'Realm First! Level 60 Hunter' and '... Troll Hunter'; gate61's deploy restarts the realm and frees them.
+level-up earned 'Realm First! Level 60 Hunter' and '... Troll Hunter'; gate61b's deploy restarted the realm and freed them.
 Screenshots 77-79 in the Desktop folder.
 
