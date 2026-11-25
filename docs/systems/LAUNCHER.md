@@ -179,7 +179,10 @@ Launch sequence (all steps logged; any failure → `Error` with the step name):
 2. If `autoCheckUpdates` and online: fast plan (§3.5). If changes → update first; if `autoLaunchAfterUpdate` is false,
    stop after the update (CoA §5 parity). Offline: fast verify against `state.json` only.
 3. Apply graphics toggles (`graphicsCompatibility` → `d3d9.dll`⇄`.DISABLED`; `disableGraphicsEnhancements` →
-   `dxgi.dll`⇄`.DISABLED`). Error if both twins exist (CoA §3 parity).
+   `dxgi.dll`⇄`.DISABLED`; `d3d11.dll` → `.DISABLED` always). Error if both twins exist (CoA §3 parity). The Ultra-HD
+   pack's DXVK `d3d11.dll` is never loaded by the d3d9 client, but Discord's overlay hook loads it from the game folder
+   about 35 s after start and its Vulkan device hangs the client (seen 2026-11-25); with it disabled the hook loads the
+   system `d3d11.dll` and the overlay works.
 4. `clearCacheOnLaunch` or a pending `clearCache` flag from the last release → delete `<profile>\Cache\` after checking
    it holds no reparse points.
 5. Realmlist: resolve the host (§2.4); rewrite every `set realmlist …` line (case-insensitive) in root `realmlist.wtf`
@@ -438,6 +441,7 @@ downloadBytes, stageBytes, needsUpdate}`.
    - **Slow path**: size equal and full SHA-256 equal → up to date; refresh fingerprint.
    - Player keeps (mode `update` only): `X.MPQ` missing and `X.MPQ.DISABLED` present (or the reverse) → keep (toggle);
      `d3d9.dll`/`dxgi.dll` missing with `.DISABLED` present → keep (also in repair when the matching setting is on);
+     `d3d11.dll` missing with `.DISABLED` present → keep in update and repair (always disabled, launch step 3);
      any other `*.dll` (not `required`) with a different hash → keep "player customisation"; `user-editable` differing
      from S's hash → keep.
    - Otherwise → `add` (missing) or `replace` (differs).
@@ -528,6 +532,7 @@ Each step is idempotent so recovery may itself crash and run again.
 | `Cache\` | never in a manifest; cleared only by setting, manual action, or `clearCache` release flag |
 | `Screenshots\`, `Logs\`, `Errors\` | untouched; read by diagnostics export only |
 | `*.MPQ.DISABLED`, `d3d9/dxgi.dll.DISABLED`, custom DLLs | kept on update, restored by repair (with confirmation) |
+| `d3d11.dll.DISABLED` | always kept (update and repair); the launch step renames a fresh `d3d11.dll` to it |
 | retired files | removed via `deletes[]` or the obsolete rule, only when unmodified; modified → `preserved\` |
 | uninstall of a profile | removes owned files + `.bronzebeard\`; asks separately for WTF/Screenshots/AddOns (default keep) |
 

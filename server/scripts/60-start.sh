@@ -55,7 +55,7 @@ else
   session "$TMUX_AUTH" && tmux kill-session -t "=$TMUX_AUTH"
   [[ -f "$LOGS_DIR/auth.out" ]] && mv -f "$LOGS_DIR/auth.out" "$LOGS_DIR/auth.out.prev"
   log "starting authserver (port $AUTH_PORT)"
-  tmux new-session -d -s "$TMUX_AUTH" -c "$BIN_DIR" \
+  tmux_new -d -s "$TMUX_AUTH" -c "$BIN_DIR" \
     "./authserver -c $(printf %q "$ETC_DIR/authserver.conf") 2>&1 | tee -a $(printf %q "$LOGS_DIR/auth.out")" 9>&-
   tmux set-option -t "=$TMUX_AUTH:" remain-on-exit on >/dev/null
   sleep 2; running authserver || die "authserver exited — see $LOGS_DIR/auth.out"
@@ -76,7 +76,7 @@ cmd="env$envargs ./worldserver -c $(printf %q "$ETC_DIR/worldserver.conf") 2>&1 
 
 log "starting worldserver (realm $REALM_ID '$REALM_NAME', port $WORLD_PORT) with:"
 realm_env_pairs | sed 's/^/   /'
-tmux new-session -d -s "$TMUX_WORLD" -x 200 -y 50 -c "$BIN_DIR" "$cmd" 9>&-
+tmux_new -d -s "$TMUX_WORLD" -x 200 -y 50 -c "$BIN_DIR" "$cmd" 9>&-
 tmux set-option -t "=$TMUX_WORLD:" remain-on-exit on >/dev/null
 
 # First boot imports the world package and can take 5–30 minutes. Wait for readiness.

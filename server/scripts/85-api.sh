@@ -115,7 +115,7 @@ cmd_start() {
   if tmux has-session -t "=$TMUX_API" 2>/dev/null; then log "bb-api already running (tmux $TMUX_API)"; return 0; fi
   mkdir -p "$LOGS_DIR"
   api_env
-  tmux new-session -d -s "$TMUX_API" \
+  tmux_new -d -s "$TMUX_API" \
     "env BB_ENV_FILE='$BB_ENV_FILE' BB_API_ENV_FILE='$BB_API_ENV_FILE' BB_SERVER_DIR='$BB_SERVER_DIR' RUN_DIR='$RUN_DIR' BB_API_CONFIG='$BB_API_CONFIG' '$BIN' serve 2>&1 | tee -ia '$API_LOG'"
   local i
   for i in $(seq 1 30); do

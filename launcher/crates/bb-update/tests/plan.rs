@@ -137,6 +137,27 @@ fn graphics_toggles_follow_settings_in_repair() {
 }
 
 #[test]
+fn dxvk_d3d11_stays_disabled_in_update_and_repair() {
+    let d = tmp();
+    let mut files = base_files(7);
+    files.push(FixFile::new("d3d11.dll", det_bytes(52, 700)));
+    let m = manifest_for("test", "1.0.0", 1, &files);
+    install(d.path(), &m, &files);
+    let f = rel_path(d.path(), "d3d11.dll");
+    std::fs::rename(&f, f.with_extension("dll.DISABLED")).unwrap();
+    for mode in [PlanMode::Update, PlanMode::Repair] {
+        let mut i = input(d.path(), &m, "pristine");
+        i.mode = mode;
+        let p = plan_of(&i);
+        assert_eq!(
+            keep_reason(&p, "d3d11.dll"),
+            Some(KeepReason::GraphicsToggle)
+        );
+        assert!(p.add.is_empty() && p.delete.is_empty(), "{p:?}");
+    }
+}
+
+#[test]
 fn player_dll_kept_required_dll_restored() {
     let d = tmp();
     let mut files = base_files(6);

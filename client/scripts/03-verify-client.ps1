@@ -51,6 +51,7 @@ else {
   foreach ($r in Import-Csv $manifest) {
     if ($r.Path -match $allowed) { continue }
     $p = Join-Path $ClientDir $r.Path
+    if ($r.Path -match '^(d3d9|dxgi|d3d11)\.dll$' -and -not (Test-Path -LiteralPath $p) -and (Test-Path -LiteralPath "$p.DISABLED")) { $p = "$p.DISABLED" }
     if (-not (Test-Path -LiteralPath $p)) { $missing++; if ($missing -le 10) { Warn "missing: $($r.Path)" }; continue }
     $fi = Get-Item -LiteralPath $p
     if ($fi.Length -ne [int64]$r.Size) { $changed++; if ($changed -le 10) { Warn "size changed: $($r.Path)" }; continue }

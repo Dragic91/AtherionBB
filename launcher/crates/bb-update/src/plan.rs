@@ -113,7 +113,7 @@ pub enum KeepReason {
     UpToDate,
     /// Player renamed `X.MPQ` / `X.dll` to `.DISABLED`.
     Toggle,
-    /// d3d9/dxgi disabled by the matching setting.
+    /// d3d9/dxgi disabled by the matching setting, or the always-disabled DXVK d3d11.dll.
     GraphicsToggle,
     /// A non-required DLL replaced by the player.
     PlayerDll,
@@ -299,7 +299,8 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
             if tmode != Mode::Required && tmode != Mode::Seed && twin_exists {
                 let name = file_name_lower(&t.path);
                 let gfx = (name == "d3d9.dll" && input.graphics.d3d9_off)
-                    || (name == "dxgi.dll" && input.graphics.dxgi_off);
+                    || (name == "dxgi.dll" && input.graphics.dxgi_off)
+                    || name == "d3d11.dll";
                 if gfx {
                     keep.push(Keep {
                         path: t.path.clone(),

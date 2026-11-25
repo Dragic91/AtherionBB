@@ -198,7 +198,7 @@ ensure() {
       log "watchdog: $(systemctl --user is-active "$WATCHDOG_UNIT") ($WATCHDOG_UNIT)" ;;
     tmux)
       if tmux has-session -t "=$TMUX_WATCHDOG" 2>/dev/null; then log "watchdog: tmux session $TMUX_WATCHDOG running"; return 0; fi
-      tmux new-session -d -s "$TMUX_WATCHDOG" -c "$SERVER_DIR" \
+      tmux_new -d -s "$TMUX_WATCHDOG" -c "$SERVER_DIR" \
         "env BB_ENV_FILE=$(printf %q "$ENV_FILE") $(printf %q "$SCRIPTS_DIR/62-watchdog.sh") run" 8>&- 9>&-
       log "watchdog: started in tmux session $TMUX_WATCHDOG" ;;
     *) warn "BB_WATCHDOG=$BB_WATCHDOG: expected off, systemd or tmux"; return 1 ;;

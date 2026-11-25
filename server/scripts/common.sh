@@ -139,6 +139,17 @@ live_pids() {  # live_pids <authserver|worldserver>
 }
 running() { [[ -n "$(live_pids "$1")" ]]; }
 
+# A tmux server started from a systemd unit (a gate run with systemd-run, a tool shell) lives in that unit's cgroup and
+# is killed with everything in it when the unit ends: the realm went down the second gate57 finished (2026-11-25 00:08:41).
+# Sessions are therefore created from their own transient scope, which outlives the caller; plain tmux without systemd.
+tmux_new() {  # tmux_new <tmux new-session arguments…>
+  if command -v systemd-run >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
+    systemd-run --user --scope --quiet --collect -- tmux new-session "$@"
+  else
+    tmux new-session "$@"
+  fi
+}
+
 # Refuse to touch a tmux session that hosts an authserver/worldserver of ANOTHER install (other $BIN_DIR): two installs
 # with the same BB_TMUX_PREFIX would otherwise stop or kill each other's servers (P14.4).
 guard_session() {  # guard_session <session>
