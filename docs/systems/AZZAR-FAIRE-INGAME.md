@@ -132,3 +132,43 @@ Cleanup: account AZZTEST and character Azzarfaire deleted (console 'account dele
 (appearance/vanity collection, friend migration, instance times), WTF account folders and config backups removed from
 both client folders, realm restarted gracefully (70-verify PASSED) to drop the test's Realm First! entries.
 Screenshots 50-56 in the same Desktop folder ('00 READ ME.txt' marks 01-49 as the snapshot client).
+
+## After run 3 (2026-11-25): every mini-game's entry and '#leave', A.B.Y.S.S. solo entry, kart-exit UI error
+
+- Scenarios azzar-faire-{duck-hunt,shadow-eye,bullet-romper,vertical-ascent,wonka-wonka,abyss}-leave (core 5c8559562):
+  each game takes the entry coin from its Faire host's first option, puts the player in the game, and '#leave' sends
+  them back to map 909 with no other game's chat prefix. Duck Hunt, Shadow Eye, Bullet Romper, Vertical Ascent and
+  Wonka Wonka passed on the first run.
+- FOUND AND FIXED: A.B.Y.S.S. alone took the coin and then did nothing. Map 968 is a raid map (Map.dbc) and the core
+  refuses a player without a raid group, so the paid teleport was refused and the player stayed at Mizzle. Live starts
+  a match 'with the current players'. The core now waives the raid-group rule for map 968 on entry and on login inside
+  it (src/server/game/Maps/AscensionAzzarFaireMaps.h; MapMgr::PlayerCannotEnter, Player::CheckInstanceLoginValid);
+  the script's 'turn on GM mode' notice is gone. The scenario asserts a solo player is still inside after the core's
+  60 s raid-group timer. Focused verify VERIFY ALL: PASSED 20261125-103957 (source, build, unit, 7/7 leave
+  scenarios); merged as 151bffded, gate59.
+- FIXED (client, repo f8a359c): the kart-exit Lua error. client/framexml/Atherion_UnitFrameGuards.lua gives
+  UnitFrameEnergyBar_Update the no-class-mask guard UnitFrameRageBar_Update already has; patch-B unchanged. Ships in
+  patch-ZYBB with the next client release.
+- As designed: the race lobby repeats 'Every player must be ready before the round can start.' every ~4 s.
+- Still open: a human-steered Rainbow Race finish (lap progress counts neighbouring track points, so a teleport cannot
+  stand in for driving).
+
+## Run 4 (2026-11-25, gate59 build 151bffded, Atherion client profiles\ultra-hd, Discord running)
+
+Gate59: 1116/1117 on the first pass (trollbane-paragons-spawned, the non-Faire combat flake of gate57, passed on its
+isolated rerun 20261125-134117), GATE: PASSED, deployed 14:44, 70-verify PASSED.
+Throwaway AZZTEST (id 112) / Azzarabyss (Dwarf Hunter, level 60 by console), GM off for every entry.
+PASS on the Atherion client, each with one Azzar Faire Coin taken and '#leave' answered only by its own game:
+- A.B.Y.S.S. alone (Mizzle): 'You paid 1 Azzar Faire Coin to play A.B.Y.S.S.', the queue, 'Game will start in 10
+  seconds with the current players', then a full match (HUD '1 Players Remaining', 'End of Game 5:34', vortex
+  transform and bar, Flickering Naaru zones). The raid-map fix works live.
+- Duck Hunt (Takk), Shadow Eye (Snagg), Bullet Romper (Rikky), Vertical Ascent (Belle), Wonka Wonka (Otto Wonka):
+  arena or lobby reached, host text and instructions shown, '[...] Back to the Faire you go!' back at the host.
+FOUND AND FIXED: leaving A.B.Y.S.S. mid-match also printed 'You fell into the abyss. Lives left: 2.': sendHome took
+the hover auras 500 ms before the teleport and the match tick counted the drop as a fall (and moved the player to a
+tile). A leaving member is no longer active (core 77234a1b0). abyss-leave now leaves two seconds into a running match
+and asserts no fall; the raid-timer check is its own scenario, abyss-solo-stays. Focused verify VERIFY ALL: PASSED
+20261125-140502; merged 8ab5eb254, gate60.
+Cleanup: AZZTEST and Azzarabyss deleted, 7 account-scoped rows removed (checked empty across every account column),
+ultra-hd WTF config restored and the account folder removed; gate60's deploy restarts the realm (Realm First! entries).
+Screenshots 57-76 in the Desktop folder.
