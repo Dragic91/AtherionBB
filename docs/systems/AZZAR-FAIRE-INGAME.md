@@ -93,7 +93,11 @@ the running client 20:47 (discord_hook.log) and the vendor crash came 3 minutes 
 later start hung or crashed when the hook loaded the Ultra-HD DXVK d3d11.dll ~35 s in. Fixed in the launcher (d3d11.dll
 kept as .DISABLED; LAUNCHER.md launch step 3).
 
-## Run 2 (2026-11-25, gate57 build e35be133b, same throwaway, real client with Discord running)
+## Run 2 (2026-11-25, gate57 build e35be133b, same throwaway, Discord running)
+
+Client note: runs 1 and 2 used game\client, the pristine CoA extraction snapshot (patch-Z/ZG only, 'Project Descension'
+login), not the player client. Their server-side results hold; the visuals were re-checked on the Atherion client in
+run 3.
 
 PASS: client stable (login, character select, world) with Discord's hook in; Nix Winncket's vendor opens, every item's
 tooltip shows (Azzar Faire Coin 'The official coin of the Azzar Faire to access the mini-games!', Lucky Box); coin
@@ -113,3 +117,18 @@ OBSERVED (client UI, no gameplay effect): leaving the race raised one Lua error 
 vehicle). It is caught by the client's error collector; a respawn mid-race (also a kart drop) does not raise it.
 NOT DONE: a human-steered Rainbow Race finish (screenshot latency is too high to steer; owner to try).
 Screenshots 36-49 in the same Desktop folder.
+
+## Run 3 (2026-11-25, gate58 build 2956f41d3, Atherion client profiles\ultra-hd, Discord running)
+
+Client: the launcher's ultra-hd profile (patch-ZYBB + ZYBT..ZYCA), d3d11.dll set to .DISABLED as the launcher does.
+PASS: Atherion login and character select; world entry and play with Discord's hook in (no hang); Nix Winncket's shop
+shows the Azzar Faire Coin with the gold Faire coin icon (was a red question mark); Brumm's gossip; with GM off the entry
+fee is taken ('[Azzar Faire] You paid 1 Azzar Faire Coin to play Rainbow Race') and the player lands on the grid;
+'#leave' in the race lobby answers '[RACE] Back to the Faire you go!' and returns the player to Brumm, with no
+'[Duck Hunt]' line.
+As designed: 'Every player must be ready before the round can start.' repeats every ~4 s in the lobby until everyone is
+ready (azzar-rainbow-race.lua lobby state, live 0:29-0:41).
+Cleanup: account AZZTEST and character Azzarfaire deleted (console 'account delete'), 7 account-scoped rows removed
+(appearance/vanity collection, friend migration, instance times), WTF account folders and config backups removed from
+both client folders, realm restarted gracefully (70-verify PASSED) to drop the test's Realm First! entries.
+Screenshots 50-56 in the same Desktop folder ('00 READ ME.txt' marks 01-49 as the snapshot client).
