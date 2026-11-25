@@ -184,3 +184,17 @@ uses VanityCollection.dbc, and there all 581 items carry 0 in the Bazaar Token f
 control) and in the other two price fields. The items are already unbuyable in the Vanity Store here; nothing to port.
 No other upstream commit touches Faire paths (lua_scripts/azzar-faire, dawnrise, faire SQL).
 
+## Run 5 (2026-11-25, gate60 build 8ab5eb254, Atherion client profiles/ultra-hd)
+
+Throwaway AZZTEST (id 113) / Azzarabyss (Troll Hunter, level 60 by console), GM off, one coin.
+PASS: Mizzle took the coin, the solo queue started the match (HUD '1 Players Remaining', 'End of Game 5:53', opponent
+Arcane Encounter), '#leave' mid-match brought the player back to Mizzle with the Abyss spells unlearned and no
+'You fell into the abyss' line: the gate60 fix holds live.
+FOUND AND FIXED: the solo leave ended the match within the 1.5 s the leaver stays a member, and finish() still sent
+the leaver 'Nobody survived the A.B.Y.S.S.' and 'The match is over. Back to the Faire in a few seconds.' and gave the
+battle credit (The First Descent). tell() and finish() now skip a leaving member (core 3e7c8fa45); abyss-leave asserts
+both lines stay away. Focused verify 20261125-172418 PASSED (4/4); merged e37b92f67, gate61 running.
+Cleanup: account 113 deleted, 4 account-scoped rows removed, leftover check empty, ultra-hd WTF restored. The console
+level-up earned 'Realm First! Level 60 Hunter' and '... Troll Hunter'; gate61's deploy restarts the realm and frees them.
+Screenshots 77-79 in the Desktop folder.
+
