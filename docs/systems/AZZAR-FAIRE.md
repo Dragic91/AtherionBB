@@ -116,8 +116,8 @@ keeps what was found and where it came from.
 - Return to the Azzar Faire 365424 is not a player spell (INFERRED from its row): a teleport with no description,
   cast time index 1, sitting with Azzar Fair Dismount 365405 and Teleport Azzar Aura 365425, the mini-game exit
   helpers; our scripts' exits teleport back to the host themselves (sendHome), so the exit path is covered.
-- Portal: Azzar Faire 364768 stays out: its reagent 818045 exists in no item table or capture, so live could not have
-  cast it; live closed the Faire portals on 2026-09-02. Mechanical Wings 364681 is the aura of 364739
+- Portal: Azzar Faire 364768 stays out: its reagent 818045 exists in no item table or capture (checked 2026-11-26: not
+  among the 602,895 rows of Item.dbc, not in the item cache, not in item_template), so live could not have cast it; live closed the Faire portals on 2026-09-02. Mechanical Wings 364681 is the aura of 364739
   (trigger effect), taught by item 559512 (sold by 371962, in the Lucky Box 559842): covered.
 
 ## Spawn placement (2026-11-24)
