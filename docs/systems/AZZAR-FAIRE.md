@@ -45,7 +45,7 @@ Generators (Bronzebeard repo): `refs/parity/tools/azzar_gen.py`, `azzar_quests.p
 
 ## Open inventory (not in the package, found in the live data)
 
-Status 2026-11-25: every entry below except the three cosmetic spells is built (see the table above); the list
+Status 2026-11-25: every entry below except two cosmetic spells is built (see the table above); the list
 keeps what was found and where it came from.
 
 - **Snail race: cancelled on live, nothing to build.** Betty's live gossip (npc text 1200151, CoA cache): "I had designed a
@@ -113,8 +113,10 @@ keeps what was found and where it came from.
   INFERRED; live charged coins, no source holds the price).
 - The six package Ladders 2300182-2300187 are not spawned anywhere (live: type 1 buttons); their empty SmartAI flag is
   cleared (after gate54).
-- Cosmetic spells without a teaching item in any source: Mechanical Wings of the Azzar Faire 364681, Portal: Azzar
-  Faire 364768, Return to the Azzar Faire 365424.
+- Cosmetic spells without a teaching item in any source: Portal: Azzar Faire 364768 (reagent 818045, not in any item
+  table) and Return to the Azzar Faire 365424 (teleport with no target row). Live closed the Faire portals on
+  2026-09-02 and no capture shows either spell taught; left out. Mechanical Wings 364681 is the aura of 364739
+  (trigger effect), taught by item 559512 (sold by 371962, in the Lucky Box 559842): covered.
 
 ## Spawn placement (2026-11-24)
 
