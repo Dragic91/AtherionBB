@@ -38,12 +38,15 @@ coa-db (db.exil.es) is behind a bot wall and is not used. The exiles-db export a
 | Mini-game achievements without criteria: 27 Vertical Ascent course, 5 Bullet Romper, 2 Duck Hunt | Lua | done |
 | Small events: troll dancers Keerih / Ladamba / Draash, emote achievement targets, Cursed Vrykul Ruins corruption, Gluttony, Cleanin' da Faire (trash and mugs unlocked as on live), Hidden Stories, Ruined Cathedral, Protect That Skin | `rev_20261124_08/09`, `azzar-faire-island.lua` | done |
 | Vendor options: Wixie and the Noggenfogger Dealer (menus had no vendor option) | `rev_20261124_01` | done |
-| In progress: Demented / Mourning guardians; A.B.Y.S.S. five more entities; Infested Ruins memory scene | agents | running |
+| Demented / Mourning guardians; A.B.Y.S.S. five more entities; Infested Ruins memory scene | `rev_20261124_07/10/11`, Lua | done |
 
 Generators (Bronzebeard repo): `refs/parity/tools/azzar_gen.py`, `azzar_quests.py`, `azzar_templates.py`,
 `azzar_mapscan.py` (map-909 terrain: area, ground and liquid per point).
 
 ## Open inventory (not in the package, found in the live data)
+
+Status 2026-11-25: every entry below except the three cosmetic spells is built (see the table above); the list
+keeps what was found and where it came from.
 
 - **Snail race: cancelled on live, nothing to build.** Betty's live gossip (npc text 1200151, CoA cache): "I had designed a
   magnificent attraction: a snail race where visitors could place bets. But, due to issues with time and budget cuts, it was
@@ -53,13 +56,16 @@ Generators (Bronzebeard repo): `refs/parity/tools/azzar_gen.py`, `azzar_quests.p
   Darkness, Stone Crushing, Rift of the Void) and Awakened Mourning Guardian 372118 (Bell/Frost Zone/Portal/Trigger
   99616-99620; Fury of the Frozen Wind, Icy Storm, Cry of Cold); Infested Ruins (Elahara, Yth'qwa; Void Zone/Claw/Frenzy,
   holy pillars); Memory Guardians of Eyirhold (Eyir, Death, Elahara); Cursed Vrykul Ruins (Corruption of the Sleeper
-  255850); the Azzarita boss (Alva / Tipoth, spells 255574-255583); spider cocoons with Drunken Revelers 372199.
+  255850); spider cocoons with Drunken Revelers 372199.
 - **A.B.Y.S.S.**: five more bosses (Flickering Naaru 99765, Animatronic Gizmo 99766, Sentient Tempest 99767, Bwonsamdi
   99768, Arcane Conjurer 99789) and their helpers; achievements A.B.Y.S.S.: Ultimate Champion, Master V and others are not
   in our client's Achievement.dbc.
 - **Difficulties**: Duck Hunt / Shadow Eye / Bullet Romper Hardcore I-III achievements exist; the scripts have no modes.
 - **Hidden objects**: 7 Ancient Tablets, 6 Secret Vessels ("Vasse" on live), Ancient Troll Chest, Yth'qwa fossil: no
   spawns, no position source.
+- **Not Faire content: the 'Azzarita' spells 255574-255583.** They belong to Alva (97700 / 297700 / 397700), the
+  Frozen Reach boss (db.ascension.gg npc 97700); her only spawns here are the devmap model gallery on map 929. Nothing
+  of hers was on Dawnrise Island; nothing to build.
 - **Broken Dreams: not live Faire content, removed.** The nine portals came with the post-shutdown "Broken Dreams"
   archive patch (2026-09-06, which unlocked unreleased content); their maps hold no spawns in any source, so the
   package's portal ring led into empty maps and is removed (rev_20261124_02). Vendors Gazlow / Tinkz / Ratchik and their
@@ -96,20 +102,19 @@ Generators (Bronzebeard repo): `refs/parity/tools/azzar_gen.py`, `azzar_quests.p
   - Corruption of the Sleeper cannot be self-cast: stacks as auras, Embraced by the Sleeper at 20;
   - INFERRED spawns 0.5-2.7 yd off the floor: server-measured heights (`refs/parity/AZZAR-ground-gaps.tsv`);
   - Mizzle's quest-giver flag, package credit templates' unit class.
-- Release gate gate54 on `088edfb5a` (bronzebeard/main with the Faire): running.
+- Release gates: the Faire went live with gate55; latest gate61b on `e37b92f67`, 1118/1118 PASSED, deployed 2026-11-25.
 
 ## Still open
 
-- In-game pass on a throwaway character (every NPC, vendor, quest, mini-game, the guardians, the memory scene, the
-  emote achievements, the Demented Guardian's Sceptre drop) after the deploy.
+- In-game passes: runs 1-5 in AZZAR-FAIRE-INGAME.md. Still open there: a human-steered Rainbow Race finish.
 - Client: the 0.4.11 hide of the Azzar Faire achievement category and vanity filter (OWNER-DECISIONS CA-12) must be
   lifted in the next client release, which waits for bb-publish (Smart App Control, owner).
-- Mini-game entry coins (live charged Azzar Faire Coins; price and coin source unknown): free entry until the owner
-  decides.
+- Mini-game entry coins: 1 Azzar Faire Coin per game, sold by Nix Winncket at the Raffle Stand (price and vendor
+  INFERRED; live charged coins, no source holds the price).
 - The six package Ladders 2300182-2300187 are not spawned anywhere (live: type 1 buttons); their empty SmartAI flag is
   cleared (after gate54).
-- Island-wide placement check of the package's own 694 spawns (the runner's ground probe throws on spawns without
-  ground; needs a tolerant probe).
+- Cosmetic spells without a teaching item in any source: Mechanical Wings of the Azzar Faire 364681, Portal: Azzar
+  Faire 364768, Return to the Azzar Faire 365424.
 
 ## Spawn placement (2026-11-24)
 
