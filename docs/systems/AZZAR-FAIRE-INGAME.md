@@ -211,3 +211,21 @@ Two new scenarios run a whole mini-game on the server, without a client:
 
 Focused verify 20261126-065349 PASSED (source 15/15, build, gameplay 5/5 with race-leave, entry-coin and
 wonka-wonka-leave). A human steering the kart in the client is still unchecked; the autopilot proves the server path.
+
+More finish gates (same day, merged c6c8086e0c into bronzebeard/main):
+
+- `azzar-faire-duck-hunt-round`: the full 300 s round with no shots: 'Game Over.', 'Defeat.', round 2 offered, and the
+  unready 60 s lobby sends the player back to Takk.
+- `azzar-faire-bullet-romper-win`: GM `.die` on the Fel Reaver stands for the pilots' shots: 'The Fel Reaver has been
+  broken!', 500 tickets, round 2 offered.
+- `azzar-faire-shadow-eye-win`: '#se time 5' cuts the clock: 'Victory!', 500 tickets, 'Shadow Eye and friends' (90284).
+- `azzar-faire-vertical-ascent-climb`: '#va emerald' + '#va test', teleports through the four heads and the goal:
+  300 tickets and the Emerald Dream achievement (90170). Exclusive in clock_policy (the forced pick is process-global).
+
+FOUND AND FIXED (Bullet Romper v1.56): `seat()` teleported a far pilot to the mecha and seated them in the same tick; the
+mecha became the mover before the teleport ack, the core dropped the ack (it only takes a player mover) and the pilot
+stayed 'being teleported' for the whole game. The pilot is now seated 0.7 s after the teleport. The fix commit
+f0ae849c3c carries a wrong 'revert' message (an amend slip; history is not rewritten).
+
+Focused verify 20261126-071355 PASSED: source 15/15, build, gameplay 27/27 (every azzar-faire scenario). A.B.Y.S.S.
+keeps its solo-stays and leave gates; a full match needs a real opponent group.
