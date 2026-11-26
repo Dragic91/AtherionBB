@@ -241,6 +241,8 @@ in the client: Snagg (shoulders, green shirt, pants, boots), Aldara (black dress
 As designed, not a bug: standing still in the Cursed Vrykul Ruins killed the level-20 character in about 24 s
 (Corruption of the Sleeper, 5 Shadow damage per stack every 2 s, 20 stacks, per the DBC and its tooltip).
 Not covered in the client this run: the glass-shard chain (source audited in Run 7), the corrupted-animal kills.
+Gate66 (bronzebeard/main f7e9692db7, the preset fix merged): source 25, unit 1, harness 166, gameplay 1140/1140
+PASSED, GATE: PASSED, deployed 22:55 with rev_20261126_85 applied, 70-verify PASSED (ERROR lines 18810, unchanged).
 
 ## Run 4 (2026-11-25, gate59 build 151bffded, Atherion client profiles\ultra-hd, Discord running)
 
