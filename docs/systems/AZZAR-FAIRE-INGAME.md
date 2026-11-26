@@ -166,13 +166,48 @@ restored byte for byte. Screenshots: Desktop folder 'Rainbow Race in-client test
   screenshots are too slow to steer). Laps 1/3 01:20.337, 2/3 01:06.967 (best lap, 'final lap' banner), item box
   pickup ('strapped into [Obsidian Fury]'), coin pickups; finish 1st.
 - Rewards on screen and in the database after '.save': 500 Azzar Faire Tickets (558530), 4000 Runes (375250), the
-  Runes milestones, 'Karts and... Friends?!', 'Safe Road' and 'The First Match' (90142).
+  Runes milestones, 'Karts and... Friends?' (90142, the race's first-match achievement) and 'Safe Road'.
 - '#leave' on the podium: '[RACE] Back to the Faire you go!', the player stands beside Brumm on Dawnrise.
 - No client Lua error when leaving the kart (the 0.4.28 UnitFrameEnergyBar_Update guard), no crash log.
 Cleanup: account 114 deleted on the console, 7 account-scoped rows removed (appearance 4, friend migration, instance
 times, vanity), leftover check empty; no Realm First! was earned.
 NOT COVERED: a human hand on the A/D keys. The steering input itself is client-native vehicle movement; the lap
 counting, finish and rewards above ran the player's path.
+
+## Run 7 (2026-11-26, Horde sweep, live build after gate62, client 0.4.28, profile ultra-hd)
+
+Throwaway AZZSWEEP (id 115) / Faireorc (Orc Warrior, level 20 by console), GM off. Account, character, 7 account-scoped
+rows and the WTF folder removed afterwards; Config.wtf restored byte for byte. Screenshots: Desktop folder 'Azzar Faire
+Horde sweep 2026-11-26' (33 shots).
+PASS in the client:
+- Orgrimmar Faire tent: the Promoter offers the Horde 'Azzar Faire' (1650201) with the live text and the Promotional
+  Ticket; the Azzar Faire Portal there counts 'Azzar Faire Portal Used' and lands on Dawnrise Island beside both return
+  portals; 'Welcome to the Glorious Azzar Faire!'; Synix's turn-in pays 100 tickets and 800 Runes ('Starting from
+  Scratch') and offers Goblin Security Screening at once.
+- The Sinister Dance (/dance with the troll dancers), Befriending the One True Owner (/kiss Pipa), Protect That Skin!
+  (own Beach Chair at the Beach Bar), the Ancient Vrykul Cathedral page text.
+FOUND AND FIXED (core, gated as gate64; regressions run through verify_all):
+- Goblin Security Screening never completed for a player standing away from Synix: his SmartAI cast the self-range
+  Scanner Check (255831) at the player, and SMART_ACTION_CAST drops a cast whose target is beyond the spell's range.
+  Run 1 passed only because '.go creature' had put the player inside Synix. He now casts it on himself (rev_..._80);
+  regression azzar-faire-security-screening (Horde and Alliance, 4 yd away).
+- The troll dancers rendered pure white and Snagg (Shadow Eye host) bald and unclothed: 52 non-goblin Faire NPC
+  templates used bare player models without DisplayInfoExtra (live displays 650xxx are not in our client). Each uses a
+  dressed stock NPC display of its race now, festival and civilian looks, INFERRED (rev_..._81).
+- Reading the Remains of an Ancient Monument awarded nothing: as a type 9 text object the client opens its page itself
+  and sends only CMSG_GAMEOBJ_REPORT_USE, which never reaches the island script. It is a goober with the same page now
+  (rev_..._82); regressions azzar-faire-cathedral-reading and azzar-faire-beach-chair. Players with the old object in
+  their WDB cache need a cache clear: the next client release should carry clearCache = true.
+- Balance on the Island (and its repeat) could not be completed: Planting seed needs spell focus 1561, and the templates
+  layer had turned Fertile Soil from that focus into a goober, so every planting failed with REQUIRES_SPELL_FOCUS. It is
+  the focus again (rev_..._83); the spell's own effects give 'Seeds planted' and plant a Dawnrise Sprout. Regression
+  azzar-faire-balance-seeds.
+Audits (server data, 2026-11-26): 32 Faire vendors all stocked (Mizzle's vendor option comes from azzar-abyss.lua);
+63 Faire quests have quest and completion texts, no '???', level 10+, ticket rewards; every creature-credit objective
+and quest item has a source (the glass shards come from Throw Bottle's summoned Glass Shards); every one of the 241
+Faire achievements has a source (85 script-awarded, the rest by credit, quest, item, object, emote or cast). New
+gates: both dailies of each mini-game complete after one match; Hardcore starts for Bullet Romper (Wrathful Fel Reaver,
+Hardcore I), Shadow Eye and Duck Hunt.
 
 ## Run 4 (2026-11-25, gate59 build 151bffded, Atherion client profiles\ultra-hd, Discord running)
 
@@ -225,10 +260,10 @@ Screenshots 77-79 in the Desktop folder.
 Two new scenarios run a whole mini-game on the server, without a client:
 
 - `azzar-faire-race-finish`: coin, grid, ready check with the grid Brumm, three laps, winner's 500 tickets, 4000 Runes
-  and 'The First Match'. The harness cannot steer, so the GM helper `#rr autopilot` (race script v2.3.8) lets the server
-  drive the racer's own kart like a bot kart. Result: 1st in 03:56.259, 0 falls, 56 coins, 17 boxes, 30 items used.
+  and 'Karts and... Friends?' (90142). The harness cannot steer, so the GM helper `#rr autopilot` (race script v2.3.8)
+  lets the server drive the racer's own kart like a bot kart. Result: 1st in 03:56.259, 0 falls, 56 coins, 17 boxes, 30 items used.
 - `azzar-faire-wonka-wonka-round`: coin, `#ready`, the full 480 s game, 'Round 1 is complete', 300 tickets and
-  'The First Match'.
+  'Wonkas and Wonkas!' (90211).
 
 Focused verify 20261126-065349 PASSED (source 15/15, build, gameplay 5/5 with race-leave, entry-coin and
 wonka-wonka-leave). A human steering the kart in the client is still unchecked; the autopilot proves the server path.
