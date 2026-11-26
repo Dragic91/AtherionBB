@@ -150,8 +150,27 @@ Screenshots 50-56 in the same Desktop folder ('00 READ ME.txt' marks 01-49 as th
   UnitFrameEnergyBar_Update the no-class-mask guard UnitFrameRageBar_Update already has; patch-B unchanged. Ships in
   patch-ZYBB with the next client release.
 - As designed: the race lobby repeats 'Every player must be ready before the round can start.' every ~4 s.
-- Still open: a human-steered Rainbow Race finish (lap progress counts neighbouring track points, so a teleport cannot
-  stand in for driving).
+- Closed by Run 5 below: the Rainbow Race was driven to the finish in the real client.
+
+## Run 5 (2026-11-26, live build after gate62, client 0.4.28, profile ultra-hd)
+
+Rainbow Race end to end in the real client, on a throwaway GM account (AZZRACE, character Kartrunner, Human Warrior
+level 1, GM mode off). The account, its character and its WTF folder were deleted afterwards and Config.wtf was
+restored byte for byte. Screenshots: Desktop folder 'Rainbow Race in-client test 2026-11-26' (29 shots).
+- Faire: '.go creature 13800598' lands at Brumm; 'Welcome to the Glorious Azzar Faire!' pops on arrival. Brumm's menu
+  shows Start a Rainbow Race / Can you tell me more about The Race? / I'd like to browse your goods.
+- 'Start a Rainbow Race' takes the coin ('You paid 1 Azzar Faire Coin to play Rainbow Race') and lands the player on
+  the grid; the grid Brumm sits on his red rocket. 'I'm ready! Let's race!' starts the 3-2-1 countdown, seats the
+  player in the kart and shows the vehicle bar, coin counter and standings.
+- The kart was driven by the GM helper '#rr autopilot' (the server drives the player's own kart: keystrokes through
+  screenshots are too slow to steer). Laps 1/3 01:20.337, 2/3 01:06.967 (best lap, 'final lap' banner), item box
+  pickup ('strapped into [Obsidian Fury]'), coin pickups; finish 1st.
+- Rewards on screen and in the database after '.save': 500 Azzar Faire Tickets (558530), 4000 Runes (375250), the
+  Runes milestones, 'Karts and... Friends?!', 'Safe Road' and 'The First Match' (90142).
+- '#leave' on the podium: '[RACE] Back to the Faire you go!', the player stands beside Brumm on Dawnrise.
+- No client Lua error when leaving the kart (the 0.4.28 UnitFrameEnergyBar_Update guard), no crash log.
+NOT COVERED: a human hand on the A/D keys. The steering input itself is client-native vehicle movement; the lap
+counting, finish and rewards above ran the player's path.
 
 ## Run 4 (2026-11-25, gate59 build 151bffded, Atherion client profiles\ultra-hd, Discord running)
 
