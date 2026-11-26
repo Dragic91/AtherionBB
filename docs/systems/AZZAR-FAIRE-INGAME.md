@@ -150,9 +150,9 @@ Screenshots 50-56 in the same Desktop folder ('00 READ ME.txt' marks 01-49 as th
   UnitFrameEnergyBar_Update the no-class-mask guard UnitFrameRageBar_Update already has; patch-B unchanged. Ships in
   patch-ZYBB with the next client release.
 - As designed: the race lobby repeats 'Every player must be ready before the round can start.' every ~4 s.
-- Closed by Run 5 below: the Rainbow Race was driven to the finish in the real client.
+- Closed by Run 6 below: the Rainbow Race was driven to the finish in the real client.
 
-## Run 5 (2026-11-26, live build after gate62, client 0.4.28, profile ultra-hd)
+## Run 6 (2026-11-26, live build after gate62, client 0.4.28, profile ultra-hd)
 
 Rainbow Race end to end in the real client, on a throwaway GM account (AZZRACE, character Kartrunner, Human Warrior
 level 1, GM mode off). The account, its character and its WTF folder were deleted afterwards and Config.wtf was
@@ -169,6 +169,8 @@ restored byte for byte. Screenshots: Desktop folder 'Rainbow Race in-client test
   Runes milestones, 'Karts and... Friends?!', 'Safe Road' and 'The First Match' (90142).
 - '#leave' on the podium: '[RACE] Back to the Faire you go!', the player stands beside Brumm on Dawnrise.
 - No client Lua error when leaving the kart (the 0.4.28 UnitFrameEnergyBar_Update guard), no crash log.
+Cleanup: account 114 deleted on the console, 7 account-scoped rows removed (appearance 4, friend migration, instance
+times, vanity), leftover check empty; no Realm First! was earned.
 NOT COVERED: a human hand on the A/D keys. The steering input itself is client-native vehicle movement; the lap
 counting, finish and rewards above ran the player's path.
 
