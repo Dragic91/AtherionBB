@@ -207,7 +207,13 @@ Audits (server data, 2026-11-26): 32 Faire vendors all stocked (Mizzle's vendor 
 and quest item has a source (the glass shards come from Throw Bottle's summoned Glass Shards); every one of the 241
 Faire achievements has a source (85 script-awarded, the rest by credit, quest, item, object, emote or cast). New
 gates: both dailies of each mini-game complete after one match; Hardcore starts for Bullet Romper (Wrathful Fel Reaver,
-Hardcore I), Shadow Eye and Duck Hunt.
+Hardcore I), Shadow Eye and Duck Hunt; a climb gate for each of the nine Vertical Ascent courses (checkpoints in order,
+goal, 300 tickets, the course achievement).
+- FIXED: the Mysterious Wonka Egg only aged while its owner was online (164 hours played to hatch); like the stock
+  Mysterious Egg with the same 590,400 s it now runs on real time (rev_..._84).
+- Audits: all 21 reward tokens are accepted by a vendor (ItemExtendedCost); Azzar Faire Pathfinder and Welcome to the
+  Glorious Azzar Faire point at island areas with their own exploration bits (no duplicates, within the explored-zones
+  range). Gate65 (2b92433d0b) carries all of it.
 
 ## Run 4 (2026-11-25, gate59 build 151bffded, Atherion client profiles\ultra-hd, Discord running)
 
