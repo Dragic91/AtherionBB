@@ -198,3 +198,16 @@ Cleanup: account 113 deleted, 4 account-scoped rows removed, leftover check empt
 level-up earned 'Realm First! Level 60 Hunter' and '... Troll Hunter'; gate61b's deploy restarted the realm and freed them.
 Screenshots 77-79 in the Desktop folder.
 
+
+## Server-side finish gates (2026-11-26, core bb/dawnrise-azzar-faire b018642da8)
+
+Two new scenarios run a whole mini-game on the server, without a client:
+
+- `azzar-faire-race-finish`: coin, grid, ready check with the grid Brumm, three laps, winner's 500 tickets, 4000 Runes
+  and 'The First Match'. The harness cannot steer, so the GM helper `#rr autopilot` (race script v2.3.8) lets the server
+  drive the racer's own kart like a bot kart. Result: 1st in 03:56.259, 0 falls, 56 coins, 17 boxes, 30 items used.
+- `azzar-faire-wonka-wonka-round`: coin, `#ready`, the full 480 s game, 'Round 1 is complete', 300 tickets and
+  'The First Match'.
+
+Focused verify 20261126-065349 PASSED (source 15/15, build, gameplay 5/5 with race-leave, entry-coin and
+wonka-wonka-leave). A human steering the kart in the client is still unchecked; the autopilot proves the server path.
