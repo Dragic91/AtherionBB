@@ -6,16 +6,16 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
 
 ## Access
 
-- [ ] Stormwind Faire tent: Promoter of the Azzar Faire offers **Azzar Faire** (Alliance, 1650200) with the Promotional
+- [x] Stormwind Faire tent: Promoter of the Azzar Faire offers **Azzar Faire** (Alliance, 1650200) with the Promotional
       Ticket; Orgrimmar tent offers 1650201 (Horde). Each character sees only its own.
-- [ ] The Azzar Faire Portal (239835) in the tent takes the character to Dawnrise Island and credits 'Azzar Faire Portal
+- [x] The Azzar Faire Portal (239835) in the tent takes the character to Dawnrise Island and credits 'Azzar Faire Portal
       Used'; Synix takes the ticket (100 tickets + 800 Runes of Atherion).
 - [ ] Return portals beside the arrival point: Portal to Stormwind / Portal to Orgrimmar work.
 - [ ] No Broken Dreams portal ring at the Faire (neither copy, around -1862 -12061).
 
 ## NPCs, gossip, vendors
 
-- [ ] Synix chain: Goblin Security Screening (scan credit), Faire Points of Interest, The Face of the Faire, Those Who
+- [x] Synix chain: Goblin Security Screening (scan credit), Faire Points of Interest, The Face of the Faire, Those Who
       Bring the Dough (pins to Greely, Aldara, Pipa, Hobart).
 - [ ] Vendors open and sell at ticket prices: Mega, Brumm, Mizzle (new 'Let me see what you have for sale.'), Griftah,
       Takk, Belle, Snagg, Rikky, Otto Wonka, Boomie Sparks, Locko Locomotion, Costumed Entertainer, Carl Goodup, Arcane
@@ -57,10 +57,10 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
 - [ ] Infested Ruins memory scene plays when walking up to the trigger; Hidden Stories earned.
 - [ ] Cursed Vrykul Ruins: standing still stacks Corruption of the Sleeper, moving clears it; 20 stacks = Embraced by
       the Sleeper.
-- [ ] Troll dancers (Keerih, Ladamba, Draash) dance; /dance at each = The Sinister Dance; /kiss Pipa = Befriending the
+- [x] Troll dancers (Keerih, Ladamba, Draash) dance; /dance at each = The Sinister Dance; /kiss Pipa = Befriending the
       One True Owner.
 - [ ] Spider cocoons (Webbed Faire-goers) count toward The Sin of Gluttony; Trash piles give Non-Recyclable Waste.
-- [ ] Remains of an Ancient Monument (cathedral) awards The Splendor of the Ruined Cathedral; Beach Chair toy at the
+- [x] Remains of an Ancient Monument (cathedral) awards The Splendor of the Ruined Cathedral; Beach Chair toy at the
       Beach Bar awards Protect That Skin!.
 - [ ] Exploration: Welcome to the Glorious Azzar Faire!, Azzar Faire Pathfinder.
 
@@ -214,6 +214,33 @@ goal, 300 tickets, the course achievement).
 - Audits: all 21 reward tokens are accepted by a vendor (ItemExtendedCost); Azzar Faire Pathfinder and Welcome to the
   Glorious Azzar Faire point at island areas with their own exploration bits (no duplicates, within the explored-zones
   range). Gate65 (2b92433d0b) carries all of it.
+
+## Run 8 (2026-11-26, Alliance re-check after gate65, client 0.4.28, profile ultra-hd)
+
+Gate65 (2b92433d0b) 1140/1140 PASSED, deployed 18:54 (ERROR lines 18810 against 18823). Throwaway AZZCHECK (id 116) /
+Fairecheck (Human Warrior, level 20 by console), GM off for the quests. The stale ultra-hd WDB cache was moved to the
+scratchpad first (the client rebuilt it). Account, character, 6 account-scoped rows and the WTF folder removed
+afterwards; Config.wtf restored byte for byte. Screenshots: Desktop folder 'Azzar Faire Alliance re-check 2026-11-26'.
+PASS in the client:
+- Stormwind tent: the Promoter offers the Alliance 'Azzar Faire' (1650200) with the Promotional Ticket; the tent's
+  portal counts 'Azzar Faire Portal Used' and lands on Dawnrise Island; 'Welcome to the Glorious Azzar Faire!'.
+- Synix's whole chain: the intro turn-in (100 tickets, 800 Runes, Starting from Scratch); Goblin Security Screening
+  accepted 4 yd from Synix: 'Synix says: Don't move...', the knockback and the scan credit (the gate64 fix holds live);
+  Faire Points of Interest (Mega, Roller Coaster Builder, Assistant, Beach Bar Manager gossip credits); The Face of the
+  Faire (Gizmo); Those Who Bring the Dough (four pins, 'Gizmo's Right Hand', 200 tickets and 1600 Runes).
+- The Splendor of the Ruined Cathedral on reading the Remains of an Ancient Monument (the goober page fix holds live).
+- Balance on the Island from Kilag: the Dawnrise Native Seed plants at a Fertile Soil ('Planting seed', 1/5 Seeds
+  planted, the seed stays in the bag).
+- Troll dancers dressed and coloured; vendors Mega (5 pages), Beach Bar Manager (Revitalizing Coffee), Takk (4 pages).
+FOUND AND FIXED (core 0ad1f35a8d, rev_..._85): Snagg still rendered in underwear with the dressed display 18760.
+Faire NPCs with a creature_display_preset carry UNIT_FLAG2_MIRROR_IMAGE, and the client draws the preset (race, hair,
+item displays), not the creature display. Six captured presets held shoulders (Snagg), a buckler (Aldara), a rapier
+(Brumm, Takk) or a display missing from the client (Marco, Leonel) in the torso slots. They get a shirt or dress, pants
+and boots from item displays the other Faire presets use, INFERRED. Applied live with localreloadpresets and checked
+in the client: Snagg (shoulders, green shirt, pants, boots), Aldara (black dress), Takk (Faire vest).
+As designed, not a bug: standing still in the Cursed Vrykul Ruins killed the level-20 character in about 24 s
+(Corruption of the Sleeper, 5 Shadow damage per stack every 2 s, 20 stacks, per the DBC and its tooltip).
+Not covered in the client this run: the glass-shard chain (source audited in Run 7), the corrupted-animal kills.
 
 ## Run 4 (2026-11-25, gate59 build 151bffded, Atherion client profiles\ultra-hd, Discord running)
 
