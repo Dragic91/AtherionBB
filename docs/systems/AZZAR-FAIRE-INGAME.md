@@ -229,3 +229,7 @@ f0ae849c3c carries a wrong 'revert' message (an amend slip; history is not rewri
 
 Focused verify 20261126-071355 PASSED: source 15/15, build, gameplay 27/27 (every azzar-faire scenario). A.B.Y.S.S.
 keeps its solo-stays and leave gates; a full match needs a real opponent group.
+
+Gate62 (core c6c8086e0c) 1124/1124 PASSED and deployed 2026-11-26 11:22 (ERROR lines 18810, unchanged). The Bullet Romper
+seat fix and the race autopilot helper are live. `azzar-faire-abyss-survive` ('#ab time 5': 'Survivors win:', 500 tickets,
+90248) verify 20261126-102350 PASSED and merged (scenario only). Every mini-game now has a start-to-end gate.
