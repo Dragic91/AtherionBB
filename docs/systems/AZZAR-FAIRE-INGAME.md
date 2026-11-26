@@ -22,7 +22,7 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
       Projection of Amadeus, Wixie (new vendor option), Master Engineer Grak, Gobish, Betty, Nix Winncket, Noggenfogger
       Dealer (new vendor option), Beach Bar Manager (Revitalizing Coffee).
 - [ ] Reward tokens: a token from an achievement mail is accepted by its NPC (e.g. Token: Golden Spectral Duck at Takk).
-- [ ] Lucky Box (Nix Winncket, 100 tickets): one random reward; What's in the box? earned.
+- [x] Lucky Box (Nix Winncket, 100 tickets): one random reward; What's in the box? earned.
 - [ ] Mysterious Wonka Egg hatches into the Cracked Wonka Egg (590,400 s; test with `.additem` + time skip not available:
       check the item's remaining duration) and the cracked egg gives one of the six Wonkas.
 - [ ] Ticket boxes pay their full amount.
@@ -36,15 +36,15 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
 - [ ] Mini-game dailies (Breaking the Bullet Romper, Shadow Eye, Burnt Rubber and Gasoline, Lead Stuffed Ducks,
       Vertical Ascent, Wonka Wonka!) are daily and complete after one match.
 - [ ] Our Star Attraction (Gizmo) and Facing the A.B.Y.S.S. (Mizzle) complete after an A.B.Y.S.S. battle.
-- [ ] Balance on the Island takes the Dawnrise Native Seed at turn-in.
+- [x] Balance on the Island takes the Dawnrise Native Seed at turn-in.
 
 ## Mini-games
 
 - [ ] Bullet Romper: Normal and Hardcore (Wrathful Fel Reaver) start from Rikky; win gives tickets, credits.
-- [ ] Duck Hunt: Normal and Hardcore from Takk; cannon repair; frog kick on foot (Footfrog Player progress).
-- [ ] Shadow Eye: Normal and Hardcore from Snagg; crystals, revive.
+- [x] Duck Hunt: Normal and Hardcore from Takk; cannon repair; frog kick on foot (Footfrog Player progress).
+- [x] Shadow Eye: Normal and Hardcore from Snagg; crystals, revive.
 - [ ] Rainbow Race (Brumm), Vertical Ascent (Belle, nine courses), Wonka Wonka! (Otto Wonka).
-- [ ] A.B.Y.S.S. (Mizzle): a match starts; entity variants appear at random over several matches; Escapist's Jump and
+- [x] A.B.Y.S.S. (Mizzle): a match starts; entity variants appear at random over several matches; Escapist's Jump and
       Wonka Sprint count.
 - [ ] Every mini-game's exit portal returns to the Faire.
 
@@ -243,6 +243,39 @@ As designed, not a bug: standing still in the Cursed Vrykul Ruins killed the lev
 Not covered in the client this run: the glass-shard chain (source audited in Run 7), the corrupted-animal kills.
 Gate66 (bronzebeard/main f7e9692db7, the preset fix merged): source 25, unit 1, harness 166, gameplay 1140/1140
 PASSED, GATE: PASSED, deployed 22:55 with rev_20261126_85 applied, 70-verify PASSED (ERROR lines 18810, unchanged).
+
+## Run 9 (2026-11-27, Horde run after gate66, client 0.4.28, profile ultra-hd)
+
+Throwaway AZZCHECK (id 117) / Hordecheck (Orc Warrior, level 30 by console, open-world scaling on), GM off for the quests;
+'.cheat god on' after the level-scaled Drunken Revelers killed the starter-geared warrior. Account, character, 8
+account-scoped rows and the WTF folder removed afterwards; Config.wtf restored byte for byte.
+PASS in the client:
+- Horde way in: the Orgrimmar Promoter offers 'Azzar Faire' (1650201), the tent's portal lands on Dawnrise Island,
+  Welcome to the Glorious Azzar Faire!, Synix pays 100 tickets / 800 Runes and Starting from Scratch.
+- Good Use for Glass (Lyswy): a Drunken Reveler gives up ('Alright, I got it! I'm gone') and hands over a Wiltedsong
+  Bottle; Throw Bottle summons Glass Shards (2300150) a few yards ahead, looted for 1/12 (the server log shows 255764 ->
+  255765 -> summon). The shards are small (template size 0.2, live value): a sparkle marks them. Turn-in 200 tickets /
+  1600 Runes; the repeat is offered at once.
+- Balance on the Island: Corrupted Azzar Howler and Toad kills count (1/7, 2/7; the toads are small bodies under the red
+  corruption aura); turned in at Wixie (300 tickets / 2400 Runes), the Dawnrise Native Seed is taken.
+- Nix Winncket: the Azzar Faire Coin for 50 tickets and the Lucky Box for 100; the box gave an Unstable Black
+  Rocket-Missile and What's in the box?.
+- Duck Hunt: Normal and Hardcore start from Takk (one coin each); the cannon fires and Repair heals it (+7960, repair
+  criterion 60226 at 2); on foot, touching frogs kicks them ('You kicked a frog!', Footfrog Player 4/10);
+  Lead Stuffed Ducks completes after a lost match; Takk's 60 s lobby sends you back to the Faire.
+- Shadow Eye Hardcore (Snagg): crystals collected (First Sparks progress), caught by the Void, 'The Light frees you'
+  (solo self-revive), Game Over after round 2, #leave. The daily is credited only for a won round (as built and gated
+  by azzar-faire-shadow-eye-win; Bullet Romper does the same, Duck Hunt credits any match).
+- A.B.Y.S.S.: a different entity than Run 4 (Celestial Serpent, its phase lines); Wonka Sprint and Escapist's Jump (a
+  ground-targeted leap: press, then click the floor) each count (criteria 60258, 60255); a solo win gives 500 tickets,
+  Into the Abyss, Untouched by the A.B.Y.S.S., Conqueror of Holographic Dragon, The First Descent; Facing the A.B.Y.S.S.
+  turned in at Mizzle. The bar spells are unlearned on leaving.
+FOUND AND FIXED (core a5bbca6ca3): a solo Duck Hunt cannon fell within a minute on Normal and inside 25 s on Hardcore.
+The frog groups (5-8, Hardcore +2) were sized for five cannons and all spat at the one standing. A group is now its
+share for the cannons standing, at least one (solo round 1: one frog). Regression azzar-faire-duck-hunt-solo-frogs;
+verify 20261126-224410 duck-hunt 4/4 PASSED; live script reloaded and seen in the client (one frog a group, the cannon
+lasted about 2.5 minutes untended). Gate67 (95ccf4efe5) carries it.
+Not a bug: the ducks and bomb are named '[PH] Duck' / '[PH] Bomb', the live names from the client cache.
 
 ## Run 4 (2026-11-25, gate59 build 151bffded, Atherion client profiles\ultra-hd, Discord running)
 
