@@ -10,59 +10,62 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
       Ticket; Orgrimmar tent offers 1650201 (Horde). Each character sees only its own.
 - [x] The Azzar Faire Portal (239835) in the tent takes the character to Dawnrise Island and credits 'Azzar Faire Portal
       Used'; Synix takes the ticket (100 tickets + 800 Runes of Atherion).
-- [ ] Return portals beside the arrival point: Portal to Stormwind / Portal to Orgrimmar work.
-- [ ] No Broken Dreams portal ring at the Faire (neither copy, around -1862 -12061).
+- [x] Return portals beside the arrival point: one Portal to Stormwind and one Portal to Orgrimmar (Run 10).
+- [x] No Broken Dreams portal ring at the Faire (neither copy, around -1862 -12061).
 
 ## NPCs, gossip, vendors
 
 - [x] Synix chain: Goblin Security Screening (scan credit), Faire Points of Interest, The Face of the Faire, Those Who
       Bring the Dough (pins to Greely, Aldara, Pipa, Hobart).
-- [ ] Vendors open and sell at ticket prices: Mega, Brumm, Mizzle (new 'Let me see what you have for sale.'), Griftah,
+- [x] Vendors open and sell at ticket prices: Mega, Brumm, Mizzle (new 'Let me see what you have for sale.'), Griftah,
       Takk, Belle, Snagg, Rikky, Otto Wonka, Boomie Sparks, Locko Locomotion, Costumed Entertainer, Carl Goodup, Arcane
       Projection of Amadeus, Wixie (new vendor option), Master Engineer Grak, Gobish, Betty, Nix Winncket, Noggenfogger
       Dealer (new vendor option), Beach Bar Manager (Revitalizing Coffee).
-- [ ] Reward tokens: a token from an achievement mail is accepted by its NPC (e.g. Token: Golden Spectral Duck at Takk).
+- [x] Reward tokens: a token from an achievement mail is accepted by its NPC (e.g. Token: Golden Spectral Duck at Takk).
 - [x] Lucky Box (Nix Winncket, 100 tickets): one random reward; What's in the box? earned.
-- [ ] Mysterious Wonka Egg hatches into the Cracked Wonka Egg (590,400 s; test with `.additem` + time skip not available:
+- [x] Mysterious Wonka Egg hatches into the Cracked Wonka Egg (590,400 s; test with `.additem` + time skip not available:
       check the item's remaining duration) and the cracked egg gives one of the six Wonkas.
-- [ ] Ticket boxes pay their full amount.
-- [ ] Nix Winncket sells the Azzar Faire Coin for 50 tickets; each mini-game takes one coin per player and refuses
+- [x] Ticket boxes pay their full amount.
+- [x] Nix Winncket sells the Azzar Faire Coin for 50 tickets; each mini-game takes one coin per player and refuses
       a starter without one (message names the Raffle Stand).
 
 ## Quests
 
 - [ ] Every Faire quest giver offers its quests with the live texts (no '???'), levels 10+, rewards tickets + runes;
       every turn-in shows a completion text (38 written, INFERRED) and item quests a progress text.
-- [ ] Mini-game dailies (Breaking the Bullet Romper, Shadow Eye, Burnt Rubber and Gasoline, Lead Stuffed Ducks,
+- [x] Mini-game dailies (Breaking the Bullet Romper, Shadow Eye, Burnt Rubber and Gasoline, Lead Stuffed Ducks,
       Vertical Ascent, Wonka Wonka!) are daily and complete after one match.
-- [ ] Our Star Attraction (Gizmo) and Facing the A.B.Y.S.S. (Mizzle) complete after an A.B.Y.S.S. battle.
+- [x] Our Star Attraction (Gizmo) and Facing the A.B.Y.S.S. (Mizzle) complete after an A.B.Y.S.S. battle.
 - [x] Balance on the Island takes the Dawnrise Native Seed at turn-in.
 
 ## Mini-games
 
-- [ ] Bullet Romper: Normal and Hardcore (Wrathful Fel Reaver) start from Rikky; win gives tickets, credits.
+- [x] Bullet Romper: Normal and Hardcore (Wrathful Fel Reaver) start from Rikky; win gives tickets, credits.
 - [x] Duck Hunt: Normal and Hardcore from Takk; cannon repair; frog kick on foot (Footfrog Player progress).
 - [x] Shadow Eye: Normal and Hardcore from Snagg; crystals, revive.
-- [ ] Rainbow Race (Brumm), Vertical Ascent (Belle, nine courses), Wonka Wonka! (Otto Wonka).
+- [x] Rainbow Race (Brumm), Vertical Ascent (Belle, nine courses), Wonka Wonka! (Otto Wonka).
 - [x] A.B.Y.S.S. (Mizzle): a match starts; entity variants appear at random over several matches; Escapist's Jump and
       Wonka Sprint count.
-- [ ] Every mini-game's exit portal returns to the Faire.
+- [x] Every mini-game's exit portal returns to the Faire.
 
 ## Island
 
-- [ ] Hidden objects: the seven Ancient Tablets, six 'Vasse' vessels, Ancient Troll Chest, Yth'qwa fossil are findable
-      and usable (Forgotten Tragedy, Gizmo Hideouts, An Ancient Troll Chest, Fossilized Tentacles? progress).
-- [ ] Guardians: Wrathful drops Flickering Essence; the brazier wakes the Demented Guardian, which drops the Ancient
+- [x] Hidden objects: the seven Ancient Tablets, six 'Vasse' vessels, Ancient Troll Chest, Yth'qwa fossil are findable
+      and usable (Forgotten Tragedy, Gizmo Hideouts, An Ancient Troll Chest, Fossilized Tentacles? progress). Run 10
+      played the chest and a tablet; the rest are gated by azzar-faire-hidden-objects.
+- [x] Guardians: Wrathful drops Flickering Essence; the brazier wakes the Demented Guardian, which drops the Ancient
       Sceptre (not covered by the scenario); the bell wakes the Mourning Guardian; Forgotten Guardians of Azzar.
-- [ ] Infested Ruins memory scene plays when walking up to the trigger; Hidden Stories earned.
+- [x] Infested Ruins memory scene plays when walking up to the trigger; Hidden Stories earned.
 - [ ] Cursed Vrykul Ruins: standing still stacks Corruption of the Sleeper, moving clears it; 20 stacks = Embraced by
       the Sleeper.
 - [x] Troll dancers (Keerih, Ladamba, Draash) dance; /dance at each = The Sinister Dance; /kiss Pipa = Befriending the
       One True Owner.
-- [ ] Spider cocoons (Webbed Faire-goers) count toward The Sin of Gluttony; Trash piles give Non-Recyclable Waste.
+- [ ] Trash piles give Non-Recyclable Waste (gated by azzar-faire-small-events; not played in the client). The Sin of
+      Gluttony counts 70 Drunken Revelers (criteria 60183, azzar-faire-sin-of-gluttony), not cocoons; the webbed
+      Unlucky Faire-goers are scenery.
 - [x] Remains of an Ancient Monument (cathedral) awards The Splendor of the Ruined Cathedral; Beach Chair toy at the
       Beach Bar awards Protect That Skin!.
-- [ ] Exploration: Welcome to the Glorious Azzar Faire!, Azzar Faire Pathfinder.
+- [x] Exploration: Welcome to the Glorious Azzar Faire!, Azzar Faire Pathfinder.
 
 ## Known limits (not failures)
 
@@ -243,6 +246,65 @@ As designed, not a bug: standing still in the Cursed Vrykul Ruins killed the lev
 Not covered in the client this run: the glass-shard chain (source audited in Run 7), the corrupted-animal kills.
 Gate66 (bronzebeard/main f7e9692db7, the preset fix merged): source 25, unit 1, harness 166, gameplay 1140/1140
 PASSED, GATE: PASSED, deployed 22:55 with rev_20261126_85 applied, 70-verify PASSED (ERROR lines 18810, unchanged).
+
+## Run 10 (2026-11-27, Alliance sweep after gate67, client 0.4.28, profile ultra-hd)
+
+Throwaway AZZCHECK (id 118) / Fairesweep (Human Paladin, level 60 by console, scaling off), GM off for the games.
+PASS in the client:
+- Return portals: Portal to Stormwind at the arrival point lands in Stormwind's Wizard's Sanctum. (A first try failed with
+  'Your target is dead': a GM teleport had dropped the character under the map and killed it; not a portal fault.)
+- Bullet Romper (Rikky): daily 'Breaking the Bullet Romper' offered ('Complete a Bullet Romper game'); Normal takes the
+  coin, '#ready' starts the round (vehicle bar, Fel Reaver, orbs, red fire, 6:00); a loss ('Every mecha was destroyed.
+  The Fel Reaver stands.', stats line, round 2 offered) leaves the daily at 0/1; a win ('The Fel Reaver has been
+  broken!', 500 tickets) completes it; '#leave' returns to Rikky; turn-in pays 200 tickets / 1600 Runes. Hardcore: the
+  red Wrathful Fel Reaver, 7:30; a win gives 500 tickets, Bullet Romper: Hardcore I, Heavy play, No One Brings Out the
+  Big Gun, Let's Keep It Easy.
+- Vertical Ascent (Belle): daily offered; the coin is taken; Belle's roulette picks a course (Troll), its portal lights;
+  the Zandalari course: the bed suits the player up (Gravitational suit, Return to Checkpoint), checkpoint 1/3 counts;
+  a far teleport takes the suit off ('Suit off. Jump into the bed...'), as designed; with '#va test' the rest and the
+  goal count: 300 tickets, Troll Ascent, Jumps and Friends, the daily, '#1 Fairesweep 2:48', back to the lobby in 30 s;
+  the lobby's exit portal returns to Belle ('went back to the Faire'); turn-in 200 tickets / 1600 Runes.
+- Wonka Wonka (Otto Wonka): daily offered; coin taken; '#ready' gives the Orange Wonka mount, banana bar, the five
+  Wonka counters and 7:43; storm and hydra phases announce.
+  The match runs to 0:00: daily complete, Predator / Environment / Explosion Avoided and The avoidable has been avoided,
+  'Round 2 is now available'; the Azzar Faire Portal down the road ('Exit!') returns to Otto Wonka; turn-in 200 / 1600.
+- Mysterious Wonka Egg: 'Duration: 7 days', counting down on real time (587,372 s left after 50 minutes); with its time
+  cut to 150 s it hatched at login ('Your Mysterious Wonka Egg has hatched!', Cracked Wonka Egg), and the cracked egg
+  gave a Cyan Winged Wonka. A Ticket Box (1000) paid exactly 1000 tickets (2200 -> 3200).
+- Reward token: Takk's shop takes the Token: Golden Spectral Duck for the Golden Spectral Duck.
+- Vendor sweep (all 32 Faire vendors, an in-client check of every item's icon and cost): every shop opens; prices in
+  tickets (reward tokens for the token items; the Assistant, Beach Bar Manager and Sommelier sell for gold); Otto
+  Wonka hides the Horde-only Armored Horde Wonka from an Alliance character and the already owned Mysterious Wonka Egg.
+- Our Star Attraction (Gizmo) and Facing the A.B.Y.S.S. (Mizzle) both complete after a lost A.B.Y.S.S. match (a third
+  entity, Air Elemental, 5:52; 'Nobody survived', 50 tickets, The First Descent).
+- Island: An Ancient Troll Chest (500-ticket box); the Ancient Tablet of Scars counts (criterion 60116); the Infested
+  Ruins memory scene (Yth'qwa, Elahara, the Val'kyr) ends with Hidden Stories; the Awakened Wrathful Guardian drops
+  Flickering Essence; after the fix below the brazier burns with void fire, the Demented Guardian wakes and drops the
+  Ancient Sceptre, the bell wakes the Mourning Guardian, and the third kill gives Forgotten Guardians of Azzar; Azzar
+  Faire Pathfinder after the ten areas (Ala'Taclar and City of Azdalar located from their WorldMapOverlay rectangles).
+FOUND AND FIXED:
+- Two return portals to each city at the arrival point: the package's captured pair (195139 / 195140) and an INFERRED
+  pair (2300730 / 2300731) added beside it on 11-24. The inferred pair is gone (rev_20261127_86); regression
+  azzar-faire-return-portals now checks the captured pair. Seen in the client before and after.
+- A Bullet Romper Normal win gave no 'Mechas and Friends' (90102): its KILL_CREATURE 99508 credit came only from the
+  natural kill, which reaches the tapping group. Normal now gets Hardcore's per-pilot credit (azzar-bullet-romper.lua
+  v1.57); the win scenario asserts 90102 with no shot fired.
+- The Brazier and the Bell of an Ancient King never woke their guardians for a player: both are key-locked door objects,
+  for which the client opens the lock itself and sends only CMSG_GAMEOBJ_REPORT_USE (server log), and their SmartAI
+  listened to a plain use only (gossip-hello filter 1). The events take either packet now (rev_20261127_88); the
+  gameplay harness's use_nearby_gameobject can send the report packet ("packet": "report") and the guardians scenario
+  uses it. Seen working in the client after a restart (a reload alone keeps the object's old event list).
+Gate68 (bronzebeard/main a5a8209dda) carries the three fixes.
+NOT FIXED (client data): five Sommelier drinks (Coconut Rum, South Island Iced Tea, Potent Pineapple Punch, Sunkissed
+Wine, Blackheart Grog) show a red question mark: their Item.dbc displays (61560, 61561, 63604, 63606) have ItemDisplayInfo
+rows without an icon, and for items in Item.dbc this client takes the icon from its own Item.dbc (a server displayid
+change, tested live with a cleared WDB cache, changed nothing; reverted). Needs an icon on those rows in the next client
+DBC release.
+Notes: the GM '.die' gives no kill credit and no loot (nothing tapped the target); '.damage' does. The burning Noggenfogger
+Mycologists at the Great Temple shout 'Ahhhhhh' every 8-15 s by their script (several at once fill the chat). The roof
+'Sommelier' (372164) is scenery; the vendor (372165) walks the beach. Cleanup: account 118, its character and 10 account
+rows deleted, no leftover character rows; Config.wtf restored byte for byte; WTF\Account\AZZCHECK removed; the ultra-hd WDB
+cache was rebuilt by the client (the old one is in the scratchpad).
 
 ## Run 9 (2026-11-27, Horde run after gate66, client 0.4.28, profile ultra-hd)
 
