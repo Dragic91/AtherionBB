@@ -31,7 +31,7 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
 
 ## Quests
 
-- [ ] Every Faire quest giver offers its quests with the live texts (no '???'), levels 10+, rewards tickets + runes;
+- [x] Every Faire quest giver offers its quests with the live texts (no '???'), levels 10+, rewards tickets + runes;
       every turn-in shows a completion text (38 written, INFERRED) and item quests a progress text.
 - [x] Mini-game dailies (Breaking the Bullet Romper, Shadow Eye, Burnt Rubber and Gasoline, Lead Stuffed Ducks,
       Vertical Ascent, Wonka Wonka!) are daily and complete after one match.
@@ -56,11 +56,11 @@ as PASS / FAIL with a screenshot name in `docs/evidence/private/` (git-ignored) 
 - [x] Guardians: Wrathful drops Flickering Essence; the brazier wakes the Demented Guardian, which drops the Ancient
       Sceptre (not covered by the scenario); the bell wakes the Mourning Guardian; Forgotten Guardians of Azzar.
 - [x] Infested Ruins memory scene plays when walking up to the trigger; Hidden Stories earned.
-- [ ] Cursed Vrykul Ruins: standing still stacks Corruption of the Sleeper, moving clears it; 20 stacks = Embraced by
+- [x] Cursed Vrykul Ruins: standing still stacks Corruption of the Sleeper, moving clears it; 20 stacks = Embraced by
       the Sleeper.
 - [x] Troll dancers (Keerih, Ladamba, Draash) dance; /dance at each = The Sinister Dance; /kiss Pipa = Befriending the
       One True Owner.
-- [ ] Trash piles give Non-Recyclable Waste (gated by azzar-faire-small-events; not played in the client). The Sin of
+- [x] Trash piles give Non-Recyclable Waste (played in the client in Run 11). The Sin of
       Gluttony counts 70 Drunken Revelers (criteria 60183, azzar-faire-sin-of-gluttony), not cocoons; the webbed
       Unlucky Faire-goers are scenery.
 - [x] Remains of an Ancient Monument (cathedral) awards The Splendor of the Ruined Cathedral; Beach Chair toy at the
@@ -246,6 +246,21 @@ As designed, not a bug: standing still in the Cursed Vrykul Ruins killed the lev
 Not covered in the client this run: the glass-shard chain (source audited in Run 7), the corrupted-animal kills.
 Gate66 (bronzebeard/main f7e9692db7, the preset fix merged): source 25, unit 1, harness 166, gameplay 1140/1140
 PASSED, GATE: PASSED, deployed 22:55 with rev_20261126_85 applied, 70-verify PASSED (ERROR lines 18810, unchanged).
+
+## Run 11 (2026-11-27, the last three checklist items after gate68, client 0.4.28, profile ultra-hd)
+
+Throwaway AZZCHECK (id 119) / Sleepcheck (Human Warrior, level 1, scaling off), god mode on.
+PASS in the client:
+- Cursed Vrykul Ruins: entering puts Cursed Vrykul Ruins (255849) on the player; standing still for 40 s stacks
+  Corruption of the Sleeper (255850) to 20 and earns Embraced by the Sleeper; walking 2.5 s clears the stacks (3 again
+  a few seconds after stopping).
+- Trash pile (2300135, Fairground Dump): right-click opens the loot window with Non-Recyclable Waste; 'You receive loot:
+  [Non-Recyclable Waste]', count 1. The pile model (9bo_broker_trashpile01, scale 0.5) is small and easy to miss among
+  the dump's own junk, but it renders and is clickable.
+- Quest texts (database sweep of all 61 quests offered on map 909): no '???', MinLevel 10+, every quest has a
+  description and a completion text, every item quest a progress text; 58 reward tickets (558530) + runes (375250), the
+  three tickets-only quests (The Sleeper's Misfit, both Clandestine Contacts) are as captured in the package.
+Cleanup: account 119 deleted, its appearance/vanity/friend-migration rows removed, Config.wtf restored, WTF folder gone.
 
 ## Run 10 (2026-11-27, Alliance sweep after gate67, client 0.4.28, profile ultra-hd)
 
