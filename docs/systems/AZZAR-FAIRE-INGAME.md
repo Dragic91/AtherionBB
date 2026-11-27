@@ -278,7 +278,7 @@ within 40 yd killed before the click).
   Romper loss leave the daily at 0/1. A lost match now completes them too, as Duck Hunt does, and still pays no tickets
   (azzar-bullet-romper.lua v1.58, azzar-shadow-eye.lua v1.7a). New regressions azzar-faire-bullet-romper-loss (clock
   runs out with '#br time 1') and azzar-faire-shadow-eye-loss (Game Over). Verify source + 8 Bullet Romper/Shadow Eye
-  scenarios PASSED; the two hardened flakes passed 3 of 3. Merged b24a7227a3; gate70 running.
+  scenarios PASSED; the two hardened flakes passed 3 of 3. Merged b24a7227a3; gate70 PASSED (1145/1145, no reruns) and deployed 2026-11-27 ~15:20; ERROR lines 18809 unchanged.
 World DB reference sweep (2026-11-27, live bb_world): vendors, loot, quest givers/enders, quest objectives, start
 items, rewards, creature/gameobject spawns and gossip texts have no dangling reference. Observations, not changed:
 - 138 npc_vendor lists have no creature of their entry: CoA's virtual lists (tier tokens 91000001-13, Mythic+/PvP
