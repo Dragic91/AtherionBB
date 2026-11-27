@@ -289,6 +289,11 @@ items, rewards, creature/gameobject spawns and gossip texts have no dangling ref
   and six creatures whose gossip_menu_id has no menu (Winkey, Lexlort, Vartrus the Ancient, Palena Silvercloud, plus
   two unspawned). Stock AzerothCore's base data has the same gaps; no source for the missing texts, so nothing is
   invented. Quests on these NPCs are unaffected.
+CoA GitHub check (coa/main fetched 2026-11-27, head 0954ce1d28): the only Azzar Faire change since 11-20 is #13471
+(9fcf419522, take the Azzar Faire items out of the Vanity Store). It writes 0-price rows only on a realm whose
+coa_client_vanity_collection already holds priced rows; ours holds one 0-price row and the store falls back to
+VanityCollection.dbc, where none of the 581 listed items has a price (read 2026-11-27). So none of them is buyable here
+and the change is a no-op for Bronzebeard; nothing to port.
 
 ## Run 10 (2026-11-27, Alliance sweep after gate67, client 0.4.28, profile ultra-hd)
 
