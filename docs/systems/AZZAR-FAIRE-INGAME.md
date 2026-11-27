@@ -274,6 +274,11 @@ Gate69 (bronzebeard/main 325e2a322a) carries the sweep: 1141 passed, 2 failed th
 Horned One broke the channel, as in the gates of 11-16 and 11-17). GATE: PASSED, deployed 2026-11-27 ~12:00 with
 rev_20261127_89/_90/_91. Both scenarios hardened on bb/server-sweep (cf70f69f14: three casts allowed; every Horned One
 within 40 yd killed before the click).
+- The Bullet Romper and Shadow Eye dailies ('Complete a ... game') counted only a won match; Run 10 saw a Bullet
+  Romper loss leave the daily at 0/1. A lost match now completes them too, as Duck Hunt does, and still pays no tickets
+  (azzar-bullet-romper.lua v1.58, azzar-shadow-eye.lua v1.7a). New regressions azzar-faire-bullet-romper-loss (clock
+  runs out with '#br time 1') and azzar-faire-shadow-eye-loss (Game Over). Verify source + 8 Bullet Romper/Shadow Eye
+  scenarios PASSED; the two hardened flakes passed 3 of 3. Merged b24a7227a3; gate70 running.
 
 ## Run 10 (2026-11-27, Alliance sweep after gate67, client 0.4.28, profile ultra-hd)
 
