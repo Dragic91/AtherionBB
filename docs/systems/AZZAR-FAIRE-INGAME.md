@@ -294,7 +294,7 @@ FOUND AND FIXED:
   listened to a plain use only (gossip-hello filter 1). The events take either packet now (rev_20261127_88); the
   gameplay harness's use_nearby_gameobject can send the report packet ("packet": "report") and the guardians scenario
   uses it. Seen working in the client after a restart (a reload alone keeps the object's old event list).
-Gate68 (bronzebeard/main a5a8209dda) carries the three fixes.
+Gate68 (bronzebeard/main a5a8209dda) carries the three fixes: PASSED (1139 + 2 passed on isolated rerun: skinpeeler-shadra-winded, trollbane-paragons-spawned, neither Azzar Faire) and deployed 2026-11-27 07:53; rev_20261127_86 and _88 applied at start.
 NOT FIXED (client data): five Sommelier drinks (Coconut Rum, South Island Iced Tea, Potent Pineapple Punch, Sunkissed
 Wine, Blackheart Grog) show a red question mark: their Item.dbc displays (61560, 61561, 63604, 63606) have ItemDisplayInfo
 rows without an icon, and for items in Item.dbc this client takes the icon from its own Item.dbc (a server displayid
