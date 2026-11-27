@@ -274,7 +274,8 @@ FOUND AND FIXED (core a5bbca6ca3): a solo Duck Hunt cannon fell within a minute 
 The frog groups (5-8, Hardcore +2) were sized for five cannons and all spat at the one standing. A group is now its
 share for the cannons standing, at least one (solo round 1: one frog). Regression azzar-faire-duck-hunt-solo-frogs;
 verify 20261126-224410 duck-hunt 4/4 PASSED; live script reloaded and seen in the client (one frog a group, the cannon
-lasted about 2.5 minutes untended). Gate67 (95ccf4efe5) carries it.
+lasted about 2.5 minutes untended). Gate67 (bronzebeard/main 95ccf4efe5): source 25, unit 1, harness 166, gameplay 1141/1141 PASSED, GATE: PASSED,
+deployed 03:03, 70-verify PASSED, ERROR lines 18810 unchanged; the installed duck-hunt script matches the branch.
 Not a bug: the ducks and bomb are named '[PH] Duck' / '[PH] Bomb', the live names from the client cache.
 
 ## Run 4 (2026-11-25, gate59 build 151bffded, Atherion client profiles\ultra-hd, Discord running)
