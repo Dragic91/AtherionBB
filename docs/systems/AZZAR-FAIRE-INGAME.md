@@ -294,6 +294,15 @@ CoA GitHub check (coa/main fetched 2026-11-27, head 0954ce1d28): the only Azzar 
 coa_client_vanity_collection already holds priced rows; ours holds one 0-price row and the store falls back to
 VanityCollection.dbc, where none of the 581 listed items has a price (read 2026-11-27). So none of them is buyable here
 and the change is a no-op for Bronzebeard; nothing to port.
+SmartAI sweep (live bb_world): 86 spawned creatures carry AIName SmartAI with no rows (harmless, default AI); no
+gameobject gap. 21 creatures have SmartAI rows but another AI: the AQ20 Rajaxx officers, Sunblade Arch Mage and Dark
+Fiend run their C++ scripts (rows unused), the rest are unspawned or out of scope (Basalthane's CoA difficulty entries,
+Outland), except two FIXED (rev_20261127_92, stock AzerothCore has the same gap):
+- Rexxar (10182, Desolace): 'I have lost the Drakefire Amulet. Could another be created?' did nothing, so a Horde
+  player could not replace the Onyxia attunement amulet. Regression rokaro-restores-drakefire-amulet.
+- Revanchion (14690, Dire Maul, Scourge Invasion event 120) never cast Shadow Bolt Volley or Frost Nova. Regression
+  revanchion-casts-frost-nova.
+Verify source + build + both PASSED; merged 3f6ef1970d; gate71 running.
 
 ## Run 10 (2026-11-27, Alliance sweep after gate67, client 0.4.28, profile ultra-hd)
 
