@@ -279,6 +279,16 @@ within 40 yd killed before the click).
   (azzar-bullet-romper.lua v1.58, azzar-shadow-eye.lua v1.7a). New regressions azzar-faire-bullet-romper-loss (clock
   runs out with '#br time 1') and azzar-faire-shadow-eye-loss (Game Over). Verify source + 8 Bullet Romper/Shadow Eye
   scenarios PASSED; the two hardened flakes passed 3 of 3. Merged b24a7227a3; gate70 running.
+World DB reference sweep (2026-11-27, live bb_world): vendors, loot, quest givers/enders, quest objectives, start
+items, rewards, creature/gameobject spawns and gossip texts have no dangling reference. Observations, not changed:
+- 138 npc_vendor lists have no creature of their entry: CoA's virtual lists (tier tokens 91000001-13, Mythic+/PvP
+  vendors, scroll shops), opened by code or by type-3 gossip options through SendListInventory(guid, list). By design.
+- Type-1 gossip options on spawned NPCs whose ActionMenuID has no gossip_menu (the Zul'Gurub outfit recovery on
+  Jin'rokh/Al'tabim/Maywiki/Falthir, the Felwood plant question on Arathandris/Maybess, Mau'ari's cache, the Aquatic
+  pendant halves, Tog Rustsprocket, Ambassador Sunsorrow, Raelorasz, Ram Master Ray, the alchemy-mastery unlearners),
+  and six creatures whose gossip_menu_id has no menu (Winkey, Lexlort, Vartrus the Ancient, Palena Silvercloud, plus
+  two unspawned). Stock AzerothCore's base data has the same gaps; no source for the missing texts, so nothing is
+  invented. Quests on these NPCs are unaffected.
 
 ## Run 10 (2026-11-27, Alliance sweep after gate67, client 0.4.28, profile ultra-hd)
 
