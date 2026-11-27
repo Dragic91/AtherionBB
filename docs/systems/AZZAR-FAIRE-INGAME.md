@@ -269,6 +269,11 @@ FOUND AND FIXED (server sweep after Run 11):
 - The Sommelier icons (above), rev_20261127_91.
 - azzar-faire-small-events now also opens a Trash pile with Opening (as the client does on its open lock) and loots
   the Non-Recyclable Waste.
+Gate69 (bronzebeard/main 325e2a322a) carries the sweep: 1141 passed, 2 failed then passed on the gate's rerun
+(trollbane-paragons-spawned: two Chains of Ice casts did not root in 20 s; blackwood-rift-closes-after-channel: a third
+Horned One broke the channel, as in the gates of 11-16 and 11-17). GATE: PASSED, deployed 2026-11-27 ~12:00 with
+rev_20261127_89/_90/_91. Both scenarios hardened on bb/server-sweep (cf70f69f14: three casts allowed; every Horned One
+within 40 yd killed before the click).
 
 ## Run 10 (2026-11-27, Alliance sweep after gate67, client 0.4.28, profile ultra-hd)
 
