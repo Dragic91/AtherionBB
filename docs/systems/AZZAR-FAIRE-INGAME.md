@@ -302,7 +302,7 @@ Outland), except two FIXED (rev_20261127_92, stock AzerothCore has the same gap)
   player could not replace the Onyxia attunement amulet. Regression rokaro-restores-drakefire-amulet.
 - Revanchion (14690, Dire Maul, Scourge Invasion event 120) never cast Shadow Bolt Volley or Frost Nova. Regression
   revanchion-casts-frost-nova.
-Verify source + build + both PASSED; merged 3f6ef1970d; gate71 running.
+Verify source + build + both PASSED; merged 3f6ef1970d; gate71 PASSED (1146 + skinpeeler-shadra-winded on rerun; it failed on the long-lived server as in gate68 and now runs on GM Island, bb/server-sweep b47712c621) and deployed 2026-11-27 ~18:25.
 
 ## Run 10 (2026-11-27, Alliance sweep after gate67, client 0.4.28, profile ultra-hd)
 
