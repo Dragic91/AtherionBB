@@ -261,6 +261,14 @@ PASS in the client:
   description and a completion text, every item quest a progress text; 58 reward tickets (558530) + runes (375250), the
   three tickets-only quests (The Sleeper's Misfit, both Clandestine Contacts) are as captured in the package.
 Cleanup: account 119 deleted, its appearance/vanity/friend-migration rows removed, Config.wtf restored, WTF folder gone.
+FOUND AND FIXED (server sweep after Run 11):
+- The burning Noggenfogger runners never ran: both runner spawners (13800605/13800606) started Ascension's path ids
+  121010270/121010300, which the package imported as 138006050/138006060 ("doesn't have waypoint path id" in the live
+  log). rev_20261127_89 points them at the imported paths; new regression azzar-faire-burning-runners (a Mycologist
+  reaches point 18). A sweep of all 1094 SAI waypoint starts in the world DB found no other missing path.
+- The Sommelier icons (above), rev_20261127_91.
+- azzar-faire-small-events now also opens a Trash pile with Opening (as the client does on its open lock) and loots
+  the Non-Recyclable Waste.
 
 ## Run 10 (2026-11-27, Alliance sweep after gate67, client 0.4.28, profile ultra-hd)
 
@@ -314,7 +322,9 @@ NOT FIXED (client data): five Sommelier drinks (Coconut Rum, South Island Iced T
 Wine, Blackheart Grog) show a red question mark: their Item.dbc displays (61560, 61561, 63604, 63606) have ItemDisplayInfo
 rows without an icon, and for items in Item.dbc this client takes the icon from its own Item.dbc (a server displayid
 change, tested live with a cleared WDB cache, changed nothing; reverted). Needs an icon on those rows in the next client
-DBC release.
+DBC release. UPDATE (Run 11): fixed server-side after all. itemdisplayinfo_dbc rows are streamed to every client at
+login and override its own rows; rev_20261127_91 fills the four rows (INFERRED drink icons) and the client's GetItemIcon
+returns INV_Drink_22/16/22/08/05 for the five drinks (seen 2026-11-27, live test before the migration).
 Notes: the GM '.die' gives no kill credit and no loot (nothing tapped the target); '.damage' does. The burning Noggenfogger
 Mycologists at the Great Temple shout 'Ahhhhhh' every 8-15 s by their script (several at once fill the chat). The roof
 'Sommelier' (372164) is scenery; the vendor (372165) walks the beach. Cleanup: account 118, its character and 10 account
