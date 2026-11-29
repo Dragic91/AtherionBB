@@ -492,3 +492,17 @@ PASS in the client after both CoA sync rounds:
   Reaver with Fel orbs, Fel blasts and red fire, mecha health updates (66 %, 50 %), 'End of Game: 6:00'. '#leave' leaves.
 Cleanup: account deleted, 4+1+1 account-scoped rows removed, Config.wtf back to F2440A4CE2D5586E, WTF folder and
 password file removed.
+
+## Run 13 (2026-11-29, more games on gate77 bd3882125b, client 0.4.28, profile ultra-hd)
+
+Throwaway FAIREGAME2 (id 124) / Fairegamer (Human Warrior, level 60 by GM command).
+PASS in the client after both CoA sync rounds:
+- Arriving earns 'Welcome to the Glorious Azzar Faire!'.
+- Otto Wonka: gossip with the 'Wonka Wonka!' daily, 'Start Wonka Wonka!', the coin; '#ready': 'Round 1 is starting!', the
+  Orange Wonka mount, the banana bar, the five Wonka counters and 7:47; 'Storm incoming! Watch the lightning strikes.';
+  '#leave': 'Back to the Faire you go!'.
+- Belle: gossip with the 'Vertical Ascent' daily, 'Let's climb!', tips, vendor; the Vertical Ascent lobby with its course
+  statues and portals and Belle's 'Welcome to Vertical Ascent! Tell me when you're ready, and I'll pick your challenge!'.
+- World message from Crow's Cache (E04) while on the island.
+Cleanup: account deleted, 4+1+1 rows removed, no orphaned achievements, Config.wtf back to F2440A4CE2D5586E, WTF folder and
+password file removed.
