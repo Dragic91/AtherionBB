@@ -479,3 +479,16 @@ keeps its solo-stays and leave gates; a full match needs a real opponent group.
 Gate62 (core c6c8086e0c) 1124/1124 PASSED and deployed 2026-11-26 11:22 (ERROR lines 18810, unchanged). The Bullet Romper
 seat fix and the race autopilot helper are live. `azzar-faire-abyss-survive` ('#ab time 5': 'Survivors win:', 500 tickets,
 90248) verify 20261126-102350 PASSED and merged (scenario only). Every mini-game now has a start-to-end gate.
+
+## Run 12 (2026-11-29, post-sync game check on gate77 bd3882125b, client 0.4.28, profile ultra-hd)
+
+Throwaway FAIREGAME (id 123) / Fairegame (Human Warrior, level 60 by GM command), GM off for the game.
+PASS in the client after both CoA sync rounds:
+- Rikky's gossip: 'What a determined look!', the daily 'Breaking the Bullet Romper' offered, Normal/Hardcore mech options,
+  'Can you tell me more', vendor.
+- 'Get in the mech! Normal' takes the Azzar Faire Coin and ports to the Bullet Romper map: 'You have joined the Bullet
+  Romper queue', 'Talk to Rikky in the middle when you are ready (or say #ready)'.
+- '#ready': 'Fairegame is ready', 'Round 1 is starting!', the mecha vehicle bar (basic shot, super shot, boost), the Fel
+  Reaver with Fel orbs, Fel blasts and red fire, mecha health updates (66 %, 50 %), 'End of Game: 6:00'. '#leave' leaves.
+Cleanup: account deleted, 4+1+1 account-scoped rows removed, Config.wtf back to F2440A4CE2D5586E, WTF folder and
+password file removed.
