@@ -506,3 +506,14 @@ PASS in the client after both CoA sync rounds:
 - World message from Crow's Cache (E04) while on the island.
 Cleanup: account deleted, 4+1+1 rows removed, no orphaned achievements, Config.wtf back to F2440A4CE2D5586E, WTF folder and
 password file removed.
+
+## Run 14 (2026-11-29, Shadow Eye on gate77 bd3882125b, client 0.4.28, profile ultra-hd)
+
+Throwaway FAIREGAME3 (id 125) / Fairethird (Human Warrior, level 60 by GM command).
+PASS in the client after both CoA sync rounds: Snagg's gossip (the 'Shadow Eye' daily, Normal and Hardcore entries, info);
+'Enter the Shadow Eye on Normal' takes the coin; '#ready': 'Round 1 is starting!', riding Brann Bronzebeard, 'Collected
+Crystals' counter, the Void eliminating the idle player with 'Revive them before they are lost', 'The Light frees you.
+Combat Resurrection Charges Remaining: 0', then 'Game Over.', 'Void Event Points: 1', 'Final scores: #1 Fairethird - 1 pts',
+'Round 1 is complete. Round 2 is now available!' and 'Back to the Faire you go!'. Duck Hunt (Takk), A.B.Y.S.S. (Mizzle) and the
+race (Brumm) were not opened this run (camera under the floor at Takk); their gate scenarios passed in gate77.
+Cleanup: account deleted, 4+1+1 rows removed, Config.wtf back to F2440A4CE2D5586E, WTF folder and password file removed.
