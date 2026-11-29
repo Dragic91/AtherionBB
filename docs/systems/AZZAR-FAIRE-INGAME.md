@@ -517,3 +517,21 @@ Combat Resurrection Charges Remaining: 0', then 'Game Over.', 'Void Event Points
 'Round 1 is complete. Round 2 is now available!' and 'Back to the Faire you go!'. Duck Hunt (Takk), A.B.Y.S.S. (Mizzle) and the
 race (Brumm) were not opened this run (camera under the floor at Takk); their gate scenarios passed in gate77.
 Cleanup: account deleted, 4+1+1 rows removed, Config.wtf back to F2440A4CE2D5586E, WTF folder and password file removed.
+
+## Run 15 (2026-11-29, the remaining game hosts on gate77 bd3882125b, client 0.4.28, profile ultra-hd)
+
+Throwaway FAIREGAME4 (id 126) / Fairefourth (Human Warrior, level 60 by GM command).
+PASS in the client after both CoA sync rounds:
+- Takk: gossip with the 'Lead Stuffed Ducks' daily, Duck Hunt Normal/Hardcore, info, vendor; Normal takes the coin into the
+  Duck Hunt map with a cannon on the platform, 'Talk to Takk on the platform when you're ready to start' and Takk's
+  yell 'Welcome, welcome! Grab a cannon... after you tell me you're ready. No duck is innocent!' (the round starts from
+  Takk's lobby gossip, not '#ready'; the round itself was played in Run 9 and passes in gate77); '#leave' returns.
+- Mizzle <Vortex INC>: gossip with 'Facing the A.B.Y.S.S.', 'Enter A.B.Y.S.S.'; joins the A.B.Y.S.S. queue, 'Welcome to
+  The Abbys (40 Player)', the 20/10 s countdown, then the game: Abyss form with Escapist's Jump and Wonka Sprint, 'Your
+  opponent: Arcane Encounter. You have 3 lives', Arcane Missiles and Arcane Orbs, Players Remaining and the 5:35 timer;
+  '#leave' unlearns both spells and returns.
+- Brumm: gossip with the 'Burnt Rubber and Gasoline' daily, 'Start a Rainbow Race', info, vendor; the Rainbow Race map
+  with its track and Brumm at the start, 'Every player must be ready before the round can start.' every ~4 s as live.
+With Runs 12-14 every Faire game host has been checked in the client on the post-sync build (Bullet Romper, Wonka
+Wonka and Shadow Eye played through; Vertical Ascent, Duck Hunt and the race to their lobbies; A.B.Y.S.S. into its game).
+Cleanup: account deleted, 4+1+1 rows removed, Config.wtf back to F2440A4CE2D5586E, WTF folder and password file removed.
