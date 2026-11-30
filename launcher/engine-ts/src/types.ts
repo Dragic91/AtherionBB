@@ -102,7 +102,7 @@ export interface Settings {
   autoPredownload: boolean;
   /** Linux (Wine / Proton) launch; ignored on Windows. auto = umu-run, then wine, then Steam Proton. */
   wineRunner: WineRunnerChoice;
-  /** custom only: the command put in front of Ascension.exe (split into words, no shell). */
+  /** custom only: the command put in front of the game executable (split into words, no shell). */
   wineCommand: string;
   /** "" = the launcher-managed prefix (WineStatus.defaultPrefix). */
   winePrefix: string;

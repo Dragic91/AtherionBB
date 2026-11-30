@@ -4,6 +4,7 @@ Status: **P16.2 skeleton, P16.3 engine + publisher + private feed, P16.4 client 
 built and tested on the owner PC** (spec: `docs/systems/LAUNCHER.md`; evidence `docs/evidence/P16.3-live.txt`,
 `docs/evidence/P16.4-tests.txt`). Choices the spec left open: `IMPLEMENTATION-NOTES.md`.
 The app embeds **`ui-v3/`** (Battle.net-style, owner-approved; real engine through `engine-ts/`; `tauri.conf.json` + `build.rs` `UI_DIST` + `lib.rs` `DEV_PORT = 1422` name the UI). Every UI imports the shared bindings in `engine-ts/` (README there: real vs stubbed).
+The game executable is `Ascension.exe` by default; a release (`gameExe`) or a profile setting can select the native 64-bit `Atherion.exe` instead (D-042, `client/atherion64/README.md`, IMPLEMENTATION-NOTES "Game executable choice").
 Client art (D-032) is **never bundled**: on first run the app extracts it from the player's own Standard profile into `%LOCALAPPDATA%\Bronzebeard\Launcher\client-art\` (`bb_client::clientart`, mpqcli + our BLP decoder) and serves it as `http://bbart.localhost/` (`src-tauri/src/art.rs`); `ui-v3`'s `npm run build` strips `static/client-art` and a test checks the embedded assets.
 
 - Behaviour reference: `refs/coa-launcher-analysis.md` (study of the CoA launcher v0.7.6). Ours is an independent,

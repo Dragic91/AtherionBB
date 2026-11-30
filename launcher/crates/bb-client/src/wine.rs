@@ -1,6 +1,6 @@
 //! Linux (and other non-Windows) game launch through a Windows compatibility runner: `umu-run` (Proton outside
 //! Steam), plain `wine`, a Steam Proton build (`proton run`), or a player-supplied command. The game client stays the
-//! Windows `Ascension.exe`; this module only decides *how* it is started (docs/systems/LINUX.md).
+//! Windows game executable (`Ascension.exe`, or the 64-bit `Atherion.exe`, D-042); this module only decides *how* it is started (docs/systems/LINUX.md).
 //!
 //! The logic is platform-neutral (and tested on every OS); only the shell calls it on non-Windows builds.
 //! Nothing here runs a shell: the custom command is split into words and executed directly.
@@ -23,7 +23,7 @@ pub const MAX_COMMAND_LEN: usize = 512;
 pub struct WineSettings {
     /// One of [`RUNNER_CHOICES`].
     pub runner: String,
-    /// `custom` only: the command line put in front of `Ascension.exe` (e.g. `/opt/wine-ge/bin/wine`,
+    /// `custom` only: the command line put in front of the game executable (`Ascension.exe` / `Atherion.exe`) (e.g. `/opt/wine-ge/bin/wine`,
     /// `gamemoderun wine`). Split on whitespace, `"…"`/`'…'` group words; never run through a shell.
     pub command: String,
     /// The Wine prefix (`WINEPREFIX`; for `proton` the compat-data folder, Proton keeps its prefix in `pfx/`).

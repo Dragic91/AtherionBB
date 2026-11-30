@@ -94,7 +94,7 @@ pub fn running_in(root: &Path) -> Vec<RunningGame> {
 }
 
 /// Linux: game processes under Wine / Proton whose image lies inside `root`. Wine names a Windows process after its
-/// Windows path (`/proc/<pid>/cmdline` argv[0] = `Z:\home\…\Ascension.exe`, `Z:` = `/`); a process whose argv[0]
+/// Windows path (`/proc/<pid>/cmdline` argv[0] = `Z:\home\…\Ascension.exe` or `…\Atherion.exe`, `Z:` = `/`); a process whose argv[0]
 /// names the game and whose working folder is `root` (the launcher starts it there) also counts.
 /// UNVERIFIED on a real desktop (argv[0] / cwd under every runner).
 #[cfg(target_os = "linux")]

@@ -9,6 +9,7 @@
   game-window.ps1 -Process Ascension -TypeEnv BBL_ACCOUNT              # types the value of an env var (never printed)
   game-window.ps1 -Process Ascension -Keys "{ENTER}"
   game-window.ps1 -Process Ascension -Close                           # WM_CLOSE (CloseMainWindow)
+  game-window.ps1 -Process Atherion -Shot out.png                     # the 64-bit client (D-042): same switches
 #>
 param(
   [Parameter(Mandatory)] [string] $Process,

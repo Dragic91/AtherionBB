@@ -5,6 +5,8 @@ version = "1.0.0"
 channel = "test"                       # publish to test, then: publish.ps1 promote --version 1.0.0
 minimumLauncherVersion = "0.1.0"
 clearCache = true
+# gameExe = "Atherion.exe"             # D-042: the exe Play starts; omitted = Ascension.exe. Atherion.exe must then ship
+                                       # (layer from client/atherion64/build.ps1, origin "client"); see client/atherion64/README.md
 notes_file = "../notes/1.0.0.md"
 dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'   # TOML literal string: no escapes
 core_addons = []                       # Interface/AddOns/<Folder> shipped without a component

@@ -679,3 +679,48 @@ toast / preview details). bb-api's shop is built in parallel (P20.11/P20.12): ev
    `bb-client/tests/predownload_service.rs` (3: façade selection, feed clock, pinned/broken pointer), `tests/e2e/predownload.rs`
    (publisher → HTTP feed → engine), `src-tauri` `scheduler_wakes_at_go_live` + settings table + command registration,
    `engine-ts/test/predownload-logic.test.ts` (5). Mock shots `game-predl-{available,downloading,paused,ready}`, `settings-predl`.
+
+## Game executable choice: Ascension.exe or Atherion.exe (2026-11-30, D-042)
+1. **Where the setting lives.** It lives in the signed release manifest, as the optional top-level `gameExe`
+   (`bb_manifest::GameExe`: `"Ascension.exe"` default, `"Atherion.exe"`). It does not live in the channel pointer or a
+   new feed file.
+   - That makes "flip the `test` channel" an ordinary versioned release, and rollback = the next release without it.
+   - Like `goLive`, the field is `skip_serializing_if = None`, so every existing manifest keeps its exact signed bytes.
+   - Launchers older than D-042 ignore the unknown field and start Ascension.exe. Ascension.exe and Extensions.dll
+     therefore stay in the release during the transition.
+   - An unknown value is a parse error ("manifest invalid"): the launcher never starts an exe it does not know.
+   - The launcher-art layer refuses the field.
+2. **Required files follow the exe** (`GameExe::required_files`).
+   - Ascension releases keep `REQUIRED_FILES` = Ascension.exe + Extensions.dll, unchanged.
+   - An Atherion release needs only Atherion.exe.
+3. **Installed choice.** `state.json` records the installed release's `gameExe` (`bb_update::state::State::game_exe`,
+   absent = default). The planner rewrites the state when only the exe choice changed (same files), so a flip with
+   unchanged bytes still takes effect.
+4. **Per-profile override.** `settings.json` `profiles.<id>.gameExe` (sanitised to the canonical name; `null`/absent =
+   follow the release) and `bb-launch play --game-exe`. It is not written when absent, so older launchers keep accepting
+   the settings file. There is no UI control yet: `engine_state` profiles carry `gameExe` (resolved) and
+   `gameExeOverride`, and release info carries `gameExe`.
+5. **Resolution.** `process::resolve_game_exe(root, override)` = override > `state.json` > Ascension.exe. An unreadable
+   state falls back to the default; preflight then reports what is missing.
+6. **Running check.** `GAME_EXES` = ascension.exe, atherion.exe, wow.exe. Both the Windows ToolHelp scan and the Linux
+   `/proc` scan use it, so a running Atherion.exe blocks Play, Repair and uninstall exactly like Ascension.exe.
+7. **Preflight** is now `service::preflight(root, meta, exe)`:
+   - It checks: not running, no journal, and the selected exe is present.
+   - It never checks `Extensions.dll`, for either exe. That was already true for Ascension.exe; the DLL is the
+     release's and Repair's job.
+   - The spawn step detail starts with the exe name (`Atherion.exe pid … args …`) in `last-play.json`.
+8. **Arguments, realmlist, Config.wtf and autologin are unchanged.** Atherion.exe honours `-hd 0`, so the
+   `ascensionHdPatches` setting keeps its name and meaning. The 32-bit DXVK toggles (`toggles.rs`) stay as they are:
+   Atherion.exe loads only `x64\d3d9.dll` and falls back to System32.
+9. **Folder detection.** `folder::has_game_exe` (either exe) drives `Contents::Client`, `detect_clients` and
+   `default_baselines`.
+10. **Feed side.** `client/atherion64/` (README, `build.ps1`, `SOURCE_PIN`). It stages into
+    `build\client-overlay\<ver>\` for a normal release layer with `origin = "client"`. See that README for flipping a
+    channel.
+11. **Tests.**
+    - bb-manifest: 3 (field round trip/values, required files per exe, old-launcher parse)
+    - bb-publish: `game_exe_reaches_the_manifest_and_is_checked`
+    - bb-update: `game_exe_is_recorded_in_state`
+    - bb-client: selection order, both exes count as the game, preflight per exe, Play end to end with Atherion.exe +
+      the autologin line (Windows), Atherion.exe spawn + running check (Windows), folder detection
+    - src-tauri: settings table rows + `profile_game_exe_override`

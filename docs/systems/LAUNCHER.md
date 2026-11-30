@@ -387,6 +387,7 @@ Top-level fields:
 | `requires` | `dbcSet` compared with `realm.json` (§2.4); `serverCore` shown in About |
 | `clearCache` | delete `Cache\` once after this release is applied (WDB cache goes stale when server data changes) |
 | `goLive` | optional RFC 3339 UTC; set on a scheduled release (§3.13): it is not applied before this time. Not serialised when absent |
+| `gameExe` | optional `"Ascension.exe"` (default) or `"Atherion.exe"` (native 64-bit client, D-042): the executable Play starts. Recorded in `state.json`; a per-profile `gameExe` setting overrides it. Any other value → reject. Not serialised when absent |
 | `notes` | ≤ 64 KiB Markdown |
 | `components[]` | ids `^[a-z0-9][a-z0-9._-]{0,63}$`, unique, acyclic `dependsOn` |
 | `files[]` | 1 – 200 000 entries, sorted by path (byte order) |
@@ -410,7 +411,7 @@ Protected paths — a manifest containing any of these is rejected (by the publi
 `.coa-launcher/`, any dot-file or dot-dir. Unlike CoA, `Interface/` is **allowed** (we ship UI fixes and addons), but
 `Interface/AddOns/<Folder>/` files must belong to a component **or** the folder must be listed by the publisher as a
 core addon (mode `managed`); runtime logs (`MemoryBridge.log`, `Ascension_d3d9.log`, `*.log`) are dropped by the
-publisher. `Ascension.exe` and `Extensions.dll` must be present.
+publisher. `Ascension.exe` and `Extensions.dll` must be present; a release with `gameExe: "Atherion.exe"` needs only `Atherion.exe` (D-042).
 
 Fetch limits (CoA §2.1 parity): `no-store`, no redirects, 30 s timeout, 32 MiB body cap, 404 → "no release published
 yet", 401/403 → login, 429/5xx → "feed busy", offline fallback to `state.json`.

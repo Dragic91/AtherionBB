@@ -160,7 +160,7 @@ pub struct Settings {
     // Linux (Wine / Proton) game launch; ignored on Windows (docs/systems/LINUX.md)
     /// `auto` (umu-run, then wine, then Steam Proton), `umu`, `wine`, `proton`, `custom`.
     pub wine_runner: String,
-    /// `custom` only: the command put in front of Ascension.exe (split into words, never run by a shell).
+    /// `custom` only: the command put in front of the game executable (split into words, never run by a shell).
     pub wine_command: String,
     /// `""` = the launcher-managed prefix (`<data dir>/wine-prefix`), else an absolute path.
     pub wine_prefix: String,
