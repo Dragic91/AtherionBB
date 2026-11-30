@@ -9,8 +9,10 @@
             then inserts ONE offline level-1 dwarf warrior "Bbltest<4 letters>" for it into the characters DB (there is no
             console command that creates a character; the row has only the columns the core needs to list it) and sets
             realmcharacters.numchars. State (names, account id, DPAPI-protected password) goes to -StateFile.
-  password: prints nothing; `-Reveal` copies the password into $env:BBL_PW of the CALLING process only (dot-source).
-  cleanup : ALWAYS safe to re-run: deletes the test character (guarded: account id + name LIKE 'Bbltest%'), the bb_web rows
+  password: stored DPAPI-protected in the state file (`password`); read it with
+            ConvertTo-SecureString $st.password and Marshal.SecureStringToBSTR into $env:BBL_PW, never print it.
+  cleanup : ALWAYS safe to re-run: deletes the test character (guarded: account id + name LIKE 'Bbltest%'), every
+            account-keyed bb_characters row of that account id (CoA collections, account_data, ...), the bb_web rows
             (session, feed_token, launch_ticket, account_profile, audit_log, email_token, hidden_character), realmcharacters,
             account_access and the account row (guarded: username LIKE 'BBLTEST%'), then checks nothing remains.
 
@@ -97,6 +99,12 @@ for name in "$@"; do
     n="$(bb_mysql -e "DELETE FROM characters WHERE account=$id AND name LIKE 'Bbltest%'; SELECT ROW_COUNT()" "$DB_CHARS")"; echo "cleanup: $name test characters deleted: $n"
     for t in session feed_token launch_ticket account_profile audit_log email_token hidden_character; do
       n="$(web -e "DELETE FROM $t WHERE account_id=$id; SELECT ROW_COUNT()" "$WEB")"; echo "cleanup: $name bb_web.$t rows deleted: $n"
+    done
+    # CoA keeps account-wide rows (appearance/vanity collections, account_data, friend migration, ...) that the core's
+    # account delete leaves behind: delete every row of this account id in any account-keyed column of bb_characters.
+    bb_mysql -e "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema='$DB_CHARS' AND column_name IN ('account','account_id','accountId','acctid','accountid')" | while read -r t c; do
+      n="$(bb_mysql -e "DELETE FROM \`$t\` WHERE \`$c\`=$id; SELECT ROW_COUNT()" "$DB_CHARS")"
+      if [[ "$n" != "0" ]]; then echo "cleanup: $name bb_characters.$t rows deleted: $n"; fi
     done
     n="$(bb_mysql -e "DELETE FROM realmcharacters WHERE acctid=$id; SELECT ROW_COUNT()" "$DB_AUTH")"; echo "cleanup: $name realmcharacters rows deleted: $n"
     n="$(bb_mysql -e "DELETE FROM account_access WHERE id=$id; SELECT ROW_COUNT()" "$DB_AUTH")"; echo "cleanup: $name account_access rows deleted: $n"

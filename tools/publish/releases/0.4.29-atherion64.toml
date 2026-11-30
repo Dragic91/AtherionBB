@@ -1,0 +1,35 @@
+# Client 0.4.29: 0.4.28 + the native 64-bit client Atherion.exe (coa64, see client/atherion64/SOURCE_PIN) as the game exe
+# on `test` (D-042). Ascension.exe + Extensions.dll stay in the release, so rollback = next version without gameExe.
+# minimumLauncherVersion 0.7.2 = first launcher that honours gameExe; older launchers update themselves first.
+schema = 1
+version = "0.4.29"
+channel = "test"
+minimumLauncherVersion = "0.7.2"
+clearCache = true
+gameExe = "Atherion.exe"
+notes = "Atherion is now a native 64-bit game: Atherion.exe replaces Ascension.exe and Extensions.dll (no extension DLL needed)."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "e37b92f"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.28"   # unchanged from 0.4.28: Data/patch-ZYBB.MPQ + ZYBT..ZYCA
+origin = "client"
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.29"   # Atherion.exe + x64/d3d9.dll (client/atherion64/build.ps1)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"Atherion.exe" = "required"
+"dxvk.conf" = "user-editable"

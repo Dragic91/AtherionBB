@@ -1,0 +1,27 @@
+D-042 live e2e of client 0.4.29 through the real feed (2026-11-30, coordinator)
+
+Published: launcher 0.7.2 -> test (installer sha256 ace523a2...95be3); client 0.4.29 -> test, sequence 32, gameExe=Atherion.exe, minimumLauncherVersion 0.7.2
+Feed: publish.ps1 verify --deep -> 83 manifests, 226 objects, VERIFY FEED: OK. stable stays 0.4.28.
+
+Install (disposable BBLTEST431605, scratch profile E:\Bronzebeard\game\profiles\e2e-atherion64, --profile hd --sibling ultra-hd --seed game\client):
+Update 0.4.29: add 210 replace 0 delete 0 keep 0 | downloaded 11 objects 15539613876 bytes | seeded 199 files | hard links true
+profile state: version=0.4.29 channel=test gameExe=Atherion.exe; Atherion.exe sha256 518E944B23CF4A8C3EA5DF21EC0324B765531473EA2F73A7D8AD8C8B823A799A
+bb-launch verify 0.4.29: 210 files, missing [], modified [], kept [], foreign [], flagged [] -> OK
+
+Play (no --game-exe: exe from the release), --auto-login --enter-world:
+  ok   signin     BBLTEST431605 (bb-api http://127.0.0.1:8095)
+  ok   ticket     one-time ticket for BBLTEST431605 on realm 1 (Atherion - Warcraft Reborn), expires 2026-11-30T18:31:01Z (value not printed)
+  ok   preflight  Atherion.exe: game not running, journal clean
+  ok   graphics   d3d11.dll -> d3d11.dll.DISABLED
+  ok   cache      cleared 0 files (0 bytes) [release flag]
+  ok   realmlist  set realmlist 127.0.0.1 (written ["realmlist.wtf", "Data\\enUS\\realmlist.wtf"], unchanged [])
+  ok   config     removed [], set ["SET accountName \"BBLTEST431605\""]
+  ok   autologin  one-time login ticket written for BBLTEST431605 (value not logged)
+  ok   spawn      Atherion.exe pid 14392 args []
+  ok   scrub      reason GlueLoaded, ticket line removed: true
+  ok   signout    bb-api session ended
+game-exit pid 14392 code Some(0) after 201 s, crashed false, new error files []
+play exit=0
+
+Fresh profile has no realmName, so the glue showed the realm card first (D-042-0.4.29-feed-e2e-realmcard.png); after Select Realm: character list, Enter World -> Coldridge Valley, 'Welcome to Atherion - Warcraft Reborn!' (D-042-0.4.29-feed-e2e-world.png). WM_CLOSE: clean exit, CrashTrace 0 bytes.
+Cleanup: p166-live-account cleanup OK (0 accounts, 0 characters); leftover account-scoped rows for id 133 deleted (account_data, account_friend_migration, account_vanity_collection); scratch profile removed (no reparse points); ultra-hd profile hash probe unchanged, 575 files.
