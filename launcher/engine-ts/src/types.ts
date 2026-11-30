@@ -14,9 +14,14 @@ export interface CommandError {
   field?: string;
 }
 
+/** The game executable a release / profile starts (D-042). Ascension.exe is the default. */
+export type GameExe = "Ascension.exe" | "Atherion.exe";
+
 export interface ProfileCfg {
   path: string;
   components: string[];
+  /** D-042 per-profile override; absent / null = the installed release's `gameExe`, else Ascension.exe. */
+  gameExe?: GameExe | null;
 }
 
 export interface UpdateWindow {
@@ -159,6 +164,8 @@ export interface ReleaseInfo {
   rollbackOf: string | null;
   /** Set on a release that was scheduled (pre-download): when it went / goes live (RFC 3339 UTC). */
   goLive?: string | null;
+  /** D-042: the game executable this release starts (manifest `gameExe`; absent = Ascension.exe). */
+  gameExe?: GameExe;
   minimumLauncherVersion: string | null;
   clearCache: boolean;
   components: Component[];
@@ -225,6 +232,10 @@ export interface ProfileStatus {
   updatedAt: string | null;
   pendingClearCache: boolean;
   running: boolean;
+  /** D-042: the executable Play starts (per-profile override, else the installed release's `gameExe`, else Ascension.exe). */
+  gameExe?: GameExe;
+  /** D-042: the per-profile override from settings (`profiles.<id>.gameExe`), null = follow the release. */
+  gameExeOverride?: GameExe | null;
 }
 
 /** `engine_state` snapshot. */

@@ -7,6 +7,14 @@ use serde::Serialize;
 /// Marker written by `client/scripts/01-snapshot-client.ps1` into the baseline snapshot: the
 /// launcher may read (seed from) such a folder but never manage it in place.
 pub const BASELINE_MARKER: &str = ".bronzebeard-baseline";
+/// The folder holds a game client: `Ascension.exe` or the native 64-bit `Atherion.exe` (D-042). Both run from the
+/// same client layout, so either one makes it a client folder.
+pub fn has_game_exe(p: &Path) -> bool {
+    bb_manifest::GameExe::ALL
+        .iter()
+        .any(|g| p.join(g.file_name()).is_file())
+}
+
 /// Longest allowed profile path (leaves room for 220-char relative paths, §2.2).
 pub const MAX_PATH_LEN: usize = 120;
 
@@ -26,7 +34,7 @@ pub enum Purpose {
 pub enum Contents {
     Missing,
     Empty,
-    /// Has `Ascension.exe`.
+    /// Has a game executable: `Ascension.exe` or `Atherion.exe` ([`has_game_exe`]).
     Client,
     /// Has `.bronzebeard\` (one of our profiles).
     Profile,
@@ -118,7 +126,7 @@ impl EnvDirs {
 pub fn default_baselines() -> Vec<PathBuf> {
     ('C'..='Z')
         .map(|d| PathBuf::from(format!("{d}:\\Bronzebeard\\game\\client")))
-        .filter(|p| p.join("Ascension.exe").is_file())
+        .filter(|p| has_game_exe(p))
         .collect()
 }
 
@@ -138,7 +146,7 @@ pub fn default_baselines() -> Vec<PathBuf> {
                 .join("game")
                 .join("client")
         })
-        .filter(|p| p.join("Ascension.exe").is_file())
+        .filter(|p| has_game_exe(p))
         .into_iter()
         .collect()
 }
@@ -292,7 +300,7 @@ fn contents(p: &Path) -> (Contents, bool, bool) {
         Ok(mut rd) => {
             if p.join(bb_update::state::META_DIR).is_dir() {
                 Contents::Profile
-            } else if p.join("Ascension.exe").is_file() {
+            } else if has_game_exe(p) {
                 Contents::Client
             } else if rd.next().is_none() {
                 Contents::Empty
@@ -504,7 +512,7 @@ pub fn detect_clients() -> Vec<PathBuf> {
         c_drive.join("Games/Ascension/client"),
     ]
     .into_iter()
-    .filter(|p| p.join("Ascension.exe").is_file())
+    .filter(|p| has_game_exe(p))
     .collect()
 }
 
@@ -521,7 +529,7 @@ pub fn detect_clients() -> Vec<PathBuf> {
             "Games\\Ascension\\client",
         ] {
             let p = PathBuf::from(format!("{d}:\\{rel}"));
-            if p.join("Ascension.exe").is_file() {
+            if has_game_exe(&p) {
                 out.push(p);
             }
         }
@@ -671,6 +679,46 @@ mod tests {
         std::fs::create_dir_all(&b).unwrap();
         std::fs::write(b.join("Ascension.exe"), b"x").unwrap();
         assert!(codes(&validate(&b, Purpose::ManageInPlace, &c)).contains(&"baseline"));
+    }
+
+    /// D-042: a folder with only the 64-bit `Atherion.exe` (no Ascension.exe, no Extensions.dll) is a client folder
+    /// for adoption and in-place management; a folder with neither exe is not; case does not matter on Windows.
+    #[test]
+    fn either_game_exe_makes_a_client_folder() {
+        let t = tempfile::tempdir().unwrap();
+        let c = ctx(t.path());
+        let ath = t.path().join("ath");
+        std::fs::create_dir_all(ath.join("Data")).unwrap();
+        assert!(!has_game_exe(&ath));
+        assert!(codes(&validate(&ath, Purpose::AdoptSource, &c)).contains(&"no_client"));
+        std::fs::write(ath.join("Atherion.exe"), b"MZ").unwrap();
+        assert!(has_game_exe(&ath));
+        let r = validate(&ath, Purpose::AdoptSource, &c);
+        assert!(r.ok && r.contents == Contents::Client, "{:?}", r.problems);
+        assert!(validate(&ath, Purpose::ManageInPlace, &c).ok);
+        assert!(codes(&validate(&ath, Purpose::NewProfile, &c)).contains(&"not_empty"));
+
+        let both = t.path().join("both");
+        std::fs::create_dir_all(&both).unwrap();
+        std::fs::write(both.join("Ascension.exe"), b"MZ").unwrap();
+        std::fs::write(both.join("Atherion.exe"), b"MZ").unwrap();
+        assert_eq!(
+            validate(&both, Purpose::AdoptSource, &c).contents,
+            Contents::Client
+        );
+
+        // a directory named like the exe is not the exe
+        let fake = t.path().join("fake");
+        std::fs::create_dir_all(fake.join("Atherion.exe")).unwrap();
+        assert!(!has_game_exe(&fake));
+
+        #[cfg(windows)]
+        {
+            let lower = t.path().join("lower");
+            std::fs::create_dir_all(&lower).unwrap();
+            std::fs::write(lower.join("atherion.exe"), b"MZ").unwrap();
+            assert!(has_game_exe(&lower));
+        }
     }
 
     #[cfg(windows)]

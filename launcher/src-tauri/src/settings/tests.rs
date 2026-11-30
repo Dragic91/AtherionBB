@@ -146,6 +146,8 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
                 json!({}),
                 json!({"pristine": {"path": "E:\\Games\\Bronzebeard\\pristine", "components": ["addon.questie"]}}),
                 json!({"pristine": {"path": "E:\\Games\\BB\\p"}, "hd": {"path": "E:\\Games\\BB\\hd", "components": []}}),
+                json!({"pristine": {"path": "E:\\Games\\BB\\p", "gameExe": "Atherion.exe"}}),
+                json!({"pristine": {"path": "E:\\Games\\BB\\p", "gameExe": null}}),
             ],
             vec![
                 json!({"ultra": {"path": "E:\\Games\\x"}}),
@@ -157,6 +159,8 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
                 json!({"pristine": {"path": format!("E:\\{long}")}}),
                 json!({"pristine": {"path": "E:\\Games\\x", "components": ["Bad Id"]}}),
                 json!({"pristine": {"path": "E:\\Games\\x", "extra": 1}}),
+                json!({"pristine": {"path": "E:\\Games\\x", "gameExe": "cmd.exe"}}),
+                json!({"pristine": {"path": "E:\\Games\\x", "gameExe": 64}}),
                 json!([]),
             ],
         ),
@@ -178,6 +182,8 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
                 json!({}),
                 json!({"pristine": {"path": "/home/bob/Games/Atherion/Standard", "components": ["addon.questie"]}}),
                 json!({"pristine": {"path": "/home/bob/BB/p"}, "hd": {"path": "/home/bob/BB/hd", "components": []}}),
+                json!({"pristine": {"path": "/home/bob/BB/p", "gameExe": "Atherion.exe"}}),
+                json!({"pristine": {"path": "/home/bob/BB/p", "gameExe": null}}),
             ],
             vec![
                 json!({"ultra": {"path": "/home/bob/x"}}),
@@ -188,6 +194,8 @@ fn table() -> Vec<(&'static str, Vec<Value>, Vec<Value>)> {
                 json!({"pristine": {"path": format!("/{long}")}}),
                 json!({"pristine": {"path": "/home/bob/x", "components": ["Bad Id"]}}),
                 json!({"pristine": {"path": "/home/bob/x", "extra": 1}}),
+                json!({"pristine": {"path": "/home/bob/x", "gameExe": "cmd.exe"}}),
+                json!({"pristine": {"path": "/home/bob/x", "gameExe": 64}}),
                 json!([]),
             ],
         ),
@@ -452,6 +460,40 @@ fn table_covers_every_key() {
         assert!(covered.contains(&k.as_str()), "T-SET has no row for {k}");
     }
     assert_eq!(keys.len(), covered.len());
+}
+
+/// D-042: the per-profile `gameExe` override is kept as the canonical name; `null` / absent means "follow the
+/// release" and is not written back (older launchers keep reading the file).
+#[test]
+fn profile_game_exe_override() {
+    let path = if cfg!(windows) {
+        "E:\\Games\\BB\\p"
+    } else {
+        "/home/bob/BB/p"
+    };
+    let (s, issues) = sanitize(
+        &json!({"profiles": {"pristine": {"path": path, "gameExe": "atherion.EXE"}, "hd": {"path": format!("{path}2")}}}),
+        &d(),
+    );
+    assert!(issues.is_empty(), "{issues:?}");
+    assert_eq!(
+        s.profiles["pristine"].game_exe,
+        Some(bb_manifest::GameExe::Atherion)
+    );
+    assert_eq!(s.profiles["hd"].game_exe, None);
+    let v = to_value(&s);
+    assert_eq!(v["profiles"]["pristine"]["gameExe"], json!("Atherion.exe"));
+    assert!(v["profiles"]["hd"].get("gameExe").is_none());
+    let (s, _) = sanitize(
+        &json!({"profiles": {"pristine": {"path": path, "gameExe": null}}}),
+        &d(),
+    );
+    assert_eq!(s.profiles["pristine"].game_exe, None);
+    assert!(
+        to_value(&s)["profiles"]["pristine"]
+            .get("gameExe")
+            .is_none()
+    );
 }
 
 #[test]

@@ -135,6 +135,10 @@ enum Cmd {
         /// Write the pid here as soon as the game started.
         #[arg(long)]
         pid_file: Option<PathBuf>,
+        /// Game executable override: `Ascension.exe` or `Atherion.exe` (D-042). Omitted = the installed
+        /// release's `gameExe`, else Ascension.exe.
+        #[arg(long, value_parser = parse_game_exe)]
+        game_exe: Option<bb_manifest::GameExe>,
     },
     /// SHA-256 of every file below a folder (parallel), as JSON {path: sha256}.
     HashTree {
@@ -152,6 +156,11 @@ enum Cmd {
     },
     /// Realm reachability probe (auth 3724 + world 8085).
     Realm { host: String },
+}
+
+fn parse_game_exe(s: &str) -> Result<bb_manifest::GameExe, String> {
+    bb_manifest::GameExe::parse(s)
+        .ok_or_else(|| format!("{s:?}: use Ascension.exe or Atherion.exe"))
 }
 
 fn die(e: impl std::fmt::Display) -> ! {
@@ -489,6 +498,7 @@ async fn main() {
             clear_cache,
             kill_after,
             pid_file,
+            game_exe,
         } => {
             let spec = profile(&p);
             let o = LaunchOptions {
@@ -503,6 +513,7 @@ async fn main() {
                 resolution: String::new(),
                 // non-Windows: through Wine; BB_WINE_RUNNER / BB_WINE_COMMAND / WINEPREFIX pick the runner
                 wine: (!cfg!(windows)).then(cli_wine_settings),
+                game_exe,
             };
             let (h, steps) = match service::play(&spec, &o) {
                 Ok(x) => x,

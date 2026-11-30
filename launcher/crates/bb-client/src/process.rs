@@ -7,9 +7,26 @@ use std::time::{Duration, Instant, SystemTime};
 
 use serde::Serialize;
 
+use bb_manifest::GameExe;
+
 use crate::error::{ClientError, Result};
 
-pub const GAME_EXES: [&str; 2] = ["ascension.exe", "wow.exe"];
+/// Image names (lower case) that count as "the game is running": both game executables the launcher can start
+/// ([`GameExe`]: the 32-bit `Ascension.exe` and the native 64-bit `Atherion.exe`, D-042) and the stock `Wow.exe`.
+pub const GAME_EXES: [&str; 3] = ["ascension.exe", "atherion.exe", "wow.exe"];
+
+/// The executable Play starts in `root`: the per-profile override, else the installed release's `gameExe`
+/// (`state.json`), else Ascension.exe. A missing or unreadable `state.json` falls back to the default.
+pub fn resolve_game_exe(root: &Path, override_exe: Option<GameExe>) -> GameExe {
+    override_exe
+        .or_else(|| {
+            bb_update::state::State::load(&bb_update::state::Meta::new(root))
+                .ok()
+                .flatten()
+                .and_then(|s| s.game_exe)
+        })
+        .unwrap_or_default()
+}
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -201,15 +218,20 @@ pub enum Launcher<'a> {
     Wine(&'a crate::wine::Runner, &'a crate::wine::WineSettings),
 }
 
-/// Spawn `<root>\Ascension.exe` with cwd = root, `args`; detached, new process group, no
-/// console, stdio closed, no shell, no elevation.
-pub fn spawn(root: &Path, args: &[String]) -> Result<GameHandle> {
-    spawn_with(root, args, Launcher::Direct)
+/// Spawn `<root>\<exe>` (`Ascension.exe` or `Atherion.exe`) with cwd = root, `args`; detached, new process
+/// group, no console, stdio closed, no shell, no elevation.
+pub fn spawn(root: &Path, exe: GameExe, args: &[String]) -> Result<GameHandle> {
+    spawn_with(root, exe, args, Launcher::Direct)
 }
 
 /// [`spawn`] through `how` (the Wine runner on Linux).
-pub fn spawn_with(root: &Path, args: &[String], how: Launcher<'_>) -> Result<GameHandle> {
-    let exe = root.join("Ascension.exe");
+pub fn spawn_with(
+    root: &Path,
+    exe: GameExe,
+    args: &[String],
+    how: Launcher<'_>,
+) -> Result<GameHandle> {
+    let exe = root.join(exe.file_name());
     if !exe.is_file() {
         return Err(ClientError::new(
             "no_game",
@@ -308,6 +330,76 @@ mod path_tests {
         assert_eq!(wine_to_unix(r"C:\Games\Ascension.exe"), None);
     }
 
+    /// D-042: the running-game check recognises the 64-bit Atherion.exe as well as Ascension.exe (any case).
+    #[test]
+    fn both_game_exes_count_as_the_game() {
+        for img in [
+            r"Z:\home\bob\Games\Atherion\Standard\Atherion.exe",
+            r"E:\Games\Atherion\Standard\ATHERION.EXE",
+            "/home/bob/Games/Atherion/Standard/atherion.exe",
+            r"Z:\home\bob\Ascension.exe",
+        ] {
+            assert!(is_game_image(img), "{img}");
+        }
+        for g in GameExe::ALL {
+            assert!(
+                GAME_EXES.contains(&g.file_name().to_ascii_lowercase().as_str()),
+                "{g} missing from GAME_EXES"
+            );
+        }
+        assert!(!is_game_image("/home/bob/AtherionLauncher.exe"));
+        assert!(!is_game_image(r"C:\x\Atherion.exe.bak"));
+    }
+
+    fn write_state(root: &Path, body: &str) {
+        let meta = bb_update::state::Meta::new(root);
+        std::fs::create_dir_all(&meta.dir).unwrap();
+        std::fs::write(meta.state(), body).unwrap();
+    }
+
+    fn state_json(game_exe: Option<&str>) -> String {
+        let g = game_exe
+            .map(|g| format!(r#","gameExe":"{g}""#))
+            .unwrap_or_default();
+        format!(
+            r#"{{"schema":1,"channel":"test","version":"1.0.0","sequence":1,"profile":"pristine","updatedAt":"2026-11-30T00:00:00Z","files":{{}}{g}}}"#
+        )
+    }
+
+    /// D-042 exe selection: per-profile override > installed release's `gameExe` > Ascension.exe.
+    #[test]
+    fn game_exe_selection_order() {
+        let t = tempfile::tempdir().unwrap();
+        let root = t.path();
+        // no state.json: the default, unless overridden
+        assert_eq!(resolve_game_exe(root, None), GameExe::Ascension);
+        assert_eq!(
+            resolve_game_exe(root, Some(GameExe::Atherion)),
+            GameExe::Atherion
+        );
+        // a state written before the field (every install today): Ascension.exe
+        write_state(root, &state_json(None));
+        assert_eq!(resolve_game_exe(root, None), GameExe::Ascension);
+        // the release on the channel says Atherion.exe
+        write_state(root, &state_json(Some("Atherion.exe")));
+        assert_eq!(resolve_game_exe(root, None), GameExe::Atherion);
+        // the per-profile override wins in both directions
+        assert_eq!(
+            resolve_game_exe(root, Some(GameExe::Ascension)),
+            GameExe::Ascension
+        );
+        write_state(root, &state_json(Some("Ascension.exe")));
+        assert_eq!(
+            resolve_game_exe(root, Some(GameExe::Atherion)),
+            GameExe::Atherion
+        );
+        // an unreadable / unknown state falls back to the default instead of failing here
+        write_state(root, &state_json(Some("Evil.exe")));
+        assert_eq!(resolve_game_exe(root, None), GameExe::Ascension);
+        write_state(root, "{not json");
+        assert_eq!(resolve_game_exe(root, None), GameExe::Ascension);
+    }
+
     /// The Wine path end to end with a stand-in runner script: argv (pre-args, the exe, game args), cwd = profile,
     /// the prefix created and passed, WINEDEBUG set, the exit code forwarded.
     #[cfg(unix)]
@@ -337,7 +429,13 @@ mod path_tests {
             prefix: t.path().join("prefix"),
             dxvk_hud_off: true,
         };
-        let h = spawn_with(&root, &["-hd".into(), "0".into()], Launcher::Wine(&r, &ws)).unwrap();
+        let h = spawn_with(
+            &root,
+            GameExe::Ascension,
+            &["-hd".into(), "0".into()],
+            Launcher::Wine(&r, &ws),
+        )
+        .unwrap();
         let exit = h.wait();
         assert_eq!(exit.exit_code, Some(3));
         assert!(exit.crashed, "non-zero exit counts as a crash");
@@ -379,12 +477,19 @@ mod tests {
             root.join("Ascension.exe"),
         )
         .unwrap();
-        let h = spawn(&root, &["-n".into(), "4".into(), "127.0.0.1".into()]).unwrap();
+        let h = spawn(
+            &root,
+            GameExe::Ascension,
+            &["-n".into(), "4".into(), "127.0.0.1".into()],
+        )
+        .unwrap();
         std::thread::sleep(Duration::from_millis(300));
         let running = running_in(&root);
         assert_eq!(running.len(), 1, "{running:?}");
         assert_eq!(running[0].pid, h.pid);
-        let e = spawn(&root, &[]).err().expect("second launch refused");
+        let e = spawn(&root, GameExe::Ascension, &[])
+            .err()
+            .expect("second launch refused");
         assert_eq!(e.code, "game_running");
         let other = t.path().join("other");
         assert!(
@@ -394,6 +499,47 @@ mod tests {
         let pid = h.pid;
         let exit = std::thread::spawn(move || h.wait()).join().unwrap();
         assert_eq!(exit.pid, pid);
+        assert!(exit.exit_code.is_some());
+        assert!(running_in(&root).is_empty());
+    }
+
+    /// D-042: Atherion.exe is spawned from the profile, seen by the running check, and blocks a second launch of
+    /// either exe; selecting it when only Ascension.exe exists is `no_game`.
+    #[test]
+    fn atherion_exe_spawn_and_running_check() {
+        let t = tempfile::tempdir().unwrap();
+        let root = t.path().join("profile");
+        std::fs::create_dir_all(&root).unwrap();
+        let windir = std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into());
+        let ping = Path::new(&windir).join("System32").join("PING.EXE");
+        std::fs::copy(&ping, root.join("Ascension.exe")).unwrap();
+        let e = spawn(&root, GameExe::Atherion, &[])
+            .err()
+            .expect("Atherion.exe is missing");
+        assert_eq!(e.code, "no_game");
+        std::fs::copy(&ping, root.join("Atherion.exe")).unwrap();
+        let h = spawn(
+            &root,
+            GameExe::Atherion,
+            &["-n".into(), "4".into(), "127.0.0.1".into()],
+        )
+        .unwrap();
+        std::thread::sleep(Duration::from_millis(300));
+        let running = running_in(&root);
+        assert_eq!(running.len(), 1, "{running:?}");
+        assert_eq!(running[0].pid, h.pid);
+        assert!(
+            running[0]
+                .image
+                .to_ascii_lowercase()
+                .ends_with("atherion.exe"),
+            "{running:?}"
+        );
+        for g in GameExe::ALL {
+            let e = spawn(&root, g, &[]).err().expect("second launch refused");
+            assert_eq!(e.code, "game_running", "{g}");
+        }
+        let exit = std::thread::spawn(move || h.wait()).join().unwrap();
         assert!(exit.exit_code.is_some());
         assert!(running_in(&root).is_empty());
     }
@@ -413,17 +559,28 @@ mod tests {
         )
         .unwrap();
         // clean exit, only the old error file: not a crash
-        let ok = spawn(&root, &["-n".into(), "1".into(), "127.0.0.1".into()])
-            .unwrap()
-            .wait();
+        let ok = spawn(
+            &root,
+            GameExe::Ascension,
+            &["-n".into(), "1".into(), "127.0.0.1".into()],
+        )
+        .unwrap()
+        .wait();
         assert_eq!(ok.exit_code, Some(0));
         assert!(!ok.crashed && ok.new_error_files.is_empty(), "{ok:?}");
         // non-zero exit (PING with an unknown option): crash
-        let bad = spawn(&root, &["-badoption".into()]).unwrap().wait();
+        let bad = spawn(&root, GameExe::Ascension, &["-badoption".into()])
+            .unwrap()
+            .wait();
         assert_ne!(bad.exit_code, Some(0));
         assert!(bad.crashed, "{bad:?}");
         // exit 0 but the client's crash reporter wrote a new file: crash, and the file is named
-        let h = spawn(&root, &["-n".into(), "2".into(), "127.0.0.1".into()]).unwrap();
+        let h = spawn(
+            &root,
+            GameExe::Ascension,
+            &["-n".into(), "2".into(), "127.0.0.1".into()],
+        )
+        .unwrap();
         std::fs::write(root.join("Errors").join("new.txt"), "crash dump").unwrap();
         let e = h.wait();
         assert_eq!(e.exit_code, Some(0));

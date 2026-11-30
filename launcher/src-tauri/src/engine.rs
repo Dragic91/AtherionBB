@@ -244,6 +244,7 @@ fn release_info(r: &Release) -> Value {
         "previousVersion": m.previous_version, "rollbackOf": m.rollback_of,
         "minimumLauncherVersion": m.minimum_launcher_version, "clearCache": m.clear_cache,
         "components": m.components, "offline": r.offline, "goLive": m.go_live,
+        "gameExe": m.game_exe(),
     })
 }
 
@@ -266,6 +267,9 @@ pub fn engine_state(app: AppHandle) -> Value {
                 "updatedAt": st.as_ref().map(|x| x.updated_at.clone()),
                 "pendingClearCache": st.as_ref().is_some_and(|x| x.pending_clear_cache),
                 "running": !bb_client::process::running_in(Path::new(&p.path)).is_empty(),
+                // D-042: the executable Play starts (override > release gameExe > Ascension.exe) and the override
+                "gameExe": p.game_exe.or(st.as_ref().and_then(|x| x.game_exe)).unwrap_or_default(),
+                "gameExeOverride": p.game_exe,
             })
         })
         .collect();
@@ -381,6 +385,7 @@ pub fn profile_create(
         ProfileCfg {
             path: path.clone(),
             components: vec![],
+            game_exe: None,
         },
     );
     save_patch(
@@ -1219,6 +1224,7 @@ pub async fn play(
         window_mode: s.launch_window_mode.clone(),
         resolution: s.launch_resolution.clone(),
         wine: wine_settings(&app, &s),
+        game_exe: s.profiles.get(&profile).and_then(|p| p.game_exe),
     };
     let spec2 = spec.clone();
     let res = tokio::task::spawn_blocking(move || service::play(&spec2, &o))

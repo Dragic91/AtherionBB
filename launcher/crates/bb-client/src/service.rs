@@ -678,14 +678,17 @@ pub struct LaunchOptions {
     pub window_mode: String,
     /// `""` or `WxH`.
     pub resolution: String,
-    /// Linux / non-Windows: start `Ascension.exe` through this Wine runner choice ([`crate::wine`]).
+    /// Linux / non-Windows: start the game executable through this Wine runner choice ([`crate::wine`]).
     /// `None` = start it directly (Windows).
     pub wine: Option<crate::wine::WineSettings>,
+    /// Per-profile game executable override (settings `profiles.<id>.gameExe`, D-042). `None` = what the installed
+    /// release says (`state.json` `gameExe`), else Ascension.exe ([`crate::process::resolve_game_exe`]).
+    pub game_exe: Option<bb_manifest::GameExe>,
 }
 
 pub const LAUNCH_ARGS: [&str; 3] = ["-console", "-windowed", "-d3d9"];
 
-/// `Ascension.exe` arguments: `-hd 0` when the Ascension HD patches are off, then the allowed extra
+/// Game executable arguments (the same for `Ascension.exe` and `Atherion.exe`): `-hd 0` when the Ascension HD patches are off, then the allowed extra
 /// arguments ([`LAUNCH_ARGS`]) once each, in the given order; anything else is dropped.
 pub fn launch_args(ascension_hd_patches: bool, extra: &[String]) -> Vec<String> {
     let mut args: Vec<String> = vec![];
@@ -713,6 +716,30 @@ pub type PlayResult = std::result::Result<
     (Vec<PlayStep>, &'static str, ClientError),
 >;
 
+/// Play step 1: the game is not running (either executable), no unfinished update, and the selected executable is
+/// in the profile. Only the executable itself is checked: `Extensions.dll` (Ascension.exe's own DLL) is the
+/// release's business ([`bb_manifest::GameExe::required_files`], Repair), and Atherion.exe never needs it.
+pub fn preflight(root: &Path, meta: &Meta, exe: bb_manifest::GameExe) -> Result<String> {
+    if let Some(r) = crate::process::running_in(root).first() {
+        Err(ClientError::new(
+            "game_running",
+            format!("already running (pid {})", r.pid),
+        ))
+    } else if meta.journal().exists() {
+        Err(ClientError::new(
+            "repair_needed",
+            "an unfinished update is pending; run Repair",
+        ))
+    } else if !root.join(exe.file_name()).is_file() {
+        Err(ClientError::new(
+            "no_game",
+            format!("the game executable {exe} is missing; run Repair"),
+        ))
+    } else {
+        Ok(format!("{exe}: game not running, journal clean"))
+    }
+}
+
 /// Steps 1 and 3–7 of the launch sequence (step 2, the update, is the caller's). Every step is
 /// recorded; any failure names its step. Returns the handle to watch (step 8).
 pub fn play(p: &ProfileSpec, o: &LaunchOptions) -> PlayResult {
@@ -730,27 +757,8 @@ pub fn play(p: &ProfileSpec, o: &LaunchOptions) -> PlayResult {
     }
     let root = &p.root;
     let meta = Meta::new(root);
-    step!("preflight", {
-        let running = crate::process::running_in(root);
-        if let Some(r) = running.first() {
-            Err(ClientError::new(
-                "game_running",
-                format!("already running (pid {})", r.pid),
-            ))
-        } else if meta.journal().exists() {
-            Err(ClientError::new(
-                "repair_needed",
-                "an unfinished update is pending; run Repair",
-            ))
-        } else if !root.join("Ascension.exe").is_file() {
-            Err(ClientError::new(
-                "no_game",
-                "the game executable is missing; run Repair",
-            ))
-        } else {
-            Ok("game not running, journal clean".to_string())
-        }
-    });
+    let exe = crate::process::resolve_game_exe(root, o.game_exe);
+    step!("preflight", preflight(root, &meta, exe));
     let runner = match &o.wine {
         None => None,
         Some(ws) => match crate::wine::resolve(ws, &crate::wine::DetectEnv::from_env()) {
@@ -854,7 +862,7 @@ pub fn play(p: &ProfileSpec, o: &LaunchOptions) -> PlayResult {
         Some((r, ws)) => crate::process::Launcher::Wine(r, ws),
         None => crate::process::Launcher::Direct,
     };
-    let handle = match crate::process::spawn_with(root, &args, how) {
+    let handle = match crate::process::spawn_with(root, exe, &args, how) {
         Ok(h) => h,
         Err(e) => {
             if o.launch_ticket.is_some() {
@@ -865,7 +873,7 @@ pub fn play(p: &ProfileSpec, o: &LaunchOptions) -> PlayResult {
     };
     steps.push(PlayStep {
         step: "spawn",
-        detail: format!("pid {} args {:?}", handle.pid, args),
+        detail: format!("{exe} pid {} args {:?}", handle.pid, args),
     });
     let _ = bb_update::fsx::atomic_write_json(&meta.dir.join("last-play.json"), &steps);
     Ok((handle, steps))
@@ -1018,6 +1026,7 @@ mod tests {
                 profile: "pristine".into(),
                 components: Default::default(),
                 pending_clear_cache: false,
+                game_exe: None,
                 updated_at: "2026-11-14T00:00:00Z".into(),
                 files: [
                     ("Ascension.exe".to_string(), f(3)),
@@ -1090,6 +1099,7 @@ mod tests {
             window_mode: "default".into(),
             resolution: String::new(),
             wine: None,
+            game_exe: None,
         };
         let (h, steps) = play(&spec, &o).unwrap();
         let cfg = std::fs::read_to_string(root.join("WTF").join("Config.wtf")).unwrap();
@@ -1142,6 +1152,121 @@ mod tests {
             !std::fs::read_to_string(root.join("WTF").join("Config.wtf"))
                 .unwrap()
                 .contains("BBLT1")
+        );
+        h.wait();
+    }
+
+    /// D-042 preflight per exe: the selected executable must be there; Atherion.exe needs no Extensions.dll (and no
+    /// Ascension.exe); the Ascension.exe check is unchanged; an unfinished update still wins.
+    #[test]
+    fn preflight_checks_the_selected_exe_only() {
+        use bb_manifest::GameExe;
+        let d = tempfile::tempdir().unwrap();
+        let asc = d.path().join("asc");
+        std::fs::create_dir_all(&asc).unwrap();
+        std::fs::write(asc.join("Ascension.exe"), b"MZ").unwrap();
+        std::fs::write(asc.join("Extensions.dll"), b"MZ").unwrap();
+        let m = Meta::new(&asc);
+        let ok = preflight(&asc, &m, GameExe::Ascension).unwrap();
+        assert!(ok.contains("Ascension.exe"), "{ok}");
+        let e = preflight(&asc, &m, GameExe::Atherion).unwrap_err();
+        assert_eq!(e.code, "no_game");
+        assert!(e.message.contains("Atherion.exe"), "{}", e.message);
+
+        // the 64-bit client alone: no Extensions.dll, no Ascension.exe
+        let ath = d.path().join("ath");
+        std::fs::create_dir_all(&ath).unwrap();
+        std::fs::write(ath.join("Atherion.exe"), b"MZ").unwrap();
+        let m = Meta::new(&ath);
+        assert!(preflight(&ath, &m, GameExe::Atherion).is_ok());
+        assert_eq!(
+            preflight(&ath, &m, GameExe::Ascension).unwrap_err().code,
+            "no_game"
+        );
+        // Ascension.exe without Extensions.dll still passes preflight exactly as before (Repair's job)
+        std::fs::write(ath.join("Ascension.exe"), b"MZ").unwrap();
+        assert!(preflight(&ath, &m, GameExe::Ascension).is_ok());
+
+        std::fs::create_dir_all(&m.dir).unwrap();
+        std::fs::write(m.journal(), b"{}").unwrap();
+        for g in GameExe::ALL {
+            assert_eq!(preflight(&ath, &m, g).unwrap_err().code, "repair_needed");
+        }
+    }
+
+    /// D-042 end to end through Play: the default stays Ascension.exe; a profile whose installed release says
+    /// `gameExe: Atherion.exe` (or whose override says so) starts Atherion.exe with the same arguments and the
+    /// same Config.wtf autologin line.
+    #[cfg(windows)]
+    #[test]
+    fn play_starts_the_selected_game_exe() {
+        use bb_manifest::GameExe;
+        const T: &str = "ZYXWVUTSRQPONMLKJIHGFEDC23";
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("profile");
+        std::fs::create_dir_all(root.join("WTF")).unwrap();
+        let windir = std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into());
+        let ping = Path::new(&windir).join("System32").join("PING.EXE");
+        std::fs::copy(&ping, root.join("Atherion.exe")).unwrap();
+        let spec = ProfileSpec::new("pristine", &root);
+        let mut o = LaunchOptions {
+            realm_host: "127.0.0.1".into(),
+            ascension_hd_patches: false,
+            clear_cache_on_launch: false,
+            fix_config_realmlist: true,
+            account_name: Some("DRAGICGM".into()),
+            launch_ticket: Some(crate::autologin::TicketLaunch::new("DRAGICGM", T, false)),
+            extra_args: vec![],
+            window_mode: "default".into(),
+            resolution: String::new(),
+            wine: None,
+            game_exe: None,
+        };
+        // no state.json, no override: Ascension.exe as today, and it is missing here
+        let (_, step, e) = play(&spec, &o).err().expect("default is Ascension.exe");
+        assert_eq!((step, e.code), ("preflight", "no_game"));
+        assert!(e.message.contains("Ascension.exe"), "{}", e.message);
+
+        // the installed release selects Atherion.exe
+        let meta = Meta::new(&root);
+        std::fs::create_dir_all(&meta.dir).unwrap();
+        State {
+            schema: 1,
+            channel: "test".into(),
+            version: "1.0.0".into(),
+            sequence: 1,
+            profile: "pristine".into(),
+            components: Default::default(),
+            pending_clear_cache: false,
+            game_exe: Some(GameExe::Atherion),
+            updated_at: "2026-11-30T00:00:00Z".into(),
+            files: Default::default(),
+        }
+        .save_to(&meta.state())
+        .unwrap();
+        let (h, steps) = play(&spec, &o).unwrap();
+        let spawn = steps.iter().find(|s| s.step == "spawn").unwrap();
+        assert!(spawn.detail.starts_with("Atherion.exe pid"), "{spawn:?}");
+        assert!(spawn.detail.contains(r#"["-hd", "0"]"#), "{spawn:?}");
+        let cfg = std::fs::read_to_string(root.join("WTF").join("Config.wtf")).unwrap();
+        assert!(
+            cfg.contains(&format!("SET accountList \"BBLT1:{T}\"")),
+            "{cfg}"
+        );
+        h.wait();
+
+        // the per-profile override back to Ascension.exe wins over the release
+        o.launch_ticket = None;
+        o.game_exe = Some(GameExe::Ascension);
+        let (_, step, e) = play(&spec, &o).err().expect("override to Ascension.exe");
+        assert_eq!((step, e.code), ("preflight", "no_game"));
+        std::fs::copy(&ping, root.join("Ascension.exe")).unwrap();
+        let (h, steps) = play(&spec, &o).unwrap();
+        assert!(
+            steps
+                .iter()
+                .any(|s| s.step == "spawn" && s.detail.starts_with("Ascension.exe pid")),
+            "{steps:?}"
         );
         h.wait();
     }

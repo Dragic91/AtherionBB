@@ -22,6 +22,11 @@ pub const DEFAULT_API_URL: &str = "http://127.0.0.1:8095";
 pub struct ProfileCfg {
     pub path: String,
     pub components: Vec<String>,
+    /// Per-profile game executable override (D-042): `"Ascension.exe"` / `"Atherion.exe"`. Absent or `null` = the
+    /// installed release's `gameExe`, else Ascension.exe. Not serialised when absent, so settings written by this
+    /// launcher stay readable by older ones unless the override is used.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub game_exe: Option<bb_manifest::GameExe>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -384,7 +389,10 @@ fn profiles(v: &Value) -> Option<BTreeMap<String, ProfileCfg>> {
             return None;
         }
         let po = p.as_object()?;
-        if po.keys().any(|x| x != "path" && x != "components") {
+        if po
+            .keys()
+            .any(|x| x != "path" && x != "components" && x != "gameExe")
+        {
             return None;
         }
         let path = po.get("path")?.as_str()?;
@@ -395,11 +403,16 @@ fn profiles(v: &Value) -> Option<BTreeMap<String, ProfileCfg>> {
             None => vec![],
             Some(c) => string_list(c, 256, bb_manifest::is_component_id)?,
         };
+        let game_exe = match po.get("gameExe") {
+            None | Some(Value::Null) => None,
+            Some(g) => Some(bb_manifest::GameExe::parse(g.as_str()?)?),
+        };
         out.insert(
             k.clone(),
             ProfileCfg {
                 path: path.into(),
                 components,
+                game_exe,
             },
         );
     }
