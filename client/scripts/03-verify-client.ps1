@@ -32,6 +32,26 @@ foreach ($f in @("Ascension.exe", "Extensions.dll", "Data\common.MPQ", "Data\com
 $exe = Join-Path $ClientDir "Ascension.exe"
 if (Test-Path $exe) { Write-Host "  info  Ascension.exe $((Get-Item $exe).VersionInfo.FileVersion)" }
 
+# D-042: the release's game exe is the native 64-bit Atherion.exe (an overlay file, so the pristine baseline has none).
+Write-Host "== Atherion.exe (64-bit client, D-042)"
+$ath = Join-Path $ClientDir "Atherion.exe"
+if (-not (Test-Path $ath)) {
+  Write-Host "  info  Atherion.exe not in this folder (baseline or a release before 0.4.29)"
+} else {
+  $b = [System.IO.File]::ReadAllBytes($ath)
+  $pe = [BitConverter]::ToInt32($b, 0x3C)
+  if ($b[0] -eq 0x4D -and $b[1] -eq 0x5A -and [BitConverter]::ToUInt16($b, $pe + 4) -eq 0x8664) { Pass "Atherion.exe is an x64 PE image" } else { Fail "Atherion.exe is not an x64 PE image" }
+  $pinFile = Join-Path $PSScriptRoot "..\atherion64\SOURCE_PIN"
+  $pin = @{}
+  if (Test-Path $pinFile) { Get-Content $pinFile | ForEach-Object { if ($_ -match '^\s*([a-z0-9_]+)\s*=\s*(.*?)\s*$') { $pin[$Matches[1]] = $Matches[2] } } }
+  $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $ath).Hash.ToLowerInvariant()
+  if (-not $pin['atherion_exe_sha256']) { Warn "no client\atherion64\SOURCE_PIN to compare Atherion.exe with" }
+  elseif ($sha -eq $pin['atherion_exe_sha256']) { Pass "Atherion.exe matches SOURCE_PIN (coa64 $($pin['source_commit'].Substring(0,7)))" }
+  else { Warn "Atherion.exe $($sha.Substring(0,12)) is not the pinned build $($pin['atherion_exe_sha256'].Substring(0,12)) (another release or a test build)" }
+  $deps = Select-String -LiteralPath $ath -Pattern 'Extensions\.dll' -SimpleMatch -Quiet
+  if (-not $deps) { Pass "Atherion.exe does not reference Extensions.dll" } else { Warn "Atherion.exe contains the string Extensions.dll" }
+}
+
 Write-Host "== realmlist"
 $wtfs = @(Get-ChildItem (Join-Path $ClientDir "Data") -Recurse -Filter realmlist.wtf -ErrorAction SilentlyContinue)
 $rootWtf = Join-Path $ClientDir "realmlist.wtf"
