@@ -1,13 +1,14 @@
 # Atherion.exe (native 64-bit client) pin. Written by client/atherion64/build.ps1; the source is private and never
 # committed (README.md). rebuilt=false means bin\Win was staged as found, so source_commit is the checkout HEAD at
 # staging time, not proven to be the commit the exe was built from.
-source_commit=33eab6f81c79e65464b78bc851fe22c52f9ade49
+source_commit=ecebfcf544c47c88701d58e0deab0c9e3cab60df
 source_dirty=false
 rebuilt=true
 checks_run=true
-exe_built_at=2026-11-30T17:59:43+01:00
-atherion_exe_sha256=4a3fb0e1e63ebfc8499dc100503abd378f561edb33f1bf7ec12fa173fd20c410
+exe_built_at=2026-11-30T18:44:38+01:00
+atherion_exe_sha256=518e944b23cf4a8c3ea5df21ec0324b765531473ea2f73a7d8ad8c8b823a799a
 atherion_exe_size=15657472
+atherion_exe_code_sha256=2033c5af0164d80d867ceb5c10d6b5300be1720ce5d7b0f207b6f2b7028125d8
 x64_d3d9_dll_sha256=fb40ca821488e169de392adfaab9961edbf695a3e281af894c21325384f6d70a
-staged_version=0.5.0-pin33eab6f
-staged_at=2026-11-30T18:00:22+01:00
+staged_version=0.4.29
+staged_at=2026-11-30T18:47:39+01:00

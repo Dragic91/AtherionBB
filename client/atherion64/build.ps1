@@ -53,6 +53,38 @@ function Test-X64Image([string] $p) {
   return ([BitConverter]::ToUInt16($b, $pe + 4) -eq 0x8664)
 }
 
+# SHA-256 of a PE image with the link-specific bytes zeroed: header TimeDateStamp, CheckSum and every debug-directory
+# entry (timestamp + data: PDB GUID, /Brepro hash). MSVC PDBs are not deterministic, so two links of one commit differ
+# only there; equal code hashes = same code and data.
+function Get-CodeSha256([string] $p) {
+  $b = [System.IO.File]::ReadAllBytes($p)
+  $pe = [BitConverter]::ToInt32($b, 0x3C)
+  $opt = $pe + 24
+  if ([BitConverter]::ToUInt16($b, $opt) -ne 0x20B) { Fail "$p is not a PE32+ image" }
+  function Zero([int] $o, [int] $n) { for ($i = 0; $i -lt $n; $i++) { $b[$o + $i] = 0 } }
+  Zero ($pe + 8) 4                                   # FileHeader.TimeDateStamp
+  Zero ($opt + 64) 4                                 # OptionalHeader.CheckSum
+  $dbgRva = [BitConverter]::ToUInt32($b, $opt + 112 + 6 * 8)
+  $dbgSize = [BitConverter]::ToUInt32($b, $opt + 112 + 6 * 8 + 4)
+  $nSec = [BitConverter]::ToUInt16($b, $pe + 6)
+  $secTable = $opt + [BitConverter]::ToUInt16($b, $pe + 20)
+  $dbgOff = -1
+  for ($s = 0; $s -lt $nSec; $s++) {
+    $h = $secTable + 40 * $s
+    $va = [BitConverter]::ToUInt32($b, $h + 12); $vs = [BitConverter]::ToUInt32($b, $h + 8)
+    if ($dbgRva -ge $va -and $dbgRva -lt $va + $vs) { $dbgOff = [int]($dbgRva - $va + [BitConverter]::ToUInt32($b, $h + 20)) }
+  }
+  if ($dbgRva -and $dbgOff -lt 0) { Fail "$p debug directory RVA not in any section" }
+  for ($e = 0; $dbgOff -ge 0 -and $e -lt [int]($dbgSize / 28); $e++) {
+    $d = $dbgOff + 28 * $e
+    Zero ($d + 4) 4                                  # entry TimeDateStamp
+    $len = [BitConverter]::ToUInt32($b, $d + 16); $raw = [BitConverter]::ToUInt32($b, $d + 24)
+    if ($raw -and $raw + $len -le $b.Length) { Zero ([int]$raw) ([int]$len) }
+  }
+  $sha = [System.Security.Cryptography.SHA256]::Create()
+  return ([BitConverter]::ToString($sha.ComputeHash($b)) -replace '-', '').ToLowerInvariant()
+}
+
 function Read-Pin([string] $p) {
   $h = @{}
   if (-not (Test-Path -LiteralPath $p)) { return $h }
@@ -78,6 +110,11 @@ if ($PSCmdlet.ParameterSetName -eq 'Verify') {
     if (-not (Test-Path -LiteralPath $f)) { Write-Host "  MISS   $($c[0])"; $bad++; continue }
     $got = Get-Sha256 $f
     if ($got -eq $want) { Write-Host "  ok     $($c[0]) $got" } else { Write-Host "  DIFF   $($c[0]) $got (pin $want)"; $bad++ }
+  }
+  $exeF = Join-Path $Verify 'Atherion.exe'
+  if ($pin['atherion_exe_code_sha256'] -and (Test-Path -LiteralPath $exeF)) {
+    $code = Get-CodeSha256 $exeF
+    if ($code -eq $pin['atherion_exe_code_sha256']) { Write-Host "  ok     Atherion.exe code $code" } else { Write-Host "  DIFF   Atherion.exe code $code (pin $($pin['atherion_exe_code_sha256']))"; $bad++ }
   }
   if ($bad) { Fail "$bad file(s) do not match $PinFile" }
   Write-Host "ATHERION64 VERIFY: PASSED (commit $($pin['source_commit']))"
@@ -150,6 +187,7 @@ $lines = @(
   "exe_built_at=$builtAt",
   "atherion_exe_sha256=$exeHash",
   "atherion_exe_size=$((Get-Item -LiteralPath $exeTo).Length)",
+  "atherion_exe_code_sha256=$(Get-CodeSha256 $exeTo)",
   "x64_d3d9_dll_sha256=$dxvkHash",
   "staged_version=$Version",
   "staged_at=$((Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz'))"
@@ -158,7 +196,7 @@ $lines = @(
 
 Write-Host ""
 Write-Host "staged into $dest : $($staged -join ', ')"
-Write-Host "  Atherion.exe  $exeHash"
+Write-Host "  Atherion.exe  $exeHash (code $(Get-CodeSha256 $exeTo))"
 Write-Host "  x64\d3d9.dll  $dxvkHash"
 Write-Host "pin written: $PinFile"
 Write-Host "next (nothing was published): add a layer + gameExe to the release definition, see client\atherion64\README.md"
