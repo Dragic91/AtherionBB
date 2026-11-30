@@ -98,6 +98,7 @@ export { BUG_BODY, BUG_CATEGORIES, BUG_CATEGORY_LABEL, BUG_STATUS_LABEL, BUG_STA
 export type { BugField } from "./bug-logic";
 import { bugFormErrors, normalizeBugReport } from "./bug-logic";
 export * from "./addon-logic";
+export * from "./game-exe-logic";
 
 export * from "./types";
 
@@ -307,6 +308,7 @@ export function deriveState(): EngineState {
     channel,
     installedChannel: (prof?.channel ?? null) as EngineState["installedChannel"],
     predownload: derivePredownload(c?.scheduled, snap?.predownload, get(raw.predownloadProgress), profile),
+    releaseGameExe: Object.fromEntries((snap?.profiles ?? []).filter((x) => x.releaseGameExe).map((x) => [x.id, x.releaseGameExe])),
   };
 }
 

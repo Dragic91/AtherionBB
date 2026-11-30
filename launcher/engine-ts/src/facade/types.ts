@@ -3,6 +3,7 @@
 // (`../types.ts`) onto these. Fields that only a P16.5 server API can fill are documented as such.
 
 import type { PredownloadState } from "./predownload-logic";
+import type { GameExe } from "../types";
 export type { PredownloadPhase, PredownloadState } from "./predownload-logic";
 export type ProfileId = "pristine" | "hd";
 export type Channel = "stable" | "test";
@@ -111,6 +112,9 @@ export interface EngineState {
   installedChannel: Channel | null;
   /** The channel's next release, scheduled for a later go-live (pre-download, LAUNCHER.md §3.13); null = none. */
   predownload: PredownloadState | null;
+  /** D-042: per profile, the executable its installed release asks for (override not applied; absent = Ascension.exe).
+   *  Settings shows "will start" = `effectiveGameExe(profiles.<id>.gameExe, releaseGameExe[id])`. */
+  releaseGameExe?: Partial<Record<ProfileId, GameExe>>;
 }
 
 export type RealmOnline = "online" | "login-only" | "offline" | "unknown";
@@ -225,7 +229,8 @@ export interface Settings {
   channel: Channel;
   pinnedVersion: string | null;
   activeProfile: ProfileId;
-  profiles: Partial<Record<ProfileId, { path: string; components: string[] }>>;
+  /** `gameExe` (D-042): per-profile game executable override; absent / null = follow the installed release. */
+  profiles: Partial<Record<ProfileId, { path: string; components: string[]; gameExe?: GameExe | null }>>;
   libraryRoot: string;
   feedUrl: string;
   feedCaPin: string | null;

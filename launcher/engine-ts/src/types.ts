@@ -236,6 +236,8 @@ export interface ProfileStatus {
   gameExe?: GameExe;
   /** D-042: the per-profile override from settings (`profiles.<id>.gameExe`), null = follow the release. */
   gameExeOverride?: GameExe | null;
+  /** D-042: the executable the installed release asks for (state.json `gameExe`, else Ascension.exe), override ignored. */
+  releaseGameExe?: GameExe;
 }
 
 /** `engine_state` snapshot. */

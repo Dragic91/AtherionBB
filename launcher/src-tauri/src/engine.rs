@@ -270,6 +270,7 @@ pub fn engine_state(app: AppHandle) -> Value {
                 // D-042: the executable Play starts (override > release gameExe > Ascension.exe) and the override
                 "gameExe": p.game_exe.or(st.as_ref().and_then(|x| x.game_exe)).unwrap_or_default(),
                 "gameExeOverride": p.game_exe,
+                "releaseGameExe": st.as_ref().and_then(|x| x.game_exe).unwrap_or_default(),
             })
         })
         .collect();
