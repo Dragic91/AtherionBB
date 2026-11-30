@@ -25,10 +25,15 @@ Decision: D-042. The launcher can start Atherion.exe. **Ascension.exe stays the 
 | `build.ps1` | 1. Refuses a dirty source checkout (`-AllowDirty` marks the pin dirty instead).<br>2. Runs `BuildAtherion.bat` (targets `Wow` + `dxvk`), then `Tools\coa\check.bat` (build + CoATests + Tools/coa unittest).<br>3. Checks that both images are x64.<br>4. Copies `Atherion.exe` and `x64\d3d9.dll` into `E:\Bronzebeard\build\client-overlay\<Version>\`. It deletes before copying, because overlay folders share files with earlier versions by hard link.<br>5. Compares the hashes and writes `SOURCE_PIN`.<br>`-Verify <dir>` checks staged files against the pin. **It never publishes.** |
 | `SOURCE_PIN` | coa64 commit + SHA-256 (and size) of `Atherion.exe`, SHA-256 of `x64\d3d9.dll`, build/staging times, and whether it was rebuilt and checked |
 
-The current `SOURCE_PIN` (2026-11-30) came from `-SkipBuild` into a scratch overlay, so it has `rebuilt=false`.
-`bin\Win\Atherion.exe` was written at 17:17:14, before coa64 commits `d89e81e` and `e3c54b0` (source changes). That
-exe therefore does not match `source_commit` `7cac2aa`. Run `build.ps1 -Version <v>` (a full build) before the first
-real release, so the pin names the exact commit.
+The current `SOURCE_PIN` (2026-11-30 18:00) is a full pinned build:
+- coa64 frozen at `33eab6f`, clean tree; `rebuilt=true`, `checks_run=true` (CoATests 919/0, Tools/coa unittest 29 OK with 5 skipped).
+- `Atherion.exe` SHA-256 `4a3fb0e1e63ebfc8499dc100503abd378f561edb33f1bf7ec12fa173fd20c410`, 15 657 472 bytes.
+- `x64\d3d9.dll` SHA-256 `fb40ca82…6d70a`.
+- It was staged into a scratch overlay (`0.5.0-pin33eab6f`), not a release folder. `-Verify` passed.
+
+For a release, rerun `build.ps1 -Version <release version>` at the same commit. The exe hash should then match the pin;
+if it does not, the build is not reproducible and needs a look before publishing. The first pin (`7cac2aa`,
+`rebuilt=false`, exe `2bcc2eb0…`) predated coa64 commits `d89e81e`/`e3c54b0` and is superseded.
 
 ## How it ships (existing publish flow, layer 2 = client overlay)
 

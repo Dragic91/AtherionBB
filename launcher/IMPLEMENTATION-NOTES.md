@@ -724,3 +724,11 @@ toast / preview details). bb-api's shop is built in parallel (P20.11/P20.12): ev
     - bb-client: selection order, both exes count as the game, preflight per exe, Play end to end with Atherion.exe +
       the autologin line (Windows), Atherion.exe spawn + running check (Windows), folder detection
     - src-tauri: settings table rows + `profile_game_exe_override`
+12. **CLI autologin for headless e2e.** `bb-launch play --auto-login [--api URL] [--enter-world]` runs the app's
+    ticket flow. Credentials come from `BBL_ACCOUNT`/`BBL_PW` in the environment only.
+    - Sequence: bb-api login, then `POST /v1/launch/ticket`, then Play writes the BBLT1 line + `accountName`, then
+      `autologin::wait_and_scrub`, then logout.
+    - Live run with Atherion.exe: `docs/evidence/D-042-atherion64-autologin-e2e.txt`. The character list was reached
+      without input, the line was scrubbed 2 s after the glue loaded, and the test account was cleaned up.
+    - `tests/p166-live-account.ps1 cleanup` now also deletes `bb_web.launch_ticket` rows. Before this they were left
+      behind.
