@@ -99,4 +99,4 @@ Exe selection: per-profile override (`settings.json` `profiles.<id>.gameExe`) > 
 | Running check | `GAME_EXES` = `ascension.exe`, `atherion.exe`, `wow.exe` |
 | Preflight | `service::preflight` checks the selected exe only. `Extensions.dll` is never checked there: it is the release's and Repair's job |
 | Folder detection | `folder::has_game_exe`: either exe counts |
-| UI | `engine_state` shows `gameExe` / `gameExeOverride` per profile, and release info shows `gameExe`. There is no UI control yet |
+| UI | Settings → Game & launch → "Game executable (<profile>)": Follow release (default) / Ascension.exe (32-bit) / Atherion.exe (64-bit), with a "Play starts …" preview; saved as `profiles.<id>.gameExe` |

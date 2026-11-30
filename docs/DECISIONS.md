@@ -397,4 +397,5 @@ Consequences:
 - Nothing changes for current users until a release with `gameExe = "Atherion.exe"` is published on `test`. Only the owner does that (`client/atherion64/README.md` "Flipping a channel").
 - During the transition the release keeps Ascension.exe + Extensions.dll, so rollback is the next release without `gameExe` (no reinstall). Pre-D-042 launchers keep starting Ascension.exe.
 - Pin: full build at coa64 `33eab6f` (2026-11-30, `rebuilt=true`, checks run, Atherion.exe `4a3fb0e1…0c410`). Autologin through the launcher with Atherion.exe was verified live on a disposable account (`docs/evidence/D-042-atherion64-autologin-e2e.txt`). Still before the first real release: the in-game pass on a test account (status doc §7).
-- No UI control for the override yet.
+- The override has a UI switch: Settings → Game & launch → "Game executable" (Follow release / Ascension.exe / Atherion.exe).
+- Signing: ed25519-dalek 3.0.0 / curve25519-dalek 5.1.0 since 2026-11-30 (RUSTSEC-2026-0620 fixed, no deny ignore). Signatures and key files made with 2.2.0 verify/open unchanged (`bb-sign/tests/compat_dalek2.rs`; the real feed verified with both).

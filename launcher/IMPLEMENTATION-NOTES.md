@@ -698,8 +698,14 @@ toast / preview details). bb-api's shop is built in parallel (P20.11/P20.12): ev
    unchanged bytes still takes effect.
 4. **Per-profile override.** `settings.json` `profiles.<id>.gameExe` (sanitised to the canonical name; `null`/absent =
    follow the release) and `bb-launch play --game-exe`. It is not written when absent, so older launchers keep accepting
-   the settings file. There is no UI control yet: `engine_state` profiles carry `gameExe` (resolved) and
-   `gameExeOverride`, and release info carries `gameExe`.
+   the settings file.
+   - UI: Settings → Game & launch → "Game executable (<profile>)" offers Follow release (default) / Ascension.exe
+     (32-bit) / Atherion.exe (64-bit). A "Play starts …" line previews the unsaved choice. "Follow release" removes the
+     key.
+   - Logic: `engine-ts/src/facade/game-exe-logic.ts` (unit tests in engine-ts/test).
+   - Browser test: `ui-v3/scripts/gameexe-test.mjs` (in ci.ps1); axe state `settings-game`.
+   - `engine_state` profiles carry `gameExe` (resolved), `gameExeOverride` and `releaseGameExe` (`state.json`, override
+     ignored). Release info carries `gameExe`.
 5. **Resolution.** `process::resolve_game_exe(root, override)` = override > `state.json` > Ascension.exe. An unreadable
    state falls back to the default; preflight then reports what is missing.
 6. **Running check.** `GAME_EXES` = ascension.exe, atherion.exe, wow.exe. Both the Windows ToolHelp scan and the Linux
