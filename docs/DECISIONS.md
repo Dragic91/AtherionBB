@@ -399,3 +399,14 @@ Consequences:
 - Pin: full build at coa64 `33eab6f` (2026-11-30, `rebuilt=true`, checks run, Atherion.exe `4a3fb0e1…0c410`). Autologin through the launcher with Atherion.exe was verified live on a disposable account (`docs/evidence/D-042-atherion64-autologin-e2e.txt`). Still before the first real release: the in-game pass on a test account (status doc §7).
 - The override has a UI switch: Settings → Game & launch → "Game executable" (Follow release / Ascension.exe / Atherion.exe).
 - Signing: ed25519-dalek 3.0.0 / curve25519-dalek 5.1.0 since 2026-11-30 (RUSTSEC-2026-0620 fixed, no deny ignore). Signatures and key files made with 2.2.0 verify/open unchanged (`bb-sign/tests/compat_dalek2.rs`; the real feed verified with both).
+
+## D-043 Mythic+ affix wheel shows the server's weekly affix rows (64-bit client behaviour is the spec)
+2026-11-30 · Context: on the same character and week the 64-bit Atherion.exe and the retired 32-bit Ascension.exe order the
+Mythic+ affix wheel differently. Both read the native GetCurrentAffixes the same way (coa64 and Extensions.dll identical,
+field order 0x1C, 0x2C, 0x0C, 0x30, 0x34). The server (mod-coa-mythic-plus) re-sorts each week's affixes by tier and applies
+DisabledAffixes substitutes, then sends the changed rows at login (SMSG 0x56C). Atherion.exe applies them; Ascension.exe
+evidently keeps the raw DBC row, so it can show an affix the server has disabled. · Decision: the server's rows are the
+truth; Atherion.exe keeps applying 0x56C. No change to make the 64-bit client copy the 32-bit behaviour. · Consequences: the
+wheel always matches what the server enforces, including disabled-affix substitutes. Since D-042 both channels run
+Atherion.exe, so there is no 32-bit client left to match. Evidence: coa64 docs/ATHERION-64BIT-STATUS.md §11 (47df804),
+screenshots m3/m5 of the level-60 check (repo PROGRESS 2026-11-30).
