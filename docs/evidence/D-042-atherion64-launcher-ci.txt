@@ -1,0 +1,1624 @@
+Bronzebeard launcher CI - 2026-11-30 16:34:21Z
+
+=== toolchain
+> cargo --version && rustc --version && node --version && npm --version
+cargo 1.99.1 (5f94df478 2026-08-27)
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+v26.13.0
+11.20.0
+--- toolchain: exit 0 in 0 s
+
+=== engine-ts: npm ci
+> npm ci --no-audit --no-fund
+
+added 21 packages in 830ms
+--- engine-ts: npm ci: exit 0 in 1 s
+
+=== engine-ts: tsc
+> npm run check
+
+> @bronzebeard/engine-ts@0.2.0 check
+> tsc --noEmit -p .
+
+--- engine-ts: tsc: exit 0 in 1 s
+
+=== engine-ts: tests
+> npm test
+
+> @bronzebeard/engine-ts@0.2.0 test
+> node --test test/
+
+✔ families by prefix, singles stay single, search keeps families (9.6877ms)
+✔ enable state: AddOns.txt line, else the .toc default; all characters can be mixed (0.6995ms)
+✔ dependencies pulled in when enabling, dependents found when disabling (0.2031ms)
+✔ share code round trip, compact, versioned, base64url (0.6998ms)
+✔ share code errors (0.2358ms)
+✔ export = what is on for the target + enabled components with their folders (0.2065ms)
+✔ import plan: enable, disable, missing, components; core folders kept (0.4117ms)
+✔ categories and statuses match bb-api (0.9457ms)
+✔ a valid form has no errors (0.349ms)
+✔ every field is checked (0.6997ms)
+✔ mine rows are normalised (0.1826ms)
+✔ accepts the four links (1.2929ms)
+✔ rejects bad names, slugs, targets and extras (0.2512ms)
+✔ nothing scheduled → no pre-download (0.698ms)
+✔ available, then downloading with live bytes, then ready (0.1915ms)
+✔ paused by the player, by an update, or failed (0.193ms)
+✔ goLiveCountdown splits the time left and ends at go-live (0.517ms)
+✔ the automatic pre-download setting maps and saves like any other key (0.3809ms)
+✔ ids are prefixed per kind (0.5852ms)
+✔ unread = not seen and recent (0.1627ms)
+✔ news count and newly seen ids (0.498ms)
+✔ the arg allow-list matches types.ts (1.1108ms)
+✔ a stale full settings object does not switch the channel back (root cause of PTR -> Live) (0.3214ms)
+✔ settingsPatch semantics: merge into the CURRENT stored settings sends only the patch (0.1033ms)
+✔ a key changed in the editor is sent; one equal to the stored value is not (0.0785ms)
+✔ profiles created by the shell after the editor opened are kept (0.1256ms)
+✔ QoL settings map to the shell keys (schedule, limit while playing, window mode, args) (0.169ms)
+✔ notifyOnRelease off drops release notices only (0.0613ms)
+✔ a WTF backup restores into the profile it was taken from (0.1163ms)
+✔ the Linux Wine keys pass through unchanged and are sent only when edited (0.3169ms)
+﹣ live bb-api samples normalise to the UI shapes (0.7316ms) # BB_SHOP_SAMPLES not set
+✔ idempotency keys are UUIDv4 and unique (3.7454ms)
+✔ countdown never shows a negative or reset time (0.1791ms)
+✔ badges: owned, sale, new, limited, gift, test — in order (0.4711ms)
+✔ buy state explains every refusal (9.6493ms)
+✔ cart total, query cleaning, gift names, money (0.5587ms)
+✔ errors and notices read as sentences (0.1377ms)
+✔ badge counts, wishlist sales (0.1366ms)
+✔ bb-api error codes (spec §10.3) read as sentences (0.0609ms)
+✔ catalog: categories by slug, prices, sale, flags (1.1226ms)
+✔ offers: owned, bundle reduction, not sold, signed out, already-normalized (0.5562ms)
+✔ detail: lines, tooltip from the item row, preview in game (0.1617ms)
+✔ config, suggestions, ledger, orders, wishlist (0.1929ms)
+✔ build code round trips (1.0104ms)
+✔ build code rejects bad input (0.1603ms)
+✔ point rules (0.7884ms)
+✔ block texts (0.1261ms)
+✔ atherion://talents/<code> (same cases as src-tauri deeplink.rs) (0.26ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 161.6196
+--- engine-ts: tests: exit 0 in 0 s
+
+=== ui-v3: npm ci
+> npm ci --no-audit --no-fund
+
+> bronzebeard-launcher-ui-v3@0.3.0 prepare
+> svelte-kit sync || echo ''
+
+
+added 73 packages in 4s
+--- ui-v3: npm ci: exit 0 in 4 s
+
+=== ui-v3: svelte-check
+> npm run check
+
+> bronzebeard-launcher-ui-v3@0.3.0 check
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings
+
+1796056473555 START "e:\\Bronzebeard\\wt\\atherion64-launcher\\launcher\\ui-v3"
+1796056473558 COMPLETED 790 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS
+--- ui-v3: svelte-check: exit 0 in 5 s
+
+=== ui-v3: i18n dictionaries (every key in de/fr/es/ru, placeholders, plurals)
+> npm run i18n
+
+> bronzebeard-launcher-ui-v3@0.3.0 i18n
+> node scripts/i18n-check.mjs
+
+i18n: 76 source files; 1604 keys in en; de, fr, es, ru checked; 0 unused; 0 error(s)
+--- ui-v3: i18n dictionaries (every key in de/fr/es/ru, placeholders, plurals): exit 0 in 0 s
+
+=== ui-v3: build:mock (shop tests + axe)
+> npm run build:mock
+
+> bronzebeard-launcher-ui-v3@0.3.0 build:mock
+> vite build --mode mock
+
+vite v8.3.5 building ssr environment for mock...
+transforming...
+✓ 293 modules transformed.
+rendering chunks...
+vite v8.3.5 building client environment for mock...
+transforming...
+✓ 2223 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/client/_app/version.json                              0.02 kB │ gzip:   0.04 kB
+.svelte-kit/output/client/.vite/manifest.json                            0.39 kB │ gzip:   0.20 kB
+.svelte-kit/output/client/_app/immutable/assets/bundle.KojTfuwl.css    147.83 kB │ gzip:  26.71 kB
+.svelte-kit/output/client/_app/immutable/bundle.B7vBpWvY.js          1,967.67 kB │ gzip: 554.02 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.09s
+computing gzip size...
+.svelte-kit/output/server/.vite/manifest.json                         3.63 kB │ gzip:   0.63 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.R1cazF8J.css  147.31 kB │ gzip:  26.63 kB
+.svelte-kit/output/server/chunks/shop2.svelte.js                      0.04 kB │ gzip:   0.06 kB
+.svelte-kit/output/server/entries/pages/_layout.ts.js                 0.09 kB │ gzip:   0.08 kB
+.svelte-kit/output/server/env.js                                      0.13 kB │ gzip:   0.12 kB
+.svelte-kit/output/server/entries/fallbacks/layout.svelte.js          0.26 kB │ gzip:   0.20 kB
+.svelte-kit/output/server/chunks/env.js                               0.26 kB │ gzip:   0.16 kB
+.svelte-kit/output/server/internal.js                                 0.40 kB │ gzip:   0.19 kB
+.svelte-kit/output/server/chunks/internal.js                          0.72 kB │ gzip:   0.33 kB
+.svelte-kit/output/server/entries/fallbacks/error.svelte.js           4.12 kB │ gzip:   1.65 kB
+.svelte-kit/output/server/chunks/index-server.js                      4.73 kB │ gzip:   1.75 kB
+.svelte-kit/output/server/chunks/shared.js                           10.49 kB │ gzip:   3.37 kB
+.svelte-kit/output/server/chunks/exports.js                          11.15 kB │ gzip:   3.61 kB
+.svelte-kit/output/server/chunks/utils.js                            31.66 kB │ gzip:   9.33 kB
+.svelte-kit/output/server/chunks/internal2.js                        36.19 kB │ gzip:  10.41 kB
+.svelte-kit/output/server/remote-entry.js                            54.35 kB │ gzip:  12.00 kB
+.svelte-kit/output/server/chunks/server.js                          122.95 kB │ gzip:  32.61 kB
+.svelte-kit/output/server/index.js                                  125.45 kB │ gzip:  31.90 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js             288.49 kB │ gzip:  60.33 kB
+.svelte-kit/output/server/chunks/shop.svelte.js                     809.87 kB │ gzip: 207.39 kB
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/lib/shop.svelte.ts is dynamically imported by src/lib/app.svelte.ts but also statically imported by src/lib/components/TitleBar.svelte, src/lib/components/shop/BalanceWidget.svelte, src/lib/components/shop/CheckoutDialog.svelte, src/lib/components/shop/OfferCard.svelte, src/lib/components/shop/SearchBox.svelte, ..., dynamic import will not move module into another chunk.
+
+✓ built in 3.05s
+
+Run npm run preview to preview your production build locally.
+
+> Using @sveltejs/adapter-static
+  Wrote site to "build"
+  ✔ done
+[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 3.1s. The build took 3.0s. Callbacks such as `closeBundle` run after the build ends, so callback time can be more than build time.
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - plugin vite-plugin-sveltekit-compile writeBundle (76%, 2.3s, 1 call)
+Additional callback time came from the callbacks below and from callbacks under 1s.
+2 callbacks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+  - plugin vite-plugin-sveltekit-guard resolveId (1153 calls)
+  - plugin vite-plugin-svelte:preprocess transform (58 calls)
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+
+--- ui-v3: build:mock (shop tests + axe): exit 0 in 4 s
+
+=== ui-v3: shop UI tests (mock /v1/shop)
+> node scripts/shop-test.mjs
+PASS  shop tab, balance widget and catalog render (1719 ms)
+PASS  search suggestions open an item (753 ms)
+PASS  buy: one confirmation, wallet charged once, delivered, history (4172 ms)
+PASS  owned items cannot be bought twice (538 ms)
+PASS  delivery badge on the Shop tab + toast, cleared when read (34827 ms)
+PASS  gift: recipient + message, own characters refused (3639 ms)
+PASS  undo within 60 s refunds (2926 ms)
+PASS  wishlist: heart adds and removes, wishlist view lists it (1441 ms)
+PASS  preview in game queues a try-on (1289 ms)
+PASS  not enough points: the reason is shown and Buy is off (1066 ms)
+PASS  offline: cached catalog, buying off (1330 ms)
+PASS  keyboard only: find, open, buy (2700 ms)
+PASS  points: TEST PAYMENT labelled, browser checkout followed to the credit (5705 ms)
+PASS  public build: no mock checkout (972 ms)
+PASS  no page errors (0 ms)
+
+SHOP UI TESTS: PASSED (15/15)
+--- ui-v3: shop UI tests (mock /v1/shop): exit 0 in 64 s
+
+=== ui-v3: axe (WCAG 2.x A/AA, every page + shop state)
+> node scripts/axe.mjs
+home: 49 rules pass, 0 violations (0 serious/critical)
+game: 46 rules pass, 0 violations (0 serious/critical)
+game-downloading: 47 rules pass, 0 violations (0 serious/critical)
+settings: 45 rules pass, 0 violations (0 serious/critical)
+welcome: 43 rules pass, 0 violations (0 serious/critical)
+welcome-2fa: 42 rules pass, 0 violations (0 serious/critical)
+welcome-2fa-wrong: 42 rules pass, 0 violations (0 serious/critical)
+welcome-2fa-recovery: 42 rules pass, 0 violations (0 serious/critical)
+account: 44 rules pass, 0 violations (0 serious/critical)
+addons: 43 rules pass, 0 violations (0 serious/critical)
+diagnostics: 47 rules pass, 0 violations (0 serious/critical)
+news: 45 rules pass, 0 violations (0 serious/critical)
+patchnotes: 45 rules pass, 0 violations (0 serious/critical)
+armory: 47 rules pass, 0 violations (0 serious/critical)
+armory-compare: 48 rules pass, 0 violations (0 serious/critical)
+database: 46 rules pass, 0 violations (0 serious/critical)
+talents: 44 rules pass, 0 violations (0 serious/critical)
+screenshots: 43 rules pass, 0 violations (0 serious/critical)
+stats: 49 rules pass, 0 violations (0 serious/critical)
+game-view-less: 46 rules pass, 0 violations (0 serious/critical)
+dialog-error: 49 rules pass, 0 violations (0 serious/critical)
+notifications: 49 rules pass, 0 violations (0 serious/critical)
+chat: 50 rules pass, 0 violations (0 serious/critical)
+wizard: 48 rules pass, 0 violations (0 serious/critical)
+shop-home: 48 rules pass, 0 violations (0 serious/critical)
+shop-browse: 47 rules pass, 0 violations (0 serious/critical)
+shop-category-filters: 47 rules pass, 0 violations (0 serious/critical)
+shop-detail: 47 rules pass, 0 violations (0 serious/critical)
+shop-detail-bundle: 49 rules pass, 0 violations (0 serious/critical)
+shop-checkout: 52 rules pass, 0 violations (0 serious/critical)
+shop-gift: 51 rules pass, 0 violations (0 serious/critical)
+shop-order-placed: 51 rules pass, 0 violations (0 serious/critical)
+shop-wishlist: 46 rules pass, 0 violations (0 serious/critical)
+shop-orders: 48 rules pass, 0 violations (0 serious/critical)
+shop-ledger: 51 rules pass, 0 violations (0 serious/critical)
+shop-points: 46 rules pass, 0 violations (0 serious/critical)
+shop-offline: 47 rules pass, 0 violations (0 serious/critical)
+shop-balance: 50 rules pass, 0 violations (0 serious/critical)
+shop-disabled: 44 rules pass, 0 violations (0 serious/critical)
+--- ui-v3: axe (WCAG 2.x A/AA, every page + shop state): exit 0 in 99 s
+
+=== ui-v3: build (real engine, no client art)
+> npm run build
+
+> bronzebeard-launcher-ui-v3@0.3.0 build
+> vite build && node scripts/strip-client-art.mjs
+
+vite v8.3.5 building ssr environment for production...
+transforming...
+✓ 296 modules transformed.
+rendering chunks...
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 2232 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/client/_app/version.json                              0.02 kB │ gzip:   0.04 kB
+.svelte-kit/output/client/.vite/manifest.json                            0.39 kB │ gzip:   0.20 kB
+.svelte-kit/output/client/_app/immutable/assets/bundle.KojTfuwl.css    147.83 kB │ gzip:  26.71 kB
+.svelte-kit/output/client/_app/immutable/bundle.Bnwl04Y1.js          1,789.62 kB │ gzip: 521.17 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.22s
+computing gzip size...
+.svelte-kit/output/server/.vite/manifest.json                         3.81 kB │ gzip:   0.64 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.R1cazF8J.css  147.31 kB │ gzip:  26.63 kB
+.svelte-kit/output/server/chunks/shop2.svelte.js                      0.04 kB │ gzip:   0.06 kB
+.svelte-kit/output/server/entries/pages/_layout.ts.js                 0.09 kB │ gzip:   0.08 kB
+.svelte-kit/output/server/env.js                                      0.13 kB │ gzip:   0.12 kB
+.svelte-kit/output/server/entries/fallbacks/layout.svelte.js          0.26 kB │ gzip:   0.20 kB
+.svelte-kit/output/server/chunks/env.js                               0.26 kB │ gzip:   0.16 kB
+.svelte-kit/output/server/internal.js                                 0.40 kB │ gzip:   0.19 kB
+.svelte-kit/output/server/chunks/internal.js                          0.72 kB │ gzip:   0.33 kB
+.svelte-kit/output/server/entries/fallbacks/error.svelte.js           4.16 kB │ gzip:   1.66 kB
+.svelte-kit/output/server/chunks/index-server2.js                     4.41 kB │ gzip:   1.49 kB
+.svelte-kit/output/server/chunks/index-server.js                      4.73 kB │ gzip:   1.75 kB
+.svelte-kit/output/server/chunks/exports.js                           8.91 kB │ gzip:   2.94 kB
+.svelte-kit/output/server/chunks/shared.js                           10.49 kB │ gzip:   3.37 kB
+.svelte-kit/output/server/chunks/utils.js                            31.66 kB │ gzip:   9.33 kB
+.svelte-kit/output/server/chunks/internal2.js                        36.19 kB │ gzip:  10.41 kB
+.svelte-kit/output/server/remote-entry.js                            54.35 kB │ gzip:  12.00 kB
+.svelte-kit/output/server/chunks/server.js                          123.53 kB │ gzip:  32.79 kB
+.svelte-kit/output/server/index.js                                  125.50 kB │ gzip:  31.91 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js             287.46 kB │ gzip:  59.98 kB
+.svelte-kit/output/server/chunks/shop.svelte.js                     579.84 kB │ gzip: 177.84 kB
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/lib/shop.svelte.ts is dynamically imported by src/lib/app.svelte.ts but also statically imported by src/lib/components/TitleBar.svelte, src/lib/components/shop/BalanceWidget.svelte, src/lib/components/shop/CheckoutDialog.svelte, src/lib/components/shop/OfferCard.svelte, src/lib/components/shop/SearchBox.svelte, ..., dynamic import will not move module into another chunk.
+
+✓ built in 3.39s
+
+Run npm run preview to preview your production build locally.
+
+> Using @sveltejs/adapter-static
+  Wrote site to "build"
+  ✔ done
+[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 3.4s. The build took 3.4s. Callbacks such as `closeBundle` run after the build ends, so callback time can be more than build time.
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - plugin vite-plugin-sveltekit-compile writeBundle (73%, 2.5s, 1 call)
+Additional callback time came from the callbacks below and from callbacks under 1s.
+2 callbacks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+  - plugin vite-plugin-sveltekit-guard resolveId (1163 calls)
+  - plugin vite-plugin-svelte:preprocess transform (58 calls)
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+
+strip-client-art: build/ contains no client art (brand/: Atherion logo files identical to brand/atherion/web/)
+--- ui-v3: build (real engine, no client art): exit 0 in 5 s
+
+=== cargo fmt --check
+> cargo fmt --all -- --check
+--- cargo fmt --check: exit 0 in 0 s
+
+=== cargo clippy -D warnings
+> cargo clippy --workspace --all-targets --features bb-update/failpoints --locked -- -D warnings
+    Checking cfg-if v1.0.5
+    Checking windows-link v0.2.1
+   Compiling time-core v0.1.9
+   Compiling num-conv v0.2.2
+    Checking serde_core v1.0.229
+    Checking once_cell v1.21.4
+    Checking itoa v1.0.19
+    Checking memchr v2.8.3
+    Checking typenum v1.20.1
+    Checking zeroize v1.9.1
+    Checking subtle v2.6.1
+   Compiling semver v1.0.28
+    Checking smallvec v1.16.5
+    Checking bytes v1.12.1
+    Checking zerofrom v0.1.8
+    Checking stable_deref_trait v1.2.1
+    Checking windows-sys v0.61.2
+    Checking getrandom v0.2.17
+    Checking rand_core v0.10.1
+    Checking yoke v0.8.4
+    Checking thiserror v2.0.21
+    Checking pin-project-lite v0.2.17
+    Checking const-oid v0.9.6
+    Checking rand_core v0.6.4
+    Checking zmij v1.0.23
+    Checking writeable v0.6.4
+    Checking log v0.4.35
+    Checking foldhash v0.2.0
+    Checking litemap v0.8.3
+    Checking fnv v1.0.7
+   Compiling rustc_version v0.4.1
+    Checking getrandom v0.4.3
+   Compiling time-macros v0.2.32
+    Checking icu_normalizer_data v2.1.1
+    Checking hashbrown v0.17.1
+    Checking zerovec v0.11.9
+    Checking zerotrie v0.2.5
+    Checking icu_properties_data v2.1.2
+    Checking percent-encoding v2.3.2
+    Checking powerfmt v0.2.1
+    Checking equivalent v1.0.3
+    Checking base64 v0.23.1
+    Checking tracing-core v0.1.36
+    Checking http v1.5.0
+    Checking utf_types v1.0.0
+    Checking libc v0.2.191
+    Checking form_urlencoded v1.2.2
+   Compiling siphasher v1.0.4
+    Checking cpufeatures v0.2.17
+    Checking futures-core v0.3.34
+    Checking slab v0.4.12
+    Checking generic-array v0.14.7
+    Checking utf8_iter v1.1.0
+   Compiling phf_shared v0.13.1
+    Checking untrusted v0.9.0
+    Checking windows_x86_64_msvc v0.52.6
+    Checking indexmap v2.14.2
+    Checking rustls-pki-types v1.16.0
+    Checking tracing v0.1.44
+    Checking ring v0.17.14
+    Checking tinystr v0.8.5
+    Checking potential_utf v0.1.6
+    Checking futures-sink v0.3.34
+    Checking futures-task v0.3.34
+   Compiling phf_generator v0.13.1
+    Checking icu_collections v2.1.1
+    Checking icu_locale_core v2.1.1
+    Checking windows-targets v0.52.6
+    Checking futures-util v0.3.34
+   Compiling curve25519-dalek v4.1.3
+    Checking tower-service v0.3.3
+    Checking atomic-waker v1.1.2
+    Checking try-lock v0.2.5
+    Checking opaque-debug v0.3.1
+    Checking windows-sys v0.59.0
+    Checking want v0.3.2
+    Checking http-body v1.1.0
+    Checking crypto-common v0.1.7
+    Checking block-buffer v0.10.4
+    Checking inout v0.1.4
+    Checking httparse v1.10.1
+    Checking universal-hash v0.5.1
+    Checking aead v0.5.2
+    Checking digest v0.10.7
+    Checking futures-channel v0.3.34
+    Checking cipher v0.4.4
+    Checking poly1305 v0.8.0
+    Checking sync_wrapper v1.0.2
+   Compiling phf_macros v0.13.1
+    Checking ipnet v2.12.2
+    Checking signature v2.2.0
+    Checking hmac v0.12.1
+    Checking sha2 v0.10.9
+    Checking salsa20 v0.10.2
+    Checking ed25519 v2.2.3
+    Checking chacha20 v0.9.1
+    Checking pbkdf2 v0.12.2
+    Checking icu_provider v2.1.1
+    Checking tower-layer v0.3.3
+    Checking hex v0.4.3
+    Checking chacha20poly1305 v0.10.1
+    Checking scrypt v0.11.0
+    Checking serde v1.0.229
+    Checking serde_json v1.0.154
+    Checking deranged v0.5.9
+    Checking bitflags v2.13.2
+    Checking icu_normalizer v2.1.1
+    Checking icu_properties v2.1.2
+    Checking uuid v1.29.0
+    Checking http-body-util v0.1.5
+   Compiling phf_codegen v0.13.1
+    Checking rustls-webpki v0.103.16
+   Compiling strsim v0.11.1
+    Checking ed25519-dalek v2.2.0
+   Compiling darling_core v0.21.3
+    Checking fastrand v2.5.0
+    Checking fs4 v0.13.1
+   Compiling scopeguard v1.2.0
+    Checking rustls v0.23.46
+   Compiling lock_api v0.4.14
+   Compiling string_cache_codegen v0.6.1
+   Compiling parking_lot_core v0.9.12
+    Checking idna_adapter v1.2.1
+   Compiling parking_lot v0.12.5
+    Checking idna v1.1.0
+   Compiling winnow v1.0.5
+    Checking url v2.5.8
+   Compiling string_cache v0.9.0
+   Compiling serde_spanned v1.1.3
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling toml v1.2.1+spec-1.1.0
+   Compiling selectors v0.38.0
+   Compiling aho-corasick v1.1.5
+   Compiling web_atoms v0.2.6
+   Compiling alloc-no-stdlib v3.0.0
+   Compiling regex-syntax v0.8.11
+   Compiling typeid v1.0.3
+   Compiling alloc-stdlib v0.3.0
+   Compiling web-time v1.1.0
+   Compiling cfb v0.14.0
+   Compiling time v0.3.55
+   Compiling brotli-decompressor v6.3.1
+   Compiling erased-serde v0.4.11
+   Compiling jsonptr v0.7.1
+   Compiling winapi-util v0.1.11
+   Compiling quick-xml v0.42.0
+   Compiling regex-automata v0.4.18
+   Compiling same-file v1.0.6
+   Compiling dunce v1.0.5
+    Checking utf8parse v0.2.2
+    Checking anstyle v1.0.14
+    Checking once_cell_polyfill v1.70.2
+   Compiling schemars v0.8.22
+   Compiling plist v1.10.3
+    Checking anstyle-parse v1.0.0
+    Checking mio v1.2.4
+    Checking socket2 v0.6.5
+    Checking bb-manifest v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-manifest)
+    Checking rustls-platform-verifier v0.7.1
+    Checking bb-sign v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-sign)
+    Checking walkdir v2.5.0
+    Checking tokio v1.54.1
+    Checking tempfile v3.27.0
+   Compiling phf v0.13.1
+    Checking anstyle-wincon v3.0.11
+   Compiling regex v1.13.1
+    Checking anstyle-query v1.1.5
+   Compiling cssparser v0.37.0
+   Compiling cargo_metadata v0.19.2
+   Compiling json-patch v4.2.0
+   Compiling urlpattern v0.6.0
+   Compiling markup5ever v0.39.0
+   Compiling brotli v9.1.1
+   Compiling html5ever v0.39.0
+   Compiling serde-untagged v0.1.9
+   Compiling infer v0.22.0
+   Compiling anyhow v1.0.104
+    Checking colorchoice v1.0.5
+   Compiling ctor v1.0.13
+   Compiling glob v0.3.4
+    Checking is_terminal_polyfill v1.70.2
+    Checking anstream v1.0.0
+   Compiling dom_query v0.28.0
+    Checking clap_lex v1.1.1
+    Checking clap_builder v4.6.7
+   Compiling clap_derive v4.6.7
+    Checking windows-strings v0.5.1
+    Checking windows-result v0.4.1
+    Checking tokio-util v0.7.20
+    Checking tower v0.5.3
+    Checking tokio-rustls v0.26.6
+    Checking crossbeam-utils v0.8.23
+    Checking windows-core v0.62.2
+   Compiling winreg v0.56.0
+    Checking h2 v0.4.20
+    Checking tower-http v0.6.11
+   Compiling vswhom-sys v0.1.3
+   Compiling vswhom v0.1.0
+   Compiling option-ext v0.2.0
+   Compiling dirs-sys v0.5.0
+   Compiling embed-resource v3.0.12
+    Checking windows-threading v0.2.1
+   Compiling dirs v7.0.0
+    Checking windows-collections v0.3.2
+    Checking windows-future v0.3.2
+    Checking windows-numerics v0.3.1
+   Compiling cargo_toml v1.0.1
+   Compiling tauri-winres v0.3.7
+    Checking simd-adler32 v0.3.10
+    Checking bb-testkit v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-testkit)
+    Checking windows v0.62.2
+    Checking adler2 v2.0.1
+    Checking getrandom v0.3.4
+    Checking zerocopy v0.8.63
+    Checking miniz_oxide v0.9.1
+    Checking libm v0.2.16
+    Checking crc32fast v1.5.5
+   Compiling webview2-com-sys v0.39.1
+    Checking dpi v0.1.2
+    Checking windows-version v0.1.7
+    Checking raw-window-handle v0.6.2
+    Checking flate2 v1.1.11
+    Checking hyper v1.12.0
+    Checking num-traits v0.2.19
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+    Checking hyper-util v0.1.21
+    Checking crossbeam-channel v0.5.17
+    Checking base64ct v1.8.3
+    Checking pem-rfc7468 v0.7.0
+    Checking png v0.18.1
+    Checking hyper-rustls v0.27.10
+    Checking reqwest v0.13.5
+    Checking ppv-lite86 v0.2.21
+    Checking cookie v0.18.2
+   Compiling byteorder v1.5.0
+    Checking spin v0.9.9
+    Checking der v0.7.10
+    Checking num-integer v0.1.47
+    Checking keyboard-types v0.8.3
+    Checking lazy_static v1.5.1
+    Checking unicode-segmentation v1.13.3
+   Compiling ico v0.6.0
+    Checking rand_chacha v0.3.1
+    Checking crossbeam-epoch v0.9.21
+    Checking bb-update v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-update)
+    Checking softbuffer v0.4.8
+    Checking rand_core v0.9.5
+    Checking unicode-width v0.2.3
+    Checking encode_unicode v1.0.0
+    Checking rand_chacha v0.9.0
+    Checking muda v0.20.0
+    Checking serialize-to-javascript v0.1.2
+    Checking spki v0.7.3
+    Checking crossbeam-deque v0.8.8
+    Checking rand v0.8.8
+    Checking console v0.15.11
+    Checking pkcs8 v0.10.2
+    Checking num-iter v0.1.46
+    Checking portable-atomic v1.15.0
+    Checking window-vibrancy v0.8.1
+    Checking toml_datetime v0.7.5+spec-1.1.0
+    Checking bstr v1.13.1
+    Checking winnow v0.7.15
+    Checking heck v0.5.0
+    Checking number_prefix v0.4.0
+    Checking mime v0.3.18
+    Checking crc-catalog v2.5.0
+    Checking num-bigint-dig v0.8.6
+    Checking tray-icon v0.25.1
+    Checking indicatif v0.17.11
+    Checking crc v3.4.0
+    Checking globset v0.4.21
+    Checking pkcs1 v0.7.5
+    Checking rayon-core v1.13.0
+    Checking rand v0.9.5
+    Checking either v1.19.0
+    Checking libbz2-rs-sys v0.2.6
+    Checking num-bigint v0.4.8
+    Checking md-5 v0.10.6
+    Checking sha1 v0.10.7
+    Checking lzma-rs v0.3.0
+    Checking lru v0.18.5
+    Checking rayon v1.12.0
+    Checking implode v0.1.1
+    Checking bb-api-client v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-api-client)
+    Checking windows-registry v0.6.1
+    Checking minisign-verify v0.3.0
+    Checking sharded-slab v0.1.7
+    Checking rsa v0.9.10
+    Checking bzip2 v0.6.1
+    Checking open v5.4.5
+    Checking nu-ansi-term v0.50.3
+    Checking toml v0.9.8
+    Checking tracing-log v0.2.0
+    Checking thread_local v1.1.10
+    Checking base64 v0.22.1
+    Checking wait-timeout v0.2.1
+    Checking cpufeatures v0.3.1
+    Checking quick-error v1.2.3
+    Checking bit-vec v0.10.2
+    Checking tracing-subscriber v0.3.23
+    Checking bb-e2e v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\tests\e2e)
+    Checking chacha20 v0.10.2
+    Checking rusty-fork v0.3.1
+    Checking rand v0.10.3
+    Checking rand_xorshift v0.5.0
+    Checking bit-set v0.11.1
+    Checking core_detect v1.0.0
+    Checking unarray v0.1.4
+    Checking proptest v1.12.0
+   Compiling darling_macro v0.21.3
+    Checking clap v4.6.7
+    Checking bb-client v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-client)
+    Checking pklib v0.1.0
+    Checking bb-publish v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-publish)
+    Checking wow-mpq v0.7.0
+   Compiling darling v0.21.3
+   Compiling serde_with_macros v3.17.0
+    Checking bb-model v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-model)
+   Compiling serde_with v3.17.0
+   Compiling tauri-utils v2.10.2
+   Compiling tauri-build v2.7.4
+   Compiling tauri-plugin v2.7.2
+   Compiling tauri-codegen v2.7.4
+    Checking tao v0.37.2
+    Checking webview2-com v0.39.1
+    Checking tauri-winrt-notification v0.8.1
+    Checking notify-rust v4.19.0
+    Checking wry v0.57.2
+    Checking tauri-runtime v2.12.2
+    Checking tauri-runtime-wry v2.12.3
+   Compiling tauri v2.12.5
+   Compiling tauri-plugin-deep-link v2.6.2
+   Compiling tauri-plugin-notification v2.7.0
+   Compiling tauri-plugin-updater v2.14.0
+   Compiling tauri-plugin-opener v2.7.2
+   Compiling bronzebeard-launcher v0.7.1 (E:\Bronzebeard\wt\atherion64-launcher\launcher\src-tauri)
+   Compiling tauri-macros v2.7.4
+    Checking tauri-plugin-single-instance v2.5.4
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 09s
+--- cargo clippy -D warnings: exit 0 in 70 s
+
+=== cargo test
+> cargo test --workspace --features bb-update/failpoints --locked
+   Compiling bb-client v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-client)
+   Compiling bronzebeard-launcher v0.7.1 (E:\Bronzebeard\wt\atherion64-launcher\launcher\src-tauri)
+   Compiling bb-publish v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-publish)
+   Compiling bb-update v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-update)
+   Compiling bb-model v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.70s
+     Running unittests src\lib.rs (target\debug\deps\bb_api_client-282d513e5acbfdac.exe)
+
+running 26 tests
+test shop::tests::catalog_query ... ok
+test tests::expiry_helpers ... ok
+test shop::tests::values ... ok
+test shop::tests::notices_decode_numeric_and_string_ids ... ok
+test shop::tests::checkout_urls ... ok
+test shop::tests::notices_decode_both_names ... ok
+test shop::tests::notices_decode_bb_api_shape ... ok
+test tests::error_mapping_pure ... ok
+test shop::tests::order_validation ... ok
+test tests::bearer_required_locally ... ok
+test tests::password_never_in_debug ... ok
+test tests::second_factor_format ... ok
+test tests::url_rule ... ok
+test tests::memory_only_session ... ok
+test shop_api_tests::signed_out_and_expired_sessions ... ok
+test tests::launch_ticket_is_requested_with_bearer_and_redacted ... ok
+test tests::success_decodes_typed_login ... ok
+test tests::launch_ticket_errors_and_invalid_tickets ... ok
+test tests::http_401_and_429_over_the_wire ... ok
+test shop_api_tests::public_reads_without_and_with_a_session ... ok
+test tests::login_second_factor ... ok
+test shop_api_tests::buy_is_idempotent_and_funds_are_checked ... ok
+test shop_api_tests::gift_wishlist_notices_checkout ... ok
+test tests::device_id_is_stable ... ok
+test tests::store_round_trip_and_tamper ... ok
+test tests::connection_refused_is_api_unreachable ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.03s
+
+     Running tests\live.rs (target\debug\deps\live-19cb90e79f500147.exe)
+
+running 1 test
+test live_api_flow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\shop_live.rs (target\debug\deps\shop_live-090d58f86b0c862a.exe)
+
+running 1 test
+test shop_against_real_bb_api ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_client-50b7099062c4f987.exe)
+
+running 70 tests
+test addons::tests::strip_codes_removes_colours_textures_and_resets ... ok
+test addons::tests::toc_dependency_tags_and_default_state ... ok
+test autologin::tests::ticket_and_account_rules ... ok
+test addons::tests::addons_txt_lines ... ok
+test artlayer::tests::art_feed_sits_below_the_game_feed ... ok
+test addons::tests::parses_toc_fixture_with_bom_crlf_and_colours ... ok
+test artlayer::tests::only_flat_webm_and_png_files ... ok
+test blp::tests::crop_trim_downscale ... ok
+test addons::tests::set_entries_keeps_unknown_lines_order_and_crlf ... ok
+test blp::tests::dxt1_solid_block ... ok
+test blp::tests::dxt5_alpha_and_raw_and_palette ... ok
+test addons::tests::characters_of_fixture ... ok
+test blp::tests::refuses_bad_input ... ok
+test clientart::tests::load_order_matches_the_python_tool ... ok
+test clientart::tests::names_are_restricted ... ok
+test clientart::tests::stitch_lays_tiles_out_row_by_row ... ok
+test clientart::tests::stitch_options_are_checked ... ok
+test autologin::tests::invalid_values_are_refused_and_debug_is_redacted ... ok
+test clientart::tests::the_shipped_list_parses ... ok
+test clientart::tests::the_shipped_list_stitches_the_three_zone_paintings ... ok
+test diag::tests::redaction ... ok
+test addons::tests::scan_fixture_catalog ... ok
+test keys::tests::pinned_feed_key_present ... ok
+test process::path_tests::both_game_exes_count_as_the_game ... ok
+test autologin::tests::enter_world_flag_and_replacing_an_old_ticket ... ok
+test process::path_tests::wine_image_names_and_paths ... ok
+test autologin::tests::scrub_leaves_a_foreign_account_list_alone ... ok
+test foreign::tests::flags_dbc_overrides_and_disables ... ok
+test clientart::tests::extract_stitches_a_zone_painting ... ok
+test clientart::tests::extract_picks_the_winning_archive_and_swaps_the_folder ... ok
+test realmlist::tests::rewrite_cases ... ok
+test autologin::tests::write_then_scrub_keeps_everything_else ... ok
+test service::tests::feed_url_rule ... ok
+test service::tests::launch_args_hd_off_and_allow_list ... ok
+test folder::tests::either_game_exe_makes_a_client_folder ... ok
+test folder::tests::contents_rules_and_probe ... ok
+test process::path_tests::game_exe_selection_order ... ok
+test service::tests::repair_dialog_options_reach_the_plan_input ... ok
+test realmlist::tests::hard_linked_target_is_replaced_not_written_through ... ok
+test system::entry_tests::autostart_desktop_entry_quotes_the_path ... ok
+test system::tests::autostart_round_trip_on_a_test_value ... ok
+test system::tests::system_info_has_os_and_ram ... ok
+test folder::tests::junction_component_refused ... ok
+test toggles::tests::dxvk_d3d11_always_disabled ... ok
+test addons::tests::delete_moves_aside_and_refuses_what_is_not_ours ... ok
+test wine::tests::environment_rules ... ok
+test wine::tests::natural_order_newest_first ... ok
+test wine::tests::split_command_words_and_quotes ... ok
+test cache::tests::clears_and_refuses_links ... ok
+test wtf::tests::config_edits ... ok
+test wine::tests::missing_runner_is_a_clear_error ... ok
+test wtf::tests::launch_cvars_map_window_modes_and_resolution ... ok
+test zip::tests::crc_known_value ... ok
+test zip::tests::round_trip_and_corruption ... ok
+test toggles::tests::toggle_both_ways_and_twins_error ... ok
+test realmlist::tests::write_all_creates_rewrites_backs_up_once_and_clears_readonly ... ok
+test wtf::tests::edit_config_backs_up_once ... ok
+test addons::tests::set_enabled_for_one_character_and_for_all ... ok
+test service::tests::uninstall_removes_owned_files_keeps_user_data_and_refuses_the_baseline ... ok
+test service::tests::preflight_checks_the_selected_exe_only ... ok
+test wtf::tests::wtf_backup_restore_round_trip ... ok
+test diag::tests::export_contains_expected_entries_and_no_secret ... ok
+test zip::tests::windows_tar_reads_it ... ok
+test service::tests::play_hands_the_ticket_only_to_config_wtf ... ok
+test service::tests::play_starts_the_selected_game_exe ... ok
+test autologin::tests::wait_and_scrub_on_glue_load_exit_and_deadline ... ok
+test process::tests::crash_rule_exit_code_or_new_error_file ... ok
+test folder::tests::forbidden_locations_table ... ok
+test process::tests::spawn_watch_and_double_launch_refusal ... ok
+test process::tests::atherion_exe_spawn_and_running_check ... ok
+
+test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.62s
+
+     Running unittests src\bin\bb-launch.rs (target\debug\deps\bb_launch-ad9baea528715044.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\foreign_mpqcli.rs (target\debug\deps\foreign_mpqcli-b550f388ea402010.exe)
+
+running 1 test
+test fixture_mpq_with_dbfilesclient_is_flagged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests\predownload_service.rs (target\debug\deps\predownload_service-cd47ab49c6771c37.exe)
+
+running 3 tests
+test pinned_or_failing_scheduled_pointer_never_breaks_the_check ... ok
+test a_clock_set_forward_does_not_release_early ... ok
+test upcoming_then_predownload_then_go_live_without_downloading ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_e2e-0a54b5d310a2b4b8.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\e2e0.rs (target\debug\deps\e2e0-ad1aed3eeb83c4f6.exe)
+
+running 2 tests
+test e2e0_publish_install_update_repair_rollback_crash_recover ... ok
+test e2e0_parallel_vs_sequential_timing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.16s
+
+     Running tests\launcher_art.rs (target\debug\deps\launcher_art-3f78e74c4f72d6d3.exe)
+
+running 1 test
+test launcher_art_sub_feed_end_to_end ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests\predownload.rs (target\debug\deps\predownload-c669f1c94e249069.exe)
+
+running 1 test
+test e2e_predownload_schedule_stage_go_live_apply ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_manifest-380d78501060cd62.exe)
+
+running 24 tests
+test path::tests::addon_folder_detection ... ok
+test path::tests::accepts_normal_paths ... ok
+test path::tests::rejects_reserved_names ... ok
+test path::tests::rejects_syntax ... ok
+test path::tests::rejects_protected ... ok
+test tests::delete_rules ... ok
+test tests::launcher_without_go_live_reads_a_scheduled_manifest_as_an_ordinary_one ... ok
+test tests::launcher_without_game_exe_reads_an_atherion_manifest_as_an_ordinary_one ... ok
+test tests::base_is_valid_and_roundtrips ... ok
+test tests::launcher_art_product ... ok
+test tests::go_live_field_round_trip_validation_and_liveness ... ok
+test tests::profile_and_component_filter ... ok
+test tests::component_rules ... ok
+test tests::file_rules ... ok
+test tests::required_files_follow_the_game_exe ... ok
+test tests::game_exe_field_round_trip_and_values ... ok
+test tests::spec_example_shape_parses ... ok
+test tests::top_level_rules ... ok
+test tests::unknown_file_field_rejected_unknown_top_level_ignored ... ok
+test tests::schema_gate_and_body_cap ... ok
+test tests::path_validator_fuzz_ascii ... ok
+test tests::parser_fuzz_bytes ... ok
+test tests::path_validator_fuzz ... ok
+test tests::parser_fuzz_mutation ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_model-5a0b85115ce7e183.exe)
+
+running 31 tests
+test dress::tests::names_map_to_races_and_slots ... ok
+test dbc::tests::rejects_bad_tables ... ok
+test dbc::tests::reads_fields_and_strings ... ok
+test m2::tests::naked_geosets ... ok
+test glow::tests::emitter_colours_follow_the_opaque_keys ... ok
+test dress::tests::naked_look_uses_hair_and_facial_tables ... ok
+test glow::tests::keywords_and_kinds ... ok
+test dress::tests::items_switch_their_groups_and_a_helm_hides_hair ... ok
+test glow::tests::glow_serialises_for_the_viewer ... ok
+test m2::tests::reads_particle_emitter_colours ... ok
+test glow::tests::the_enchant_visual_overrides_the_items_own ... ok
+test m2::tests::parses_a_minimal_model_and_skin ... ok
+test m2::tests::refuses_other_versions_and_bad_offsets ... ok
+test pose::tests::quaternions_decode_like_the_client ... ok
+test pose::tests::child_bones_rotate_around_their_pivot_under_their_parent ... ok
+test pose::tests::skinning_blends_by_weight ... ok
+test compose::tests::blends_by_layer_alpha_and_skips_names ... ok
+test spelltext::tests::numbers_and_durations ... ok
+test tables::tests::char_sections_by_position ... ok
+test tables::tests::enchant_visual_chain_by_position ... ok
+test tables::tests::item_display_info_by_position ... ok
+test spelltext::tests::spelldesc_and_text_fallback ... ok
+test talentcalc::tests::code_rejects_bad_input ... ok
+test talentcalc::tests::code_round_trips ... ok
+test spelltext::tests::resolves_the_common_tokens ... ok
+test talentcalc::tests::point_rules ... ok
+test glb::tests::writes_a_valid_glb_with_only_visible_geosets ... ok
+test talents::tests::falls_back_to_talent_dbc_without_character_advancement ... ok
+test compose::tests::regions_tile_the_layout_without_overlap ... ok
+test talents::tests::reborn_trees_come_from_character_advancement ... ok
+test compose::tests::draws_into_the_scaled_region_only ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\real_client.rs (target\debug\deps\real_client-028e138581245b1e.exe)
+
+running 10 tests
+test dresses_a_full_look ... ignored, needs the player's client (BB_CLIENT)
+test dresses_capes_and_tabards ... ignored, needs the player's client (BB_CLIENT) and BB_GLB_DIR
+test dresses_every_race_and_sex ... ignored, needs the player's client (BB_CLIENT) and BB_GLB_DIR
+test exports_an_animated_look ... ignored, needs the player's client (BB_CLIENT) and BB_GLB_DIR
+test inspects_a_weapon ... ignored, needs the player's client (BB_CLIENT)
+test lists_body_attachments ... ignored, needs the player's client (BB_CLIENT)
+test lists_embedded_sequences ... ignored, needs the player's client (BB_CLIENT)
+test reads_models_and_tables_from_the_client ... ignored, needs the player's client (BB_CLIENT)
+test reads_the_reborn_talent_trees ... ignored, needs the player's client (BB_CLIENT)
+test resolves_enchant_glows ... ignored, needs the player's client (BB_CLIENT)
+
+test result: ok. 0 passed; 0 failed; 10 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_publish-185eba502a8114ac.exe)
+
+running 3 tests
+test launcher::tests::unix_time ... ok
+test sync::tests::target_parse ... ok
+test launcher::tests::publish_then_refuse_downgrade_unless_rollback ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src\main.rs (target\debug\deps\bb_publish-04f268b72955d9ed.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\publish.rs (target\debug\deps\publish-c231188dbcb0dc8b.exe)
+
+running 29 tests
+test missing_required_files_refused ... ok
+test dbc_set_is_order_independent_and_content_bound ... ok
+test profile_layer_may_not_shadow_shared_file ... ok
+test mpq_dbc_rules ... ok
+test addon_rules_and_component_cycles ... ok
+test protected_paths_refused_unless_excluded ... ok
+test game_exe_reaches_the_manifest_and_is_checked ... ok
+test public_mode_refuses_non_own ... ok
+test build_writes_objects_release_history_channel_and_verifies ... ok
+test dry_run_writes_nothing_and_reports_uploads ... ok
+test deep_verify_detects_same_size_corruption ... ok
+test sign_file_and_keygen ... ok
+test promote_and_rollback_t_roll ... ok
+test go_live_copies_the_signed_bytes_and_removes_the_pointer ... ok
+test gc_keeps_referenced_objects_only ... ok
+test hotfix_before_go_live_then_go_live_resigns ... ok
+test second_release_uploads_only_new_hashes_and_diff_shows_changes ... ok
+test scheduled_build_writes_only_the_scheduled_pointer ... ok
+test verify_detects_missing_object_and_tampering ... ok
+test verify_rejects_a_tampered_or_incomplete_scheduled_pointer ... ok
+test sync_removes_a_scheduled_pointer_the_source_no_longer_has ... ok
+test sync_carries_the_launcher_art_sub_feed ... ok
+test unschedule_never_reuses_the_sequence_and_superseded_is_reported ... ok
+test key_export_round_trips_with_passphrase ... ok
+test sync_copies_in_order_skips_hidden_and_existing_objects ... ok
+test version_rules ... ok
+test verify_file_checks_a_detached_signature ... ok
+test cli_schedule_go_live_unschedule ... ok
+test cli_end_to_end_smoke ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_sign-841b4e608b11822e.exe)
+
+running 15 tests
+test tests::empty_trust_refuses_everything ... ok
+test tests::flipped_byte_in_signature_fails ... ok
+test minisign::tests::pinned_updater_key_converts ... ok
+test tests::good_signature_verifies ... ok
+test tests::pub_json_roundtrip_and_rotation ... ok
+test tests::malformed_sig_files ... ok
+test tests::wrong_key_id_and_wrong_key ... ok
+test minisign::tests::verifies_with_the_updater_plugins_verifier ... ok
+test keyfile::tests::dpapi_roundtrip ... ok
+test dpapi::tests::roundtrip_and_entropy_bound ... ok
+test tests::flipped_byte_in_data_fails ... ok
+test keyfile::tests::passphrase_roundtrip_and_wrong_passphrase ... ok
+test keyfile::tests::tampered_ciphertext_or_public_key_refused ... ok
+test userseal::tests::roundtrip_tamper_and_purpose_bound ... ok
+test keyfile::tests::refuses_git_work_tree ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_testkit-20242bb992fe5539.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\bb_update-1d2a8c3faf3297e5.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\apply.rs (target\debug\deps\apply-881a4e61b448aa41.exe)
+
+running 7 tests
+test no_change_writes_nothing ... ok
+test unreadable_journal_stops_and_keeps_everything ... ok
+test reference_trees_are_what_we_expect ... ok
+test copy_fallback_without_hard_links ... ok
+test locked_target_rolls_back ... ok
+test crash_after_every_apply_step_recovers_to_exact_old_or_new ... ok
+test crash_during_recovery_is_idempotent ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+
+     Running tests\download.rs (target\debug\deps\download-e5bc4d25ad13595c.exe)
+
+running 23 tests
+test content_encoding_is_rejected ... ok
+test oversize_is_fatal ... ok
+test missing_object_is_feed_incomplete ... ok
+test redirect_is_refused ... ok
+test complete_objects_are_not_downloaded_again ... ok
+test resume_uses_range_and_rehashes_prefix ... ok
+test unauthorized_is_fatal ... ok
+test corrupt_prefix_is_detected_and_restarted ... ok
+test sequential_is_largest_first ... ok
+test bad_content_range_retries ... ok
+test status_200_instead_of_206_restarts_at_zero ... ok
+test zero_byte_object_is_downloaded ... ok
+test truncated_body_resumes ... ok
+test hash_mismatch_then_ok ... ok
+test server_errors_then_ok ... ok
+test hash_mismatch_forever_fails ... ok
+test persistent_5xx_gives_up_after_five_attempts ... ok
+test progress_events_are_emitted ... ok
+test pause_keeps_part_and_resume_finishes ... ok
+test parallel_download_respects_limit_and_auth_header ... ok
+test stall_then_resume ... ok
+test bandwidth_cap_is_respected ... ok
+test live_bandwidth_limit_changes_a_running_download ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.57s
+
+     Running tests\plan.rs (target\debug\deps\plan-8e15c89c7f48e4e5.exe)
+
+running 22 tests
+test fresh_install_adds_everything_and_counts_bytes ... ok
+test already_downloaded_object_is_reused ... ok
+test case_only_rename_is_not_deleted ... ok
+test repair_keeps_mpq_toggle_when_asked ... ok
+test profile_filter_and_sibling_reuse ... ok
+test renamed_file_reuses_local_bytes ... ok
+test explicit_deletes ... ok
+test dxvk_d3d11_stays_disabled_in_update_and_repair ... ok
+test graphics_toggles_follow_settings_in_repair ... ok
+test player_dll_kept_required_dll_restored ... ok
+test space_check_refuses_before_download ... ok
+test same_size_different_content_is_replaced ... ok
+test fast_path_then_slow_path ... ok
+test components_on_off ... ok
+test seed_folder_supplies_matching_files_and_is_never_written ... ok
+test mpq_toggle_kept_on_update_restored_on_repair ... ok
+test obsolete_unmodified_deleted_modified_preserved_custom_dll_kept ... ok
+test verify_mode_reports_without_changing ... ok
+test game_exe_is_recorded_in_state ... ok
+test adopted_baseline_files_are_copies_not_links ... ok
+test seed_rules ... ok
+test user_editable_rules ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests\predownload.rs (target\debug\deps\predownload-ee5898b0745dc3a5.exe)
+
+running 8 tests
+test feed_clock_can_only_delay_go_live ... ok
+test predownload_refuses_a_release_without_go_live ... ok
+test scheduled_pointer_is_verified_and_bound ... ok
+test old_launcher_path_ignores_the_scheduled_release ... ok
+test hotfix_before_go_live_keeps_predownload_progress ... ok
+test channel_pointer_moving_to_the_version_uses_the_same_objects ... ok
+test predownload_fetches_objects_but_never_touches_the_game ... ok
+test pause_resume_and_bandwidth_limit ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
+
+     Running tests\tlspin.rs (target\debug\deps\tlspin-683a7e3ff9e91fec.exe)
+
+running 14 tests
+test live_caddy ... ignored, needs a scratch Caddy, see docs/evidence/P16-L3-feed-ca-pin.txt
+test wrong_pin_is_refused ... ok
+test pin_parsing ... ok
+test self_signed_leaf_can_be_pinned_directly ... ok
+test wrong_hostname_is_refused ... ok
+test pinned_root_sent_by_the_server_is_accepted ... ok
+test pinned_cert_in_the_chain_does_not_vouch_for_a_leaf_it_did_not_sign ... ok
+test pinned_intermediate_is_accepted ... ok
+test root_pin_is_refused_when_the_server_does_not_send_the_root ... ok
+test expired_leaf_is_refused ... ok
+test feed_client_with_the_pin_reaches_the_pinned_server ... ok
+test feed_client_with_a_wrong_pin_refuses ... ok
+test feed_client_without_a_pin_uses_the_normal_roots_and_refuses_the_private_ca ... ok
+test downloader_uses_the_pin ... ok
+
+test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\trust.rs (target\debug\deps\trust-558f029b48b41835.exe)
+
+running 7 tests
+test flipped_byte_and_wrong_key_refused ... ok
+test expired_manifest_refused ... ok
+test wrong_channel_refused ... ok
+test good_manifest_is_accepted_and_raises_sequence ... ok
+test lower_sequence_refused_unless_pinned ... ok
+test trust_store_persists ... ok
+test feed_client_fetches_verifies_and_maps_errors ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src\lib.rs (target\debug\deps\bronzebeard_launcher_lib-1612b28a09786a66.exe)
+
+running 71 tests
+test account::tests::saved_account_names_are_file_safe ... ok
+test account::tests::search_text_bounds ... ok
+test commands::tests::external_table_is_https_only ... ok
+test account::tests::second_factor_input ... ok
+test deeplink::tests::rejects_other_schemes_targets_and_extras ... ok
+test deeplink::tests::rejects_bad_slugs ... ok
+test deeplink::tests::rejects_bad_character_names ... ok
+test account::tests::bug_report_body_shape ... ok
+test deeplink::tests::accepts_the_four_links ... ok
+test deeplink::tests::serialises_as_tagged_event_payload ... ok
+test deeplink::tests::rejects_bad_talent_codes ... ok
+test engine::tests::device_token_rule ... ok
+test art::tests::ranges ... ok
+test art::tests::only_png_webm_names_and_the_manifest_are_served ... ok
+test engine::tests::one_off_launch_behavior_wins_over_the_setting ... ok
+test deeplink::tests::scheme_declared_for_the_installer ... ok
+test engine::tests::tray_menu_preview_matches_native_menu ... ok
+test engine::tests::bug_report_summary_is_redacted_and_bounded ... ok
+test logging::tests::redacts_bearer_and_key_values ... ok
+test model::tests::cors_only_for_the_app_origins ... ok
+test model::tests::fnv_is_stable ... ok
+test model::tests::parses_a_look_and_keys_it_canonically ... ok
+test model::tests::refuses_bad_looks ... ok
+test model::tests::weapons_carry_an_enchant ... ok
+test predownload::tests::scheduler_wakes_at_go_live ... ok
+test qol::tests::first_update_after_the_feature_shipped_shows_notes ... ok
+test qol::tests::fresh_install_shows_nothing_and_records_the_version ... ok
+test qol::tests::notes_are_capped_on_a_char_boundary ... ok
+test qol::tests::notes_of_another_version_are_not_shown ... ok
+test qol::tests::session_goes_to_the_character_that_logged_out_last ... ok
+test qol::tests::state_round_trips_and_tolerates_unknown_or_missing_keys ... ok
+test qol::tests::sessions_finish_attribute_and_bound ... ok
+test qol::tests::update_shows_its_notes_once ... ok
+test qol::tests::summary_counts_known_time_running_and_unknown ... ok
+test selfupdate::tests::endpoint_and_rebase ... ok
+test selfupdate::tests::feed_ca_pin_reaches_the_updater_client ... ok
+test selfupdate::tests::rollback_needs_flag_and_signed_comment ... ok
+test selfupdate::tests::tauri_conf_pubkey_is_the_pinned_updater_key ... ok
+test qol::tests::seen_ids_are_per_account_and_bounded ... ok
+test settings::tests::merged_patch_from_ui ... ok
+test settings::tests::defaults_are_the_spec_values ... ok
+test settings::tests::profile_game_exe_override ... ok
+test settings::tests::table_covers_every_key ... ok
+test settings::tests::unknown_keys_dropped_and_secrets_never_stored ... ok
+test settings::tests::update_window_wraps_midnight ... ok
+test settings::tests::missing_file_gives_defaults_without_backup ... ok
+test shop::tests::art_names ... ok
+test shop::tests::badge_draws_a_dot_top_right_only ... ok
+test logging::tests::writes_json_lines_and_redacts_fields ... ok
+test model::tests::prune_keeps_the_newest ... ok
+test shop::tests::toast_texts ... ok
+test paths::link_tests::discord_invite_rule ... ok
+test paths::tests::portable_marker_moves_both_folders ... ok
+test settings::tests::partial_file_keeps_valid_keys ... ok
+test taskbar::tests::percent_is_clamped_and_unknown_without_total ... ok
+test tests::close_button_follows_close_behavior_only ... ok
+test tests::csp_allows_art_images_and_media_from_bbart_only ... ok
+test tests::commands_registered_in_build_and_capability ... ok
+test tests::navigation_policy ... ok
+test tests::installer_contains_no_client_art ... ok
+test art::tests::respond_serves_ranges_from_both_folders ... ok
+test settings::tests::save_sanitises_roundtrips_and_is_atomic ... ok
+test paths::tests::feed_json_is_sanitised ... ok
+test shop::tests::toasted_ids_are_per_account ... ok
+test settings::tests::every_key_valid_kept_invalid_default ... ok
+test qol::tests::files_round_trip_through_qol_state ... ok
+test model::tests::cache_is_an_lru_backed_by_the_disk_folder ... ok
+test settings::tests::corrupt_file_is_backed_up_and_defaults_used ... ok
+test logging::tests::prune_by_age_and_size ... ok
+test shop::tests::catalog_cache_round_trip_and_trim ... ok
+test tests::bundle_contains_no_client_art ... ok
+
+test result: ok. 71 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running unittests src\main.rs (target\debug\deps\bronzebeard_launcher-329bb12f41729c6d.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_api_client
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_client
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_e2e
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_manifest
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_model
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_publish
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_sign
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_testkit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bb_update
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bronzebeard_launcher_lib
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+--- cargo test: exit 0 in 53 s
+
+=== cargo test: release bundle has no client art
+> cargo test -p bronzebeard-launcher --lib --features tauri/custom-protocol --locked -- bundle_contains_no_client_art
+   Compiling tauri v2.12.5
+   Compiling tauri-macros v2.7.4
+   Compiling bb-client v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-client)
+   Compiling bb-model v0.1.0 (E:\Bronzebeard\wt\atherion64-launcher\launcher\crates\bb-model)
+   Compiling tauri-plugin-deep-link v2.6.2
+   Compiling tauri-plugin-updater v2.14.0
+   Compiling tauri-plugin-notification v2.7.0
+   Compiling tauri-plugin-opener v2.7.2
+   Compiling bronzebeard-launcher v0.7.1 (E:\Bronzebeard\wt\atherion64-launcher\launcher\src-tauri)
+   Compiling tauri-plugin-single-instance v2.5.4
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.46s
+     Running unittests src\lib.rs (target\debug\deps\bronzebeard_launcher_lib-f329f1ff077c2ee4.exe)
+
+running 1 test
+test tests::bundle_contains_no_client_art ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 70 filtered out; finished in 0.01s
+
+--- cargo test: release bundle has no client art: exit 0 in 24 s
+
+=== cargo deny
+> cargo deny check
+error[vulnerability]: Private cookie nonces can repeat in processes that fork
+   ┌─ E:\Bronzebeard\wt\atherion64-launcher\launcher/Cargo.lock:57:1
+   │
+57 │ cookie 0.18.2 registry+https://github.com/rust-lang/crates.io-index
+   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+   │
+   ├ ID: RUSTSEC-2026-0594
+   ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0594
+   ├ ## Who is affected
+     
+     Only applications that call `fork()` and then add private (encrypted) cookies
+     on the thread that forked, in more than one of the resulting processes. This
+     is an uncommon way to deploy a Rust web application. In particular:
+     
+      * **Rocket is not affected.**
+      * **axum is not affected as normally run.** It is affected only when an
+        application forks worker processes itself and runs each on a
+        current-thread runtime. See "Rocket and axum" below.
+      * Applications that never fork are not affected. This includes all
+        applications on Windows.
+      * Signed cookies (`SignedJar`) are not affected.
+     
+     The exact conditions are listed under "Conditions" below.
+     
+     ## Description
+     
+     Private cookies are sealed with AES-256-GCM using a random 96-bit nonce.
+     Affected versions drew the nonce from `rand`'s thread-local generator,
+     `rand::thread_rng()`. That generator hands out bytes from an internal buffer
+     and only notices that the process has forked when the buffer is refilled. A
+     process that forks therefore continues, in both the parent and the child, from
+     the same buffered bytes, and the private cookies sealed first on each side of
+     the fork use the same nonces.
+     
+     ## Impact
+     
+     Reusing a nonce under the same key breaks AES-GCM. From two private cookies
+     that share a nonce, an attacker can:
+     
+      * recover the XOR of the two plaintexts, and thus either plaintext if the
+        other is known, and
+      * recover the GHASH authentication key and forge private cookies, with a
+        name and value of their choosing, that the application accepts as
+        authentic.
+     
+     The nonce is the first 12 bytes of a private cookie's (base64-decoded) value,
+     so a repeated nonce is visible to anyone who holds two such cookies.
+     
+     Exploitation requires the uncommon deployment described above, and only the
+     first private cookies added after a fork are affected: at most 21 per process.
+     An attacker must obtain two of them, from two different processes.
+     
+     ## Conditions
+     
+     All of the following must hold:
+     
+      1. The target is a Unix-like system and the process calls `fork()` without a
+         subsequent `exec()`.
+      2. The thread that calls `fork()` used `rand::thread_rng()` at any point
+         before the fork. Any use counts, including `Key::generate()`, adding a
+         private cookie, or a call made by an unrelated crate.
+      3. After the fork, private cookies are added on that same thread in two or
+         more of the resulting processes: the parent and a child, or several
+         children.
+      4. Those processes use the same `Key`.
+     
+     When they hold, at most the first 21 private cookies added on that thread in
+     each process share nonces. After that the generator reseeds and the processes
+     diverge.
+     
+     The following are **not** affected:
+     
+      * Applications that never fork, including all applications on Windows.
+      * Processes in which the forking thread did not use `rand::thread_rng()`
+        before the fork.
+      * Private cookies added on threads that were created after the fork. This
+        includes servers that fork and then start a multi-threaded async runtime
+        in each child.
+      * Signed cookies (`SignedJar`), which do not use a nonce.
+      * Versions `0.12.0` through `0.13.3`, and `0.11.2` and earlier, which
+        obtained nonces from the operating system via `ring`.
+     
+     ## Rocket and axum
+     
+     Rocket and axum were tested with `cookie` `0.18.2` by collecting the private
+     cookies sent by each server process and comparing their nonces.
+     
+     **Rocket** (`0.5.4`, `CookieJar::add_private()`) is not affected. Rocket does
+     not fork, and it handles requests on worker threads of a runtime it creates
+     when launched. No nonce was reused:
+     
+      * when launched normally, in a single process, or
+      * when a parent process used a private cookie and then forked two worker
+        processes that each launched Rocket.
+     
+     **axum** (`0.8.9`, with `PrivateCookieJar` from `axum-extra` `0.12.6`) is not
+     affected as normally run. No nonce was reused:
+     
+      * when run in a single process on a multi-threaded runtime, or
+      * when a parent process used a private cookie and then forked two worker
+        processes that each started a multi-threaded runtime.
+     
+     An axum application is affected only if it does all of the following:
+     
+      1. forks worker processes itself,
+      2. runs each worker on a current-thread runtime on the thread that forked,
+         so that requests are handled on that thread, and
+      3. used `rand::thread_rng()` on that thread before forking.
+     
+     In that configuration, the first private cookies sent by two workers reused
+     nonces: 19 when the parent had added one private cookie before forking, and 15
+     when the parent had only called `Key::generate()`. No nonce was reused when
+     the parent did neither.
+     
+     Other frameworks and libraries that use this crate's `PrivateJar` were not
+     tested. The conditions above apply to them as well.
+     
+     ## Fix
+     
+     Version `0.18.3` obtains nonces directly from the operating system's random
+     number generator, which is not affected by `fork`.
+     
+     ## Workarounds
+     
+     If upgrading is not possible, any one of the following prevents the reuse:
+     
+      * Do not use `rand::thread_rng()`, directly or indirectly, on the forking
+        thread before forking. In particular, create the `Key` with `Key::from()`
+        or `Key::derive_from()` rather than `Key::generate()` before the fork.
+      * In each child, immediately after forking, read and discard at least 256
+        bytes from `rand::thread_rng()` before adding any private cookie.
+      * Add private cookies only on threads created after the fork.
+     
+     Applications that ran in an affected configuration should rotate their `Key`.
+   ├ Announcement: https://github.com/rwf2/cookie-rs/commit/98de6032defb10ad5e49d83fa1a9bbed1873cbe4
+   ├ Solution: Upgrade to >=0.18.3 (try `cargo update -p cookie`)
+   ├ cookie v0.18.2
+     ├── tauri v2.12.5
+     │   ├── bronzebeard-launcher v0.7.1
+     │   ├── tauri-plugin-deep-link v2.6.2
+     │   │   ├── bronzebeard-launcher v0.7.1 (*)
+     │   │   └── tauri-plugin-single-instance v2.5.4
+     │   │       └── bronzebeard-launcher v0.7.1 (*)
+     │   ├── tauri-plugin-notification v2.7.0
+     │   │   └── bronzebeard-launcher v0.7.1 (*)
+     │   ├── tauri-plugin-opener v2.7.2
+     │   │   └── bronzebeard-launcher v0.7.1 (*)
+     │   ├── tauri-plugin-single-instance v2.5.4 (*)
+     │   └── tauri-plugin-updater v2.14.0
+     │       └── bronzebeard-launcher v0.7.1 (*)
+     ├── tauri-runtime v2.12.2
+     │   ├── tauri v2.12.5 (*)
+     │   └── tauri-runtime-wry v2.12.3
+     │       └── tauri v2.12.5 (*)
+     └── wry v0.57.2
+         └── tauri-runtime-wry v2.12.3 (*)
+
+error[vulnerability]: Scalar Multiplication Arithmetic Bug in AVX-512 Backend
+   ┌─ E:\Bronzebeard\wt\atherion64-launcher\launcher/Cargo.lock:72:1
+   │
+72 │ curve25519-dalek 4.1.3 registry+https://github.com/rust-lang/crates.io-index
+   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+   │
+   ├ ID: RUSTSEC-2026-0620
+   ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0620
+   ├ ## Summary
+     
+     Any user using the AVX-512 backend of `curve25519-dalek` could have produced incorrect outputs on computations involving a scalar multiplication on an attacker-chosen Edwards or Ristretto point. This affects all versions of `curve25519-dalek` in the range `1.1.0–5.0.0`, inclusive. No other backends are affected: `serial`, `fiat`, and `simd` (AVX2) are all fine.
+     
+     ## Who Is Affected
+     
+     Anyone who used `curve25519-dalek` with the AVX-512 backend. Here is how that would happen, based on crate version:
+     
+     |Version|How AVX-512 backend is enabled|
+     |-------|----------------------|
+     |`5.0.0` | The crate must be compiled with `--cfg curve25519_dalek_backend="avx512"` or built with `target_feature=+avx512ifma,+avx512vl` (or `-C target-cpu=native` on an AVX-512 target) on `rustc` ≥ 1.89 or nightly. In addition, the CPU it's being run on must have those features (runtime selection) |
+     |`4.2.0–5.0.0-rc.1` | The crate must be compiled with `--cfg curve25519_dalek_backend="unstable_avx512"` on nightly. |
+     |`4.0.0–4.1.3` | The crate must be compiled with nightly and the CPU it's being run on must have `avx512ifma` and `avx512vl` (i.e., runtime backend selection). |
+     |`1.1.0–3.2.1` | The nightly-only `simd_backend` feature must be set and the build must have `target_feature=+avx512ifma` |
+     
+     ## Impact
+     
+     On the AVX-512 backend, Edwards or Ristretto computations including scalar multiplication with an attacker-chosen point could be made to be incorrect. No other backends are affected. x-only multiplication used in `x25519-dalek` is unaffected. `ed25519-dalek` _may_ be affected, though, in the worst case, a valid signature under an attacker-chosen public key would appear as invalid.
+     
+     ## Workaround
+     
+     The workaround depends on the version you're using:
+     
+     |Version|Workaround|
+     |-------|----------|
+     |`5.0.0` | Do not compile with `--cfg curve25519_dalek_backend="avx512"` and do not build with `target_feature=+avx512ifma,+avx512vl` or `-C target-cpu=native` on an AVX-512 target. You can set `--cfg curve25519_dalek_backend="simd"` instead. |
+     |`4.2.0–5.0.0-rc.1` | Do not set `--cfg curve25519_dalek_backend="unstable_avx512"`. Or compile on stable. |
+     |`4.0.0–4.1.3` | Override the backend to `--cfg curve25519_dalek_backend="serial"`, or compile on stable. |
+     |`1.1.0–3.2.1` | Do not set the `simd_backend` feature. Or do not set `target_feature=+avx512ifma` or `-C target-cpu=native` on an AVX-512 target in the build. |
+     
+     ## More Details
+     
+     A more complete writeup can be found at https://github.com/dalek-cryptography/curve25519-dalek/issues/934
+   ├ Announcement: https://github.com/dalek-cryptography/curve25519-dalek/issues/934
+   ├ Solution: Upgrade to >=5.1.0 (try `cargo update -p curve25519-dalek`)
+   ├ curve25519-dalek v4.1.3
+     └── ed25519-dalek v2.2.0
+         └── bb-sign v0.1.0
+             ├── bb-api-client v0.1.0
+             │   └── bronzebeard-launcher v0.7.1
+             ├── bb-client v0.1.0
+             │   ├── bb-model v0.1.0
+             │   │   └── bronzebeard-launcher v0.7.1 (*)
+             │   └── bronzebeard-launcher v0.7.1 (*)
+             ├── (dev) bb-e2e v0.1.0
+             ├── bb-publish v0.1.0
+             │   └── (dev) bb-e2e v0.1.0 (*)
+             ├── bb-testkit v0.1.0
+             │   ├── (dev) bb-client v0.1.0 (*)
+             │   ├── (dev) bb-e2e v0.1.0 (*)
+             │   ├── (dev) bb-publish v0.1.0 (*)
+             │   └── (dev) bb-update v0.1.0
+             │       ├── bb-api-client v0.1.0 (*)
+             │       ├── bb-client v0.1.0 (*)
+             │       ├── (dev) bb-e2e v0.1.0 (*)
+             │       ├── bb-publish v0.1.0 (*)
+             │       └── bronzebeard-launcher v0.7.1 (*)
+             ├── bb-update v0.1.0 (*)
+             └── bronzebeard-launcher v0.7.1 (*)
+
+error[vulnerability]: Stack overflow in `Url::origin()` on nested `blob:` URLs
+    ┌─ E:\Bronzebeard\wt\atherion64-launcher\launcher/Cargo.lock:338:1
+    │
+338 │ url 2.5.8 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0592
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0592
+    ├ In `url` 2.5.8 and earlier, `Url::origin()` handled a `blob:` URL by parsing its path as another URL and calling itself on the result. It did so regardless of the inner URL's scheme, `blob` included. Each `blob:` prefix cost one stack frame, with no limit on nesting depth. `Url::parse()` accepts a URL with 10,000 `blob:` prefixes followed by `https://example.com/` (50,020 bytes in total); calling `Url::origin()` on it overflowed the default 2 MiB stack of a spawned thread.
+      
+      A stack overflow aborts the whole process, and `catch_unwind()` does not catch it. One such URL crashes any program that calls `Url::origin()` on untrusted input. `url::quirks::origin()` also calls `Url::origin()`. For example, Servo's `URL.origin` DOM getter calls `url::quirks::origin()`, so a script on a page can trigger the overflow.
+      
+      `url` 2.5.9 follows the URL Standard: `Url::origin()` takes the origin of the inner URL only when its scheme is `http`, `https`, or `file`, returns an opaque origin otherwise, and never calls itself. A `blob:` URL with another inner scheme that previously produced a tuple origin, such as `blob:ws://...` or `blob:blob:https://...`, now returns an opaque origin.
+    ├ Announcement: https://github.com/servo/rust-url/pull/1186
+    ├ Solution: Upgrade to >=2.5.9 (try `cargo update -p url`)
+    ├ url v2.5.8
+      ├── bb-api-client v0.1.0
+      │   └── bronzebeard-launcher v0.7.1
+      ├── bb-client v0.1.0
+      │   ├── bb-model v0.1.0
+      │   │   └── bronzebeard-launcher v0.7.1 (*)
+      │   └── bronzebeard-launcher v0.7.1 (*)
+      ├── (dev) bb-e2e v0.1.0
+      ├── bb-update v0.1.0
+      │   ├── bb-api-client v0.1.0 (*)
+      │   ├── bb-client v0.1.0 (*)
+      │   ├── (dev) bb-e2e v0.1.0 (*)
+      │   ├── bb-publish v0.1.0
+      │   │   └── (dev) bb-e2e v0.1.0 (*)
+      │   └── bronzebeard-launcher v0.7.1 (*)
+      ├── bronzebeard-launcher v0.7.1 (*)
+      ├── reqwest v0.13.5
+      │   ├── bb-api-client v0.1.0 (*)
+      │   ├── bb-update v0.1.0 (*)
+      │   └── tauri-plugin-updater v2.14.0
+      │       └── bronzebeard-launcher v0.7.1 (*)
+      ├── schemars v0.8.22
+      │   ├── tauri-build v2.7.4
+      │   │   ├── (build) bronzebeard-launcher v0.7.1 (*)
+      │   │   └── (build) tauri v2.12.5
+      │   │       ├── bronzebeard-launcher v0.7.1 (*)
+      │   │       ├── tauri-plugin-deep-link v2.6.2
+      │   │       │   ├── bronzebeard-launcher v0.7.1 (*)
+      │   │       │   └── tauri-plugin-single-instance v2.5.4
+      │   │       │       └── bronzebeard-launcher v0.7.1 (*)
+      │   │       ├── tauri-plugin-notification v2.7.0
+      │   │       │   └── bronzebeard-launcher v0.7.1 (*)
+      │   │       ├── tauri-plugin-opener v2.7.2
+      │   │       │   └── bronzebeard-launcher v0.7.1 (*)
+      │   │       ├── tauri-plugin-single-instance v2.5.4 (*)
+      │   │       └── tauri-plugin-updater v2.14.0 (*)
+      │   ├── tauri-plugin v2.7.2
+      │   │   ├── (build) tauri-plugin-deep-link v2.6.2 (*)
+      │   │   ├── (build) tauri-plugin-notification v2.7.0 (*)
+      │   │   ├── (build) tauri-plugin-opener v2.7.2 (*)
+      │   │   └── (build) tauri-plugin-updater v2.14.0 (*)
+      │   ├── (build) tauri-plugin-opener v2.7.2 (*)
+      │   └── tauri-utils v2.10.2
+      │       ├── tauri v2.12.5 (*)
+      │       ├── tauri-build v2.7.4 (*)
+      │       ├── tauri-codegen v2.7.4
+      │       │   └── tauri-macros v2.7.4
+      │       │       └── tauri v2.12.5 (*)
+      │       ├── tauri-macros v2.7.4 (*)
+      │       ├── tauri-plugin v2.7.2 (*)
+      │       ├── (build) tauri-plugin-deep-link v2.6.2 (*)
+      │       ├── tauri-runtime v2.12.2
+      │       │   ├── tauri v2.12.5 (*)
+      │       │   └── tauri-runtime-wry v2.12.3
+      │       │       └── tauri v2.12.5 (*)
+      │       └── tauri-runtime-wry v2.12.3 (*)
+      ├── tao v0.37.2
+      │   └── tauri-runtime-wry v2.12.3 (*)
+      ├── tauri v2.12.5 (*)
+      ├── tauri-codegen v2.7.4 (*)
+      ├── tauri-plugin-deep-link v2.6.2 (*)
+      ├── tauri-plugin-notification v2.7.0 (*)
+      ├── tauri-plugin-updater v2.14.0 (*)
+      ├── tauri-runtime v2.12.2 (*)
+      ├── tauri-runtime-wry v2.12.3 (*)
+      ├── tauri-utils v2.10.2 (*)
+      ├── tower-http v0.6.11
+      │   └── reqwest v0.13.5 (*)
+      └── urlpattern v0.6.0
+          └── tauri-utils v2.10.2 (*)
+
+advisories FAILED, bans ok, licenses ok, sources ok
+--- cargo deny: exit 1 in 8 s
+
+CI: FAILED at cargo deny
+
+# --- note added after the run (2026-11-30, D-042) ---
+# Every step up to and including "cargo test: release bundle has no client art" passed (cargo test: 39 suites,
+# 360 passed, 0 failed, 11 ignored). The only failure is cargo deny: RUSTSEC-2026-0592 (url), RUSTSEC-2026-0594
+# (cookie), RUSTSEC-2026-0620 (AVX-512 scalar multiplication) against Cargo.lock, which this branch does not change.
+# `cargo deny check advisories` on main (E:\Bronzebeard\repo\launcher, 97f2f35) fails with the same three IDs:
+# new advisories, pre-existing, not caused by D-042. Fix = a separate dependency bump (cargo update -p cookie / url / ...).
