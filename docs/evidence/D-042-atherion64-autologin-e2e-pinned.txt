@@ -1,0 +1,62 @@
+D-042 live e2e #2: launcher autologin with the PINNED Atherion.exe, 2026-11-30
+===========================================================================
+Same procedure as D-042-atherion64-autologin-e2e.txt (bb-launch play --game-exe Atherion.exe --auto-login, no input,
+screenshot via tests/game-window.ps1 -Process Atherion -Shot, closed with -Close).
+Client folder E:\Bronzebeard\work\coa64-testclient, Atherion.exe SHA-256
+4A3FB0E1E63EBFC8499DC100503ABD378F561EDB33F1BF7EC12FA173FD20C410 = client/atherion64/SOURCE_PIN (coa64 33eab6f).
+Before launch: Get-Process Wow,Ascension,Atherion = empty; bb-api /v1/health ok.
+Backed up first: WTF\Config.wtf (A9292018...37A622) and WTF\Custom\GlueConfig.json (985E7736...68F0FBC4, 42 bytes).
+Account: disposable BBLTEST194946 (id 130), character Bbltestjeig (guid 6).
+
+--- bb-launch output ---
+18:13:01.329 start bb-launch play --game-exe Atherion.exe --auto-login
+18:13:01.525   ok   signin     BBLTEST194946 (bb-api http://127.0.0.1:8095)
+18:13:01.532   ok   ticket     one-time ticket for BBLTEST194946 on realm 1 (Atherion - Warcraft Reborn), expires 2026-11-30T17:16:00Z (value not printed)
+18:13:01.554   ok   preflight  Atherion.exe: game not running, journal clean
+18:13:01.554   ok   graphics   unchanged
+18:13:01.554   ok   cache      kept
+18:13:01.555   ok   realmlist  set realmlist 127.0.0.1 (written [], unchanged ["realmlist.wtf", "Data\\enUS\\realmlist.wtf"])
+18:13:01.555   ok   config     removed [], set ["SET accountName \"BBLTEST194946\""]
+18:13:01.555   ok   autologin  one-time login ticket written for BBLTEST194946 (value not logged)
+18:13:01.555   ok   spawn      Atherion.exe pid 17976 args []
+18:13:09.184   ok   scrub      reason GlueLoaded, ticket line removed: true
+18:13:09.193   ok   signout    bb-api session ended
+18:13:36.197 game-exit pid 17976 code Some(0) after 34 s, crashed false, new error files []
+18:13:36.200 bb-launch exit 0
+
+--- Config.wtf watcher (ticket value never recorded) ---
+18:13:00.937 no BBLT1 line, accountName=
+18:13:01.597 BBLT1 line present (ticket 26 chars, value redacted), accountName=BBLTEST194946
+18:13:09.295 no BBLT1 line, accountName=BBLTEST194946
+18:13:35.583 no BBLT1 line, accountName=
+
+--- bb-api / DB (read-only, before cleanup) ---
+bb_web.audit_log account 130: 694 login (launcher) | 695 launch_ticket realm=1 | 696 logout (launcher), 127.0.0.0/24
+bb_web.launch_ticket: id 74, account 130, realm 1, created 1796058780, expires 1796058960
+bb_auth.account 130 last_login 2026-11-30 18:13:08 from 127.0.0.1 (game login with the ticket)
+
+--- result ---
+Character list without input: "Atherion - Warcraft Reborn", Bbltestjeig, Level 1 Warrior, Dun Morogh
+(D-042-atherion64-autologin-charlist-pinned.png). WM_CLOSE: exit 0 after 34 s, no crash, no new error files.
+No BBLT1 line left in Config.wtf or .bronzebeard backups.
+
+--- cleanup (tests/p166-live-account.ps1 cleanup) ---
+﻿  cleanup: BBLTEST194946 test characters deleted: 1
+  cleanup: BBLTEST194946 bb_web.session rows deleted: 1
+  cleanup: BBLTEST194946 bb_web.feed_token rows deleted: 1
+  cleanup: BBLTEST194946 bb_web.launch_ticket rows deleted: 1
+  cleanup: BBLTEST194946 bb_web.account_profile rows deleted: 0
+  cleanup: BBLTEST194946 bb_web.audit_log rows deleted: 3
+  cleanup: BBLTEST194946 bb_web.email_token rows deleted: 0
+  cleanup: BBLTEST194946 bb_web.hidden_character rows deleted: 0
+  cleanup: BBLTEST194946 realmcharacters rows deleted: 1
+  cleanup: BBLTEST194946 account_access rows deleted: 1
+  cleanup: BBLTEST194946 bb_auth.account rows deleted: 1 (id 130)
+  CHECK remaining bb_auth.account LIKE 'BBLTEST%': 0
+  CHECK remaining characters LIKE 'Bbltest%': 0
+cleanup: OK - no BBLTEST account or Bbltest character remains
+Extra check: no row for account 130 / guid 6 in any characters or auth table with an account / guid column.
+
+--- test client restore ---
+WTF\Config.wtf restored, hash match True. WTF\Custom\GlueConfig.json (rewritten by the glue during the run) restored,
+hash match True. .bronzebeard\ removed. Realmlist files unchanged by Play. Only runtime logs (Logs\, Atherion_d3d9.log) differ.
