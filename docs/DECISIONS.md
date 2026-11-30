@@ -396,5 +396,5 @@ mock-payment labels (safety). · **Order**: client 0.4.0 must reach players befo
 Consequences:
 - Nothing changes for current users until a release with `gameExe = "Atherion.exe"` is published on `test`. Only the owner does that (`client/atherion64/README.md` "Flipping a channel").
 - During the transition the release keeps Ascension.exe + Extensions.dll, so rollback is the next release without `gameExe` (no reinstall). Pre-D-042 launchers keep starting Ascension.exe.
-- Before the first real release: a full `build.ps1` run, so the pin names the exact commit (the current pin is `rebuilt=false`), and the in-game pass on a test account (status doc §7).
+- Pin: full build at coa64 `33eab6f` (2026-11-30, `rebuilt=true`, checks run, Atherion.exe `4a3fb0e1…0c410`). Autologin through the launcher with Atherion.exe was verified live on a disposable account (`docs/evidence/D-042-atherion64-autologin-e2e.txt`). Still before the first real release: the in-game pass on a test account (status doc §7).
 - No UI control for the override yet.
