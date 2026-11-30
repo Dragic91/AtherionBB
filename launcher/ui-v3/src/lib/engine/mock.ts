@@ -167,6 +167,12 @@ let engine: EngineState = {
   channel: "stable",
   installedChannel: "stable",
   predownload: null,
+  // D-042: ?releaseExe=Atherion.exe makes the installed release ask for the 64-bit client (Settings preview tests)
+  releaseGameExe: (() => {
+    const r = typeof location !== "undefined" ? new URLSearchParams(location.search).get("releaseExe") : null;
+    const exe = r === "Atherion.exe" ? "Atherion.exe" : "Ascension.exe";
+    return { pristine: exe, hd: exe } as const;
+  })(),
 };
 
 let realm: RealmStatus = {
@@ -600,6 +606,7 @@ export async function addonsDelete(folder: string): Promise<AddonDeleteResult> {
   return { folder, recycled: true, movedTo: null };
 }
 export * from "$engine/facade/addon-logic";
+export * from "$engine/facade/game-exe-logic";
 
 export async function openFolder(_kind: FolderKind): Promise<void> {}
 export async function openExternal(_key: ExternalKey | string): Promise<void> {}

@@ -110,6 +110,16 @@
     base = { ...base, language: v, languageSelected: true };
     await app.setLanguage(v);
   }
+  // D-042 game executable per profile: follow the release (default) or force Ascension.exe / Atherion.exe
+  const exeLabel = (c: engine.GameExeChoice) =>
+    c === "release" ? t("settings.gameExe.release") : c === "Atherion.exe" ? t("settings.gameExe.atherion") : t("settings.gameExe.ascension");
+  /** What Play would start with the edited (unsaved) choice: override > the installed release's exe > Ascension.exe. */
+  const startsWith = (p: "pristine" | "hd") => engine.effectiveGameExe(draft.profiles[p]?.gameExe, app.engine?.releaseGameExe?.[p]);
+  function setGameExe(p: "pristine" | "hd", v: string) {
+    const cur = draft.profiles[p];
+    if (!cur || !(engine.GAME_EXE_CHOICES as readonly string[]).includes(v)) return;
+    draft.profiles[p] = engine.withGameExeChoice(cur, v as engine.GameExeChoice);
+  }
   function toggleArg(a: string) {
     draft.extraLaunchArgs = draft.extraLaunchArgs.includes(a) ? draft.extraLaunchArgs.filter((x) => x !== a) : [...draft.extraLaunchArgs, a];
   }
@@ -173,6 +183,8 @@
           {#if draft.profiles[p]}
             {#snippet gp()}<div class="pathrow"><input id={`pp-${p}`} class="input mono" bind:value={draft.profiles[p]!.path} aria-invalid={!!errors[`profile-${p}`]} /><button class="btn" onclick={() => (app.wizardOpen = true)}><Icon name="folder" size={15} />{t("settings.move")}</button></div>{/snippet}
             {@render row(t("settings.profileFolder", { profile: p === "hd" ? t("profile.hd") : t("profile.std") }), undefined, gp, errors[`profile-${p}`], `pp-${p}`)}
+            {#snippet ge()}<div class="exerow"><select id={`gexe-${p}`} class="input" value={engine.gameExeChoice(draft.profiles[p])} onchange={(e) => setGameExe(p, (e.currentTarget as HTMLSelectElement).value)}>{#each engine.GAME_EXE_CHOICES as c}<option value={c}>{exeLabel(c)}</option>{/each}</select><span class="exe-starts" data-gexe-starts={p} aria-live="polite"><Icon name="play" size={13} />{t("settings.gameExe.starts", { exe: exeLabel(startsWith(p)) })}</span></div>{/snippet}
+            {@render row(t("settings.gameExe", { profile: p === "hd" ? t("profile.hd") : t("profile.std") }), t("settings.gameExeHint"), ge, undefined, `gexe-${p}`)}
           {/if}
         {/each}
         {#snippet g2()}<Segmented label={t("settings.windowMode")} value={draft.windowMode} options={[{ value: "default", label: t("settings.wm.default") }, { value: "fullscreen", label: t("settings.wm.fullscreen") }, { value: "windowed", label: t("settings.wm.windowed") }, { value: "borderless", label: t("settings.wm.borderless") }]} onchange={(v) => (draft.windowMode = v)} />{/snippet}
@@ -361,6 +373,8 @@
   .pathrow { display: flex; gap: 8px; flex: 1; min-width: 0; }
   .pathrow .input { flex: 1; min-width: 0; }
   .pathrow .btn { --h: 36px; }
+  .exerow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .exe-starts { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 0.86rem; }
   .args { display: flex; gap: 6px; flex-wrap: wrap; }
   .pinrow { display: flex; align-items: center; gap: 10px; }
   .sched { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

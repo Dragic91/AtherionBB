@@ -15,6 +15,10 @@
     "passes": 45,
     "violations": []
   },
+  "settings-game": {
+    "passes": 44,
+    "violations": []
+  },
   "welcome": {
     "passes": 43,
     "violations": []

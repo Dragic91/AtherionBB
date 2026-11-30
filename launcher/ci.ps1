@@ -54,6 +54,8 @@ if (-not $SkipUi) {
     # test payment, public build) and the axe check of every page and shop state; the real build below replaces it
     Run 'ui-v3: build:mock (shop tests + axe)' 'npm run build:mock' $ui3
     Run 'ui-v3: shop UI tests (mock /v1/shop)' 'node scripts/shop-test.mjs' $ui3
+    # D-042 per-profile game executable switch (Follow release / Ascension.exe / Atherion.exe), preview and save
+    Run 'ui-v3: game executable switch tests' 'node scripts/gameexe-test.mjs' $ui3
     Run 'ui-v3: axe (WCAG 2.x A/AA, every page + shop state)' 'node scripts/axe.mjs' $ui3
     Run 'ui-v3: build (real engine, no client art)' 'npm run build' $ui3
 }

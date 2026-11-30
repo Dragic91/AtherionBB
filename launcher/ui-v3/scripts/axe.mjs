@@ -14,6 +14,8 @@ const PAGES = {
   game: "page=game&scenario=ready&maintenance=0",
   "game-downloading": "page=game&scenario=downloading",
   settings: "page=settings&scenario=ready&maintenance=0",
+  // D-042 game executable switch (Settings → Game & launch, the 64-bit release preview)
+  "settings-game": "page=settings&scenario=ready&maintenance=0&releaseExe=Atherion.exe | .snav button:nth-child(2) | wait:#gexe-pristine",
   welcome: "scenario=signed-out",
   // two-step sign-in (mock account TOTP, code 123456)
   "welcome-2fa": "scenario=signed-out | fill:#acc=TOTP | fill:#pw=mockpass | .submit | wait:#otp",
