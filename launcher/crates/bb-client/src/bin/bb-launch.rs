@@ -139,6 +139,18 @@ enum Cmd {
         /// release's `gameExe`, else Ascension.exe.
         #[arg(long, value_parser = parse_game_exe)]
         game_exe: Option<bb_manifest::GameExe>,
+        /// P21 automatic login as the app does it: sign in to bb-api with BBL_ACCOUNT / BBL_PW from the environment
+        /// (never printed, never on the command line), fetch a one-time launch ticket, hand it to the client through
+        /// Config.wtf, then scrub the line once the glue has loaded (or the game exits / 60 s pass) and sign out.
+        #[arg(long)]
+        auto_login: bool,
+        /// bb-api base URL for --auto-login.
+        #[arg(long, default_value = "http://127.0.0.1:8095")]
+        api: String,
+        /// With --auto-login: the glue also enters the world with the last character (`:E`). Default: stop at the
+        /// character list.
+        #[arg(long)]
+        enter_world: bool,
     },
     /// SHA-256 of every file below a folder (parallel), as JSON {path: sha256}.
     HashTree {
@@ -156,6 +168,48 @@ enum Cmd {
     },
     /// Realm reachability probe (auth 3724 + world 8085).
     Realm { host: String },
+}
+
+/// `play --auto-login`: sign in with BBL_ACCOUNT / BBL_PW (environment only; the password is wiped by
+/// `bb_api_client::Password` once the request is built) and fetch a one-time launch ticket. Prints the account and
+/// expiry, never the ticket or the password.
+async fn cli_launch_ticket(
+    api: &str,
+    enter_world: bool,
+) -> (bb_api_client::ApiClient, bb_client::autologin::TicketLaunch) {
+    let account = std::env::var("BBL_ACCOUNT").unwrap_or_default();
+    let pw = std::env::var("BBL_PW").unwrap_or_default();
+    if account.is_empty() || pw.is_empty() {
+        die("--auto-login needs BBL_ACCOUNT and BBL_PW in the environment");
+    }
+    let device_id = uuid::Uuid::new_v4().simple().to_string();
+    let c = bb_api_client::ApiClient::new(api).unwrap_or_else(|e| die(e.code));
+    let login = c
+        .login(
+            &account,
+            bb_api_client::Password::new(pw),
+            &device_id,
+            "bb-launch CLI",
+        )
+        .await
+        .unwrap_or_else(|e| die(format!("bb-api login failed: {}", e.code)));
+    println!("  ok   signin     {} (bb-api {api})", login.account.name);
+    let c = c.with_bearer(login.session.token.clone());
+    let t = c
+        .launch_ticket(None)
+        .await
+        .unwrap_or_else(|e| die(format!("launch ticket refused: {}", e.code)));
+    if !bb_client::autologin::valid_account(&t.account) {
+        die("launch ticket refused: unexpected account name");
+    }
+    println!(
+        "  ok   ticket     one-time ticket for {} on realm {} ({}), expires {} (value not printed)",
+        t.account, t.realm_id, t.realm_name, t.expires_at
+    );
+    (
+        c,
+        bb_client::autologin::TicketLaunch::new(&t.account, t.secret(), enter_world),
+    )
 }
 
 fn parse_game_exe(s: &str) -> Result<bb_manifest::GameExe, String> {
@@ -499,15 +553,26 @@ async fn main() {
             kill_after,
             pid_file,
             game_exe,
+            auto_login,
+            api,
+            enter_world,
         } => {
             let spec = profile(&p);
+            let (api_client, launch_ticket) = if auto_login {
+                let (c, t) = cli_launch_ticket(&api, enter_world).await;
+                (Some(c), Some(t))
+            } else {
+                (None, None)
+            };
+            let account_name = launch_ticket.as_ref().map(|t| t.account.clone());
+            let spawned_at = std::time::SystemTime::now();
             let o = LaunchOptions {
                 realm_host: realm,
                 ascension_hd_patches: !no_hd_patches,
                 clear_cache_on_launch: clear_cache,
                 fix_config_realmlist: true,
-                account_name: None,
-                launch_ticket: None,
+                account_name,
+                launch_ticket,
                 extra_args: vec![],
                 window_mode: "default".into(),
                 resolution: String::new(),
@@ -532,6 +597,30 @@ async fn main() {
             }
             let pid = h.pid;
             let waiter = std::thread::spawn(move || h.wait());
+            if let Some(c) = api_client {
+                // the app's scrubber: remove the ticket line once the glue loaded / the game exited / 60 s passed
+                let root = spec.root.clone();
+                let (reason, r) = tokio::task::spawn_blocking(move || {
+                    bb_client::autologin::wait_and_scrub(
+                        &root,
+                        spawned_at,
+                        bb_client::autologin::SCRUB_DEADLINE,
+                        || bb_client::process::game_alive(&root, pid),
+                    )
+                })
+                .await
+                .expect("scrub thread");
+                match r {
+                    Ok(removed) => println!(
+                        "  ok   scrub      reason {reason:?}, ticket line removed: {removed}"
+                    ),
+                    Err(e) => println!("  FAIL scrub      reason {reason:?}: {}: {e}", e.code),
+                }
+                match c.logout().await {
+                    Ok(()) => println!("  ok   signout    bb-api session ended"),
+                    Err(e) => println!("  warn signout    {}", e.code),
+                }
+            }
             if let Some(secs) = kill_after {
                 std::thread::sleep(std::time::Duration::from_secs(secs));
                 let _ = if cfg!(windows) {

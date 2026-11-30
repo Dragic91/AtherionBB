@@ -12,6 +12,7 @@ name = "bb-launch"
 path = "src/bin/bb-launch.rs"
 
 [dependencies]
+bb-api-client.workspace = true
 bb-manifest.workspace = true
 bb-sign.workspace = true
 bb-update.workspace = true
