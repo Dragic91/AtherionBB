@@ -20,6 +20,10 @@ pub struct ReleaseDef {
     pub minimum_launcher_version: Option<String>,
     #[serde(rename = "clearCache", default)]
     pub clear_cache: bool,
+    /// The game executable the launcher starts (manifest `gameExe`, D-042): `"Ascension.exe"` or `"Atherion.exe"`.
+    /// Omitted = the field is left out of the manifest and launchers start Ascension.exe.
+    #[serde(rename = "gameExe")]
+    pub game_exe: Option<bb_manifest::GameExe>,
     pub notes_file: Option<String>,
     pub notes: Option<String>,
     #[serde(rename = "expiresAt")]

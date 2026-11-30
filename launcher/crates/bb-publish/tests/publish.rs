@@ -370,6 +370,67 @@ origin = "own"
     assert!(msg.contains("Extensions.dll"), "{msg}");
 }
 
+/// D-042: `gameExe = "Atherion.exe"` in the release definition lands in the signed manifest; the 64-bit exe comes
+/// from its own overlay layer (origin `client`, so `--public` refuses it); the release must then contain Atherion.exe,
+/// and a release without the key leaves the field out (launchers start Ascension.exe).
+#[test]
+fn game_exe_reaches_the_manifest_and_is_checked() {
+    let e = env();
+    write_tree(
+        &e.root.join("atherion64"),
+        &[("Atherion.exe", det_bytes(64, 5000))],
+    );
+    let layer = "\n[[layer]]\nsource = \"atherion64\"\norigin = \"client\"\n";
+    let body = release_toml("1.0.0", "test", r#"gameExe = "Atherion.exe""#, layer).replace(
+        "\"Extensions.dll\" = \"required\"",
+        "\"Extensions.dll\" = \"required\"\n\"Atherion.exe\" = \"required\"",
+    );
+    let p = prepare(&e.toml("ath.toml", &body), &e.opts(true)).unwrap();
+    assert_eq!(p.manifest.game_exe, Some(bb_manifest::GameExe::Atherion));
+    let f = p
+        .manifest
+        .files
+        .iter()
+        .find(|f| f.path == "Atherion.exe")
+        .expect("Atherion.exe shipped");
+    assert_eq!(f.sha256, sha256_hex(&det_bytes(64, 5000)));
+    assert_eq!(f.origin, bb_manifest::Origin::Client);
+    assert_eq!(f.mode, Some(bb_manifest::Mode::Required));
+    // the 32-bit client stays in the transition release (rollback = switch the exe back)
+    assert!(p.manifest.files.iter().any(|f| f.path == "Ascension.exe"));
+    assert!(p.manifest.files.iter().any(|f| f.path == "Extensions.dll"));
+    assert!(
+        String::from_utf8(p.manifest.to_json_bytes())
+            .unwrap()
+            .contains("\"gameExe\": \"Atherion.exe\"")
+    );
+    let mut o = e.opts(true);
+    o.public = true;
+    let (_, msg) = err_text(prepare(&e.toml("ath-pub.toml", &body), &o));
+    assert!(msg.contains("--public refuses"), "{msg}");
+
+    // selected but not shipped: refused
+    let missing = release_toml("1.0.0", "test", r#"gameExe = "Atherion.exe""#, "");
+    let (code, msg) = err_text(prepare(&e.toml("ath-miss.toml", &missing), &e.opts(true)));
+    assert_eq!(code, 1);
+    assert!(msg.contains("Atherion.exe"), "{msg}");
+    // an unknown exe name is refused by the definition parser
+    let bad = release_toml("1.0.0", "test", r#"gameExe = "cmd.exe""#, "");
+    assert!(prepare(&e.toml("bad.toml", &bad), &e.opts(true)).is_err());
+    // no key: no field, Ascension.exe
+    let def = prepare(
+        &e.toml("def.toml", &release_toml("1.0.0", "test", "", layer)),
+        &e.opts(true),
+    )
+    .unwrap();
+    assert_eq!(def.manifest.game_exe, None);
+    assert!(
+        !String::from_utf8(def.manifest.to_json_bytes())
+            .unwrap()
+            .contains("gameExe")
+    );
+}
+
 #[test]
 fn addon_rules_and_component_cycles() {
     let e = env();

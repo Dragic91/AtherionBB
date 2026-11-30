@@ -29,8 +29,59 @@ pub const MAX_NOTES_BYTES: usize = 64 * 1024;
 pub const MAX_SIZE: u64 = (1u64 << 53) - 1;
 pub const CHANNELS: [&str; 2] = ["stable", "test"];
 pub const PROFILES: [&str; 2] = ["pristine", "hd"];
-/// Files that every release must contain (§3.3).
+/// Files that every release must contain (§3.3) while it starts the default game executable
+/// ([`GameExe::Ascension`]). A release that starts [`GameExe::Atherion`] needs only `Atherion.exe`
+/// ([`GameExe::required_files`]).
 pub const REQUIRED_FILES: [&str; 2] = ["Ascension.exe", "Extensions.dll"];
+/// Files a release that starts the native 64-bit client must contain: it is self-contained (no `Extensions.dll`).
+pub const ATHERION_REQUIRED_FILES: [&str; 1] = ["Atherion.exe"];
+
+/// The game executable the launcher starts for a release (manifest `gameExe`, D-042). Absent = Ascension.exe, so
+/// every release published before the field (and every launcher that predates it, which ignores the unknown field)
+/// keeps starting the 32-bit client. Both run from the same client folder (same `Data`, `WTF` and `Interface` folders).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
+pub enum GameExe {
+    /// The 32-bit Ascension client (needs `Extensions.dll` beside it).
+    #[default]
+    #[serde(rename = "Ascension.exe")]
+    Ascension,
+    /// The native 64-bit client built from the private coa64 source (self-contained; `x64\d3d9.dll` optional).
+    #[serde(rename = "Atherion.exe")]
+    Atherion,
+}
+
+impl GameExe {
+    pub const ALL: [GameExe; 2] = [GameExe::Ascension, GameExe::Atherion];
+
+    /// File name in the profile root (case as published).
+    pub fn file_name(self) -> &'static str {
+        match self {
+            GameExe::Ascension => "Ascension.exe",
+            GameExe::Atherion => "Atherion.exe",
+        }
+    }
+
+    /// Files a release that starts this executable must contain.
+    pub fn required_files(self) -> &'static [&'static str] {
+        match self {
+            GameExe::Ascension => &REQUIRED_FILES,
+            GameExe::Atherion => &ATHERION_REQUIRED_FILES,
+        }
+    }
+
+    /// `Ascension.exe` / `Atherion.exe` in any case; anything else is `None`.
+    pub fn parse(s: &str) -> Option<GameExe> {
+        GameExe::ALL
+            .into_iter()
+            .find(|g| g.file_name().eq_ignore_ascii_case(s.trim()))
+    }
+}
+
+impl std::fmt::Display for GameExe {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.file_name())
+    }
+}
 const MAX_TEXT_FIELD: usize = 1024;
 const MAX_COMPONENTS: usize = 1024;
 const MAX_DELETES: usize = 100_000;
@@ -174,6 +225,10 @@ pub struct Manifest {
     pub requires: Requires,
     #[serde(default)]
     pub clear_cache: bool,
+    /// The game executable to start (D-042). Absent = [`GameExe::Ascension`]; launchers that predate the field ignore
+    /// it (unknown top-level field) and start Ascension.exe, which therefore stays in the release while it ships.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub game_exe: Option<GameExe>,
     #[serde(default)]
     pub notes: String,
     #[serde(default)]
@@ -539,7 +594,7 @@ fn validate_files(m: &Manifest) -> Result<(), ManifestError> {
     if m.product == ART_PRODUCT {
         return validate_art(m);
     }
-    for req in REQUIRED_FILES {
+    for req in m.game_exe().required_files().iter().copied() {
         if !m.files.iter().any(|f| f.path.eq_ignore_ascii_case(req)) {
             return Err(ManifestError::MissingRequired(req));
         }
@@ -551,6 +606,9 @@ fn validate_files(m: &Manifest) -> Result<(), ManifestError> {
 fn validate_art(m: &Manifest) -> Result<(), ManifestError> {
     if !m.components.is_empty() {
         return Err(ManifestError::ArtLayer("components are not allowed".into()));
+    }
+    if m.game_exe.is_some() {
+        return Err(ManifestError::ArtLayer("gameExe is not allowed".into()));
     }
     for f in &m.files {
         let flat = f.path.split_once('.').is_some_and(|(stem, ext)| {
@@ -594,6 +652,11 @@ fn validate_deletes(m: &Manifest) -> Result<(), ManifestError> {
 }
 
 impl Manifest {
+    /// The game executable this release starts ([`Manifest::game_exe`] or the default).
+    pub fn game_exe(&self) -> GameExe {
+        self.game_exe.unwrap_or_default()
+    }
+
     /// Canonical serialisation used by the publisher (the signature covers these exact bytes).
     pub fn to_json_bytes(&self) -> Vec<u8> {
         let mut v = serde_json::to_vec_pretty(self).expect("manifest serialises");

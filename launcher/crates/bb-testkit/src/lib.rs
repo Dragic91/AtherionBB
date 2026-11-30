@@ -169,6 +169,7 @@ pub fn manifest_for(channel: &str, version: &str, sequence: u64, files: &[FixFil
         rollback_of: None,
         requires: Default::default(),
         clear_cache: false,
+        game_exe: None,
         notes: String::new(),
         components: vec![],
         files: entries,

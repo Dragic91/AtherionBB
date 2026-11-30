@@ -618,3 +618,34 @@ fn adopted_baseline_files_are_copies_not_links() {
         );
     }
 }
+
+/// D-042: the installed release's `gameExe` is recorded in state.json (Play reads it from there); a channel flip to
+/// Atherion.exe on an otherwise identical file set still rewrites the state, and flipping back clears it.
+#[test]
+fn game_exe_is_recorded_in_state() {
+    use bb_update::state::{Meta, State};
+    let d = tmp();
+    let mut files = base_files(40);
+    files.push(FixFile::new("Atherion.exe", det_bytes(44, 4000)).mode(Mode::Required));
+    let m = manifest_for("test", "1.0.0", 1, &files);
+    install(d.path(), &m, &files);
+    let st = State::load(&Meta::new(d.path())).unwrap().unwrap();
+    assert_eq!(st.game_exe, None, "no gameExe in the release: Ascension.exe");
+    let raw = std::fs::read_to_string(Meta::new(d.path()).state()).unwrap();
+    assert!(!raw.contains("gameExe"), "absent field is not written");
+
+    let mut flip = manifest_for("test", "1.0.0", 1, &files);
+    flip.game_exe = Some(bb_manifest::GameExe::Atherion);
+    let p = plan_of(&input(d.path(), &flip, "pristine"));
+    assert!(!p.needs_update, "same files");
+    assert!(p.needs_state_write, "the exe choice changed");
+    install(d.path(), &flip, &files);
+    let st = State::load(&Meta::new(d.path())).unwrap().unwrap();
+    assert_eq!(st.game_exe, Some(bb_manifest::GameExe::Atherion));
+
+    let p = plan_of(&input(d.path(), &m, "pristine"));
+    assert!(p.needs_state_write);
+    install(d.path(), &m, &files);
+    let st = State::load(&Meta::new(d.path())).unwrap().unwrap();
+    assert_eq!(st.game_exe, None);
+}

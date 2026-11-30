@@ -85,6 +85,10 @@ pub struct State {
     pub components: BTreeSet<String>,
     #[serde(default)]
     pub pending_clear_cache: bool,
+    /// The installed release's `gameExe` (D-042). Absent (state written before the field, or a release without it)
+    /// = Ascension.exe.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub game_exe: Option<bb_manifest::GameExe>,
     pub updated_at: String,
     pub files: BTreeMap<String, StateFile>,
 }

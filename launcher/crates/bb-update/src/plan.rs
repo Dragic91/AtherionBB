@@ -604,6 +604,7 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
         components: components.clone(),
         pending_clear_cache: (m.clear_cache && state.is_none_or(|s| s.version != m.version))
             || state.is_some_and(|s| s.pending_clear_cache),
+        game_exe: m.game_exe,
         updated_at: crate::now_rfc3339(),
         files: new_files,
     };
@@ -615,6 +616,7 @@ pub fn plan(input: &PlanInput<'_>, state: Option<&State>) -> Result<Plan> {
                     || s.sequence != new_state.sequence
                     || s.channel != new_state.channel
                     || s.components != new_state.components
+                    || s.game_exe != new_state.game_exe
                     || s.files != new_state.files
             }
         };

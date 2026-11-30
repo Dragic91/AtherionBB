@@ -34,6 +34,7 @@ fn base() -> Manifest {
         rollback_of: None,
         requires: Requires::default(),
         clear_cache: false,
+        game_exe: None,
         notes: String::new(),
         components: vec![],
         files: vec![
@@ -531,4 +532,116 @@ fn launcher_without_go_live_reads_a_scheduled_manifest_as_an_ordinary_one() {
     s.go_live = Some("2026-11-20T18:00:00Z".into());
     let old: OldManifest = serde_json::from_slice(&s.to_json_bytes()).unwrap();
     assert_eq!((old.version.as_str(), old.sequence), ("1.0.0", 1));
+}
+
+/// D-042: `gameExe` names the game executable a release starts. Absent = Ascension.exe and not serialised (existing
+/// releases keep their exact signed bytes); only the two known names parse.
+#[test]
+fn game_exe_field_round_trip_and_values() {
+    let m = base();
+    assert_eq!(m.game_exe, None);
+    assert_eq!(m.game_exe(), GameExe::Ascension);
+    assert!(
+        !String::from_utf8(m.to_json_bytes())
+            .unwrap()
+            .contains("gameExe")
+    );
+
+    let mut a = base();
+    a.game_exe = Some(GameExe::Atherion);
+    a.files.push(file("Atherion.exe"));
+    let a = sorted(a);
+    let b = a.to_json_bytes();
+    assert!(
+        String::from_utf8(b.clone())
+            .unwrap()
+            .contains("\"gameExe\": \"Atherion.exe\"")
+    );
+    let back = parse_validated(&b, &ValidateOptions::default()).unwrap();
+    assert_eq!(back.game_exe(), GameExe::Atherion);
+    assert_eq!(back, a);
+
+    // explicit Ascension.exe is kept as written
+    let mut e = base();
+    e.game_exe = Some(GameExe::Ascension);
+    assert_eq!(
+        parse_validated(&e.to_json_bytes(), &ValidateOptions::default())
+            .unwrap()
+            .game_exe,
+        Some(GameExe::Ascension)
+    );
+
+    // an unknown exe name is not a valid manifest (never start something the launcher does not know)
+    let txt = String::from_utf8(a.to_json_bytes())
+        .unwrap()
+        .replace("Atherion.exe\"", "cmd.exe\"");
+    assert!(matches!(
+        parse_validated(txt.as_bytes(), &ValidateOptions::default()),
+        Err(ManifestError::Json(_))
+    ));
+
+    for (s, g) in [
+        ("Ascension.exe", Some(GameExe::Ascension)),
+        ("atherion.EXE", Some(GameExe::Atherion)),
+        (" Atherion.exe ", Some(GameExe::Atherion)),
+        ("Wow.exe", None),
+        ("Atherion", None),
+        ("", None),
+    ] {
+        assert_eq!(GameExe::parse(s), g, "{s:?}");
+    }
+    assert_eq!(GameExe::Atherion.to_string(), "Atherion.exe");
+}
+
+/// D-042 required files per exe: an Ascension.exe release (the default) still needs Ascension.exe + Extensions.dll
+/// exactly as before; an Atherion.exe release needs Atherion.exe and nothing else (no Extensions.dll), and may keep
+/// the 32-bit files for rollback.
+#[test]
+fn required_files_follow_the_game_exe() {
+    assert_eq!(GameExe::Ascension.required_files(), &REQUIRED_FILES[..]);
+    assert_eq!(REQUIRED_FILES, ["Ascension.exe", "Extensions.dll"]);
+    assert_eq!(GameExe::Atherion.required_files(), &["Atherion.exe"][..]);
+
+    // Atherion.exe selected but not shipped
+    let mut m = base();
+    m.game_exe = Some(GameExe::Atherion);
+    assert_eq!(v(&m), Err(ManifestError::MissingRequired("Atherion.exe")));
+    // shipped beside the 32-bit client (the transition release)
+    m.files.push(file("Atherion.exe"));
+    let m = sorted(m);
+    v(&m).unwrap();
+    // the 64-bit client alone: no Ascension.exe, no Extensions.dll
+    let mut only = m.clone();
+    only.files
+        .retain(|f| f.path != "Ascension.exe" && f.path != "Extensions.dll");
+    v(&only).unwrap();
+    // the same files without gameExe fall back to the Ascension rules
+    let mut def = only.clone();
+    def.game_exe = None;
+    assert_eq!(
+        v(&def),
+        Err(ManifestError::MissingRequired("Ascension.exe"))
+    );
+    // the art layer never carries a game exe
+    let mut art = base();
+    art.product = ART_PRODUCT.into();
+    art.files = vec![file("hero-a.webm")];
+    art.game_exe = Some(GameExe::Atherion);
+    assert!(matches!(
+        validate(&art, &ValidateOptions::for_product_of(&art)),
+        Err(ManifestError::ArtLayer(_))
+    ));
+}
+
+#[test]
+fn launcher_without_game_exe_reads_an_atherion_manifest_as_an_ordinary_one() {
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct OldManifest {
+        version: String,
+    }
+    let mut s = base();
+    s.game_exe = Some(GameExe::Atherion);
+    let old: OldManifest = serde_json::from_slice(&s.to_json_bytes()).unwrap();
+    assert_eq!(old.version, "1.0.0");
 }

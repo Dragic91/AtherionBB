@@ -511,6 +511,7 @@ pub fn prepare(def_path: &Path, opts: &BuildOptions<'_>) -> Result<Prepared> {
         rollback_of: None,
         requires,
         clear_cache: def.clear_cache,
+        game_exe: def.game_exe,
         notes,
         components,
         files: entries,
