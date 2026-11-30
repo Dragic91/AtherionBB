@@ -630,7 +630,10 @@ fn game_exe_is_recorded_in_state() {
     let m = manifest_for("test", "1.0.0", 1, &files);
     install(d.path(), &m, &files);
     let st = State::load(&Meta::new(d.path())).unwrap().unwrap();
-    assert_eq!(st.game_exe, None, "no gameExe in the release: Ascension.exe");
+    assert_eq!(
+        st.game_exe, None,
+        "no gameExe in the release: Ascension.exe"
+    );
     let raw = std::fs::read_to_string(Meta::new(d.path()).state()).unwrap();
     assert!(!raw.contains("gameExe"), "absent field is not written");
 
