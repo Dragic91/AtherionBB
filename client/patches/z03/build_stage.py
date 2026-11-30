@@ -503,6 +503,20 @@ _toc = _toc.rstrip(b'\r\n') + _nl + b'Atherion_UnitFrameGuards.lua' + _nl
 open(os.path.join(STAGE, rows[_ti][0].replace('\\', '/')), 'wb').write(_toc)
 r = rows[_ti]
 rows[_ti] = (r[0], hashlib.sha256(_toc).hexdigest(), len(_toc), r[3] + '; plus Atherion_UnitFrameGuards.lua', r[4])
+# Mythic+ dungeon list: C_Keystones.lua (patch-B) lists Wailing Caverns as LFG dungeon 2691, which LFGDungeons.dbc
+#    (patch-M) lacks (it has the wings 3318 / 3319, as TimedDungeons.dbc), so the Weekly Keystone list stopped with a
+#    nil fileName. Our own client/framexml/Atherion_KeystoneDungeons.lua maps 2691 to the wings and drops ids without
+#    an LFGDungeons row. C_Keystones.lua stays unchanged. Last in FrameXML.toc, after Util\C_Keystones.lua.
+put('Interface\\FrameXML\\Atherion_KeystoneDungeons.lua',
+    read(os.path.join(REPO, 'client', 'framexml', 'Atherion_KeystoneDungeons.lua')),
+    'own: client/framexml/Atherion_KeystoneDungeons.lua (git)', 'bronzebeard')
+_ti, _toc = _staged('Interface\\FrameXML\\FrameXML.toc')
+assert _toc is not None and b'Atherion_KeystoneDungeons.lua' not in _toc
+_nl = b'\r\n' if b'\r\n' in _toc else b'\n'
+_toc = _toc.rstrip(b'\r\n') + _nl + b'Atherion_KeystoneDungeons.lua' + _nl
+open(os.path.join(STAGE, rows[_ti][0].replace('\\', '/')), 'wb').write(_toc)
+r = rows[_ti]
+rows[_ti] = (r[0], hashlib.sha256(_toc).hexdigest(), len(_toc), r[3] + '; plus Atherion_KeystoneDungeons.lua', r[4])
 
 # 0.4.12 (2026-11-18, docs/systems/CLIENT-UI-AUDIT.md D1-D6).
 # D1 Path to Atherion > "Mentor System" tab (Find a Mentor / Become a Mentor): the core has no mentor system (no
