@@ -15,6 +15,16 @@ ignore = [
     # number_prefix (via indicatif <- pklib <- wow-mpq): unmaintained, not a vulnerability; formats progress bars
     # in wow-mpq's CLI paths the launcher never calls.
     { id = "RUSTSEC-2025-0119", reason = "unmaintained, not a vulnerability; unused progress-bar formatting" },
+    # curve25519-dalek 4.1.3 (via ed25519-dalek =2.2.0 <- bb-sign): wrong results in the AVX-512 backend. The fix is
+    # only in 5.1.0 (no 4.x release), which needs ed25519-dalek 3.x: a semver-major bump of the signing crate, done
+    # as its own change. Not reachable here: in 4.1.3 the AVX-512 backend is compiled only when rustc is a nightly
+    # (build.rs emits `cfg(nightly)` for a nightly channel; src/backend/mod.rs selects Avx512 only under
+    # `all(curve25519_dalek_backend = "simd", nightly)`). The launcher builds with stable (rustc 1.99.1, no
+    # rust-toolchain file, no RUSTFLAGS/--cfg overrides). Even on that backend the impact for bb-sign is limited to a
+    # valid signature under an attacker-chosen public key failing to verify; our keys are pinned (D-042 evidence,
+    # docs/evidence/D-042-atherion64-launcher-ci.txt). EXPIRES 2027-03-31: by then move to ed25519-dalek 3 /
+    # curve25519-dalek >= 5.1.0 and delete this entry.
+    { id = "RUSTSEC-2026-0620", reason = "AVX-512 backend needs nightly in curve25519-dalek 4.1.3; we build on stable. Fix needs ed25519-dalek 3 (major). Expires 2027-03-31" },
 ]
 
 [licenses]
