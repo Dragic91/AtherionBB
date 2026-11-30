@@ -11,7 +11,7 @@
             realmcharacters.numchars. State (names, account id, DPAPI-protected password) goes to -StateFile.
   password: prints nothing; `-Reveal` copies the password into $env:BBL_PW of the CALLING process only (dot-source).
   cleanup : ALWAYS safe to re-run: deletes the test character (guarded: account id + name LIKE 'Bbltest%'), the bb_web rows
-            (session, feed_token, account_profile, audit_log, email_token, hidden_character), realmcharacters,
+            (session, feed_token, launch_ticket, account_profile, audit_log, email_token, hidden_character), realmcharacters,
             account_access and the account row (guarded: username LIKE 'BBLTEST%'), then checks nothing remains.
 
 .EXAMPLE
@@ -95,7 +95,7 @@ for name in "$@"; do
   id="$(bb_mysql -e "SELECT id FROM account WHERE username='$name'" "$DB_AUTH")"
   if [[ -n "$id" ]]; then
     n="$(bb_mysql -e "DELETE FROM characters WHERE account=$id AND name LIKE 'Bbltest%'; SELECT ROW_COUNT()" "$DB_CHARS")"; echo "cleanup: $name test characters deleted: $n"
-    for t in session feed_token account_profile audit_log email_token hidden_character; do
+    for t in session feed_token launch_ticket account_profile audit_log email_token hidden_character; do
       n="$(web -e "DELETE FROM $t WHERE account_id=$id; SELECT ROW_COUNT()" "$WEB")"; echo "cleanup: $name bb_web.$t rows deleted: $n"
     done
     n="$(bb_mysql -e "DELETE FROM realmcharacters WHERE acctid=$id; SELECT ROW_COUNT()" "$DB_AUTH")"; echo "cleanup: $name realmcharacters rows deleted: $n"

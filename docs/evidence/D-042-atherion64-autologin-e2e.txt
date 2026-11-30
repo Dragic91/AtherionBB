@@ -1,0 +1,65 @@
+D-042 live e2e: launcher autologin with Atherion.exe (64-bit), 2026-11-30
+==========================================================================
+Path: bb-launch play (the engine's service::play, as the app) + --auto-login (the app's ticket flow: bb-api login ->
+POST /v1/launch/ticket -> Config.wtf BBLT1 line -> wait_and_scrub -> logout). No keys or clicks into the game; one
+screenshot via tests/game-window.ps1 -Process Atherion -Shot; closed with -Close.
+Client folder: E:\Bronzebeard\work\coa64-testclient (Atherion.exe SHA-256 2BCC2EB0...1FAE5, x64\d3d9.dll FB40CA82...6D70A).
+Owner account/profiles, E:\Bronzebeard\Client and game\ not touched. Before launch: Get-Process Wow,Ascension,Atherion = empty.
+Account: disposable BBLTEST720343 (id 129), character Bbltestitcg (guid 7), made by tests/p166-live-account.ps1 setup.
+
+--- bb-launch output (timestamps local) ---
+17:52:38.968 start bb-launch play --game-exe Atherion.exe --auto-login
+17:52:39.020   ok   signin     BBLTEST720343 (bb-api http://127.0.0.1:8095)
+17:52:39.022   ok   ticket     one-time ticket for BBLTEST720343 on realm 1 (Atherion - Warcraft Reborn), expires 2026-11-30T16:55:38Z (value not printed)
+17:52:39.042   ok   preflight  Atherion.exe: game not running, journal clean
+17:52:39.042   ok   graphics   unchanged
+17:52:39.042   ok   cache      kept
+17:52:39.043   ok   realmlist  set realmlist 127.0.0.1 (written [], unchanged ["realmlist.wtf", "Data\\enUS\\realmlist.wtf"])
+17:52:39.043   ok   config     removed [], set ["SET accountName \"BBLTEST720343\""]
+17:52:39.043   ok   autologin  one-time login ticket written for BBLTEST720343 (value not logged)
+17:52:39.043   ok   spawn      Atherion.exe pid 17468 args []
+17:52:46.666   ok   scrub      reason GlueLoaded, ticket line removed: true
+17:52:46.675   ok   signout    bb-api session ended
+17:57:00.472 game-exit pid 17468 code Some(0) after 260 s, crashed false, new error files []
+17:57:00.475 bb-launch exit 0
+
+--- Config.wtf watcher (100 ms poll; ticket value never recorded) ---
+17:52:38.621 no BBLT1 line, accountName=
+17:52:39.062 BBLT1 line present (ticket 26 chars, value redacted), accountName=BBLTEST720343
+17:52:46.770 no BBLT1 line, accountName=BBLTEST720343
+Logs\GlueXML.log written 17:52:44 (glue loaded) -> scrub at 17:52:46.67 (GlueLoaded + 2 s grace).
+
+--- bb-api / DB side (read-only queries before cleanup) ---
+bb_web.audit_log account 129: 691 login (launcher) | 692 launch_ticket realm=1 | 693 logout (launcher), 127.0.0.0/24
+bb_web.launch_ticket: id 73, account 129, realm 1, created 1796057558, expires 1796057738 (180 s)
+bb_auth.account 129 last_login 2026-11-30 17:52:45 from 127.0.0.1 (the game's login with the ticket)
+
+--- result ---
+Character list reached without input: realm "Atherion - Warcraft Reborn", character Bbltestitcg, Level 1 Warrior,
+Dun Morogh (screenshot D-042-atherion64-autologin-charlist.png, window only, 1920x1080).
+Game closed with WM_CLOSE: exit code 0 after 260 s, crashed false, no new error files.
+No BBLT1 line left in WTF\Config.wtf or in .bronzebeard\config-backups\Config.wtf.orig.
+
+--- cleanup (tests/p166-live-account.ps1 cleanup; launch_ticket added to its table list on this branch) ---
+  cleanup: BBLTEST720343 test characters deleted: 1
+  cleanup: BBLTEST720343 bb_web.session rows deleted: 1
+  cleanup: BBLTEST720343 bb_web.feed_token rows deleted: 1
+  cleanup: BBLTEST720343 bb_web.launch_ticket rows deleted: 1
+  cleanup: BBLTEST720343 bb_web.account_profile rows deleted: 0
+  cleanup: BBLTEST720343 bb_web.audit_log rows deleted: 3
+  cleanup: BBLTEST720343 bb_web.email_token rows deleted: 0
+  cleanup: BBLTEST720343 bb_web.hidden_character rows deleted: 0
+  cleanup: BBLTEST720343 realmcharacters rows deleted: 1
+  cleanup: BBLTEST720343 account_access rows deleted: 1
+  cleanup: BBLTEST720343 bb_auth.account rows deleted: 1 (id 129)
+  CHECK remaining bb_auth.account LIKE 'BBLTEST%': 0
+  CHECK remaining characters LIKE 'Bbltest%': 0
+cleanup: OK - no BBLTEST account or Bbltest character remains
+Extra check: no row with account 129 in any characters/auth table that has an account column, none with guid 7 in the
+characters DB tables with a guid column.
+
+--- test client restore ---
+WTF\Config.wtf restored from the pre-run backup (SHA-256 0AB44115...A31F03, match: True). .bronzebeard\ (created by
+Play: last-play.json, config-backups) removed. Realmlist files were unchanged by Play (written []).
+Not restored (no pre-run copy): WTF\Custom\GlueConfig.json (encoded glue settings, rewritten by the glue at 17:52:45,
+22 -> 42 bytes) and Atherion_d3d9.log (DXVK runtime log, rewritten at exit).
