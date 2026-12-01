@@ -410,3 +410,5 @@ truth; Atherion.exe keeps applying 0x56C. No change to make the 64-bit client co
 wheel always matches what the server enforces, including disabled-affix substitutes. Since D-042 both channels run
 Atherion.exe, so there is no 32-bit client left to match. Evidence: coa64 docs/ATHERION-64BIT-STATUS.md §11 (47df804),
 screenshots m3/m5 of the level-60 check (repo PROGRESS 2026-11-30).
+Status: ACCEPTED 2026-12-01 under the owner's standing delegation ("you have free card to do whatever you want"); the shipped
+behaviour (client 0.4.30, gate86 core 2d2ef1c82b) already implements it. The owner can reverse it with "match 32-bit affixes".
