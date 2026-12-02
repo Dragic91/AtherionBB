@@ -68,7 +68,23 @@ if running worldserver; then
   exit 0
 fi
 session "$TMUX_WORLD" && tmux kill-session -t "=$TMUX_WORLD"
-[[ -f "$LOGS_DIR/world.out" ]] && mv -f "$LOGS_DIR/world.out" "$LOGS_DIR/world.out.prev"
+# world.out.prev keeps the whole previous run, boot included: a daily logrotate (copytruncate) mid-run leaves world.out
+# without the boot, so walk back through world.out.1, .2.gz, ... to the file holding "World Initialized" and join them.
+if [[ -f "$LOGS_DIR/world.out" ]]; then
+  parts=("$LOGS_DIR/world.out")
+  if ! grep -aq "World Initialized" "$LOGS_DIR/world.out"; then
+    for n in $(seq 1 14); do
+      f="$LOGS_DIR/world.out.$n"; [[ -f "$f" ]] || f="$f.gz"; [[ -f "$f" ]] || break
+      parts=("$f" "${parts[@]}")
+      grep -aq "World Initialized" < <(zcat -f "$f") && break
+    done
+  fi
+  if (( ${#parts[@]} > 1 )); then
+    zcat -f "${parts[@]}" > "$LOGS_DIR/world.out.prev.tmp" && mv -f "$LOGS_DIR/world.out.prev.tmp" "$LOGS_DIR/world.out.prev" && rm -f "$LOGS_DIR/world.out"
+  else
+    mv -f "$LOGS_DIR/world.out" "$LOGS_DIR/world.out.prev"
+  fi
+fi
 
 envargs=""
 while IFS= read -r pair; do envargs+=" $(printf %q "$pair")"; done < <(realm_env_pairs)

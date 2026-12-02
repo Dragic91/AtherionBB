@@ -93,7 +93,7 @@ D="$LOGS_DIR/deploy-$stamp.log"
   "$SCRIPTS_DIR/60-start.sh" 2>&1 | tail -3
   "$SCRIPTS_DIR/70-verify.sh" 2>&1 | grep -vE '^\s+.*PASS' | tail -12
   echo "== database updates applied at this start:"
-  sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' "$LOGS_DIR/world.out" | grep -aE "Applying update|Applied [0-9]+ quer" | tail -15
+  sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' "$LOGS_DIR/world.out" | { grep -aE "Applying update|Applied [0-9]+ quer" || echo "  (none)"; } | tail -15
 } 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tee "$D"
 grep -q "VERIFY: PASSED" "$D" || die "deploy: 70-verify did not pass — see $D (backup: $BACKUP_DIR)"
 log "deployed; log $D"
