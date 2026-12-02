@@ -3,6 +3,7 @@
 # live install only if nothing regressed, restore the previous install when it did.
 #   ./95-gate.sh              verify, then deploy on GATE: PASSED
 #   ./95-gate.sh --no-deploy  verify only
+#   GATE_SCENARIOS="a b" ./95-gate.sh --no-deploy   verify only, gameplay limited to the named scenarios
 #
 # Gate rule (no regression):
 #   - source and unit stages PASSED
@@ -14,6 +15,7 @@ source "$(dirname "$0")/common.sh"
 need rsync; need python3
 
 deploy=1; [[ "${1:-}" == "--no-deploy" ]] && deploy=0
+[[ -z "${GATE_SCENARIOS:-}" ]] || (( ! deploy )) || die "GATE_SCENARIOS runs a focused check: use it with --no-deploy (a deploy needs the whole scope)"
 MAXR="${GATE_MAX_RERUN:-15}"
 LIB="$SCRIPTS_DIR/lib"
 stamp="$(date +%Y%m%d-%H%M%S)"
@@ -47,9 +49,14 @@ if ! pgrep -f "apps/coa-gameplay-test/batch.py|build-verify/src/server/apps/worl
     rm -rf "$(dirname "$lease")"
   done
 fi
-python3 -B apps/coa-gameplay-test/bronzebeard_scope.py --summary 2>&1 | tail -15
-mapfile -t scen < <(python3 -B apps/coa-gameplay-test/bronzebeard_scope.py)
-log "core $(git log --oneline -1); Bronzebeard scope: ${#scen[@]} scenarios; log $L"
+if [[ -n "${GATE_SCENARIOS:-}" ]]; then
+  read -r -a scen <<< "$GATE_SCENARIOS"
+  log "core $(git log --oneline -1); focused (GATE_SCENARIOS): ${#scen[@]} scenarios; log $L"
+else
+  python3 -B apps/coa-gameplay-test/bronzebeard_scope.py --summary 2>&1 | tail -15
+  mapfile -t scen < <(python3 -B apps/coa-gameplay-test/bronzebeard_scope.py)
+  log "core $(git log --oneline -1); Bronzebeard scope: ${#scen[@]} scenarios; log $L"
+fi
 python3 -B tools/verify_all.py --stages source,unit,harness,gameplay --gameplay-jobs 1 --gameplay-db-workers 4 \
   --scenario "${scen[@]}" > "$L" 2>&1 || true   # FAILED is decided below (set -e would skip restore)
 grep -E "^(source|unit|harness|gameplay)|VERIFY ALL" "$L"
@@ -81,6 +88,7 @@ fi
 
 if (( ! ok )); then echo "GATE: FAILED"; restore; exit 1; fi
 echo "GATE: PASSED"
+[[ -z "${GATE_SCENARIOS:-}" ]] || { restore; log "focused check (GATE_SCENARIOS): install restored, not deploying"; exit 0; }
 (( deploy )) || { log "verify only (--no-deploy): not deploying"; exit 0; }
 
 log "backup + deploy"
