@@ -412,3 +412,16 @@ Atherion.exe, so there is no 32-bit client left to match. Evidence: coa64 docs/A
 screenshots m3/m5 of the level-60 check (repo PROGRESS 2026-11-30).
 Status: ACCEPTED 2026-12-01 under the owner's standing delegation ("you have free card to do whatever you want"); the shipped
 behaviour (client 0.4.30, gate86 core 2d2ef1c82b) already implements it. The owner can reverse it with "match 32-bit affixes".
+CONFIRMED by the owner 2026-12-03 ("Confirm D-043").
+
+## D-044 A completed Nightmare trial keeps the character in Nightmare mode past the level cap (2026-12-03)
+Context: the Nightmare trial (challenge 61, game mode 0x100) completes at the level cap; CompleteChallenge removes it from the
+active challenges and RecomputeRequiredGameModes then drops 0x100, so a Nightmare character stops being Nightmare at 60.
+Raids (except AQ20/AQ40) and Heroic/Mythic dungeons need level 60, so the Nightmare raid and Heroic/Mythic dungeon
+achievements (Achievement_Category 12002-12004, criteria data since gate96) could never be earned. · Decision (owner,
+2026-12-03, "Keep Nightmare after 60"): completing the Nightmare trial keeps the character in Nightmare mode at 60. ·
+Consequences: the Nightmare achievements become earnable at level 60; the completed trial is still recorded and rewarded.
+Implementation: core branch `bb/nightmare-after-60` (b558d0456a), `CoAChallenges.GameModes.KeepAfterCompletion = 61`: the
+completed character keeps aura 93132 and gets a fresh mode lives counter; when those lives run out the mode turns off for good
+(it never kills the character). Scenario `bb-nightmare-after-60-raid-achievements`. Status: awaiting gate100 (pending until
+the shared core main is free).
