@@ -189,11 +189,14 @@ for p in sys.argv[1:]:
 }
 
 # Precompiled headers go stale when a system update replaces glibc/compiler headers (2026-11-14: an unattended libc6-dev
-# upgrade broke every build tree with "stdint.h ... has been modified since the precompiled header was built").
+# upgrade broke every build tree with "stdint.h ... has been modified since the precompiled header was built"; 2026-12-03
+# the same with an unattended Boost 1.83 upgrade, so the -dev packages the PCHs include are watched too).
 # Called by 20-build.sh / 25-build-verify.sh before building: drops *.pch older than the newest system header package.
 drop_stale_pch() {
   local dir="$1" ref
-  ref="$(ls -t /var/lib/dpkg/info/libc6-dev*.list /var/lib/dpkg/info/libstdc++-*-dev*.list /var/lib/dpkg/info/clang*.list 2>/dev/null | head -1)"
+  ref="$(ls -t /var/lib/dpkg/info/libc6-dev*.list /var/lib/dpkg/info/libstdc++-*-dev*.list /var/lib/dpkg/info/clang*.list \
+    /var/lib/dpkg/info/libboost*-dev*.list /var/lib/dpkg/info/libssl-dev*.list /var/lib/dpkg/info/libmysqlclient-dev*.list \
+    2>/dev/null | head -1)"
   [[ -n "$ref" && -d "$dir" ]] || return 0
   local n; n="$(find "$dir" -name '*.pch' ! -newer "$ref" 2>/dev/null | wc -l)"
   if (( n > 0 )); then find "$dir" -name '*.pch' ! -newer "$ref" -delete; log "removed $n stale precompiled headers in $dir (system headers updated: $(basename "$ref" .list))"; fi
