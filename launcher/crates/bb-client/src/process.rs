@@ -15,6 +15,28 @@ use crate::error::{ClientError, Result};
 /// ([`GameExe`]: the 32-bit `Ascension.exe` and the native 64-bit `Atherion.exe`, D-042) and the stock `Wow.exe`.
 pub const GAME_EXES: [&str; 3] = ["ascension.exe", "atherion.exe", "wow.exe"];
 
+/// Minimum gap between a game exit and the next start from the same profile. With DXVK on AMD's Vulkan driver a
+/// start within ~3 s of the previous process ending can hang forever in vkQueuePresent while the old swapchain is torn
+/// down (2026-12-03, coa64 dump: dxvk-submit in amdvlk64!IcdPresentBuffers); waiting a few seconds avoids it.
+pub const RELAUNCH_COOLDOWN: Duration = Duration::from_secs(6);
+
+static LAST_EXIT: std::sync::Mutex<Vec<(PathBuf, Instant)>> = std::sync::Mutex::new(Vec::new());
+
+fn note_exit(root: &Path, at: Instant) {
+    let mut v = LAST_EXIT.lock().unwrap_or_else(|e| e.into_inner());
+    v.retain(|(r, _)| r != root);
+    v.push((root.to_path_buf(), at));
+}
+
+/// Time still to wait before starting the game from `root` again (zero when no recent exit is known).
+pub fn relaunch_wait(root: &Path, now: Instant) -> Duration {
+    let v = LAST_EXIT.lock().unwrap_or_else(|e| e.into_inner());
+    v.iter()
+        .find(|(r, _)| r == root)
+        .map(|(_, at)| RELAUNCH_COOLDOWN.saturating_sub(now.saturating_duration_since(*at)))
+        .unwrap_or(Duration::ZERO)
+}
+
 /// The executable Play starts in `root`: the per-profile override, else the installed release's `gameExe`
 /// (`state.json`), else Ascension.exe. A missing or unreadable `state.json` falls back to the default.
 pub fn resolve_game_exe(root: &Path, override_exe: Option<GameExe>) -> GameExe {
@@ -248,6 +270,10 @@ pub fn spawn_with(
             ),
         ));
     }
+    let wait = relaunch_wait(root, Instant::now());
+    if !wait.is_zero() {
+        std::thread::sleep(wait);
+    }
     let errors_before = error_files(root).into_iter().map(|e| e.0).collect();
     let mut c = match how {
         Launcher::Direct => {
@@ -292,6 +318,7 @@ impl GameHandle {
     /// Block until the game exits (run this on a worker thread).
     pub fn wait(mut self) -> GameExit {
         let st = self.child.wait();
+        note_exit(&self.root, Instant::now());
         let run_secs = self.started.elapsed().as_secs();
         // give the client's crash reporter a moment to write its file
         std::thread::sleep(Duration::from_millis(500));
@@ -315,6 +342,25 @@ impl GameHandle {
 #[cfg(test)]
 mod path_tests {
     use super::*;
+
+    #[test]
+    fn relaunch_waits_out_the_cooldown_per_profile() {
+        let a = PathBuf::from("/profiles/relaunch-a");
+        let b = PathBuf::from("/profiles/relaunch-b");
+        let t0 = Instant::now();
+        assert_eq!(relaunch_wait(&a, t0), Duration::ZERO);
+        note_exit(&a, t0);
+        assert_eq!(relaunch_wait(&a, t0), RELAUNCH_COOLDOWN);
+        assert_eq!(
+            relaunch_wait(&a, t0 + Duration::from_secs(2)),
+            RELAUNCH_COOLDOWN - Duration::from_secs(2)
+        );
+        assert_eq!(
+            relaunch_wait(&a, t0 + RELAUNCH_COOLDOWN + Duration::from_secs(1)),
+            Duration::ZERO
+        );
+        assert_eq!(relaunch_wait(&b, t0), Duration::ZERO);
+    }
 
     #[test]
     fn wine_image_names_and_paths() {
