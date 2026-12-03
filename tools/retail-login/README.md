@@ -30,7 +30,9 @@ AthM2.exe "C:\Program Files (x86)\World of Warcraft" <fileDataId> <outDir> <comm
 
 ## Known limits (2026-12-03)
 
-- Particle emitters are dropped by the converter (no ash/embers/birds).
+- Particle emitters are dropped by the converter (BfA has 4: no ash/smoke drift). Overlaying client ember models
+  through glue Model frames (camera borrowed from the scene) only adds a full-screen orange haze (tested 2026-12-03),
+  so the fix has to be real M2 particle conversion (v274 emitters carry 16 extra bytes and packed multi-texture ids).
 - Converted in client tests: BfA, Cataclysm, Pandaria, Warlords, Legion, Shadowlands, The War Within, Midnight load;
   Legion, The War Within and Midnight render incompletely; Dragonflight corrupts the client's buffer pools
   (crash in CGxDevice::PoolCreate) and must not ship. Cataclysm needed the coa64 GetEffect hardening
