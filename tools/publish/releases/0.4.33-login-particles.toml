@@ -1,0 +1,43 @@
+# Client 0.4.33: 0.4.32 + the BfA login scene's 4 particle emitters (smoke, ash, embers) restored by
+# tools/retail-login/fix_particles.py (v274 -> v264 emitter layout, compressed gravity, single texture, zSource 0).
+# patch-ZYBB differs from 0.4.31 only in ui_mainmenu_battleforazeroth.m2. Same Atherion.exe as 0.4.32. Rollback = 0.4.32.
+schema = 1
+version = "0.4.33"
+channel = "test"
+minimumLauncherVersion = "0.7.2"
+clearCache = true
+gameExe = "Atherion.exe"
+notes = "Login screen: drifting smoke, ash and embers over the Battle for Azeroth scene."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "e37b92f"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.28"   # Data/patch-ZYBT..ZYCA (its patch-ZYBB is replaced below)
+origin = "client"
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.29"   # Atherion.exe + x64/d3d9.dll (client/atherion64/build.ps1)
+origin = "client"
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.32"   # Atherion.exe 7eabbec + x64/d3d9.dll (client/atherion64/build.ps1 0.4.32)
+origin = "client"
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.33"   # Data/patch-ZYBB.MPQ (z03 build_mpq.sh 0.4.33, BfA particles)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"Atherion.exe" = "required"
+"dxvk.conf" = "user-editable"

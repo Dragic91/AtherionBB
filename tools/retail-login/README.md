@@ -24,15 +24,23 @@ dotnet build -c Release AthM2.csproj
 AthM2.exe "C:\Program Files (x86)\World of Warcraft" <fileDataId> <outDir> <community-listfile.csv> convert
 ```
 
+Then restore the particle emitters the converter drops (run once, on fresh converter output):
+
+```
+python -I fix_particles.py <retail .m2 (MD21)> <converted .m2>
+```
+
 - BfA login scene: FileDataID 2021650 (`interface/glues/models/ui_mainmenu_battleforazeroth/...`), theme 2146580
   (`sound/music/battleforazeroth/mus_80_beforethestorm_maintitle.mp3`, run without `convert`).
 - Listfile: https://github.com/wowdev/wow-listfile/releases/latest/download/community-listfile.csv
 
 ## Known limits (2026-12-03)
 
-- Particle emitters are dropped by the converter (BfA has 4: no ash/smoke drift). Overlaying client ember models
-  through glue Model frames (camera borrowed from the scene) only adds a full-screen orange haze (tested 2026-12-03),
-  so the fix has to be real M2 particle conversion (v274 emitters carry 16 extra bytes and packed multi-texture ids).
+- `fix_particles.py` re-adds the emitters as 3.3.5 structs (476 of retail's 492 bytes, appended at the end of the file):
+  first of the packed multi-textures, compressed gravity vectors -> scalar, Cata+ flag bits cleared, zSource set to 0.
+  Retail zSource (255 on BfA) makes the 3.3.5 client throw every particle off-screen; with 0 they emit along the
+  bone-rotated emitter normal. Found by bisecting in the client (2026-12-03): empty visibility tracks are fine (the
+  client defaults them to visible), and emitters must never share track arrays (the client relocates them in place).
 - Converted in client tests: BfA, Cataclysm, Pandaria, Warlords, Legion, Shadowlands, The War Within, Midnight load;
   Legion, The War Within and Midnight render incompletely; Dragonflight corrupts the client's buffer pools
   (crash in CGxDevice::PoolCreate) and must not ship. Cataclysm needed the coa64 GetEffect hardening
