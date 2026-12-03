@@ -423,8 +423,8 @@ achievements (Achievement_Category 12002-12004, criteria data since gate96) coul
 Consequences: the Nightmare achievements become earnable at level 60; the completed trial is still recorded and rewarded.
 Implementation: core branch `bb/nightmare-after-60` (b558d0456a), `CoAChallenges.GameModes.KeepAfterCompletion = 61`: the
 completed character keeps aura 93132 and gets a fresh mode lives counter; when those lives run out the mode turns off for good
-(it never kills the character). Scenario `bb-nightmare-after-60-raid-achievements`. Status: awaiting gate100 (pending until
-the shared core main is free).
+(it never kills the character). Scenario `bb-nightmare-after-60-raid-achievements`. Status: focused gate102f PASSED (5/5 Nightmare scenarios) on core
+4e3ea58354 (branch merged with main 529ed1cddc); full gate102 running.
 
 ## D-045 Retail login scenes may ship in the private client feed (2026-12-03)
 Context: the owner wants a modern animated 3D login ("use bfa or something screen"). No later-expansion login scene is in the
