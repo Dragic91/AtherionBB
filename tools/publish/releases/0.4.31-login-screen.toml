@@ -1,0 +1,40 @@
+# Client 0.4.31: 0.4.30 + patch-ZYBB with the Atherion login screen (owner 2026-12-03): the Battle for Azeroth login
+# scene converted to 3.3.5 (decision D-045, retail art in the private feed only) behind a new cinematic login UI
+# (client/glue/Atherion_LoginScene.lua, Inter SIL OFL 1.1), "Before the Storm" theme; Ascension's flipbook scene and
+# its commercial band track are gone. No DBC change, no server change, same Atherion.exe. Rollback = 0.4.30.
+schema = 1
+version = "0.4.31"
+channel = "test"
+minimumLauncherVersion = "0.7.2"
+clearCache = true
+gameExe = "Atherion.exe"
+notes = "New login screen: an animated 3D scene with a cleaner, cinematic login panel and its own theme music."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "e37b92f"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.28"   # Data/patch-ZYBT..ZYCA (its patch-ZYBB is replaced below)
+origin = "client"
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.29"   # Atherion.exe + x64/d3d9.dll (client/atherion64/build.ps1)
+origin = "client"
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.31"   # Data/patch-ZYBB.MPQ (z03 build_mpq.sh 0.4.31)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"Atherion.exe" = "required"
+"dxvk.conf" = "user-editable"

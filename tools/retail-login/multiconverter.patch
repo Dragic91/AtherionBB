@@ -1,0 +1,101 @@
+diff --git a/MultiConverter.Lib/Converters/ModelConverter.cs b/MultiConverter.Lib/Converters/ModelConverter.cs
+index 9a75e8a..7877e8e 100644
+--- a/MultiConverter.Lib/Converters/ModelConverter.cs
++++ b/MultiConverter.Lib/Converters/ModelConverter.cs
+@@ -1,4 +1,4 @@
+-﻿using System;
++using System;
+ using System.Collections.Generic;
+ using System.IO;
+ using System.Text.RegularExpressions;
+@@ -251,7 +251,10 @@ namespace MultiConverter.Lib.Converters
+             var textureKeys = Textures.Keys.ToList();
+ 
+             // Write `0` block at the end of the file.
+-            AddEmptyBytes(Data.Length, (int)texturesSize + textureBlockSize);
++            var needed = 0;
++            foreach (var kv in Textures) needed += kv.Key.Filename.Length * Math.Max(1, kv.Value);
++            dataSize = Data.Length;
++            AddEmptyBytes(Data.Length, needed + textureBlockSize);
+ 
+             for (var i = 0; i < Textures.Count; ++i)
+             {
+diff --git a/MultiConverter.Lib/MultiConverter.Lib.csproj b/MultiConverter.Lib/MultiConverter.Lib.csproj
+index 61e0fd1..beae5c8 100644
+--- a/MultiConverter.Lib/MultiConverter.Lib.csproj
++++ b/MultiConverter.Lib/MultiConverter.Lib.csproj
+@@ -1,7 +1,7 @@
+ <Project Sdk="Microsoft.NET.Sdk">
+ 
+   <PropertyGroup>
+-    <TargetFramework>netcoreapp3.1</TargetFramework>
++    <TargetFramework>net8.0</TargetFramework>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/MultiConverter.Lib/Util/Listfile.cs b/MultiConverter.Lib/Util/Listfile.cs
+index 71d3d37..de5c8a7 100644
+--- a/MultiConverter.Lib/Util/Listfile.cs
++++ b/MultiConverter.Lib/Util/Listfile.cs
+@@ -1,4 +1,4 @@
+-﻿using System;
++using System;
+ using System.Collections.Generic;
+ using System.IO;
+ using System.Net;
+@@ -15,44 +15,24 @@ namespace MultiConverter.Lib
+ 
+         public static bool IsInitialized = false;
+ 
+-        public static void Initialize()
++        public static void Initialize(string path)
+         {
+-            // Download listfile if file does not exist.
+-            if (!File.Exists(listfile))
+-                webClient.DownloadFile(listUrl, listfile);
+-            else
++            using (var reader = new StreamReader(path))
+             {
+-                using (var reader = new StreamReader(listfile))
++                while (!reader.EndOfStream)
+                 {
+-                    while (!reader.EndOfStream)
+-                    {
+-                        var line = reader.ReadLine();
+-                        var array = line.Split(';');
+-
+-                        FiledataPair.Add(uint.Parse(array[0]), array[1]);
+-                    }
+-
+-                    IsInitialized = true;
++                    var line = reader.ReadLine();
++                    var i = line.IndexOf(';');
++                    if (i <= 0) continue;
++                    if (uint.TryParse(line.Substring(0, i), out var id))
++                        FiledataPair[id] = line.Substring(i + 1);
+                 }
+             }
+-
+-            // Check latest buildconfig.
+-            using (var stream = new MemoryStream(webClient.DownloadData("http://us.patch.battle.net:1119/wow_beta/versions")))
+-            using (var reader = new StreamReader(stream))
+-            {
+-                // Read useless lines.
+-                reader.ReadLine();
+-                reader.ReadLine();
+-
+-                var line = reader.ReadLine();
+-                var array = line.Split('|');
+-
+-                // second element of the array
+-                // us|3f483ee25f283e9072d1a9dceb0160c2|230ddf963c980e2d5ec9882c2a8a00ce||32861|8.3.0.32861|a96756c514489774e38ef1edbc17dcc5
+-                buildConfig = array[1];
+-            }
++            IsInitialized = true;
+         }
+ 
++        public static void Initialize() => Initialize(listfile);
++
+         public static string LookupFilename(uint id, string extension, string downloadExtension = "blp")
+         {
+             // Lookup the Id in the listfile, if it does not exist

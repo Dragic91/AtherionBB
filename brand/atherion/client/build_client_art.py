@@ -118,6 +118,20 @@ def experience_icon_image(highlight=False):
     return canvas
 
 
+
+def soft_shadow_image(size=256):
+    """Login-screen form backing (Atherion_LoginScene.lua): a smoothstep radial falloff, dark ink, alpha only."""
+    import math
+    im = Image.new('RGBA', (size, size))
+    px = im.load()
+    for y in range(size):
+        for x in range(size):
+            dx = (x + 0.5) / size * 2 - 1
+            dy = (y + 0.5) / size * 2 - 1
+            a = max(0.0, 1 - math.sqrt(dx * dx + dy * dy))
+            px[x, y] = (5, 4, 7, int(255 * a * a * (3 - 2 * a)))
+    return im
+
 def blp_bytes(png_path=PNG, image=None):
     im = (image if image is not None else Image.open(png_path)).convert('RGBA')
     W, H = im.size

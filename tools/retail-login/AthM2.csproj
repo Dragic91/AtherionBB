@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CascLib\CascLib\CascLib.csproj" />
+    <ProjectReference Include="..\MultiConverter\MultiConverter.Lib\MultiConverter.Lib.csproj" />
+  </ItemGroup>
+</Project>
