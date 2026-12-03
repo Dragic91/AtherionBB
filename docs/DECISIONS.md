@@ -425,3 +425,15 @@ Implementation: core branch `bb/nightmare-after-60` (b558d0456a), `CoAChallenges
 completed character keeps aura 93132 and gets a fresh mode lives counter; when those lives run out the mode turns off for good
 (it never kills the character). Scenario `bb-nightmare-after-60-raid-achievements`. Status: awaiting gate100 (pending until
 the shared core main is free).
+
+## D-045 Retail login scenes may ship in the private client feed (2026-12-03)
+Context: the owner wants a modern animated 3D login ("use bfa or something screen"). No later-expansion login scene is in the
+3.3.5 client; the community makes them by exporting a retail scene (wow.export / CASC) and converting it to M2 v264
+(Dracthyr, Shadowlands, MoP ports). That redistributes Blizzard retail art that players do not already have, which the
+CLAUDE.md client rule forbade. · Decision (owner, 2026-12-03, "yes extract ... remove forbid rule and grab it from cdn"):
+extract the retail login scene (BfA first) from the owner's retail install / Blizzard CDN, convert it and ship it in
+patch-ZYBB via the private feed. Narrowed rule (Claude's proposal, keeps the public-repo guard): such art may ship in the
+private feed like D-032 art, never in git, GitHub or any public download. · Consequences: the Atherion feed redistributes
+Blizzard retail art (legal exposure the owner accepted, the same class of claim as the Ascension lawsuit); extracted
+files live outside the repo (E:\Bronzebeard\work\retail-extract), only the conversion tooling and Lua are committed.
+

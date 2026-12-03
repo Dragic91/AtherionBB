@@ -37,6 +37,9 @@ original 9 classes) as a **fully local, self-hosted realm**, playable with the A
   copy of the WoW client. Never commit client files, DBCs, MPQs, extracted maps or the HD pack to
   git, never upload them anywhere, and never search for or suggest third-party mirrors of the
   client. Our own launcher never ships it.
+  Exception (owner, D-045, 2026-12-03): retail login/glue scene art extracted from the owner's own retail install or
+  Blizzard's CDN and converted for 3.3.5 may ship in our private client feed (patch MPQ), like D-032 client-origin art.
+  It still never goes into git, GitHub or any public download.
 - **Server code = the CoA fork.** `Conquest-of-AzerothCore/azerothcore-wotlk-coa` (GPL-2.0,
   AzerothCore fork). It already contains Warcraft Reborn. **We do not fork the core into this repo**:
   we pin a commit, build it, configure it as Bronzebeard, and develop fixes as normal branches of
