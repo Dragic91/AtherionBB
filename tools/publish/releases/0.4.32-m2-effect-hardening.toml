@@ -1,0 +1,44 @@
+# Client 0.4.32: 0.4.31 + Atherion.exe from coa64 7eabbec (client/atherion64/build.ps1 0.4.32, 919 CoATests passed):
+# CM2Shared::GetEffect no longer crashes on malformed or converted model data (bounds-checked texture-combo lookup,
+# unknown specialised shader ids take the 0x11 fallback, at most two texture stages). Reproduced: a converted retail
+# login model crashed 518e944b at GetEffect+0xb0 and loads on 7eabbec. Same patch-ZYBB as 0.4.31. Rollback = 0.4.31.
+schema = 1
+version = "0.4.32"
+channel = "test"
+minimumLauncherVersion = "0.7.2"
+clearCache = true
+gameExe = "Atherion.exe"
+notes = "Stability: the game client no longer crashes on damaged or unusual model files. Includes the new login screen."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "e37b92f"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.28"   # Data/patch-ZYBT..ZYCA (its patch-ZYBB is replaced below)
+origin = "client"
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.29"   # Atherion.exe + x64/d3d9.dll (client/atherion64/build.ps1)
+origin = "client"
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.31"   # Data/patch-ZYBB.MPQ (z03 build_mpq.sh 0.4.31)
+origin = "client"
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.32"   # Atherion.exe 7eabbec + x64/d3d9.dll (client/atherion64/build.ps1 0.4.32)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"Atherion.exe" = "required"
+"dxvk.conf" = "user-editable"
