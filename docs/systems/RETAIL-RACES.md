@@ -20,14 +20,14 @@ data tools in `tools/retail-pipeline` (AtherionWoW's pipeline, repointed to the 
 |---|---|---|---|
 | 0 | Pipeline on local installs (retail 70961 / Forever 71037), WoWDBDefs re-pinned, assets fetched and packed | tools | races 1-6 + tables packed (D:\atherion-work\packs); rest per phase |
 | 1 | Client data layer: `Data\Atherion` archives, FileData resolution, archive slots, DB2 tables | ~1.2k | done coa64 f867c15: 152/152 tables, 7.0M records, 253 ms; 3.3.5 login unchanged |
-| 2 | Retail M2 in the engine (MD21, skins/anims/skel/bone, BC5, HLSL on D3D9) | ~4.5k | |
-| 3 | Bodies in the world + server races (RaceMgr masks, SQL, customization protocol on new opcodes) | ~12k + server | server: core bb/retail-races 68f756f, 783dcb2, d5cea24, a492184 (build pending) |
+| 2 | Retail M2 in the engine (MD21, skins/anims/skel/bone, BC5, HLSL on D3D9) | ~4.5k | done coa64 728f243: human/pandaren/dracthyr bodies drawn in a glue model frame; CoATests 919/0 |
+| 3 | Bodies in the world + server races (RaceMgr masks, SQL, customization protocol on new opcodes) | ~12k + server | server done (core bb/retail-races 10e8370..): VERIFY ALL PASSED build + gameplay bb-retail-races-login-part-1..3 (22 races created, logged in, start map, retail capital standing), report 20261204-175057; client bodies in progress |
 | 4 | Gear on retail bodies + the sweep | ~2k | |
 | 5 | Retail UI runtime gated to glue | ~16k | |
 | 6 | Retail glue: selection, creator, Bronzebeard rules (classes, autologin, realm card) | ~14k | |
 | 7 | Barber shop, paid services | ~1.5k | |
 | 8 | Warband camp (retail WDT/ADT/WMO, lights, liquids) | ~20k | |
-| 9 | Skyborne from Forever data through every phase above | | |
+| 9 | Skyborne from Forever data through every phase above | | data: retail-z-skyborne.MPQ, 32 merged tables round-tripped (Python + client decoder), 1,202 files (repo 7934892); server: logs in (part 3) |
 
 ## Decisions inside D-046 (2026-12-04)
 - **Realm race ids.** Ascension's ChrRaces.dbc uses 34-46 and 51-63 for NPC races, so retail's Dark Iron Dwarf 34,
