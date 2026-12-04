@@ -451,3 +451,10 @@ with the 3.3.5 GlueXML kept as fallback); RE from open data and decompilations o
 protected Wow.exe; opcodes renumbered off CoA's (0x0700-0x0703, 0x0773/0x0774, 0x077F-0x0781 are taken).
 · Consequences: the feed ships retail and Forever character art (the D-045 exposure, larger: several GB); nothing of it
 in git. Server race masks go 64-bit (Skyborne bits 32/33). Plan and status: docs/systems/RETAIL-RACES.md.
+
+## D-047 The login screen is Ascension's own again, with the Atherion logo (2026-12-04)
+Context: D-045 shipped the retail BfA login scene with a new login UI (client 0.4.31-0.4.33). · Decision (owner, 2026-12-04:
+"login screen bring back to old ... bring it back how ascension was keep our logo thats it"): patch-B's own LoginScene.lua
+(Ascension's scene and music) behind Ascension's AccountLogin.xml with the Atherion logo in its logo slot, as 0.4.30.
+build_stage step 12 is opt-in (BB_LOGIN_SCENE=bfa). · Consequences: client 0.4.34 (patch-ZYBB = 0.4.33 minus step 12) on
+test; stable still 0.4.32 (BfA) until promoted. D-045's extraction tooling stays for later use.

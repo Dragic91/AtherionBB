@@ -1,0 +1,43 @@
+# Client 0.4.34: the login screen is Ascension's own again (owner 2026-12-04, D-047): patch-B's LoginScene.lua scene and
+# music behind Ascension's login with the Atherion logo, as 0.4.30. patch-ZYBB = 0.4.33 minus build_stage step 12 (the BfA
+# scene, its UI fonts and theme). Same Atherion.exe as 0.4.32. Rollback = 0.4.33.
+schema = 1
+version = "0.4.34"
+channel = "test"
+minimumLauncherVersion = "0.7.2"
+clearCache = true
+gameExe = "Atherion.exe"
+notes = "Login screen: back to the classic Ascension login with the Atherion logo."
+dbc_dir = '\\wsl$\Ubuntu-24.04\home\bronzebeard\bb-runtime\run\data\dbc'
+
+[requires]
+dbcSet = "auto"
+serverCore = "e37b92f"
+
+[[layer]]
+source = "E:/Bronzebeard/game/client"
+origin = "client"
+exclude = ["WTF/**", "Cache/**", "Logs/**", "Errors/**", "Screenshots/**", "**/realmlist.wtf",
+           ".coa-launcher/**", ".bronzebeard-baseline", "**/*.log"]
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.28"   # Data/patch-ZYBT..ZYCA (its patch-ZYBB is replaced below)
+origin = "client"
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.29"   # Atherion.exe + x64/d3d9.dll (client/atherion64/build.ps1)
+origin = "client"
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.32"   # Atherion.exe 7eabbec + x64/d3d9.dll (client/atherion64/build.ps1 0.4.32)
+origin = "client"
+
+[[layer]]
+source = "E:/Bronzebeard/build/client-overlay/0.4.34"   # Data/patch-ZYBB.MPQ (z03 build_mpq.sh 0.4.34, Ascension login)
+origin = "client"
+
+[modes]
+"Ascension.exe" = "required"
+"Extensions.dll" = "required"
+"Atherion.exe" = "required"
+"dxvk.conf" = "user-editable"

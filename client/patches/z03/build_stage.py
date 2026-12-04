@@ -592,23 +592,29 @@ print('charbaseinfo:', len(_cbbefore), '->', len(_cbafter), 'rows')
 #     UI text; SoftShadow.blp from build_client_art.soft_shadow_image. The converted retail model, its skins, textures
 #     and "Before the Storm" theme come from BB_RETAIL_LOGIN (outside git, D-045: extracted from the owner's retail
 #     install with tools/retail-login and converted to M2 v264); they ship only in this private-feed patch.
-put('Interface\\GlueXML\\LoginScene.lua', read(os.path.join(REPO, 'client', 'glue', 'Atherion_LoginScene.lua')),
-    'own: client/glue/Atherion_LoginScene.lua (BfA scene + Atherion login UI)', 'bronzebeard')
-for _f in sorted(os.listdir(os.path.join(REPO, 'client', 'fonts'))):
-    put('Fonts\\' + _f, read(os.path.join(REPO, 'client', 'fonts', _f)), 'third-party: Inter 4.1 (SIL OFL 1.1), renamed AtherionUI-*', 'bronzebeard')
-put('Interface\\Glues\\Atherion\\SoftShadow.blp', _art.blp_bytes(image=_art.soft_shadow_image()),
-    'own: build_client_art.soft_shadow_image (login form backing)', 'bronzebeard')
-_RL = os.environ.get('BB_RETAIL_LOGIN', '/mnt/e/Bronzebeard/work/retail-extract/bfa')
-_RLM = os.path.join(_RL, 'interface', 'glues', 'models', 'ui_mainmenu_battleforazeroth')
-_rl_files = sorted(os.listdir(_RLM))
-assert read(os.path.join(_RLM, 'ui_mainmenu_battleforazeroth.m2'))[:8] == b'MD20\x08\x01\x00\x00', 'converted M2 v264 expected'
-for _f in _rl_files:
-    put('Interface\\Glues\\Models\\UI_MainMenu_BattleForAzeroth\\' + _f, read(os.path.join(_RLM, _f)),
-        'retail (D-045): BfA login scene, converted to M2 v264 by tools/retail-login', 'retail')
-put('Sound\\Music\\BattleForAzeroth\\mus_80_beforethestorm_maintitle.mp3',
-    read(os.path.join(_RL, 'sound', 'music', 'battleforazeroth', 'mus_80_beforethestorm_maintitle.mp3')),
-    'retail (D-045): BfA login theme', 'retail')
-print('login scene:', len(_rl_files), 'model files')
+#     Owner 2026-12-04 (D-047): "login screen bring back to old ... how ascension was keep our logo": off by default,
+#     so patch-B's own LoginScene.lua (Ascension's scene and music) shows behind step 4's login (Atherion logo), as in
+#     0.4.30. BB_LOGIN_SCENE=bfa stages the BfA scene again.
+if os.environ.get('BB_LOGIN_SCENE', 'ascension') == 'bfa':
+    put('Interface\\GlueXML\\LoginScene.lua', read(os.path.join(REPO, 'client', 'glue', 'Atherion_LoginScene.lua')),
+        'own: client/glue/Atherion_LoginScene.lua (BfA scene + Atherion login UI)', 'bronzebeard')
+    for _f in sorted(os.listdir(os.path.join(REPO, 'client', 'fonts'))):
+        put('Fonts\\' + _f, read(os.path.join(REPO, 'client', 'fonts', _f)), 'third-party: Inter 4.1 (SIL OFL 1.1), renamed AtherionUI-*', 'bronzebeard')
+    put('Interface\\Glues\\Atherion\\SoftShadow.blp', _art.blp_bytes(image=_art.soft_shadow_image()),
+        'own: build_client_art.soft_shadow_image (login form backing)', 'bronzebeard')
+    _RL = os.environ.get('BB_RETAIL_LOGIN', '/mnt/e/Bronzebeard/work/retail-extract/bfa')
+    _RLM = os.path.join(_RL, 'interface', 'glues', 'models', 'ui_mainmenu_battleforazeroth')
+    _rl_files = sorted(os.listdir(_RLM))
+    assert read(os.path.join(_RLM, 'ui_mainmenu_battleforazeroth.m2'))[:8] == b'MD20\x08\x01\x00\x00', 'converted M2 v264 expected'
+    for _f in _rl_files:
+        put('Interface\\Glues\\Models\\UI_MainMenu_BattleForAzeroth\\' + _f, read(os.path.join(_RLM, _f)),
+            'retail (D-045): BfA login scene, converted to M2 v264 by tools/retail-login', 'retail')
+    put('Sound\\Music\\BattleForAzeroth\\mus_80_beforethestorm_maintitle.mp3',
+        read(os.path.join(_RL, 'sound', 'music', 'battleforazeroth', 'mus_80_beforethestorm_maintitle.mp3')),
+        'retail (D-045): BfA login theme', 'retail')
+    print('login scene:', len(_rl_files), 'model files')
+else:
+    print('login scene: Ascension original (patch-B LoginScene.lua), Atherion logo')
 
 with open(f'{Z}/stage-manifest.tsv', 'w', encoding='utf-8', newline='\n') as f:
     for r in rows:
