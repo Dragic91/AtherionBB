@@ -126,7 +126,8 @@ def client_archives(listfile=True):
         return sorted(paths, key=client_name, reverse=True)
 
     own = by_path(matching(os.path.join(data, "Atherion"), "", False))
-    patches = by_path(matching(data, "patch-", True) + matching(locale, "patch-enus-", True))
+    # Bronzebeard (coa64 PatchFiles.cpp): Data\patch-*.MPQ, multi-letter names included (patch-CA, patch-ZYBB)
+    patches = by_path(matching(data, "patch-", False) + matching(locale, "patch-enus-", True))
     rest = [os.path.join(data, "patch.MPQ"), os.path.join(locale, "patch-enUS.MPQ")]
     game = [p for p in own if os.path.basename(p).lower() == "retail-game.mpq"]
     own = [p for p in own if p not in game]
@@ -139,7 +140,16 @@ def client_archives(listfile=True):
                                             "lichking.MPQ", "common.MPQ", "common-2.MPQ")] + \
         [os.path.join(locale, n) for n in ("locale-enUS.MPQ", "speech-enUS.MPQ", "expansion-locale-enUS.MPQ", "lichking-locale-enUS.MPQ",
                                            "expansion-speech-enUS.MPQ", "lichking-speech-enUS.MPQ")] + [os.path.join(data, "development.MPQ")]
-    return [Archive(p, listfile) for p in game + own + patches + rest + base if os.path.exists(p)]
+    # Bronzebeard (coa64 Client.cpp OpenArchives): Data\Atherion opens under the base archives, the game's files win
+    opened = []
+    for p in game + patches + rest + base + own:
+        if not os.path.exists(p):
+            continue
+        try:
+            opened.append(Archive(p, listfile))
+        except OSError as e:  # an archive being written (a pack in progress) is not the client's yet
+            print("  (skipped %s: %s)" % (p, e))
+    return opened
 
 
 _client_archives = []
