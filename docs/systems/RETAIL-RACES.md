@@ -63,9 +63,10 @@ Each phase records build hash, test output and in-game shots here. Nothing is ti
 ## Racials (2026-12-04)
 Core `bb/retail-races`: `zzzzz_rev_20261204_04_bb_retail_racials.sql` (spell, skill line, ability, proc, link, pet aura,
 bonus and script rows), `mod-bb-retail-races/src/RacialScripts.cpp` + `RacialScaling.h`, characters table
-`bb_racial_camp`. Generator and client files: `D:\atherion-work\racials\gen\realm_racials.py` (reads retail
-12.1.5.70961's spell tables and Forever's for Skyborne, the server's DBCs, and every `spell_dbc` row of the core),
-output `D:\atherion-work\racials\client\` (not published).
+`bb_racial_camp`, AllSpellScript hook `OnSpellToolsAnswered` (Spell::CheckItems). Generator
+`tools/retail-pipeline/tools/realm_racials.py` (reads retail 12.1.5.70961's spell tables and Forever's for Skyborne,
+the server's DBCs and every `spell_dbc` row of the core, from `D:\atherion-work\racials\gen` and `server-dbc`);
+client output `D:\atherion-work\racials\client\` (not published).
 
 **How a race gets them.** Each new race has a racial skill line (retail's SkillLine id; Pandaren 899 is Ascension's,
 so 12899). `playercreateinfo_skills` + `skillraceclassinfo_dbc` teach the line at creation; its
@@ -75,11 +76,11 @@ so 12899). `playercreateinfo_skills` + `skillraceclassinfo_dbc` teach the line a
 its racial skill line and reads the same SkillLineAbility rows); that header is only consulted for CoA's custom classes
 (12-32), which the new races cannot be, so it is unchanged.
 
-**Ids.** Retail (or Forever) spell X -> realm 9,000,000 + X (Visage's rule: 9351239); none of the 116 collide with the
+**Ids.** Retail (or Forever) spell X -> realm 9,000,000 + X (Visage's rule: 9351239); none of the 119 collide with the
 server's Spell.dbc or any `spell_dbc` row (checked by the generator). Helpers with no retail spell: 14,000,001-14,000,008
 (Brush It Off's Versatility, Jack of All Trades' 8 further skills in 3 spells, Sympathetic Vigor's pet aura, Dungeon
-Delver's speed, the open Spatial Rift). SpellIcon 954,751-954,835 (server ends at 954,750), SkillLineAbility
-760,424-760,505, SkillRaceClassInfo 527-543, SpellCategory 8225 (Goblin rockets' shared 90 s).
+Delver's speed, the open Spatial Rift). SpellIcon 954,751-954,840 (server ends at 954,750; numbered in retail
+FileDataID order, so not stable across regenerations until shipped), SkillLineAbility 760,424-760,508, SkillRaceClassInfo 527-543, SpellCategory 8225 (Goblin rockets' shared 90 s).
 
 **Conversion rules** (never a new number):
 - percentages, cooldowns, durations, ranges, radii, cast times: retail's as they are (3.3.5 index rows of equal value);
@@ -102,7 +103,9 @@ Delver's speed, the open Spatial Rift). SpellIcon 954,751-954,835 (server ends a
 | | Pack Hobgoblin 69046 | 9069046 | opens the bank (own-GUID bank window); 30 min |
 | | Time is Money 69042 | 9069042 | 1% haste (aura 193) |
 | | Better Living Through Chemistry 69045 | 9069045 | Alchemy +5 |
-| Worgen | Two Forms 68996 | 68996 | existing form spell, now on the skill line |
+| Worgen | Two Forms 68996 | 68996 | existing form spell, now on the skill line; drawn with retail's achievement_worganhead (its 5356 was Ascension's ability_monk_forcesphere_arcane) |
+| | Running Wild 87840 | 9087840 | 3.3.5 mount state (aura 78, no mount model) on the Worgen body at the ground mount speed its riding allows (60% at 75, 100% at 150: 3.3.5's Brown Horse 458 / Swift Brown Steed 23229), Worgen form first; retail visual 189985 (client 389985) for the all-fours run |
+| | Calm the Wolf 406087 | 9406087 | toggle; a Worgen takes its Worgen form entering combat (retail's Altered Form) and, with Calm the Wolf on, its human form when combat ends |
 | | Darkflight 68992 | 9068992 | +40% speed 10 s |
 | | Viciousness / Aberration / Flayer | 9068975 / 9068976 / 9068978 | 1% crit; -1% Shadow+Nature taken; Skinning +5 (Deftness has no 3.3.5 meaning) |
 | Pandaren (25, 26) | Quaking Palm 107079 | 9107079 | 4 s incapacitate, broken by damage, stops attack |
@@ -113,11 +116,11 @@ Delver's speed, the open Spatial Rift). SpellIcon 954,751-954,835 (server ends a
 | Highmountain | Bull Rush 255654 | 9255654 | charge 1 s at 300% speed, 1.5 s knockdown (9255723) to enemies in the path |
 | | Rugged Tenacity 255659 | 9255659 | each hit reduced by Stamina x 0.009 (retail's formula) |
 | | Mountaineer 255658 | 9255658 | Versatility 1% |
-| | Waste Not, Want Not 255656 | 9255656 | learned, inert: retail's chance is server-side, not in its tables (owner decision) |
+| | Waste Not, Want Not 255656 | 9255656 | a looted Trade Goods: Meat item (3.3.5's meat and raw fish) comes twice: retail's ProcChance 100 on loot with ProcCategoryRecovery 6 s; the extra amount (1) is the realm's (retail's is server-side) |
 | | Pride of Ironhorn 255655 | 9255655 | Mining +5 |
 | Void Elf | Spatial Rift 256948 | 9256948 (+14000008) | rift 30 yd ahead (short of terrain), recast within 8 s teleports; 3 min after |
 | | Entropic Embrace 255669 | 9255669 -> 9256374 | 1 PPM, +5% damage and healing 12 s |
-| | Preternatural Calm / Ethereal Connection / Chill of Night | 9255670 / 9255667 / 9255668 | no pushback; inert (no transmog cost hook in the core); -1% Shadow |
+| | Preternatural Calm / Ethereal Connection / Chill of Night | 9255670 / 9255667 / 9255668 | no pushback; inert: the realm's transmog (Ascension's collection, AscensionCompat) charges nothing, so there is no cost to halve; -1% Shadow |
 | Lightforged | Light's Judgment 255647 | 9255647 -> 9256893 | after 3 s, 10 yd holy 4.2 x power (the 8-target damage split not applied) |
 | | Light's Reckoning 255652 | 9255652 -> 9256896 | on death: holy damage 5 yd / heal 8 yd, the retail share of max health |
 | | Holy Providence 255651 | 9255651 | -1% Holy taken, +1% healing |
@@ -142,13 +145,14 @@ Delver's speed, the open Spatial Rift). SpellIcon 954,751-954,835 (server ends a
 | | Open Skies / Sympathetic Vigor / Savage Blood | 9273216 / 9273217 / 9273220 | +10% mount speed; pet +10% health (spell_pet_auras -> 14000005); -10% poison/disease/curse duration |
 | Mechagnome | HOLO 312924 | 9312924 | -5000 threat 15 s (duplicates are visual only, not drawn) |
 | | Combat Analysis 312923 | 9312923 -> 9313424 | +primary stat stack every 5 s in combat (10 max), decays outside |
+| | Mastercraft 312896 | 9312896 | the existing focus hook (OnSpellFocusAnswered) answers SpellFocusObject 1, 3, 4 (anvil, forge, cooking fire; retail's ids are 3.3.5's); the new OnSpellToolsAnswered answers every Totem/TotemCategory tool |
 | | Skeleton Pinkie 312890 | 9312890 | opens locks up to 5 x level (3.3.5's lockpicking scale, as a rogue) |
 | | Emergency Failsafe 312916 | 9312916 | under 20%: heal 15% max health, 150 s lockout |
-| Dracthyr (59, 70) | Visage 351239 | 9351239 | existing form spell, now on the skill line |
+| Dracthyr (59, 70) | Visage 351239 | 9351239 | existing form spell, now on the skill line; drawn with retail's ability_racial_visage (its 5357 had no SpellIcon row) |
 | | Wing Buffet / Glide / Awakened | 9357214 / 9358733 / 9365575 | cone knockback + 70% slow; slow fall until landing; mastery point rule above |
 | Earthen (84, 85) | Azerite Surge 436344 | 9436344 (+9451940) | instant at stage III: 30 yd cone 2 x power fire, allies 1 x power heal, + 0.75 x power on the highest-health enemy |
 | | Titan-Wrought Frame / Wide-Eyed Wonder | 9436340 / 9448924 | +10% item armor; +200% exploration XP |
-| | Quiet Contemplation 461063 | 9461063 | seated 5% health/s for 20 s (retail's mana amount is in a scale the rules above cannot read: owner decision) |
+| | Quiet Contemplation 461063 | 9461063 | seated 5% health/s for 20 s; mana each second: retail's 4.3 x SpellScaling Consumable per 5 s over ExpectedStat PlayerMana = the share of max mana (retail's drinks 430/431/1133 use the same scaling class -2) |
 | Haranir (86, 91) | Thorn Bloom 1237885 | 10237885 -> 10238474 / 10238467 | ground 10 yd: 0.5 + 0.125/s x power nature, allies 0.65 + 0.15/s heal |
 | | Lash Out / One With Nature / Subterranean Predator | 10238623 / 10238648 / 10238677 | +1% crit damage and healing; Herbalism +5; +10% XP and +1% damage vs beasts and elementals (no aberrations in 3.3.5) |
 | | Rootwalking 1238686 | 10238686 | 10 s: to Teldrassil (game_tele 987) - Harandar is not on the realm (owner decision) |
@@ -156,17 +160,20 @@ Delver's speed, the open Spatial Rift). SpellIcon 954,751-954,835 (server ends a
 | | Read Leyline 1259705 (95) / Skysight 1259686 (96) | 10259705 / 10259686 | +50% health and mana regen 15 s / +15% speed and mount speed 30 s (no leylines/convergences to attune to) |
 | | Wind Blessed / Elemental Insight | 10259710 / 10259707 | 2% haste; +5% damage vs elementals |
 
-Left out (each needs a client change, a retail system, or the owner): Running Wild and Calm the Wolf (Worgen),
-Rummage Your Bag and Alpaca Saddlebags (Vulpera; the 3.3.5 backpack is 16 fixed slots), Mastercraft (needs a spell
-focus hook in Spell::CheckCast), Soar and Expedited Takeoff (Evoker skyriding), Discerning Eye, Ingest Minerals and
-Hyper Productive (Perception, Khaz Algar gems, Finesse).
+Left out (each needs a client change, a retail system, or the owner): Rummage Your Bag and Alpaca Saddlebags
+(Vulpera; the 3.3.5 backpack is 16 fixed slots), Soar and Expedited Takeoff (Evoker skyriding), Discerning Eye,
+Ingest Minerals and Hyper Productive (Perception, Khaz Algar gems, Finesse). Running Wild's all-fours run is the
+client's: coa64 `Retail/Bodies/WorldBodies.cpp` swaps a body only by the form auras (`kFormSpells` 68996, 9351239)
+and draws no mount state, so until it plays retail visual 189985 (its AnimKit) on the body under aura 9087840 the
+Worgen runs upright at mount speed.
 
 **Client.** The client does not get these spells from the server: CoA's streams send GameObjectDisplayInfo, Map and
 MapDifficulty at character list, and SMSG_PATCH_SPELL (0x92A) only for ids registered with `ClientSpellPatches`,
 after world entry and without SpellIcon. coa64 merges `DBFilesClient\Atherion\<Table>[.N].dbc` appendices from
 `Data\Atherion\*.MPQ` (appendix rows override base rows of the same id; column count must match). Built, not shipped:
-`D:\atherion-work\racials\client\retail-racials.MPQ` = Spell (116 rows, 234 columns), SpellIcon (85), SkillLine (17),
-SkillLineAbility (82), SpellCategory (1) appendices + 85 retail icon BLPs. Shipping = add it to `Data\Atherion\` in a
+`D:\atherion-work\racials\client\retail-racials.MPQ` = Spell (121 rows, 234 columns: the 119 racials and the two
+form spells with their new icons), SpellIcon (90), SkillLine (17), SkillLineAbility (85), SpellCategory (1)
+appendices + 90 retail icon BLPs. Shipping = add it to `Data\Atherion\` in a
 client release (it also carries Visage 9351239, which no archive had). The retail creator's race tooltip reads
 ChrRaceRacialAbility (retail name, description, FileDataID icon) for every non-classic race; Pandaren 25/26 have no
 rows there, so it shows none: either extend coa64's `RealmRacialSkill` (CharacterCreateApi.cpp) with the new lines so
