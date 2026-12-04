@@ -185,6 +185,11 @@ class Picker:
         return f
 
 
+def hangs(inv, piece):
+    """A piece hung on one attachment point: its bounds about that point say whether it floats."""
+    return (inv == 1 and piece == "model0") or inv == 3 or inv in WEAPON_FOLDER
+
+
 def text(dbc, i, col):
     """A string field; offset 0 is empty (the merged table's block does not begin with one: the Eclipse port's rows)."""
     return dbc.str(i, col) if dbc.u32(i, col) else ""
@@ -347,6 +352,8 @@ def main():
                             verdict, note = ("MISSING", "") if data is None else (bounds(data) or "BADMODEL", "")
                         else:
                             verdict, note = ("OK", "") if files.exists(path) else ("MISSING", "")
+                    if verdict == "FLOATING" and not hangs(inv, piece):
+                        verdict = "OK"  # skinned to the body's bones (a robe, a cape, a belt's), not hung on a point
                     rows.append((race, sex, name, d, k, piece, verdict, note if not path else path))
     os.makedirs(os.path.join(OUT, "phase4"), exist_ok=True)
     tag = "_before" if os.environ.get("BB_SWEEP_BEFORE") == "1" else ""
