@@ -43,6 +43,11 @@ data tools in `tools/retail-pipeline` (AtherionWoW's pipeline, repointed to the 
 - **Reputations:** retail bits 11-21 and 24-31 (AtherionWoW had 11-20); Skyborne as their side's allied elves.
 - **Fixed on the way:** AchievementMgr shifted race ids past bit 31 (AtherionWoW's open Haranir achievement issue).
 
+## Gear coverage (measured 2026-12-04)
+407,600 wearable items, 73,629 displays. retail_items.py build classic:all links 40,502 to 31,803 of retail's displays
+(88,601 files). 33,127 displays have no retail item: content match to a linked display first, then the 3.3.5 display
+drawn on the retail body with per-race model fallbacks (Phase 4).
+
 ## Acceptance (owner, 2026-12-04: "verify every aspect")
 Each item is proven by screenshots/logs in the shipped client, for every race and sex (Skyborne included):
 - creator: every race/class/sex, every customization option, zoom in and out (and per race camera), rotate, names,
