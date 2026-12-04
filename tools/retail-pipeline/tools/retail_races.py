@@ -48,9 +48,12 @@ def races(t):
     return sorted(found)
 
 
-def bodies(t, race_ids):
+def bodies(t, race_ids, every_customized=True):
+    """The races' bodies and their fallbacks; `every_customized` adds every other ChrModel with options (druid forms,
+    demons, mounts): retail's whole set, not wanted when only some races are walked (forever_merge: Skyborne)."""
     models = sorted({x["ChrModelID"] for x in t["ChrRaceXChrModel"] if x["ChrRacesID"] in race_ids} |
-                    {o["ChrModelID"] for o in t["ChrCustomizationOption"] if t["ChrModel"].get(o["ChrModelID"])})
+                    ({o["ChrModelID"] for o in t["ChrCustomizationOption"] if t["ChrModel"].get(o["ChrModelID"])}
+                     if every_customized else set()))
     pending = list(models)
     while pending:
         m = t["ChrModel"].get(pending.pop())
@@ -107,9 +110,13 @@ class Roots:
             self.add(fdid, "blp", why)
 
 
-def roots(t):
-    race_ids = races(t)
-    model_ids = bodies(t, race_ids)
+def roots(t, race_ids=None):
+    """Every file the races' customization names. `t` is any tables object (retail_db2.Tables, or
+    realm_customizations.ForeverTables for Forever's); `race_ids` walks those races only (their bodies' fallbacks still
+    followed), not every playable race and every customized body."""
+    every = race_ids is None
+    race_ids = races(t) if every else sorted(race_ids)
+    model_ids = bodies(t, race_ids, every)
     out = Roots(t)
     for m in model_ids:
         model = t["ChrModel"].get(m)
