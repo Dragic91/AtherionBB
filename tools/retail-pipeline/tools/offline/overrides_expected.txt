@@ -1,0 +1,10 @@
+# An override inside one layer that is meant: winner<TAB>loser<TAB>why. Across layers (retail's over Reforged's over stock's) it is the chain's purpose. Read by check_archives.py.
+retail-art.MPQ	atherion-branding.MPQ	the 3.3.5 logo paths: retail's glue names Interface\Atherion\AtherionLogo (InterfaceApi.cpp kLogoTexture); the company mark's region is hidden at login (GlueBridge.cpp kLoginIdentity); nothing on screen reads the emblem at these paths
+retail-glue.MPQ	atherion-branding.MPQ	as above: Glues-BlizzardLogo
+retail-ground-textures.MPQ	retail-ground-tables.MPQ	stream T's two packs, two statue textures; ground-textures is the later copy of each, both retail's
+retail-world-textures.MPQ	retail-ground-tables.MPQ	one roof texture; world-textures is stream 8's, higher by name
+patch-E.MPQ	patch-D.MPQ	Reforged's own order: one glue texture
+retail-items-tables2.MPQ	retail-items-named-tables.MPQ	retail_items.py merge-tables: the union of the three, ledger LR9
+retail-items-tables2.MPQ	retail-items-extra-tables.MPQ	retail_items.py merge-tables: the union of the three, ledger LR9
+retail-sky-sun.MPQ	retail-sky-planets.MPQ	stream 4: retail's sun and moons as they are, over the resampled ones, ledger LR4.6
+retail-sky-lights.MPQ	retail-sky-cities2.MPQ	stream 4: every Light row's sets, over the capitals' first cut, ledger LR4

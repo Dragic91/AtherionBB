@@ -1,0 +1,453 @@
+# creature	name	subname	faction	speed_walk	speed_run	scale	unit_class	family	type -- TrinityCore's TDB 1210.26091 (12.1.0), creature_template, sniffed from retail's realms (pipeline/tools/retail_transforms.py tdb)
+1108	Mistvale Gorilla		72	1	1.14286	1	1	9	1
+1211	Leper Gnome		63	1	0.85714	1	1	0	7
+3681	Wisp		80	1	1.14286	1	1	0	8
+3925	Thistlefur Avenger		82	1	1.14286	1	1	0	7
+13636	Strange Snowman		35	1	1.14286	1	1	0	10
+15631	Spotlight		114	1	1.14286	1	1	0	10
+15715	Green Qiraji Battle Tank		35	1.36	1.14286	1	1	0	10
+16372	Polymorphed Sheep		31	0.91	1.14286	1	1	0	8
+17258	Purple Ogre Costume		35	1.2	1.14286	1	1	0	7
+17299	Crashin' Thrashin' Robot		1682	1	0.5	1	1	0	9
+19644	Image of Archmage Vargoth		35	1	1.14286	1	8	0	7
+23423	Arakkoa Illusion		1860	1	1.14286	1	1	0	7
+23506	Broken Illusion		35	1	1.14286	1	2	0	7
+25305	Dancing Flames		35	1	1.14286	1	1	0	10
+27664	Crashin' Thrashin' Racer		1616	1	1.14286	1	2	0	9
+27864	Fanggore Worg Disguise		35	1	1.14286	1	1	1	1
+27870	Wild Flower		35	1	0.85714	1	1	0	10
+27989	D.I.S.C.O.		35	1	1.14286	1	1	0	10
+28267	Coyote Spirit		58	1	1.14286	1	1	0	12
+29370	Stormforged Champion		1954	1	0.992063	1	1	0	7
+32584	Wolvar Illusion		16	1	1.14286	1	8	0	7
+32820	Wild Turkey		188	1	0.857143	1	1	0	1
+33404	Wind-Up Train Wrecker		35	1	1.14286	1	1	0	12
+34428	MiniZep		1616	1	1.14286	1	2	0	9
+34632	Ogre Pinata		7	1	1.14286	1	1	0	9
+35567	Spirit of Kalytha		1770	1	1.14286	1	2	0	7
+35646	Wormhole		190	1	1.14286	1	1	0	9
+39048	Sylvanas' Lamenter		35	1	1.14286	1	2	0	6
+39089	Item: Frostborn Illusion		35	1	1.14286	1	1	0	7
+40246	Instant Statue Pedestal		35	1	1.14286	1	1	0	10
+40281	Crashin' Thrashin' Racer		1616	1	0.85714	1	2	0	9
+41979	Naz'jar Honor Guard		2205	1	1.14286	1	1	0	7
+43929	Blingtron 4000		35	1	1.14286	1	1	0	9
+49634	Puzzle Box of Yogg-Saron		35	1	1.14286	1	1	0	10
+50052	Burgy Blackheart	Dreaded Captain of Diane's Fancy	14	1	1.14286	1	1	0	7
+51113	Storm Scarab		190	1	1.14286	1	1	0	1
+51200	Vision of the Naaru Invisible Stalker		35	1	1.14286	1	1	0	10
+51268	Sword Dance Invisible Stalker		35	1	1.14286	1	1	0	10
+51337	Mirror Image		31	1	1.14286	1	8	0	7
+52686	Hitch Horse		35	1	1.14286	1	1	299	1
+52697	Greedy Kobold		35	1	1.14286	1	1	0	12
+52836	Flame Cat Form		7	1	1.14286	1	1	2	1
+53296	Locket A Event Controller		35	1	1.14286	1	1	0	10
+53301	Locket B Event Controller		35	1	1.14286	1	1	0	10
+53302	Locket C Event Controller		35	1	1.14286	1	1	0	10
+53453	Green Balloon		35	1	1.14286	1	1	0	10
+53454	Yellow Balloon		35	1	1.14286	1	1	0	10
+53692	Hyjal Fuzzy Wuzzy		188	1	1.14286	1	1	0	12
+54223	Keg Pony		35	1	1.14286	1	1	0	12
+54748	Red Ogre Mage Costume		35	1	1.14286	1	1	0	7
+54757	Spurious Sarcophagus		35	1	1.14286	1	1	0	7
+56083	Yellow Balloon		188	1	1.14286	1	1	0	12
+56194	Infant Spider		35	1	1.14286	1	1	0	1
+60383	The Golden Banana		35	1	1.14286	1	1	0	10
+61349	Celestial Form		35	1	1.14286	1	1	0	7
+61667	Ruthers		35	1	1.14286	1	1	0	1
+65027	Mogu Warrior		35	1	1.14286	1	1	0	7
+65079	Salyin Warscout		2580	1	1.14286	1	1	0	7
+65096	Helpful Wikky		35	1	1.14286	1	1	0	7
+65298	Silversage Incense		35	1	1.14286	1	1	0	11
+65310	Turnip Punching Bag		7	1	1.14286	1	1	0	9
+65325	Puntable Marmot		35	1	1.14286	1	1	0	1
+65334	Shushen's Spittoon		35	1	1.14286	1	1	0	10
+65387	Totem of Harmony		35	1	1.14286	1	1	0	10
+65409	Jin Warmkeg's Brew		35	1	1.14286	1	1	0	11
+65562	Foxicopter		35	1	1.14286	1	1	0	6
+65631	Doctor Theolen Krastinov	The Butcher	21	1	1.14286	1	1	0	7
+65903	Mini Mana Bomb		35	1	1.14286	1	1	0	10
+65934	Rare 5.x - Item - Pandaren Firework Launcher Bunny		35	1	1.14286	1	1	0	10
+66374	Anatomical Dummy		7	1	1.14286	1	1	0	9
+66768	Pandaren Scarecrow		35	1	1.14286	1	1	0	10
+66945	Meat Pile		2136	1	1.14286	1	1	0	1
+67615	Stackable Stag		35	1	1.14286	1	1	151	1
+68309	General Purpose Bunny JMF (Shard of Archstone)		35	1	1.14286	1	1	0	10
+69069	Living Fluid		14	0.8	0.285714	1	1	0	15
+71342	Jerry the Snail		35	1	1.14286	1	1	0	1
+71500	Snake		190	1	1.14286	1	1	35	1
+71920	Cursed Hozen Swabby		14	1	1.14286	1	1	0	7
+72371	Moonfang Wolf Transform		2673	1	1.14286	1	1	1	1
+73731	Dread Captain Genest		16	1	1.14286	1	1	0	6
+73743	Crashin' Thrashin' Flyer		1616	1	1.14286	1	2	0	9
+73781	Warning Sign		190	1	1.14286	1	1	0	11
+76637	Crashin' Thrashin' Roller		35	1	1.14286	1	2	0	9
+76638	Crashin' Thrashin' Killdozer		35	1	1.14286	1	2	0	9
+76640	Crashin' Thrashin' Flamer		35	1	1.14286	1	1	0	9
+76641	Crashin' Thrashin' Cannon		35	1	1.14286	1	2	0	9
+76642	Crashin' Thrashin' Mortar		35	1	1.14286	1	2	0	9
+76868	Bladespire Gladiator		35	1	1.14286	1	1	0	7
+76875	Bloodmaul Gladiator		35	1	1.14286	1	1	0	7
+76917	<Personal Hologram>		35	1	1.14286	1	1	0	10
+77789	Blingtron 5000		35	1	1.14286	1	1	0	9
+77938	Deathweb Cocoon		35	1	1.14286	1	1	0	10
+80682	Nightmarish Hitching Post		35	1	1.14286	1	1	0	10
+81205	Wormhole		35	1	1.14286	1	1	0	9
+81586	Goren		35	1	1.14286	1	1	0	7
+82076	Bloodmane Shadowprowler		35	1	1.14286	1	1	0	7
+83605	Yggdrel Transform		35	1	1.14286	1	1	0	4
+84785	Star Chart		35	1	1.14286	1	1	0	10
+85536	Erinys		35	1	1.14286	1	2	0	7
+85589	Archimonde	The Defiler	35	1	1.14286	1	1	0	3
+85873	Burning Defender		35	1	1.14286	1	1	0	7
+85947	Pineapple Lounge Cushion		35	1	1.14286	1	1	0	9
+85952	Safari Lounge Cushion		35	1	1.14286	1	1	0	9
+85953	Zhevra Lounge Cushion		35	1	1.14286	1	1	0	9
+85954	Fuzzy Green Lounge Cushion		35	1	1.14286	1	1	0	9
+86020	Crashin' Thrashin' Shredder		35	1	1.14286	1	2	0	9
+86490	Wayfarer's Bonfire		35	1	1.14286	1	1	0	10
+86916	Spirit of Bashiok		35	1	1.14286	1	1	0	4
+88007	Gamon		35	1	1.14286	1	1	0	7
+88009	Millhouse Manastorm		2110	1	1.14286	1	1	0	7
+88241	Mystery Keg		35	1	1.14286	1	1	0	10
+88280	Lilian's Warning Sign		35	1	1.14286	1	1	0	11
+88443	Firefury Totem		35	1	1.14286	1	1	0	10
+88499	Whirlwind		35	1	1.14286	1	1	1	1
+88528	Goren "Log" Roller		35	1	1.14286	1	1	0	7
+88687	Sha'tari Defender		35	1	1.14286	1	1	0	7
+88693	Botani Transform		35	1	1.14286	1	1	0	4
+88776	Gnomebulation		35	1	1.14286	1	2	0	7
+88939	Star Chart Projector		35	1	1.14286	1	1	0	10
+88940	Missive Transmitter		35	1	1.14286	1	1	0	10
+89139	Kaliri Skyterror	Alliance Guardian	35	1	1.14286	1	1	26	1
+89140	Kaliri Skyterror	Horde Guardian	35	1	1.14286	1	1	26	1
+90196	Lord Jaraxxus		35	1	1.14286	1	2	0	3
+90281	High Priest Ikzan		35	1	1.14286	1	1	0	7
+90283	Darkmoon Gazer		35	1	1.14286	1	1	0	15
+90304	Darkmoon Tonk		35	1	1.14286	1	2	0	9
+90335	Attraction Sign		35	1	1.14286	1	1	0	10
+90773	Rukhmar Adherent		35	1	1.14286	1	1	0	7
+91718	Portable Audiophone		35	1	1.14286	1	1	0	9
+93033	Scavenging Mistclaw		35	1	1.14286	1	1	0	7
+93076	Captain Ironbeard	The True Scourge of the Iron Seas	35	1	1.14286	1	1	0	6
+94376	Podling		35	1	1.14286	1	1	0	4
+94592	Blood Ritual Orb		35	1	1.14286	1	1	0	10
+94606	Eye of Kilrogg		35	1	1.14286	1	1	0	3
+97329	Spectral Spider		35	1	1.14286	1	1	0	8
+98023	Visage of the Vrykul		35	1	1.14286	1	2	0	7
+98300	Petrified Sand Piper		35	1	1.14286	1	1	0	10
+98489	Shipwrecked Captive	Grand Master Pet Tamer	35	1	1.14286	1	1	0	7
+98895	Love Seat		35	1	1.14286	1	1	0	9
+98942	Future You		35	1	1.14286	1	1	0	7
+99441	Thistleleaf Thorndancer		35	1	1.14286	1	1	0	7
+99461	Legion Pocket Portal		35	1	1.14286	1	1	0	10
+99478	Innocent Looking Treasure Chest		35	1	1.14286	1	1	0	10
+99489	Never Ending Treasure		35	1	1.14286	1	1	0	10
+99518	Vision of Ysera		35	1	1.14286	1	1	0	2
+99535	Lonely Worn Doll		35	1	1.14286	1	1	0	10
+99555	Moonfeather Statue		35	1	1.14286	1	1	0	10
+99572	Thundering Sablehoof Disguise		35	1	1.14286	1	1	0	1
+99973	Whitewater Carp		35	1	1.14286	1	1	0	1
+100150	Rabbit		35	1	1.14286	1	1	0	8
+100151	Squirrel		35	1	1.14286	1	1	0	8
+100152	Squirrel		35	1	1.14286	1	1	0	8
+100153	Rabbit		35	1	1.14286	1	1	0	8
+101925	Gilblin Illusion		35	1	1.14286	1	1	0	7
+106378	Serpent Ward		35	1	1.14286	1	1	0	11
+107513	Pet Bed		35	1	1.14286	1	1	0	10
+110982	Suspicious Crate		35	1	1.14286	1	8	0	10
+111795	Greater Sparring Partner		35	1	1.14286	1	1	0	7
+112330	Pocket Fel Spreader		35	1	1.14286	1	1	0	9
+112875	Lava Fountain Totem		35	1	1.14286	1	1	0	11
+113065	Nightborne Citizen		35	1	1.14286	1	2	0	7
+113066	Nightborne Citizen		35	1	1.14286	1	2	0	7
+113068	Fal'dorei Webmistress		35	1	1.14286	1	2	0	7
+114111	Love Boat		35	1	1.14286	1	1	0	9
+114281	Flight Master's Mount		35	1	1.14286	1	1	160	1
+114582	Celestial Human Illusion		35	1	1.14286	1	2	0	7
+114652	Personal Murloc Egg		35	1	1.14286	1	1	0	7
+114846	Kaldorei Light Globe		35	1	1.14286	1	1	0	10
+114847	Mana Basin		35	1	1.14286	1	1	0	10
+115296	Wyrmtongue		35	1	1.14286	1	1	0	7
+116213	Memory Cube		35	1	1.14286	1	1	0	10
+116369	Simulacra		35	1	1.14286	1	1	0	12
+117319	Red Dragon Head		35	1	1.14286	1	1	0	7
+117320	Red Dragon Body		35	1	1.14286	1	1	0	7
+117321	Red Dragon Tail		35	1	1.14286	1	1	0	7
+118191	Adopted Puppy		35	1	1.14286	1	1	0	1
+118791	Sturdy Love Fool		35	1	1.14286	1	1	0	9
+121287	Miniature Legion Command Ship		35	1	1.14286	1	2	0	9
+121527	Devlynn Styx	Blight Boar	7	1	1.14286	1	1	0	7
+121716	Warden		35	1	1.14286	1	1	0	7
+121762	Pilfered Sweeper		35	1	1.14286	1	2	0	9
+121865	Trogg		7	1	1.14286	1	1	0	7
+123749	Horse Head		7	1	1.14286	1	1	0	7
+123750	Horse Tail Costume		7	1	1.14286	1	1	0	7
+125119	Barrel of Bandanas		7	1	1.14286	1	1	0	10
+125120	Barrel of Eyepatches		7	1	1.14286	1	1	0	10
+126591	Trawler Totem		7	1	1.14286	1	1	0	11
+126901	Sidewinder		2575	1	0.857143	1	1	0	8
+127971	Wyrmtongue Collector		7	1	1.14286	1	1	0	3
+128222	Spire of Spite		7	1	1.14286	1	1	0	9
+128236	Felburst Micro-Artillery		7	1	1.14286	1	2	0	9
+128391	S.F.E. Interceptor		7	1	1.14286	1	1	0	15
+129633	Unmasked Witch	Heartsbane Coven	35	1	1.14286	1	8	0	7
+130077	Hermit Crab		31	1	1.14286	1	1	0	8
+132902	Oomgut Transform		35	1	1.14286	1	1	0	7
+132969	Katy Stampwhistle		35	1	1.14286	1	8	0	7
+137406	Horned Lizard		2575	1	0.857143	1	1	0	8
+137924	Shell Game		35	1	1.14286	1	1	0	1
+139198	Croaking Toad		35	1	1.14286	1	1	0	8
+139204	Dance of the Dead		35	1	1.14286	1	1	0	10
+143119	Gnoll Target Dummy		35	1	1.14286	1	1	0	9
+143120	Target Barrel		35	1	1.14286	1	1	0	9
+143125	Party Totem		35	1	1.14286	1	1	0	11
+143222	Wandering Soul		35	1	1.14286	1	2	0	7
+143573	Toy Mouse		35	1	1.14286	1	1	0	10
+143666	Spirit Visual		35	1	1.14286	1	1	0	10
+143703	Witherbark Gong		35	1	1.14286	1	1	0	9
+143744	Toy Siege Tower		35	1	1.14286	1	2	0	9
+143749	Toy War Machine		35	1	1.14286	1	2	0	9
+144025	Orgrimmar Hero's War Banner		35	1	1.14286	1	1	0	7
+144026	Stormwind Champion's War Banner		35	1	1.14286	1	1	0	7
+144261	Hozen		35	1	1.14286	1	1	0	7
+144262	Hozen		35	1	1.14286	1	1	0	7
+144503	Vulpera Banner		35	1	1.14286	1	8	0	10
+146087	Rhan'ka's Cauldron		35	1	1.14286	1	1	0	10
+147018	Blue Dragon Head		35	1	1.14286	1	1	0	7
+147019	Green Dragon Head		35	1	1.14286	1	1	0	7
+147020	Blue Dragon Body		35	1	1.14286	1	1	0	7
+147021	Green Dragon Body		35	1	1.14286	1	1	0	7
+147022	Blue Dragon Tail		35	1	1.14286	1	1	0	7
+147023	Green Dragon Tail		35	1	1.14286	1	1	0	7
+148048	Brigade Member		35	1	1.14286	1	1	0	7
+148794	Baby Zandalari Raptor		35	1	1.14286	1	1	0	14
+149189	Cranky Crab		35	1	1.14286	1	1	0	9
+149447	Glaive Tosser		35	1	1.14286	1	2	0	9
+149448	Blight Bomber		35	1	1.14286	1	2	0	9
+149596	Ethereal Transmorpher		35	1	1.14286	1	2	0	12
+149640	Spinning		35	1	1.14286	1	1	0	10
+149646	Spinning		35	1	1.14286	1	1	0	10
+149830	Proudmoore Music Box		35	1	1.14286	1	1	0	9
+149865	Bewitching Tea Set		35	1	1.14286	1	1	0	9
+149876	Goldtusk Inn Breakfast Buffet		35	1	1.14286	1	1	0	9
+149954	Pufferfish		35	1	1.14286	1	1	0	10
+151583	Secret Fish		0	1	1.14286	1	1	0	8
+152121	Hyper-Compressed Ocean		0	1	1.14286	1	1	0	7
+153897	Blingtron 7000		0	1	1.14286	1	1	0	9
+154081	First Squadron Bomber		0	1	1.14286	1	4	0	9
+154818	Judgment of Mechagon		0	1	1.14286	1	1	0	9
+155431	Display Base: Mechagon	Azeroth Mini	0	1	1.14286	1	1	0	9
+155896	Unshackled		0	1	1.14286	1	1	0	7
+155897	Ankoan		0	1	1.14286	1	1	0	7
+156051	Flopping Fish		190	1	1	1	1	0	10
+156052	Shirakess Warning Sign		0	1	1.14286	1	1	0	11
+156074	Memento of the Deeps		0	1	1.14286	1	1	0	1
+156086	Underlight Sealamp		0	1	1.14286	1	1	0	10
+156286	Mogu Transform		0	1	1.14286	1	1	0	7
+158455	Crashin' Thrashin' Battleship		0	1	1.14286	1	2	0	9
+158459	Crashin' Thrashin' Juggernaught		0	1	1.14286	1	2	0	9
+163068	Rotten Apple		0	1	1.14286	1	1	0	9
+163441	Coifcurl's Close Shave Kit		0	1	1.14286	1	1	0	10
+166086	Ravenous Slime		0	1	1.14286	1	1	0	15
+169501	Shadowlands Wormhole		0	1	1.14286	1	1	0	10
+171122	Burdened Soul		0	1	1.14286	1	1	0	12
+171248	Floofa		0	1	1.14286	1	1	0	12
+173467	Necrotic Acolyte		0	1	1.14286	1	8	0	7
+173672	Skeletal Soldier		0	1	1.14286	1	1	0	6
+174087	Ruffle		0	1	1.14286	1	1	0	12
+174859	Slime Giant		0	1	1.14286	1	1	0	15
+175142	Racing Wheelbarrow		0	1	1.14286	1	1	0	10
+175219	Vulgarity Arbiter		0	1	1.14286	1	1	0	11
+175221	Mawsworn		0	1	1.14286	1	1	0	7
+175442	Battlecry of Krexus		0	1	1.14286	1	1	0	9
+175551	Stonewrought Sentry		0	1	1.14286	1	1	0	10
+175569	Aspirant's Stretcher		0	1	1.14286	1	1	0	10
+175581	Fleeting Memory		0	1	1.14286	1	1	0	15
+175582	Soothing Vesper		0	1	1.14286	1	1	0	15
+175588	Acrobatic Steward		0	1	1.14286	1	2	0	7
+175647	Experimental Slime		0	1	1.14286	1	1	0	15
+175665	Gormling		0	1	1.14286	1	2	0	1
+175679	Infested Arachnid Casing		0	1	1.14286	1	1	0	10
+176673	Korthian Attendant		0	1	1.14286	1	1	0	7
+176925	Soulshape		0	1	1.14286	1	1	0	7
+178606	Ardenweald Fuzzy Wuzzy		0	1	1.14286	1	1	0	8
+179325	Doomwalker Trophy Stand		0	1	1.14286	1	1	0	10
+179626	Anima Hoard		0	1	1.14286	1	1	0	6
+179757	Elusive Pet Treat		0	1	1.14286	1	1	0	10
+179901	Minigrue		0	1	1.14286	1	1	0	12
+179941	Personal Ball and Chain		0	1	1.14286	1	1	0	10
+180048	Heart of a Shade		0	1	1.14286	1	1	0	6
+180054	Haunting Shade		0	1	1.14286	1	1	0	6
+180086	Severed Shadow		0	1	1.14286	1	1	0	10
+180120	Vesper of Harmony		0	1	1.14286	1	1	0	10
+180121	Vesper of Clarity		0	1	1.14286	1	1	0	10
+180122	Vesper of Faith		0	1	1.14286	1	1	0	10
+180453	Jailer's Cage		0	1	1.14286	1	1	0	10
+180464	Jailer's Deluxe Cell		0	1	1.14286	1	1	0	10
+180479	Generic - Empty Bunny		0	1	1.14286	1	1	0	10
+180547	Rockin' Rollin' Customizer Racer		0	1	1.14286	1	2	0	9
+180570	[DND] Console and Emitter Holder		0	1	1.14286	1	2	0	9
+180947	Doomwalker Trophy Stand		0	1	1.14286	1	1	0	10
+181216	Darkmoon Dance Floor		0	1	1.14286	1	1	0	10
+181445	Containment Trap		0	1	1.14286	1	1	0	10
+181826	Tormented Banner of the Opportune		0	1	1.14286	1	1	0	10
+182103	Mortis Mover		0	1	1.14286	1	1	0	7
+182459	Encrypted Banner of the Opportune		0	1	1.14286	1	1	0	10
+182461	Shrouded Banner of the Opportune		0	1	1.14286	1	1	0	10
+183727	Brewfest Chowdown Trophy		0	1	1.14286	1	1	0	9
+185429	Singing Circle		0	1	1.14286	1	2	0	7
+185567	Nascent Prototype		0	1	1.14286	1	1	0	7
+185686	Specimen Container		0	1	1.14286	1	1	0	10
+185697	Specimen Container		0	1	1.14286	1	1	0	10
+185698	Specimen Container		0	1	1.14286	1	1	0	10
+185699	Specimen Container		0	1	1.14286	1	1	0	10
+185700	Specimen Container		0	1	1.14286	1	1	0	10
+185701	Specimen Container		0	1	1.14286	1	1	0	10
+187854	Chef Fry-Aerie	Matriarch's Personal Chef	0	1	1.14286	1	1	0	7
+189951	Stored Wisdom Device		0	1	1.14286	1	1	0	9
+191909	Tuskarr Beanbag		0	1	1.14286	1	1	0	9
+193182	Artisan's Sign		0	1	1.14286	1	1	0	10
+193736	Appreciative Critter		0	1	1.14286	1	1	0	8
+194226	Personal Shell		0	1	1.14286	1	1	0	1
+194400	Forlorn Funeral Pall		0	1	1.14286	1	1	0	10
+194793	Ornate Dragon Statue		0	1	1.14286	1	1	0	10
+194993	Environmental Emulator		0	1	1.14286	1	1	0	9
+195145	Magical Snow Sled		0	1	1.14286	1	2	0	10
+195323	Centralized Precipitation Emitter		0	1	1.14286	1	1	0	9
+195387	Taivan		0	1	1.14286	1	1	52	1
+195667	Wyrmhole		0	1	1.14286	1	1	0	10
+195880	Roaming Rocks		0	1	1.14286	1	1	0	1
+195980	Cushion of Time Travel		0	1	1.14286	1	1	0	10
+196013	Cold Cushion		0	1	1.14286	1	1	0	10
+196394	Tuskarr Training Dummy		0	1	1.14286	1	1	0	9
+196406	Rubbery Fish Head		0	1	1.14286	1	1	0	1
+196764	Self		0	1	1.14286	1	8	0	7
+196769	Zombified		0	1	1.14286	1	1	0	6
+196803	Primalist Prison		0	1	1.14286	1	1	0	10
+197065	Dust Pile		0	1	1.14286	1	1	0	1
+197280	Very Comfortable Pelt		0	1	1.14286	1	1	0	10
+197289	Comfortable Pile of Pelts		0	1	1.14286	1	1	0	10
+197329	Ohuna Perch		0	1	1.14286	1	1	0	10
+197500	Somewhat-Stable Arcana		0	1	1.14286	1	1	0	10
+197547	Obsidian Egg Clutch		0	1	1.14286	1	2	0	7
+197811	Armoire of Endless Cloaks		0	1	1.14286	1	1	0	10
+197947	Tuskarr Tug Sled		0	1	1.14286	1	1	0	10
+198014	Wheeled Floaty Boaty		0	1	1.14286	1	1	0	9
+198147	Super Shellkhan Gang		0	1	1.14286	1	1	21	1
+199047	Maiev		0	1	1.14286	1	1	0	9
+199054	Fisherman's Folly		0	1	1.14286	1	1	0	10
+199057	Black Dragon's Challenge Dummy		0	1	1.14286	1	1	0	9
+200032	Boss		0	1	1.14286	1	1	0	8
+200350	Sneed		0	1	1.14286	1	1	0	9
+200391	Gnoll Tent		0	1	1.14286	1	1	0	10
+200404	Market Tent		0	1	1.14286	1	1	0	10
+200406	Dragonscale Expedition's Expedition Tent		0	1	1.14286	1	1	0	10
+200961	Night Elf Huntress		0	1	1.14286	1	1	0	9
+200966	Stonehoof Tauren		0	1	1.14286	1	1	0	9
+200969	Undead Ghoul		0	1	1.14286	1	1	0	9
+200972	Murloc		0	1	1.14286	1	1	0	9
+200975	Whelp Egg		0	1	1.14286	1	1	0	9
+201798	Thundering Banner of the Aspects		0	1	1.14286	1	1	0	10
+201907	Pile of Snow		0	1	1.14286	1	1	0	4
+202340	Overgrown Skeleton		0	1	1.14286	1	1	0	6
+202736	Visage Stand		0	1	1.14286	1	2	0	2
+202741	Visage Stand		0	1	1.14286	1	2	0	2
+202753	Visage Stand		0	1	1.14286	1	2	0	2
+203158	Stuffed Bear		0	1	1.14286	1	1	0	10
+204974	Dinn's Drum		0	1	1.14286	1	1	0	10
+205270	Wisdom of Senegos		0	1	1.14286	1	2	0	2
+205296	Vibrant Clacking Claw		0	1	1.14286	1	1	0	1
+205398	Molten Ritual		0	1	1.14286	1	4	0	10
+205879	Ethereal Warpweaver	Transmogrifier	35	1	0.857143	1	2	0	10
+208477	Smoldering Banner of the Aspects		0	1	1.14286	1	1	0	10
+209850	Tyr's Guard Titan Disc		0	1	1.14286	1	1	0	10
+209920	Racing Ring		0	1	1.14286	1	1	0	10
+210154	Portable Party Platter	Pastry Propagator	0	1	1.14286	1	1	0	10
+210171	Sandbox Storm Gryphon		0	1	1.14286	1	2	0	9
+210526	Brew Barrel		0	1	1.14286	1	1	0	9
+210898	Festive Pepe		0	1	1.14286	1	2	0	10
+212150	Magical Murloc Monument		0	1	1.14286	1	2	0	12
+213113	Improvised Leafbed		0	1	1.14286	1	1	0	10
+213454	Date Simulation Modulator		0	1	1.14286	1	1	0	9
+214220	Dreaming Banner of the Aspects		0	1	1.14286	1	1	0	10
+214956	Exquisite Love Boat		0	1	1.14286	1	1	0	9
+214993	Game Table		0	1	1.14286	1	1	0	10
+217846	Gravestone		0	1	1.14286	1	1	0	7
+218978	Swarthy Warning Sign		0	1	1.14286	1	1	0	11
+220620	Draconic Banner of the Aspects		0	1	1.14286	1	1	0	10
+221183	Barrel of Fireworks		0	1	1.14286	1	1	0	9
+223342	Khaz Algar Wormhole		0	1	1.14286	1	1	0	10
+224624	You		0	1	1.14286	1	1	0	7
+224771	Defective Escape Pod		0	1	1.14286	1	1	0	10
+225414	Buttercup Hologram		0	1	1.14286	1	1	0	1
+226220	Icarus	The Unbreakable	0	1	1.14286	1	1	0	9
+226283	Kobyss		0	1	1.14286	1	1	0	7
+226964	Fungarian		0	1	1.14286	1	1	0	7
+228081	Ethereum Void Reaper		0	1	1.14286	1	1	0	7
+229637	Lil Wick		0	1	1.14286	1	1	0	7
+229693	Trial of Burning Light		0	1	1.14286	1	1	0	9
+229772	Spider		0	1	1.14286	1	1	3	1
+231372	Anniversary Balloons		0	1	1.14286	1	1	0	10
+232267	Delve-o-Bot 7001		0	1	1.14286	1	2	0	9
+232549	Relaxing Lawn Chair		0	1	1.14286	1	1	0	9
+233144	Tempered Banner of the Algari		0	1	1.14286	1	1	0	10
+233145	Prized Banner of the Algari		0	1	1.14286	1	1	0	10
+233146	Unbound Banner of the Algari		0	1	1.14286	1	1	0	10
+233147	[Season] Banner of the Algari		0	1	1.14286	1	1	0	10
+233148	Forged Champion's Prestigious Banner		0	1	1.14286	1	1	0	10
+233149	Prized Champion's Prestigious Banner		0	1	1.14286	1	1	0	10
+233150	Astral Champion's Prestigious Banner		0	1	1.14286	1	1	0	10
+233151	[Season] Champion's Prestigious Banner		0	1	1.14286	1	1	0	10
+234479	G.O.L.E.M. Jr.		0	1	1.14286	1	1	0	7
+236348	Arthas Menethil	Death Knight	0	1	1.14286	1	1	0	7
+237586	Box of Puntables		0	1	1.14286	1	1	0	12
+237883	Market Stall		0	1	1.14286	1	1	0	10
+240220	Winner's Podium		0	1	1.14286	1	1	0	7
+241494	Flame's Radiance Banner		0	1	1.14286	1	1	0	10
+242136	Courier Lynx		0	1	1.14286	1	1	2	1
+243246	Festival Hot Air Balloon		0	1	1.14286	1	1	0	7
+244139	Mana-Bound Ethergate		0	1	1.14286	1	2	0	9
+244559	Jubilant Snowman		0	1	1.14286	1	1	0	7
+244561	Mischievous Present		0	1	1.14286	1	1	0	10
+245374	Ethereal Brannmorpher	Big Brann Fan	0	1	1.14286	1	2	0	12
+245763	Rolling Snowball		0	1	1.14286	1	2	0	9
+246037	Sea-Blessed Shrine		0	1	1.14286	1	1	0	1
+246042	Brewer's Balloon		0	1	1.14286	1	1	0	12
+246171	Lightning-Blessed Spire		0	1	1.14286	1	1	0	1
+247940	Jade Monument		0	1	1.14286	1	1	0	10
+248783	Midnight Wormhole		0	1	1.14286	1	1	0	10
+249056	K'areshi Stall		0	1	1.14286	1	1	0	1
+251069	Dundun	<Loa of Abundance>	0	1	1.14286	1	1	0	8
+251887	Potatoad		0	1	1.14286	1	1	291	4
+253016	Exodar Replica		0	1	1.14286	1	1	0	10
+253791	Fortune's Waving Cat		0	1	1.14286	1	1	0	10
+253946	Har'mara Rutaani		0	1	1.14286	1	1	0	7
+254059	Steward		0	1	1.14286	1	2	0	7
+254071	Dredger		0	1	1.14286	1	2	0	7
+254150	Mad Mage		0	1	1.14286	1	1	0	7
+254652	Gilded Coil Spire		0	1	1.14286	1	1	0	10
+254655	Azure Thunder Coil Pillar		0	1	1.14286	1	1	0	10
+255051	Gilded Fountain		0	1	1.14286	1	2	0	12
+257541	Brann Bronzebeard		0	1	1.14286	1	1	0	7
+257639	Exanguished Corpse		0	1	1.14286	1	1	0	15
+257665	Voided Corpse		0	1	1.14286	1	1	0	15
+257683	Void Mail		0	1	1.14286	1	8	0	10
+259197	Supporter		0	1	1.14286	1	1	0	7
+259655	Gnomatic Projection		0	1	1.14286	1	1	0	10
+259656	Gnomatic Projection		0	1	1.14286	1	1	0	10
+259917	Animated Bench		0	1	1.14286	1	1	0	10
+259940	Enchanted Hourglass		0	1	1.14286	1	1	0	10
+260345	Pango		0	1	1.14286	1	1	0	1
+260346	Saptor		0	1	1.14286	1	1	0	1
+263791	Nap Mat		0	1	1.14286	1	1	0	10
+263908	Umbral Champion's Illustrious Banner		0	1	1.14286	1	1	0	10
+265732	Crab		0	1	1.14286	1	1	8	1
+267575	Dundun	<Loa of Abundance>	0	1	1.14286	1	1	0	8
+267626	Hex Mask		0	1	1.14286	1	2	0	6
+267634	Preyhunter's Trophy Stand		0	1	1.14286	1	1	0	10
+268496	Child of Ula'tek		0	1	1.14286	1	1	0	1
+269968	Forgotten Memento		0	1	1.14286	1	1	0	0
+269988	Dolphin		0	1	1.14286	1	1	0	0
+270689	Venomous Champion's Illustrious Banner		0	1	1.14286	1	1	0	10
+271558	Ula'tek Brute		0	1	1.14286	1	1	0	7

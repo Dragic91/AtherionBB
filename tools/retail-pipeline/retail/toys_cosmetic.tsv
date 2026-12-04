@@ -1,0 +1,1178 @@
+# item	kept	class	reason -- pipeline/tools/retail_toys_cosmetic.py
+1973	1	transform	aura 56 by retail's server (misc 0), spell 16739 Orb of Deception
+13379	0	utility	no look
+17712	1	transform	aura 56 of creature 13636, spell 21848 Snowman
+17716	0	utility	no look
+18660	1	size	aura 61, spell 23126 World Enlarger
+18984	0	teleport	no look
+18986	0	utility	no look
+21540	0	utility	no look
+23767	0	summon	no look
+30542	0	teleport	no look
+30544	0	teleport	no look
+30690	0	utility	no look
+32542	0	world object	no look
+32566	0	world object	no look
+32782	1	transform	aura 56 of creature 23423, spell 41301 Time-Lost Figurine
+33079	1	transform	aura 56 by retail's server (misc 0), spell 42365 Murloc Costume
+33219	0	world object	no look
+33223	0	chair	no look
+33927	0	world object	no look
+34480	0	world object	no look
+34499	0	utility	no look
+34686	0	summon	no look
+35227	0	utility	no look
+35275	0	read	dead: an aura 56 of no creature, its display on retail's server
+36862	0	utility	no look
+36863	0	utility	no look
+37254	1	transform	aura 56 of creature 1108, spell 48332 Going Ape!
+37460	0	pet	no look
+37710	0	summon	no look
+38301	0	summon	no look
+38578	0	banner	no look
+40727	0	utility	no look
+40768	0	world object	no look
+40895	1	look	aura visual on the user, spell 54844 X-Ray Specs: kit effect 1
+43499	1	transform	aura 56 of creature 29370, spell 58501 Iron Boot Flask
+43824	0	utility	no look
+44430	0	utility	no look
+44606	0	world object	no look
+44719	1	transform	aura 56 of creature 32584, spell 61340 Frenzyheart Brew
+44820	0	pet	no look
+45011	0	banner	no look
+45013	0	banner	no look
+45014	0	banner	no look
+45015	0	banner	no look
+45016	0	banner	no look
+45017	0	banner	no look
+45018	0	banner	no look
+45019	0	banner	no look
+45020	0	banner	no look
+45021	0	banner	no look
+45057	0	summon	no look
+45063	0	world object	no look
+45984	0	utility	no look
+46709	0	summon	no look
+46780	0	summon	no look
+46843	0	banner	no look
+48933	0	summon	no look
+49703	0	firework	no look
+49704	1	transform	aura 56 of creature 17258, spell 30167 Red Ogre Costume
+50471	0	utility	no look
+52201	1	transform	aura 56 of creature 39089, spell 73320 Frostborn Illusion
+52253	0	summon	no look
+53057	1	transform	aura 56 by retail's server (misc 0), spell 74589 Identity Crisis
+54212	1	costume	retail's server script: "Become a heroic statue", spell 74890
+54343	0	summon	no look
+54437	0	world object	no look
+54438	0	world object	no look
+54452	0	teleport	no look
+54651	1	transform	aura 56 by retail's server (misc 0), spell 75531 Gnomeregan Pride
+54653	1	transform	aura 56 by retail's server (misc 0), spell 75532 Darkspear Pride
+60854	0	not on the realm	retail_toys_dropped.py
+63141	0	world object	no look
+63269	0	utility	no look
+64358	0	summon	no look
+64361	1	look	aura visual on the user, spell 91743 Fountain of Knowledge: model at attachment 19
+64373	0	summon	no look
+64383	0	sound	no look
+64456	0	summon	no look
+64457	0	utility	no look
+64481	1	transform	aura 56 of creature 15715, spell 91754 Receive the Blessing of the Old God
+64482	0	summon	no look
+64488	0	teleport	no look
+64646	1	transform	aura 56 of creature 41979, spell 91760 Endure the Transformation
+64651	1	transform	aura 56 of creature 3681, spell 91771 Wisp Form
+64881	0	summon	no look
+64997	0	world object	no look
+66888	1	transform	aura 56 of creature 3925, spell 6405 Furbolg Form
+67097	0	world object	no look
+68806	1	transform	aura 56 of creature 35567, spell 96312 Kalytha's Haunted Locket
+69215	0	world object	no look
+69227	0	world object	no look
+69775	1	size	aura 61, spell 98444 Vrykul Drinking Horn
+69776	1	size	aura 61, spell 98445 Trapped in Amber
+69777	0	world object	no look
+69895	0	balloon	no look
+69896	0	balloon	no look
+70159	1	look	aura visual on the user, spell 99732 Mylune's Call: model at attachment -1, model at attachment 20
+70161	0	chair	no look
+70722	0	world object	no look
+71137	0	summon	no look
+71259	0	summon	no look
+71628	0	utility	no look
+72159	1	transform	aura 56 of creature 54748, spell 102362 Red Ogre Mage Costume
+72161	1	transform	aura 56 of creature 54757, spell 102365 Spurious Sarcophagus
+72220	0	not on the realm	retail_toys_dropped.py
+72221	0	not on the realm	retail_toys_dropped.py
+72222	0	not on the realm	retail_toys_dropped.py
+72223	0	not on the realm	retail_toys_dropped.py
+72224	0	not on the realm	retail_toys_dropped.py
+72225	0	not on the realm	retail_toys_dropped.py
+72226	0	not on the realm	retail_toys_dropped.py
+72227	0	not on the realm	retail_toys_dropped.py
+72228	0	not on the realm	retail_toys_dropped.py
+72229	0	not on the realm	retail_toys_dropped.py
+72230	0	not on the realm	retail_toys_dropped.py
+72231	0	not on the realm	retail_toys_dropped.py
+72232	0	not on the realm	retail_toys_dropped.py
+72233	0	not on the realm	retail_toys_dropped.py
+75042	0	balloon	no look
+79769	0	read	dead: an aura 56 of no creature, its display on retail's server
+80822	0	summon	no look
+82467	0	summon	no look
+85500	0	mount or boat	no look
+85973	0	utility	no look
+86565	0	utility	no look
+86568	0	utility	no look
+86571	1	look	aura visual on the user, spell 127261 Stonebinding: kit effect 1
+86573	1	transform	aura 56 of creature 68309, spell 127249 Flesh to Stone
+86575	1	transform	aura 56 of creature 65027, spell 127263 Ancient Ritual
+86578	0	utility	its visual lasts 6000 ms
+86581	0	utility	no look
+86582	1	look	aura visual on the user, spell 127285 Shimmering Water: kit effect 1
+86583	0	banner	its visual lasts 1000 ms
+86584	0	utility	no look
+86586	0	utility	no look
+86588	0	firework	no look
+86589	0	read	dead: cast and no look on this realm, retail's server script decides it
+86590	1	look	aura visual on the user, spell 127318 Gentle Breeze: model at attachment 47, model at attachment 48
+86593	1	look	aura visual on the user, spell 127323 Beach Bum: kit effect 1, model at attachment 19
+86594	0	summon	no look
+86596	0	chair	no look
+87214	0	summon	no look
+87215	0	utility	no look
+87528	0	not on the realm	retail_toys_dropped.py
+88370	0	summon	no look
+88375	0	summon	no look
+88377	0	utility	its visual lasts 6000 ms
+88381	0	summon	no look
+88385	0	not on the realm	retail_toys_dropped.py
+88387	0	summon	no look
+88417	1	look	aura visual on the user, spell 128150 Gokk'lok Shell: kit effect 1, model at attachment -1, model at attachment 19
+88531	0	utility	no look
+88566	1	transform	aura 56 of creature 65631, spell 129023 Surgical Alterations
+88579	0	summon	no look
+88580	1	look	aura visual on the user, spell 128328 Ken-Ken's Mask: model at attachment 17
+88584	0	summon	no look
+88587	0	utility	no look
+88589	1	look	aura visual on the user, spell 128275 Cremate: model at attachment 19, model at attachment 34
+88801	0	not on the realm	retail_toys_dropped.py
+88802	0	summon	no look
+89139	0	pet	no look
+89205	0	summon	its visual is on another unit (target 0)
+89222	0	not on the realm	retail_toys_dropped.py
+89614	0	summon	no look
+89869	0	summon	no look
+89999	0	firework	no look
+90000	0	firework	no look
+90067	0	utility	no look
+90175	1	transform	aura 56 of creature 66945, spell 131585 Slap n' Chop
+90427	1	look	aura visual on the user, spell 122159 Pandaren Brewpack: model at attachment 12
+90883	0	utility	no look
+90888	0	utility	no look
+90899	0	utility	no look
+91904	0	summon	no look
+92738	1	look	aura visual on the user, spell 158486 Safari Hat: kit effect 1
+93672	0	teleport	no look
+95567	0	utility	no look
+95568	0	utility	no look
+95589	0	banner	no look
+95590	0	banner	no look
+97919	1	size	aura 61, spell 141917 Whole-Body Shrinka'
+97921	0	utility	no look
+97942	0	utility	no look
+97994	0	utility	no look
+98132	1	look	aura visual on the user, spell 142325 Shado-Pan Geyser Gun: kit effect 1
+98136	0	summon	no look
+98552	0	summon	no look
+101571	1	look	aura visual on the user, spell 144787 Moonfang Shroud: kit effect 1
+102467	1	look	aura visual on the user, spell 148385 Censer of Eternal Agony: kit effect 1
+103685	0	read	dead: cast and no look on this realm, retail's server script decides it
+104262	1	look	aura visual on the user, spell 127261 Stonebinding: kit effect 1
+104294	1	transform	aura 56 of creature 73731, spell 148529 Rime of the Time-Lost Mariner
+104302	1	look	aura visual on the user, spell 148538 Blackflame Daggers: kit effect 1, model at attachment 21, model at attachment 22
+104309	0	world object	no look
+104318	0	summon	no look
+104323	0	utility	no look
+104324	0	utility	no look
+104329	0	utility	a ride
+104331	0	summon	no look
+105898	1	transform	aura 56 of creature 72371, spell 145255 Aspect of Moonfang
+108631	0	summon	no look
+108632	0	summon	no look
+108633	0	summon	no look
+108634	0	summon	no look
+108635	0	summon	no look
+108735	0	summon	no look
+108739	1	look	aura visual on the user, spell 162402 Shiny Pearl: model at attachment 21, model at attachment 22, model at attachment 34
+108743	1	look	aura visual on the user, spell 160688 Smoldering Boots: model at attachment 19
+108745	0	hologram	no look
+109167	0	not on the realm	retail_toys_dropped.py
+109183	1	size	aura 61, spell 156132 World Shrinker
+109739	0	summon	no look
+110560	0	hearthstone	no look
+110586	1	look	aura visual on the user, spell 160093 Mysterious Flowers: model at attachment 1, model at attachment 2
+111476	1	costume	retail's server script: "your breath", spell 169291
+111821	0	summon	no look
+112059	0	summon	no look
+112324	0	summon	no look
+113096	1	transform	aura 56 of creature 82076, spell 165185 Bloodclaw Charm
+113375	1	look	aura visual on the user, spell 166592 Vindicator's Armor Polish Kit: model at attachment 21, model at attachment 22, model at attachment 34
+113540	0	utility	a meal
+113542	0	utility	no look
+113543	0	utility	no look
+113570	1	transform	aura 56 of creature 83605, spell 167399 Make Like A Tree
+113631	0	utility	its visual is on another unit (target 6)
+113670	0	utility	no look
+114227	0	utility	no look
+115468	1	look	aura visual on the user, spell 170293 Frosty: kit effect 1, model at attachment 20
+115472	1	look	aura visual on the user, spell 170298 Displaced: kit effect 1, model at attachment 19
+115501	0	world object	a world toy
+115503	1	look	aura visual on the user, spell 171352 Molten Path: model at attachment 19
+115505	0	summon	no look
+115506	0	read	dead: an aura 56 of no creature, its display on retail's server
+116067	1	transform	aura 56 of creature 85536, spell 170788 Ring of Broken Promises
+116113	0	utility	no look
+116115	1	look	aura visual on the user, spell 170869 Blazing Wings: model at attachment 57
+116120	0	utility	a meal
+116122	0	summon	no look
+116125	1	transform	aura 56 of creature 77938, spell 170932 All Wrapped Up
+116139	0	utility	no look
+116396	0	summon	no look
+116400	1	transform	aura 56 of creature 32820, spell 61781 Turkey Feathers
+116435	0	world object	no look
+116440	1	transform	aura 56 of creature 85873, spell 171554 Burning Defender
+116456	0	utility	no look
+116651	0	utility	no look
+116689	0	chair	no look
+116690	0	chair	no look
+116691	0	chair	no look
+116692	0	chair	no look
+116757	0	world object	no look
+116758	1	look	aura visual on the user, spell 171761 Brewfest Banner: model at attachment 16
+116763	0	summon	no look
+116856	1	look	aura visual on the user, spell 172027 Blooming Rose: kit effect 1
+116888	1	look	aura visual on the user, spell 172039 Luchador Costume: kit effect 1
+116889	1	look	aura visual on the user, spell 172039 Luchador Costume: kit effect 1
+116890	1	look	aura visual on the user, spell 172039 Luchador Costume: kit effect 1
+116891	1	look	aura visual on the user, spell 172039 Luchador Costume: kit effect 1
+117550	1	look	aura visual on the user, spell 173102 Bees! BEES! BEEEEEEEEEEES!: model at attachment 34
+117569	0	summon	no look
+117573	0	world object	no look
+118191	0	summon	no look
+118221	0	utility	its visual is on another unit (target 6)
+118222	0	summon	no look
+118224	0	not on the realm	retail_toys_dropped.py
+118244	0	read	dead: cast and no look on this realm, retail's server script decides it
+118427	0	hearthstone	no look
+118716	1	transform	aura 56 of creature 81586, spell 175832 Goren Disguise
+118935	0	utility	no look
+118937	1	transform	aura 56 of creature 88007, spell 176179 Gamon's Heroic Spirit
+118938	1	transform	aura 56 of creature 88009, spell 176180 Duplicate Millhouse
+119001	0	summon	no look
+119003	0	world object	no look
+119039	0	summon	no look
+119083	0	utility	no look
+119092	1	look	aura visual on the user, spell 130157 Beach Bum: kit effect 1
+119093	1	look	aura visual on the user, spell 176286 Aviana's Feather: model at attachment 12
+119134	0	read	dead: cast and no look on this realm, retail's server script decides it
+119144	1	look	aura visual on the user, spell 176594 Touch of the Naaru: model at attachment 11
+119145	0	world object	no look
+119160	0	world object	no look
+119163	1	size	aura 61, spell 176681 Soul Inhale
+119178	0	summon	no look
+119180	0	summon	a ride
+119182	0	utility	no look
+119210	0	hearthstone	no look
+119211	1	transform	aura 56 of creature 90196, spell 176889 Golden Hearthstone Card: Lord Jaraxxus
+119212	0	utility	no look
+119215	1	transform	aura 56 of creature 88776, spell 176898 Gnomebulation
+119217	0	banner	no look
+119218	0	banner	no look
+119219	0	banner	no look
+119220	1	look	aura visual on the user, spell 176899 Gladiator's Banner: model at attachment 34
+119221	1	look	aura visual on the user, spell 176900 Gladiator's Banner: model at attachment 34
+119421	1	transform	aura 56 of creature 88687, spell 177193 Sha'tari Defender
+119432	1	transform	aura 56 of creature 88693, spell 177207 Botani Camouflague
+120276	0	read	dead: cast and no look on this realm, retail's server script decides it
+120857	0	summon	no look
+122117	1	transform	aura 56 of creature 90281, spell 179872 Twice-Cursed Arakkoa Feather
+122119	0	firework	no look
+122120	0	utility	its visual is on another unit (target 6)
+122121	0	summon	no look
+122122	0	summon	no look
+122123	0	utility	no look
+122126	0	summon	no look
+122129	0	read	dead: cast and no look on this realm, retail's server script decides it
+122283	1	transform	aura 56 of creature 90773, spell 180441 Rukhmar's Sacred Memory
+122293	1	look	aura visual on the user, spell 181943 Pepe: model at attachment 55
+122298	0	utility	no look
+122304	1	transform	aura 56 of creature 52836, spell 160211 Burning Essence
+122674	0	utility	no look
+122681	0	pet	no look
+122700	0	summon	no look
+123851	0	utility	no look
+126931	0	utility	no look
+127394	1	transform	aura 56 of creature 94376, spell 186842 Podling Disguise
+127652	0	world object	no look
+127655	0	utility	no look
+127659	1	transform	aura 56 of creature 93076, spell 188228 Ironbeard's Hat
+127666	1	transform	aura 56 of creature 69069, spell 189016 Secret of the Ooze
+127668	0	utility	no look
+127669	1	transform	aura 56 of creature 94606, spell 187451 Skull of the Mad Chief
+127670	1	look	aura visual on the user, spell 187146 Tome of Secrets: model at attachment 17
+127695	0	utility	its visual is on another unit (target 90)
+127696	0	read	dead: cast and no look on this realm, retail's server script decides it
+127707	1	look	aura visual on the user, spell 187399 Indestructible Bone: model at attachment 17
+127709	0	summon	no look
+127766	0	utility	no look
+127859	1	look	aura visual on the user, spell 187935 Dazzling Rod: kit effect 1
+127864	1	look	aura visual on the user, spell 188172 Personal Spotlight: model at attachment 19
+128223	1	look	aura visual on the user, spell 188841 Refreshment: model at attachment 1, model at attachment 19
+128310	1	look	aura visual on the user, spell 189363 Burning Blade: kit effect 1, model at attachment 16
+128328	0	pet	no look
+128462	1	look	aura visual on the user, spell 190653 Ceremonial Karabor Guise: kit effect 1
+128471	1	look	aura visual on the user, spell 190655 Frostwolf Grunt's Battlegear: kit effect 1
+128536	0	world object	no look
+128636	1	look	aura visual on the user, spell 191176 Endothermic Blaster: kit effect 1, model at attachment 12
+128776	0	utility	no look
+128794	0	summon	no look
+128807	0	read	dead: an aura 56 of no creature, its display on retail's server
+129045	0	not on the realm	retail_toys_dropped.py
+129055	1	look	aura visual on the user, spell 62089 Shiny Shoes: model at attachment 19
+129057	0	utility	no look
+129093	1	look	aura visual on the user, spell 192999 Ravenbear Disguise: kit effect 1
+129111	0	utility	no look
+129113	1	transform	aura 56 of creature 98023, spell 193287 Visage of the Vrykul
+129149	1	look	aura visual on the user, spell 193333 Helheim Spirit Memory: kit effect 1, model at attachment 19
+129165	1	transform	aura 56 of creature 93033, spell 193345 Barnacle-Encrusted Gem
+129211	0	not on the realm	retail_toys_dropped.py
+129279	0	summon	no look
+129367	0	mount or boat	no look
+129926	1	transform	aura 56 of creature 23506, spell 194481 Mark of the Ashtongue
+129929	0	utility	no look
+129938	0	not on the realm	retail_toys_dropped.py
+129952	0	summon	no look
+129956	0	chair	no look
+129958	0	pet	no look
+129960	0	pet	its visual is on another unit (target 0)
+129961	0	utility	its visual lasts 6000 ms
+129965	1	transform	aura 56 of creature 27864, spell 194807 Grizzlesnout's Fang
+130102	0	utility	no look
+130147	1	transform	aura 56 of creature 99441, spell 195509 Thistleleaf Disguise
+130151	0	not on the realm	retail_toys_dropped.py
+130157	0	utility	no look
+130158	1	look	aura visual on the user, spell 195949 Path of Elothir: model at attachment 34
+130169	0	utility	no look
+130170	0	summon	no look
+130171	1	look	aura visual on the user, spell 195503 Gaze: kit effect 1
+130191	0	summon	no look
+130194	0	not on the realm	retail_toys_dropped.py
+130199	0	summon	no look
+130209	0	summon	no look
+130214	0	summon	no look
+130232	0	summon	no look
+130249	1	transform	aura 56 of creature 99572, spell 195806 Waywatcher's Boon
+130251	0	world object	no look
+130254	0	utility	no look
+131717	1	transform	aura 56 of creature 61349, spell 196554 Starlight Beacon
+131724	0	world object	no look
+131811	1	look	aura visual on the user, spell 196768 Rocfeather Skyhorn Kite: model at attachment -1
+131812	0	utility	its visual lasts 5000 ms
+131814	0	summon	no look
+131900	0	utility	no look
+131933	0	summon	no look
+132518	0	world object	no look
+133511	1	transform	aura 56 of creature 101925, spell 201072 Gurboggle's Gleaming Bauble
+133542	0	world object	a world toy
+133997	0	not on the realm	retail_toys_dropped.py
+133998	1	look	aura visual on the user, spell 203534 Rainbow Generator: model at attachment 56
+134004	1	look	aura visual on the user, spell 203657 Noble's Elementium Signet Bling: model at attachment 22
+134007	0	not on the realm	retail_toys_dropped.py
+134019	1	look	aura visual on the user, spell 52172 Don Carlos' Famous Hat: kit effect 1
+134020	1	look	aura visual on the user, spell 67556 Chef's Hat: kit effect 1
+134021	1	look	aura visual on the user, spell 203711 Rocket Man: kit effect 1
+134022	1	transform	aura 56 of creature 50052, spell 93095 Burgy Blackheart's Handsome Hat
+134023	0	utility	no look
+134024	1	transform	aura 56 of creature 71920, spell 147643 Cursed Swabby Helmet
+134026	0	banner	no look
+134031	0	banner	no look
+134032	0	banner	no look
+134034	0	banner	no look
+134831	1	costume	retail's server script: "Disguise yourself", spell 205755
+136846	0	not on the realm	retail_toys_dropped.py
+136849	0	utility	no look
+136855	0	not on the realm	retail_toys_dropped.py
+136927	0	utility	no look
+136928	1	look	aura visual on the user, spell 127850 Thaumaturgist's Aura: model at attachment -1, model at attachment 19
+136934	0	utility	no look
+136935	0	utility	no look
+136937	0	summon	no look
+137294	1	look	aura visual on the user, spell 212660 Dalaran Brilliance: model at attachment 20
+137663	0	utility	no look
+138111	0	not on the realm	retail_toys_dropped.py
+138202	0	utility	no look
+138415	0	not on the realm	retail_toys_dropped.py
+138490	1	look	aura visual on the user, spell 216528 Waterspeaker's Blessing: model at attachment 19
+138873	1	look	aura visual on the user, spell 217597 Mystical Frosh Hat: kit effect 1, kit effect 7, model at attachment 19
+138876	0	utility	no look
+138878	0	utility	no look
+138900	1	look	aura visual on the user, spell 217708 Gravil Goldbraid's Famous Sausage Hat: kit effect 1, model at attachment 55
+139337	0	world object	no look
+139587	1	transform	aura 56 of creature 110982, spell 220856 Suspicious Crate
+139773	1	look	aura visual on the user, spell 221631 Emerald Winds: model at attachment 19
+140160	1	transform	aura 56 of creature 111795, spell 222630 Stormforged Vrykul Horn
+140192	0	hearthstone	no look
+140231	0	utility	no look
+140309	1	look	aura visual on the user, spell 223143 Prismatic Bauble: model at attachment 34
+140314	1	look	aura visual on the user, spell 223303 Crab Shank: model at attachment 2
+140324	0	world object	no look
+140325	1	look	aura visual on the user, spell 223446 Home-Made Party Mask: kit effect 1, kit effect 7, model at attachment 19
+140336	0	utility	no look
+140363	0	world object	no look
+140632	0	summon	no look
+140779	0	not on the realm	retail_toys_dropped.py
+140780	1	transform	aura 56 of creature 113068, spell 224992 Projection of a Future Fal'dorei
+140786	0	utility	thrown: it lands on someone else
+141296	0	summon	no look
+141297	0	world object	no look
+141298	1	look	aura visual on the user, spell 225823 Displacement: kit effect 1, kit effect 7, model at attachment 19
+141299	0	summon	no look
+141300	0	utility	its visual is on another unit (target 60)
+141301	0	utility	its visual is on another unit (target 22)
+141306	1	look	aura visual on the user, spell 225832 Nightglow Wisp: model at attachment 19, model at attachment 20
+141331	1	transform	aura 56 of creature 1211, spell 226175 Vial of Green Goo
+141605	0	read	Flight Master's Whistle: the transform is the flight master it calls, not the user: utility
+141649	1	look	aura visual on the user, spell 222206 Playing with Matches: model at attachment 34
+141862	1	transform	aura 56 of creature 114582, spell 228140 Observing the Cosmos
+141879	1	transform	aura 56 of creature 114652, spell 228290 Personal Egg
+142265	0	utility	its visual is on another unit (target 5)
+142341	0	mount or boat	no look
+142452	1	transform	aura 56 of creature 115296, spell 231046 Wyrmtongue Disguise
+142494	1	look	aura visual on the user, spell 231129 Purple Blossom: model at attachment 11
+142495	1	look	aura visual on the user, spell 231144 Fake Teeth: model at attachment 17
+142496	1	look	aura visual on the user, spell 231143 Dirty Spoon: model at attachment -1
+142497	1	look	aura visual on the user, spell 231142 Tiny Pack: model at attachment 0
+142528	0	bobber	no look
+142529	0	bobber	no look
+142530	0	bobber	no look
+142531	0	bobber	no look
+142532	0	bobber	no look
+142536	0	summon	no look
+142542	0	teleport	no look
+143534	0	summon	no look
+143543	0	utility	its visual is on another unit (target 0)
+143544	1	look	aura visual on the user, spell 219708 Demon's Skull: model at attachment 2
+143545	1	look	aura visual on the user, spell 219871 Fel Focusing Crystal: model at attachment 2
+143660	0	world object	no look
+143662	0	bobber	no look
+143727	1	look	aura visual on the user, spell 233069 Champion's Salute: model at attachment 19
+143827	1	transform	aura 56 of creature 117319, spell 233594 Red Dragon Head Costume
+143828	1	transform	aura 56 of creature 117320, spell 233598 Red Dragon Body Costume
+143829	1	transform	aura 56 of creature 117321, spell 233599 Red Dragon Tail Costume
+144072	0	summon	no look
+144339	0	summon	no look
+144393	1	look	aura visual on the user, spell 236284 Portable Yak Wash: model at attachment 19
+147307	0	bobber	no look
+147308	0	bobber	no look
+147309	0	bobber	no look
+147310	0	bobber	no look
+147311	0	bobber	no look
+147312	0	bobber	no look
+147537	1	look	aura visual on the user, spell 242014 Pepe: model at attachment 55
+147708	0	summon	no look
+147832	0	utility	its visual is on another unit (target 90)
+147838	0	utility	its visual lasts 5000 ms
+147843	1	transform	aura 56 of creature 121716, spell 243139 Warden Guise
+147867	0	summon	no look
+150547	1	look	aura visual on the user, spell 243955 A Mighty Pirate: model at attachment 12, model at attachment 16
+150743	0	map	no look
+150744	0	map	no look
+150745	0	map	no look
+150746	0	map	no look
+151016	0	world object	no look
+151184	0	not on the realm	retail_toys_dropped.py
+151265	1	transform	aura 56 of creature 121527, spell 246216 Performance Echo
+151270	1	transform	aura 56 of creature 123750, spell 246241 Horse Tail Costume
+151271	1	transform	aura 56 of creature 123749, spell 246242 Horse Head Costume
+151343	0	utility	no look
+151344	0	utility	no look
+151348	1	look	aura visual on the user, spell 246407 Toy Weapon Set: kit effect 1, model at attachment 0, model at attachment 33
+151349	1	look	aura visual on the user, spell 246413 Toy Weapon Set: kit effect 1, model at attachment 0, model at attachment 33
+151652	0	utility	no look
+151877	0	summon	no look
+152556	0	summon	no look
+152574	0	not on the realm	retail_toys_dropped.py
+152982	1	transform	aura 56 of creature 127971, spell 253784 Wyrmtongue Collector Disguise
+153004	0	world object	no look
+153039	0	world object	no look
+153124	0	summon	no look
+153126	0	summon	no look
+153179	0	world object	a world toy
+153180	0	world object	a world toy
+153181	0	world object	a world toy
+153182	0	utility	no look
+153183	0	utility	no look
+153193	0	utility	no look
+153194	0	utility	no look
+153204	1	look	aura visual on the user, spell 254533 All-Seer's Vision: model at attachment 21, model at attachment 22
+153253	0	summon	no look
+153293	1	look	aura visual on the user, spell 254568 Sightless Eye: kit effect 1, model at attachment 19
+156649	0	utility	no look
+156833	0	summon	no look
+156871	1	look	aura visual on the user, spell 261981 Spitzy: model at attachment 55
+158149	1	look	aura visual on the user, spell 264091 Overtuned Corgi Goggles: kit effect 1
+159749	1	look	aura visual on the user, spell 277572 Haw'li's Chili: kit effect 1, model at attachment 19
+159753	0	summon	no look
+160509	0	utility	no look
+160740	0	summon	no look
+160751	0	summon	no look
+161342	1	look	aura visual on the user, spell 275089 Gem of Acquiescence: kit effect 1, model at attachment -1, model at attachment 55
+162539	1	look	aura visual on the user, spell 202432 Eat Popcorn: model at attachment -1, model at attachment 1
+162642	1	look	aura visual on the user, spell 277955 Toy Armor Set: kit effect 1
+162643	1	look	aura visual on the user, spell 277956 Toy Armor Set: kit effect 1
+162973	0	hearthstone	no look
+163045	0	hearthstone	no look
+163200	0	utility	no look
+163201	0	summon	no look
+163206	0	not on the realm	retail_toys_dropped.py
+163210	0	summon	no look
+163211	0	world object	no look
+163463	0	summon	no look
+163565	0	not on the realm	retail_toys_dropped.py
+163566	0	not on the realm	retail_toys_dropped.py
+163603	0	utility	no look
+163607	1	transform	aura 56 of creature 129633, spell 279509 A Witch!
+163697	0	utility	no look
+163704	0	summon	no look
+163705	0	utility	no look
+163713	1	look	aura visual on the user, spell 279934 Brazier Cap: kit effect 1, model at attachment 55
+163735	0	utility	no look
+163736	1	look	aura visual on the user, spell 279977 Spectral Visage: kit effect 1, model at attachment 19
+163738	1	look	aura visual on the user, spell 279983 Syndicate Mask: kit effect 1
+163740	0	summon	no look
+163741	0	utility	no look
+163742	1	look	aura visual on the user, spell 279997 Heartsbane Curse: kit effect 1, kit effect 11, model at attachment 34
+163744	1	look	aura visual on the user, spell 280053 Coldrage's Cooler: model at attachment 19
+163745	0	summon	no look
+163750	1	transform	aura 56 of creature 143714, spell 280121 Kovork Kostume
+163775	1	look	aura visual on the user, spell 280133 Molok Morion: kit effect 1, model at attachment 55
+163795	1	transform	aura 56 of creature 132902, spell 280308 Oomgut Ritual Drum
+163828	0	summon	no look
+163829	0	summon	no look
+163924	1	look	aura visual on the user, spell 280632 Whiskerwax Candle: kit effect 1
+163986	0	banner	no look
+163987	0	banner	no look
+164310	0	banner	no look
+164373	1	transform	aura 56 of creature 121865, spell 281298 Trogg Disguise
+164374	1	transform	aura 56 of creature 144261, spell 281302 Hozen Around
+164375	1	transform	aura 56 of creature 144262, spell 281303 Skeletal Monkey Mask
+164983	0	summon	no look
+165021	0	utility	no look
+165669	0	hearthstone	no look
+165670	0	hearthstone	no look
+165671	1	transform	aura 56 of creature 147018, spell 285519 Blue Dragon Head Costume
+165672	1	transform	aura 56 of creature 147020, spell 285521 Blue Dragon Body Costume
+165673	1	transform	aura 56 of creature 147022, spell 285523 Blue Dragon Tail Costume
+165674	1	transform	aura 56 of creature 147019, spell 285520 Green Dragon Head Costume
+165675	1	transform	aura 56 of creature 147021, spell 285522 Green Dragon Body Costume
+165676	1	transform	aura 56 of creature 147023, spell 285524 Green Dragon Tail Costume
+165791	1	look	aura visual on the user, spell 286277 Worn Cloak: kit effect 1
+165802	0	hearthstone	no look
+166247	0	world object	no look
+166308	0	read	dead: an aura 56 of no creature, its display on retail's server
+166461	0	utility	no look
+166544	0	read	dead: cast and no look on this realm, retail's server script decides it
+166662	0	summon	no look
+166663	1	look	aura visual on the user, spell 289337 Hand Anchor: kit effect 1, model at attachment 22, model at attachment 28
+166678	0	utility	no look
+166701	0	summon	no look
+166702	0	summon	no look
+166703	0	summon	no look
+166704	0	summon	no look
+166743	0	summon	no look
+166744	0	summon	no look
+166746	0	hearthstone	no look
+166747	0	hearthstone	no look
+166777	0	firework	no look
+166778	0	firework	no look
+166779	0	summon	no look
+166784	0	utility	its visual lasts 5000 ms
+166785	0	utility	thrown: it lands on someone else
+166787	0	summon	no look
+166788	0	summon	no look
+166790	0	read	dead: cast and no look on this realm, retail's server script decides it
+166808	0	summon	no look
+166851	0	summon	no look
+166877	0	firework	no look
+166879	0	banner	no look
+166880	0	world object	no look
+167698	1	look	aura visual on the user, spell 293671 Secret Fish Goggles: kit effect 1
+167931	1	look	aura visual on the user, spell 294703 Sawblade Equipped: kit effect 1, model at attachment 21, model at attachment 22
+168012	0	utility	no look
+168014	1	look	aura visual on the user, spell 295037 Banner of the Burning Blade: model at attachment -1
+168016	0	summon	no look
+168123	1	look	aura visual on the user, spell 295689 Gift of N'Zoth: kit effect 1
+168667	0	summon	no look
+168807	0	utility	no look
+168808	0	utility	no look
+168824	1	look	aura visual on the user, spell 298869 Ocean Simulator: model at attachment 19
+168836	0	not on the realm	retail_toys_dropped.py
+168907	0	hearthstone	no look
+169108	0	banner	no look
+169275	1	look	aura visual on the user, spell 300104 Alliance War Banner: model at attachment 22
+169276	1	look	aura visual on the user, spell 300144 Horde War Banner: model at attachment 22
+169277	1	look	aura visual on the user, spell 300141 Horde War Standard: model at attachment 22
+169278	1	look	aura visual on the user, spell 300108 Alliance War Standard: model at attachment 22
+169297	0	utility	no look
+169298	0	utility	no look
+169303	1	look	aura visual on the user, spell 300835 Oozing Power: kit effect 1
+169347	0	world object	no look
+169768	1	look	aura visual on the user, spell 302273 Heart of a Champion: model at attachment 2
+169796	0	world object	no look
+169865	0	summon	no look
+170154	1	transform	aura 56 of creature 155896, spell 303994 Book of the Unshackled
+170155	1	transform	aura 56 of creature 155897, spell 303995 Carved Ankoan Charm
+170187	0	utility	no look
+170196	0	summon	no look
+170197	0	summon	no look
+170198	1	look	aura visual on the user, spell 304373 Eternal Palace Dining Set: kit effect 1, model at attachment 21, model at attachment 22
+170199	1	look	aura visual on the user, spell 304504 Zanj'ir Weapon Rack: kit effect 1, model at attachment 54
+170203	0	summon	no look
+170204	1	look	aura visual on the user, spell 304372 Symbol of Gral: kit effect 11
+170380	0	utility	no look
+170469	0	summon	no look
+170476	0	summon	no look
+172179	0	hearthstone	no look
+172219	0	not on the realm	retail_toys_dropped.py
+172222	0	summon	no look
+172223	0	summon	no look
+172924	0	summon	no look
+173727	0	utility	no look
+173951	1	look	aura visual on the user, spell 313172 Servant of N'Zoth: kit effect 1, kit effect 11, model at attachment 12
+173984	1	look	aura visual on the user, spell 314988 Echo of Aeons: kit effect 16, model at attachment -1
+174445	0	utility	no look
+174830	1	costume	retail's server script: "Disguise yourself", spell 316646
+174871	0	utility	its visual is on another unit (target 0)
+174873	1	transform	aura 56 of creature 156286, spell 305123 Trans-mogu-rifier
+174874	1	look	aura visual on the user, spell 298948 Budget K'thir Disguise: kit effect 1, model at attachment -1
+174920	0	summon	no look
+174921	0	not on the realm	retail_toys_dropped.py
+174924	0	world object	no look
+174926	1	look	aura visual on the user, spell 317222 Overly Sensitive Void Spectacles: kit effect 1
+174928	0	summon	no look
+174995	0	pet	no look
+175063	0	utility	thrown: it lands on someone else
+175140	1	look	aura visual on the user, spell 318571 All-Seeing Eyes: model at attachment -1
+177951	1	look	aura visual on the user, spell 343958 Glimmerfles on Strings: model at attachment -1
+178530	0	utility	no look
+179393	1	look	aura visual on the user, spell 328906 Envious Glimmer: kit effect 1
+180290	0	hearthstone	no look
+180873	1	look	aura visual on the user, spell 335099 Smoldering: model at attachment -1
+180947	1	look	aura visual on the user, spell 335276 Tithe Collector: model at attachment 12
+180993	0	bobber	no look
+181794	0	world object	a world toy
+181825	1	transform	aura 56 of creature 166086, spell 323826 Ravenous Slime
+182694	1	look	aura visual on the user, spell 341676 Plummet [DNT]: model at attachment -1
+182695	1	look	aura visual on the user, spell 341679 Plummet [DNT]: model at attachment -1
+182696	1	look	aura visual on the user, spell 341624 The Countess's Parasol: model at attachment 22
+182729	1	look	aura visual on the user, spell 340077 Hearty Dragon Plume: model at attachment 19
+182732	1	transform	aura 56 of creature 173672, spell 340118 The Necronom-i-nom
+182773	0	hearthstone	no look
+182780	0	world object	no look
+182890	1	look	aura visual on the user, spell 340276 Rapid Recitation: model at attachment 19
+183716	0	teleport	no look
+183847	1	transform	aura 56 of creature 173467, spell 341175 Acolyte's Guise
+183856	1	read: look	Meditation: the user floats in a sphere for a minute; a channel, but the look is the point
+183876	0	utility	no look
+183900	0	world object	no look
+183901	0	world object	no look
+183903	1	transform	aura 56 of creature 174859, spell 343827 Smelly Jelly
+183986	1	look	aura visual on the user, spell 343960 Sinstone Bond: model at attachment -1
+183988	1	look	aura visual on the user, spell 343963 Val'kyr Bond: model at attachment -1
+183989	0	summon	no look
+184075	0	summon	no look
+184218	0	summon	no look
+184223	1	transform	aura 56 of creature 175221, spell 344795 Helm of the Dominated
+184292	0	utility	no look
+184312	0	utility	no look
+184318	0	world object	no look
+184353	0	hearthstone	no look
+184396	0	utility	no look
+184404	0	world object	no look
+184410	0	summon	no look
+184413	0	summon	no look
+184415	0	summon	no look
+184418	0	summon	no look
+184435	0	utility	no look
+184447	0	utility	its visual is on another unit (target 90)
+184449	0	utility	no look
+184476	0	summon	no look
+184487	0	summon	no look
+184489	1	look	aura visual on the user, spell 346012 Play Harp: model at attachment 2, model at attachment 34
+184490	0	utility	no look
+184495	0	summon	no look
+184508	0	pet	no look
+186501	0	summon	no look
+186686	0	utility	no look
+186702	0	utility	no look
+186973	0	pet	no look
+186974	0	summon	no look
+186985	0	pet	no look
+187051	0	utility	its visual is on another unit (target 90)
+187075	0	summon	no look
+187113	0	world object	no look
+187139	1	transform	aura 56 of creature 180048, spell 356221 Break Seal
+187140	0	utility	no look
+187154	0	utility	no look
+187155	1	transform	aura 56 of creature 176673, spell 356284 Guise of the Changeling
+187159	0	summon	no look
+187174	0	utility	no look
+187176	0	summon	no look
+187184	0	summon	no look
+187185	0	summon	no look
+187339	0	utility	a ride
+187344	0	utility	no look
+187416	0	world object	no look
+187417	0	world object	no look
+187419	0	utility	no look
+187420	0	world object	no look
+187422	0	summon	no look
+187512	1	transform	aura 56 of creature 171122, spell 358309 Tome of Small Sins
+187591	0	utility	its visual lasts 2000 ms
+187689	0	summon	no look
+187705	0	summon	no look
+187793	0	world object	a world toy
+187834	0	banner	no look
+187840	1	look	aura visual on the user, spell 360184 Sparkle Wings: kit effect 1, model at attachment -1
+187860	0	summon	no look
+187861	0	not on the realm	retail_toys_dropped.py
+187869	0	map	no look
+187875	0	map	no look
+187895	0	map	no look
+187896	0	map	no look
+187897	0	map	no look
+187898	0	map	no look
+187899	0	map	no look
+187900	0	map	no look
+187913	1	look	aura visual on the user, spell 360686 Apprentice Slimemancer's Boots: model at attachment -1
+187957	0	banner	no look
+187958	0	banner	no look
+188680	1	look	aura visual on the user, spell 100343 Festive Song: model at attachment 20
+188694	0	summon	no look
+188695	1	read: look	Cranial Cooktop: a skillet worn on the head for 5 minutes; the object it places is the fire under it
+188698	1	look	aura visual on the user, spell 61810 Egg Rush!: model at attachment 21, model at attachment 34
+188699	1	look	aura visual on the user, spell 45416 Feet of Flame: model at attachment 19
+188701	1	look	aura visual on the user, spell 45418 Fire Dancing: kit effect 1, model at attachment 21, model at attachment 22
+188952	0	hearthstone	no look
+190177	1	look	aura visual on the user, spell 366861 Sphere of Enlightened Cogitation: model at attachment 34
+190196	0	hearthstone	no look
+190237	0	teleport	no look
+190238	0	world object	no look
+190333	0	world object	no look
+190457	1	transform	aura 56 of creature 185567, spell 367568 Protopological Transformation
+190734	0	utility	no look
+190754	0	summon	no look
+190853	0	utility	its visual lasts 2000 ms
+190926	1	look	aura visual on the user, spell 368316 Infested Automa Core: model at attachment -1
+191891	1	transform	aura 56 of creature 187854, spell 371470 Professor Chirpsnide's Im-PECK-able Harpy Disguise
+191925	0	not on the realm	retail_toys_dropped.py
+191937	1	look	aura visual on the user, spell 44010 Starcatcher: model at attachment 21, model at attachment 22
+192099	0	utility	no look
+192443	0	utility	its visual lasts 3000 ms
+192485	0	summon	no look
+192495	0	utility	no look
+193032	0	world object	no look
+193033	0	utility	a remote control
+193476	0	world object	no look
+193478	0	chair	no look
+193588	0	hearthstone	no look
+194052	1	transform	aura 56 of creature 194400, spell 383503 Forlorn Funeral Pall
+194056	1	look	aura visual on the user, spell 383065 Snoozing with Duckie: model at attachment 1
+194057	0	chair	no look
+194058	0	chair	no look
+194059	0	world object	no look
+194060	0	world object	no look
+194885	0	summon	no look
+197719	0	summon	no look
+197961	1	look	aura visual on the user, spell 381736 Whelps on Strings: model at attachment -1
+197986	1	look	aura visual on the user, spell 381856 Murglasses: kit effect 1
+198039	0	summon	no look
+198090	0	utility	its visual lasts 3000 ms
+198156	0	summon	no look
+198173	0	world object	no look
+198206	0	summon	no look
+198227	1	look	aura visual on the user, spell 384585 Giggle Goggles: kit effect 1
+198264	0	summon	no look
+198402	0	world object	no look
+198409	1	transform	aura 56 of creature 194226, spell 383188 Personal Shell
+198428	0	mount or boat	no look
+198474	0	utility	no look
+198537	0	summon	no look
+198646	0	summon	no look
+198720	0	chair	no look
+198721	0	not on the realm	retail_toys_dropped.py
+198722	0	not on the realm	retail_toys_dropped.py
+198728	0	not on the realm	retail_toys_dropped.py
+198729	0	banner	no look
+198827	0	summon	no look
+198857	1	look	aura visual on the user, spell 385941 Escorting Lucky Duck: model at attachment -1
+199337	1	look	aura visual on the user, spell 387068 Bag of Furious Winds: model at attachment -1
+199554	0	world object	no look
+199649	0	world object	no look
+199650	0	world object	no look
+199767	0	not on the realm	retail_toys_dropped.py
+199768	0	banner	no look
+199769	0	banner	no look
+199770	0	banner	no look
+199771	0	banner	no look
+199830	0	summon	no look
+199892	0	world object	no look
+199894	0	summon	no look
+199896	0	summon	no look
+199897	0	chair	no look
+199899	0	world object	no look
+199900	0	world object	no look
+199902	1	look	aura visual on the user, spell 388275 Wayfinder's Compass: model at attachment -1
+200116	1	look	aura visual on the user, spell 388966 Everlasting Horn of Lavaswimming: kit effect 1
+200142	0	not on the realm	retail_toys_dropped.py
+200148	0	summon	no look
+200160	0	world object	no look
+200178	1	transform	aura 56 of creature 196769, spell 389075 Zombified
+200198	0	world object	no look
+200249	1	transform	aura 56 of creature 16372, spell 389324 Polymorph
+200469	1	transform	aura 56 of creature 197065, spell 389769 Disenchant Player
+200550	0	chair	no look
+200551	0	chair	no look
+200597	0	utility	its visual is on another unit (target 87)
+200628	0	summon	no look
+200630	0	hearthstone	no look
+200631	0	world object	no look
+200636	0	read	dead: cast and no look on this realm, retail's server script decides it
+200640	0	world object	no look
+200707	0	world object	no look
+200857	0	read	dead: cast and no look on this realm, retail's server script decides it
+200869	0	utility	no look
+200878	0	mount or boat	no look
+200926	0	utility	a remote control
+200960	1	transform	aura 56 of creature 176925, spell 392700 Seed of Renewed Souls
+200999	0	world object	no look
+201435	1	look	aura visual on the user, spell 393985 Shuffling Sands: model at attachment -1
+201815	0	not on the realm	retail_toys_dropped.py
+201927	1	look	aura visual on the user, spell 395705 Assorted Arcanocrystals: model at attachment -1
+201930	0	utility	no look
+201931	0	summon	no look
+201933	0	summon	no look
+202019	0	utility	its visual lasts 5000 ms
+202020	1	look	aura visual on the user, spell 396219 Chasing Storm: model at attachment -1
+202021	0	banner	no look
+202022	1	look	aura visual on the user, spell 396236 Yennu's Kite: model at attachment -1
+202042	1	look	aura visual on the user, spell 396358 Cooler Than You: kit effect 1
+202207	0	bobber	no look
+202253	0	read	dead: cast and no look on this realm, retail's server script decides it
+202261	0	summon	no look
+202283	1	look	aura visual on the user, spell 398404 Overcorrected: kit effect 1
+202309	0	utility	no look
+202360	0	world object	no look
+202711	1	look	aura visual on the user, spell 399041 Lost Compass: model at attachment -1
+202851	0	summon	no look
+202856	0	summon	no look
+202859	0	summon	no look
+202862	0	summon	no look
+202865	0	summon	no look
+203716	0	banner	no look
+203725	0	world object	no look
+203734	1	transform	aura 56 of creature 201907, spell 401540 Buried In Snow
+203757	0	not on the realm	retail_toys_dropped.py
+203852	1	transform	aura 56 of creature 202340, spell 402636 Vial of Spore-bound Essence
+204170	1	look	aura visual on the user, spell 403127 Clan Banner: model at attachment -1
+204220	1	look	aura visual on the user, spell 403491 Hraxian's Unbreakable Will: model at attachment -1, model at attachment 2
+204256	0	hologram	no look
+204257	0	hologram	no look
+204262	0	hologram	no look
+204389	0	world object	no look
+204405	0	summon	no look
+204675	1	look	aura visual on the user, spell 405634 Dragonriding Egg-cellence: model at attachment -1, model at attachment 17
+204686	1	look	aura visual on the user, spell 406069 Contained: kit effect 1, model at attachment 19
+204687	0	utility	its visual lasts 5000 ms
+204818	0	utility	no look
+205045	0	utility	no look
+205255	0	teleport	no look
+205418	1	look	aura visual on the user, spell 409891 Blazing Shadowflame Cinder: kit effect 12, model at attachment 34
+205419	0	summon	no look
+205463	0	summon	no look
+205688	0	world object	thrown: it lands on someone else
+205796	1	look	aura visual on the user, spell 410610 Molten Lava Pack: kit effect 1, model at attachment -1
+205904	1	transform	aura 56 of creature 205296, spell 410931 Vibrant Clacking Claw
+205908	0	summon	no look
+205936	0	utility	no look
+205963	0	world object	no look
+206008	0	banner	no look
+206038	0	world object	no look
+206043	0	world object	no look
+206195	0	teleport	no look
+206267	1	look	aura visual on the user, spell 412530 Obsidian Legend's Pennant: model at attachment 34
+206268	0	summon	no look
+206343	1	look	aura visual on the user, spell 412912 Crimson Legend's Pennant: model at attachment 34
+206347	0	read	dead: cast and no look on this realm, retail's server script decides it
+206565	0	not on the realm	retail_toys_dropped.py
+206696	1	look	aura visual on the user, spell 414103 Tricked-Out Thinking Cap: kit effect 1
+206993	1	look	aura visual on the user, spell 415089 Accelerated Time: kit effect 16, model at attachment -1
+207092	0	summon	no look
+207099	0	summon	no look
+207730	0	utility	no look
+208057	0	banner	no look
+208058	0	utility	no look
+208092	1	look	aura visual on the user, spell 419127 Flame Bearer: model at attachment 2
+208096	0	utility	no look
+208186	1	look	aura visual on the user, spell 418357 Boffins: model at attachment -1
+208415	1	look	aura visual on the user, spell 419271 Chronostasis: kit effect 1, model at attachment -1
+208421	0	read	dead: cast and no look on this realm, retail's server script decides it
+208433	0	banner	no look
+208658	0	read	dead: an aura 56 of no creature, its display on retail's server
+208704	0	hearthstone	no look
+208798	1	look	aura visual on the user, spell 421085 Summon Titan Disc: model at attachment -1
+208825	1	look	aura visual on the user, spell 421225 Plotting the Course: model at attachment -1
+208880	0	not on the realm	retail_toys_dropped.py
+208883	0	summon	no look
+209035	0	hearthstone	no look
+209052	0	summon	no look
+209858	0	utility	no look
+209859	0	world object	no look
+209944	1	look	aura visual on the user, spell 423865 Friendsurge Defenders: model at attachment -1
+210042	0	banner	no look
+210411	0	utility	furniture around the user
+210455	0	teleport	no look
+210467	0	summon	no look
+210497	1	look	aura visual on the user, spell 425994 Verdant Legend's Pennant: model at attachment 34
+210656	1	look	aura visual on the user, spell 426377 Festive Socks: model at attachment -1
+210725	1	look	aura visual on the user, spell 426679 Owl Post: model at attachment -1
+210864	0	summon	no look
+210974	1	look	aura visual on the user, spell 427779 Eyes For You Only: kit effect 1
+210975	0	summon	no look
+211424	0	banner	no look
+211788	0	teleport	no look
+211864	0	mount or boat	no look
+211869	1	look	aura visual on the user, spell 430508 Draconic Legend's Pennant: model at attachment 34
+211931	0	utility	no look
+211946	0	hearthstone	no look
+212337	0	teleport	no look
+212500	1	look	aura visual on the user, spell 431949 Delicate Silk Parasol: model at attachment 1
+212518	0	utility	no look
+212523	1	look	aura visual on the user, spell 431949 Delicate Silk Parasol: model at attachment 1
+212524	1	look	aura visual on the user, spell 431949 Delicate Silk Parasol: model at attachment 1
+212525	1	look	aura visual on the user, spell 431949 Delicate Silk Parasol: model at attachment 1
+215145	1	transform	aura 56 of creature 217846, spell 435792 Remembrance Stone
+215147	0	utility	its visual is on another unit (target 6)
+216881	0	not on the realm	retail_toys_dropped.py
+216887	0	not on the realm	retail_toys_dropped.py
+217723	1	costume	retail's server script: "don the wings", spell 440837
+217724	1	costume	retail's server script: "don the wings", spell 440839
+217725	1	costume	retail's server script: "don the wings", spell 440836
+217726	1	costume	retail's server script: "don the wings", spell 440838
+218112	0	chair	no look
+218128	0	banner	no look
+218308	1	look	aura visual on the user, spell 472725 Cracker: model at attachment 22
+218310	0	summon	no look
+219387	0	firework	no look
+219403	0	not on the realm	retail_toys_dropped.py
+220692	0	world object	no look
+220777	1	look	aura visual on the user, spell 447446 Cherry Blossom Trail: model at attachment -1
+221962	1	transform	aura 56 of creature 224771, spell 452311 Defective Escape Pod
+221964	1	look	aura visual on the user, spell 455023 Filmless Camera: model at attachment -1
+221966	0	summon	no look
+223146	0	world object	a world toy
+223312	0	utility	thrown: it lands on someone else
+224192	1	look	aura visual on the user, spell 451985 Practice Ravager: kit effect 1, model at attachment 19
+224251	0	world object	no look
+224552	1	look	aura visual on the user, spell 453163 Cave Spelunker's Torch: kit effect 1, model at attachment -1, model at attachment 19
+224554	1	look	aura visual on the user, spell 453193 Silver Linin' Scepter: kit effect 1, model at attachment -1, model at attachment 22
+224585	0	summon	no look
+224643	0	pet	its visual is on another unit (target 150)
+224783	0	not on the realm	retail_toys_dropped.py
+225347	0	utility	its visual lasts 5000 ms
+225547	1	look	aura visual on the user, spell 443689 Toxic Victory: model at attachment 5, model at attachment 6
+225556	0	summon	no look
+225641	1	transform	aura 56 of creature 226283, spell 455426 Illusive Kobyss Lure
+225659	1	look	aura visual on the user, spell 455494 Arathi Book Collection: kit effect 1, model at attachment -1
+225910	1	transform	aura 56 of creature 226964, spell 456572 Pileus Delight
+225933	1	look	aura visual on the user, spell 456798 Forged Legend's Pennant: model at attachment 34
+225969	0	banner	no look
+226191	0	pet	no look
+226373	0	read	dead: cast and no look on this realm, retail's server script decides it
+226519	0	utility	no look
+226810	1	transform	aura 56 of creature 228081, spell 459531 Infiltrator's Shroud
+227538	1	look	aura visual on the user, spell 460082 Unbound Legend's Pennant: model at attachment 34
+227539	1	look	aura visual on the user, spell 460083 Unbound Strategist's Pennant: model at attachment 34
+228413	1	look	aura visual on the user, spell 462145 Lampyridae Lure: model at attachment -1
+228698	0	summon	no look
+228705	1	transform	aura 56 of creature 229772, spell 462934 Aracnoshape
+228706	1	look	aura visual on the user, spell 462756 Stone and Rock: kit effect 1
+228707	0	summon	no look
+228789	1	look	aura visual on the user, spell 465642 Blizzard Bling: model at attachment -1, model at attachment 73
+228914	1	look	aura visual on the user, spell 462576 Arachnophile Spectacles: kit effect 1
+228940	0	hearthstone	no look
+228966	1	look	aura visual on the user, spell 463749 Starry-Eyed Goggles: kit effect 1
+229828	0	balloon	no look
+230727	1	look	aura visual on the user, spell 467285 Explosive Victory: model at attachment 5, model at attachment 6
+230850	0	world object	no look
+230924	1	look	aura visual on the user, spell 467730 Spotlight: model at attachment -1
+231064	1	costume	retail's server script: "Disguise yourself", spell 467987
+232301	0	banner	no look
+232302	0	banner	no look
+232303	0	banner	no look
+232304	0	not on the realm	retail_toys_dropped.py
+232305	0	banner	no look
+232306	0	banner	no look
+232307	0	banner	no look
+232308	0	not on the realm	retail_toys_dropped.py
+233202	1	transform	aura 56 of creature 234479, spell 473407 G.O.L.E.M Jr.
+233486	1	look	aura visual on the user, spell 474100 Hallowfall Supply Cache: model at attachment -1
+234473	0	chair	a world toy
+234950	0	world object	no look
+234951	0	world object	no look
+235015	1	look	aura visual on the user, spell 1215461 Awakened Supply Crate: model at attachment -1
+235016	0	teleport	no look
+235017	0	read	dead: an aura 56 of no creature, its display on retail's server
+235041	1	look	aura visual on the user, spell 1215495 Cyrce's Circlet: model at attachment -1, model at attachment 73
+235050	1	look	aura visual on the user, spell 1214519 Desk-in-a-Box: kit effect 1, model at attachment -1
+235220	1	look	aura visual on the user, spell 1216099 Fireworks Hat: kit effect 1
+235288	0	not on the realm	retail_toys_dropped.py
+235519	1	look	aura visual on the user, spell 1217166 Prized Legend's Pennant: model at attachment 34
+235669	0	not on the realm	retail_toys_dropped.py
+235670	0	not on the realm	retail_toys_dropped.py
+235671	0	not on the realm	retail_toys_dropped.py
+235672	0	not on the realm	retail_toys_dropped.py
+235799	0	utility	no look
+235801	0	mount or boat	no look
+235807	0	summon	no look
+236687	0	hearthstone	its visual lasts 5000 ms
+236749	0	utility	its visual lasts 5000 ms
+236751	0	utility	its visual lasts 5000 ms
+236769	0	world object	no look
+237345	0	bobber	no look
+237346	0	bobber	no look
+237347	0	bobber	no look
+237382	1	look	aura visual on the user, spell 1221382 Undermine Supply Crate: model at attachment -1
+238850	0	utility	no look
+238852	0	banner	no look
+239007	0	banner	no look
+239018	0	summon	no look
+239693	0	summon	no look
+242323	1	look	aura visual on the user, spell 1232024 Chowdar's Favorite Ribbon: model at attachment -1
+242520	0	balloon	no look
+242534	0	mount or boat	no look
+242636	1	look	aura visual on the user, spell 1233142 Astral Legend's Pennant: model at attachment 34
+243056	0	summon	no look
+243146	0	utility	its visual lasts 5000 ms
+243304	1	transform	aura 56 of creature 244559, spell 1235401 Jubilant Snowman
+244470	1	look	aura visual on the user, spell 1237584 Etheric Victory: model at attachment 5, model at attachment 6
+244792	0	summon	no look
+244888	0	utility	no look
+245567	0	read	dead: cast and no look on this realm, retail's server script decides it
+245580	0	summon	no look
+245631	1	transform	aura 56 of creature 236348, spell 1239480 Royal Visage
+245942	0	summon	no look
+245946	0	balloon	no look
+245970	0	hearthstone	no look
+246227	0	summon	no look
+246565	0	hearthstone	no look
+246903	1	look	aura visual on the user, spell 1244178 Guise of the Phase Diver: kit effect 1, kit effect 16, model at attachment -1
+246905	1	look	aura visual on the user, spell 1244099 Overtuned K'areshi Goggles: kit effect 1
+246907	1	look	aura visual on the user, spell 1244065 Broker Supply Crate: model at attachment -1
+246908	1	look	aura visual on the user, spell 1244013 K'areshi Supply Crate: model at attachment -1
+248485	0	summon	no look
+249468	0	world object	no look
+249713	0	read	dead: an aura 56 of no creature, its display on retail's server
+250319	1	look	aura visual on the user, spell 1250729 Shadowgrafted: kit effect 12, model at attachment -1
+250320	1	look	aura visual on the user, spell 1250731 Lightgrafted: model at attachment -1
+250722	0	summon	a world toy
+250974	1	look	aura visual on the user, spell 1251827 Akil'zon's Updraft: kit effect 12, model at attachment 19
+251491	0	pet	no look
+251633	0	summon	no look
+251903	1	look	aura visual on the user, spell 1253466 Holding a Potatoad: model at attachment 21
+252265	1	transform	aura 56 of creature 251887, spell 1254376 Hexed Potatoad
+253629	0	utility	no look
+254666	0	world object	no look
+256141	0	summon	no look
+256552	1	transform	aura 56 of creature 253946, spell 1260483 Verdant Rutaani Seed
+256881	1	transform	aura 56 of creature 254059, spell 1260784 Steward's Bauble
+256893	1	transform	aura 56 of creature 254071, spell 1260864 Wretched Dredger's Brand
+257736	0	hearthstone	no look
+258129	0	summon	no look
+258135	0	summon	no look
+258136	0	summon	no look
+258840	0	summon	no look
+258963	1	look	aura visual on the user, spell 1264273 Shroom Jumper's Parachute: model at attachment -1
+259084	0	utility	no look
+259240	1	look	aura visual on the user, spell 1264653 Wine Glass: model at attachment 1
+259335	0	utility	no look
+259899	0	world object	a world toy
+260170	0	utility	no look
+262431	0	world object	no look
+263198	0	utility	its visual lasts 3300 ms
+263244	0	utility	no look
+263489	0	teleport	no look
+263871	0	pet	no look
+263933	0	hearthstone	no look
+263975	0	not on the realm	retail_toys_dropped.py
+264313	0	not on the realm	retail_toys_dropped.py
+264367	0	hearthstone	no look
+264368	0	not on the realm	retail_toys_dropped.py
+264413	1	look	aura visual on the user, spell 1271973 Dominating Victory: model at attachment 5, model at attachment 6
+264414	0	summon	no look
+264517	0	banner	no look
+264666	1	transform	aura 56 of creature 257639, spell 1272272 Exangusihate
+264672	1	transform	aura 56 of creature 257665, spell 1272410 Voided
+264695	0	summon	no look
+264805	1	look	aura visual on the user, spell 1272576 Brann-O-Vision 3000: kit effect 1
+265100	0	hearthstone	no look
+266370	0	utility	no look
+267139	0	world object	a world toy
+267291	0	utility	no look
+267323	1	transform	aura 56 of creature 259197, spell 1280169 Troll Scroll of Rainbow Roll
+267456	1	look	aura visual on the user, spell 1280563 Holding Scoots: model at attachment 22
+267472	0	summon	no look
+268455	0	summon	no look
+268456	0	chair	no look
+268504	0	summon	no look
+268695	1	look	aura visual on the user, spell 1285910 Portrait Framing Mode: model at attachment -1
+268717	1	transform	aura 56 of creature 260345, spell 1283490 Pango Plating
+268728	1	transform	aura 56 of creature 260346, spell 1283502 Saptor Salve
+272287	0	summon	no look
+272339	0	banner	no look
+274730	0	summon	no look
+274817	1	look	aura visual on the user, spell 1295424 Gold Starfish: kit effect 12, model at attachment 1
+274921	1	transform	aura 56 of creature 265732, spell 1295623 Pearl of Jubilation
+274967	0	chair	no look
+275039	0	utility	no look
+275683	0	utility	no look
+275825	0	utility	no look
+275988	1	look	aura visual on the user, spell 1298433 Corrosive Victory: model at attachment 5, model at attachment 6
+276189	1	transform	aura 56 of creature 267575, spell 1298943 Dunduned
+276207	1	transform	aura 56 of creature 267626, spell 1298957 Maskuerade
+276229	0	summon	no look
+276258	0	utility	its visual is on another unit (target 150)
+276370	0	not on the realm	retail_toys_dropped.py
+276371	0	utility	no look
+276925	1	transform	aura 56 of creature 268496, spell 1301489 Idol of Ula'tek
+277954	0	utility	no look
+278557	0	utility	thrown: it lands on someone else
+279021	1	transform	aura 56 of creature 269968, spell 1305951 Forgotten Memento
+279052	1	look	aura visual on the user, spell 1303320 Ancient Amani Mask: model at attachment -1
+279054	1	transform	aura 56 of creature 269988, spell 1269487 Blue Water, Blue Sky
+279590	0	banner	no look
+280201	0	utility	no look
+280419	1	transform	aura 56 of creature 271558, spell 1308693 Cursed Badge of the Soulcoilers
+280541	0	summon	no look
+280820	1	look	aura visual on the user, spell 1309827 Blessed Victory: model at attachment 5, model at attachment 6
+280821	1	look	aura visual on the user, spell 1309828 Trail of Halazzi: model at attachment 19, model at attachment 47, model at attachment 48
+280822	1	look	aura visual on the user, spell 1309830 Nalorakk's Strength Charm: model at attachment 1, model at attachment 2
+280823	1	look	aura visual on the user, spell 1309831 Feathers of Akil'zon: model at attachment 1, model at attachment 2, model at attachment 21
+280825	1	look	aura visual on the user, spell 1309844 Rite of Jan'alai's Flame: model at attachment 55
+281136	0	hearthstone	its visual is on another unit (target 0)
+281615	0	hearthstone	no look
+284159	0	utility	no look
+284572	0	utility	no look
+286643	0	utility	no look

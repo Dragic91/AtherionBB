@@ -1,0 +1,841 @@
+# creature	index	display	scale	probability	name -- TrinityCore's TDB 1210.26091 (12.1.0), creature_template_model, sniffed from retail's realms (pipeline/tools/retail_transforms.py tdb)
+1108	0	843	1	1	Mistvale Gorilla
+1211	0	6921	1	1	Leper Gnome
+1211	1	6922	1	1	Leper Gnome
+1211	2	6923	1	1	Leper Gnome
+1211	3	6924	1	1	Leper Gnome
+3681	0	10045	1	100	Wisp
+3925	0	6823	1	0	Thistlefur Avenger
+13636	0	13730	1	0	Strange Snowman
+15631	0	11686	1	0	Spotlight
+15715	0	15679	1	1	Green Qiraji Battle Tank
+16372	0	856	1	2	Polymorphed Sheep
+16372	1	857	1	1	Polymorphed Sheep
+17258	0	17273	1	0	Purple Ogre Costume
+17299	0	16970	1	1	Crashin' Thrashin' Robot
+17299	1	21732	1	1	Crashin' Thrashin' Robot
+17299	2	21733	1	1	Crashin' Thrashin' Robot
+17299	3	21734	1	1	Crashin' Thrashin' Robot
+19644	0	19078	1	0	Image of Archmage Vargoth
+23423	0	20601	1	1	Arakkoa Illusion
+23423	1	17864	1	1	Arakkoa Illusion
+23423	2	20817	1	1	Arakkoa Illusion
+23506	0	21105	1	1	Broken Illusion
+25305	0	23523	1	1	Dancing Flames
+27664	0	25332	1	0	Crashin' Thrashin' Racer
+27864	0	9287	1	1	Fanggore Worg Disguise
+27870	0	24890	1	1	Wild Flower
+27870	1	24895	1	1	Wild Flower
+27870	2	24897	1	1	Wild Flower
+27870	3	24898	1	1	Wild Flower
+27989	0	11686	1	1	D.I.S.C.O.
+28267	0	25265	1	0	Coyote Spirit
+29370	0	26212	1	0	Stormforged Champion
+32584	0	25381	1	1	Wolvar Illusion
+32584	1	25638	1	1	Wolvar Illusion
+32584	2	25379	1	1	Wolvar Illusion
+32820	0	21774	1	1	Wild Turkey
+33404	0	28599	1	1	Wind-Up Train Wrecker
+34428	0	17192	1	1	MiniZep
+34632	0	29309	1	0	Ogre Pinata
+35567	0	29849	1	1	Spirit of Kalytha
+35646	0	29886	1	0	Wormhole
+39048	0	20365	1	0	Sylvanas' Lamenter
+39089	0	31299	1	1	Item: Frostborn Illusion
+39089	1	31300	1	1	Item: Frostborn Illusion
+39089	2	31301	1	1	Item: Frostborn Illusion
+39089	3	31302	1	1	Item: Frostborn Illusion
+40246	0	31756	1	0	Instant Statue Pedestal
+40281	0	25332	1	0	Crashin' Thrashin' Racer
+41979	0	32473	1	0	Naz'jar Honor Guard
+43929	0	44567	1	1	Blingtron 4000
+49634	0	1126	1	0	Puzzle Box of Yogg-Saron
+49634	1	11686	1	1	Puzzle Box of Yogg-Saron
+50052	0	36699	1	1	Burgy Blackheart
+51113	0	36611	1	1	Storm Scarab
+51113	1	36595	1	2	Storm Scarab
+51200	0	35543	1	0	Vision of the Naaru Invisible Stalker
+51268	0	35543	1	0	Sword Dance Invisible Stalker
+51337	0	11686	1	1	Mirror Image
+52686	0	229	1	1	Hitch Horse
+52697	0	26	1	1	Greedy Kobold
+52836	0	115886	1	1	Flame Cat Form
+53296	0	11686	1	1	Locket A Event Controller
+53296	1	22903	1	0	Locket A Event Controller
+53301	0	11686	1	1	Locket B Event Controller
+53301	1	22903	1	0	Locket B Event Controller
+53302	0	11686	1	1	Locket C Event Controller
+53302	1	22903	1	0	Locket C Event Controller
+53453	0	38340	1	0	Green Balloon
+53454	0	38341	1	0	Yellow Balloon
+53692	0	28397	1	1	Hyjal Fuzzy Wuzzy
+53692	1	28289	1	1	Hyjal Fuzzy Wuzzy
+53692	2	36620	1	1	Hyjal Fuzzy Wuzzy
+53692	3	28998	1	1	Hyjal Fuzzy Wuzzy
+54223	0	38691	1	1	Keg Pony
+54748	0	19939	1	0	Red Ogre Mage Costume
+54757	0	38925	1	0	Spurious Sarcophagus
+56083	0	38341	1	0	Yellow Balloon
+56194	0	45598	1	1	Infant Spider
+60383	0	41383	1	1	The Golden Banana
+61349	0	45941	1	1	Celestial Form
+61667	0	41885	1	0	Ruthers
+65027	0	44742	1	1	Mogu Warrior
+65079	0	44267	1	1	Salyin Warscout
+65096	0	44848	1	1	Helpful Wikky
+65298	0	41007	1	1	Silversage Incense
+65298	1	41008	1	1	Silversage Incense
+65310	0	39421	1	1	Turnip Punching Bag
+65310	1	41740	1	1	Turnip Punching Bag
+65325	0	75341	1	1	Puntable Marmot
+65334	0	43890	1	1	Shushen's Spittoon
+65387	0	41838	1	1	Totem of Harmony
+65409	0	43964	1	0	Jin Warmkeg's Brew
+65562	0	44295	1	1	Foxicopter
+65631	0	44483	1	100	Doctor Theolen Krastinov
+65903	0	11686	1	1	Mini Mana Bomb
+65934	0	31174	1	0	Rare 5.x - Item - Pandaren Firework Launcher Bunny
+65934	1	11686	1	1	Rare 5.x - Item - Pandaren Firework Launcher Bunny
+66374	0	45035	1	1	Anatomical Dummy
+66768	0	45436	1	0	Pandaren Scarecrow
+66945	0	31844	1	1	Meat Pile
+66945	1	45512	1	1	Meat Pile
+66945	2	45513	1	1	Meat Pile
+67615	0	11686	1	1	Stackable Stag
+67615	1	20324	1	0	Stackable Stag
+68309	0	31174	1	0	General Purpose Bunny JMF (Shard of Archstone)
+68309	1	46735	1	1	General Purpose Bunny JMF (Shard of Archstone)
+69069	0	48060	1	1	Living Fluid
+71342	0	48804	1	1	Jerry the Snail
+71500	0	3126	1	1	Snake
+71500	1	4440	1	1	Snake
+71500	2	35803	1	1	Snake
+71500	3	36580	1	1	Snake
+71920	0	40918	1	1	Cursed Hozen Swabby
+72371	0	51713	1	1	Moonfang Wolf Transform
+73731	0	9786	1	0	Dread Captain Genest
+73743	0	51507	1	1	Crashin' Thrashin' Flyer
+73781	0	51525	1	1	Warning Sign
+76637	0	64945	1	1	Crashin' Thrashin' Roller
+76638	0	64941	1	1	Crashin' Thrashin' Killdozer
+76640	0	64943	1	1	Crashin' Thrashin' Flamer
+76641	0	64942	1	1	Crashin' Thrashin' Cannon
+76642	0	64944	1	1	Crashin' Thrashin' Mortar
+76868	0	53503	1	1	Bladespire Gladiator
+76875	0	53504	1	1	Bloodmaul Gladiator
+76917	0	21955	1	0	<Personal Hologram>
+77789	0	57090	1	1	Blingtron 5000
+77938	0	16213	1	1	Deathweb Cocoon
+80682	0	55916	1	1	Nightmarish Hitching Post
+81205	0	29886	1	0	Wormhole
+81586	0	59105	1	1	Goren
+82076	0	59049	1	1	Bloodmane Shadowprowler
+83605	0	56825	1	1	Yggdrel Transform
+84785	0	58499	1	1	Star Chart
+85536	0	58943	1	0	Erinys
+85589	0	59660	1	1	Archimonde
+85873	0	31908	1	1	Burning Defender
+85947	0	59228	1	1	Pineapple Lounge Cushion
+85952	0	59229	1	1	Safari Lounge Cushion
+85953	0	59230	1	1	Zhevra Lounge Cushion
+85954	0	59232	1	1	Fuzzy Green Lounge Cushion
+86020	0	59297	1	1	Crashin' Thrashin' Shredder
+86490	0	59647	1	1	Wayfarer's Bonfire
+86916	0	60051	1	1	Spirit of Bashiok
+88007	0	60703	1	1	Gamon
+88009	0	60701	1	1	Millhouse Manastorm
+88241	0	60830	1	1	Mystery Keg
+88280	0	51525	1	1	Lilian's Warning Sign
+88443	0	31174	1	0	Firefury Totem
+88443	1	11686	1	1	Firefury Totem
+88499	0	60935	1	1	Whirlwind
+88528	0	60345	1	1	Goren \"Log\" Roller
+88687	0	57681	1	1	Sha'tari Defender
+88687	1	57682	1	1	Sha'tari Defender
+88693	0	61018	1	1	Botani Transform
+88776	0	24107	1	1	Gnomebulation
+88776	1	24113	1	1	Gnomebulation
+88776	2	24118	1	1	Gnomebulation
+88776	3	24123	1	1	Gnomebulation
+88939	0	61250	1	1	Star Chart Projector
+88940	0	61250	1	1	Missive Transmitter
+89139	0	60196	1	1	Kaliri Skyterror
+89140	0	60196	1	1	Kaliri Skyterror
+90196	0	62136	1	1	Lord Jaraxxus
+90281	0	62629	1	0	High Priest Ikzan
+90283	0	46174	1	1	Darkmoon Gazer
+90304	0	15382	1	1	Darkmoon Tonk
+90335	0	41343	1	0	Attraction Sign
+90335	1	11686	1	1	Attraction Sign
+90773	0	62119	1	1	Rukhmar Adherent
+90773	1	62120	1	1	Rukhmar Adherent
+90773	2	62121	1	1	Rukhmar Adherent
+90773	3	62122	1	1	Rukhmar Adherent
+91718	0	62577	1	1	Portable Audiophone
+93033	0	2835	1	1	Scavenging Mistclaw
+93076	0	63424	1	1	Captain Ironbeard
+94376	0	55416	1	1	Podling
+94376	1	55414	1	1	Podling
+94376	2	57545	1	1	Podling
+94592	0	62087	1	1	Blood Ritual Orb
+94606	0	2421	1	1	Eye of Kilrogg
+97329	0	65159	1	1	Spectral Spider
+98023	0	72622	1	1	Visage of the Vrykul
+98300	0	71056	1	1	Petrified Sand Piper
+98489	0	714	1	1	Shipwrecked Captive
+98895	0	66002	1	1	Love Seat
+98942	0	11686	1	1	Future You
+99441	0	70894	1	1	Thistleleaf Thorndancer
+99441	1	70895	1	1	Thistleleaf Thorndancer
+99441	2	70896	1	1	Thistleleaf Thorndancer
+99441	3	70897	1	1	Thistleleaf Thorndancer
+99461	0	64655	1	1	Legion Pocket Portal
+99478	0	64648	1	1	Innocent Looking Treasure Chest
+99489	0	66197	1	1	Never Ending Treasure
+99518	0	66207	1	1	Vision of Ysera
+99535	0	25017	1	1	Lonely Worn Doll
+99555	0	66230	1	1	Moonfeather Statue
+99572	0	63609	1	1	Thundering Sablehoof Disguise
+99572	1	63606	1	1	Thundering Sablehoof Disguise
+99973	0	64304	1	1	Whitewater Carp
+100150	0	6302	1	1	Rabbit
+100150	1	328	1	1	Rabbit
+100151	0	64016	1	1	Squirrel
+100151	1	42744	1	1	Squirrel
+100152	0	64016	1	1	Squirrel
+100152	1	42744	1	1	Squirrel
+100153	0	58380	1	1	Rabbit
+100153	1	4626	1	1	Rabbit
+101925	0	32123	1	1	Gilblin Illusion
+106378	0	51370	1	1	Serpent Ward
+107513	0	70125	1	1	Pet Bed
+110982	0	71676	1	1	Suspicious Crate
+111795	0	71919	1	1	Greater Sparring Partner
+112330	0	72038	1	1	Pocket Fel Spreader
+112875	0	72389	1	0	Lava Fountain Totem
+113065	0	70043	1	1	Nightborne Citizen
+113065	1	70029	1	1	Nightborne Citizen
+113065	2	70030	1	1	Nightborne Citizen
+113065	3	70044	1	1	Nightborne Citizen
+113066	0	70048	1	1	Nightborne Citizen
+113066	1	70025	1	1	Nightborne Citizen
+113066	2	70026	1	1	Nightborne Citizen
+113066	3	70049	1	1	Nightborne Citizen
+113068	0	68743	1	1	Fal'dorei Webmistress
+114111	0	73869	1	1	Love Boat
+114281	0	62066	1	1	Flight Master's Mount
+114582	0	44538	1	1	Celestial Human Illusion
+114652	0	47755	1	1	Personal Murloc Egg
+114846	0	73493	1	1	Kaldorei Light Globe
+114847	0	73495	1	1	Mana Basin
+115296	0	64480	1	1	Wyrmtongue
+116213	0	74102	1	1	Memory Cube
+116369	0	11686	1	0	Simulacra
+117319	0	74506	1	1	Red Dragon Head
+117320	0	74507	1	1	Red Dragon Body
+117321	0	74508	1	1	Red Dragon Tail
+118191	0	31174	1	2	Adopted Puppy
+118191	1	44819	1	1	Adopted Puppy
+118191	2	44820	1	2	Adopted Puppy
+118191	3	44821	1	1	Adopted Puppy
+118791	0	74892	1	1	Sturdy Love Fool
+121287	0	76403	1	1	Miniature Legion Command Ship
+121527	0	76386	1	100	Devlynn Styx
+121716	0	76245	1	1	Warden
+121716	1	76246	1	1	Warden
+121716	2	76248	1	1	Warden
+121716	3	76247	1	1	Warden
+121762	0	76543	1	1	Pilfered Sweeper
+121865	0	11611	1	1	Trogg
+121865	1	976	1	1	Trogg
+121865	2	765	1	1	Trogg
+121865	3	4905	1	1	Trogg
+123749	0	74510	1	1	Horse Head
+123750	0	74511	1	1	Horse Tail Costume
+125119	0	78334	1	1	Barrel of Bandanas
+125120	0	78335	1	1	Barrel of Eyepatches
+126591	0	78997	1	1	Trawler Totem
+126901	0	63674	1	1	Sidewinder
+126901	1	85248	1	1	Sidewinder
+127971	0	79710	1	1	Wyrmtongue Collector
+128222	0	79837	1	1	Spire of Spite
+128236	0	79844	1	1	Felburst Micro-Artillery
+128391	0	79891	1	1	S.F.E. Interceptor
+129633	0	80761	1	1	Unmasked Witch
+129633	1	80763	1	1	Unmasked Witch
+129633	2	80764	1	1	Unmasked Witch
+130077	0	79014	1	0.5	Hermit Crab
+130077	1	80264	1	0.5	Hermit Crab
+132902	0	32087	1	1	Oomgut Transform
+132902	1	32090	1	1	Oomgut Transform
+132902	2	32089	1	1	Oomgut Transform
+132902	3	32088	1	1	Oomgut Transform
+132902	4	37141	1	1	Oomgut Transform
+132902	5	32093	1	1	Oomgut Transform
+132902	6	32096	1	1	Oomgut Transform
+132902	7	32095	1	1	Oomgut Transform
+132902	8	32094	1	1	Oomgut Transform
+132902	9	87994	1	1	Oomgut Transform
+132902	10	32102	1	1	Oomgut Transform
+132902	11	32100	1	1	Oomgut Transform
+132902	12	32099	1	1	Oomgut Transform
+132902	13	32113	1	1	Oomgut Transform
+132902	14	32116	1	1	Oomgut Transform
+132902	15	32115	1	1	Oomgut Transform
+132902	16	32114	1	1	Oomgut Transform
+132969	0	68512	1	1	Katy Stampwhistle
+137406	0	36585	1	0	Horned Lizard
+137406	1	36598	1	0	Horned Lizard
+137924	0	136678	1	1	Shell Game
+139198	0	53781	1	1	Croaking Toad
+139198	1	53782	1	1	Croaking Toad
+139198	2	54643	1	1	Croaking Toad
+139198	3	57495	1	1	Croaking Toad
+139204	0	86194	1	1	Dance of the Dead
+143119	0	38854	1	1	Gnoll Target Dummy
+143120	0	38857	1	1	Target Barrel
+143125	0	46458	0.4	1	Party Totem
+143222	0	81277	1	1	Wandering Soul
+143222	1	88427	1	1	Wandering Soul
+143222	2	88428	1	1	Wandering Soul
+143222	3	88429	1	1	Wandering Soul
+143222	4	81278	1	1	Wandering Soul
+143222	5	88430	1	1	Wandering Soul
+143222	6	88431	1	1	Wandering Soul
+143222	7	88432	1	1	Wandering Soul
+143222	8	81205	1	1	Wandering Soul
+143222	9	88433	1	1	Wandering Soul
+143573	0	74847	0.7	0	Toy Mouse
+143666	0	33559	1	0	Spirit Visual
+143666	1	21072	1	1	Spirit Visual
+143703	0	37806	0.75	0	Witherbark Gong
+143744	0	87976	0.75	1	Toy Siege Tower
+143749	0	87977	0.75	1	Toy War Machine
+144025	0	88125	1	1	Orgrimmar Hero's War Banner
+144026	0	88126	1	1	Stormwind Champion's War Banner
+144261	0	41083	1	1	Hozen
+144261	1	78767	1	1	Hozen
+144261	2	76947	1	0.1	Hozen
+144261	3	41724	1	1	Hozen
+144262	0	88011	1	1	Hozen
+144262	1	88009	1	1	Hozen
+144262	2	88016	1	0.1	Hozen
+144262	3	88012	1	1	Hozen
+144503	0	84249	0.6	1	Vulpera Banner
+146087	0	89290	0.8	1	Rhan'ka's Cauldron
+147018	0	89489	1	1	Blue Dragon Head
+147019	0	89490	1	1	Green Dragon Head
+147020	0	89491	1	1	Blue Dragon Body
+147021	0	89492	1	1	Green Dragon Body
+147022	0	89493	1	1	Blue Dragon Tail
+147023	0	89494	1	1	Green Dragon Tail
+148048	0	88960	1	2	Brigade Member
+148048	1	88962	1	2	Brigade Member
+148048	2	88307	1	2	Brigade Member
+148048	3	86123	1	2	Brigade Member
+148048	4	57227	1	1	Brigade Member
+148048	5	76222	1	1	Brigade Member
+148048	6	84292	1	1	Brigade Member
+148794	0	90027	1	1	Baby Zandalari Raptor
+148794	1	90031	1	1	Baby Zandalari Raptor
+148794	2	90028	1	1	Baby Zandalari Raptor
+148794	3	90029	1	1	Baby Zandalari Raptor
+148794	4	90030	1	1	Baby Zandalari Raptor
+149189	0	86461	2	1	Cranky Crab
+149447	0	90345	1	1	Glaive Tosser
+149448	0	90346	1	1	Blight Bomber
+149596	0	75007	1	1	Ethereal Transmorpher
+149640	0	328	1	0	Spinning
+149640	1	70050	1	1	Spinning
+149646	0	328	1	0	Spinning
+149646	1	70050	1	1	Spinning
+149830	0	32497	0.3	0	Proudmoore Music Box
+149865	0	90552	1	1	Bewitching Tea Set
+149876	0	90570	0.5	0	Goldtusk Inn Breakfast Buffet
+149954	0	76142	0.6	1	Pufferfish
+151583	0	91202	1	1	Secret Fish
+152121	0	91526	1	1	Hyper-Compressed Ocean
+153897	0	92505	1.2	1	Blingtron 7000
+154081	0	91118	1	1	First Squadron Bomber
+154818	0	92155	1	1	Judgment of Mechagon
+155431	0	92508	1	1	Display Base: Mechagon
+155896	0	92513	1	1	Unshackled
+155896	1	92512	1	1	Unshackled
+155896	2	92511	1	1	Unshackled
+155896	3	91369	1	1	Unshackled
+155896	4	32123	1	1	Unshackled
+155896	5	32122	1	1	Unshackled
+155896	6	32121	1	1	Unshackled
+155896	7	31982	1	1	Unshackled
+155897	0	92514	1	1	Ankoan
+155897	1	92515	1	1	Ankoan
+155897	2	92516	1	1	Ankoan
+155897	3	92517	1	1	Ankoan
+155897	4	92518	1	1	Ankoan
+155897	5	92519	1	1	Ankoan
+155897	6	92520	1	1	Ankoan
+155897	7	92521	1	1	Ankoan
+155897	8	92522	1	1	Ankoan
+155897	9	92523	1	1	Ankoan
+155897	10	92524	1	1	Ankoan
+155897	11	92525	1	1	Ankoan
+155897	12	92526	1	1	Ankoan
+155897	13	92527	1	1	Ankoan
+155897	14	92528	1	1	Ankoan
+155897	15	92529	1	1	Ankoan
+156051	0	91102	0.1	1	Flopping Fish
+156051	1	91101	0.1	1	Flopping Fish
+156051	2	91100	0.1	1	Flopping Fish
+156051	3	91099	0.1	1	Flopping Fish
+156051	4	91098	0.1	1	Flopping Fish
+156051	5	91097	0.1	1	Flopping Fish
+156051	6	91096	0.1	1	Flopping Fish
+156051	7	91095	0.1	1	Flopping Fish
+156051	8	91094	0.1	1	Flopping Fish
+156051	9	91093	0.1	1	Flopping Fish
+156051	10	91092	0.1	1	Flopping Fish
+156051	11	91091	0.1	1	Flopping Fish
+156051	12	91090	0.1	1	Flopping Fish
+156051	13	91089	0.1	1	Flopping Fish
+156051	14	91088	0.1	1	Flopping Fish
+156052	0	92597	0.6	1	Shirakess Warning Sign
+156074	0	92601	1	0	Memento of the Deeps
+156086	0	92605	0.35	1	Underlight Sealamp
+156286	0	92868	1	1	Mogu Transform
+156286	1	92880	1	1	Mogu Transform
+156286	2	92874	1	1	Mogu Transform
+156286	3	92871	1	1	Mogu Transform
+158455	0	93522	1	1	Crashin' Thrashin' Battleship
+158459	0	93523	1	1	Crashin' Thrashin' Juggernaught
+163068	0	94231	2	1	Rotten Apple
+163068	1	94232	2	1	Rotten Apple
+163441	0	95179	0.5	1	Coifcurl's Close Shave Kit
+166086	0	100400	1	1	Ravenous Slime
+169501	0	29886	1	0	Shadowlands Wormhole
+171122	0	99925	1	1	Burdened Soul
+171248	0	97518	1	1	Floofa
+173467	0	94055	1	1	Necrotic Acolyte
+173672	0	96208	1	1	Skeletal Soldier
+174087	0	98480	1	1	Ruffle
+174859	0	96239	1	1	Slime Giant
+174859	1	96240	1	1	Slime Giant
+174859	2	96241	1	1	Slime Giant
+174859	3	96242	1	1	Slime Giant
+174859	4	96243	1	1	Slime Giant
+175142	0	96515	1.15	1	Racing Wheelbarrow
+175219	0	94615	0.4	1	Vulgarity Arbiter
+175221	0	92410	1	1	Mawsworn
+175221	1	92411	1	1	Mawsworn
+175221	2	92412	1	1	Mawsworn
+175221	3	92413	1	1	Mawsworn
+175221	4	92414	1	1	Mawsworn
+175221	5	92415	1	1	Mawsworn
+175221	6	92416	1	1	Mawsworn
+175221	7	92417	1	1	Mawsworn
+175221	8	92418	1	1	Mawsworn
+175442	0	99668	1	1	Battlecry of Krexus
+175551	0	94282	1	1	Stonewrought Sentry
+175569	0	23980	1	0	Aspirant's Stretcher
+175569	1	24964	1	1	Aspirant's Stretcher
+175581	0	94278	0.5	1	Fleeting Memory
+175582	0	99948	1	1	Soothing Vesper
+175588	0	92915	1	1	Acrobatic Steward
+175588	1	91896	1	1	Acrobatic Steward
+175588	2	96576	1	1	Acrobatic Steward
+175588	3	96577	1	1	Acrobatic Steward
+175647	0	99911	1	1	Experimental Slime
+175647	1	99912	1	1	Experimental Slime
+175647	2	99915	1	1	Experimental Slime
+175647	3	99913	1	1	Experimental Slime
+175647	4	99014	1	1	Experimental Slime
+175665	0	94221	1	1	Gormling
+175679	0	100008	1	1	Infested Arachnid Casing
+176673	0	101182	1	1	Korthian Attendant
+176673	1	101766	1	1	Korthian Attendant
+176925	0	100634	1	1	Soulshape
+178606	0	98628	1	1	Ardenweald Fuzzy Wuzzy
+178606	1	99697	1	1	Ardenweald Fuzzy Wuzzy
+178606	2	98623	1.15	1	Ardenweald Fuzzy Wuzzy
+179325	0	101290	0.5	1	Doomwalker Trophy Stand
+179626	0	52318	1	0	Anima Hoard
+179626	1	11686	2	1	Anima Hoard
+179757	0	81664	0.4	1	Elusive Pet Treat
+179901	0	101738	0.3	1	Minigrue
+179941	0	39353	1	1	Personal Ball and Chain
+180048	0	97411	0.9	1	Heart of a Shade
+180054	0	101527	1.2	2	Haunting Shade
+180054	1	101526	1.8	3	Haunting Shade
+180054	2	101526	3	1	Haunting Shade
+180086	0	33559	1	0	Severed Shadow
+180086	1	39810	1	1	Severed Shadow
+180120	0	92678	0.5	1	Vesper of Harmony
+180121	0	92679	0.375	1	Vesper of Clarity
+180122	0	92680	0.25	1	Vesper of Faith
+180453	0	101685	1	1	Jailer's Cage
+180464	0	101682	1	1	Jailer's Deluxe Cell
+180479	0	15092	1.4	0	Generic - Empty Bunny
+180479	1	11686	1	1	Generic - Empty Bunny
+180547	0	101635	1	1	Rockin' Rollin' Customizer Racer
+180570	0	53749	0.7	0	[DND] Console and Emitter Holder
+180570	1	16925	1	1	[DND] Console and Emitter Holder
+180947	0	102004	0.5	1	Doomwalker Trophy Stand
+181216	0	102114	0.8	1	Darkmoon Dance Floor
+181445	0	103058	1	1	Containment Trap
+181826	0	102568	1	1	Tormented Banner of the Opportune
+182103	0	103066	1	1	Mortis Mover
+182459	0	103372	1	1	Encrypted Banner of the Opportune
+182461	0	103384	1	1	Shrouded Banner of the Opportune
+183727	0	92396	1	0	Brewfest Chowdown Trophy
+185429	0	105536	1	1	Singing Circle
+185567	0	105515	1.25	0	Nascent Prototype
+185686	0	105474	0.7	1	Specimen Container
+185697	0	105474	0.7	1	Specimen Container
+185698	0	105474	0.7	1	Specimen Container
+185699	0	105474	0.7	1	Specimen Container
+185700	0	105474	0.7	1	Specimen Container
+185701	0	105474	0.7	1	Specimen Container
+187854	0	104851	1.5	1	Chef Fry-Aerie
+189951	0	107044	1	1	Stored Wisdom Device
+191909	0	108950	1	1	Tuskarr Beanbag
+193182	0	108105	1	1	Artisan's Sign
+193736	0	107289	1	1	Appreciative Critter
+193736	1	107290	0.8	1	Appreciative Critter
+193736	2	100230	1	1	Appreciative Critter
+193736	3	106517	1	1	Appreciative Critter
+194226	0	105964	1	1	Personal Shell
+194400	0	108530	1	1	Forlorn Funeral Pall
+194793	0	108683	0.7	1	Ornate Dragon Statue
+194993	0	108726	0.3	1	Environmental Emulator
+195145	0	108434	0.3	1	Magical Snow Sled
+195323	0	108845	0.3	1	Centralized Precipitation Emitter
+195387	0	107273	1.1	1	Taivan
+195667	0	109725	1	0	Wyrmhole
+195880	0	104534	1	2	Roaming Rocks
+195880	1	104533	1	2	Roaming Rocks
+195880	2	104532	1	1	Roaming Rocks
+195980	0	109046	1	1	Cushion of Time Travel
+196013	0	109053	1	1	Cold Cushion
+196394	0	106442	1	1	Tuskarr Training Dummy
+196406	0	36372	1	0	Rubbery Fish Head
+196406	1	69732	0.75	1	Rubbery Fish Head
+196764	0	11686	1	1	Self
+196769	0	1202	1	1	Zombified
+196769	1	1200	1	1	Zombified
+196769	2	1201	1	1	Zombified
+196769	3	2676	1	1	Zombified
+196769	4	1197	1	1	Zombified
+196769	5	1198	1	1	Zombified
+196769	6	84195	1	1	Zombified
+196769	7	92691	1	1	Zombified
+196769	8	92692	1	1	Zombified
+196769	9	92693	1	1	Zombified
+196769	10	109296	1	1	Zombified
+196769	11	109297	1	1	Zombified
+196769	12	109298	1	1	Zombified
+196769	13	109299	1	1	Zombified
+196803	0	108197	1	1	Primalist Prison
+196803	1	109305	0.75	1	Primalist Prison
+196803	2	109306	0.75	1	Primalist Prison
+196803	3	109307	0.75	1	Primalist Prison
+197065	0	109414	1	1	Dust Pile
+197280	0	109489	0.5	1	Very Comfortable Pelt
+197289	0	109494	0.7	1	Comfortable Pile of Pelts
+197329	0	109512	0.5	1	Ohuna Perch
+197500	0	52318	1	0	Somewhat-Stable Arcana
+197500	1	11686	2	1	Somewhat-Stable Arcana
+197547	0	25204	1	1	Obsidian Egg Clutch
+197811	0	109750	1	1	Armoire of Endless Cloaks
+197811	1	11686	1	0	Armoire of Endless Cloaks
+197947	0	108434	0.25	1	Tuskarr Tug Sled
+198014	0	109797	1	1	Wheeled Floaty Boaty
+198147	0	71611	1	1	Super Shellkhan Gang
+199047	0	112284	1	1	Maiev
+199054	0	106909	1	1	Fisherman's Folly
+199057	0	110513	1	1	Black Dragon's Challenge Dummy
+200032	0	110960	1	1	Boss
+200350	0	114420	1	1	Sneed
+200391	0	111084	1	1	Gnoll Tent
+200404	0	111097	1	1	Market Tent
+200406	0	111099	1	1	Dragonscale Expedition's Expedition Tent
+200961	0	112316	1	1	Night Elf Huntress
+200966	0	112319	1	1	Stonehoof Tauren
+200969	0	112322	1	1	Undead Ghoul
+200972	0	112325	1	1	Murloc
+200975	0	112328	1	1	Whelp Egg
+201798	0	111503	1	1	Thundering Banner of the Aspects
+201907	0	111384	0.2	1	Pile of Snow
+202340	0	88121	1	1	Overgrown Skeleton
+202736	0	111698	0.35	1	Visage Stand
+202741	0	111698	0.35	1	Visage Stand
+202753	0	111698	0.35	1	Visage Stand
+203158	0	111821	1	1	Stuffed Bear
+204974	0	112370	0.4	1	Dinn's Drum
+205270	0	112514	0.1	1	Wisdom of Senegos
+205296	0	112407	1	1	Vibrant Clacking Claw
+205296	1	112523	1	1	Vibrant Clacking Claw
+205296	2	112524	1	1	Vibrant Clacking Claw
+205296	3	112525	1	1	Vibrant Clacking Claw
+205398	0	112581	1	1	Molten Ritual
+205879	0	38804	1	1	Ethereal Warpweaver
+208477	0	113602	1	1	Smoldering Banner of the Aspects
+209850	0	113957	1	1	Tyr's Guard Titan Disc
+209920	0	113972	1	0	Racing Ring
+209920	1	16925	1	1	Racing Ring
+210154	0	114035	1	1	Portable Party Platter
+210171	0	114178	1	1	Sandbox Storm Gryphon
+210526	0	114317	1	1	Brew Barrel
+210898	0	114425	0.2	0	Festive Pepe
+212150	0	65967	0.5	1	Magical Murloc Monument
+213113	0	115285	0.85	1	Improvised Leafbed
+213454	0	108726	0.3	1	Date Simulation Modulator
+214220	0	115934	1	1	Dreaming Banner of the Aspects
+214956	0	115695	1	1	Exquisite Love Boat
+214993	0	116280	0.9	0	Game Table
+217846	0	117236	1	1	Gravestone
+218978	0	117639	0.6	1	Swarthy Warning Sign
+220620	0	118153	1	1	Draconic Banner of the Aspects
+221183	0	118572	2	1	Barrel of Fireworks
+223342	0	109725	1	0	Khaz Algar Wormhole
+224624	0	11686	1	1	You
+224624	1	22903	1	0	You
+224771	0	120107	1	1	Defective Escape Pod
+224771	1	120108	1	1	Defective Escape Pod
+224771	2	120109	1	1	Defective Escape Pod
+225414	0	120303	1	1	Buttercup Hologram
+226220	0	102521	1.5	1	Icarus
+226283	0	115492	1	1	Kobyss
+226283	1	115491	1	1	Kobyss
+226283	2	115488	1	1	Kobyss
+226283	3	115487	1	1	Kobyss
+226283	4	115483	1	1	Kobyss
+226283	5	115482	1	1	Kobyss
+226283	6	115479	1	1	Kobyss
+226283	7	115478	1	1	Kobyss
+226283	8	115473	1	1	Kobyss
+226283	9	115472	1	1	Kobyss
+226283	10	115469	1	1	Kobyss
+226283	11	115468	1	1	Kobyss
+226283	12	115465	1	1	Kobyss
+226283	13	115464	1	1	Kobyss
+226283	14	115461	1	1	Kobyss
+226283	15	115460	1	1	Kobyss
+226283	16	115459	1	1	Kobyss
+226283	17	115458	1	1	Kobyss
+226283	18	115455	1	1	Kobyss
+226283	19	115454	1	1	Kobyss
+226283	20	115451	1	1	Kobyss
+226283	21	115450	1	1	Kobyss
+226283	22	115447	1	1	Kobyss
+226283	23	115446	1	1	Kobyss
+226283	24	115443	1	1	Kobyss
+226283	25	115442	1	1	Kobyss
+226283	26	115439	1	1	Kobyss
+226283	27	115438	1	1	Kobyss
+226283	28	115435	1	1	Kobyss
+226283	29	115434	1	1	Kobyss
+226283	30	115431	1	1	Kobyss
+226283	31	115430	1	1	Kobyss
+226283	32	115428	1	1	Kobyss
+226283	33	115426	1	1	Kobyss
+226283	34	115424	1	1	Kobyss
+226283	35	115419	1	1	Kobyss
+226283	36	115417	1	1	Kobyss
+226283	37	115415	1	1	Kobyss
+226283	38	115413	1	1	Kobyss
+226283	39	115411	1	1	Kobyss
+226283	40	115410	1	1	Kobyss
+226964	0	119251	1	1	Fungarian
+226964	1	115218	1	1	Fungarian
+226964	2	115217	1	1	Fungarian
+226964	3	115216	1	1	Fungarian
+226964	4	115215	1	1	Fungarian
+226964	5	115214	1	1	Fungarian
+226964	6	115213	1	1	Fungarian
+226964	7	115212	1	1	Fungarian
+226964	8	115211	1	1	Fungarian
+226964	9	115210	1	1	Fungarian
+226964	10	115209	1	1	Fungarian
+226964	11	115208	1	1	Fungarian
+226964	12	115207	1	1	Fungarian
+226964	13	115206	1	1	Fungarian
+226964	14	115205	1	1	Fungarian
+226964	15	115204	1	1	Fungarian
+226964	16	115202	1	1	Fungarian
+226964	17	115201	1	1	Fungarian
+226964	18	115200	1	1	Fungarian
+226964	19	115199	1	1	Fungarian
+226964	20	115198	1	1	Fungarian
+226964	21	115197	1	1	Fungarian
+226964	22	115196	1	1	Fungarian
+226964	23	115195	1	1	Fungarian
+226964	24	115194	1	1	Fungarian
+226964	25	115192	1	1	Fungarian
+226964	26	115190	1	1	Fungarian
+226964	27	114563	1	1	Fungarian
+226964	28	114562	1	1	Fungarian
+228081	0	124738	1	1	Ethereum Void Reaper
+228081	1	123949	1	1	Ethereum Void Reaper
+228081	2	125914	1	1	Ethereum Void Reaper
+229637	0	114092	1.6	1	Lil Wick
+229693	0	117240	1	1	Trial of Burning Light
+229772	0	118286	1	1	Spider
+229772	1	118292	1	1	Spider
+229772	2	118293	1	1	Spider
+229772	3	118283	1	1	Spider
+229772	4	118276	1	1	Spider
+229772	5	118290	1	1	Spider
+229772	6	118295	1	1	Spider
+229772	7	118284	1	1	Spider
+229772	8	118289	1	1	Spider
+229772	9	118278	1	1	Spider
+229772	10	118291	1	1	Spider
+229772	11	118281	1	1	Spider
+229772	12	118285	1	1	Spider
+229772	13	118287	1	1	Spider
+229772	14	119763	0.4	1	Spider
+229772	15	118294	1	1	Spider
+231372	0	83608	1	0	Anniversary Balloons
+231372	1	122842	1.5	1	Anniversary Balloons
+232267	0	126958	1	1	Delve-o-Bot 7001
+232549	0	38347	1.1	0	Relaxing Lawn Chair
+233144	0	123650	1	1	Tempered Banner of the Algari
+233145	0	123654	1	1	Prized Banner of the Algari
+233146	0	123655	1	1	Unbound Banner of the Algari
+233147	0	123655	1	1	[Season] Banner of the Algari
+233148	0	123656	1	1	Forged Champion's Prestigious Banner
+233149	0	123658	1	1	Prized Champion's Prestigious Banner
+233150	0	123659	1	1	Astral Champion's Prestigious Banner
+233151	0	123659	1	1	[Season] Champion's Prestigious Banner
+234479	0	124464	1	1	G.O.L.E.M. Jr.
+234479	1	124467	1	1	G.O.L.E.M. Jr.
+234479	2	124468	1	1	G.O.L.E.M. Jr.
+234479	3	124471	1	1	G.O.L.E.M. Jr.
+234479	4	124470	1	1	G.O.L.E.M. Jr.
+234479	5	124469	1	1	G.O.L.E.M. Jr.
+236348	0	121918	1	1	Arthas Menethil
+237586	0	124173	2.5	1	Box of Puntables
+237883	0	35312	1	1	Market Stall
+240220	0	127527	1	1	Winner's Podium
+241494	0	127931	0.75	1	Flame's Radiance Banner
+242136	0	128392	1	1	Courier Lynx
+242136	1	128418	1	1	Courier Lynx
+242136	2	128417	1	1	Courier Lynx
+243246	0	128948	1	1	Festival Hot Air Balloon
+244139	0	129163	2	1	Mana-Bound Ethergate
+244559	0	138600	2.2	1	Jubilant Snowman
+244559	1	138599	2.2	1	Jubilant Snowman
+244559	2	138598	2.2	1	Jubilant Snowman
+244559	3	138597	2.2	1	Jubilant Snowman
+244559	4	138596	2.2	1	Jubilant Snowman
+244561	0	124173	1	0	Mischievous Present
+245374	0	129643	1	1	Ethereal Brannmorpher
+245763	0	109622	0.2	1	Rolling Snowball
+246037	0	129958	1	1	Sea-Blessed Shrine
+246042	0	129910	1	0	Brewer's Balloon
+246171	0	131280	0.5	1	Lightning-Blessed Spire
+247940	0	131336	1	1	Jade Monument
+248783	0	143023	1	0	Midnight Wormhole
+249056	0	35312	1	1	K'areshi Stall
+251069	0	128490	0.8	1	Dundun
+251887	0	128024	1	1	Potatoad
+251887	1	128022	1	1	Potatoad
+251887	2	128026	1	1	Potatoad
+251887	3	128025	1	1	Potatoad
+251887	4	128023	1	1	Potatoad
+253016	0	137713	1	1	Exodar Replica
+253791	0	137922	0.6	1	Fortune's Waving Cat
+253946	0	137957	1	1	Har'mara Rutaani
+253946	1	137958	1	1	Har'mara Rutaani
+253946	2	137959	1	1	Har'mara Rutaani
+253946	3	137960	1	1	Har'mara Rutaani
+254059	0	92915	1	1	Steward
+254059	1	91896	1	1	Steward
+254059	2	96576	1	1	Steward
+254059	3	96577	1	1	Steward
+254071	0	100712	1	1	Dredger
+254071	1	93612	1	1	Dredger
+254071	2	98057	1	1	Dredger
+254071	3	93614	1	1	Dredger
+254150	0	138041	1	1	Mad Mage
+254652	0	138321	1	1	Gilded Coil Spire
+254655	0	138331	1	1	Azure Thunder Coil Pillar
+255051	0	138607	0.5	1	Gilded Fountain
+257541	0	115505	1	1	Brann Bronzebeard
+257639	0	31171	1	1	Exanguished Corpse
+257665	0	140345	1	1	Voided Corpse
+257683	0	140351	1	1	Void Mail
+259197	0	141270	1	1	Supporter
+259197	1	141269	1	1	Supporter
+259197	2	141268	1	1	Supporter
+259197	3	141265	1	1	Supporter
+259197	4	141264	1	1	Supporter
+259197	5	141263	1	1	Supporter
+259197	6	141262	1	1	Supporter
+259197	7	141261	1	1	Supporter
+259197	8	141260	1	1	Supporter
+259197	9	141259	1	1	Supporter
+259197	10	141258	1	1	Supporter
+259197	11	141257	1	1	Supporter
+259197	12	141256	1	1	Supporter
+259197	13	141255	1	1	Supporter
+259197	14	141254	1	1	Supporter
+259197	15	141253	1	1	Supporter
+259197	16	141252	1	1	Supporter
+259197	17	141251	1	1	Supporter
+259197	18	141250	1	1	Supporter
+259197	19	141249	1	1	Supporter
+259197	20	141248	1	1	Supporter
+259197	21	141247	1	1	Supporter
+259197	22	141246	1	1	Supporter
+259197	23	141245	1	1	Supporter
+259197	24	141244	1	1	Supporter
+259197	25	141243	1	1	Supporter
+259655	0	11686	1	1	Gnomatic Projection
+259655	1	20324	1	0	Gnomatic Projection
+259656	0	11686	1	1	Gnomatic Projection
+259656	1	20324	1	0	Gnomatic Projection
+259917	0	28299	1	0	Animated Bench
+259917	1	143945	1	1	Animated Bench
+259940	0	137723	1.5	1	Enchanted Hourglass
+260345	0	143136	1	1	Pango
+260345	1	143137	1	1	Pango
+260345	2	143138	1	1	Pango
+260345	3	143139	1	1	Pango
+260345	4	143140	1	1	Pango
+260346	0	136118	1	1	Saptor
+260346	1	122805	1	0.1	Saptor
+260346	2	122804	1	1	Saptor
+260346	3	122803	1	1	Saptor
+260346	4	122802	1	1	Saptor
+260346	5	122801	1	1	Saptor
+263791	0	60843	1	1	Nap Mat
+263791	1	89281	1	1	Nap Mat
+263791	2	143848	1	1	Nap Mat
+263791	3	143849	1	1	Nap Mat
+263908	0	143906	1	1	Umbral Champion's Illustrious Banner
+265732	0	103316	1	1	Crab
+265732	1	103317	1	1	Crab
+265732	2	103857	1	1	Crab
+265732	3	103318	1	1	Crab
+265732	4	103319	1	1	Crab
+265732	5	103320	1	1	Crab
+265732	6	103321	1	1	Crab
+265732	7	103324	1	1	Crab
+265732	8	103325	1	1	Crab
+265732	9	103860	1	1	Crab
+267575	0	128490	0.6	1	Dundun
+267626	0	145134	1	1	Hex Mask
+267634	0	145135	1.5	1	Preyhunter's Trophy Stand
+268496	0	145498	1	1	Child of Ula'tek
+268496	1	145499	1	1	Child of Ula'tek
+268496	2	145500	1	1	Child of Ula'tek
+268496	3	145503	1	1	Child of Ula'tek
+268496	4	145504	1	1	Child of Ula'tek
+269968	0	138136	1	1	Forgotten Memento
+269988	0	103956	1	1	Dolphin
+270689	0	146432	1	1	Venomous Champion's Illustrious Banner
+271558	0	145838	1	4	Ula'tek Brute
+271558	1	145885	1	2	Ula'tek Brute
+271558	2	146680	1	1	Ula'tek Brute
+271558	3	145886	1	2	Ula'tek Brute
+271558	4	142345	1	1	Ula'tek Brute

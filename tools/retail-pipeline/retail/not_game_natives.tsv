@@ -1,0 +1,35 @@
+name	kind	evidence
+GetBasicCharacterInfo	glue	registered by retail's character-select table (0x100afab20), the glue state's
+GetCharacterGUID	glue	registered by retail's character-select table (0x100afab20)
+GetCharacterSelection	glue	registered by retail's character-select table (0x100afab20)
+GetNumCharacters	glue	registered by retail's character-select table (0x100afab20)
+IsCharacterNPERestricted	glue	registered by retail's character-select table (0x100afab20)
+GetCharacterListUpdate	glue	registered with the glue's character list (0x1017f0690)
+C_Login.GetState	glue	undocumented; the login screen's (Blizzard_CatalogShop / StoreUI call it on the glue screens)
+C_Login.GetGameAccounts	glue	undocumented; the login screen's
+C_StoreGlue.ChangeRealmByCharacterGUID	secure	undocumented; the shop's secure environment on the glue
+C_StoreGlue.ClearVASProductReady	secure	undocumented; the shop's secure environment on the glue
+C_StoreGlue.GetVASProductReady	secure	undocumented; the shop's secure environment on the glue
+C_StoreGlue.GetVasTransferQueues	secure	undocumented; the shop's secure environment on the glue
+C_StoreGlue.RequestCurrentVASTransferQueues	secure	undocumented; the shop's secure environment on the glue
+C_CharacterCreation.GetClassIDFromName	glue	undocumented; the character creator's (Blizzard_Kiosk on the glue)
+C_CharacterCreation.GetCurrentRaceMode	glue	undocumented and not a name in retail's image
+C_CharacterCreation.GetRaceIDFromName	glue	undocumented; the character creator's
+C_WowTokenSecure.GetTokenCount	secure	undocumented; the token UI's secure environment
+GetCurrencyLink	undefined	not a global of retail's: UIPanelTemplatesShared calls it only when C_CurrencyInfo.GetCurrencyLink is absent
+GossipFrame_GetTitleButton	undefined	no retail Lua defines it, not a name in retail's image
+CommunitiesAvatarPicker_Hide	undefined	no retail Lua defines it, not a name in retail's image
+HandleGeneralTalentFrameChatLink	undefined	no retail Lua defines it, not a name in retail's image
+GarrisonMissionFrame_SelectTab	undefined	no retail Lua defines it, not a name in retail's image
+GarrisonCapacitiveWorkOrder_OnEnter	undefined	no retail Lua defines it
+GarrisonCapacitiveWorkOrder_OnLeave	undefined	no retail Lua defines it
+GuildControlUI_LocalizeBankTab	undefined	no retail Lua defines it, not a name in retail's image
+GetModeData	undefined	no retail Lua defines it, not a name in retail's image
+GuildBankFrame_UpdateCashFlowMoney	undefined	no retail Lua defines it, not a name in retail's image
+WarGameButtonHeader_OnClick	undefined	defined only by the Mists flavor's Blizzard_PVPUI.lua, which the mainline does not load
+WarGameButton_OnClick	undefined	defined only by the Mists flavor's Blizzard_PVPUI.lua, which the mainline does not load
+WarGameButton_OnEnter	undefined	defined only by the Mists flavor's Blizzard_PVPUI.lua, which the mainline does not load
+WarGameButton_OnLeave	undefined	defined only by the Mists flavor's Blizzard_PVPUI.lua, which the mainline does not load
+Dump	undefined	a commented-out name in Pools.lua; no global of retail's
+StoreFrameBrowseQuantitySelectButton_OnClick	undefined	no retail Lua defines it, not a name in retail's image
+GMChatStatusFrame_OnClick	undefined	no retail Lua defines it, not a name in retail's image

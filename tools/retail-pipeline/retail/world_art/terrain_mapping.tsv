@@ -1,0 +1,477 @@
+# Written by world_art.py choose_terrain: old layer, what draws, FileDataID, height's FileDataID, repeat, height's scale and offset, look, material, colour distance, chunks using it, why
+tileset\araithihighlands\arathihighlandsrockbase.blp	tileset/expansion11/12elw_rock03_1024_s.blp	6699358	6699357	0.125	10.0	1.0	Arathi	rock	7	18944	Midnight's Elwynn, Arathi's kin
+tileset\araithihighlands\arathihighlandsrubblebase.blp	tileset/expansion11/12elw_pebbles01_512_s.blp	6699352	6699351	0.5	9.0	1.0	Arathi	gravel	10	16640	Midnight's Elwynn, Arathi's kin
+tileset\araithihighlands\arathihighlandsdirt.blp	tileset/expansion11/12elw_dirt02_512_s.blp	6699343	6699342	0.5	3.5	1.0	Arathi	dirt	20	16384	Midnight's Elwynn, Arathi's kin
+tileset\araithihighlands\arathihighlandsgrassbase.blp	tileset/expansion11/12elw_grass02_1024_s.blp	6804366	6804256	0.25	7.0	1.0	Arathi	grass	19	11008	Midnight's Elwynn, Arathi's kin
+tileset\araithihighlands\arathihighlandsgrasshighlight.blp	tileset/expansion11/12elw_grass05_1024_s.blp	6804645	6804417	0.25	7.0	1.0	Arathi	grass	36	6912	Midnight's Elwynn, Arathi's kin
+tileset\araithihighlands\arathihighlandscityfloor.blp	tileset/expansion11/12elw_road02_512_s.blp	6405764	6405763	0.5	8.0	1.0	Arathi	road	35	1536	Midnight's Elwynn, Arathi's kin
+tileset\ashenvale\ashenvaleroad.blp	tileset/expansion06/valsharah/7vs_road_03_s.blp	1237391	1237390	0.25	15.1	1.0	Ashenvale	road	15	2304	Val'sharah's night elf woods
+tileset\ashenvale\ashenvalesand.blp	tileset/expansion07/warfronts/8drk_warfronts_sand01_512_s.blp	2206184	2206183	0.5	1.0	1.0	Ashenvale	sand	36	1792	Val'sharah's night elf woods
+tileset\ashenvale\ashenvaleshore.blp	tileset/expansion07/warfronts/8drk_warfronts_sand01_512_s.blp	2206184	2206183	0.5	1.0	1.0	Ashenvale	sand	22	1792	Val'sharah's night elf woods
+tileset\ashenvale\ashenvaleferns.blp	tileset/expansion07/warfronts/8drk_warfronts_grass02_512_s.blp	2238288	2238287	0.5	1.0	1.0	Ashenvale	grass	36	1024	Val'sharah's night elf woods
+tileset\ashenvale\ashenvaledirt.blp	tileset/expansion06/valsharah/7vs_blackrookdirt_02_s.blp	1112471	1112470	1.0	3.0	1.0	Ashenvale	dirt	24	512	Val'sharah's night elf woods
+tileset\ashenvale\ashenvaleroots.blp	tileset/expansion06/valsharah/7vs_roots_01_s.blp	1083501	1083500	0.25	13.0	1.0	Ashenvale	root	43	512	Val'sharah's night elf woods
+tileset\ashenvale\ashenvalegreencrack.blp	tileset/expansion06/valsharah/7vs_blackrookdirt_02_s.blp	1112471	1112470	1.0	3.0	1.0	Ashenvale	dirt	35	256	Val'sharah's night elf woods
+tileset\ashzara\ashzarabeachrockpurplebarnacle.blp	tileset/expansion06/azsuna/7az_rock_01_s.blp	982413	982412	0.125	6.0	1.0	Azshara	rock	48	18432	Azsuna's coast
+tileset\ashzara\ashzaradirt.blp	tileset/expansion11/12dur_dirt03_512_s.blp	6052582	6052581	0.5	3.0	1.0	Azshara	dirt	12	17152	Azsuna's coast
+tileset\ashzara\ashzaragrass.blp	tileset/expansion11/12dur_grass01_512_s.blp	6052585	6052584	0.5	6.0	1.0	Azshara	grass	5	14848	Azsuna's coast
+tileset\ashzara\ashzararoad.blp	tileset/expansion06/azsuna/7az_road04_512_s.blp	1120957	1120956	0.5	8.0	1.0	Azshara	road	20	3072	Azsuna's coast
+tileset\ashzara\ashzaraleaf.blp	tileset/expansion11/12dur_dirt01_512_s.blp	5937414	5937413	0.25	7.0	1.0	Azshara	leaf	19	2304	Azsuna's coast
+tileset\ashzara\ashzaraseaweed.blp	tileset/expansion06/azsuna/7az_succulentgrass01_512_s.blp	1103188	1103187	0.5	8.0	1.0	Azshara	grass	46	1792	Azsuna's coast
+tileset\ashzara\ashzarabeachrocksolidblue.blp	tileset/expansion11/12dur_rock05_1024_s.blp	6052594	6052593	0.25	8.0	1.0	Azshara	rock	62	1536	Azsuna's coast
+tileset\ashzara\ashzaragrassleafdirt.blp	tileset/expansion06/azsuna/7az_grass_01_s.blp	982295	982294	0.5	8.0	1.0	Azshara	grass	12	768	Azsuna's coast
+tileset\expansion01\silvermyst\silvermystrock01.blp	tileset/expansion06/suramar/7sr_rock02_256_s.blp	1146679	1146678	0.25	1.0	3.0	Azuremyst	rock	59	12544	Suramar's teal ground
+tileset\expansion01\silvermyst\silvermystdirt01.blp	tileset/expansion06/suramar/7sr_dirt02_512_s.blp	1245747	1245746	0.5	4.0	1.0	Azuremyst	dirt	32	9216	Suramar's teal ground
+tileset\expansion01\silvermyst\silvermystleaf03.blp	tileset/expansion06/suramar/7sr_leaves02_512_s.blp	1397431	1397430	0.5	11.4	1.3	Azuremyst	leaf	47	3328	Suramar's teal ground
+tileset\expansion01\silvermyst\silvermystroad.blp	tileset/expansion06/suramar/7sr_tile03_512_s.blp	1354699	1354698	0.5	10.0	1.0	Azuremyst	road	34	2304	Suramar's teal ground
+tileset\expansion01\silvermyst\silvermystdirtroad.blp	tileset/expansion06/valsharah/7vs_road_01_s.blp	1108917	1108916	0.5	16.27	1.0	Azuremyst	road	11	2304	Suramar's teal ground
+tileset\the badlands\badlandsrockred.blp	tileset/expansion11/12dur_rock06_512_s.blp	6052591	6052590	0.25	10.0	1.0	Badlands	rock	22	7168	Midnight's Durotar's red stone, Vol'dun
+tileset\the badlands\badlandsdirt.blp	tileset/expansion11/12dur_dirt02_512_s.blp	5937417	5937416	0.5	6.0	1.0	Badlands	dirt	11	5376	Midnight's Durotar's red stone, Vol'dun
+tileset\the badlands\badlandsgrass2.blp	tileset/expansion11/12dur_grass06_512_s.blp	5937423	5937422	0.5	8.0	1.0	Badlands	grass	24	3328	Midnight's Durotar's red stone, Vol'dun
+tileset\the badlands\badlandssand.blp	tileset/expansion07/desertzone/8des_sand03_1024_s.blp	1518210	1518209	0.125	4.0	1.0	Badlands	sand	34	3328	Midnight's Durotar's red stone, Vol'dun
+tileset\the badlands\badlandssandwaves.blp	tileset/expansion07/desertzone/8des_sand07_512_s.blp	1536818	1536817	0.5	4.0	1.0	Badlands	sand	25	2304	Midnight's Durotar's red stone, Vol'dun
+tileset\the badlands\cobrapillartile01.blp	tileset/expansion11/12dur_roadcracked_512_s.blp	6123795	6123792	0.5	8.0	1.0	Badlands	road	54	1792	Midnight's Durotar's red stone, Vol'dun
+tileset\the badlands\cobrapillartile02alpha.blp	tileset/expansion07/desertzone/8des_tile01_512_s.blp	1787858	1787857	0.25	7.0	1.0	Badlands	road	40	512	Midnight's Durotar's red stone, Vol'dun
+tileset\barrens\barrensbasedirt.blp	tileset/expansion07/desertzone/8des_dirt01_512_s.blp	1514674	1514673	0.5	6.0	1.0	Barrens	dirt	49	30208	Midnight's Durotar and Vol'dun's dry ground
+tileset\barrens\barrensbasegrass.blp	tileset/expansion11/12dur_grass06_512_s.blp	5937423	5937422	0.5	8.0	1.0	Barrens	grass	45	13568	Midnight's Durotar and Vol'dun's dry ground
+tileset\barrens\barrensbasebush.blp	tileset/expansion11/12dur_grass04_1024_s.blp	6934598	6934597	0.5	5.0	1.0	Barrens	grass	38	2304	Midnight's Durotar and Vol'dun's dry ground
+tileset\expansion01\bladesedge\bladesedgerock_light.blp	tileset/expansion05/ashrand/6ar_rock01a_512_s.blp	849180	849179	0.125	0.0	1.0	BladesEdge	rock	39	18688	Gorgrond's stone
+tileset\expansion01\bladesedge\bladesedgedirt01.blp	tileset/expansion05/ashrand/6ar_dirt02_512_s.blp	841800	841799	0.5	0.0	1.0	BladesEdge	dirt	29	14592	Gorgrond's stone
+tileset\expansion01\bladesedge\bladesedgerock_base.blp	tileset/expansion05/ashrand/6ar_quarryrock01_512_s.blp	902288	902287	0.25	0.0	1.0	BladesEdge	rock	16	13568	Gorgrond's stone
+tileset\expansion01\bladesedge\bladesedgecracks_light.blp	tileset/expansion05/ashrand/6ar_ground02_512_s.blp	841566	841565	0.5	0.0	1.0	BladesEdge	dirt	56	10496	Gorgrond's stone
+tileset\expansion01\bladesedge\bladesedgebrush.blp	tileset/expansion05/ashrand/6ar_waterplants01_256_s.blp	1004983	1004982	1.0	4.0	0.5	BladesEdge	grass	44	6400	Gorgrond's stone
+tileset\expansion01\bladesedge\bladesedgedirt02.blp	tileset/expansion05/ashrand/6ar_dirt04_256_s.blp	850153	850152	1.0	0.0	1.0	BladesEdge	dirt	18	5632	Gorgrond's stone
+tileset\expansion01\bladesedge\bladesedgecracks_base.blp	tileset/expansion05/ashrand/6ar_dirt04_256_s.blp	850153	850152	1.0	0.0	1.0	BladesEdge	dirt	7	3072	Gorgrond's stone
+tileset\the blasted lands\blastedlandsrock.blp	tileset/expansion09/10can_rock02_1024_s.blp	3566370	3566369	0.125	9.0	1.0	Blasted	rock	50	4864	Tanaan and the Waking Shores' burned ground
+tileset\the blasted lands\blastedlandschardrock.blp	tileset/expansion09/10can_rock03_512_s.blp	4207658	4207657	0.5	3.0	1.0	Blasted	rock	18	4608	Tanaan and the Waking Shores' burned ground
+tileset\the blasted lands\blastedlandsroad.blp	tileset/expansion05/tanaanjungle/6tj_road_01_512_s.blp	969701	969700	0.25	25.0	0.1	Blasted	road	24	2560	Tanaan and the Waking Shores' burned ground
+tileset\expansion01\bloodmyst\bloodmyst_dirtdark.blp	tileset/expansion06/suramar/7sr_dirt01_512_s.blp	1131702	1131701	0.5	4.0	1.0	Bloodmyst	dirt	17	5376	Revendreth's red ground
+tileset\expansion01\bloodmyst\bloodmyst_grass02.blp	tileset/expansion06/suramar/7sr_grass03_1024_s.blp	1134448	1134447	0.25	8.0	1.0	Bloodmyst	grass	8	5120	Revendreth's red ground
+tileset\expansion01\bloodmyst\bloodmyst_grass01.blp	tileset/expansion06/suramar/7sr_grass01_512_s.blp	1131705	1131704	0.5	8.0	1.0	Bloodmyst	grass	10	4608	Revendreth's red ground
+tileset\expansion01\bloodmyst\bloodmyst_roadsatyr.blp	tileset/expansion06/suramar/7sr_moonguardtile01_512_s.blp	1310280	1310279	0.5	6.0	1.0	Bloodmyst	road	26	2048	Revendreth's red ground
+tileset\expansion01\bloodmyst\bloodmyst_dirtroad.blp	tileset/expansion08/9cas_roadtile01_512_s.blp	3486136	3486135	0.5	0.0	1.0	Bloodmyst	road	20	1792	Revendreth's red ground
+tileset\expansion01\bloodmyst\bloodmyst_flower.blp	tileset/expansion08/9cas_grass06_512_s.blp	3038276	3038275	0.5	8.0	1.0	Bloodmyst	flower	54	1280	Revendreth's red ground
+tileset\expansion01\bloodmyst\bloodmyst_grassdirt.blp	tileset/9.0/9cas_grass05_512_h.blp	2470312	2470311	0.5	10.0	1.0	Bloodmyst	grass	21	768	Revendreth's red ground
+tileset\expansion01\bloodmyst\bloodmyst_road.blp	tileset/expansion06/suramar/7sr_moonguardtile01_512_s.blp	1310280	1310279	0.5	6.0	1.0	Bloodmyst	road	29	768	Revendreth's red ground
+tileset\expansion01\bonewastes\bonewastesdirtshadow.blp	tileset/expansion05/ashrand/6ar_quarrydirt01_512_s.blp	902279	902278	0.25	0.0	1.0	BoneWastes	dirt	10	267264	the Bone Wastes: Draenor's Gorgrond and Talador, Vol'dun's dry ground
+tileset\expansion01\bonewastes\bonewastesroad.blp	tileset/expansion05/talador/6td_draeneitile04_512_s.blp	943225	943224	0.25	12.0	1.0	BoneWastes	road	46	76288	the Bone Wastes: Draenor's Gorgrond and Talador, Vol'dun's dry ground
+tileset\expansion01\bonewastes\bonewastesmoss.blp	tileset/expansion05/talador/6td_grassrock01_512_s.blp	877005	877004	0.25	13.0	1.0	BoneWastes	moss	55	16128	the Bone Wastes: Draenor's Gorgrond and Talador, Vol'dun's dry ground
+tileset\expansion01\bonewastes\bonewastesrockbase.blp	tileset/expansion06/7xp_felrock01_512_s.blp	1129161	1129160	0.25	6.0	1.0	BoneWastes	rock	10	15104	the Bone Wastes: Draenor's Gorgrond and Talador, Vol'dun's dry ground
+tileset\expansion01\bonewastes\bonewastesdirtholes.blp	tileset/expansion05/ashrand/6ar_dirt05_512_s.blp	851111	851110	1.0	0.0	1.0	BoneWastes	dirt	40	9216	the Bone Wastes: Draenor's Gorgrond and Talador, Vol'dun's dry ground
+tileset\expansion01\bonewastes\bonewastesdirtbase.blp	tileset/expansion05/ashrand/6ar_marshdirt02_512_s.blp	849159	849158	0.5	2.5	1.0	BoneWastes	dirt	37	7936	the Bone Wastes: Draenor's Gorgrond and Talador, Vol'dun's dry ground
+tileset\expansion01\bonewastes\bonewastesstonetiles.blp	tileset/expansion05/talador/6td_draeneitile03_512_s.blp	929976	929975	0.25	12.0	1.0	BoneWastes	road	36	6912	the Bone Wastes: Draenor's Gorgrond and Talador, Vol'dun's dry ground
+tileset\expansion01\bonewastes\bonewastesrockjagged.blp	tileset/expansion06/7xp_coastalrock01_512_s.blp	1327295	1327294	0.25	12.0	1.0	BoneWastes	rock	23	5888	the Bone Wastes: Draenor's Gorgrond and Talador, Vol'dun's dry ground
+tileset\expansion01\bonewastes\bonewastesdirtcracked02.blp	tileset/expansion05/ashrand/6ar_marshdirt02_512_s.blp	849159	849158	0.5	2.5	1.0	BoneWastes	dirt	59	3840	the Bone Wastes: Draenor's Gorgrond and Talador, Vol'dun's dry ground
+tileset\expansion01\bonewastes\bonewastesdirtcracked03.blp	tileset/expansion06/7xp_leydirt01_512_s.blp	1103630	1103628	0.5	6.0	1.0	BoneWastes	dirt	55	512	the Bone Wastes: Draenor's Gorgrond and Talador, Vol'dun's dry ground
+tileset\expansion02\boreantundra\bt_darkrockc.blp	tileset/expansion05/frostwind/6fw_rock01_512_s.blp	794740	794739	0.25	8.0	1.0	Borean	rock	18	43776	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_darkrocka.blp	tileset/expansion09/10hgl_rock02_512_s.blp	4177482	4177481	0.25	12.0	1.0	Borean	rock	25	39936	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_sanda.blp	tileset/expansion09/10hgl_sand03_512_s.blp	4214880	4214879	0.5	0.0	1.0	Borean	sand	19	36096	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_sandc.blp	tileset/expansion06/highmountain/7hm_sand01_s.blp	1087620	1087619	1.0	0.0	1.0	Borean	sand	13	31488	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_bushyb.blp	tileset/expansion09/10hgl_browngrass01_1024_s.blp	3893153	3893152	0.25	10.0	1.0	Borean	grass	25	12544	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_shrubbyb.blp	tileset/expansion09/10hgl_moss01_1024_s.blp	3891067	3891066	0.25	5.0	1.0	Borean	grass	10	9728	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_rootsa.blp	tileset/expansion09/10hgl_dirt05_512_s.blp	4240635	4240634	0.5	5.0	1.0	Borean	root	5	8960	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_coldarrasnowb.blp	tileset/expansion05/frostwind/6fw_snow01_256_s.blp	794748	794747	1.0	3.0	1.0	Borean	snow	15	6144	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_mossyb.blp	tileset/expansion09/10hgl_orangegrass01_512_s.blp	3893150	3893149	0.5	5.0	1.0	Borean	moss	19	5888	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_coldarrarocke.blp	tileset/expansion05/frostwind/6fw_rock02_512_s.blp	803790	803789	0.5	10.0	1.0	Borean	rock	8	5632	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_campsnowa.blp	tileset/expansion06/highmountain/7hm_snow02_1024_s.blp	1247274	0	0.125	0.0	1.0	Borean	snow	14	4352	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_sande.blp	tileset/expansion06/highmountain/7hm_sand01_s.blp	1087620	1087619	1.0	0.0	1.0	Borean	sand	10	4352	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_coldarrarockd.blp	tileset/expansion06/highmountain/7hm_rock02_512_s.blp	1087614	1087613	0.5	1.0	1.0	Borean	rock	46	4352	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_coldarrasnowa.blp	tileset/expansion06/highmountain/7hm_snow02_1024_s.blp	1247274	0	0.125	0.0	1.0	Borean	snow	4	2304	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_grounda.blp	tileset/expansion09/10hgl_dirt05_512_s.blp	4240635	4240634	0.5	5.0	1.0	Borean	dirt	18	2304	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_sandb.blp	tileset/expansion09/10hgl_sand02_1024_s.blp	4214328	4214327	0.125	4.84	1.0	Borean	sand	18	1792	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_sandd.blp	tileset/expansion09/10hgl_sand03_512_s.blp	4214880	4214879	0.5	0.0	1.0	Borean	sand	22	1024	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_mossyc.blp	tileset/expansion09/10hgl_moss01_1024_s.blp	3891067	3891066	0.25	5.0	1.0	Borean	moss	37	1024	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_rockc.blp	tileset/expansion05/frostwind/6fw_rock02_512_s.blp	803790	803789	0.5	10.0	1.0	Borean	rock	6	1024	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_coldarrarocki.blp	tileset/expansion05/frostwind/6fw_rock01_512_s.blp	794740	794739	0.25	8.0	1.0	Borean	rock	9	512	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_coldarrarockb.blp	tileset/expansion09/10hgl_rock02_512_s.blp	4177482	4177481	0.25	12.0	1.0	Borean	rock	30	512	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_rockd.blp	tileset/expansion06/highmountain/7hm_rock03_512_s.blp	1087617	1087616	0.25	3.69	1.0	Borean	rock	15	256	Frostfire Ridge's tundra
+tileset\expansion02\boreantundra\bt_coldarrarocka.blp	tileset/expansion09/10hgl_rock02_1024_s.blp	3856521	3856520	0.125	8.0	1.0	Borean	rock	20	256	Frostfire Ridge's tundra
+tileset\burningstepps\burningsteppscharcoal01.blp	tileset/expansion09/10can_pebbles01_1024_s.blp	3892704	3892703	0.25	5.5	1.0	Burning	dirt	7	33792	the Waking Shores' volcanic ground
+tileset\burningstepps\burningsteppsrock01.blp	tileset/expansion05/tanaanjungle/6tj_rock_02_s.blp	947776	947775	0.25	0.67	1.0	Burning	rock	7	21248	the Waking Shores' volcanic ground
+tileset\burningstepps\burningsteppsashcracks.blp	tileset/expansion09/10can_pebbles01_1024_s.blp	3892704	3892703	0.25	5.5	1.0	Burning	dirt	15	11520	the Waking Shores' volcanic ground
+tileset\burningstepps\burningsteppsbrick01.blp	tileset/expansion05/tanaanjungle/6tj_road_01_512_s.blp	969701	969700	0.25	25.0	0.1	Burning	road	54	9472	the Waking Shores' volcanic ground
+tileset\burningstepps\burningsteppsrock02.blp	tileset/expansion09/10can_rock03_512_s.blp	4207658	4207657	0.5	3.0	1.0	Burning	rock	6	7168	the Waking Shores' volcanic ground
+tileset\burningstepps\burningsteppsspireroad01.blp	tileset/expansion05/tanaanjungle/6tj_road_01_512_s.blp	969701	969700	0.25	25.0	0.1	Burning	road	41	6912	the Waking Shores' volcanic ground
+tileset\burningstepps\burningsteppsrock03.blp	tileset/expansion09/10can_stones01_1024_s.blp	3717322	3717321	0.5	6.0	1.0	Burning	rock	11	1792	the Waking Shores' volcanic ground
+tileset\darkshore\darkshoresand.blp	tileset/expansion07/warfronts/8drk_warfronts_sand01_512_s.blp	2206184	2206183	0.5	1.0	1.0	Darkshore	sand	8	212736	Val'sharah's night elf woods
+tileset\darkshore\darkshoresand3.blp	tileset/expansion07/warfronts/8drk_warfronts_sand01_512_s.blp	2206184	2206183	0.5	1.0	1.0	Darkshore	sand	29	74240	Val'sharah's night elf woods
+tileset\darkshore\darkshorerocklighter.blp	tileset/expansion07/warfronts/8drk_warfronts_rock01_512_s.blp	2263763	2263762	0.5	2.0	1.0	Darkshore	rock	29	24320	Val'sharah's night elf woods
+tileset\darkshore\darkshoregrassleaf.blp	tileset/expansion07/warfronts/8drk_warfronts_grass02_512_s.blp	2238288	2238287	0.5	1.0	1.0	Darkshore	grass	17	8704	Val'sharah's night elf woods
+tileset\darkshore\darkshoregrass.blp	tileset/expansion07/warfronts/8drk_warfronts_grass01_512_s.blp	2238285	2238284	0.5	1.0	1.0	Darkshore	grass	2	8704	Val'sharah's night elf woods
+tileset\darkshore\darkshoresandwaves.blp	tileset/expansion07/warfronts/8drk_warfronts_sand01_512_s.blp	2206184	2206183	0.5	1.0	1.0	Darkshore	sand	25	7936	Val'sharah's night elf woods
+tileset\darkshore\darkshorerock.blp	tileset/expansion07/warfronts/8drk_warfronts_rock01_512_s.blp	2263763	2263762	0.5	2.0	1.0	Darkshore	rock	4	5376	Val'sharah's night elf woods
+tileset\darkshore\darkshoreroad.blp	tileset/expansion07/warfronts/8drk_warfronts_road01_512_s.blp	2238291	2238290	0.5	1.0	1.0	Darkshore	road	7	5376	Val'sharah's night elf woods
+tileset\darkshore\darkshorebarnacle.blp	tileset/expansion07/warfronts/8drk_warfronts_sand01_512_s.blp	2206184	2206183	0.5	1.0	1.0	Darkshore	sand	27	3328	Val'sharah's night elf woods
+tileset\darkshore\darkshoremossgrass.blp	tileset/expansion06/valsharah/7vs_nightmaregrass_01_s.blp	1096984	1096983	0.5	14.0	1.0	Darkshore	grass	19	1792	Val'sharah's night elf woods
+tileset\deadwind pass\deadwindpassdirt.blp	tileset/expansion07/barbarianzone/8dru_dirt02_1024_s.blp	1602340	1602339	0.5	3.0	1.0	Deadwind	dirt	15	16640	Drustvar's and Revendreth's dead ground
+tileset\deadwind pass\deadwindpassrockbase.blp	tileset/expansion08/9cas_burnrock01_512_s.blp	3391963	3391962	0.5	3.0	2.0	Deadwind	rock	43	12032	Drustvar's and Revendreth's dead ground
+tileset\deadwind pass\deadwindpassweeds.blp	tileset/expansion07/barbarianzone/8dru_grass02_1024_s.blp	1846948	1846947	0.25	7.55	2.6	Deadwind	grass	7	6656	Drustvar's and Revendreth's dead ground
+tileset\desolace\desolacesand01.blp	tileset/expansion07/desertzone/8des_sand03_1024_s.blp	1518210	1518209	0.125	4.0	1.0	Desolace	sand	22	9728	Later dead ground
+tileset\desolace\desolacecracks.blp	tileset/expansion05/spiresofarrak/6sa_gravel02_512_s.blp	953049	953048	0.5	6.0	1.0	Desolace	dirt	4	6912	Later dead ground
+tileset\desolace\desolacemudsolid.blp	tileset/expansion07/desertzone/8des_dirt01_512_s.blp	1514674	1514673	0.5	6.0	1.0	Desolace	mud	45	4608	Later dead ground
+tileset\desolace\desolacerockblood.blp	tileset/expansion05/spiresofarrak/6sa_rock03_256_s.blp	916761	0	0.5	0.0	1.0	Desolace	rock	25	4352	Later dead ground
+tileset\desolace\desolacegrass01.blp	tileset/expansion08/9mal_moss04_1024_s.blp	3034339	3034338	0.25	4.86	1.0	Desolace	grass	14	2560	Later dead ground
+tileset\expansion02\dragonblight\northrendrockbase.blp	tileset/expansion05/frostwind/6fw_rock01_512_s.blp	794740	794739	0.25	8.0	1.0	Dragonblight	rock	38	66304	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\northrendrocksnowscrape.blp	tileset/expansion06/highmountain/7hm_rock02_512_s.blp	1087614	1087613	0.5	1.0	1.0	Dragonblight	rock	33	50176	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\ig_darkrocka.blp	tileset/expansion05/frostwind/6fw_rock01_512_s.blp	794740	794739	0.25	8.0	1.0	Dragonblight	rock	26	47360	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\ig_rockjaggeda.blp	tileset/expansion09/10hgl_rock02_1024_s.blp	3856521	3856520	0.125	8.0	1.0	Dragonblight	rock	26	44544	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_titanroada.blp	tileset/expansion05/frostwind/6fw_road01_512_s.blp	841252	841251	0.5	13.08	0.93	Dragonblight	road	20	11264	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_patha.blp	tileset/expansion07/kultiraszone/8kul_citytile01_512_s.blp	1721811	1721810	0.5	15.6	1.0	Dragonblight	road	17	7680	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\icec_floorskull_brick.blp	tileset/expansion07/kultiraszone/8kul_cobble_512_s.blp	1711473	1711472	0.5	8.0	1.0	Dragonblight	road	20	4864	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\icec_floorskull.blp	tileset/expansion09/10hgl_ice02_1024_s.blp	4183856	4183855	0.125	4.0	1.0	Dragonblight	snow	80	4608	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_titanroadq.blp	tileset/expansion07/kultiraszone/8kul_citytile01_512_s.blp	1721811	1721810	0.5	15.6	1.0	Dragonblight	road	34	3072	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_titanroads.blp	tileset/expansion05/frostwind/6fw_road01_512_s.blp	841252	841251	0.5	13.08	0.93	Dragonblight	road	31	2304	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_titanroadr.blp	tileset/expansion07/kultiraszone/8kul_citytile01_512_s.blp	1721811	1721810	0.5	15.6	1.0	Dragonblight	road	14	2048	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_titanroadt.blp	tileset/expansion07/kultiraszone/8kul_cobble_512_s.blp	1711473	1711472	0.5	8.0	1.0	Dragonblight	road	56	2048	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_titanroadu.blp	tileset/expansion07/kultiraszone/8kul_citytile01_512_s.blp	1721811	1721810	0.5	15.6	1.0	Dragonblight	road	30	2048	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_titanroadn.blp	tileset/expansion07/kultiraszone/8kul_cobble_512_s.blp	1711473	1711472	0.5	8.0	1.0	Dragonblight	road	49	1792	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_titanroadp.blp	tileset/expansion07/kultiraszone/8kul_citytile01_512_s.blp	1721811	1721810	0.5	15.6	1.0	Dragonblight	road	14	1792	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_titanroado.blp	tileset/expansion07/kultiraszone/8kul_cobble_512_s.blp	1711473	1711472	0.5	8.0	1.0	Dragonblight	road	45	1280	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_dirtb.blp	tileset/expansion09/10hgl_dirt05_512_s.blp	4240635	4240634	0.5	5.0	1.0	Dragonblight	dirt	16	1280	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_flagstonesa.blp	tileset/expansion06/highmountain/7hm_rock02_512_s.blp	1087614	1087613	0.5	1.0	1.0	Dragonblight	rock	25	1280	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_dirtc.blp	tileset/expansion07/kultiraszone/8kul_dirt01_512_s.blp	1523634	1523633	0.5	6.0	1.0	Dragonblight	dirt	11	1024	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\su_flagstonesa.blp	tileset/expansion07/kultiraszone/8kul_shorerock01_1024_s.blp	1507268	1507267	0.25	6.71	1.0	Dragonblight	rock	3	768	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_titanroadj.blp	tileset/expansion07/kultiraszone/8kul_citytile01_512_s.blp	1721811	1721810	0.5	15.6	1.0	Dragonblight	road	39	512	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_titanroadk.blp	tileset/expansion07/kultiraszone/8kul_cobble_512_s.blp	1711473	1711472	0.5	8.0	1.0	Dragonblight	road	51	512	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\northrendrocksnowscraperock.blp	tileset/expansion06/highmountain/7hm_rock02_512_s.blp	1087614	1087613	0.5	1.0	1.0	Dragonblight	rock	49	512	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_titanroadl.blp	tileset/expansion07/kultiraszone/8kul_cobble_512_s.blp	1711473	1711472	0.5	8.0	1.0	Dragonblight	road	40	256	Frostfire Ridge's and the Azure Span's snow
+tileset\expansion02\dragonblight\db_titanroade.blp	tileset/expansion05/frostwind/6fw_road01_512_s.blp	841252	841251	0.5	13.08	0.93	Dragonblight	road	32	256	Frostfire Ridge's and the Azure Span's snow
+tileset\ironforge\ironforgesnow01solid.blp	tileset/expansion06/highmountain/7hm_snow01_512_s.blp	1090424	1090423	1.0	5.2	1.0	DunMorogh	snow	81	58112	Frostfire Ridge's snow and Highmountain's stone
+tileset\ironforge\ironforgesnow05scrapebrown.blp	tileset/expansion05/frostwind/6fw_snow01_256_s.blp	794748	794747	1.0	3.0	1.0	DunMorogh	snow	48	28672	Frostfire Ridge's snow and Highmountain's stone
+tileset\ironforge\ironforgerock08brown.blp	tileset/expansion06/highmountain/7hm_rock02_512_s.blp	1087614	1087613	0.5	1.0	1.0	DunMorogh	rock	38	11520	Frostfire Ridge's snow and Highmountain's stone
+tileset\ironforge\ironforgesnow03ripple.blp	tileset/expansion09/10hgl_packedsnow01_1024_s.blp	4212779	4212778	0.125	4.0	1.0	DunMorogh	snow	47	8960	Frostfire Ridge's snow and Highmountain's stone
+tileset\ironforge\ironforgeice01.blp	tileset/expansion06/highmountain/7hm_snow02_1024_s.blp	1247274	0	0.125	0.0	1.0	DunMorogh	snow	26	8192	Frostfire Ridge's snow and Highmountain's stone
+tileset\ironforge\ironforgepineneedles.blp	tileset/expansion09/10hgl_dirt02_512_s.blp	3998597	3998596	0.5	2.5	1.0	DunMorogh	leaf	14	2816	Frostfire Ridge's snow and Highmountain's stone
+tileset\ironforge\ironforgerock07mountain.blp	tileset/expansion06/highmountain/7hm_rock02_512_s.blp	1087614	1087613	0.5	1.0	1.0	DunMorogh	rock	30	1792	Frostfire Ridge's snow and Highmountain's stone
+tileset\durotar\durotardirt.blp	tileset/expansion11/12dur_dirt02_512_s.blp	5937417	5937416	0.5	6.0	1.0	Durotar	dirt	18	6144	Midnight's own Durotar tileset
+tileset\durotar\durotardirtsmooth.blp	tileset/expansion11/12dur_dirt02_512_s.blp	5937417	5937416	0.5	6.0	1.0	Durotar	dirt	36	5632	Midnight's own Durotar tileset
+tileset\durotar\durotarroad.blp	tileset/expansion11/12dur_roadcracked_512_s.blp	6123795	6123792	0.5	8.0	1.0	Durotar	road	47	4096	Midnight's own Durotar tileset
+tileset\duskwood\duskwooddirt.blp	tileset/expansion11/12elw_dirt02_512_s.blp	6699343	6699342	0.5	3.5	1.0	Duskwood	root	4	12544	Drustvar's dark woods and Midnight's Elwynn undergrowth
+tileset\duskwood\duskwoodrockgravel.blp	tileset/expansion11/12elw_riverstones01_1024_s.blp	7344912	7344911	0.25	10.0	1.0	Duskwood	rock	10	10752	Drustvar's dark woods and Midnight's Elwynn undergrowth
+tileset\duskwood\duskwoodrock.blp	tileset/expansion11/12elw_riverstones02_1024_s.blp	6870354	6870353	0.25	10.0	1.0	Duskwood	rock	42	7168	Drustvar's dark woods and Midnight's Elwynn undergrowth
+tileset\duskwood\duskwoodgrassbase.blp	tileset/expansion07/barbarianzone/8dru_grass02_1024_s.blp	1846948	1846947	0.25	7.55	2.6	Duskwood	grass	31	6912	Drustvar's dark woods and Midnight's Elwynn undergrowth
+tileset\duskwood\duskwooddirt2.blp	tileset/expansion11/12elw_dirt02_512_s.blp	6699343	6699342	0.5	3.5	1.0	Duskwood	root	15	6144	Drustvar's dark woods and Midnight's Elwynn undergrowth
+tileset\duskwood\duskwoodgrassbase02.blp	tileset/expansion11/12elw_undergrowth01_1024_s.blp	6699346	6699345	0.25	7.0	1.0	Duskwood	grass	16	2048	Drustvar's dark woods and Midnight's Elwynn undergrowth
+tileset\duskwood\duskwoodgrassthorns.blp	tileset/expansion11/12elw_moss01_512_s.blp	6403898	6403897	0.5	5.0	1.0	Duskwood	grass	9	256	Drustvar's dark woods and Midnight's Elwynn undergrowth
+tileset\duskwallow marsh\duskwallowvines.blp	tileset/expansion05/tanaanjungle/6tj_feljunglegrass02_512_s.blp	1102583	1102582	0.5	8.0	1.0	Dustwallow	grass	11	18176	Nazmir's marsh
+tileset\duskwallow marsh\duskwallowmuck.blp	tileset/expansion05/tanaanjungle/6tj_rock_02_s.blp	947776	947775	0.25	0.67	1.0	Dustwallow	rock	38	7424	Nazmir's marsh
+tileset\duskwallow marsh\duskwallowrockcracked.blp	tileset/expansion05/tanaanjungle/6tj_rock_02_s.blp	947776	947775	0.25	0.67	1.0	Dustwallow	rock	20	2560	Nazmir's marsh
+tileset\duskwallow marsh\duskwallowdirt.blp	tileset/expansion05/tanaanjungle/6tj_rock_02_1024_s.blp	953798	953797	0.25	0.5	1.0	Dustwallow	rock	56	1792	Nazmir's marsh
+tileset\duskwallow marsh\duskwallowsand.blp	tileset/expansion05/tanaanjungle/6tj_rock_02_s.blp	947776	947775	0.25	0.67	1.0	Dustwallow	rock	34	256	Nazmir's marsh
+tileset\elwynn\elwynndirtbase2.blp	tileset/expansion11/12elw_dirt01_512_s.blp	6102008	6102007	0.5	3.5	1.0	Elwynn	dirt	7	17664	Midnight's own Elwynn tileset
+tileset\elwynn\elwynngrassbase.blp	tileset/expansion11/12elw_grass02_1024_s.blp	6804366	6804256	0.25	7.0	1.0	Elwynn	grass	16	16896	Midnight's own Elwynn tileset
+tileset\elwynn\elwynnrockbasetest2.blp	tileset/expansion11/12elw_rock01_1024_s.blp	6102023	6102022	0.125	10.0	1.0	Elwynn	rock	2	15104	Midnight's own Elwynn tileset
+tileset\elwynn\elwynnflowerbase.blp	tileset/expansion11/12elw_grass01_1024_s.blp	6102017	6102016	0.25	7.0	1.0	Elwynn	flower	12	11520	Midnight's own Elwynn tileset
+tileset\elwynn\elwynncobblestonebase.blp	tileset/expansion11/12elw_road02_512_s.blp	6405764	6405763	0.5	8.0	1.0	Elwynn	road	51	7168	Midnight's own Elwynn tileset
+tileset\elwynn\elwynndirtbase.blp	tileset/expansion11/12elw_dirt01_512_s.blp	6102008	6102007	0.5	3.5	1.0	Elwynn	dirt	15	1536	Midnight's own Elwynn tileset
+tileset\elwynn\elwynncobblestonedock.blp	tileset/expansion11/12elw_road02_512_s.blp	6405764	6405763	0.5	8.0	1.0	Elwynn	road	58	1536	Midnight's own Elwynn tileset
+tileset\elwynn\elwynncobblestonedockdirt.blp	tileset/expansion11/12elw_road01_512_s.blp	6699340	6699339	0.5	8.0	1.0	Elwynn	road	18	1536	Midnight's own Elwynn tileset
+tileset\elwynn\elwynnrock2base.blp	tileset/expansion11/12elw_rock01_1024_s.blp	6102023	6102022	0.125	10.0	1.0	Elwynn	rock	36	256	Midnight's own Elwynn tileset
+tileset\emeralddream\dreamgrass02.blp	tileset/expansion06/valsharah/7vs_grass_01_s.blp	1093815	1093814	0.5	13.0	1.0	EmeraldDream	grass	45	30464	the Emerald Dream's own, Val'sharah
+tileset\emeralddream\dreamgrass01.blp	tileset/expansion09/10ed_grass02_512_s.blp	4548480	4548479	0.5	12.5	1.0	EmeraldDream	grass	38	30208	the Emerald Dream's own, Val'sharah
+tileset\emeralddreamcanyon\dreamcgrass02.blp	tileset/expansion06/valsharah/7vs_blackrookgrass_03_s.blp	1108714	1108713	0.5	4.2	1.0	EmeraldDream	grass	18	8960	the Emerald Dream's own, Val'sharah
+tileset\emeralddream\dreamforestdarkgrass.blp	tileset/expansion06/valsharah/7vs_grass_01_s.blp	1093815	1093814	0.5	13.0	1.0	EmeraldDream	grass	19	4608	the Emerald Dream's own, Val'sharah
+tileset\emeralddream\dreamforestmoss.blp	tileset/expansion06/valsharah/7vs_grass_02_s.blp	1093818	1093817	0.5	12.24	3.44	EmeraldDream	moss	39	1536	the Emerald Dream's own, Val'sharah
+tileset\expansion01\eversong\eversongdirt02.blp	tileset/expansion11/12esw_dirt02_512_s.blp	5792208	5792207	0.5	5.0	1.0	Eversong	dirt	9	26368	Midnight's own Eversong tileset
+tileset\expansion01\eversong\eversonggrass02.blp	tileset/expansion11/12esw_grass03_1024_s.blp	5868153	5868152	0.25	7.0	0.5	Eversong	grass	42	16384	Midnight's own Eversong tileset
+tileset\expansion01\eversong\eversongrock02.blp	tileset/expansion11/12esw_rock01_1024_s.blp	5752302	5752301	0.25	8.0	1.0	Eversong	rock	26	8960	Midnight's own Eversong tileset
+tileset\expansion01\eversong\swathroundrock.blp	tileset/expansion11/12esw_rock05_512_s.blp	6422944	6422943	0.5	1.0	1.0	Eversong	rock	33	7168	Midnight's own Eversong tileset
+tileset\expansion01\eversong\swathmud.blp	tileset/expansion11/12esw_dirt03_512_s.blp	6702591	6702590	0.5	5.0	1.0	Eversong	mud	29	6912	Midnight's own Eversong tileset
+tileset\expansion01\eversong\eversonggrass06.blp	tileset/expansion11/12esw_grass04_512_s.blp	6374483	6374482	0.5	7.0	1.0	Eversong	grass	15	2304	Midnight's own Eversong tileset
+tileset\expansion01\eversong\eversongflowers01.blp	tileset/expansion11/12esw_flowers02_512_s.blp	6161720	6161719	1.0	5.0	1.0	Eversong	flower	38	1792	Midnight's own Eversong tileset
+tileset\expansion01\eversong\swathmuddark.blp	tileset/expansion11/12esw_dirt01_512_s.blp	5753553	5753552	0.5	5.0	1.0	Eversong	mud	46	512	Midnight's own Eversong tileset
+tileset\expansion01\eversong\swathjaggedrock.blp	tileset/expansion11/12esw_purple_rocks01_512_s.blp	6422941	6422940	0.5	8.0	0.1	Eversong	rock	46	256	Midnight's own Eversong tileset
+tileset\felwood\felwooddirt.blp	tileset/expansion07/swampzone/8swa_roots01_1024_s.blp	1512948	1512947	0.25	14.0	1.0	Felwood	root	8	51712	Blizzard's later corrupted woods
+tileset\felwood\felwoodfernsorange2alpha.blp	tileset/expansion07/swampzone/8swa_grass01_1024_s.blp	1568150	1568148	0.25	8.0	1.0	Felwood	grass	45	10496	Blizzard's later corrupted woods
+tileset\felwood\felwoodferns.blp	tileset/expansion05/tanaanjungle/6tj_flowerygrass_01_512_s.blp	916266	916265	0.5	8.0	1.0	Felwood	grass	28	1280	Blizzard's later corrupted woods
+tileset\felwood\felwoodrockcracked.blp	tileset/expansion05/tanaanjungle/6tj_rock_02_s.blp	947776	947775	0.25	0.67	1.0	Felwood	rock	59	1024	Blizzard's later corrupted woods
+tileset\feralas\feralasdirt.blp	tileset/expansion06/azsuna/7az_dirt02_512_s.blp	1054740	1054739	0.5	4.0	1.0	Feralas	dirt	34	32512	Later ancient green forest
+tileset\feralas\feralasbrush.blp	tileset/expansion06/azsuna/7az_succulentgrass01_512_s.blp	1103188	1103187	0.5	8.0	1.0	Feralas	grass	35	30976	Later ancient green forest
+tileset\feralas\feralasbrushroots.blp	tileset/expansion06/azsuna/7az_succulentgrass01_512_s.blp	1103188	1103187	0.5	8.0	1.0	Feralas	grass	31	24576	Later ancient green forest
+tileset\feralas\feralasrockbrown.blp	tileset/expansion06/azsuna/7az_rock_01_s.blp	982413	982412	0.125	6.0	1.0	Feralas	rock	18	8448	Later ancient green forest
+tileset\feralas\feralassand.blp	tileset/expansion06/azsuna/7az_lagoonsand_01_s.blp	999459	999458	0.25	4.0	1.0	Feralas	sand	15	6400	Later ancient green forest
+tileset\feralas\feralasroad.blp	tileset/expansion06/azsuna/7az_road03_512_s.blp	1119945	1119944	0.5	8.0	1.0	Feralas	road	19	6144	Later ancient green forest
+tileset\feralas\feralasbrushcol.blp	tileset/expansion06/azsuna/7az_succulentgrass01_512_s.blp	1103188	1103187	0.5	8.0	1.0	Feralas	grass	15	2048	Later ancient green forest
+tileset\feralas\feralasgrass.blp	tileset/expansion07/zuldazarzone/8zul_moss03_512_s.blp	1538290	1538289	0.5	2.0	1.0	Feralas	grass	54	1792	Later ancient green forest
+tileset\expansion01\ghostlands\ghostlandsdirt02.blp	tileset/expansion08/9cas_dirt01_512_s.blp	2491024	2491023	0.5	4.0	1.0	Ghostlands	dirt	28	11264	Midnight's Eversong and Revendreth's dead ground
+tileset\expansion01\ghostlands\ghostlandsgrass02.blp	tileset/expansion08/9cas_grass02_1024_s.blp	2790827	2790826	0.25	8.0	1.0	Ghostlands	grass	60	8192	Midnight's Eversong and Revendreth's dead ground
+tileset\expansion01\ghostlands\ghostlandspath01.blp	tileset/expansion11/12esw_silvermoonroad01_1024_s.blp	6195745	6195744	0.25	8.0	1.0	Ghostlands	road	57	4096	Midnight's Eversong and Revendreth's dead ground
+tileset\expansion01\ghostlands\ghostlandsroots01.blp	tileset/expansion08/9cas_dirtyroot01_1024_s.blp	2738999	2738998	0.25	10.0	1.0	Ghostlands	root	60	768	Midnight's Eversong and Revendreth's dead ground
+tileset\expansion02\grizzlyhills\gh_waterrocksc.blp	tileset/expansion07/riverzone/8riv_rockyground_512_s.blp	1695268	1695267	0.5	10.0	1.2	GrizzlyHills	rock	16	55808	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_shrubbyi.blp	tileset/expansion07/riverzone/8riv_grass04_1024_s.blp	1721784	1721783	0.25	8.0	1.0	GrizzlyHills	grass	29	14080	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_shrubbya.blp	tileset/expansion07/riverzone/8riv_grass01_1024_s.blp	1671248	1671247	0.25	8.0	1.0	GrizzlyHills	grass	19	13312	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_shrubbyg.blp	tileset/expansion07/riverzone/8riv_grass01_1024_s.blp	1671248	1671247	0.25	8.0	1.0	GrizzlyHills	grass	28	11264	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_mossyrocka.blp	tileset/expansion06/highmountain/7hm_grass01_1024_s.blp	1090454	1090453	0.25	14.0	1.0	GrizzlyHills	moss	29	11008	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_shrubbye.blp	tileset/expansion07/riverzone/8riv_grass02_512_s.blp	1671251	1671250	0.5	8.0	1.0	GrizzlyHills	grass	24	10752	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_waterrocksd.blp	tileset/expansion07/riverzone/8riv_rockyground_512_s.blp	1695268	1695267	0.5	10.0	1.2	GrizzlyHills	rock	30	9728	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_waterrocksb.blp	tileset/expansion07/riverzone/8riv_rock02_512_s.blp	1729399	1729398	0.25	4.0	1.0	GrizzlyHills	rock	38	7680	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_dirta.blp	tileset/expansion07/riverzone/8riv_dirt02_512_s.blp	1671236	1671235	0.5	5.0	1.0	GrizzlyHills	dirt	39	7680	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_dirtd.blp	tileset/expansion07/riverzone/8riv_dirt03_512_s.blp	1671239	1671238	0.5	8.0	1.0	GrizzlyHills	dirt	18	5888	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_grassyb.blp	tileset/expansion07/riverzone/8riv_grass04_1024_s.blp	1721784	1721783	0.25	8.0	1.0	GrizzlyHills	grass	3	4608	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_rockyb.blp	tileset/expansion07/riverzone/8riv_rock03_512_s.blp	1729402	1729401	0.25	8.0	1.0	GrizzlyHills	rock	21	2048	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_dirtb.blp	tileset/expansion07/riverzone/8riv_barleybase01_256_s.blp	1834924	1834923	1.0	10.06	1.1	GrizzlyHills	dirt	39	1792	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_pineneedlesd.blp	tileset/expansion07/riverzone/8riv_barleybase01_256_s.blp	1834924	1834923	1.0	10.06	1.1	GrizzlyHills	leaf	33	1536	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_dirtc.blp	tileset/expansion07/riverzone/8riv_dirt02_512_s.blp	1671236	1671235	0.5	5.0	1.0	GrizzlyHills	dirt	33	1280	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_flowers1.blp	tileset/expansion07/riverzone/8riv_grass05_512_s.blp	1911949	1911948	0.5	10.06	1.0	GrizzlyHills	flower	42	1280	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_waterrocksa.blp	tileset/expansion07/riverzone/8riv_rockyground_512_s.blp	1695268	1695267	0.5	10.0	1.2	GrizzlyHills	rock	48	1280	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_flowers5.blp	tileset/expansion07/riverzone/8riv_grass01_1024_s.blp	1671248	1671247	0.25	8.0	1.0	GrizzlyHills	flower	17	1024	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_bushya.blp	tileset/expansion07/riverzone/8riv_grass05_512_s.blp	1911949	1911948	0.5	10.06	1.0	GrizzlyHills	grass	17	512	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_yellowflowerfield.blp	tileset/expansion06/highmountain/7hm_drygrass01_1024_s.blp	1121913	1121912	0.5	14.0	1.0	GrizzlyHills	flower	44	512	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_yellowflowerfield2.blp	tileset/expansion06/highmountain/7hm_drygrass01_1024_s.blp	1121913	1121912	0.5	14.0	1.0	GrizzlyHills	flower	35	512	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_flowers2.blp	tileset/expansion07/riverzone/8riv_grass02_512_s.blp	1671251	1671250	0.5	8.0	1.0	GrizzlyHills	flower	14	512	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_shrubbyj.blp	tileset/expansion07/riverzone/8riv_grass04_1024_s.blp	1721784	1721783	0.25	8.0	1.0	GrizzlyHills	grass	23	256	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_redishflowerfield.blp	tileset/expansion06/highmountain/7hm_drygrass01_1024_s.blp	1121913	1121912	0.5	14.0	1.0	GrizzlyHills	flower	34	256	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_shrubbyf.blp	tileset/expansion07/riverzone/8riv_grass02_512_s.blp	1671251	1671250	0.5	8.0	1.0	GrizzlyHills	grass	37	256	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_flowers6.blp	tileset/expansion06/highmountain/7hm_grass01_1024_s.blp	1090454	1090453	0.25	14.0	1.0	GrizzlyHills	flower	46	256	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_logroadb.blp	tileset/expansion07/riverzone/8riv_cobble_512_s.blp	1892672	1892671	0.5	8.0	1.0	GrizzlyHills	road	39	256	Highmountain's northern forest
+tileset\expansion02\grizzlyhills\gh_logroada.blp	tileset/expansion07/riverzone/8riv_cobble_512_s.blp	1892672	1892671	0.5	8.0	1.0	GrizzlyHills	road	53	256	Highmountain's northern forest
+tileset\alteracmtns\alteracrockbase.blp	tileset/expansion11/12elw_riverstones02_1024_s.blp	6870354	6870353	0.25	10.0	1.0	Hillsbrad	rock	15	72960	Midnight's Elwynn and Kul Tiras
+tileset\alteracmtns\alteracdirtbase02.blp	tileset/expansion11/12elw_dirt02_512_s.blp	6699343	6699342	0.5	3.5	1.0	Hillsbrad	dirt	22	27392	Midnight's Elwynn and Kul Tiras
+tileset\alteracmtns\alteracrubblebase.blp	tileset/expansion11/12elw_pebbles01_512_s.blp	6699352	6699351	0.5	9.0	1.0	Hillsbrad	gravel	10	22016	Midnight's Elwynn and Kul Tiras
+tileset\alteracmtns\alteracgrassbase2.blp	tileset/expansion11/12elw_undergrowth01_1024_s.blp	6699346	6699345	0.25	7.0	1.0	Hillsbrad	grass	14	16896	Midnight's Elwynn and Kul Tiras
+tileset\alteracmtns\alteracgrasshighlight02.blp	tileset/expansion11/12elw_grass03_1024_s.blp	6373729	6373727	0.25	7.0	1.0	Hillsbrad	grass	20	14848	Midnight's Elwynn and Kul Tiras
+tileset\alteracmtns\alteracgrasshighlight03.blp	tileset/expansion11/12elw_grass03_1024_s.blp	6373729	6373727	0.25	7.0	1.0	Hillsbrad	grass	13	13312	Midnight's Elwynn and Kul Tiras
+tileset\alteracmtns\alteracrockroadbase.blp	tileset/expansion11/12elw_road02_512_s.blp	6405764	6405763	0.5	8.0	1.0	Hillsbrad	road	11	8448	Midnight's Elwynn and Kul Tiras
+tileset\alteracmtns\alteracdirtbase.blp	tileset/expansion11/12elw_dirt03_512_s.blp	6403895	6403894	0.5	3.5	1.0	Hillsbrad	dirt	9	512	Midnight's Elwynn and Kul Tiras
+tileset\alteracmtns\alteracgrassbase.blp	tileset/expansion11/12elw_undergrowth01_1024_s.blp	6699346	6699345	0.25	7.0	1.0	Hillsbrad	grass	8	256	Midnight's Elwynn and Kul Tiras
+tileset\aerie peaks\aeriepeaksscrubbrushbase.blp	tileset/expansion07/kultiraszone/8kul_lichen02_512_s.blp	1594534	1594533	1.0	7.0	1.0	Hinterlands	grass	21	40448	Highmountain's and Kul Tiras' highland
+tileset\aerie peaks\aeriepeaksrockymudbase.blp	tileset/expansion07/kultiraszone/8kul_shorerock01_1024_s.blp	1507268	1507267	0.25	6.71	1.0	Hinterlands	rock	37	9728	Highmountain's and Kul Tiras' highland
+tileset\aerie peaks\aeriepeaksgrasshighlight.blp	tileset/expansion06/highmountain/7hm_drygrass01_1024_s.blp	1121913	1121912	0.5	14.0	1.0	Hinterlands	grass	53	5888	Highmountain's and Kul Tiras' highland
+tileset\expansion02\howlingfjord\hfjords_rockb.blp	tileset/expansion07/kultiraszone/8kul_shorerock01_1024_s.blp	1507268	1507267	0.25	6.71	1.0	HowlingFjord	rock	9	73216	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_dirtc.blp	tileset/expansion07/kultiraszone/8kul_dirt02_1024_s.blp	1963975	1963974	0.5	6.0	1.0	HowlingFjord	dirt	6	28672	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_bushyb.blp	tileset/expansion07/riverzone/8riv_grass04_1024_s.blp	1721784	1721783	0.25	8.0	1.0	HowlingFjord	grass	9	21504	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_grassyb.blp	tileset/expansion07/riverzone/8riv_grass02_512_s.blp	1671251	1671250	0.5	8.0	1.0	HowlingFjord	grass	14	20480	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_rubblebasea.blp	tileset/expansion06/highmountain/7hm_pebble01_512_s.blp	1093228	1093227	0.25	0.0	1.0	HowlingFjord	gravel	22	19968	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_bushyc.blp	tileset/expansion07/riverzone/8riv_grass01_1024_s.blp	1671248	1671247	0.25	8.0	1.0	HowlingFjord	grass	11	17664	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hf_dirtf.blp	tileset/expansion07/riverzone/8riv_barleybase01_256_s.blp	1834924	1834923	1.0	10.06	1.1	HowlingFjord	dirt	6	13824	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_grassyd.blp	tileset/expansion07/kultiraszone/8kul_grass01_1024_s.blp	1523318	1523317	0.25	12.75	1.0	HowlingFjord	grass	31	13824	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_rubblebasec.blp	tileset/expansion07/kultiraszone/8kul_rubble02_512_s.blp	2007628	2007627	0.5	8.0	1.0	HowlingFjord	gravel	20	13056	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_bushyd.blp	tileset/expansion07/riverzone/8riv_grass05_512_s.blp	1911949	1911948	0.5	10.06	1.0	HowlingFjord	grass	15	9472	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_grassyf.blp	tileset/expansion07/kultiraszone/8kul_grass01_512_s.blp	1523251	1523250	1.0	12.75	1.0	HowlingFjord	grass	15	5888	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hf_dirtd.blp	tileset/expansion07/riverzone/8riv_dirt02_512_s.blp	1671236	1671235	0.5	5.0	1.0	HowlingFjord	dirt	11	5376	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_dirtb.blp	tileset/expansion07/riverzone/8riv_dirt02_512_s.blp	1671236	1671235	0.5	5.0	1.0	HowlingFjord	dirt	47	4608	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_grassymossa.blp	tileset/expansion06/highmountain/7hm_grass01_1024_s.blp	1090454	1090453	0.25	14.0	1.0	HowlingFjord	grass	34	3328	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_grassya.blp	tileset/expansion07/kultiraszone/8kul_grass02_512_s.blp	1524602	1524601	0.5	12.75	1.0	HowlingFjord	grass	23	2560	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_dirte.blp	tileset/expansion07/riverzone/8riv_dirt02_512_s.blp	1671236	1671235	0.5	5.0	1.0	HowlingFjord	dirt	12	1792	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_bushysnowb.blp	tileset/expansion06/highmountain/7hm_drygrass01_1024_s.blp	1121913	1121912	0.5	14.0	1.0	HowlingFjord	grass	60	1536	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_mossyb.blp	tileset/expansion06/highmountain/7hm_grass01_1024_s.blp	1090454	1090453	0.25	14.0	1.0	HowlingFjord	moss	28	1536	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_mossyd.blp	tileset/expansion07/kultiraszone/8kul_lichen01_512_s.blp	1591219	1591218	1.0	7.0	1.0	HowlingFjord	moss	44	768	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_dirta.blp	tileset/expansion06/highmountain/7hm_pebble01_512_s.blp	1093228	1093227	0.25	0.0	1.0	HowlingFjord	dirt	22	512	Highmountain and Stormsong's northern coast
+tileset\expansion02\howlingfjord\hfjords_dirtd.blp	tileset/expansion07/riverzone/8riv_dirt03_512_s.blp	1671239	1671238	0.5	8.0	1.0	HowlingFjord	dirt	18	256	Highmountain and Stormsong's northern coast
+tileset\hyjal\hyjaldirtrock.blp	tileset/expansion06/valsharah/7vs_rock_04_s.blp	1092378	1092377	0.25	15.26	0.93	Hyjal	rock	15	17664	Val'sharah
+tileset\hyjal\hyjalgrassbase.blp	tileset/expansion07/warfronts/8drk_warfronts_grass02_512_s.blp	2238288	2238287	0.5	1.0	1.0	Hyjal	grass	25	12288	Val'sharah
+tileset\hyjal\alphahyjalroad.blp	tileset/expansion06/valsharah/7vs_road_02_s.blp	1247001	1247000	0.5	8.0	1.0	Hyjal	road	23	7424	Val'sharah
+tileset\hyjal\hyjalrockcracked.blp	tileset/expansion07/warfronts/8drk_warfronts_rock01_512_s.blp	2263763	2263762	0.5	2.0	1.0	Hyjal	rock	46	3072	Val'sharah
+tileset\hyjal\hyjalflowerbase.blp	tileset/expansion06/valsharah/7vs_flower_01_s.blp	1119162	1119161	0.5	18.79	1.0	Hyjal	flower	37	1536	Val'sharah
+tileset\expansion02\icecrown\ig_dirtysnowe.blp	tileset/expansion07/kultiraszone/8kul_ice01_1024_s.blp	1930516	1930515	0.125	4.0	1.0	Icecrown	snow	36	10496	Frostfire Ridge, the Maw's black stone
+tileset\expansion02\icecrown\ig_greenicea.blp	tileset/expansion07/kultiraszone/8kul_ice01_1024_s.blp	1930516	1930515	0.125	4.0	1.0	Icecrown	snow	54	9728	Frostfire Ridge, the Maw's black stone
+tileset\expansion02\icecrown\ig_hardsnowa.blp	tileset/expansion05/frostwind/6fw_snow01_256_s.blp	794748	794747	1.0	3.0	1.0	Icecrown	snow	52	7936	Frostfire Ridge, the Maw's black stone
+tileset\expansion02\icecrown\ig_dirtyicea.blp	tileset/expansion07/kultiraszone/8kul_ice01_1024_s.blp	1930516	1930515	0.125	4.0	1.0	Icecrown	snow	44	5376	Frostfire Ridge, the Maw's black stone
+tileset\expansion02\icecrown\ig_vrykul_paverb.blp	tileset/expansion05/frostwind/6fw_road01_512_s.blp	841252	841251	0.5	13.08	0.93	Icecrown	road	41	3584	Frostfire Ridge, the Maw's black stone
+tileset\expansion02\icecrown\ig_dirtyicec.blp	tileset/expansion07/kultiraszone/8kul_ice01_1024_s.blp	1930516	1930515	0.125	4.0	1.0	Icecrown	snow	61	3328	Frostfire Ridge, the Maw's black stone
+tileset\expansion02\icecrown\ig_rocka.blp	tileset/expansion05/frostwind/6fw_rock02_512_s.blp	803790	803789	0.5	10.0	1.0	Icecrown	rock	8	3328	Frostfire Ridge, the Maw's black stone
+tileset\expansion02\icecrown\ic_vrykul_paverrubbleb.blp	tileset/expansion05/frostwind/6fw_road01_512_s.blp	841252	841251	0.5	13.08	0.93	Icecrown	road	50	2304	Frostfire Ridge, the Maw's black stone
+tileset\expansion02\icecrown\ig_greeniced.blp	tileset/expansion07/kultiraszone/8kul_ice01_1024_s.blp	1930516	1930515	0.125	4.0	1.0	Icecrown	snow	55	1792	Frostfire Ridge, the Maw's black stone
+tileset\expansion02\icecrown\ig_rockb.blp	tileset/expansion07/kultiraszone/8kul_rock02_512_s.blp	1519691	1519690	0.5	2.5	1.0	Icecrown	rock	5	1536	Frostfire Ridge, the Maw's black stone
+tileset\expansion02\icecrown\ig_hardsnowb.blp	tileset/expansion07/kultiraszone/8kul_snow03_512_s.blp	1594664	1594663	1.0	3.0	1.0	Icecrown	snow	15	768	Frostfire Ridge, the Maw's black stone
+tileset\expansion02\icecrown\ig_dirtysnowd.blp	tileset/expansion07/kultiraszone/8kul_ice01_1024_s.blp	1930516	1930515	0.125	4.0	1.0	Icecrown	snow	70	768	Frostfire Ridge, the Maw's black stone
+tileset\expansion02\icecrown\ic_vrykul_paverrubblea.blp	tileset/expansion05/frostwind/6fw_road01_512_s.blp	841252	841251	0.5	13.08	0.93	Icecrown	road	23	512	Frostfire Ridge, the Maw's black stone
+tileset\expansion02\icecrown\ig_rockd.blp	tileset/expansion05/frostwind/6fw_rock01_512_s.blp	794740	794739	0.25	8.0	1.0	Icecrown	rock	20	256	Frostfire Ridge, the Maw's black stone
+tileset\expansion01\portallegion\legionlightmottledrock.blp	tileset/expansion06/7xp_coastalrock01_512_s.blp	1327295	1327294	0.25	12.0	1.0	Legion	rock	18	20992	Argus' stone
+tileset\expansion01\portallegion\legiondarkrock.blp	tileset/expansion06/argus/7arg_felrock02_512_s.blp	1538742	1538741	0.125	9.89	1.0	Legion	rock	4	4864	Argus' stone
+tileset\expansion01\portallegion\legionlightrock.blp	tileset/expansion06/7xp_coastalrock01_512_s.blp	1327295	1327294	0.25	12.0	1.0	Legion	rock	35	4096	Argus' stone
+tileset\loch modan\lochmodangrassbase.blp	tileset/expansion07/kultiraszone/8kul_lichen01_512_s.blp	1591219	1591218	1.0	7.0	1.0	LochModan	grass	57	5120	Highmountain and Kul Tiras
+tileset\loch modan\lochmodanscrubbrushbase.blp	tileset/expansion07/kultiraszone/8kul_lichen02_512_s.blp	1594534	1594533	1.0	7.0	1.0	LochModan	grass	30	4864	Highmountain and Kul Tiras
+tileset\loch modan\lochmodandirt.blp	tileset/expansion06/highmountain/7hm_pebble01_512_s.blp	1093228	1093227	0.25	0.0	1.0	LochModan	dirt	41	4864	Highmountain and Kul Tiras
+tileset\loch modan\lochmodangraveldirtalpha.blp	tileset/expansion06/highmountain/7hm_rock02_512_s.blp	1087614	1087613	0.5	1.0	1.0	LochModan	gravel	47	2304	Highmountain and Kul Tiras
+tileset\loch modan\lochmodanmud.blp	tileset/expansion07/kultiraszone/8kul_dirt01_512_s.blp	1523634	1523633	0.5	6.0	1.0	LochModan	mud	19	2048	Highmountain and Kul Tiras
+tileset\loch modan\lochmodangraveldirt.blp	tileset/expansion06/highmountain/7hm_pebble01_512_s.blp	1093228	1093227	0.25	0.0	1.0	LochModan	gravel	61	1792	Highmountain and Kul Tiras
+tileset\loch modan\lochmodanrockymudbase02.blp	tileset/expansion07/kultiraszone/8kul_rock01_1024_s.blp	1519675	1519674	0.125	4.0	1.0	LochModan	rock	34	1280	Highmountain and Kul Tiras
+tileset\mullgore\mullgorebasegrass.blp	tileset/expansion09/10hgl_grass06_512_s.blp	3947114	3947113	0.5	8.0	1.0	Mulgore	grass	23	8960	The Ohn'ahran-like grass of the later plains
+tileset\mullgore\mullgorebasedirt.blp	tileset/expansion09/10hgl_dirt04_512_s.blp	4228232	4228231	0.5	2.5	1.0	Mulgore	dirt	59	7936	The Ohn'ahran-like grass of the later plains
+tileset\mullgore\mullgorebasebush.blp	tileset/expansion09/10hgl_orangegrass01_512_s.blp	3893150	3893149	0.5	5.0	1.0	Mulgore	grass	35	6400	The Ohn'ahran-like grass of the later plains
+tileset\mullgore\mullgorealphacracks.blp	tileset/expansion09/10hgl_dirt04_512_s.blp	4228232	4228231	0.5	2.5	1.0	Mulgore	dirt	51	768	The Ohn'ahran-like grass of the later plains
+tileset\expansion01\nagrand\nagrandbasegrass03.blp	tileset/expansion05/nagrand/6ng_grass02_512_s.blp	939288	939287	0.5	10.0	1.0	Nagrand	grass	22	14592	Draenor's own Nagrand
+tileset\expansion01\nagrand\nagrandrocksolid.blp	tileset/expansion05/nagrand/6ng_rock03_512_s.blp	971037	971036	0.25	7.0	1.0	Nagrand	rock	25	11776	Draenor's own Nagrand
+tileset\expansion01\nagrand\nagrandbasegrasshighlight03.blp	tileset/expansion09/10hgl_orangegrass01_512_s.blp	3893150	3893149	0.5	5.0	1.0	Nagrand	grass	46	9728	Draenor's own Nagrand
+tileset\expansion01\nagrand\nagrandchasmdirtbase.blp	tileset/expansion05/nagrand/6ng_forestdirt01_512_s.blp	970891	970890	0.5	0.0	1.0	Nagrand	dirt	24	7168	Draenor's own Nagrand
+tileset\expansion01\nagrand\nagrandsanddetail.blp	tileset/expansion09/10hgl_sand01_512_s.blp	3752785	3752784	0.5	5.0	1.0	Nagrand	sand	22	3328	Draenor's own Nagrand
+tileset\expansion01\nagrand\nagrandchasmrockbase.blp	tileset/expansion09/10hgl_rock02_512_s.blp	4177482	4177481	0.25	12.0	1.0	Nagrand	rock	21	256	Draenor's own Nagrand
+tileset\expansion01\nagrand\nagrandrockcracked.blp	tileset/expansion05/nagrand/6ng_rock03_512_s.blp	971037	971036	0.25	7.0	1.0	Nagrand	rock	30	256	Draenor's own Nagrand
+tileset\expansion01\nagrand\nagrandchasmrockhighlight.blp	tileset/expansion09/10hgl_stones01_512_s.blp	4240644	4240643	0.25	6.0	1.0	Nagrand	rock	31	256	Draenor's own Nagrand
+tileset\expansion01\netherstorm\netherstormrock02.blp	tileset/expansion06/7xp_coastalrock01_512_s.blp	1327295	1327294	0.25	12.0	1.0	Netherstorm	rock	26	12288	Argus' stone
+tileset\expansion01\netherstorm\netherstormdirt02.blp	tileset/expansion06/argus/7arg_dirt03_512_s.blp	1569634	1569633	0.5	0.0	1.0	Netherstorm	dirt	25	11264	Argus' stone
+tileset\expansion01\netherstorm\netherstormdirt01.blp	tileset/expansion06/argus/7arg_dirt02_512_s.blp	1544817	1544816	0.5	8.05	1.0	Netherstorm	dirt	22	6144	Argus' stone
+tileset\outland\outlandrock01.blp	tileset/expansion05/tanaanjungle/6tj_rockwall_02_1024_s.blp	915317	915316	0.25	3.18	1.0	Outland	rock	38	18944	Draenor's and Argus' dry ground
+tileset\outland\outlandrock02.blp	tileset/expansion05/ashrand/6ar_rock03_512_s.blp	850385	850384	0.25	9.0	1.0	Outland	rock	11	18176	Draenor's and Argus' dry ground
+tileset\outland\outlanddirt02.blp	tileset/expansion05/ashrand/6ar_ground02_512_s.blp	841566	841565	0.5	0.0	1.0	Outland	dirt	31	17408	Draenor's and Argus' dry ground
+tileset\outland\outlanddirt01.blp	tileset/expansion05/ashrand/6ar_ground01_1024_s.blp	841263	841262	0.25	0.0	1.0	Outland	dirt	26	17408	Draenor's and Argus' dry ground
+tileset\plaguelandseast\eastplaguedbasedirt.blp	tileset/9.0/9cas_dirt02_512_h.blp	2466523	2466522	0.5	4.0	1.0	Plaguelands	dirt	17	29184	Drustvar and Revendreth's sick ground
+tileset\plaguelandseast\eastplaguedbaseground.blp	tileset/expansion08/9cas_dirt01_512_s.blp	2491024	2491023	0.5	4.0	1.0	Plaguelands	dirt	60	25600	Drustvar and Revendreth's sick ground
+tileset\plaguelandseast\eastplaguedcracks.blp	tileset/expansion07/barbarianzone/8dru_dirt02_1024_s.blp	1602340	1602339	0.5	3.0	1.0	Plaguelands	dirt	53	25600	Drustvar and Revendreth's sick ground
+tileset\plaguelandseast\eastplaguedroadbase.blp	tileset/expansion08/9cas_roadtile01_512_s.blp	3486136	3486135	0.5	0.0	1.0	Plaguelands	road	53	14336	Drustvar and Revendreth's sick ground
+tileset\plaguelandswest\westplaguedbasedirt.blp	tileset/expansion07/barbarianzone/8dru_dirt02_1024_s.blp	1602340	1602339	0.5	3.0	1.0	Plaguelands	dirt	49	12032	Drustvar and Revendreth's sick ground
+tileset\plaguelandswest\westplaguedmudgrass.blp	tileset/expansion07/barbarianzone/8dru_grass02_1024_s.blp	1846948	1846947	0.25	7.55	2.6	Plaguelands	grass	9	9728	Drustvar and Revendreth's sick ground
+tileset\plaguelandswest\westplaguedmudgrasshighlight.blp	tileset/expansion07/barbarianzone/8dru_grass01_1024_s.blp	1846945	1846944	0.25	12.75	1.0	Plaguelands	grass	44	7680	Drustvar and Revendreth's sick ground
+tileset\plaguelandseast\eastplaguedmudgrass.blp	tileset/expansion08/9cas_moss02_512_s.blp	3045775	3045774	0.5	2.5	1.0	Plaguelands	grass	14	6144	Drustvar and Revendreth's sick ground
+tileset\plaguelandswest\westplaguedgrass01.blp	tileset/expansion08/9cas_grass01_1024_s.blp	2834585	2834584	0.25	10.0	1.0	Plaguelands	grass	46	4352	Drustvar and Revendreth's sick ground
+tileset\plaguelandseast\eastplagueddeadgrass.blp	tileset/expansion07/barbarianzone/8dru_grass03_1024_s.blp	1910345	1910344	0.25	12.75	1.0	Plaguelands	grass	24	2304	Drustvar and Revendreth's sick ground
+tileset\plaguelandswest\westplaguedgrassandorhal.blp	tileset/expansion07/barbarianzone/8dru_grass01_1024_s.blp	1846945	1846944	0.25	12.75	1.0	Plaguelands	grass	26	1536	Drustvar and Revendreth's sick ground
+tileset\redridge\redridgegrassdirtbase.blp	tileset/expansion11/12elw_grass02_1024_s.blp	6804366	6804256	0.25	7.0	1.0	Redridge	grass	20	3328	Midnight's Elwynn and Kul Tiras, the same Stormwind country
+tileset\redridge\redridgedirtbase.blp	tileset/expansion11/12elw_dirt01_512_s.blp	6102008	6102007	0.5	3.5	1.0	Redridge	dirt	39	3328	Midnight's Elwynn and Kul Tiras, the same Stormwind country
+tileset\redridge\redridgerockbase.blp	tileset/expansion11/12elw_riverstones02_1024_s.blp	6870354	6870353	0.25	10.0	1.0	Redridge	rock	45	3328	Midnight's Elwynn and Kul Tiras, the same Stormwind country
+tileset\redridge\redridgerockroadbase.blp	tileset/expansion11/12elw_road02_512_s.blp	6405764	6405763	0.5	8.0	1.0	Redridge	road	38	2560	Midnight's Elwynn and Kul Tiras, the same Stormwind country
+tileset\redridge\redridgestonehighlight.blp	tileset/expansion11/12elw_rock01_1024_s.blp	6102023	6102022	0.125	10.0	1.0	Redridge	rock	59	256	Midnight's Elwynn and Kul Tiras, the same Stormwind country
+tileset\expansion01\shadowmoonvalley\shadowoutlandrock02.blp	tileset/expansion05/tanaanjungle/6tj_felcorruptedrock01_512_s.blp	1102734	1102733	0.25	8.0	1.0	Shadowmoon	rock	31	41728	Draenor's later dark ground
+tileset\expansion01\shadowmoonvalley\shadowoutlanddirt02.blp	tileset/expansion05/tanaanjungle/6tj_pebble01_512_s.blp	1003646	1003645	0.5	10.0	1.0	Shadowmoon	dirt	31	27136	Draenor's later dark ground
+tileset\expansion02\sholazarbasin\sb_soila.blp	tileset/expansion05/tanaanjungle/6tj_dirt03_512_s.blp	1062224	1062223	0.5	4.0	1.0	Sholazar	dirt	16	71424	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_underbrushb.blp	tileset/expansion05/tanaanjungle/6tj_flowerygrass_01_512_s.blp	916266	916265	0.5	8.0	1.0	Sholazar	grass	20	47360	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_rockyc.blp	tileset/expansion05/tanaanjungle/6tj_rock_02_1024_s.blp	953798	953797	0.25	0.5	1.0	Sholazar	rock	6	30720	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_rootsb.blp	tileset/expansion05/tanaanjungle/6tj_roots_01_1024_s.blp	916286	916285	0.5	8.22	1.0	Sholazar	root	24	12032	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_mossyb.blp	tileset/expansion05/tanaanjungle/6tj_felfuzzymoss01_512_s.blp	1102580	1102579	0.5	8.0	1.0	Sholazar	moss	4	5376	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_debrisa.blp	tileset/expansion05/tanaanjungle/6tj_dirt02_512_s.blp	1011521	1011520	0.5	5.0	1.0	Sholazar	gravel	5	5376	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_mossyd.blp	tileset/expansion07/zuldazarzone/8zul_moss03_512_s.blp	1538290	1538289	0.5	2.0	1.0	Sholazar	moss	54	5376	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_deadleavesb.blp	tileset/expansion05/tanaanjungle/6tj_deadleaves_01_s.blp	918186	918185	0.5	8.0	1.0	Sholazar	leaf	38	4352	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_soilc.blp	tileset/expansion05/tanaanjungle/6tj_dirt02_noheight_512_s.blp	1044826	0	0.5	0.0	1.0	Sholazar	dirt	13	3840	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_rootsa.blp	tileset/expansion07/zuldazarzone/8zul_roots03_512_s.blp	1529359	1529358	0.5	1.0	7.88	Sholazar	root	33	3840	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_deadleavesa.blp	tileset/expansion05/tanaanjungle/6tj_deadleaves_01_s.blp	918186	918185	0.5	8.0	1.0	Sholazar	leaf	3	2048	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_underbrusha.blp	tileset/expansion05/tanaanjungle/6tj_creepygrass_01_512_s.blp	904766	904765	0.5	8.38	1.0	Sholazar	grass	13	2048	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_treebarka.blp	tileset/expansion05/tanaanjungle/6tj_reddirtfloor_1024_s.blp	976030	976029	0.25	15.0	1.0	Sholazar	root	39	1024	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_mossya.blp	tileset/expansion05/tanaanjungle/6tj_creepygrass_01_512_s.blp	904766	904765	0.5	8.38	1.0	Sholazar	moss	11	768	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_deadleavesc.blp	tileset/expansion07/zuldazarzone/8zul_moss01_512_s.blp	1522842	1522841	0.5	8.0	1.0	Sholazar	leaf	25	256	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_mossyc.blp	tileset/expansion05/tanaanjungle/6tj_flowerygrass_01_512_s.blp	916266	916265	0.5	8.0	1.0	Sholazar	moss	31	256	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_rockyb.blp	tileset/expansion05/tanaanjungle/6tj_rock_02_s.blp	947776	947775	0.25	0.67	1.0	Sholazar	rock	29	256	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_underbrushc.blp	tileset/expansion05/tanaanjungle/6tj_feljunglegrass02_512_s.blp	1102583	1102582	0.5	8.0	1.0	Sholazar	grass	8	256	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_deadleavesd.blp	tileset/expansion05/tanaanjungle/6tj_deadleaves_01_s.blp	918186	918185	0.5	8.0	1.0	Sholazar	leaf	15	256	Zuldazar's jungle
+tileset\expansion02\sholazarbasin\sb_soilb.blp	tileset/expansion07/zuldazarzone/8zul_dirt_512_s.blp	1881689	1881688	0.5	4.0	1.0	Sholazar	dirt	28	256	Zuldazar's jungle
+tileset\silithis\silithissand01.blp	tileset/expansion05/spiresofarrak/6sa_sand01_512_s.blp	925057	925056	0.5	10.0	1.0	Silithus	sand	26	20992	Vol'dun's sand
+tileset\silithis\silithisrock.blp	tileset/expansion05/spiresofarrak/6sa_rock03_256_s.blp	916761	0	0.5	0.0	1.0	Silithus	rock	30	20480	Vol'dun's sand
+tileset\silithis\silithisrockdark.blp	tileset/expansion07/desertzone/8des_rock02_512_s.blp	1523221	1523220	0.25	4.0	1.0	Silithus	rock	25	18944	Vol'dun's sand
+tileset\silithis\silithissandhighlight.blp	tileset/expansion07/desertzone/8des_sand05_512_s.blp	1534181	1534180	0.5	5.0	1.0	Silithus	sand	12	18432	Vol'dun's sand
+tileset\silithis\silithissanddetail.blp	tileset/expansion07/desertzone/8des_sand02_512_s.blp	1516528	1516527	0.5	3.0	1.0	Silithus	sand	20	17152	Vol'dun's sand
+tileset\silverpine\silverpinedirt.blp	tileset/expansion06/highmountain/7hm_dirt04_512_s.blp	1087603	1087602	0.5	10.0	1.0	Silverpine	dirt	13	18176	Drustvar and Highmountain's dark pine ground
+tileset\silverpine\silverpinerock.blp	tileset/expansion06/highmountain/7hm_rock02_512_s.blp	1087614	1087613	0.5	1.0	1.0	Silverpine	rock	16	16896	Drustvar and Highmountain's dark pine ground
+tileset\silverpine\silverpinegrass.blp	tileset/expansion07/barbarianzone/8dru_grass03_1024_s.blp	1910345	1910344	0.25	12.75	1.0	Silverpine	grass	26	15616	Drustvar and Highmountain's dark pine ground
+tileset\silverpine\silverpineshore.blp	tileset/expansion06/highmountain/7hm_sand01_s.blp	1087620	1087619	1.0	0.0	1.0	Silverpine	sand	46	12288	Drustvar and Highmountain's dark pine ground
+tileset\silverpine\silverpinegrassflowers.blp	tileset/expansion07/barbarianzone/8dru_grass03_1024_s.blp	1910345	1910344	0.25	12.75	1.0	Silverpine	grass	13	6656	Drustvar and Highmountain's dark pine ground
+tileset\stonetalon mts\stonetalonsand.blp	tileset/expansion05/ashrand/6ar_rock02_512_s.blp	841269	841268	0.25	0.0	1.0	Stonetalon	rock	20	9984	Highmountain's stone
+tileset\stonetalon mts\stonetalonrockred.blp	tileset/expansion11/12dur_rock02_1024_s.blp	5889522	5889521	0.125	9.0	1.0	Stonetalon	rock	8	9472	Highmountain's stone
+tileset\stonetalon mts\stonetalonrockbrown.blp	tileset/expansion05/ashrand/6ar_rock03_512_s.blp	850385	850384	0.25	9.0	1.0	Stonetalon	rock	14	8960	Highmountain's stone
+tileset\stonetalon mts\stonetalongrass.blp	tileset/expansion11/12dur_grass04_1024_s.blp	6934598	6934597	0.5	5.0	1.0	Stonetalon	grass	25	7168	Highmountain's stone
+tileset\stonetalon mts\stonetalonrocksalpha.blp	tileset/expansion05/ashrand/6ar_rock01d_512_s.blp	849189	849188	0.125	0.0	1.0	Stonetalon	rock	28	6656	Highmountain's stone
+tileset\stonetalon mts\stonetalonbrushalpha.blp	tileset/expansion11/12dur_grass06_512_s.blp	5937423	5937422	0.5	8.0	1.0	Stonetalon	grass	25	2048	Highmountain's stone
+tileset\expansion02\stormpeaks\sp_snowa.blp	tileset/expansion07/kultiraszone/8kul_snow01_512_s.blp	1589955	1589954	0.5	4.0	1.0	StormPeaks	snow	58	46592	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_hardsnowa.blp	tileset/expansion07/barbarianzone/8kul_snow01_512_s.blp	1595538	1595537	1.0	0.0	1.0	StormPeaks	snow	40	6400	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_iceb.blp	tileset/expansion09/10hgl_ice01_1024_s.blp	4183853	4183852	0.125	6.0	1.0	StormPeaks	snow	47	5888	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_snowpatha.blp	tileset/expansion05/frostwind/6fw_road01_512_s.blp	841252	841251	0.5	13.08	0.93	StormPeaks	road	40	3840	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_crystalsongrockm.blp	tileset/expansion05/frostwind/6fw_rock02_512_s.blp	803790	803789	0.5	10.0	1.0	StormPeaks	rock	18	3328	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_crystalsonggrassd.blp	tileset/expansion09/10hgl_orangegrass01_512_s.blp	3893150	3893149	0.5	5.0	1.0	StormPeaks	grass	30	3328	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_crystalsongdirtc.blp	tileset/expansion09/10hgl_dirt01_512_s.blp	3922691	3922690	0.5	3.0	1.0	StormPeaks	dirt	34	3072	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_hardsnowd.blp	tileset/expansion07/kultiraszone/8kul_snow01_512_s.blp	1589955	1589954	0.5	4.0	1.0	StormPeaks	snow	45	2816	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_crystalsongbushesa.blp	tileset/expansion09/10hgl_grass06_512_s.blp	3947114	3947113	0.5	8.0	1.0	StormPeaks	grass	21	2816	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_crystalsongrootsa.blp	tileset/expansion09/10hgl_soil01_s.blp	4177750	4049207	1.0	0.0	1.0	StormPeaks	root	8	2816	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_crystalsongrockc.blp	tileset/expansion05/frostwind/6fw_rock01_512_s.blp	794740	794739	0.25	8.0	1.0	StormPeaks	rock	20	2560	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_icea.blp	tileset/expansion09/10hgl_ice01_1024_s.blp	4183853	4183852	0.125	6.0	1.0	StormPeaks	snow	20	2304	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_crystalsongleafdead.blp	tileset/expansion05/frostwind/6fw_dirt01_256_s.blp	794728	794727	1.0	8.0	1.0	StormPeaks	leaf	18	2304	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_rockscrapea.blp	tileset/expansion06/highmountain/7hm_rock02_512_s.blp	1087614	1087613	0.5	1.0	1.0	StormPeaks	rock	10	1792	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_crystalsongrocki.blp	tileset/expansion09/10hgl_rock02_512_s.blp	4177482	4177481	0.25	12.0	1.0	StormPeaks	rock	20	1280	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_crystalsongbushesc.blp	tileset/expansion06/highmountain/7hm_drygrass01_1024_s.blp	1121913	1121912	0.5	14.0	1.0	StormPeaks	grass	17	512	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_rockbasea.blp	tileset/expansion07/kultiraszone/8kul_shorerock01_1024_s.blp	1507268	1507267	0.25	6.71	1.0	StormPeaks	rock	13	256	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_crystalsonggrassa.blp	tileset/expansion09/10hgl_grass10_512_s.blp	4034506	4034505	0.5	9.0	1.0	StormPeaks	grass	29	256	Stormheim's and Frostfire's peaks
+tileset\expansion02\stormpeaks\sp_crystalsonggrassc.blp	tileset/expansion09/10hgl_grass07_1024_s.blp	3947117	3947116	0.25	8.0	1.0	StormPeaks	grass	21	256	Stormheim's and Frostfire's peaks
+tileset\stranglethorn\stranglethornmossroot01.blp	tileset/expansion07/zuldazarzone/8zul_moss03_512_s.blp	1538290	1538289	0.5	2.0	1.0	Stranglethorn	moss	42	11264	Zuldazar's jungle
+tileset\stranglethorn\stranglethorngrass.blp	tileset/expansion05/tanaanjungle/6tj_flowerygrass_01_512_s.blp	916266	916265	0.5	8.0	1.0	Stranglethorn	grass	30	10496	Zuldazar's jungle
+tileset\stranglethorn\stranglethornplantsalpha01.blp	tileset/expansion07/zuldazarzone/8zul_moss03_512_s.blp	1538290	1538289	0.5	2.0	1.0	Stranglethorn	grass	38	9728	Zuldazar's jungle
+tileset\stranglethorn\stranglethornmossroot01alpha.blp	tileset/expansion07/zuldazarzone/8zul_moss03_512_s.blp	1538290	1538289	0.5	2.0	1.0	Stranglethorn	moss	38	2560	Zuldazar's jungle
+tileset\stranglethorn\stranglethornplants01.blp	tileset/expansion07/zuldazarzone/8zul_moss03_512_s.blp	1538290	1538289	0.5	2.0	1.0	Stranglethorn	grass	39	1536	Zuldazar's jungle
+tileset\stranglethorn\stranglethornmossrootdirt01.blp	tileset/expansion07/zuldazarzone/8zul_moss03_512_s.blp	1538290	1538289	0.5	2.0	1.0	Stranglethorn	moss	29	1024	Zuldazar's jungle
+tileset\swamp of sorrows\swampsorrowsrock02.blp	tileset/expansion05/tanaanjungle/6tj_rock_02_1024_s.blp	953798	953797	0.25	0.5	1.0	Swamp	rock	22	13568	Nazmir's swamp
+tileset\swamp of sorrows\swampsorrowsmuckdark02.blp	tileset/expansion07/swampzone/8swa_mud01_512_s.blp	1516646	1516645	0.5	2.0	1.0	Swamp	mud	28	6656	Nazmir's swamp
+tileset\tanaris\tanarisrockbaseburn.blp	tileset/expansion07/desertzone/8des_rock02_512_s.blp	1523221	1523220	0.25	4.0	1.0	Tanaris	rock	46	16640	Vol'dun's sand
+tileset\kalidar\kalidarferns.blp	tileset/expansion06/valsharah/7vs_nightmaregrass_02_s.blp	1096987	1096986	0.5	6.37	1.0	Teldrassil	grass	8	34304	Val'sharah's night elf woods
+tileset\kalidar\kalidarrock.blp	tileset/expansion07/warfronts/8drk_warfronts_rock01_512_s.blp	2263763	2263762	0.5	2.0	1.0	Teldrassil	rock	56	26624	Val'sharah's night elf woods
+tileset\kalidar\kalidarleaf.blp	tileset/expansion06/valsharah/7vs_leaves_01_s.blp	1109955	1109954	0.5	13.0	1.0	Teldrassil	leaf	55	25856	Val'sharah's night elf woods
+tileset\kalidar\kalidarroots.blp	tileset/expansion06/valsharah/7vs_roots_01_s.blp	1083501	1083500	0.25	13.0	1.0	Teldrassil	root	38	25088	Val'sharah's night elf woods
+tileset\kalidar\kalidarwooddarker.blp	tileset/expansion06/valsharah/7vs_nightmareroots_02_s.blp	1129151	1129150	0.5	7.55	1.0	Teldrassil	root	26	8704	Val'sharah's night elf woods
+tileset\kalidar\kalidarroad.blp	tileset/expansion07/warfronts/8drk_warfronts_road01_512_s.blp	2238291	2238290	0.5	1.0	1.0	Teldrassil	road	11	7936	Val'sharah's night elf woods
+tileset\kalidar\kalidardarnroadnograss.blp	tileset/expansion07/warfronts/8drk_warfronts_road01_512_s.blp	2238291	2238290	0.5	1.0	1.0	Teldrassil	road	39	3584	Val'sharah's night elf woods
+tileset\kalidar\kalidardarnroad.blp	tileset/expansion07/warfronts/8drk_warfronts_road01_512_s.blp	2238291	2238290	0.5	1.0	1.0	Teldrassil	road	42	3072	Val'sharah's night elf woods
+tileset\kalidar\kalidarflower01.blp	tileset/expansion06/valsharah/7vs_nightmareflower_01_s.blp	1381353	1381352	0.5	18.79	1.0	Teldrassil	flower	55	2048	Val'sharah's night elf woods
+tileset\expansion01\terokkar\terokkarforest_grassbase.blp	tileset/expansion05/shadowmoon/6sm_grass01_512_s.blp	803793	803792	0.5	12.06	1.0	Terokkar	grass	23	14080	Draenor's Talador and Shadowmoon
+tileset\expansion01\terokkar\terokkarforest_dirt.blp	tileset/expansion05/shadowmoon/6sm_pebble01_512_s.blp	892655	892654	0.5	10.0	1.0	Terokkar	dirt	21	9728	Draenor's Talador and Shadowmoon
+tileset\expansion01\terokkar\terokkarforest_grassrough.blp	tileset/expansion05/shadowmoon/6sm_grass02_512_s.blp	800021	800020	0.5	9.0	1.0	Terokkar	grass	24	9728	Draenor's Talador and Shadowmoon
+tileset\expansion01\terokkar\terokkarforest_road.blp	tileset/expansion05/shadowmoon/6sm_garrison_tile_s.blp	915277	915276	0.5	12.58	0.1	Terokkar	road	18	4608	Draenor's Talador and Shadowmoon
+tileset\expansion01\terokkar\terokkarforest_roadbrown.blp	tileset/expansion05/shadowmoon/6sm_garrison_tile_s.blp	915277	915276	0.5	12.58	0.1	Terokkar	road	26	1536	Draenor's Talador and Shadowmoon
+tileset\expansion01\terokkar\terokkarforest_rock.blp	tileset/expansion05/shadowmoon/6sm_rock02_1024_s.blp	840013	840012	0.25	0.0	1.0	Terokkar	rock	21	768	Draenor's Talador and Shadowmoon
+tileset\expansion01\terokkar\terokkarforest_roots.blp	tileset/expansion05/talador/6td_webdirt02_512_s.blp	878967	878966	0.5	6.0	1.0	Terokkar	root	53	512	Draenor's Talador and Shadowmoon
+tileset\thousandneedles\thousandneedlesdirt.blp	tileset/expansion07/desertzone/8des_sand07_512_s.blp	1536818	1536817	0.5	4.0	1.0	ThousandNeedles	sand	19	9216	Vol'dun, Midnight's Durotar
+tileset\thousandneedles\thousandneedlessaltflats2.blp	tileset/expansion07/desertzone/8des_sand05_512_s.blp	1534181	1534180	0.5	5.0	1.0	ThousandNeedles	sand	49	3328	Vol'dun, Midnight's Durotar
+tileset\tirisfall\tirisfallrockymudgrasshighlight.blp	tileset/expansion07/barbarianzone/8dru_grass01_1024_s.blp	1846945	1846944	0.25	12.75	1.0	Tirisfal	grass	58	14080	Drustvar's grey and orange woods, Lordaeron's kin
+tileset\tirisfall\tirisfallrockymudgrass.blp	tileset/expansion07/barbarianzone/8dru_grass02_1024_s.blp	1846948	1846947	0.25	7.55	2.6	Tirisfal	grass	21	12288	Drustvar's grey and orange woods, Lordaeron's kin
+tileset\tirisfall\tirisfallgrass01.blp	tileset/expansion07/barbarianzone/8dru_grass02_1024_s.blp	1846948	1846947	0.25	7.55	2.6	Tirisfal	grass	27	5376	Drustvar's grey and orange woods, Lordaeron's kin
+tileset\tirisfall\tirisfallshore.blp	tileset/expansion06/7xp_felsand01_512_s.blp	1129164	1129163	0.25	4.0	1.0	Tirisfal	sand	51	4096	Drustvar's grey and orange woods, Lordaeron's kin
+tileset\ungoro\ungoroplantsalpha.blp	tileset/expansion07/zuldazarzone/8zul_moss03_512_s.blp	1538290	1538289	0.5	2.0	1.0	UnGoro	grass	27	256	Zuldazar's jungle
+tileset\westwood\westfallrockbase.blp	tileset/expansion11/12elw_rock04_1024_s.blp	6102020	6102019	0.125	13.0	1.0	Westfall	rock	15	72192	Midnight's Elwynn in Westfall's dry colours, Kul Tiras' farmland
+tileset\westwood\westfallsandbase.blp	tileset/expansion11/12elw_sand01_512_s.blp	6405767	6405766	0.5	5.5	1.0	Westfall	sand	21	21248	Midnight's Elwynn in Westfall's dry colours, Kul Tiras' farmland
+tileset\westwood\alphawestfallleaf.blp	tileset/expansion11/12elw_dirt01_512_s.blp	6102008	6102007	0.5	3.5	1.0	Westfall	leaf	29	17152	Midnight's Elwynn in Westfall's dry colours, Kul Tiras' farmland
+tileset\westwood\westfallgrassbase.blp	tileset/expansion11/12elw_grass05_1024_s.blp	6804645	6804417	0.25	7.0	1.0	Westfall	grass	43	4352	Midnight's Elwynn in Westfall's dry colours, Kul Tiras' farmland
+tileset\westwood\westfalldirtbase.blp	tileset/expansion11/12elw_dirt01_512_s.blp	6102008	6102007	0.5	3.5	1.0	Westfall	dirt	37	3840	Midnight's Elwynn in Westfall's dry colours, Kul Tiras' farmland
+tileset\westwood\westfallrubblebase.blp	tileset/expansion11/12elw_rock04_1024_s.blp	6102020	6102019	0.125	13.0	1.0	Westfall	gravel	4	3584	Midnight's Elwynn in Westfall's dry colours, Kul Tiras' farmland
+tileset\westwood\westfallcobblestonebase.blp	tileset/expansion11/12elw_road02_512_s.blp	6405764	6405763	0.5	8.0	1.0	Westfall	road	58	3072	Midnight's Elwynn in Westfall's dry colours, Kul Tiras' farmland
+tileset\wetlands\wetlandsdirt01.blp	tileset/expansion07/swampzone/8swa_mud01_512_s.blp	1516646	1516645	0.5	2.0	1.0	Wetlands	mud	22	289792	Nazmir's and Stormsong's wet ground
+tileset\wetlands\wetlandsbaserock.blp	tileset/expansion07/riverzone/8riv_rock01_512_s.blp	1671273	1671272	0.25	10.4	1.0	Wetlands	rock	54	96512	Nazmir's and Stormsong's wet ground
+tileset\wetlands\wetlandsdirtmoss01.blp	tileset/expansion07/swampzone/8swa_moss03_512_s.blp	1522811	1522810	0.5	8.0	1.0	Wetlands	moss	13	94464	Nazmir's and Stormsong's wet ground
+tileset\wetlands\wetlandsgrassdark02.blp	tileset/expansion07/swampzone/8swa_grass01_1024_s.blp	1568150	1568148	0.25	8.0	1.0	Wetlands	grass	21	78592	Nazmir's and Stormsong's wet ground
+tileset\wetlands\wetlandsgrassdark01.blp	tileset/expansion07/swampzone/8swa_grass01_1024_s.blp	1568150	1568148	0.25	8.0	1.0	Wetlands	grass	8	45824	Nazmir's and Stormsong's wet ground
+tileset\wetlands\wetlandsroad01.blp	tileset/expansion07/swampzone/8swa_tile02_512_s.blp	1777667	1777666	0.25	7.0	1.0	Wetlands	road	24	6912	Nazmir's and Stormsong's wet ground
+tileset\expansion02\lakewintergrasp\lw_titanroadb.blp	tileset/expansion05/frostwind/6fw_road01_512_s.blp	841252	841251	0.5	13.08	0.93	Wintergrasp	road	16	2048	Frostfire Ridge
+tileset\expansion02\lakewintergrasp\wg_titanplaza01.blp	tileset/expansion07/kultiraszone/8kul_citytile01_512_s.blp	1721811	1721810	0.5	15.6	1.0	Wintergrasp	road	31	2048	Frostfire Ridge
+tileset\winterspring grove\winterspringsnowsolid.blp	tileset/expansion06/highmountain/7hm_snow01_512_s.blp	1090424	1090423	1.0	5.2	1.0	Winterspring	snow	81	90880	Frostfire Ridge's snow
+tileset\winterspring grove\winterspringsnowripple.blp	tileset/expansion06/highmountain/7hm_snow01_512_s.blp	1090424	1090423	1.0	5.2	1.0	Winterspring	snow	10	27648	Frostfire Ridge's snow
+tileset\winterspring grove\winterspringdirt.blp	tileset/expansion05/frostwind/6fw_dirtcracked01_512_s.blp	794732	794731	0.5	5.0	1.0	Winterspring	dirt	32	24064	Frostfire Ridge's snow
+tileset\winterspring grove\winterspringice.blp	tileset/expansion05/frostwind/6fw_snow01_256_s.blp	794748	794747	1.0	3.0	1.0	Winterspring	snow	26	8704	Frostfire Ridge's snow
+tileset\winterspring grove\winterspringicesnowalpha.blp	tileset/expansion06/highmountain/7hm_snow02_1024_s.blp	1247274	0	0.125	0.0	1.0	Winterspring	snow	19	6656	Frostfire Ridge's snow
+tileset\winterspring grove\winterspringiceglacier.blp	tileset/expansion06/highmountain/7hm_snow02_1024_s.blp	1247274	0	0.125	0.0	1.0	Winterspring	snow	88	6400	Frostfire Ridge's snow
+tileset\winterspring grove\winterspringicesmooth.blp	tileset/expansion05/frostwind/6fw_snow01_256_s.blp	794748	794747	1.0	3.0	1.0	Winterspring	snow	45	5376	Frostfire Ridge's snow
+tileset\winterspring grove\winterspringicecracked.blp	tileset/expansion05/frostwind/6fw_snow01_256_s.blp	794748	794747	1.0	3.0	1.0	Winterspring	snow	24	3584	Frostfire Ridge's snow
+tileset\expansion01\zangarmarsh\zangarmarshdirthighlight02.blp	tileset/expansion05/shadowmoon/6sm_dirt02_512_s.blp	875912	0	0.25	0.0	1.0	Zangarmarsh	dirt	29	11008	the Rootlands' and Draenor's marsh
+tileset\expansion01\zangarmarsh\zangarmarshdirtbase2.blp	tileset/expansion05/zangar/6zg_mud01_1024_s.blp	970942	970941	0.25	11.4	0.1	Zangarmarsh	dirt	29	9728	the Rootlands' and Draenor's marsh
+tileset\expansion01\zangarmarsh\zangarmarshbush02.blp	tileset/expansion05/shadowmoon/6sm_grass01_1024_s.blp	800018	800017	0.25	12.06	1.0	Zangarmarsh	grass	38	7936	the Rootlands' and Draenor's marsh
+tileset\expansion01\zangarmarsh\zangarmarshrockbase02.blp	tileset/expansion05/shadowmoon/6sm_rock02_1024_s.blp	840013	840012	0.25	0.0	1.0	Zangarmarsh	rock	32	4608	the Rootlands' and Draenor's marsh
+tileset\expansion01\zangarmarsh\zangarmarshdirtbase.blp	tileset/expansion05/shadowmoon/6sm_dirt04_256_s.blp	930163	930162	0.5	7.0	1.0	Zangarmarsh	dirt	43	3328	the Rootlands' and Draenor's marsh
+tileset\expansion01\zangarmarsh\zangarmarshdirtbase2dry.blp	tileset/expansion05/shadowmoon/6sm_pebble01_512_s.blp	892655	892654	0.5	10.0	1.0	Zangarmarsh	dirt	15	1280	the Rootlands' and Draenor's marsh
+tileset\expansion01\zangarmarsh\zangarmarshdirthighlight02dry.blp	tileset/expansion05/shadowmoon/6sm_dirt01_512_s.blp	800015	800014	0.25	2.18	1.0	Zangarmarsh	dirt	37	1280	the Rootlands' and Draenor's marsh
+tileset\expansion01\zangarmarsh\zangarmarshbush02dry.blp	tileset/expansion05/shadowmoon/6sm_grass01_512_dead_s.blp	942230	942229	0.5	12.01	1.0	Zangarmarsh	grass	19	1024	the Rootlands' and Draenor's marsh
+tileset\expansion01\zangarmarsh\zangarmarshrockbase01.blp	tileset/expansion05/shadowmoon/6sm_rock01_1024_s.blp	800024	800023	0.25	21.0	1.0	Zangarmarsh	rock	37	256	the Rootlands' and Draenor's marsh
+tileset\zulaman\zulamanrockbase.blp	tileset/expansion11/12zam_crackedrock01_512_s.blp	6926216	6926215	0.5	13.0	1.0	ZulAman	rock	57	256	Zul'Aman's own, Midnight's
+tileset\expansion02\zuldrak\zd_rockd.blp	tileset/expansion07/kultiraszone/8kul_rock02_512_s.blp	1519691	1519690	0.5	2.5	1.0	ZulDrak	rock	7	30208	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_dirta.blp	tileset/expansion07/kultiraszone/8kul_dirt02_1024_s.blp	1963975	1963974	0.5	6.0	1.0	ZulDrak	dirt	8	15104	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_lakeiceb.blp	tileset/expansion07/kultiraszone/8kul_ice01_1024_s.blp	1930516	1930515	0.125	4.0	1.0	ZulDrak	snow	7	15104	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_flagstonesi.blp	tileset/expansion07/kultiraszone/8kul_rock03_8x_1024_s.blp	1521156	1521155	0.125	9.0	1.0	ZulDrak	rock	8	14592	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_hardsnowb.blp	tileset/expansion07/kultiraszone/8kul_snow01_512_s.blp	1589955	1589954	0.5	4.0	1.0	ZulDrak	snow	21	9216	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_pineneedlesa.blp	tileset/expansion07/kultiraszone/8kul_mossyrock01_1024_s.blp	1797546	1797545	0.5	7.0	1.0	ZulDrak	leaf	35	8960	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_hardsnowe.blp	tileset/expansion07/barbarianzone/8kul_snow01_512_s.blp	1595538	1595537	1.0	0.0	1.0	ZulDrak	snow	8	8448	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_shrubbyb.blp	tileset/expansion07/kultiraszone/8kul_grass01_512_s.blp	1523251	1523250	1.0	12.75	1.0	ZulDrak	grass	24	8448	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_goldengrassa.blp	tileset/expansion07/zuldazarzone/8zul_moss03_512_s.blp	1538290	1538289	0.5	2.0	1.0	ZulDrak	grass	37	7424	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_rockg.blp	tileset/expansion07/kultiraszone/8kul_rock01_1024_s.blp	1519675	1519674	0.125	4.0	1.0	ZulDrak	rock	14	4864	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_lakeicec.blp	tileset/expansion07/kultiraszone/8kul_snow03_512_s.blp	1594664	1594663	1.0	3.0	1.0	ZulDrak	snow	25	4608	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_pineneedlesb.blp	tileset/expansion05/frostwind/6fw_dirt01_256_s.blp	794728	794727	1.0	8.0	1.0	ZulDrak	leaf	20	4096	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_hardsnowa.blp	tileset/expansion07/kultiraszone/8kul_snow01_512_s.blp	1589955	1589954	0.5	4.0	1.0	ZulDrak	snow	4	2816	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_hardsnowd.blp	tileset/expansion07/barbarianzone/8kul_snow01_512_s.blp	1595538	1595537	1.0	0.0	1.0	ZulDrak	snow	24	2048	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_patha.blp	tileset/expansion07/kultiraszone/8kul_cobble_512_s.blp	1711473	1711472	0.5	8.0	1.0	ZulDrak	road	17	1792	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_gravelymuda.blp	tileset/expansion05/frostwind/6fw_dirt06_256_s.blp	880021	880020	1.0	8.0	1.0	ZulDrak	mud	10	1536	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_flagstonese.blp	tileset/expansion07/kultiraszone/8kul_shorerock01_1024_s.blp	1507268	1507267	0.25	6.71	1.0	ZulDrak	rock	8	1536	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_rockb.blp	tileset/expansion07/kultiraszone/8kul_rock03_8x_1024_s.blp	1521156	1521155	0.125	9.0	1.0	ZulDrak	rock	11	1536	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_goldengrassb.blp	tileset/expansion07/kultiraszone/8kul_lichen01_512_s.blp	1591219	1591218	1.0	7.0	1.0	ZulDrak	grass	37	1280	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_hardsnowc.blp	tileset/expansion07/kultiraszone/8kul_snow02_1024_s.blp	1592975	1592974	0.125	2.0	1.0	ZulDrak	snow	25	1280	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_dirtb.blp	tileset/expansion07/kultiraszone/8kul_rubble02_512_s.blp	2007628	2007627	0.5	8.0	1.0	ZulDrak	dirt	19	1024	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_rocka.blp	tileset/expansion07/kultiraszone/8kul_rock01_1024_s.blp	1519675	1519674	0.125	4.0	1.0	ZulDrak	rock	5	768	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_muda.blp	tileset/expansion05/frostwind/6fw_dirt05_256_s.blp	852287	852286	1.0	0.0	1.0	ZulDrak	mud	26	512	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_plaza_tilea.blp	tileset/expansion07/zuldazarzone/8zul_tile01_512_s.blp	1591652	1591651	0.5	7.88	1.0	ZulDrak	road	11	512	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_plaza_tilec.blp	tileset/expansion07/kultiraszone/8kul_cobble_512_s.blp	1711473	1711472	0.5	8.0	1.0	ZulDrak	road	10	512	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_hardsnowf.blp	tileset/expansion07/kultiraszone/8kul_snow01_512_s.blp	1589955	1589954	0.5	4.0	1.0	ZulDrak	snow	17	512	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_lakeiced.blp	tileset/expansion07/kultiraszone/8kul_ice01_1024_s.blp	1930516	1930515	0.125	4.0	1.0	ZulDrak	snow	68	512	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_plaza_tileb.blp	tileset/expansion07/zuldazarzone/8zul_tile03_512_s.blp	1867820	1867819	0.25	7.0	1.0	ZulDrak	road	13	256	Zuldazar's stone under Frostfire's snow
+tileset\expansion02\zuldrak\zd_gravelygrounda.blp	tileset/expansion07/kultiraszone/8kul_rubble01_512_s.blp	1524608	1524607	0.25	6.0	1.0	ZulDrak	gravel	12	256	Zuldazar's stone under Frostfire's snow
+tileset\zulgurub\zulgurubdirt01.blp	tileset/expansion05/tanaanjungle/6tj_reddirtfloor_1024_s.blp	976030	976029	0.25	15.0	1.0	ZulGurub	dirt	27	3072	Zuldazar's jungle
+tileset\zulgurub\zulgurubvines.blp	tileset/expansion05/tanaanjungle/6tj_flowerygrass_01_512_s.blp	916266	916265	0.5	8.0	1.0	ZulGurub	grass	13	3072	Zuldazar's jungle

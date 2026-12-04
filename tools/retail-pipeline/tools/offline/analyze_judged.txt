@@ -1,0 +1,20 @@
+# A cl /analyze warning read and judged: "<file> <code>"<TAB>why it cannot happen. Read by check_analyze.py; anything else fails the run.
+client/Engine/Source/Frame/CSimpleFrame_Scripts.cpp C6011	data ? new (data) X : nullptr, with data from SMemAlloc: it dies on no memory and never answers null, stock's shape
+client/Engine/Source/Frame/CSimpleRender.cpp C6385	the line above holds the letter to a to z or A to Z; the analyser did not follow the unsigned test
+client/Engine/Source/Gx/CGxDeviceD3d11/CGxD3d11Post.cpp C6011	source is null only with fullSize's first branch (antiAliasing 1, 2 draw there); the later branches run with fullSize false and a source. The analyser takes `width == desc.Width` as free
+client/Engine/Source/Services/Texture.cpp C6386	m_capacity is 64, m_textures 64: m_used < m_capacity holds a free slot. The -1 start is overwritten by the walk
+client/WoW/Source/Retail/Game/Combat/TalentsApi.cpp C6385	m_maxRanks comes from the walk r = 8 to 0 over m_spellRank[9] (lines 127, 164): rank < m_maxRanks stays inside
+client/WoW/Source/Ui/GuildInfo_Scripts.cpp C6385	SetGuildControlRank now refuses rank 10 and up, LR9
+client/Engine/Source/Model2/M2Model.cpp C6385	mid = 3 - high - low, with low and high among 0, 1, 2: inside positions[4] and texCoords[4]
+client/Engine/Source/Model2/M2Shared.cpp C6385	the row is tested against the table's size just above, LR9; the analyser reads the mask, not the test
+client/Engine/Source/Model2/Retail/M2RetailRender.cpp C6386	memcpy of 8 floats into effect[0] of float[4][4]: across rows of one array, on purpose
+client/WoW/Source/Object/ObjectClient/Unit_C.cpp C6385	UnitPowerUpdateHandler, stock's: an index from the update field's own place in the record; health is read by its branch
+client/WoW/Source/Retail/Bodies/WorldBodies.cpp C6011	model is tested in the line before: found is end() when it is null, and that returns
+client/WoW/Source/Retail/Game/World/Arachnophobia.cpp C6011	display is tested by `model` above it: model is null when display is
+client/WoW/Source/WorldClient/CWorldOcclusion.cpp C6385	last is held to 383 and s_clipBuffer holds 384: the analyser counts the loop's end, not its test
+client/WoW/Source/WorldClient/DayNight.cpp C6386	SetBlendSky: the two callers pass 0 and 1 (CWorldSceneRender.cpp:221, 222); the test `index > 3` is stock's
+client/WoW/Source/WorldClient/RetailClutter.cpp C6386	memcpy of 16 floats into constants[0] and [4] of float[12][4]: across rows of one array, on purpose
+client/WoW/Source/WorldClient/World.cpp C6385	defs[2], groups[4]: the loop's j is 2 * i to 2 * i + 1, i below 2; the analyser reads the group index as the def's
+client/Engine/Source/Gx/CGxDeviceD3d11/CGxD3d11Sky.cpp C6011	kind is 1 only with m_uvs, the cloud draw alone (DayNightRender.cpp 436), which returns earlier on a null gxTex (its line 393): no null texture reaches line 229
+client/WoW/Source/LiquidSystem/Retail/MaterialWaterRetail.cpp C6386	memcpy of a matrix, 16 floats, at vs[0..25] of float[44][4] and ps[12], ps[16] of float[45][4]: four rows of one array, all inside it, on purpose
+client/WoW/Source/WorldClient/MapLowDetail.cpp C6386	memcpy of a matrix, 16 floats, at constants[0] and [4] of float[10][4]: four rows of one array, inside it, on purpose

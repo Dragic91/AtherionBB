@@ -1,0 +1,53 @@
+{
+"dropped_extras": {},
+"events": {},
+"files_missing": [],
+"ignored": {
+"9": 2
+},
+"kept335": [
+18,
+13716,
+30879,
+54090,
+61740,
+61744,
+61745,
+61746,
+70183,
+70996,
+71124
+],
+"m3_files": {},
+"norow": {
+"WeaponTrail": 9
+},
+"procs": {
+"21": 1,
+"25": 3
+},
+"reason": {
+"a passive here that shows nothing; retail's rows are an active spell's look": 10,
+"fallback: lineage": 4534,
+"fallback: rank": 49,
+"fallback: renumbered": 2237,
+"fallback: sibling": 6,
+"kept 3.3.5's: retail has no such id, no name in the family, no record of the lineage": 2,
+"kept 3.3.5's: retail has no such id, no name in the family, no record of the lineage; no family": 9,
+"retail's own": 25444,
+"retail's own choice is nothing": 2,
+"retail's own, renamed": 665,
+"shows nothing here or in retail": 10261,
+"shows nothing here, retail has no such id": 6237,
+"shows nothing here, retail's id is another spell": 370,
+"shows nothing here; retail's rows answered no row for this character": 13,
+"spells with a trail object (retail's kind 14, TrailObjectStart)": 241
+},
+"status": {
+"fallback": 6826,
+"kept335": 11,
+"none": 16891,
+"own": 26109,
+"own none": 2
+}
+}

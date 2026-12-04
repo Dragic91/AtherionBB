@@ -1,0 +1,6 @@
+# A tree Blizzard made as a trunk and a crown: palette, old file's stem, trunk's stem, crown's stem, why. `12elw_elwynn_treeleaves01` to `04` stand nearly exactly on elwynntreecanopy01 to 04's own shapes, and retail's canopylesstree03 and 04 hold stock's very trunk collision. No tile of this build places them: the pairing is by their measures (LR42).
+Elwynn	elwynntreecanopy01	canopylesstree02	12elw_elwynn_treeleaves01	Midnight's own Elwynn crown over Elwynn's own trunk
+Elwynn	elwynntreecanopy02	canopylesstree03	12elw_elwynn_treeleaves02	Midnight's own Elwynn crown over Elwynn's own trunk
+Elwynn	elwynntreecanopy03	canopylesstree03	12elw_elwynn_treeleaves03	Midnight's own Elwynn crown over Elwynn's own trunk
+Elwynn	elwynntreecanopy04	canopylesstree04	12elw_elwynn_treeleaves04	Midnight's own Elwynn crown over Elwynn's own trunk
+Elwynn	canopylesstree01	canopylesstree01	12elw_elwynn_treeleaves01	Midnight's own Elwynn crown over Elwynn's own trunk

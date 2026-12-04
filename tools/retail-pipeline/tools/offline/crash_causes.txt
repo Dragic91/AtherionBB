@@ -1,0 +1,22 @@
+# A crash report's cause: a pattern of "<folder> <file> <kind> <logical address>", TAB, the cause with its ledger or commit. What no line names is printed as unknown. Read by check_crashes.py.
+Azeroth Core Client 2026-10-29 05\.14\.33	Fatal 0x85100086, Idle's check of the Lua stack: same fatal as 21:20's, its stack not read; Retailtest at Northshire
+Azeroth Core Client 2026-10-29 16\.(39|40)	CM2Model::ProcessEventCallbacks M2Model.cpp read a retail sequence's file offsets as times: fixed ac67ed45, 26b404d9. Named by its code in the dump
+Azeroth Core Client 2026-10-30 12\.00	TSBaseArray<CXMLAttribute>::Count reached by a colour animation on a frame: guarded 2026-10-30, ISSUES 57
+Azeroth Core Client 2026-10-31 09\.36	ucrtbase strlen from CVar::Register, a logout freed variables' names a hash still held: ISSUES (archive), fixed
+Azeroth Core Client 2026-10-31 17\.23	CGPlayer_C::ClickToMove Unit_C.cpp, `*guid` of a null guid, RBP 0: a caller of that day; each of the ten callers now passes an address, read in LR9
+Azeroth Core Client 2026-10-31 20\.30	funcinfo ldebug.c under lua_getinfo from the error logger: a frame's function slot held the number 0.004 (rdx, and the dump's Lua stack). Crash path closed by ldebug.c:264, eef424f0, not in that build. What overwrote the slot: not proven. LR11
+Azeroth Core Client 2026-10-31 21\.(20|22|29|46)	Idle's fatal 0x85100086 at login: the tracked list popped below the stack's base: fixed 8e7ae7d1, proof F381
+Azeroth Core Client 2026-10-31 22\.28	UNKNOWN: read of 0x11, no stack: the crash handler itself died, no dump. One report; not seen since
+Azeroth Core Client 2026-11-01 (03|05)\.	CWorldScene::Render, camTargetEntity freed: a logout while the world still loads. MapScene.cpp clears it for a camp since; CMap::FreeEntity clears it for all, LR9, built not run
+client3 2026-11-01 15\.10	UNKNOWN: an address of all ones, no module list, no dump. One report; the build is gone
+Azeroth Core Client 2026-11-02 02\.(00|07)	CM2Model::IsLoaded under GlueKits' Tick, a raw body freed under it: R5, a7567608
+Azeroth Core Client 2026-11-02 04\.(49|56)	CM2Model::HasAttachment and IsLoaded under TickAttached, a kit holding a freed model: R6, guarded by s_modelDestroyed
+Azeroth Core Client 2026-11-02 02\.12	CM2Model::HasAttachment under a kit, a freed model: R5 and R6, as above
+Azeroth Core Client 2026-11-02 04\.17	CM2Model::ReplaceTexture on a target with no shared: R6, 4e7e0802 and the composite's guards
+client(3|4) 2026-11-02 0[23]\.(16|18|21|43|28|30)	CM2Model::ReplaceTexture on a target with no shared: R6, 4e7e0802 and the composite's guards
+client3 2026-11-02 02\.07	CM2Model::FindSequenceIndex on a freed model under a kit: R5, a7567608
+client4 2026-11-02 02\.49	Not a fault: CM2Model::~CM2Model's trap, a write of 1 to 0x15150 behind g_n15Pending, stream N15's uncommitted instrument. scratchpad n_debug_Atherion.exe, the dump's stamp, its PDB: M2Model.cpp:6922 under ~CM2Scene, RenderDisplayPortraitTexture. It trapped R6, 4e7e0802. LR11
+client4 2026-11-02 04\.49\.16	S09, The Exodar: a free block's link in the heap wiped, AMD's malloc the next to walk it: WRITER UNKNOWN. AE07, AE11 to AE15 close writes of its kind, none tied to it. ledger AE
+Azeroth Core Client 2026-11-02 05\.01	Retail::SceneTime AnimKit.cpp, under a camp's Tick: AnimKit held models by raw pointer: fixed 4bc6f755
+client3 2026-11-02 0(4\.58|5\.01|5\.06)	TSList<CSimpleControlPoint>::LinkNode: ControlPoint:SetOrder, the point found itself, a proof's call of every setter: guarded 9e6e46e3, UI_ENGINE.md
+client3 2026-11-02 05\.12	CSimpleTexture::SetTexCoord from StatusBar:SetRotatesTexture on a bar with no texture, a proof's call: guarded 9e6e46e3, UI_ENGINE.md

@@ -1,0 +1,199 @@
+# Each zone of the walk (world_mix.py), as its area with no parent or, past the areas, its map's name: palette, the culture a thing made by hands takes where its old path names none. Written by hand: this is the direction. A palette's number in the table is its first line here, so a new palette goes at the end.
+Elwynn Forest	Elwynn	human
+Stormwind City	Elwynn	human
+Stormwind	Elwynn	human
+StormwindJail	Elwynn	human
+StormwindPrison	Elwynn	human
+DeeprunTram	Elwynn	human
+Westfall	Westfall	human
+DeadminesInstance	Westfall	human
+The Deadmines	Westfall	human
+Redridge Mountains	Redridge	human
+Duskwood	Duskwood	human
+Deadwind Pass	Deadwind	human
+Karazhan	Deadwind	human
+Stranglethorn Vale	Stranglethorn	troll
+Zul'Gurub	Stranglethorn	troll
+Zul'gurub	Stranglethorn	troll
+Swamp of Sorrows	Swamp	human
+SunkenTemple	Swamp	troll
+Blasted Lands	Blasted	orc
+Badlands	Badlands	dwarf
+Uldaman	Badlands	dwarf
+Searing Gorge	Burning	dwarf
+Burning Steppes	Burning	dwarf
+BlackRockSpire	Burning	orc
+BlackrockDepths	Burning	dwarf
+MoltenCore	Burning	dwarf
+Blackwing Lair	Burning	orc
+BlackwingLair	Burning	orc
+Dun Morogh	DunMorogh	dwarf
+GnomeragonInstance	DunMorogh	gnome
+Loch Modan	LochModan	dwarf
+Wetlands	Wetlands	dwarf
+Arathi Highlands	Arathi	human
+Arathi Basin	Arathi	human
+Hillsbrad Foothills	Hillsbrad	human
+Old Hillsbrad Foothills	Hillsbrad	human
+HillsbradPast	Hillsbrad	human
+Alterac Mountains	Alterac	human
+Alterac Valley	Alterac	dwarf
+The Hinterlands	Hinterlands	dwarf
+Silverpine Forest	Silverpine	undead
+Shadowfang Keep	Silverpine	undead
+Tirisfal Glades	Tirisfal	undead
+Monastery	Tirisfal	human
+Scarlet Monastery	Tirisfal	human
+Ruins of Lordaeron	Tirisfal	undead
+PVPLordaeron	Tirisfal	undead
+Western Plaguelands	Plaguelands	undead
+Eastern Plaguelands	Plaguelands	undead
+Scholomance	Plaguelands	undead
+SchoolofNecromancy	Plaguelands	undead
+Stratholme	Plaguelands	undead
+The Culling of Stratholme	Plaguelands	human
+Plaguelands: The Scarlet Enclave	Plaguelands	undead
+DeathKnightStart	Plaguelands	undead
+Naxxramas	Plaguelands	undead
+Quel'thalas	Eversong	bloodelf
+Eversong Woods	Eversong	bloodelf
+Silvermoon City	Eversong	bloodelf
+Isle of Quel'Danas	Eversong	bloodelf
+Sunwell Plateau	Eversong	bloodelf
+Magisters' Terrace	Eversong	bloodelf
+Sunwell5ManFix	Eversong	bloodelf
+Sunwell5Man	Eversong	bloodelf
+Ghostlands	Ghostlands	bloodelf
+Zul'Aman	ZulAman	troll
+Durotar	Durotar	orc
+Orgrimmar	Durotar	orc
+OrgrimmarInstance	Durotar	orc
+Ruins of Ahn'Qiraj	Silithus
+The Barrens	Barrens	orc
+WailingCaverns	Barrens	orc
+Razorfen Kraul	Barrens	tauren
+Razorfen Downs	Barrens	tauren
+Dire Maul	Feralas	nightelf
+DireMaul	Feralas	nightelf
+Mulgore	Mulgore	tauren
+Thunder Bluff	Mulgore	tauren
+Teldrassil	Teldrassil	nightelf
+Darnassus	Teldrassil	nightelf
+Darkshore	Darkshore	nightelf
+Blackfathom	Darkshore	nightelf
+Ashenvale	Ashenvale	nightelf
+Warsong Gulch	Ashenvale	nightelf
+Felwood	Felwood	nightelf
+Azshara	Azshara	nightelf
+Azshara Crater	Azshara	nightelf
+Feralas	Feralas	tauren
+Dustwallow Marsh	Dustwallow	human
+OnyxiaLairInstance	Dustwallow	human
+Stonetalon Mountains	Stonetalon	tauren
+Desolace	Desolace	tauren
+Mauradon	Desolace	tauren
+Thousand Needles	Tanaris	tauren
+Tanaris	Tanaris	goblin
+TanarisInstance	Tanaris	goblin
+Zul'Farrak	Tanaris	troll
+The Black Morass	Tanaris
+Silithus	Silithus
+Gates of Ahn'Qiraj	Silithus
+AhnQiraj	Silithus
+Ahn'Qiraj	Silithus
+AhnQirajTemple	Silithus
+Un'Goro Crater	UnGoro
+Winterspring	Winterspring	nightelf
+Moonglade	Moonglade	nightelf
+Hyjal	Hyjal	nightelf
+Hyjal Summit	Hyjal	nightelf
+Emerald Forest	Moonglade	nightelf
+EmeraldDream	Moonglade	nightelf
+The Verdant Fields	Moonglade	nightelf
+Kalimdor	Barrens	orc
+GM Island	Elwynn	human
+The Great Sea	Elwynn	human
+AlliancePVPBarracks	Elwynn	human
+HordePVPBarracks	Durotar	orc
+Azuremyst Isle	Azuremyst	draenei
+Bloodmyst Isle	Bloodmyst	draenei
+The Exodar	Azuremyst	draenei
+The Veiled Sea	Azuremyst	draenei
+Hellfire Peninsula	Hellfire	orc
+HellfireMilitary	Hellfire	orc
+HellfireDemon	Hellfire	orc
+Hellfire Ramparts	Hellfire	orc
+HellfireRampart	Hellfire	orc
+HellfireRaid	Hellfire	orc
+GruulsLair	BladesEdge	orc
+Zangarmarsh	Zangarmarsh	draenei
+CoilfangPumping	Zangarmarsh
+CoilfangMarsh	Zangarmarsh
+CoilfangDraenei	Zangarmarsh
+CoilfangRaid	Zangarmarsh
+Terokkar Forest	Terokkar	draenei
+Shattrath City	Terokkar	draenei
+AuchindounShadow	Terokkar	draenei
+AuchindounDemon	Terokkar	draenei
+AuchindounEthereal	Terokkar	draenei
+AuchindounDraenei	Terokkar	draenei
+Nagrand	Nagrand	draenei
+Nagrand Arena	Nagrand	orc
+Blade's Edge Mountains	BladesEdge	orc
+Blade's Edge Arena	BladesEdge	orc
+Netherstorm	Netherstorm
+Eye of the Storm	Netherstorm
+TempestKeepRaid	Netherstorm
+TempestKeepArcane	Netherstorm
+TempestKeepAtrium	Netherstorm
+TempestKeepFactory	Netherstorm
+Shadowmoon Valley	Shadowmoon	orc
+Black Temple	Shadowmoon	orc
+BlackTemple	Shadowmoon	orc
+Expansion01	Terokkar	draenei
+Twisting Nether	Netherstorm
+Borean Tundra	Borean
+The Frozen Sea	Borean
+Dragonblight	Dragonblight
+The North Sea	Borean
+Northrend	Borean
+The Nexus	Borean
+Nexus70	Borean
+The Oculus	Borean
+The Obsidian Sanctum	Dragonblight
+The Ruby Sanctum	Dragonblight
+Azjol-Nerub	Dragonblight
+Ahn'kahet: The Old Kingdom	Dragonblight
+Grizzly Hills	GrizzlyHills	human
+Drak'Tharon Keep	GrizzlyHills	troll
+Howling Fjord	HowlingFjord	vrykul
+Hrothgar's Landing	HowlingFjord	vrykul
+Utgarde Keep	HowlingFjord	vrykul
+Valgarde70	HowlingFjord	vrykul
+Utgarde Pinnacle	HowlingFjord	vrykul
+Sholazar Basin	Sholazar
+Zul'Drak	ZulDrak	troll
+Gundrak	ZulDrak	troll
+The Storm Peaks	StormPeaks	vrykul
+Halls of Stone	StormPeaks	dwarf
+Halls of Lightning	StormPeaks	dwarf
+Ulduar	StormPeaks	dwarf
+Ulduar80	StormPeaks	dwarf
+Crystalsong Forest	Crystalsong
+Dalaran Arena	Crystalsong
+The Violet Hold	Crystalsong
+Wintergrasp	Wintergrasp
+Vault of Archavon	Wintergrasp
+Icecrown	Icecrown	undead
+Icecrown Citadel	Icecrown	undead
+The Forge of Souls	Icecrown	undead
+Pit of Saron	Icecrown	undead
+QuarryofTears	Icecrown	undead
+Halls of Reflection	Icecrown	undead
+HallsOfReflection	Icecrown	undead
+Trial of the Crusader	Icecrown	human
+Trial of the Champion	Icecrown	human
+The Ring of Valor	Durotar	orc
+Strand of the Ancients	UnGoro
+Isle of Conquest	Arathi	human
+IsleofConquest	Arathi	human

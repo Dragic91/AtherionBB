@@ -1,0 +1,63 @@
+# Terrain's art direction: look	old layers' path, by regular expression	modern layers' file names	why. Each old layer takes the modern layer of its own material nearest its colour; none near enough, it stays.
+Elwynn	\\elwynn\\	^12elw_	Midnight's own Elwynn tileset
+Westfall	\\westwood\\	^(12elw_|8kul)	Midnight's Elwynn in Westfall's dry colours, Kul Tiras' farmland
+Redridge	\\redridge\\	^(12elw_|8kul)	Midnight's Elwynn and Kul Tiras, the same Stormwind country
+Duskwood	\\duskwood\\	^(8dru|12elw_(undergrowth|moss|dirt|pebbles|riverstones))	Drustvar's dark woods and Midnight's Elwynn undergrowth
+Durotar	\\durotar\\	^12dur_	Midnight's own Durotar tileset
+Barrens	\\barrens\\	^(12dur_|8des)	Midnight's Durotar and Vol'dun's dry ground
+Mulgore	\\mullgore\\	^(10hgl|12dur_grass)	The Ohn'ahran-like grass of the later plains
+Teldrassil	\\kalidar\\	^(7vs|8drk)	Val'sharah's night elf woods
+Darkshore	\\darkshore\\	^(7vs|8drk)	Val'sharah's night elf woods
+Ashenvale	\\ashenvale\\	^(7vs|8drk)	Val'sharah's night elf woods
+Felwood	\\felwood\\	^(7vs|8swa|6tj)	Blizzard's later corrupted woods
+Tirisfal	\\tirisfall\\	^(8dru|7xp)	Drustvar's grey and orange woods, Lordaeron's kin
+Silverpine	\\silverpine\\	^(8dru|7hm)	Drustvar and Highmountain's dark pine ground
+Eversong	\\expansion01\\eversong\\	^12esw_	Midnight's own Eversong tileset
+Ghostlands	\\expansion01\\ghostlands\\	^(12esw_|9cas)	Midnight's Eversong and Revendreth's dead ground
+DunMorogh	\\ironforge\\	^(6fw|7hm|10hgl)	Frostfire Ridge's snow and Highmountain's stone
+Winterspring	\\winterspring grove\\	^(6fw|7hm)	Frostfire Ridge's snow
+Wetlands	\\wetlands\\	^(8swa|8riv)	Nazmir's and Stormsong's wet ground
+Stranglethorn	\\stranglethorn\\	^(8zul|6tj)	Zuldazar's jungle
+Tanaris	\\tanaris\\	^(8des|6sa)	Vol'dun's sand
+Silithus	\\silithis\\	^(8des|6sa)	Vol'dun's sand
+Desolace	\\desolace\\	^(6sa|8des|9mal)	Later dead ground
+Feralas	\\feralas\\	^(8zul|6tj|7az)	Later ancient green forest
+HowlingFjord	\\expansion02\\howlingfjord\\	^(7hm|8riv|8kul)	Highmountain and Stormsong's northern coast
+GrizzlyHills	\\expansion02\\grizzlyhills\\	^(7hm|8riv)	Highmountain's northern forest
+Nagrand	\\expansion01\\nagrand\\	^(6ng|10hgl)	Draenor's own Nagrand
+Terokkar	\\expansion01\\terokkar\\	^(6td|6sm)	Draenor's Talador and Shadowmoon
+Shadowmoon	\\expansion01\\shadowmoonvalley\\	^(6sm|6tj)	Draenor's later dark ground
+Sholazar	\\expansion02\\sholazarbasin\\	^(8zul|6tj)	Zuldazar's jungle
+Plaguelands	\\plaguelandseast\\|\\plaguelandswest\\|\\plaguelands\\	^(8dru|9cas)	Drustvar and Revendreth's sick ground
+Arathi	\\araithihighlands\\	^(12elw_|8kul|7hm)	Midnight's Elwynn, Arathi's kin
+Hillsbrad	\\alteracmtns\\	^(12elw_|8kul|7hm)	Midnight's Elwynn and Kul Tiras
+LochModan	\\loch modan\\	^(7hm|8kul)	Highmountain and Kul Tiras
+BoneWastes	\\expansion01\\bonewastes\\	^(6ar|6td|7xp|8des)	the Bone Wastes: Draenor's Gorgrond and Talador, Vol'dun's dry ground
+Dragonblight	\\expansion02\\dragonblight\\	^(6fw|10hgl|7hm|8kul)	Frostfire Ridge's and the Azure Span's snow
+Borean	\\expansion02\\boreantundra\\	^(6fw|10hgl|7hm)	Frostfire Ridge's tundra
+ZulDrak	\\expansion02\\zuldrak\\	^(8zul|6fw|8und|8kul)	Zuldazar's stone under Frostfire's snow
+StormPeaks	\\expansion02\\stormpeaks\\	^(6fw|7hm|10hgl|8kul)	Stormheim's and Frostfire's peaks
+Icecrown	\\expansion02\\icecrown\\	^(6fw|9maw|8kul)	Frostfire Ridge, the Maw's black stone
+Wintergrasp	\\expansion02\\lakewintergrasp\\	^(6fw|7hm|8kul)	Frostfire Ridge
+Blasted	\\the blasted lands\\	^(6tj|10can|7xp)	Tanaan and the Waking Shores' burned ground
+Burning	\\burningstepps\\	^(10can|6tj)	the Waking Shores' volcanic ground
+Badlands	\\the badlands\\	^(12dur|8des)	Midnight's Durotar's red stone, Vol'dun
+EmeraldDream	\\emeralddream(canyon)?\\	^(10ed|7vs|9ard)	the Emerald Dream's own, Val'sharah
+Outland	\\outland\\	^(6ar|7arg|6tj)	Draenor's and Argus' dry ground
+Azshara	\\ashzara\\	^(7az|12dur)	Azsuna's coast
+BladesEdge	\\expansion01\\bladesedge\\	^(6ar|6fw)	Gorgrond's stone
+Zangarmarsh	\\expansion01\\zangarmarsh\\	^(12rtl|6sm|6zg)	the Rootlands' and Draenor's marsh
+Netherstorm	\\expansion01\\netherstorm\\	^(7arg|7xp)	Argus' stone
+Legion	\\expansion01\\portallegion\\	^(7arg|7xp)	Argus' stone
+Azuremyst	\\expansion01\\silvermyst\\	^(7sr|7vs)	Suramar's teal ground
+Bloodmyst	\\expansion01\\bloodmyst\\	^(9cas|7sr)	Revendreth's red ground
+Hinterlands	\\aerie peaks\\	^(7hm|8kul)	Highmountain's and Kul Tiras' highland
+Hyjal	\\hyjal\\	^(7vs|8drk)	Val'sharah
+Dustwallow	\\duskwallow marsh\\	^(8swa|6tj)	Nazmir's marsh
+Swamp	\\swamp of sorrows\\	^(8swa|6tj)	Nazmir's swamp
+Deadwind	\\deadwind pass\\	^(8dru|9cas)	Drustvar's and Revendreth's dead ground
+ThousandNeedles	\\thousandneedles\\	^(8des|12dur)	Vol'dun, Midnight's Durotar
+Stonetalon	\\stonetalon mts\\	^(7hm|12dur|6ar)	Highmountain's stone
+ZulGurub	\\zulgurub\\	^(8zul|6tj)	Zuldazar's jungle
+UnGoro	\\ungoro\\	^(8zul|6tj)	Zuldazar's jungle
+ZulAman	\\zulaman\\	^(12zam)	Zul'Aman's own, Midnight's

@@ -1,0 +1,76 @@
+# check<TAB>glob of the fault's text<TAB>why it is not a fault. A waiver that no longer matches anything is itself a fault. Read by common.Waivers.
+# --- the Lua walk: retail's native, called on a path no 3.3.5 realm reaches. Each says what would have to fire.
+lua	method * is retail's and defined by nothing here*housing*	Housing: C_Housing* are unbacked, no house exists; the methods are of retail's catalog searcher object, which only C_HousingCatalog makes
+lua	method * is retail's and defined by nothing here*houseeditor*	Housing, as above
+lua	C_ C_Garrison.* is retail's*	Garrisons: C_Garrison unbacked, GARRISON_* events never fire on this realm
+lua	C_ C_WoWLabsMatchmaking.* is retail's*	Plunderstorm: no such mode; the friends list row showing it needs a WoW Labs party invite
+lua	C_ C_CharacterServices.* is retail's*	Paid character services: no shop; the glue's service flow is not offered
+lua	C_ C_LFGList.SetApplicantMemberRole is retail's*	Premade groups: C_LFGList unbacked, nothing listed, the applicant viewer never fills
+lua	C_ C_PetBattles.SkipTurn is retail's*	PetBattleFrame shows only in a pet battle: none here
+lua	C_ C_PetBattles.ChangePet is retail's*	PetBattleFrame, as above
+lua	global SolveArtifact is retail's*	Archaeology: no such skill on 3.3.5, the panel cannot open
+lua	global ViewGuildRecipes is retail's*	The button shows only if CanViewGuildRecipes, which answers false here (GuildApi.cpp)
+lua	global SubmitRequiredGuildRename is retail's*	GuildNameChange shows only on a required rename: the realm never asks for one
+lua	global NeutralPlayerSelectFaction is retail's*	DestinyFrame: the realm's pandaren take a faction at creation, ShowFactionSelectUi answers false, nothing shows the frame
+lua	global AcknowledgeSurvey is retail's*	TicketStatusFrame.haveWebSurveyClicked is set by a web ticket's survey: UPDATE_WEB_TICKET never fires with a survey here
+# --- too few arguments or values: a name two tables share (the scan takes the only table entry of the name; the global is registered another way). Each read at its line.
+lua	too few arguments: *Script_SetModelAlpha*	C_CharacterCreation.SetModelAlpha (CharacterCreateApi.cpp) takes one; the two-argument body is a model actor's method of the same name
+lua	too few arguments: *Script_GetInfo*QuestApi*	C_QuestLog.GetInfo is not this call: the Lua's is C_LFGInfo or C_Scenario's name, a different table
+lua	too few arguments: *Script_GetObjectiveText*ContentTrackingApi*	GetObjectiveText() is stock's quest native; ContentTrackingApi's takes a tracking type
+lua	too few values: *Script_BNGetInfo*	Battle.net: no account, its eighth value is read for a Battle.net tag nothing shows
+lua	too few values: *Script_IsAreaPOITimed*	retail's second value is the time left; first false, the second is not read
+lua	too few values: *Script_GetExtraBrowseInfo*	the auction house's second extra column reads nil as none
+lua	too few values: *Script_GetInventorySlotInfo*	checkRelic: nil reads as false on 3.3.5, no relic check is asked
+lua	too few values: *Script_PetGetPetInfoBySpeciesID*	Trading Post's model, a thirteenth value it reads only for a pet display
+lua	too few values: *Script_GetQuestLogPortraitGiver*	the fifth value is a mount portrait nil reads as none
+lua	too few values: *Script_GetCategoryInfo*	C_TradeSkillUI.GetCategoryInfo; the Lua's global GetCategoryInfo is stock's achievement native of the same name
+lua	too few values: *Script_GetInfo*QuestApi*	a name two tables share: the Lua's is another namespace's GetInfo
+lua	too few values: *Script_SpellNothing*	a name two tables share: C_Item's own answers
+lua	too few values: *Script_GetWeaponOptionsForSlot*	artifactOptions, documented Nilable: its reader tests for nil (blizzard_transmogtemplates.lua:605)
+lua	too few values: *Script_GetBuildInfo*	InterfaceApi.cpp's GetBuildInfo replaces this one, retail's six values
+lua	too few values: *Script_GetChannelName*	isCommunitiesChannel: no communities' channels here, nil reads as false
+lua	too few values: *Script_GetClassColor*	C_ClassColor.GetClassColor; the Lua's global GetClassColor is retail's own Lua, three values
+lua	too few values: *Script_GetCursorInfo*	SystemApi.cpp's is the glue's; the game's is stock's, with its values
+lua	too few values: *Script_GetGuildEventInfo*	C_Calendar's; the Lua's global is stock's guild news
+lua	too few values: *Script_GetInboxInvoiceInfo*	commerceAuction: 3.3.5 has no commodity sales, nil reads as false
+lua	too few values: *Script_GetInspectHonorData*	honorLevel: 3.3.5 has none; the label shows it only where a level is read, blizzard_inspectui's own test
+lua	too few values: *Script_GetLFGDungeonRewards*	spellID: nil reads as no spell reward
+lua	too few values: *Script_GetLootRollItemInfo*	canTransmog: nil reads as false
+lua	too few values: *Script_GetMerchantItemCostItem*	currencyName: nil where the cost is an item; 3.3.5's are
+lua	too few values: *Script_GetQuestLogChoiceInfo*	itemID: QuestApi.cpp's wrapper gives it; the name has two tables
+lua	too few values: *Script_GetQuestLogRewardInfo*	itemID: QuestApi.cpp's wrapper gives it; the name has two tables
+lua	too few values: *Script_GetQuestLogSpecialItemInfo*	showItemWhenComplete: nil reads as false
+lua	too few values: *Script_UnitRace*	DevHarness's own for one proof; the game's gives its values
+# --- XML: files and atlases of retail's own naming
+xml	texture or font not in the archive chain fonts?2002.ttf*	koKR alphabet member: this client reads roman (FrameXML.cpp) and ships no such font: KNOWN_ISSUES Fonts
+xml	texture or font not in the archive chain fonts?arhei*	zhCN and zhTW alphabet member, as above
+xml	texture or font not in the archive chain fonts?arkai*	zhCN and zhTW alphabet member, as above
+xml	texture or font not in the archive chain fonts?bhei*	zhTW alphabet member, as above
+xml	texture or font not in the archive chain fonts?bkai*	zhTW alphabet member, as above
+xml	texture or font not in the archive chain fonts?blei*	zhTW alphabet member, as above
+xml	texture or font not in the archive chain fonts?k_*	koKR alphabet member, as above
+xml	texture or font not in the archive chain fonts?*_cyr.ttf*	russian alphabet member, read only for Cyrillic text: KNOWN_ISSUES, Fonts not retail's, the known fault
+xml	texture or font not in the archive chain interface?artifacts*	Artifact weapons: no such system; the panel cannot open
+xml	texture or font not in the archive chain interface?housing*	Housing: no such system
+xml	texture or font not in the archive chain interface?transmogrify?*tiles.png*	EtherealFrameTemplate: inherited by Blizzard_AzeriteRespecUI alone, unreachable here
+xml	texture or font not in the archive chain interface?transmogrify?textures.png*	EtherealFrameTemplate, as above
+xml	no such atlas raid-icon-summon*	Not in the pinned UiTextureAtlasMember nor Element: 12.1.5's own tables lack them; SetAtlas answers false, no error, the summon state's icon stays empty as in retail's build
+xml	no such atlas ui-achievement-glow-*	Not in the pinned tables: as above; the toast's glow textures come from its XML
+xml	no such atlas unitframe-target-portraiton-boss-rare-star*	Not in the pinned tables: as above
+# --- CVars
+cvars	default of deselectOnClick*	Game behaviour stays 3.3.5's (RULES.md): stock's "1", checked by stream G (ledger G)
+cvars	default of guildMemberNotify*	Game behaviour stays 3.3.5's: stock's "0", ledger G
+cvars	SETTINGS_LIVE: Combat / Self Cast*	The proxy composes autoSelfCast with the key the same pass moved: AA's own reading, ledger AA row 4
+# --- textures: named by a shipped row, and not to be had
+textures	retail item: filedata?199023*.m2*	ItemVisuals rows of retail's: the pinned build's CDN gives no bytes (retail_tact: left to CascLib, no file), UNVERIFIED whether a key holds them; the enchant draws no glow
+textures	retail item: filedata?199024*.m2*	as above
+textures	retail item: filedata?7818350.blp*	A texture of one Midnight display's model: the CDN gives no bytes, sections under a key nobody published; retail_item_sweep has it from the start
+textures	retail_npc_textures.py counts 2 faults and exits 0: display 137311:*	Steel Prototype Panther MK-0, geosets 0 and 101, type 7: retail's own, its only default layer has TextureSectionTypeBitMask 0, and 0x100066E10 draws no rectangle by that mask: it draws retail's 0xFF707070 as retail would (LR6). A mount no creature names
+# --- the bodies walk
+bodies	reforged, skin: a skin vertex names past the model's: 1 files, such as *smnflo1100.skin	The one file; FinishLoadingSkinProfile collapses such a vertex on the first (M2Shared.cpp, LR9.17). A new file breaking the same rule fails here again
+analyze	*SErr.cpp:136 C6386*	Placement new of T in a block of sizeof(T)+extrabytes: the analyzer takes extrabytes as free and wraps the sum. The one caller, SErrRegisterHandler (line 663), passes 0, and HEAP_GENERATE_EXCEPTIONS means no null. Read 2026-11-03.
+analyze	*SErr.cpp:251 C6386*	buffer[1] in a block of 2 * (size_t)length + 5: a uint32_t doubled in 64 bits cannot wrap, so the block is at least 5 bytes; the analyzer takes the sum as free. The loop's most is 2 * length + 4 with the terminator. Read 2026-11-03.
+analyze	*Spell_C.cpp:1167 C6385*	Stock's SetPredictedPower, 0x00722C50: a power type from the unit's own fields or a spell's row, -2 for health. -2 lands inside the unit, on m_precastCastCount's word (Unit_C.h:394-396), as in the original's layout: no write leaves the object. Read 2026-11-04; left as stock's.
+analyze	*Spell_C.cpp:1171 C6386*	The same line's write, the same reason. Read 2026-11-04.
+analyze	*Spell_C.cpp:3934 C6385*	Stock's Spell_C_GetMinMaxPoints, 0x007FF770: every caller walks the effects 0 to 2 (GameObject_C.cpp:3689, 3725, Item_C.cpp:1333, Unit_C.cpp:5632, SpellApi.cpp:1001, ClassTrainerFrame.cpp:428). Read 2026-11-04.
+archives	*retail-spellvisuals-effects-1.MPQ hides 1 files of another size in retail-m3.MPQ, such as *5916032.m2*	An M3 packed as .m2 by the old walker's resource 0 (LR8, LR28); no data names it, and rendering/m3_read.py reads it refused either way. Read 2026-11-04.

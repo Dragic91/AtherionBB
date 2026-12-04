@@ -1,0 +1,7 @@
+# "<file> <variable>"<TAB>why a lookup's result used at once cannot be null. Read by check_crashes.py; anything else fails the run.
+client/Engine/Source/SoundEngine/SoundEngine.cpp group	FindOrCreateChannelGroup(name, true, true) creates what it does not find
+client/WoW/Source/Magic/MagicClient/Spell_C.cpp cast	FindPendingSpellCast falls back to its caller's local; it never answers null (Spell_C.cpp:816)
+client/WoW/Source/Object/ObjectClient/Corpse_C.cpp effect	GetSpecialSpellVisualEffectNameRec: a stock table's row by its fixed index (Effect_C.cpp:131); check_data.py walks the table's shape
+client/WoW/Source/Object/ObjectClient/Effect_C.cpp m_effectNameRec	as above
+client/WoW/Source/Retail/Game/World/MapApi.cpp rec	line 435 returns false when GetContinentRec is null
+client/WoW/Source/Object/ObjectClient/Unit_C.cpp transport	its use now tests it, LR9; the scan reads only the next line

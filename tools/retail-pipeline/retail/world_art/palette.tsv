@@ -1,0 +1,365 @@
+# The direction, by hand: a palette or culture, kinds, a pool of modern stems (world_art.py's catalogue, the kind by world_kinds.py), a colour limit or nothing for 90, why. In the book's order: the first pool a file fits is its family; a later pool is kin, for what the first has no fit for. Blizzard's own later zones are the evidence (s42/families.pkl).
+# ---- Eastern Kingdoms: Stormwind's country
+Elwynn	tree	^12elw_elwynn_main_tree_		Midnight's own Elwynn apple tree
+Elwynn	tree	^12elw_elwynn_(autumn|duskwood)_tree_shrub		Midnight's small Elwynn tree
+Elwynn	tree	^(8kul_tree_|oaktree0\d_green|8ara_warfronts_(highlands|yellowpine)|8pvp_arathibg_tree)		Elwynn's kin for the tall and the wide: Kul Tiras, Gilneas' oak, Arathi's warfront
+Elwynn	bush	^12elw_elwynn_main_plant_(bushwild|flowerbush)		Midnight's Elwynn undergrowth
+Elwynn	bush	^(8kul_(bush|berrybush)|8pvp_arathibg_.*(bush|plant))		kin: Kul Tiras
+Elwynn	grass	^12elw_elwynn_main_plant_grass		Midnight's Elwynn grass
+Elwynn	grass,flower	^(12elw_elwynn_main_plant_flower|12elw_elwynn_autumn_plant_grass|8kul_.*(flower|grass))		Midnight's Elwynn flowers
+Elwynn	rock	^(12elw_elwynn_duskwood_rock|8xp_arathirock|8ara_.*rock|8kul_.*rock|7hm_(largerock|.*rock))		Midnight's field stone, then Arathi's and Kul Tiras'
+Elwynn	stump	^(8kul_.*(stump|log)|10xp_log|8dru_witchtreestump)		a stump of the same wood
+Westfall	tree	^(12elw_elwynn_autumn_tree_|8kul_treedead|8pvp_arathibg_tree|8ara_warfronts_yellowpine|oaktree)		a dry field tree: Midnight's autumn Elwynn, Arathi's warfront
+Westfall	bush	^(12elw_elwynn_autumn_plant_(flowerbush|grass)|12elw_elwynn_duskwood_plant_bushwild|8kul_bush)		Westfall's dry brush
+Westfall	grass	^(12elw_elwynn_autumn_plant_grass|7hm_corn|8kul_.*(wheat|grass))		dry grass and field
+Westfall	flower	^(12elw_elwynn_autumn_plant_flower|8kul_.*flower)		autumn flower
+Westfall	rock	^(12elw_elwynn_duskwood_rock|8xp_arathirock|8des_rock|8ara_.*rock|8kul_.*rock)		dry field stone
+Westfall	stump	^(8kul_.*(stump|log)|10xp_log)		a stump of the same wood
+Redridge	tree	^(12elw_elwynn_autumn_tree_|8ara_warfronts_yellowpine|8kul_tree_)		Redridge's autumn: Midnight's autumn Elwynn
+Redridge	bush	^(12elw_elwynn_autumn_plant_(flowerbush|grass)|8kul_bush)		Redridge's autumn bush
+Redridge	grass,flower	^12elw_elwynn_autumn_plant_		autumn ground cover
+Redridge	rock	^(12dur_durotar.*rock|8xp_arathirock|8ara_.*rock|12elw_elwynn_duskwood_rock)		the red hills' stone
+Redridge	stump	^(8kul_.*(stump|log)|10xp_log)		a stump of the same wood
+Duskwood	tree	^(12elw_elwynn_duskwood_tree_|oaktree0\d_green|8dru_witchtreeoak|8dru_tree)		Duskwood's gnarled oak: Midnight's Duskwood edge, Gilneas, Drustvar
+Duskwood	tree	^(8dru_|9cas_.*tree|pinetree|darkforest)		kin: Drustvar and Revendreth's dark woods
+Duskwood	bush	^(12elw_elwynn_duskwood_plant_(bushwild|bushberry|ivy)|8dru_(deathbush|.*shrub|.*bush))		Duskwood's undergrowth
+Duskwood	grass,flower	^(12elw_elwynn_duskwood_plant_(flowerghost|flowerrose)|12elw_elwynn_autumn_plant_grass|8dru_.*(grass|flower|mushroom))		pale ground cover
+Duskwood	rock	^(12elw_elwynn_duskwood_rock|8dru_.*rock|8xp_drustvar)		the wood's stone
+Duskwood	stump	^(8dru_(witchtreestump|.*stump|.*log)|8kul_.*(stump|log))		Drustvar's stump
+Deadwind	tree	^(8swa_treebare|8kul_treedead|8dru_tree_a|9cas_.*tree)		Deadwind's bare tree
+Deadwind	bush,grass,flower	^(8dru_(deathbush|.*shrub|.*bush)|9cas_.*(bush|plant))		dead undergrowth
+Deadwind	rock	^(12elw_elwynn_duskwood_rock|8dru_.*rock|8xp_arathirock)		the pass's stone
+Deadwind	stump	^(8dru_.*(stump|log)|8kul_.*(stump|log))		a dead stump
+# ---- the south
+Stranglethorn	tree	^(8zul_.*tree|6tj_(tree|largetree|.*tree)|8swa_monkeytree)		Stranglethorn's jungle tree: Zuldazar and Tanaan
+Stranglethorn	bush,grass,flower	^(8zul_.*(bush|plant|fern|flower|vine|foliage)|6tj_.*(bush|plant|fern|patch))		the jungle floor
+Stranglethorn	rock	^(8zul_.*rock|6tj_.*rock|8xp_.*rock)		jungle stone
+Stranglethorn	stump	^(8zul_.*(stump|log)|6tj_.*(stump|log))		a jungle stump
+Swamp	tree	^(8swa_.*tree|6tj_.*tree)		the Swamp's great tree: Nazmir
+Swamp	bush,grass,flower	^(8swa_.*(bush|plant|fern|flower|moss|lily)|8riv_.*(plant|fern)|6sm_lilypad)		the Swamp's plant: Nazmir
+Swamp	rock	^(8swa_.*rock|6tj_.*rock)		swamp stone
+Swamp	stump	^(8swa_.*(stump|log|root))		a swamp stump
+Blasted	tree	^(6tj_.*(burn|dead|char|thorn|tree)|7bs_.*tree|7xp_fel.*tree)		a scorched tree: Tanaan
+Blasted	bush,grass,flower	^(6tj_.*(bush|plant|thorn|patch)|10can_(drybush|fern)|7xp_fel)		scorched scrub
+Blasted	rock	^(7bs_rock|7xp_fel.*rock|6tj_.*rock|10can_rock)		a scorched rock
+Blasted	stump	^(6tj_.*(stump|log|burn)|8kul_treeburned)		a scorched stump
+Badlands	tree	^(12dur_durotar_(palmtree_0|main_tree)|10can_.*tree|8des_.*tree)		the Badlands' dry tree: Midnight's Durotar
+Badlands	bush,grass,flower	^(12dur_durotar_main_plant|10can_(drybush|fern)|8des_)		the Badlands' scrub
+Badlands	rock	^(12dur_durotar.*rock|8des_rock|10can_rock)		red stone
+Badlands	stump	^(12dur_.*(stump|log)|10xp_log)		a dry stump
+Burning	tree	^(8kul_treeburned|6tj_.*(burn|dead|char)|7bs_.*tree|10can_.*tree|10can_volcanic.*tree)		a burned trunk
+Burning	bush,grass,flower	^(10can_(volcanic|drybush|fern|lifebloom)|6tj_.*(bush|thorn))		what grows on ash: the Waking Shores' volcanic
+Burning	rock	^(10can_(rock|volcanic.*rock)|7bs_rock|6tj_.*rock|8des_rock)		volcanic rock: the Waking Shores
+Burning	stump	^(8kul_treeburned|6tj_.*(stump|log|burn)|10can_.*(stump|log))		a burned stump
+# ---- Khaz Modan
+DunMorogh	tree	^(8dru_pinetreesnow|6fw_tree|10hgl_.*tree)	170	a snow-laden pine, Drustvar's and Frostfire Ridge's: darker in the texture
+DunMorogh	bush,grass,flower	^(6fw_.*(bush|shrub|plant)|7hm_.*(bush|shrub|fern)|10hgl_.*(bush|plant))	120	snow scrub: Frostfire Ridge
+DunMorogh	rock	^(6fw_.*(rock|spire)|7hm_(largerock|.*rock)|8dru_.*rock)	120	snow stone
+DunMorogh	stump	^(6fw_.*(stump|log)|7hm_.*(stump|log)|8dru_.*(stump|log))	120	a snowy stump
+LochModan	tree	^(8kul_tree_|8ara_warfronts_|7hm_.*tree)		Loch Modan's tree: Kul Tiras and Highmountain
+LochModan	bush,grass,flower	^(8kul_(bush|.*flower|.*grass)|7hm_.*(bush|shrub|fern|grass|flower))		Loch Modan's shrub
+LochModan	rock	^(7hm_(largerock|.*rock)|8xp_arathirock|8ara_.*rock|8kul_.*rock)		highland stone
+LochModan	stump	^(8kul_.*(stump|log)|7hm_.*(stump|log))		a stump
+Wetlands	tree	^(8swa_.*tree|8riv_.*tree)		the Wetlands' tree: Nazmir and Stormsong
+Wetlands	bush,grass,flower	^(8swa_.*(bush|plant|fern|flower|moss)|8riv_.*(bush|fern|plant|ivy))		the Wetlands' reed and shrub
+Wetlands	rock	^(8riv_.*rock|8swa_.*rock|8xp_.*rock)		wet stone
+Wetlands	stump	^(8riv_.*(stump|log)|8swa_.*(stump|log|root))		a wet stump
+# ---- Lordaeron
+Arathi	tree	^(8pvp_arathibg_|8ara_warfronts_)		Arathi's own tree, the warfront's and the battleground's rework
+Arathi	bush,grass,flower	^(8ara_.*(bush|plant|grass|flower)|8pvp_arathibg_.*(bush|plant)|12elw_elwynn_main_plant)		Arathi's grass and flower
+Arathi	rock	^(8xp_arathirock|8ara_.*rock|8pvp_arathibg_.*rock)		Arathi's stone: the warfront's
+Arathi	stump	^(8ara_.*(stump|log)|8kul_.*(stump|log)|8pvp_arathibg_.*(stump|log))		a stump
+Hillsbrad	tree	^(8kul_tree_|8ara_warfronts_|12elw_elwynn_main_tree_)		Hillsbrad's farm tree: Kul Tiras and Arathi's warfront
+Hillsbrad	bush,grass,flower	^(8kul_(bush|.*flower|.*grass)|12elw_elwynn_main_plant_|8ara_.*(bush|plant|grass))		Hillsbrad's farm undergrowth
+Hillsbrad	rock	^(8xp_arathirock|8ara_.*rock|8kul_.*rock)		field stone
+Hillsbrad	stump	^(8kul_.*(stump|log)|8ara_.*(stump|log))		a stump
+Alterac	tree	^(8ara_warfronts_(highlands|yellowpine)|8kul_tree_|7hm_.*tree|pinetree)		Alterac's northern tree: Arathi's warfront, Kul Tiras, Highmountain
+Alterac	bush,grass,flower	^(8kul_bush|7hm_.*(bush|shrub|fern|grass)|8riv_.*(bush|fern))		Alterac's scrub
+Alterac	rock	^(7hm_(largerock|.*rock)|8xp_arathirock|8ara_.*rock)		Alterac's stone
+Alterac	stump	^(7hm_.*(stump|log)|8kul_.*(stump|log))		a stump
+Hinterlands	tree	^(7hm_.*tree|8kul_tree_|8riv_.*tree)		the Hinterlands' tree: Highmountain and Stormsong
+Hinterlands	bush,grass,flower	^(7hm_.*(bush|shrub|fern|grass)|8riv_.*(bush|fern|plant))		the Hinterlands' fern
+Hinterlands	rock	^(7hm_(largerock|.*rock)|8riv_.*rock)		the Hinterlands' stone
+Hinterlands	stump	^(7hm_.*(stump|log)|8riv_.*(stump|log))		a stump
+Silverpine	tree	^(pinetree|7hm_.*tree|8ara_warfronts_yellowpine|darkforest)		Silverpine's own pine: Gilneas' and Highmountain's
+Silverpine	bush,grass,flower	^(gilneas.*(bush|plant)|7hm_.*(bush|shrub|fern)|8dru_.*(bush|shrub))		Silverpine's undergrowth: Gilneas'
+Silverpine	rock	^(8dru_.*rock|7hm_(largerock|.*rock)|gilneas.*rock)		the coast's dark stone
+Silverpine	stump	^(8dru_.*(stump|log)|7hm_.*(stump|log))		a stump
+Tirisfal	tree	^(8xp_.*tree|pinetree|darkforest|8ara_warfronts_yellowpine)		Tirisfal's orange pine: Blizzard's later Lordaeron and Gilneas
+Tirisfal	bush,grass,flower	^(8dru_.*(bush|shrub)|gilneas.*(bush|plant)|12elw_elwynn_autumn_plant_)		Tirisfal's grey-orange undergrowth
+Tirisfal	rock	^(8dru_.*rock|8xp_.*rock|gilneas.*rock)		Tirisfal's stone
+Tirisfal	stump	^(8dru_(witchtreestump|.*stump|.*log)|8kul_treestump)		a stump of the same wood
+Plaguelands	tree	^(8xp_.*tree|8swa_treebare|8kul_treedead|8dru_(tree_|witchtreered)|9cas_.*tree)		the Plaguelands' sick tree: Lordaeron's warfront, Nazmir's bare tree, Revendreth
+Plaguelands	bush,grass,flower	^(12elw_elwynn_duskwood_plant_(bushwild|bushberry)|8dru_.*(bush|shrub)|9cas_.*(bush|shrub|plant))		its sick undergrowth
+Plaguelands	rock	^(9cas_.*rock|8dru_.*rock|8xp_.*rock)		sick stone: Revendreth, Drustvar
+Plaguelands	stump	^(8dru_.*(stump|log)|9cas_.*(stump|log))		a dead stump
+Eversong	tree	^(12be_.*(tree|canopy)|12esw_.*tree)		Eversong's golden tree, Midnight's own
+Eversong	bush,grass,flower	^(12be_.*(bush|plant|flower|shrub|hedge|grass)|12esw_)		Eversong's gold undergrowth, Midnight's own
+Eversong	rock	^(12be_.*rock|12esw_.*rock|7sr_cragrock|7sr_.*rock)		Eversong's pale stone
+Eversong	stump	^(12be_.*(stump|log|root)|7sr_.*(stump|log))		a stump
+Ghostlands	tree	^(12be_.*(dead|dark|tree)|9cas_.*tree|8swa_treebare)		the Ghostlands' dead gold
+Ghostlands	bush,grass,flower	^(9cas_.*(bush|plant)|12be_.*(bush|plant|grass))		the Ghostlands' undergrowth
+Ghostlands	rock	^(9cas_.*rock|12be_.*rock|8dru_.*rock)		dead stone
+Ghostlands	stump	^(9cas_.*(stump|log)|8dru_.*(stump|log))		a dead stump
+ZulAman	tree	^(12zam_.*tree|12tr_.*tree|8zul_.*tree)		Zul'Aman's own, Midnight's
+ZulAman	bush,grass,flower	^(12zam_.*(plant|bush|ivy)|12tr_.*(ivy|plant)|8zul_.*(bush|plant|fern))		Zul'Aman's undergrowth, Midnight's
+ZulAman	rock	^(12zam_.*rock|12tr_.*rock|8zul_.*rock)		Zul'Aman's stone
+ZulAman	stump	^(12zam_.*(stump|log)|8zul_.*(stump|log))		a stump
+# ---- Kalimdor
+Durotar	tree	^12dur_durotar_(palmtree_0|main_tree|oasis_tree)		Durotar's palm and dry tree, Midnight's own
+Durotar	bush,grass,flower	^12dur_durotar_(main_plant|oasis_plant)		Durotar's scrub, Midnight's own
+Durotar	rock	^(12dur_durotar.*rock|8des_rock)		Durotar's red stone, Midnight's own
+Durotar	stump	^(12dur_.*(stump|log)|10xp_log)		a dry stump
+Barrens	tree	^(12dur_durotar_main_tree_(acacia|baobab)|10gsl_.*tree)		the Barrens' flat-topped tree: Midnight's acacia and the Ohn'ahran Plains
+Barrens	bush,grass,flower	^(12dur_durotar_main_plant|10gsl_.*(bush|plant|grass|flower))		savanna scrub
+Barrens	rock	^(12dur_durotar.*rock|8des_rock|10gsl_.*rock)		savanna stone
+Barrens	stump	^(12dur_.*(stump|log)|10xp_log)		a dry stump
+Mulgore	tree	^(10gsl_.*tree|10xp_tree|8ara_warfronts_highlands)		Mulgore's plain tree: the Ohn'ahran Plains
+Mulgore	bush,grass,flower	^(10gsl_.*(bush|plant|grass|flower)|10xp_(plant|bush)|10hgl_.*(bush|plant|ivy))		the plains' grass
+Mulgore	rock	^(10hgl_.*rock|10gsl_.*rock|7hm_(largerock|.*rock))		the plains' stone
+Mulgore	stump	^(10xp_log|10gsl_.*(stump|log))		a stump
+Teldrassil	tree	^(8drk_warfronts_purpletree|8drk_.*tree|7vs_(ultratree|megatree|.*tree))	130	Teldrassil's violet giant: Darkshore's warfront and Val'sharah's giants
+Teldrassil	bush,grass,flower	^(8drk_.*(bush|plant|fern|grass|flower)|7vs_.*(bush|fern|plant|mushroom))		violet undergrowth
+Teldrassil	rock	^(7vs_(largerock|.*rock)|8drk_.*rock)		night elf stone
+Teldrassil	stump	^(7vs_.*(stump|log|root)|8drk_.*(stump|log|root))		a stump
+Darkshore	tree	^(8drk_.*tree|7vs_.*tree)		Darkshore's own: the warfront's rework
+Darkshore	bush,grass,flower	^(8drk_.*(bush|plant|fern|grass|flower)|7vs_.*(bush|fern|plant))		Darkshore's fern
+Darkshore	rock	^(8drk_.*rock|7vs_(largerock|.*rock))		Darkshore's stone
+Darkshore	stump	^(8drk_.*(stump|log|root)|7vs_.*(stump|log|root))		a stump
+Ashenvale	tree	^(7vs_(ultratree|megatree|.*tree)|8drk_.*tree)	130	Ashenvale's tall tree and giant: Val'sharah's
+Ashenvale	bush,grass,flower	^(7vs_.*(bush|fern|plant|mushroom)|8drk_.*(bush|plant|fern))		Val'sharah's undergrowth
+Ashenvale	rock	^(7vs_(largerock|.*rock)|8drk_.*rock)		Val'sharah's stone
+Ashenvale	stump	^(7vs_.*(stump|log|root)|8drk_.*(stump|log|root))		a stump
+Felwood	tree	^(7vs_nightmare.*tree|7du_nightmare.*tree|8swa_treebare)	130	Felwood's sick tree: the Nightmare of Val'sharah
+Felwood	bush,grass,flower	^(7vs_nightmare.*|8swa_.*(bush|plant))		Felwood's undergrowth
+Felwood	rock	^(7vs_nightmare.*rock|7xp_fel.*rock|7bs_rock)		sick stone
+Felwood	stump	^(7vs_nightmare.*(stump|log|root)|8swa_.*(stump|log))		a sick stump
+Azshara	tree	^(12dur_durotar_azshara_tree|7az_.*tree)		Azshara's red tree: Midnight's Azshara edge, Azsuna
+Azshara	bush,grass,flower	^(12dur_durotar_azshara_plant|7az_.*(bush|fern|plant|flower))		Azshara's undergrowth
+Azshara	rock	^(7az_(coastrock|rock|.*rock)|12dur_durotar_azshara.*rock)		Azsuna's stone
+Azshara	stump	^(7az_.*(stump|log)|12dur_.*(stump|log))		a stump
+Feralas	tree	^(7vs_ultratree|6tj_tree_bigcanopy|6tj_patchtree_bigcanopy|7az_.*tree|8zul_.*tree|6tj_.*tree|7vs_.*tree)	130	Feralas' great old tree: Val'sharah's giant, Tanaan's great canopy
+Feralas	bush,grass,flower	^(7az_.*(fern|bush|plant)|8zul_.*(fern|bush|plant))		Feralas' fern
+Feralas	rock	^(7az_(coastrock|rock|.*rock)|8zul_.*rock)		Feralas' stone
+Feralas	stump	^(7az_.*(stump|log)|8zul_.*(stump|log))		a stump
+Dustwallow	tree	^(8swa_.*tree)		the Marsh's tree: Nazmir
+Dustwallow	bush,grass,flower	^(8swa_.*(bush|plant|fern|moss|flower))		the Marsh's shrub: Nazmir
+Dustwallow	rock	^(8swa_.*rock|6tj_.*rock)		the Marsh's stone
+Dustwallow	stump	^(8swa_.*(stump|log|root))		a stump
+Stonetalon	tree	^(7hm_.*tree|8ara_warfronts_yellowpine|pinetree)		Stonetalon's pine: Highmountain
+Stonetalon	bush,grass,flower	^(7hm_.*(bush|shrub|fern|grass)|8riv_.*(bush|fern))		Stonetalon's scrub
+Stonetalon	rock	^(7hm_(largerock|.*rock)|8des_rock|12dur_durotar.*rock)		Stonetalon's stone
+Stonetalon	stump	^(7hm_.*(stump|log))		a stump
+Desolace	tree	^(8swa_treebare|8kul_treedead|9mal_.*tree|8des_.*tree)		a dead tree
+Desolace	bush,grass,flower	^(9mal_.*(bush|plant)|8des_|10can_drybush)		dead ground's scrub
+Desolace	rock	^(8des_rock|9mal_.*rock|10can_rock)		grey stone
+Desolace	stump	^(8kul_treedead|8swa_.*(stump|log)|9mal_.*(stump|log))		a dead stump
+Tanaris	tree	^(8des_.*tree|12dur_durotar_(palmtree_0|oasis_tree_palm))		a desert palm: Vol'dun, Midnight's Durotar
+Tanaris	bush,grass,flower	^(8des_|12dur_durotar_.*(aloe|cactus|succulent))		desert scrub: Vol'dun
+Tanaris	rock	^(8des_rock|8tr_voldun.*rock|12dur_durotar.*rock)		desert stone: Vol'dun
+Tanaris	stump	^(8des_.*(stump|log|bones))		a dry stump
+Silithus	tree	^(8des_.*tree|8bl_.*tree|7arg_.*tree)		Silithus' husk
+Silithus	bush,grass,flower	^(8bl_|8des_)		Silithus' scrub
+Silithus	rock	^(8bl_.*rock|8des_rock)		Silithus' stone: the Black Empire and Vol'dun
+Silithus	stump	^(8des_.*(stump|log))		a dry stump
+UnGoro	tree	^(8zul_.*tree|6tj_.*tree|6sa_.*tree)		Un'Goro's primal tree
+UnGoro	bush,grass,flower	^(8zul_.*(bush|plant|fern|flower|foliage)|6tj_.*(bush|plant|fern)|6sa_)		Un'Goro's fern
+UnGoro	rock	^(8zul_.*rock|6tj_.*rock|10can_rock)		Un'Goro's stone
+UnGoro	stump	^(8zul_.*(stump|log)|6tj_.*(stump|log))		a stump
+Winterspring	tree	^(8dru_pinetreesnow|6fw_tree|10hgl_.*tree)	170	Winterspring's snow tree
+Winterspring	bush,grass,flower	^(6fw_.*(bush|shrub|plant)|7hm_.*(bush|shrub))	120	Winterspring's snow shrub
+Winterspring	rock	^(6fw_.*(rock|spire)|7hm_(largerock|.*rock))	120	snow stone
+Winterspring	stump	^(6fw_.*(stump|log)|7hm_.*(stump|log))	120	a snowy stump
+Moonglade	tree	^(7vs_grove|7vs_(ultratree|.*tree)|10ed_.*tree)	130	a grove: Val'sharah, the Emerald Dream
+Moonglade	bush,grass,flower	^(7vs_.*(bush|fern|plant|mushroom)|10ed_.*(bush|plant|flower))		the grove's floor
+Moonglade	rock	^(7vs_(largerock|.*rock)|10ed_.*rock)		the grove's stone
+Moonglade	stump	^(7vs_.*(stump|log|root)|10ed_.*(stump|log))		a stump
+Hyjal	tree	^(7vs_.*tree|8drk_.*tree|10ed_.*tree)		Hyjal's great tree
+Hyjal	bush,grass,flower	^(7vs_.*(bush|fern|plant)|10ed_.*(bush|plant|flower))		Hyjal's floor
+Hyjal	rock	^(7vs_(largerock|.*rock)|10ed_.*rock)		Hyjal's stone
+Hyjal	stump	^(7vs_.*(stump|log|root)|10ed_.*(stump|log))		a stump
+# ---- Outland
+Azuremyst	tree	^(7sr_.*tree|7vs_.*tree)		Azuremyst's teal tree: Suramar's
+Azuremyst	bush,grass,flower	^(7sr_.*(bush|shrub|plant|ivy|flower)|7vs_.*(bush|plant))		Azuremyst's undergrowth: Suramar's
+Azuremyst	rock	^(7sr_(cragrock|.*rock)|6dr_.*rock)		Azuremyst's stone
+Azuremyst	stump	^(7sr_.*(stump|log)|7vs_.*(stump|log))		a stump
+Bloodmyst	tree	^(9cas_.*tree|7sr_.*tree|8swa_treebare)		Bloodmyst's red tree
+Bloodmyst	bush,grass,flower	^(9cas_.*(bush|plant)|7sr_.*(bush|plant))		red undergrowth
+Bloodmyst	rock	^(9cas_.*rock|6dr_.*rock|7sr_.*rock)		red stone
+Bloodmyst	stump	^(9cas_.*(stump|log)|7sr_.*(stump|log))		a stump
+Hellfire	tree	^(6tj_.*(burn|dead|char|thorn|tree)|7bs_.*tree|7xp_fel.*tree)		Hellfire's burned thorn: Tanaan
+Hellfire	bush,grass,flower	^(6tj_.*(bush|thorn|plant|patch)|7xp_fel)		Hellfire's thorns
+Hellfire	rock	^(7bs_rock|7xp_fel.*rock|6tj_.*rock|7arg_felrock)		Hellfire's red stone
+Hellfire	stump	^(6tj_.*(stump|log|burn))		a burned stump
+Zangarmarsh	tree	^(6sm_(tall|willow).*tree|11rtl_.*tree|12rtl_.*tree)		the marsh's great tree: Shadowmoon of Draenor, the Rootlands
+Zangarmarsh	bush,grass,flower	^(12rtl_(main|bioluminescent)|11xp_plant|6zg_mushroom|11xp_mushroom|6sm_.*(bush|plant|lilypad))		the marsh's glowing floor: Midnight's Rootlands
+Zangarmarsh	rock	^(12rtl_.*rock|11xp_rock|6sm_.*rock)		the marsh's stone
+Zangarmarsh	stump	^(12rtl_.*(stump|log|root)|6sm_.*(stump|log))		a marsh stump
+Terokkar	tree	^(6td_.*tree|6sm_.*tree)		Terokkar's tall tree: Draenor's Talador
+Terokkar	bush,grass,flower	^(6td_.*(bush|plant|fern|grass)|6sm_.*(bush|plant))		Terokkar's undergrowth: Talador
+Terokkar	rock	^(6td_.*rock|6sm_.*rock)		Talador's stone
+Terokkar	stump	^(6td_.*(stump|log)|6sm_.*(stump|log))		a stump
+Nagrand	tree	^(6ng_.*tree)		Nagrand's own tree: Draenor's Nagrand
+Nagrand	bush,grass,flower	^(6ng_.*(bush|plant|fern|grass|flower))		Nagrand's own scrub
+Nagrand	rock	^(6ng_.*rock|6ar_boulder)		Nagrand's stone
+Nagrand	stump	^(6ng_.*(stump|log))		a stump
+BladesEdge	tree	^(6ar_.*tree|6fw_tree|7arg_petrifiedtree)		Blade's Edge's dry spine: Gorgrond, Argus' petrified trees
+BladesEdge	bush,grass,flower	^(6ar_.*(bush|plant|thorn)|6td_.*(bush|plant))		Blade's Edge's thorn
+BladesEdge	rock	^(6fw_spire|6ar_.*(rock|boulder)|7bs_rock)		a finger of stone
+BladesEdge	stump	^(6ar_.*(stump|log))		a stump
+Netherstorm	tree	^(7arg_(fantree|tree|feltree)|7an_.*tree)		Netherstorm's alien tree: Argus
+Netherstorm	bush,grass,flower	^(7arg_(bigleafplant|vine|.*plant)|7an_.*(plant|bush))		Netherstorm's growth: Argus
+Netherstorm	rock	^(7arg_(rock|felrock|.*rock)|7an_.*rock)		Argus' stone
+Netherstorm	stump	^(7arg_.*(stump|log))		a stump
+Shadowmoon	tree	^(7xp_fel.*tree|6tj_.*(burn|dead|tree)|7bs_.*tree|7arg_feltree)		Shadowmoon's dead tree
+Shadowmoon	bush,grass,flower	^(7xp_fel|6tj_.*(bush|thorn|plant))		Shadowmoon's scrub
+Shadowmoon	rock	^(7bs_rock|7xp_fel.*rock|7arg_felrock)		Shadowmoon's black stone
+Shadowmoon	stump	^(6tj_.*(stump|log|burn))		a stump
+# ---- Northrend
+Borean	tree	^(6fw_tree|10hgl_.*tree|7hm_.*tree)		the Tundra's cold tree: Frostfire Ridge, the Azure Span
+Borean	bush,grass,flower	^(6fw_.*(bush|shrub|plant)|10hgl_.*(bush|plant|ivy))		the Tundra's frosty scrub
+Borean	rock	^(6fw_.*(rock|spire)|10hgl_.*rock|7hm_(largerock|.*rock))		the Tundra's stone
+Borean	stump	^(6fw_.*(stump|log)|10hgl_.*(stump|log))		a stump
+Dragonblight	tree	^(8dru_pinetreesnow|6fw_tree)	170	Dragonblight's frozen tree
+Dragonblight	bush,grass,flower	^(6fw_.*(bush|shrub|plant)|7hm_.*(bush|shrub))	120	Dragonblight's shrub
+Dragonblight	rock	^(6fw_.*(rock|spire)|7hm_(largerock|.*rock)|8dru_.*rock)	120	Dragonblight's stone
+Dragonblight	stump	^(6fw_.*(stump|log)|7hm_.*(stump|log))	120	a stump
+GrizzlyHills	tree	^(7hm_talltree|7hm_.*tree|8ara_warfronts_yellowpine|pinetree)		a tall northern pine: Highmountain and Arathi's warfront
+GrizzlyHills	bush,grass,flower	^(7hm_.*(bush|shrub|fern|grass)|8riv_.*(bush|fern))		the Hills' fern
+GrizzlyHills	rock	^(7hm_(largerock|.*rock)|8riv_.*rock)		the Hills' stone
+GrizzlyHills	stump	^(7hm_.*(stump|log)|8riv_.*(stump|log))		a stump
+HowlingFjord	tree	^(7hm_.*tree|7vs_.*pine|10hgl_.*tree)		a northern evergreen: Highmountain
+HowlingFjord	bush,grass,flower	^(7hm_.*(bush|shrub|fern|grass)|8riv_.*(bush|fern))		a fjord's fern and heather
+HowlingFjord	rock	^(7hm_(largerock|.*rock)|8riv_(rockwall|.*rock))		a fjord's stone: Stormsong's
+HowlingFjord	stump	^(7hm_.*(stump|log)|8riv_.*(stump|log))		a stump
+Sholazar	tree	^(8zul_.*(palm|tree)|12dur_durotar_oasis_tree_palm|6tj_.*tree)		Sholazar's palm and jungle
+Sholazar	bush,grass,flower	^(8zul_.*(bush|plant|fern|flower|foliage)|6tj_.*(bush|plant|fern))		Sholazar's jungle floor
+Sholazar	rock	^(8zul_.*rock|6tj_.*rock)		Sholazar's stone
+Sholazar	stump	^(8zul_.*(stump|log)|6tj_.*(stump|log))		a stump
+ZulDrak	tree	^(8zul_.*tree|8und_tree|6tj_.*tree)		Zul'Drak's tree: Blizzard's later troll lands
+ZulDrak	bush,grass,flower	^(8zul_.*(bush|plant)|8und_.*(bush|plant))		Zul'Drak's bush
+ZulDrak	rock	^(8zul_.*rock|8und_.*rock)		Zul'Drak's stone
+ZulDrak	stump	^(8zul_.*(stump|log)|8und_.*(stump|log))		a stump
+StormPeaks	tree	^(8dru_pinetreesnow|6fw_tree)	170	the Storm Peaks' pine
+StormPeaks	bush,grass,flower	^(6fw_.*(bush|shrub|plant)|7hm_.*(bush|shrub))	120	a shrub in snow
+StormPeaks	rock	^(6fw_.*(rock|spire)|7hm_(largerock|.*rock))	120	the Peaks' stone
+StormPeaks	stump	^(6fw_.*(stump|log)|7hm_.*(stump|log))	120	a stump
+Crystalsong	tree	^(10xp_tree|7sr_.*tree|10hgl_.*tree)		Crystalsong's aspen: the Dragon Isles' and Suramar's bright woods
+Crystalsong	bush,grass,flower	^(10xp_(plant|bush)|7sr_.*(bush|plant)|10hgl_.*(bush|plant))		Crystalsong's undergrowth
+Crystalsong	rock	^(7sr_(cragrock|.*rock)|10hgl_.*rock)		Crystalsong's stone
+Crystalsong	stump	^(7sr_.*(stump|log)|10hgl_.*(stump|log))		a stump
+Wintergrasp	tree	^(8dru_pinetreesnow|6fw_tree)	170	Wintergrasp's frozen pine
+Wintergrasp	bush,grass,flower	^(6fw_.*(bush|shrub|plant)|7hm_.*(bush|shrub))	120	Wintergrasp's shrub
+Wintergrasp	rock	^(6fw_.*(rock|spire)|7hm_(largerock|.*rock))	120	Wintergrasp's stone
+Wintergrasp	stump	^(6fw_.*(stump|log)|7hm_.*(stump|log))	120	a stump
+Icecrown	tree	^(8dru_pinetreesnow|9mw_.*tree|6fw_tree)	170	Icecrown's dead pine
+Icecrown	bush,grass,flower	^(9mw_.*(bush|plant)|6fw_.*(bush|shrub|plant))	120	Icecrown's scrub
+Icecrown	rock	^(9maw_soulrock|9mw_.*rock|6fw_.*(rock|spire))	120	the Maw's black stone
+Icecrown	stump	^(6fw_.*(stump|log)|9mw_.*(stump|log))	120	a dead stump
+# ---- what hands make, by culture: the old path's, else its zone's
+human	fence,lamp,sign,cart,prop	^12ph_elwynn_	130	Blizzard's own later Elwynn, player housing's
+human	fence,lamp,sign,cart,prop	^(12ph_folk_|12ph_rugged_|8hu_kultiras_|11at_arathor_|6hu_)	130	Blizzard's later human villages: housing's folk, Kul Tiras, Hallowfall, the garrison
+orc	fence,lamp,sign,cart,prop	^(12ph_durotar_|12dur_durotar_|12ph_or_legacy)	130	Blizzard's own later Durotar
+orc	fence,lamp,sign,cart,prop	^(6or_|6oc_orcclans_|6oc_frostwolf_|6ih_ironhorde_)	130	Draenor's orcs
+dwarf	fence,lamp,sign,cart,prop	^(12ph_dwarf_|12ph_dw_legacy|11ea_earthen_)	130	housing's dwarves, the Earthen
+dwarf	fence,lamp,sign,cart,prop	^(8hu_kultiras_|11at_arathor_)	130	kin
+gnome	fence,lamp,sign,cart,prop	^(8gn_gnome_|12ph_folk_)	130	Mechagon's gnomes
+goblin	fence,lamp,sign,cart,prop	^(11go_goblin_|8xp_goblin)	130	the Undermine's goblins
+nightelf	fence,lamp,sign,cart,prop	^(12ph_nightelf_|10ne_nightelf_|7ne_nightelf_|7ne_druid_)	130	Blizzard's later night elves
+tauren	fence,lamp,sign,cart,prop	^(7tr_tauren_|12ph_durotar_)	130	Highmountain's tauren
+troll	fence,lamp,sign,cart,prop	^(12tr_amani_|8tr_zandalari_|12ph_zandalari_)	130	Midnight's Amani, Zandalar
+undead	fence,lamp,sign,cart,prop	^(8fk_forsaken_|7fk_forsaken_|9vm_vampire_)	130	Blizzard's later Forsaken, Revendreth
+bloodelf	fence,lamp,sign,cart,prop	^(12be_bloodelf_|12be_eversong_|12ph_bloodelf_|12ph_be_legacy)	130	Midnight's own Silvermoon
+draenei	fence,lamp,sign,cart,prop	^(6dr_draenei_|7lf_lightforged_|12ph_dr_|12ph_leg_6dr_)	130	Draenor's draenei, the Lightforged
+vrykul	fence,lamp,sign,cart,prop	^(7vr_vrykul_)	130	the Broken Isles' vrykul
+BladesEdge	rock	^(8tr_blood_spire|7hm_rockspike|6fw_spire|7bs_rockstack|6ar_.*spire)		a finger of stone: Nazmir's blood spire, Highmountain's spike
+Dragonblight	rock	^(6fw_(bone|spire|.*cliff|.*rock)|kls_|7hm_largerock|11xp_rock)	140	a cliff in the ice
+Borean	rock	^(6fw_(bone|spire|.*cliff|.*rock)|kls_|7hm_largerock|11xp_rock)	140	a cliff in the ice
+Plaguelands	flower,tree	^(9mal_heartmushroom|11xp_(plant)?mushroom|12rtl_main_plant_mushroom|6zg_mushroom|7vs_mushroom|6sa_mushroom)	130	Lordaeron's sick mushroom: Maldraxxus, the Rootlands
+Zangarmarsh	flower,tree	^(12rtl_main_plant_mushroom|11xp_(plant)?mushroom|6zg_mushroom|6sa_mushroom|12rtl_bioluminescent)	130	Zangarmarsh's giant mushroom: Midnight's Rootlands
+Feralas	tree	^(7vs_(ultratree|megatree)|8ash_gianttree|7du_nightmare_moongladetree|6tj_tree_bigcanopy)	130	Blizzard's giants
+Teldrassil	tree	^(7vs_(ultratree|megatree)|8ash_gianttree|7du_nightmare_moongladetree)	130	Blizzard's giants
+Ashenvale	tree	^(7vs_(ultratree|megatree)|8ash_gianttree|7du_nightmare_moongladetree)	130	Blizzard's giants
+Felwood	tree	^(7du_nightmare_moongladetree|7vs_nightmare_megatree|8ash_gianttree|7vs_ultratree)	130	Blizzard's giants, in the Nightmare
+Winterspring	tree	^(8dru_pinetreesnow|7vs_ultratree|8ash_gianttree)	170	a giant in the snow
+Sholazar	tree	^(6tj_tree_bigcanopy|6tj_patchtree_bigcanopy|7vs_ultratree|8ash_gianttree)	130	Sholazar's great canopy: Tanaan's
+ZulAman	tree	^(6tj_tree_bigcanopy|7vs_ultratree|8ash_gianttree)	130	a giant of the jungle
+UnGoro	tree	^(6tj_tree_bigcanopy|6tj_patchtree_bigcanopy|8ash_gianttree)	130	Un'Goro's giant
+bones	prop	^(10xp_dragonbone|8des_bones|6fw_bone|10dg_.*bone|9bo_.*bone|7xp_fishskeleton)	140	Blizzard's later bones
+# ---- each palette's climate: its last pools, Blizzard's later files of the kind and of the like country, by colour alone: a kind stays one country's, if not one zone's
+climate:temperate	tree,stump,bush,grass,flower,rock	^(12elw_|8kul_|8ara_|8pvp_arathibg|7hm_|8riv_|7vs_|8dru_|oaktree|pinetree|gilneas|11xp_|11at_|11we_|10hgl_|10xp_|7an_|6sm_|6td_|8xp_)	70	the like country: Kul Tiras, Arathi, Stormheim, Val'sharah, Isle of Dorn
+climate:cold	tree,stump,bush,grass,flower,rock	^(8dru_pinetreesnow|6fw_|7hm_|10hgl_|8kul_.*snow|8xp_.*snow|7vr_|11ea_rock)	120	the like country: Frostfire Ridge, Stormheim, the Azure Span
+climate:hot	tree,stump,bush,grass,flower,rock	^(8zul_|6tj_|8swa_|7az_|6sa_|8riv_|6sm_|mz_|lostisles_|8tr_)	70	the like country: Zuldazar, Tanaan, Nazmir, Azsuna
+climate:dry	tree,stump,bush,grass,flower,rock	^(12dur_|8des_|8tr_voldun|10can_|6ar_|10gsl_|7hm_corn|uldum_|11krs_)	70	the like country: Midnight's Durotar, Vol'dun, Gorgrond, the Waking Shores
+climate:dead	tree,stump,bush,grass,flower,rock	^(9cas_|8dru_|8swa_treebare|8kul_treedead|9mal_|7vs_nightmare|7du_nightmare|7xp_fel|6tj_|7bs_|8xp_)	70	the like country: Revendreth, Drustvar, Maldraxxus, the Nightmare
+climate:strange	tree,stump,bush,grass,flower,rock	^(7arg_|7an_|9ard_|6sm_|12rtl_|11rtl_|11xp_mushroom|6zg_|9prg_|8nzj_)	90	the like country: Argus, Ardenweald, the Rootlands
+climate:gold	tree,stump,bush,grass,flower,rock	^(12be_|12esw_|7sr_|7vs_|9ard_|7az_)	80	the like country: Midnight's Eversong, Suramar, Val'sharah
+climate:temperate	tree	^(10xp_tree|8riv_poplartree|7hm_talltree|7an_|6td_tree|6sm_|lostisles_|8ara_|8kul_tree_|7vs_|10hgl_)	100	42 zones still mixed: the wider kin of a temperate forest
+climate:hot	tree	^(8zul_|6tj_|8swa_|7az_tree|6sa_|mz_|lostisles_|10xp_tree|7vs_ancienttree)	100	the wider kin of a hot forest
+climate:cold	tree	^(8dru_pinetreesnow|6fw_tree|7hm_|10hgl_|7vs_pinetree|8kul_tree_)	170	the wider kin of a cold forest
+climate:dry	tree	^(12dur_|8des_|10gsl_|10xp_tree|10can_|8kul_treedead|8swa_treebare|6ar_|7az_olivetree)	100	the wider kin of a dry land
+climate:dead	tree	^(9cas_|8dru_|8swa_tree|8kul_treedead|7vs_nightmare|7du_nightmare|7xp_fel|6tj_|7bs_|8xp_|10ed_)	100	the wider kin of a dead wood
+climate:strange	tree	^(7arg_|7an_|9ard_|6sm_|12rtl_|11rtl_|9prg_|10ed_)	110	the wider kin of what's strange
+climate:gold	tree	^(12be_|7sr_|7vs_|9ard_|7az_|10xp_tree)	100	the wider kin of a golden wood
+Elwynn	climate	temperate		
+Westfall	climate	temperate		
+Redridge	climate	temperate		
+Duskwood	climate	dead		
+Deadwind	climate	dead		
+Stranglethorn	climate	hot		
+Swamp	climate	hot		
+Blasted	climate	dead		
+Badlands	climate	dry		
+Burning	climate	dry		
+DunMorogh	climate	cold		
+LochModan	climate	temperate		
+Wetlands	climate	temperate		
+Arathi	climate	temperate		
+Hillsbrad	climate	temperate		
+Alterac	climate	temperate		
+Hinterlands	climate	temperate		
+Silverpine	climate	temperate		
+Tirisfal	climate	dead		
+Plaguelands	climate	dead		
+Eversong	climate	gold		
+Ghostlands	climate	dead		
+ZulAman	climate	hot		
+Durotar	climate	dry		
+Barrens	climate	dry		
+Mulgore	climate	temperate		
+Teldrassil	climate	temperate		
+Darkshore	climate	temperate		
+Ashenvale	climate	temperate		
+Felwood	climate	dead		
+Azshara	climate	gold		
+Feralas	climate	hot		
+Dustwallow	climate	hot		
+Stonetalon	climate	dry		
+Desolace	climate	dry		
+Tanaris	climate	dry		
+Silithus	climate	dry		
+UnGoro	climate	hot		
+Winterspring	climate	cold		
+Moonglade	climate	temperate		
+Hyjal	climate	temperate		
+Azuremyst	climate	gold		
+Bloodmyst	climate	dead		
+Hellfire	climate	dead		
+Zangarmarsh	climate	strange		
+Terokkar	climate	temperate		
+Nagrand	climate	temperate		
+BladesEdge	climate	dry		
+Netherstorm	climate	strange		
+Shadowmoon	climate	dead		
+Borean	climate	cold		
+Dragonblight	climate	cold		
+GrizzlyHills	climate	temperate		
+HowlingFjord	climate	temperate		
+Sholazar	climate	hot		
+ZulDrak	climate	cold		
+StormPeaks	climate	cold		
+Crystalsong	climate	gold		
+Wintergrasp	climate	cold		
+Icecrown	climate	cold		
+climate:hot	tree	^(7vs_ultratree|itk_(large)?tree|11xp_tree(07|15))	130	Feralas' giant where it stands in a hot zone, and two wide jungle trees by measure and colour: the Isle of Thunder's, the War Within's: no Blizzard tile pairs them
+climate:dry	tree	^(7vs_ultratree)	130	Feralas' giant where it stands in a dry zone

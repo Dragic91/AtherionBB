@@ -1,0 +1,107 @@
+# The art direction: look	zone or *	old file's stem	pool of modern stems	why. A row for a zone takes a file only where it stands there; world_art.py choose fits each to its best in the pool.
+# Elwynn: yellow-green oaks and wild grass, Blizzard's own later Elwynn (Midnight's 12elw) and its kin
+Elwynn	*	^(elwynntreecanopy0[1-4]|canopylesstree01)$	^12elw_elwynn_main_tree_apple_d0[12]$	Elwynn's broad round tree on its thick trunk, in Midnight's own Elwynn art
+Elwynn	*	^elwynntreemid0\d$	^12elw_elwynn_main_tree_apple_d01$	the small tree of a Stormwind farm: Midnight's own Elwynn apple tree and Kul Tiras' kin
+Elwynn	*	^elwynnbush0\d$	^12elw_elwynn_main_plant_(flowerbush|bushwild)	Elwynn's bush, from Midnight's Elwynn
+Elwynn	*	^(swampplant0[45]|wetlandgrass0\d)$	^12elw_elwynn_main_plant_(grass|flowerpoppy)	tall grass and wildflowers of Midnight's Elwynn
+Elwynn	*	^(elwynncliffrock0\d|elwynnrock\d)$	^12elw_elwynn_duskwood_rock_generic	the same grey field stone, Midnight's
+# Westfall: dry yellow farmland, sparse trees
+Westfall	*	^westfalltree(canopy)?0\d$	^(12elw_elwynn_autumn_tree_shrub|12elw_elwynn_autumn_tree_apple|8kul_treedead|8pvp_arathibg_tree|8ara_warfronts_yellowpine|oaktree)	a dry field tree: Midnight's autumn Elwynn, Arathi's warfront
+Westfall	*	^westfallbush0\d$	^(12elw_elwynn_autumn_plant_(flowerbush|grass)|12elw_elwynn_duskwood_plant_bushwild)	Westfall's dry brush, from Midnight's autumn Elwynn
+# Duskwood: black oaks and spook, Midnight's Duskwood edge, Gilneas' dark forest, Drustvar
+Duskwood	*	^(duskwoodbrowntree|duskwoodtree0\d|duskwoodtreespookless0\d|duskwoodtreecanopy0\d)$	^(oaktree0\d_green|8dru_witchtreeoak_d02|12elw_elwynn_duskwood_tree_shrub)	Duskwood's gnarled olive oak: Gilneas' oak, Drustvar, Midnight's Duskwood edge
+Duskwood	*	^(duskwoodspookybush0\d|duskwoodbush0\d)$	^(12elw_elwynn_duskwood_plant_(bushwild|bushberry)|8dru_(deathbush|.*shrub))	Duskwood's undergrowth, Midnight's and Drustvar's
+# Teldrassil: purple night elf woods, the Darkshore warfront, Val'sharah
+Teldrassil	*	^kalidartree0\d$	^(8drk_warfronts_purpletree|8drk_.*tree|7vs_.*tree)	Teldrassil's violet giant: Blizzard's later night elf woods, Darkshore's warfront and Val'sharah
+Teldrassil	*	^kalidarbush0\d$	^(8drk_.*(bush|plant|fern)|7vs_.*(bush|fern|plant))	violet undergrowth, Darkshore's warfront and Val'sharah
+# Durotar: red rock, palms and aloe, Midnight's own Durotar
+Durotar	*	^durotarpalm0\d$	^12dur_durotar_(palmtree_0|main_tree_succulentpalm|oasis_tree_palm)	Durotar's palm, from Midnight's Durotar
+Durotar	*	^durotartree0\d$	^12dur_durotar_main_tree_(acacia|baobab)	Durotar's dry tree, from Midnight's Durotar
+Durotar	*	^durotarbush0\d$	^12dur_durotar_main_plant	Durotar's scrub, from Midnight's Durotar
+Durotar	*	^(badlandscactus_\d+)$	^12dur_durotar_.*(aloe|cactus|succulent)	the desert's spines, from Midnight's Durotar
+Durotar	*	^durotarrock0\d$	^12dur_durotar.*rock	Durotar's red stone
+# The Barrens: savanna: Ohn'ahran Plains and Midnight's Durotar
+Barrens	*	^barrenstree0\d$	^(12dur_durotar_main_tree_(acacia|baobab)|10gsl_.*tree)	the Barrens' flat-topped tree: Midnight's acacia and the Ohn'ahran Plains
+Barrens	*	^barrensbush0\d$	^(12dur_durotar_main_plant|10gsl_.*(bush|plant))	savanna scrub
+# Tirisfal: Lordaeron's grey-orange woods, the warfront's own Lordaeron and Gilneas
+Tirisfal	*	^tirisfallgladecanopytree0\d$	^(8xp_.*tree|pinetree|darkforest|8ara_warfronts_yellowpine)	Tirisfal's orange pine, Blizzard's later Lordaeron and Gilneas
+Tirisfal	*	^tirisfalltreestump0\d$	^(8dru_witchtreestump|8kul_treestump)	a stump of the same wood
+# Eversong: gold and rose, Midnight's own Eversong
+Eversong	*	^silvermoon(small)?tree\d+$	^12be_.*tree	Eversong's golden tree, from Midnight's own
+Eversong	*	^silvermoonbush0\d$	^12be_.*(bush|plant|flower|shrub)	Eversong's gold undergrowth, Midnight's own
+# Dun Morogh: snow-laden pine: Frostfire Ridge
+DunMorogh	*	^(wintersmalltree0\d|ironforgesnowtree0\d|wintertree0\d|wintermidtree0\d|ironforgetree0\d|ironforgepine0\d)$	^8dru_pinetreesnow	a snow-laden pine, Drustvar's: a snow pine stays a snow pine, darker in the texture and brightened by the sky's light	170
+# Howling Fjord: northern pine and birch: Highmountain, Stormheim
+HowlingFjord	*	^hfjord_tree(_mid)?_\d+$	^(7hm_.*tree|7vs_.*pine|10hgl_.*tree)	a northern evergreen, Highmountain
+HowlingFjord	*	^(hfjord_bush_\d+|hfjord_coastbush_\d+)$	^(7hm_.*(bush|shrub|fern)|8riv_.*(bush|fern))	a fjord's fern and heather, Highmountain and Stormsong
+# Grizzly Hills: tall pine forest
+GrizzlyHills	*	^grizzlyhills_tree\d+$	^(7hm_talltree|7hm_.*tree|8ara_warfronts_yellowpine|pinetree)	a tall northern pine, Highmountain and Arathi's warfront
+GrizzlyHills	*	^grizzlyhills_bush\d+$	^(7hm_.*(bush|shrub|fern)|8riv_.*(bush|fern))	the Hills' fern, Highmountain and Stormsong
+# The rest of the world, by what Blizzard later made of each kin
+Azeroth	*	^(alteractree\d*|alteracmidtree\d*)$	^(8ara_warfronts_(highlands|yellowpine)|8kul_tree_|7hm_.*tree|pinetree)	Alterac's northern tree: Arathi's warfront, Kul Tiras, Highmountain
+Azeroth	*	^alteracshrub\d*$	^(8kul_bush|7hm_.*(bush|shrub|fern)|8riv_.*(bush|fern))	Alterac's scrub: Kul Tiras and Highmountain
+Azeroth	*	^(plaguelandtree\d*|plaguelandwesterntree\d*)$	^(8xp_.*tree|8swa_treebare|8kul_treedead|8dru_(tree_|witchtreered)|9cas_.*tree)	the Plaguelands' sick tree: Lordaeron's warfront, Nazmir's bare tree, Revendreth
+Azeroth	*	^(plaguelandwesternbush\d*|plaguelandfern\d*)$	^(12elw_elwynn_duskwood_plant_(bushwild|bushberry)|8dru_.*(bush|shrub)|9cas_.*(bush|shrub|plant))	its sick undergrowth: Midnight's Duskwood edge, Drustvar, Revendreth
+Azeroth	*	^arathitree\d*$	^(8pvp_arathibg_|8ara_warfronts_)	Arathi's own tree, the warfront's and the battleground's rework
+Azeroth	*	^arathiplant\d*$	^(8ara_.*(bush|plant|grass)|8pvp_arathibg_.*(bush|plant)|12elw_elwynn_main_plant)	Arathi's grass and flower
+Azeroth	*	^(strangleplant\d*|stranglethornplant\d*|stranglethornfern\d*)$	^(8zul_.*(bush|plant|fern|flower)|6tj_.*(bush|plant|fern))	Stranglethorn's undergrowth: Zuldazar and Tanaan's jungle
+Azeroth	*	^(stranglethorntree\d*)$	^(8zul_.*tree|6tj_.*tree|8swa_monkeytree)	Stranglethorn's jungle tree: Zuldazar and Tanaan
+Azeroth	*	^(swampsorrowcanopytree\d*|swampsorrowtree\d*)$	^(8swa_.*tree|6tj_.*tree)	the Swamp's great tree: Nazmir
+Azeroth	*	^(swampsorrowplant\d*|swampplant0[1-3,6-9]|swampplant\d\d)$	^(8swa_.*(bush|plant|fern|flower)|8riv_.*(plant|fern))	the Swamp's plant: Nazmir
+Azeroth	*	^(wetlandtree\d*)$	^(8swa_.*tree|8riv_.*tree)	the Wetlands' tree: Nazmir and Stormsong
+Azeroth	*	^(wetlandshrub\d*|wetlandsshrub\d*)$	^(8swa_.*(bush|plant|fern)|8riv_.*(bush|fern|plant))	the Wetlands' reed and shrub: Nazmir and Stormsong
+Azeroth	*	^(aerietree\d*|hinterlandstree\d*)$	^(7hm_.*tree|8kul_tree_|8riv_.*tree)	the Hinterlands' tree: Highmountain and Stormsong
+Azeroth	*	^aeriepeaksbush\d*$	^(7hm_.*(bush|shrub|fern)|8riv_.*(bush|fern))	the Hinterlands' fern
+Azeroth	*	^silverpinetree\d*$	^(pinetree|7hm_.*tree|8ara_warfronts_yellowpine)	Silverpine's own pine: Gilneas' and Highmountain's
+Azeroth	*	^silverpinebush\d*$	^(gilneas.*bush|7hm_.*(bush|shrub|fern))	Silverpine's undergrowth: Gilneas'
+Azeroth	*	^lochmodantree\d*$	^(8kul_tree_|8ara_warfronts_|7hm_.*tree)	Loch Modan's tree: Kul Tiras and Highmountain
+Azeroth	*	^lochmodanshrub\d*$	^(8kul_bush|7hm_.*(bush|shrub|fern))	Loch Modan's shrub
+Azeroth	*	^redridgebush\d*$	^(12elw_elwynn_autumn_plant|12elw_elwynn_main_plant_bushwild|8kul_bush)	Redridge's autumn bush: Midnight's autumn Elwynn
+Azeroth	*	^(badlandspalmtree\d*|badlandstree\d*)$	^12dur_durotar_(palmtree_0|main_tree)	the Badlands' dry tree: Midnight's Durotar
+Azeroth	*	^badlandsshrub\d*$	^12dur_durotar_main_plant	the Badlands' scrub
+Azeroth	*	^(deadwindpassmidtree\d*)$	^(8swa_treebare|8kul_treedead|8dru_tree_a|9cas_.*tree)	Deadwind's bare tree
+Azeroth	*	^(burningmidtree\d*|burntstonetree\d*)$	^(8kul_treeburned|6tj_.*(burn|dead|char)|7bs_.*tree)	a burned trunk
+Kalimdor	*	^darkshoretree\d*$	^(8drk_.*tree|7vs_.*tree)	Darkshore's own: the warfront's rework
+Kalimdor	*	^darkshorebush\d*$	^(8drk_.*(bush|plant|fern)|7vs_.*(bush|fern|plant))	Darkshore's fern
+Kalimdor	*	^(ashenvaletree\d*|ashenvalecanopy\d*)$	^(7vs_.*tree|8drk_.*tree)	Ashenvale's tall tree: Val'sharah
+Kalimdor	*	^azr_tree\d*$	^(12dur_durotar_azshara_tree|7az_.*tree)	Azshara's red tree: Midnight's Azshara edge, Azsuna
+Kalimdor	*	^(dustwallowtree\d*)$	^(8swa_.*tree)	the Marsh's tree: Nazmir
+Kalimdor	*	^(dustwallowbush\d*|dustwallowshrub\d*)$	^(8swa_.*(bush|plant|fern))	the Marsh's shrub: Nazmir
+Kalimdor	*	^feralastree\d*$	^(7az_.*tree|8zul_.*tree|6tj_.*tree|7vs_.*tree)	Feralas' great old tree
+Kalimdor	*	^feralasferns\d*$	^(7az_.*(fern|bush)|8zul_.*(fern|bush))	Feralas' fern
+Kalimdor	*	^(felwoodtree\d*|felwoodtreesub\d*)$	^(7vs_nightmare.*tree|7du_nightmare.*tree|8swa_treebare)	Felwood's sick tree: the Nightmare of Val'sharah
+Kalimdor	*	^felwoodbush\d*$	^(7vs_nightmare.*|8swa_.*(bush|plant))	Felwood's undergrowth
+Kalimdor	*	^(hyjaltree\d*)$	^(7vs_.*tree|8drk_.*tree)	Hyjal's great tree
+Kalimdor	*	^(mullgoretree\d*)$	^(10gsl_.*tree|10xp_tree|8ara_warfronts_highlands)	Mulgore's plain tree: the Ohn'ahran Plains
+Kalimdor	*	^(stonetree\d+)$	^(7hm_.*tree|8ara_warfronts_yellowpine|pinetree)	Stonetalon's pine: Highmountain
+Kalimdor	*	^(newwinterspringtree\d*|newwinterspringmidtree\d*|wintermidtree\d*)$	^8dru_pinetreesnow	Winterspring's snow tree: Drustvar's snow pine	170
+Kalimdor	*	^winterspringbush\d*$	^(6fw_.*(bush|shrub|plant)|7hm_.*(bush|shrub))	Winterspring's snow shrub
+Outland	*	^terokkar(treelarge|treesapling|tree)\d*$	^(6td_.*tree|6sm_.*tree)	Terokkar's tall tree: Draenor's Talador
+Outland	*	^(terokkarbush\d*|bladesterokkarbush\d*)$	^(6td_.*(bush|plant|fern)|6sm_.*(bush|plant))	Terokkar's undergrowth: Talador
+Outland	*	^nagrandtree\d*$	^(6ng_.*tree)	Nagrand's own tree: Draenor's Nagrand
+Outland	*	^nagrandbush\d*$	^(6ng_.*(bush|plant|fern|grass))	Nagrand's own scrub: Draenor's Nagrand
+Outland	*	^hellfiretree.*$	^(6tj_.*(burn|dead|char|thorn|tree)|7bs_.*tree)	Hellfire's burned thorn: Tanaan
+Northrend	*	^(sholazar_grass[ab]\d*|sholazar_fern[ab]\d*|sholazar_leafybushb\d*|sholazarbroadleaf_bush\d*|sholazarshrub\d*)$	^(8zul_.*(bush|plant|fern)|6tj_.*(bush|plant|fern))	Sholazar's jungle floor: Zuldazar and Tanaan
+Northrend	*	^(sholazarpalm_tree\d*)$	^(8zul_.*(palm|tree)|12dur_durotar_oasis_tree_palm)	Sholazar's palm
+Northrend	*	^(borean_bush\d*|borean_shrub\d*|coldarrafrosty_bush\d*)$	^(6fw_.*(bush|shrub|plant)|10hgl_.*(bush|plant))	the Tundra's frosty scrub: Frostfire Ridge and the Azure Span
+Northrend	*	^(dragonblight_tree\d*)$	^8dru_pinetreesnow	Dragonblight's frozen tree: Drustvar's snow pine	170
+Northrend	*	^(dragonblight_bush\d*)$	^(6fw_.*(bush|shrub|plant)|7hm_.*(bush|shrub))	Dragonblight's shrub
+Northrend	*	^(wintergrasp_tree\d*)$	^8dru_pinetreesnow	Wintergrasp's frozen pine: Drustvar's snow pine	170
+Northrend	*	^(wintergrasp_bush\d*)$	^(6fw_.*(bush|shrub|plant)|7hm_.*(bush|shrub))	Wintergrasp's shrub
+Northrend	*	^(stormpeaks_tree[a-z]\d*)$	^8dru_pinetreesnow	the Storm Peaks' pine: Drustvar's snow pine	170
+Northrend	*	^(zuldrak_largetree\d*)$	^(8zul_.*tree|8und_tree|6tj_.*tree)	Zul'Drak's tree: Blizzard's later troll lands
+Northrend	*	^(zuldrak_bush\d*|zuldrak_redbush\d*)$	^(8zul_.*(bush|plant)|8und_.*(bush|plant))	Zul'Drak's bush
+Northrend	*	^hfjord_(bush_snow|tree_snow)_?\d*$	^8dru_pinetreesnow	a fjord's snow: Drustvar's snow pine	170
+Crystalsong	*	^(crystalsongaspentree\d*|crystalsongtree\d*)$	^(10xp_tree|7sr_.*tree|10hgl_.*tree)	Crystalsong's aspen: the Dragon Isles' and Suramar's bright woods
+Crystalsong	*	^(crystalsongaspenbush\d*|crystalsongbush\d*)$	^(10xp_(plant|bush)|7sr_.*bush|10hgl_.*bush)	Crystalsong's undergrowth
+Eversong	*	^zulamantree\d*$	^12zam.*tree	Zul'Aman's own, Midnight's
+Eversong	*	^ghostlandstree\d*$	^(12be_.*(dead|dark|tree)|9cas_.*tree|8swa_treebare)	the Ghostlands' dead gold
+Eversong	*	^ghostlandsbush\d*$	^(9cas_.*(bush|plant)|12be_.*(bush|plant))	the Ghostlands' undergrowth
+Eversong	*	^silvermoonflower\d*$	^12be_.*(flower|plant)	Eversong's flower
+# Round two: the kin's own flowers and seasons
+Redridge	*	^(redridgetreecanopy0\d|redridgetreemid\d*)$	^12elw_elwynn_autumn_tree_(apple|shrub)	Redridge's autumn: Midnight's autumn Elwynn, the same tree in its season
+Elwynn	*	^elwynnflower\d*$	^12elw_elwynn_(main|autumn)_plant_flower	Elwynn's flower, Midnight's
+Duskwood	*	^duskwoodgrass\d*$	^12elw_elwynn_duskwood_plant_(flowerghost|bushwild)|^12elw_elwynn_autumn_plant_grass	Duskwood's pale ground cover, Midnight's edge of it
+Westfall	*	^westfallhaystack\d*$	^8kul_haybale|^8ara_.*hay	a bale
+Azuremyst	*	^silvermysttree\d*$	^(7sr_.*tree|7vs_.*tree)	Azuremyst's teal tree: Suramar's
+Azuremyst	*	^silvermystbush\d*$	^(7sr_.*(bush|shrub)|7vs_.*bush)	Azuremyst's undergrowth: Suramar's
