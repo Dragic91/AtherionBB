@@ -437,3 +437,17 @@ private feed like D-032 art, never in git, GitHub or any public download. · Con
 Blizzard retail art (legal exposure the owner accepted, the same class of claim as the Ascension lawsuit); extracted
 files live outside the repo (E:\Bronzebeard\work\retail-extract), only the conversion tooling and Lua are committed.
 
+
+## D-046 Every retail race, the Forever race and retail's character screens, ported from AtherionWoW (2026-12-04)
+Context: the realm runs the native 64-bit Atherion.exe (coa64, D-042). The owner's earlier project AtherionWoW
+(github.com/Dragic91/AtherionWoW, private, same wowdecomp 20f9120 base) drew every retail race in retail's bodies with
+retail's glue (selection, creator, warband camp). · Decision (owner, 2026-12-04 /goal: "add all retail races + character
+selection + character creation ... exactly like we did in atherion ... get their code fully", "add also the new forever
+race", "full RE", gear "no floating no missing texture"): port AtherionWoW's Retail/Bodies, Retail/Glue and what they
+need into coa64 and our CoA core; add WoW Forever's Skyborne (ChrRaces 95/96); retail data from the owner's local
+retail (12.1.5.70961) and Forever (1.60.1.71037) installs. Claude's choices inside that: the in-game interface stays
+3.3.5 FrameXML + CoA/Ascension add-ons (only glue becomes retail; every retail-UI engine hunk gated to the retail glue,
+with the 3.3.5 GlueXML kept as fallback); RE from open data and decompilations only, never decrypting Blizzard's
+protected Wow.exe; opcodes renumbered off CoA's (0x0700-0x0703, 0x0773/0x0774, 0x077F-0x0781 are taken).
+· Consequences: the feed ships retail and Forever character art (the D-045 exposure, larger: several GB); nothing of it
+in git. Server race masks go 64-bit (Skyborne bits 32/33). Plan and status: docs/systems/RETAIL-RACES.md.
