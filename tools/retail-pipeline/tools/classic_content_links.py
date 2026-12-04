@@ -40,6 +40,54 @@ def art_key(dbc, i):
     return key if any(key) else None
 
 
+def untextured(retail_displays, eclipse):
+    """An Eclipse display linked to a retail display whose model takes its texture from the display (an item-skin slot,
+    M2 texture type 2) but names no material draws white: retail itself has no texture for that row. Where retail's other
+    displays of the same models name exactly one material between them, that sibling is retail's own art for the model:
+    the link moves to it (in place, in `eclipse`). Returns {ours: [retail before, retail after or 0 when none or several]}."""
+    import collections
+    import retail_cdn
+    from retail_db2 import Tables
+    t = Tables()
+    files = collections.defaultdict(list)
+    for r in t["ModelFileData"]:
+        files[r["ModelResourcesID"]].append(r["FileDataID"])
+    siblings = collections.defaultdict(list)
+    for r in t["ItemDisplayInfo"]:
+        siblings[tuple(r["ModelResourcesID"])].append(r)
+    skin = {}
+
+    def item_skin(res):
+        if res not in skin:
+            skin[res] = False
+            for fdid in files.get(res, [])[:1]:
+                try:
+                    data = retail_cdn.read(fdid)
+                    block = data[8:8 + struct.unpack_from("<I", data, 4)[0]] if data[:4] == b"MD21" else data
+                    n, o = struct.unpack_from("<II", block, 0x50)
+                    skin[res] = any(struct.unpack_from("<I", block, o + 16 * i)[0] == 2 for i in range(n))
+                except Exception:  # noqa: BLE001
+                    pass
+        return skin[res]
+
+    out = {}
+    for ours, retail in sorted(eclipse.items()):
+        rec = retail_displays.get(retail)
+        bare = [k for k in range(2) if rec["ModelResourcesID"][k] and not rec["ModelMaterialResourcesID"][k]
+                and item_skin(rec["ModelResourcesID"][k])]
+        if not bare:
+            continue
+        named = [s for s in siblings[tuple(rec["ModelResourcesID"])]
+                 if all(s["ModelMaterialResourcesID"][k] for k in bare)]
+        materials = {tuple(s["ModelMaterialResourcesID"][k] for k in bare) for s in named}
+        target = min(s["ID"] for s in named) if len(materials) == 1 else 0
+        out[str(ours)] = [retail, target]
+        if target:
+            eclipse[ours] = target
+    print("untextured Eclipse links: %d, relinked to retail's one material: %d" % (len(out), sum(1 for v in out.values() if v[1])))
+    return out
+
+
 def main():
     with open(SOURCE, encoding="utf-8") as f:
         source = json.load(f)
@@ -69,6 +117,7 @@ def main():
     for ours in sorted(worn - set(links)):
         if ours >= ECLIPSE_BASE and retail_displays.get(ours - ECLIPSE_BASE):
             eclipse[ours] = ours - ECLIPSE_BASE
+    relinked = untextured(retail_displays, eclipse)
     links = dict(links)
     links.update(eclipse)
 
@@ -102,6 +151,7 @@ def main():
     out["tables"]["ItemDisplayLinkClassic"] = retail_items.build(8, rows).hex()
     out["content_links"] = {str(k): v for k, v in sorted(added.items())}
     out["eclipse_links"] = {str(k): v for k, v in sorted(eclipse.items())}
+    out["untextured"] = relinked
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f)
     unlinked = len(worn - set(merged))
