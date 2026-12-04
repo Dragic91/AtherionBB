@@ -341,6 +341,19 @@ def classic_links(tables, request):
     for row in tables["ItemModifiedAppearance"]:
         by_item[row["ItemID"]].append(row)
     votes = defaultdict(lambda: defaultdict(int))
+    # Bronzebeard: Ascension reused item ids retail later gave other items (19,499 worn items: a cape's id is a retail
+    # knife's). An item votes only when retail's item of its id is worn in the same slot group, and the display drawn
+    # has a model exactly where ours has one; else its display is linked by art or not at all.
+    retail_slot = {r["ID"]: r["InventoryType"] for r in tables["Item"]}
+    ours_rows = game_table("ItemDisplayInfo")
+    ours_index = ours_rows.index()
+
+    def slot_group(inv):
+        return {20: 5, 13: 21, 21: 21, 22: 21, 23: 21, 15: 26, 26: 26, 25: 26}.get(inv, inv)
+
+    def has_model(display_id):
+        j = ours_index.get(display_id)
+        return j is not None and ours_rows.u32(j, 1) != 0 and bool(ours_rows.str(j, 1))
     for item_id, i in items.index().items():
         display, inventory_type = items.u32(i, 5), items.u32(i, 6)
         if inventory_type not in slots or not display:
@@ -348,8 +361,12 @@ def classic_links(tables, request):
         rows = sorted(by_item.get(item_id, []), key=lambda r: (r["ItemAppearanceModifierID"] != 0, r["OrderIndex"]))
         appearance = tables["ItemAppearance"].get(rows[0]["ItemAppearanceID"]) if rows else None
         retail = appearance["ItemDisplayInfoID"] if appearance else 0
-        if retail and tables["ItemDisplayInfo"].get(retail):
-            votes[display][retail] += 1
+        rd = tables["ItemDisplayInfo"].get(retail) if retail else None
+        if not rd or slot_group(retail_slot.get(item_id, -1)) != slot_group(inventory_type):
+            continue
+        if inventory_type in (1, 3, 13, 14, 15, 17, 21, 22, 23, 25, 26) and bool(rd["ModelResourcesID"][0]) != has_model(display):
+            continue
+        votes[display][retail] += 1
     return {ours: max(counts, key=lambda r: (counts[r], -r)) for ours, counts in sorted(votes.items())}
 
 
