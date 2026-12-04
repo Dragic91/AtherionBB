@@ -26,7 +26,7 @@ END = "// </retail-faction-races>"
 # RaceMgr::RaceMask's bits for the retail races: Dark Iron Dwarf 11 .. Worgen 21 and Pandaren 24 .. Kul Tiran 31
 # (Bronzebeard, D-046: AtherionWoW took 11-20 only, so races 22-32 had no retail reputations). Bits 22/23 belong to
 # Forever's Skyborne, read from Forever's Faction table as its bits 32/33.
-RETAIL_RACE_BITS = sum(1 << bit for bit in list(range(11, 22)) + list(range(24, 32)))
+RETAIL_RACE_BITS = sum(1 << bit for bit in [8] + list(range(11, 22)) + list(range(24, 32)))  # 8: Goblin
 FOREVER_BITS = {32: 22, 33: 23}
 # 3.3.5's factions end below this id
 CLASSIC_FACTIONS = 1200
