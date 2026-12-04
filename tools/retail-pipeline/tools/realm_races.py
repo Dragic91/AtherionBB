@@ -197,7 +197,7 @@ def main():
             for k in range(16):
                 row[start + k] = r[key] if k in (0, 1) else ""
             row[start + 16] = 0xFF01FE
-        row[68] = 2
+        row[68] = 0                                              # Bronzebeard accounts are expansion 0 (A10)
         chr_rows.append(row)
     out.append("DELETE FROM `chrraces_dbc` WHERE `ID` IN (%s);" % ", ".join(str(REALM_ID.get(r, r)) for r in new_races))
     out.append(insert("chrraces_dbc", chr_columns, chr_rows))
