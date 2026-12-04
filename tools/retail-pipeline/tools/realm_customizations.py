@@ -20,9 +20,29 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import forever_db2  # noqa: E402
 import retail_db2  # noqa: E402
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out", "sql", "world_atherion_customizations.sql")
+OUT = os.environ.get("BB_CUSTOMIZATIONS_SQL", "E:/Bronzebeard/wt/core-retail/data/sql/updates/pending_db_world/"
+                     "zzzzz_rev_20261204_02_bb_retail_customization_rules.sql")
+FOREVER_RACES = (95, 96)  # Bronzebeard (D-046): Skyborne, from Forever's own tables
+
+
+class ForeverTables:
+    """Forever's tables as retail_db2.Tables offers them: iterable rows, .get(id)."""
+
+    class _Table:
+        def __init__(self, rows):
+            self._rows = rows
+
+        def __iter__(self):
+            return iter(self._rows.values())
+
+        def get(self, key):
+            return self._rows.get(key)
+
+    def __getitem__(self, name):
+        return self._Table(forever_db2.table(name))
 ALL_CONTEXTS = 7
 
 SCHEMA = """DROP TABLE IF EXISTS `atherion_customization_choice`;
@@ -82,6 +102,7 @@ def rows(tables):
 def main():
     tables = retail_db2.Tables()
     data = rows(tables)
+    data += [r for r in rows(ForeverTables()) if r[0] in FOREVER_RACES]
     lines = [SCHEMA]
     for i in range(0, len(data), 2000):
         lines.append("INSERT INTO `atherion_customization_choice` (`race`, `sex`, `optionID`, `choiceID`, `reqType`, `classMask`, "

@@ -18,7 +18,7 @@ data tools in `tools/retail-pipeline` (AtherionWoW's pipeline, repointed to the 
 ## Phases (each builds and is tested before the next)
 | # | Phase | Size | State |
 |---|---|---|---|
-| 0 | Pipeline on local installs (retail 70961 / Forever 71037), WoWDBDefs re-pinned, assets fetched and packed | tools | races 1-6 + tables packed (D:therion-work\packs); rest per phase |
+| 0 | Pipeline on local installs (retail 70961 / Forever 71037), WoWDBDefs re-pinned, assets fetched and packed | tools | races 1-6 + tables packed (D:\atherion-work\packs); rest per phase |
 | 1 | Client data layer: `Data\Atherion` archives, FileData resolution, archive slots, DB2 tables | ~1.2k | done coa64 f867c15: 152/152 tables, 7.0M records, 253 ms; 3.3.5 login unchanged |
 | 2 | Retail M2 in the engine (MD21, skins/anims/skel/bone, BC5, HLSL on D3D9) | ~4.5k | |
 | 3 | Bodies in the world + server races (RaceMgr masks, SQL, customization protocol on new opcodes) | ~12k + server | server: core bb/retail-races 68f756f, 783dcb2, d5cea24, a492184 (build pending) |
