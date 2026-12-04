@@ -412,7 +412,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--out", default=os.path.join(ROOT, "pipeline", "out", "offline", "m2_render_census.json"))
+    parser.add_argument("--out", default=os.path.join(ROOT, "retail-pipeline", "out", "offline", "m2_render_census.json"))
     args = parser.parse_args()
     tables = Tables()
     faults = row_faults(tables)

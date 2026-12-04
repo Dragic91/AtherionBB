@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-STATE = os.path.join(ROOT, "pipeline", "references.json")
+STATE = os.path.join(ROOT, "retail-pipeline", "references.json")
 # name -> path (a friend's fork of wowdecomp: retail transmog, DX11, M2 animations, retail settings)
 TRACKED = {
     "manastorm": os.path.join(ROOT, "references", "manastorm-wooooow"),

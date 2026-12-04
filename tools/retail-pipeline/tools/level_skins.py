@@ -242,7 +242,7 @@ def placements_of_level_rows(packs):
     numbers = world_art.palette_numbers()
     total = 0
     named = []
-    with open(os.path.join(ROOT, "pipeline", "retail", "world_art", "mapping.tsv"), encoding="utf-8", newline="") as f:
+    with open(os.path.join(ROOT, "retail-pipeline", "retail", "world_art", "mapping.tsv"), encoding="utf-8", newline="") as f:
         for line in csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE):
             if not line or line[0].startswith("#") or len(line) < 13:
                 continue

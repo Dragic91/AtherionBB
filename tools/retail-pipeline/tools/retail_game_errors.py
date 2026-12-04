@@ -19,7 +19,7 @@ import struct
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TSV = os.path.join(ROOT, "pipeline", "retail", "game_errors.tsv")
+TSV = os.path.join(ROOT, "retail-pipeline", "retail", "game_errors.tsv")
 INC = os.path.join(ROOT, "client", "WoW", "Source", "Retail", "Core", "GameErrors.inc")
 MRE = os.path.join(__import__("paths").WORKSPACE, "Eclipse-DEV-latest", "references", "retail-re", "tools")
 INIT = (0x101f02b60, 0x101f0aaf0)
