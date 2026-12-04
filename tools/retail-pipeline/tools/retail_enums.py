@@ -15,7 +15,7 @@ import os
 import re
 import sys
 
-WORKSPACE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+WORKSPACE = __import__("paths").WORKSPACE
 DUMP = os.path.join(WORKSPACE, "retail", "ketho", "Enum.lua")
 DUMP_COMMIT = "f78c49546be9f941d3dd82c562879f03ae147859"  # vscode-wow-api, 2026-05-13
 # BlizzardInterfaceResources (Ketho, branch "live", f3b334b33bd1 of 2026-10-22): in-game dumps of retail's native

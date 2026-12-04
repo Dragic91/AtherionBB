@@ -28,7 +28,7 @@ EFFECTS_CREATE_ITEM = (24, 157)
 def ac_scripted():
     """the spells AzerothCore's world binds a script to (spell_script_names: 3.3.5's Flag of Ownership, Throw ...)"""
     import re
-    path = os.path.join(r"E:\WOW FRESH AZEROTH CORE SERVER", "azerothcore-wotlk", "data", "sql", "base", "db_world",
+    path = os.path.join(os.path.join(__import__("paths").WORKSPACE), "azerothcore-wotlk", "data", "sql", "base", "db_world",
                         "spell_script_names.sql")
     text = open(path, encoding="utf-8", errors="replace").read()
     return {abs(int(m)) for m in re.findall(r"\((-?\d+),\s*'", text)}

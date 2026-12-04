@@ -12,7 +12,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOC = os.path.join(HERE, "..", "..", "docs", "verification", "FOREVER_FEATURES.md")
-INDEX = os.environ.get("FOREVER_INDEX", r"E:/WOW FRESH AZEROTH CORE SERVER/downloads/wowforever/shader_index.tsv")
+INDEX = os.environ.get("FOREVER_INDEX", os.path.join(__import__("paths").WORKSPACE, "downloads", "wowforever", "shader_index.tsv"))
 
 
 def programs():

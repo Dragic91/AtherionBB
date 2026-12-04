@@ -12,7 +12,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-RETAIL = os.environ.get("ATHERION_RETAIL", r"E:/WOW FRESH AZEROTH CORE SERVER/retail")
+RETAIL = os.environ.get("ATHERION_RETAIL", os.path.join(__import__("paths").WORKSPACE, "retail"))
 CVARS = os.path.join(RETAIL, "ketho", "bir", "CVars.lua")
 OUT = os.path.join(ROOT, "client", "WoW", "Source", "Retail", "Core", "CVarScope.inc")
 

@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import retail_files  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-UI = r"E:\WOW FRESH AZEROTH CORE SERVER\retail\wow-ui-source\Interface"
+UI = os.path.join(__import__("paths").WORKSPACE, "retail", "wow-ui-source", "Interface")
 ERRORS = os.path.join(ROOT, "pipeline", "retail", "game_errors.tsv")
 REPORT = os.path.join(ROOT, "pipeline", "out", "retail_ui", "sounds.md")
 CONSTANT = re.compile(r"^\s*(\w+)\s*=\s*(\d+)\s*,", re.M)

@@ -15,7 +15,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dbc import Dbc  # noqa: E402
 
-ROOT = r"E:\WOW FRESH AZEROTH CORE SERVER"
+ROOT = os.path.join(__import__("paths").WORKSPACE)
 ITEMS = os.path.join(ROOT, "azerothcore-wotlk", "data", "sql", "base", "db_world", "item_template.sql")
 DBC = os.path.join(ROOT, "server", "dbc")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "client", "WoW", "Source", "Retail", "Game", "Combat", "GlyphCatalog.inc")

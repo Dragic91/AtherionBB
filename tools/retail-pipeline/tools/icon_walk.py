@@ -25,8 +25,8 @@ import retail_cdn  # noqa: E402
 from retail_db2 import Tables  # noqa: E402
 from storm import Archive  # noqa: E402
 
-CLIENT = "E:/WOW FRESH AZEROTH CORE SERVER/Azeroth Core Client"
-UI_SOURCE = "E:/WOW FRESH AZEROTH CORE SERVER/retail/wow-ui-source"
+CLIENT = os.path.join(__import__("paths").WORKSPACE, "Azeroth Core Client")
+UI_SOURCE = os.path.join(__import__("paths").WORKSPACE, "retail", "wow-ui-source")
 WANTED = ("interface", "filedata", "textures", "spells", "world")
 LISTFILE = os.path.join(os.path.dirname(retail_cdn.root()), "community-listfile.csv")
 

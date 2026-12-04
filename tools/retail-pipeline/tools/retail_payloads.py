@@ -19,7 +19,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import OUT  # noqa: E402
 
-DOCS = r"E:\WOW FRESH AZEROTH CORE SERVER\retail\wow-ui-source\Interface\AddOns\Blizzard_APIDocumentationGenerated"
+DOCS = os.path.join(__import__("paths").WORKSPACE, "retail", "wow-ui-source", "Interface", "AddOns", "Blizzard_APIDocumentationGenerated")
 OUT_JSON = os.path.join(OUT, "retail_ui", "payloads.json")
 OUT_MD = os.path.join(OUT, "retail_ui", "payloads.md")
 NUMBER = {"number", "luaIndex", "BigInteger", "BigUInteger", "time_t", "fileID", "SingleColorValue", "uiUnit",

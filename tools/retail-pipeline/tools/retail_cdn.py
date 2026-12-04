@@ -196,6 +196,24 @@ def _fetch_local(wanted, lenient=False):
     return failures
 
 
+def local_build():
+    """The installed client's CASC (forever_casc.Local) for ATHERION_LOCAL_CASC's product, opened once."""
+    global _local
+    import forever_casc
+    if _local is None:
+        forever_casc.PRODUCT = os.environ["ATHERION_LOCAL_CASC"]
+        _local = forever_casc.Local()
+    return _local
+
+
+def build_ckeys(fdids):
+    """{fdid: content key} of the pinned build's files among `fdids`: from the local install or the CDN's root."""
+    if os.environ.get("ATHERION_LOCAL_CASC"):
+        return local_build().ckeys(list(fdids))
+    import retail_tact
+    return retail_tact.Build().ckeys(fdids)
+
+
 _tact_keys = None
 
 

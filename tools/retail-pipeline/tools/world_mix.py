@@ -667,7 +667,7 @@ def cmd_check(*args):
         print(" PACKDIFF", line)
     code = 1 if differ else code
     # the game folder's own: what a player has. Before a deploy it is the last table: said, and a fault only with --deployed
-    game = os.path.join(os.environ.get("ATHERION_GAME", r"E:\WOW FRESH AZEROTH CORE SERVER\Azeroth Core Client"), "Data", "Atherion")
+    game = os.path.join(os.environ.get("ATHERION_GAME", os.path.join(__import__("paths").WORKSPACE, "Azeroth Core Client")), "Data", "Atherion")
     if os.path.exists(os.path.join(game, "world-art-tables.MPQ")):
         with storm.Archive(os.path.join(game, "world-art-tables.MPQ")) as t:
             game_rows = art.read_table(t.read(art.TABLE))

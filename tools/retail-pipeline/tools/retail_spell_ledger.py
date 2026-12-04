@@ -20,9 +20,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths  # noqa: E402
 
-AC = os.path.join(os.path.dirname(paths.ROOT) if hasattr(paths, "ROOT") else r"E:\WOW FRESH AZEROTH CORE SERVER",
+AC = os.path.join(os.path.dirname(paths.ROOT) if hasattr(paths, "ROOT") else os.path.join(__import__("paths").WORKSPACE),
                   "azerothcore-wotlk")
-AC = r"E:\WOW FRESH AZEROTH CORE SERVER\azerothcore-wotlk"
+AC = os.path.join(__import__("paths").WORKSPACE, "azerothcore-wotlk")
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out", "retail_spells")
 
 CREATE_ITEM_EFFECTS = (24, 157)    # SPELL_EFFECT_CREATE_ITEM, _CREATE_ITEM_2 (the same numbers in both)

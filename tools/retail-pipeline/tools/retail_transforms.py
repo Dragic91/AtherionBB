@@ -58,7 +58,7 @@ OBJECTS_TSV = os.path.join(os.path.dirname(paths.OUT), "retail", "gameobject_tem
 OBJECT_FIELDS = (["type", "displayId", "name", "IconName", "castBarCaption", "unk1", "size"]
                  + ["Data%d" % n for n in range(35)] + ["faction", "flags", "artkit0", "artkit1", "artkit2", "artkit3",
                                                          "artkit4"])
-AC_OBJECTS = r"E:\WOW FRESH AZEROTH CORE SERVER\azerothcore-wotlk\data\sql\base\db_world\gameobject_template.sql"
+AC_OBJECTS = os.path.join(__import__("paths").WORKSPACE, "azerothcore-wotlk", "data", "sql", "base", "db_world", "gameobject_template.sql")
 AC_OBJECT_DATA = 24     # AzerothCore's Data0 .. Data23 (3.3.5's); retail's past them the realm has no field for
 # the data fields holding an object's spells and its linked traps, by type (the same places in both): a trap's spell
 # (6: data3), a goober's (10: data10), a spellcaster's (22: data0), a ritual's (18: data1), an aura generator's two
@@ -68,7 +68,7 @@ OBJECT_TRAP_FIELDS = {3: (7,), 8: (2,), 10: (12,)}
 WORK_JSON = os.path.join(paths.WORK, "retail_transforms.json")
 SQL = os.path.join(paths.OUT, "sql", "world_retail_transforms.sql")
 LEDGER_DIR = os.path.join(paths.OUT, "retail_spells")
-AC_CREATURES = r"E:\WOW FRESH AZEROTH CORE SERVER\azerothcore-wotlk\data\sql\base\db_world\creature_template.sql"
+AC_CREATURES = os.path.join(__import__("paths").WORKSPACE, "azerothcore-wotlk", "data", "sql", "base", "db_world", "creature_template.sql")
 AURA_TRANSFORM = 56
 AURA_MOD_FACTION = 243
 

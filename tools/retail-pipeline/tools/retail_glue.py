@@ -59,7 +59,7 @@ def loose_files(chosen):
     return out
 
 
-CLIENT = os.environ.get("ATHERION_GAME", r"E:\WOW FRESH AZEROTH CORE SERVER\Azeroth Core Client")
+CLIENT = os.environ.get("ATHERION_GAME", os.path.join(__import__("paths").WORKSPACE, "Azeroth Core Client"))
 
 
 # retail's own interface archives, which these tools rebuild: what they hold is not the client's own
@@ -175,8 +175,7 @@ def glue_addons(directives, roots=None, environment="glue"):
 
 def in_build(files):
     """Only the files the pinned build has: the community listfile names every file any build ever had."""
-    import retail_tact
-    present = retail_tact.Build().ckeys(files.values())
+    present = retail_cdn.build_ckeys(files.values())
     return {n: f for n, f in files.items() if f in present}
 
 

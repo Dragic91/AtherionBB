@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dbc import StringBlock, build  # noqa: E402
 from paths import OUT, WORK  # noqa: E402
 
-AC_SPELL_DBC = r"E:\WOW FRESH AZEROTH CORE SERVER\azerothcore-wotlk\data\sql\base\db_world\spell_dbc.sql"
+AC_SPELL_DBC = os.path.join(__import__("paths").WORKSPACE, "azerothcore-wotlk", "data", "sql", "base", "db_world", "spell_dbc.sql")
 SPELL_FMT = ("niiiiiiiiiiiixixiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifxiiiiiiiiiiiiiiiiiiiiiiiiiiiifffiiiiiiiiiiiiiiiiiiiiifffiiiiiii"
              "iiiiiiiifffiiiiiiiiiiiiiissssssssssssssssxssssssssssssssssxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxiiiiiiiiiiixfffx"
              "xxiiiiixxfffxx")
@@ -43,7 +43,7 @@ EFFECT_DUMMY = 3
 RETAIL_EFFECT_CHANGE_RAID_MARKER = 106
 TARGET_DEST_DEST = 87          # 3.3.5's (18 is its TARGET_DEST_CASTER)
 EFFECT_LAST, AURA_LAST, TARGET_LAST = 164, 316, 110
-AC_SPELL_INFO = r"E:\WOW FRESH AZEROTH CORE SERVER\azerothcore-wotlk\src\server\game\Spells\SpellInfo.cpp"
+AC_SPELL_INFO = os.path.join(__import__("paths").WORKSPACE, "azerothcore-wotlk", "src", "server", "game", "Spells", "SpellInfo.cpp")
 TARGET_RETAIL = 200     # core series 06-retail-targets: retail's target t at TARGET_RETAIL + t where the realm has
                         # retail's meaning of it apart from 3.3.5's (or 3.3.5 has no t)
 _target_table = []

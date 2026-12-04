@@ -371,7 +371,7 @@ def cmd_tile_summary():
 
 def _build_ckeys(fids):
     import retail_tact
-    return retail_tact.Build().ckeys(sorted(set(fids)))
+    return retail_cdn.build_ckeys(sorted(set(fids)))
 
 
 def _measure_stock_kinds(files, name):

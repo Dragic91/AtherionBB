@@ -18,9 +18,9 @@ import retail_files  # noqa: E402
 import retail_glue  # noqa: E402
 
 # the retail folder beside the repository, wherever this tree stands under it
-LUA = next(os.path.join(root, "retail", "wow-ui-source", "Interface", "AddOns", "Blizzard_CharacterCreate", "Blizzard_CharacterCreate.lua")
-           for root in (os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * n) for n in (3, 4, 5))
-           if os.path.isdir(os.path.join(root, "retail", "wow-ui-source")))
+import paths  # noqa: E402
+LUA = os.path.join(paths.WORKSPACE, "retail", "wow-ui-source", "Interface", "AddOns", "Blizzard_CharacterCreate",
+                   "Blizzard_CharacterCreate.lua")
 COLUMNS = ("MaleCharacterCreationVisualFallback", "MaleCharacterCreationIdleVisualFallback", "FemaleCharacterCreationVisualFallback",
            "FemaleCharacterCreationIdleVisualFallback", "CharacterCreationIdleGroundVisualFallback", "CharacterCreationGroundVisualFallback",
            "AlteredFormCharacterCreationIdleVisualFallback")

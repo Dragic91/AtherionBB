@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DLL = os.path.join(ROOT, "third_party", "StormLib", "build", "Release", "StormLib.dll")
 if not os.path.exists(DLL):
     # a lane's tree holds no build of it: the main tree's, by paths.py's workspace
-    DLL = os.path.join(os.environ.get("ATHERION_WORKSPACE", r"E:\WOW FRESH AZEROTH CORE SERVER"), "AtherionWoW", "pipeline", "third_party", "StormLib", "build", "Release", "StormLib.dll")
+    DLL = os.path.join(os.environ.get("ATHERION_WORKSPACE", os.path.join(__import__("paths").WORKSPACE)), "AtherionWoW", "pipeline", "third_party", "StormLib", "build", "Release", "StormLib.dll")
 
 _storm = ctypes.WinDLL(DLL)
 

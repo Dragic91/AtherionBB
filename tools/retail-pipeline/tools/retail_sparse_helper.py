@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import retail_db2  # noqa: E402
 from paths import OUT, ROOT, WORK  # noqa: E402
 
-FORK = "E:/WOW FRESH AZEROTH CORE SERVER/downloads/agatho-trinitycore"
+FORK = os.path.join(__import__("paths").WORKSPACE, "downloads", "agatho-trinitycore")
 INSERT = re.compile(r"INSERT\s+INTO\s+`item_sparse`\s*(\([^)]*\))?\s*VALUES", re.I)
 
 

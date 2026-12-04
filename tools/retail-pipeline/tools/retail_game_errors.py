@@ -21,7 +21,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TSV = os.path.join(ROOT, "pipeline", "retail", "game_errors.tsv")
 INC = os.path.join(ROOT, "client", "WoW", "Source", "Retail", "Core", "GameErrors.inc")
-MRE = r"E:\WOW FRESH AZEROTH CORE SERVER\Eclipse-DEV-latest\references\retail-re\tools"
+MRE = os.path.join(__import__("paths").WORKSPACE, "Eclipse-DEV-latest", "references", "retail-re", "tools")
 INIT = (0x101f02b60, 0x101f0aaf0)
 TABLE = 0x1045403b0
 COUNT = 0x4db

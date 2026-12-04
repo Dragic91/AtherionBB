@@ -71,7 +71,7 @@ def wanted():
     return ids
 
 
-UI_SOURCE = os.path.join(paths.ROOT, "..", "..", "retail", "wow-ui-source", "Interface", "AddOns")
+UI_SOURCE = os.path.join(paths.WORKSPACE, "retail", "wow-ui-source", "Interface", "AddOns")
 # the prefix every icon shares: retail's icons are the spells', items' and currencies' (packed by their own ports)
 UI_PREFIX_SKIPPED = ("interface\\icons\\",)
 

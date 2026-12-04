@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import retail_tact  # noqa: E402
 
 INSTALL = os.environ.get("FOREVER_INSTALL", r"C:/Program Files (x86)/World of Warcraft")
-OUT = os.environ.get("FOREVER_OUT", r"E:/WOW FRESH AZEROTH CORE SERVER/downloads/wowforever")
+OUT = os.environ.get("FOREVER_OUT", os.path.join(__import__("paths").WORKSPACE, "downloads", "wowforever"))
 PRODUCT = os.environ.get("FOREVER_PRODUCT", "wowf")  # "wow" reads retail's own install, the same rules
 MAX_FILE = 512 * 1024 * 1024
 

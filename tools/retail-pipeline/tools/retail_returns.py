@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import OUT  # noqa: E402
 
-UI = r"E:\WOW FRESH AZEROTH CORE SERVER\retail\wow-ui-source\Interface"
+UI = os.path.join(__import__("paths").WORKSPACE, "retail", "wow-ui-source", "Interface")
 OUT_JSON = os.path.join(OUT, "retail_ui", "returns.json")
 OUT_MD = os.path.join(OUT, "retail_ui", "returns.md")
 OTHER_VERSIONS = {"Classic", "Vanilla", "Mists", "Cata", "TBC", "Wrath", "Mainline_Classic"}
