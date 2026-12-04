@@ -53,6 +53,65 @@ def shape(data):
     return tuple(hi[k] - lo[k] for k in range(3)), tuple((hi[k] + lo[k]) / 2 for k in range(3))
 
 
+def offset_scale(pair):
+    """How retail's copies of the same helms differ between the body (b) and the 3.3.5 race (c): the mean shift of
+    their centres and the geometric mean of their extents' ratios. A 3.3.5 helm of race c, moved and scaled by it,
+    sits as retail's own copy for the body would."""
+    n = len(pair)
+    logs = [math.log(max(b[0][k], 1e-3) / max(c[0][k], 1e-3)) for b, c in pair for k in range(3)]
+    scale = math.exp(sum(logs) / len(logs))
+    shift = [sum(b[1][k] - scale * c[1][k] for b, c in pair) / n for k in range(3)]
+    return (shift[0], shift[1], shift[2], scale)
+
+
+PREFIX = {1: "Hu", 2: "Or", 3: "Dw", 4: "Ni", 5: "Sc", 6: "Ta", 7: "Gn", 8: "Tr", 10: "Be", 11: "Dr"}
+
+
+def classic_fits(limit=40):
+    """Retail remade the 3.3.5 races' helms for their new bodies, whose head point sits elsewhere: for each 3.3.5
+    race and sex, how retail's copy of a helm differs from the 3.3.5 file of the same name in the client's archives
+    (offset_scale over up to `limit` helms both have). A 3.3.5 helm on a retail body is moved by it first."""
+    import re
+    import gear_sweep
+    files = gear_sweep.Files()
+    names = {}
+    pattern = re.compile(r"item/objectcomponents/head/(helm_[a-z0-9_]+?)_(hu|or|dw|ni|sc|ta|gn|tr|be|dr)([mf])\.m2$")
+    with open(LISTFILE, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            fdid, _, path = line.rstrip("\n").partition(";")
+            m = pattern.match(path)
+            if m:
+                names[(m.group(1), m.group(2).capitalize(), m.group(3))] = int(fdid)
+    stems = collections.Counter(k[0] for k in names)
+    fits = {}
+    for race, prefix in PREFIX.items():
+        for sex, letter in ((0, "m"), (1, "f")):
+            pair = []
+            for stem, _ in stems.most_common():
+                fdid = names.get((stem, prefix, letter))
+                if not fdid:
+                    continue
+                classic = files.read("Item\\ObjectComponents\\Head\\%s_%s%s.m2" % (stem, prefix, letter.upper()))
+                if not classic:
+                    continue
+                try:
+                    b, c = shape(retail_cdn.read(fdid)), shape(classic)
+                except Exception:  # noqa: BLE001
+                    continue
+                if b and c:
+                    pair.append((b, c))
+                if len(pair) >= limit:
+                    break
+            fits[(race, sex)] = offset_scale(pair) if pair else (0.0, 0.0, 0.0, 1.0)
+    return fits
+
+
+def compose(first, then):
+    """p -> then(first(p)) for (dx, dy, dz, scale) fits: p * s1 * s2 + t1 * s2 + t2."""
+    s = first[3] * then[3]
+    return tuple(first[k] * then[3] + then[k] for k in range(3)) + (s,)
+
+
 def misfit(b, c):
     (eb, cb), (ec, cc) = b, c
     size = sum(math.log(max(eb[k], 1e-3) / max(ec[k], 1e-3)) ** 2 for k in range(3))
@@ -115,15 +174,19 @@ def main():
                 continue
             scores.sort()
             best, runner = scores[0], scores[1] if len(scores) > 1 else (0.0, 0)
-            rows.append((race, sex, best[1]))
+            pair = [(shapes.get((res, (race, sex))), shapes.get((res, (best[1], sex)))) for res in refs]
+            pair = [(b, c) for b, c in pair if b and c]
+            rows.append((race, sex, best[1]) + offset_scale(pair))
             lines.append("| %d | %d | %d | %s | %.3f | %s %.3f | %s |" % (
                 race, sex, used, CLASSIC[best[1]], best[0], CLASSIC.get(runner[1], ""), runner[0],
                 " ".join("%s:%.2f" % (CLASSIC[c][:2], v) for v, c in scores)))
     # a body retail made no helm files for wears its ChrRaces model fallback's, followed to a measured or classic race
-    chosen = {(r, x): c for r, x, c in rows}
+    chosen = {(r[0], r[1]): r[2] for r in rows}
+    measured = {(r[0], r[1]): r[3:] for r in rows}
     for race, sex in pending:
         seen, cur, cur_sex = [], race, sex
         result = 0
+        fit = (0.0, 0.0, 0.0, 1.0)
         while cur and (cur, cur_sex) not in seen and len(seen) < 8:
             seen.append((cur, cur_sex))
             if cur in CLASSIC:
@@ -131,6 +194,7 @@ def main():
                 break
             if (cur, cur_sex) in chosen:
                 result = chosen[(cur, cur_sex)]
+                fit = measured[(cur, cur_sex)]  # the measured race's own shift and scale, as retail's fallback draws its files
                 break
             rec = races.get(cur)
             if not rec:
@@ -141,8 +205,17 @@ def main():
         path = " -> ".join("%d/%d" % k for k in seen)
         lines.append("| %d | %d | 0 | %s | | | no retail helm files: fallback %s |" % (race, sex, CLASSIC.get(result, "none (wears no helm)"), path))
         if result:
-            rows.append((race, sex, result))
+            rows.append((race, sex, result) + tuple(fit))
             chosen[(race, sex)] = result
+            measured[(race, sex)] = tuple(fit)
+    # a 3.3.5 file is first moved to where retail's copy of it sits for its own race, then to the body
+    fits = classic_fits()
+    rows = [(r[0], r[1], r[2]) + compose(fits[(r[2], r[1])], r[3:]) for r in rows]
+    lines += ["", "3.3.5 file -> retail's copy, per 3.3.5 race (the retail body of that race wears it so):", "",
+              "| race | sex | dx | dy | dz | scale |", "|---|---|---|---|---|---|"]
+    for (race, sex), fit in sorted(fits.items()):
+        rows.append((race, sex, race) + fit)
+        lines.append("| %s | %d | %.3f | %.3f | %.3f | %.3f |" % ((CLASSIC[race], sex) + fit))
     os.makedirs(os.path.join(OUT, "phase4"), exist_ok=True)
     with open(os.path.join(OUT, "phase4", "helm_fit.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
@@ -152,7 +225,7 @@ def main():
         text = open(path, encoding="utf-8").read()
         start, end = text.index("// <helm-races>"), text.index("// </helm-races>")
         body = "// <helm-races>\ninline constexpr HelmRace kHelmRaces[] = {\n" + "".join(
-            "    { %d, %d, %d },\n" % r for r in rows) + "};\n"
+            "    { %d, %d, %d, %.4ff, %.4ff, %.4ff, %.4ff },\n" % r for r in rows) + "};\n"
         open(path, "w", encoding="utf-8", newline="\n").write(text[:start] + body + text[end:])
         print("wrote %d rows into %s" % (len(rows), path))
 

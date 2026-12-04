@@ -86,9 +86,14 @@ def bounds(data):
     n, o = struct.unpack_from("<II", block, 0x3C)
     if not n:
         return "EMPTY"
-    pts = [struct.unpack_from("<3f", block, o + 48 * i) for i in range(n)]
-    lo = [min(p[k] for p in pts) for k in range(3)]
-    hi = [max(p[k] for p in pts) for k in range(3)]
+    # the header's box (0xA0), as the client measures it: a rigged model's rest-pose vertices aren't where it draws
+    box = struct.unpack_from("<6f", block, 0xA0)
+    if any(box):
+        lo, hi = list(box[:3]), list(box[3:])
+    else:
+        pts = [struct.unpack_from("<3f", block, o + 48 * i) for i in range(n)]
+        lo = [min(p[k] for p in pts) for k in range(3)]
+        hi = [max(p[k] for p in pts) for k in range(3)]
     centre = [(hi[k] + lo[k]) / 2 for k in range(3)]
     half = 0.5 * sum((hi[k] - lo[k]) ** 2 for k in range(3)) ** 0.5
     off = sum(c * c for c in centre) ** 0.5
@@ -197,7 +202,7 @@ def text(dbc, i, col):
 
 def helm_races():
     text = open(HELM_RACES_H, encoding="utf-8").read()
-    return {(int(a), int(b)): int(c) for a, b, c in re.findall(r"\{ (\d+), (\d+), (\d+) \}", text) if int(a)}
+    return {(int(a), int(b)): int(c) for a, b, c in re.findall(r"\{ (\d+), (\d+), (\d+)[,} ]", text) if int(a)}
 
 
 def main():
