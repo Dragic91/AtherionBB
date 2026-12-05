@@ -310,7 +310,9 @@ class AreaGroups:
 RETAIL_ONLY_BITS = [
     0x00003008,                                       # daytime only, night only; replenishment
     0x41003000,                                       # pickpocket, farsight, fishing, enable at dodge
-    0xC0250800,                                       # health funnel, tame beast, dead pet, damage reduction, triggered, food
+    0xC0258900,                                       # health funnel, tame beast, dead pet, damage reduction, triggered, food;
+                                                      # 0x100/0x8000: 3.3.5's spellbook holds the cooldown on an event
+                                                      # (SpellBookFrame.cpp, AttributesExB & 0x8100), never released
     0x080A4200,                                       # triggered (type 2), honorless target, no initial aggro, aura proc, drain soul
     0x08000211,                                       # cannot be resisted, delayed, initially disabled, inherit crit
     0x00000000,
