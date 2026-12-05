@@ -585,7 +585,8 @@ def build(core, client):
 
 SPELL_COLUMNS = None
 # the form spells (zzzzz_rev_20261204_03_bb_retail_forms.sql) and the retail icon each is drawn with: Two Forms' 5356 is
-# Ascension's ability_monk_forcesphere_arcane, Visage's 5357 no SpellIcon row of the game's
+# Ascension's ability_monk_forcesphere_arcane, Visage's 5357 no SpellIcon row of the game's. Neither is hidden
+# (Attributes 0x80): a hidden spell never enters 3.3.5's spellbook; the form's state aura shows as a buff instead
 FORM_ICONS = {68996: 463876, 9351239: 4622487}
 FORMS_SQL = os.path.join("data", "sql", "updates", "pending_db_world", "zzzzz_rev_20261204_03_bb_retail_forms.sql")
 
@@ -639,6 +640,7 @@ def form_rows(core, icon_ids):
         row = {c: v for (c, _, _), v in zip(cols, values)}
         if row["ID"] in FORM_ICONS:
             row["SpellIconID"] = icon_ids[FORM_ICONS[row["ID"]]]
+            row["Attributes"] = (row["Attributes"] & 0xFFFFFFFF) & ~ATTR0_HIDDEN
             out[row["ID"]] = row
     return out
 
@@ -745,7 +747,8 @@ def write_sql(core, rows, icon_ids):
     out.append("INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES\n%s;" % ",\n".join(
         "(%d,'%s')" % s for s in scripts))
     for spell, fdid in sorted(FORM_ICONS.items()):
-        out.append("UPDATE `spell_dbc` SET `SpellIconID` = %d WHERE `ID` = %d;" % (icon_ids[fdid], spell))
+        out.append("UPDATE `spell_dbc` SET `SpellIconID` = %d, `Attributes` = `Attributes` & ~%d WHERE `ID` = %d;" % (
+            icon_ids[fdid], ATTR0_HIDDEN, spell))
     out.append("DELETE FROM `spellcategory_dbc` WHERE `ID` = %d;" % ROCKET_CATEGORY)
     out.append("INSERT INTO `spellcategory_dbc` (`ID`,`Flags`) VALUES (%d,0);" % ROCKET_CATEGORY)
     out.append("COMMIT;")
